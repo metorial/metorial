@@ -257,7 +257,7 @@ export class Client {
     );
   }
 
-  async previewCrawlParams(options: Partial<CrawlOptions>) {
+  async previewCrawlParams(options: CrawlOptions & { prompt: string }) {
     return this.request<FirecrawlRecord>('preview crawl params', () =>
       this.ax.post('/crawl/params-preview', options)
     );
