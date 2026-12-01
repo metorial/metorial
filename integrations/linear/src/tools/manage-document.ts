@@ -19,6 +19,13 @@ let documentOutputSchema = z.object({
   updatedAt: z.string()
 });
 
+let documentIconInput = z
+  .string()
+  .optional()
+  .describe(
+    'Linear icon identifier. Reuse an icon value from List Documents or omit this field.'
+  );
+
 let mapDocumentToOutput = (doc: any) => ({
   documentId: doc.id,
   title: doc.title,
@@ -37,7 +44,7 @@ let mapDocumentToOutput = (doc: any) => ({
 export let createDocumentTool = SlateTool.create(spec, {
   name: 'Create Document',
   key: 'create_document',
-  description: `Creates a new document in Linear. Documents support rich Markdown content and can be associated with projects.`,
+  description: 'Creates a document in a Linear project with optional Markdown content.',
   tags: {
     readOnly: false
   }
@@ -46,18 +53,30 @@ export let createDocumentTool = SlateTool.create(spec, {
     z.object({
       title: z.string().describe('Document title'),
       content: z.string().optional().describe('Document content in Markdown'),
-      projectId: z.string().optional().describe('Associate document with a project'),
-      icon: z.string().optional().describe('Document icon emoji'),
+      projectId: z
+        .string()
+        .optional()
+        .describe(
+          'Required to create a document. Provide the project UUID or identifier, such as P-LIN-123.'
+        ),
+      icon: documentIconInput,
       color: z.string().optional().describe('Document color')
     })
   )
   .output(documentOutputSchema)
   .handleInvocation(async ctx => {
+    if (!ctx.input.projectId?.trim()) {
+      throw linearServiceError(
+        'Provide projectId for the Linear project that should contain this document.'
+      );
+    }
     let client = new LinearClient(ctx.auth.token);
 
-    let input: Record<string, any> = { title: ctx.input.title };
+    let input: Record<string, any> = {
+      title: ctx.input.title,
+      projectId: ctx.input.projectId
+    };
     if (ctx.input.content !== undefined) input.content = ctx.input.content;
-    if (ctx.input.projectId) input.projectId = ctx.input.projectId;
     if (ctx.input.icon) input.icon = ctx.input.icon;
     if (ctx.input.color) input.color = ctx.input.color;
 
@@ -92,7 +111,7 @@ export let updateDocumentTool = SlateTool.create(spec, {
         .nullable()
         .optional()
         .describe('New project ID or null to disassociate'),
-      icon: z.string().optional().describe('New icon emoji'),
+      icon: documentIconInput,
       color: z.string().optional().describe('New color')
     })
   )
