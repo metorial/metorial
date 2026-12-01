@@ -84,7 +84,7 @@ export let manageApplicationCommands = SlateTool.create(spec, {
   name: 'Manage Application Commands',
   key: 'manage_application_commands',
   description:
-    'List, get, create, update, or delete Discord application commands at global or guild scope.',
+    'List, get, create, update, or delete Discord application commands at global or guild scope using a Bot Token connection.',
   instructions: [
     'Use **scope** "guild" with a guildId for commands that update immediately in one guild.',
     'Use **scope** "global" for commands available everywhere the app is installed; global propagation can take time.',
@@ -96,6 +96,7 @@ export let manageApplicationCommands = SlateTool.create(spec, {
     readOnly: false
   }
 })
+  .authMethods(['bot_token'])
   .scopes(discordActionScopes.manageApplicationCommands)
   .input(
     z.object({
@@ -107,7 +108,7 @@ export let manageApplicationCommands = SlateTool.create(spec, {
         .string()
         .optional()
         .describe(
-          'Discord application ID. Defaults to the application of the connected bot token; required for OAuth connections.'
+          'Discord application ID. Defaults to the application of the connected bot token.'
         ),
       guildId: z.string().optional().describe('Guild ID, required when scope is guild'),
       commandId: z
@@ -160,6 +161,12 @@ export let manageApplicationCommands = SlateTool.create(spec, {
     })
   )
   .handleInvocation(async ctx => {
+    if (ctx.auth.tokenType === 'Bearer') {
+      throw discordServiceError(
+        'Connect using a Bot Token to manage Discord application commands.'
+      );
+    }
+
     let input = ctx.input;
     let client = new DiscordClient({ token: ctx.auth.token, tokenType: ctx.auth.tokenType });
 
@@ -170,9 +177,6 @@ export let manageApplicationCommands = SlateTool.create(spec, {
     let isGuildScope = input.scope === 'guild';
     let applicationId = input.applicationId ?? ctx.auth.applicationId;
     if (!applicationId) {
-      if (ctx.auth.tokenType === 'Bearer') {
-        throw discordServiceError('applicationId is required for OAuth connections');
-      }
       // https://docs.discord.com/developers/resources/application#get-current-application
       let application = await client.getCurrentApplication();
       applicationId = String(application.id);

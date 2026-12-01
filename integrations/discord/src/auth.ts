@@ -92,7 +92,7 @@ export let auth = SlateAuth.create()
       },
       {
         title: 'App Commands',
-        description: 'Register application commands in a guild',
+        description: "Install the application's commands in a Discord server",
         scope: 'applications.commands'
       },
       {

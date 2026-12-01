@@ -18,7 +18,7 @@ Manage auto moderation rules in a Discord guild. Supports listing all rules, get
 
 ### Manage Application Commands
 
-List, get, create, update, or delete Discord application commands at global or guild scope.
+List, get, create, update, or delete Discord application commands at global or guild scope using a Bot Token connection.
 
 ### Manage Channels
 

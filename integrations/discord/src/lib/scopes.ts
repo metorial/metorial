@@ -4,7 +4,6 @@ let bot = 'bot';
 let identify = 'identify';
 let guilds = 'guilds';
 let guildMembersRead = 'guilds.members.read';
-let applicationsCommands = 'applications.commands';
 let webhookIncoming = 'webhook.incoming';
 
 let botAccess = allOf(bot);
@@ -23,7 +22,7 @@ export let discordActionScopes = {
   getAuditLog: botAccess,
   manageScheduledEvents: botAccess,
   manageAutoModeration: botAccess,
-  manageApplicationCommands: anyOf(applicationsCommands, bot),
+  manageApplicationCommands: botAccess,
   manageEmojis: botAccess,
   getCurrentUser: anyOf(identify, bot),
   openDmChannel: botAccess,
