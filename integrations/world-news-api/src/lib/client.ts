@@ -35,7 +35,7 @@ let articleSchema = z.object({
   summary: z.string(),
   url: z.string(),
   image: z.string().nullable(),
-  video: z.string().nullable(),
+  video: z.string().nullable().default(null),
   publish_date: z.string(),
   authors: z.array(z.string()),
   category: z.string().nullable(),
@@ -57,22 +57,22 @@ let extractSchema = z.object({
   title: z.string(),
   text: z.string(),
   url: z.string(),
-  image: z.string().nullable(),
+  image: z.string().nullable().default(null),
   images: z.array(
     z.object({
       url: z.string(),
-      width: z.number().nullable(),
-      height: z.number().nullable(),
+      width: z.number().nullable().default(null),
+      height: z.number().nullable().default(null),
       caption: z.string().nullable().optional(),
       title: z.string().nullable().optional()
     })
   ),
-  video: z.string().nullable(),
+  video: z.string().nullable().default(null),
   videos: z.array(
     z.object({
       url: z.string(),
       summary: z.string().nullable(),
-      duration: z.number().nullable(),
+      duration: z.number().nullable().default(null),
       thumbnail: z.string().nullable()
     })
   ),
@@ -217,7 +217,7 @@ export class Client {
         categories: params.categories,
         entities: params.entities,
         'location-filter': params.locationFilter,
-        sort: params.sort,
+        sort: params.sort === 'relevance' ? undefined : params.sort,
         'sort-direction': params.sortDirection,
         offset: params.offset,
         number: params.number
