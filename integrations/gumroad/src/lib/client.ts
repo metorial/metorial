@@ -1,4 +1,4 @@
-import { createAxios, pickDefined, setIfDefined } from 'slates';
+import { createAxios, isApiErrorRecord, pickDefined, setIfDefined } from 'slates';
 import { gumroadApiError, gumroadServiceError } from './errors';
 
 type GumroadData = Record<string, any>;
@@ -99,6 +99,16 @@ export class GumroadClient {
     }
 
     return data as T;
+  }
+
+  private unwrapDetail(data: GumroadData | undefined, entity: 'sale' | 'payout'): GumroadData {
+    let detail = this.unwrap(data, `get ${entity}`)[entity];
+    if (!isApiErrorRecord(detail)) {
+      throw gumroadServiceError(
+        `Gumroad did not return a ${entity} record. Check the ${entity} ID and try again.`
+      );
+    }
+    return detail;
   }
 
   // -- User --------------------------------------------------
@@ -508,7 +518,7 @@ export class GumroadClient {
   async getSale(saleId: string): Promise<any> {
     return this.request('get sale', async () => {
       let response = await this.axios.get(`/sales/${saleId}`);
-      return this.unwrap(response.data, 'get sale').sale;
+      return this.unwrapDetail(response.data, 'sale');
     });
   }
 
@@ -690,7 +700,7 @@ export class GumroadClient {
       let response = await this.axios.get(`/payouts/${payoutId}`, {
         params: queryParams
       });
-      return this.unwrap(response.data, 'get payout').payout;
+      return this.unwrapDetail(response.data, 'payout');
     });
   }
 
