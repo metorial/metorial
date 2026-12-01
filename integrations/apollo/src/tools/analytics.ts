@@ -6,6 +6,30 @@ import { spec } from '../spec';
 
 let recordSchema = z.record(z.string(), z.any());
 
+let metricSchema = z
+  .object({
+    value: z.string().describe('Apollo metric identifier, such as num_emails_sent'),
+    smart_datetime_reference: z
+      .string()
+      .describe('Date field for this metric from the Apollo metrics reference'),
+    smart_user_id_reference: z
+      .string()
+      .describe('User field for this metric from the Apollo metrics reference')
+  })
+  .passthrough();
+
+let dimensionSchema = z
+  .object({
+    name: z.string().describe('Apollo grouping dimension, such as smart_user_id')
+  })
+  .passthrough();
+
+let dateRangeSchema = z
+  .object({
+    modality: z.string().describe('Apollo date range preset, such as last_30_days')
+  })
+  .passthrough();
+
 export let queryAnalyticsReport = SlateTool.create(spec, {
   name: 'Query Analytics Report',
   key: 'query_analytics_report',
@@ -22,25 +46,31 @@ export let queryAnalyticsReport = SlateTool.create(spec, {
 })
   .input(
     z.object({
-      metrics: z.array(recordSchema).describe('Metric definitions to query'),
+      metrics: z.array(metricSchema).describe('Metric definitions to query'),
       groupBy: z
-        .array(recordSchema)
+        .array(dimensionSchema)
         .describe('Row grouping dimensions. Use an empty array for flat totals.'),
       pivotGroupBy: z
-        .array(recordSchema)
+        .array(dimensionSchema)
         .optional()
         .describe('Optional pivot column grouping dimension. Maximum one entry.'),
       sorts: z
         .array(recordSchema)
-        .describe('Sort definitions. Use an empty array for default ordering.'),
-      filters: recordSchema.describe('Filter map. Use an empty object for no filters.'),
+        .describe(
+          'Use a metric definition under metric and a boolean asc for the sort direction. Use an empty array for default ordering.'
+        ),
+      filters: recordSchema.describe(
+        'Filter map. Use an empty object for no filters. For custom_range, include smart_datetime_range with min and max dates in YYYY-MM-DD format.'
+      ),
       groupByTotalsSelected: z
         .boolean()
         .describe('Whether to include an aggregated totals row'),
       pivotGroupByTotalsSelected: z
         .boolean()
         .describe('Whether to include an aggregated pivot totals column'),
-      dateRanges: z.array(recordSchema).describe('Date range definitions. Maximum one entry.'),
+      dateRanges: z
+        .array(dateRangeSchema)
+        .describe('Date range definitions. Maximum one entry.'),
       skipGroupByValues: z
         .array(z.string())
         .optional()
