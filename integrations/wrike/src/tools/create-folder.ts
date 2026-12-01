@@ -34,7 +34,17 @@ export let createFolder = SlateTool.create(spec, {
           status: z
             .string()
             .optional()
-            .describe('Project status: Green, Yellow, Red, Completed, OnHold, Cancelled'),
+            .describe(
+              'Legacy project status such as Green or Completed. Provide either status or customStatusId.'
+            ),
+          customStatusId: z
+            .string()
+            .trim()
+            .min(1)
+            .optional()
+            .describe(
+              'Project workflow status ID. Call list_workflows to discover status IDs.'
+            ),
           startDate: z.string().optional().describe('Project start date (YYYY-MM-DD)'),
           endDate: z.string().optional().describe('Project end date (YYYY-MM-DD)')
         })
