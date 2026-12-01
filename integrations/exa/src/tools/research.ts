@@ -1,19 +1,26 @@
+import { goneError, ServiceError } from '@lowerdeck/error';
 import { SlateTool } from 'slates';
 import { z } from 'zod';
-import { ExaClient } from '../lib/client';
 import { spec } from '../spec';
+
+const researchMigration =
+  'Use Web Search with searchType "deep" for new searches, or Exa Agent for new asynchronous research.';
+
+async function rejectRetiredResearch(): Promise<never> {
+  throw new ServiceError(
+    goneError({
+      message: `Exa retired its Research API. Legacy research tasks are unavailable. ${researchMigration} See https://exa.ai/docs/reference/deprecations#research-api.`
+    })
+  );
+}
 
 export let createResearchTool = SlateTool.create(spec, {
   name: 'Create Research',
   key: 'create_research',
-  description: `Start an asynchronous in-depth web research task. Exa explores the web, gathers sources, and synthesizes findings into a structured report with citations.
-Creates a retained, billable task. A failed receipt does not prove the task was not created; inspect before retrying. Returns a research ID for polling the status. Use the **Get Research Status** tool to check completion and retrieve results.
-Optionally provide an output schema for structured JSON results.`,
-  instructions: [
-    'Research tasks run asynchronously and may take seconds to minutes depending on complexity.',
-    'Use "exa-research-fast" for quicker results, "exa-research" for balanced quality, or "exa-research-pro" for maximum depth.'
-  ],
+  description: `DEPRECATED — Exa retired Research task creation. ${researchMigration}`,
+  instructions: [researchMigration],
   tags: {
+    deprecated: true,
     readOnly: false
   }
 })
@@ -39,32 +46,16 @@ Optionally provide an output schema for structured JSON results.`,
       createdAt: z.number().describe('Creation timestamp in milliseconds')
     })
   )
-  .handleInvocation(async ctx => {
-    let client = new ExaClient(ctx.auth.token, ctx.input);
-
-    let response = await client.createResearch({
-      instructions: ctx.input.instructions,
-      model: ctx.input.model,
-      outputSchema: ctx.input.outputSchema
-    });
-
-    return {
-      output: {
-        researchId: response.researchId,
-        status: response.status,
-        createdAt: response.createdAt
-      },
-      message: `Research task **${response.researchId}** created with status: **${response.status}**. Poll with Get Research Status to retrieve results.`
-    };
-  })
+  .handleInvocation(rejectRetiredResearch)
   .build();
 
 export let getResearchTool = SlateTool.create(spec, {
   name: 'Get Research Status',
   key: 'get_research_status',
-  description: `Check the status of an asynchronous research task and retrieve its results when completed.
-Returns the current status, and when completed, the full research output with content and cost information.`,
+  description: `DEPRECATED — Exa retired Research task status and result retrieval. ${researchMigration}`,
+  instructions: [researchMigration],
   tags: {
+    deprecated: true,
     readOnly: true
   }
 })
@@ -92,22 +83,5 @@ Returns the current status, and when completed, the full research output with co
       finishedAt: z.number().optional().describe('Completion timestamp in milliseconds')
     })
   )
-  .handleInvocation(async ctx => {
-    let client = new ExaClient(ctx.auth.token, ctx.input);
-
-    let response = await client.getResearch(ctx.input.researchId);
-
-    return {
-      output: {
-        researchId: response.researchId,
-        status: response.status,
-        content: response.output?.content,
-        parsedOutput: response.output?.parsed,
-        error: response.error,
-        costTotal: response.costDollars?.total,
-        finishedAt: response.finishedAt
-      },
-      message: `Research **${response.researchId}** is **${response.status}**.${response.status === 'completed' ? ' Results are available.' : ''}`
-    };
-  })
+  .handleInvocation(rejectRetiredResearch)
   .build();

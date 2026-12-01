@@ -20,7 +20,6 @@ import {
   mapItem,
   monitorSchema,
   pageSchema,
-  researchSchema,
   searchSchema,
   teamSchema,
   websetSchema
@@ -164,24 +163,6 @@ export class ExaClient {
   async answer(params: AnswerParams) {
     text(params.query, 10000);
     return this.request('POST', '/answer', answerSchema, params);
-  }
-  async createResearch(params: CreateResearchParams) {
-    text(params.instructions, 4096);
-    return this.request('POST', '/research/v1', researchSchema, {
-      ...params,
-      model: params.model ?? 'exa-research-fast'
-    });
-  }
-  async getResearch(researchId: string) {
-    const result = await this.request(
-      'GET',
-      `/research/v1/${id(researchId)}`,
-      researchSchema,
-      undefined,
-      { stream: false }
-    );
-    requireValue(result.researchId === researchId, 'Exa returned a different research ID.');
-    return result;
   }
   async createWebset(params: CreateWebsetParams) {
     if (params.search) {
@@ -492,7 +473,7 @@ export class ExaClient {
     return result;
   }
   async getTeamInfo() {
-    return this.request('GET', '/v0/teams/me', teamSchema);
+    return this.request('GET', '/websets/v0/teams/me', teamSchema);
   }
 }
 
@@ -609,33 +590,6 @@ export interface AnswerResponse {
   answer: string;
   citations: AnswerCitation[];
   costDollars?: { total: number };
-}
-
-export interface CreateResearchParams {
-  instructions: string;
-  model?: 'exa-research-fast' | 'exa-research' | 'exa-research-pro';
-  outputSchema?: Record<string, unknown>;
-}
-
-export interface ResearchResponse {
-  researchId: string;
-  status: 'pending' | 'running' | 'completed' | 'failed' | 'canceled';
-  createdAt: number;
-  finishedAt?: number;
-  model?: string;
-  instructions?: string;
-  output?: {
-    content: string;
-    parsed?: Record<string, unknown>;
-  };
-  costDollars?: {
-    total: number;
-    numSearches?: number;
-    numPages?: number;
-    reasoningTokens?: number;
-  };
-  error?: string;
-  events?: Record<string, unknown>[];
 }
 
 // --- Webset Types ---
