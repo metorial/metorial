@@ -1,4 +1,4 @@
-import { SlateTool } from 'slates';
+import { createApiServiceError, SlateTool } from 'slates';
 import { z } from 'zod';
 import { Client } from '../lib/client';
 import { paginationFields } from '../lib/schemas';
@@ -39,7 +39,11 @@ export let listPlanningEntries = SlateTool.create(spec, {
   .input(
     z.object({
       ...paginationFields,
-      period: z.string().describe('Planning period (e.g., "2024-01" for January 2024)'),
+      period: z
+        .string()
+        .describe(
+          'Inclusive YYYY-MM-DD:YYYY-MM-DD date range or a full month in YYYY-MM format'
+        ),
       userId: z.number().optional().describe('Filter by user ID'),
       projectId: z.number().optional().describe('Filter by project ID'),
       dealId: z.number().optional().describe('Filter by deal ID')
@@ -53,7 +57,14 @@ export let listPlanningEntries = SlateTool.create(spec, {
   .handleInvocation(async ctx => {
     let client = new Client({ token: ctx.auth.token, domain: ctx.auth.domain });
 
-    let params: Record<string, any> = { period: ctx.input.period };
+    let period = ctx.input.period;
+    if (/^\d{4}-(?:0[1-9]|1[0-2])$/.test(period)) {
+      let endOfMonth = new Date(`${period}-01T00:00:00Z`);
+      endOfMonth.setUTCMonth(endOfMonth.getUTCMonth() + 1, 0);
+      period = `${period}-01:${endOfMonth.toISOString().slice(0, 10)}`;
+    }
+
+    let params: Record<string, any> = { period };
     if (ctx.input.page !== undefined) params.page = ctx.input.page;
     if (ctx.input.perPage !== undefined) params.per_page = ctx.input.perPage;
     if (ctx.input.userId) params.user_id = ctx.input.userId;
@@ -73,7 +84,7 @@ export let listPlanningEntries = SlateTool.create(spec, {
 export let createPlanningEntry = SlateTool.create(spec, {
   name: 'Create Planning Entry',
   key: 'create_planning_entry',
-  description: `Create a new resource planning entry to schedule a team member on a project or deal for a time period.`,
+  description: `Create a resource planning entry to schedule a team member. Provide exactly one project or deal ID.`,
   tags: {
     destructive: false
   }
@@ -84,13 +95,24 @@ export let createPlanningEntry = SlateTool.create(spec, {
       endsOn: z.string().describe('Planning end date (YYYY-MM-DD)'),
       hoursPerDay: z.number().describe('Planned hours per day'),
       userId: z.number().optional().describe('User ID to schedule'),
-      projectId: z.number().optional().describe('Project ID (required if no dealId)'),
-      dealId: z.number().optional().describe('Deal ID (required if no projectId)'),
+      projectId: z
+        .number()
+        .optional()
+        .describe('Project ID from List Projects. Omit when providing dealId.'),
+      dealId: z
+        .number()
+        .optional()
+        .describe('Deal ID from List Deals. Omit when providing projectId.'),
       comment: z.string().optional().describe('Planning entry comment')
     })
   )
   .output(planningEntryOutputSchema)
   .handleInvocation(async ctx => {
+    let { projectId, dealId } = ctx.input;
+    if ((projectId === undefined) === (dealId === undefined)) {
+      throw createApiServiceError('Provide exactly one of projectId or dealId.');
+    }
+
     let client = new Client({ token: ctx.auth.token, domain: ctx.auth.domain });
 
     let data: Record<string, any> = {
@@ -100,8 +122,8 @@ export let createPlanningEntry = SlateTool.create(spec, {
     };
 
     if (ctx.input.userId) data.user_id = ctx.input.userId;
-    if (ctx.input.projectId) data.project_id = ctx.input.projectId;
-    if (ctx.input.dealId) data.deal_id = ctx.input.dealId;
+    if (projectId !== undefined) data.project_id = projectId;
+    if (dealId !== undefined) data.deal_id = dealId;
     if (ctx.input.comment) data.comment = ctx.input.comment;
 
     let e = await client.createPlanningEntry(data);
