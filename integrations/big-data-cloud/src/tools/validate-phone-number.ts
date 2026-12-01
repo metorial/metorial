@@ -6,9 +6,9 @@ import { spec } from '../spec';
 export let validatePhoneNumberTool = SlateTool.create(spec, {
   name: 'Validate Phone Number',
   key: 'validate_phone_number',
-  description: `Validate and format an international phone number using the E.164 numbering plan. Returns whether the number is valid, its formatted representations (E.164, international, national), detected line type, estimated location, and country information.`,
+  description: `Validate a phone number using its country code and format it in E.164, international, and national forms. Returns validity, detected line type, estimated location, and country information.`,
   instructions: [
-    'Provide the country code (ISO 3166-1 Alpha-2, Alpha-3, or numeric) for best results. If omitted, the API will attempt to detect the country.',
+    'Provide countryCode for every lookup, including when phoneNumber is already in international format. Use ISO 3166-1 Alpha-2, Alpha-3, or numeric format.',
     'Line types include FIXED_LINE, MOBILE, TOLL_FREE, PREMIUM_RATE, VOIP, PAGER, and others.'
   ],
   tags: {
@@ -22,7 +22,7 @@ export let validatePhoneNumberTool = SlateTool.create(spec, {
         .string()
         .optional()
         .describe(
-          'Country code in ISO 3166-1 Alpha-2, Alpha-3, or numeric format (e.g. "US", "USA", "840")'
+          'Required for validation. Use an ISO 3166-1 Alpha-2, Alpha-3, or numeric country code, such as US, USA, or 840.'
         )
     })
   )

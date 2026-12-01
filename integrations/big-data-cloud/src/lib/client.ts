@@ -64,7 +64,14 @@ export class Client {
   }
 
   async phoneNumberValidate(params: { number: string; countryCode?: string }) {
-    return this.get('phone-number-validate', params);
+    let countryCode = params.countryCode?.trim();
+    if (!countryCode) {
+      throw createApiServiceError(
+        'Provide countryCode in ISO 3166-1 Alpha-2, Alpha-3, or numeric format, such as US, USA, or 840.',
+        { reason: 'invalid_input' }
+      );
+    }
+    return this.get('phone-number-validate', { number: params.number, countryCode });
   }
 
   async emailVerify(params: { emailAddress: string }) {

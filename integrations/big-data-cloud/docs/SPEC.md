@@ -13,7 +13,7 @@ API-key authentication has no OAuth refresh flow. There are no required account/
 | `geolocate_ip` | `/data/ip-geolocation-full` | Geographic location, country, network, confidence polygon and hazard report. |
 | `assess_ip_risk` | `/data/ip-geolocation-full` | Flattens hazard flags and exposes the full provider response as `raw`. `securityThreat` is descriptive text, not a low/moderate/high enum. |
 | `reverse_geocode` | `/data/reverse-geocode-with-timezone` | Locality and `timeZone` data for coordinates. Existing `timezone` output remains supported if supplied by the provider. |
-| `validate_phone_number` | `/data/phone-number-validate` | Sends `phoneNumber` as `number`, plus optional ISO country code. Returns validity and formats; no SMS or call is made. |
+| `validate_phone_number` | `/data/phone-number-validate` | Sends `phoneNumber` as `number` with the required ISO 3166-1 Alpha-2, Alpha-3, or numeric country code. Returns validity and number formats. |
 | `verify_email` | `/data/email-verify` | Syntax, domain mail-server and disposable/spam-domain checks; does not guarantee mailbox delivery. |
 | `lookup_asn` | `/data/asn-info-full` | Sends existing `limit` as provider `peersCap`, capped at 50; exposes totals and `confidenceArea` when available. |
 | `lookup_network` | `/data/network-by-ip` | Network registration, BGP prefix, address count and carriers. |
