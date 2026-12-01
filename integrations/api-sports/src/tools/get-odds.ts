@@ -73,7 +73,10 @@ export let getOddsTool = SlateTool.create(spec, {
       fixture: z.number().optional().describe('Fixture ID to get odds for'),
       league: z.number().optional().describe('League ID'),
       season: z.number().optional().describe('Season year'),
-      date: z.string().optional().describe('Date filter (YYYY-MM-DD)'),
+      date: z
+        .string()
+        .optional()
+        .describe('Date filter (YYYY-MM-DD). Football odds have a seven-day history.'),
       bookmaker: z.number().optional().describe('Filter by bookmaker ID'),
       bet: z.number().optional().describe('Filter by bet type ID'),
       page: z.number().optional().describe('Page number for paginated results'),

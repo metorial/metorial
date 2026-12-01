@@ -229,6 +229,18 @@ export class Client {
       throw createApiServiceError(
         'NBA uses named leagues. Replace league with nbaLeague from get_nba_leagues.'
       );
+    if (
+      this.opts.sport === 'football' &&
+      rest.league !== undefined &&
+      rest.season === undefined &&
+      teamId === undefined &&
+      rest.name === undefined &&
+      rest.country === undefined &&
+      rest.search === undefined
+    )
+      throw createApiServiceError(
+        'Provide a football season year from get_seasons when filtering teams by league alone.'
+      );
     const query = { ...rest, id: teamId, league: nbaLeague ?? rest.league };
     if (!['formula-1', 'mma', 'nba'].includes(this.opts.sport))
       requireFilter(query, ['id', 'name', 'league', 'country', 'search'], 'team discovery');
@@ -499,6 +511,16 @@ export class Client {
     season?: number;
   }) {
     requireFilter(params, ['id', 'game', 'team', 'season'], 'NBA player statistics');
+    if (
+      params.id !== undefined &&
+      params.game === undefined &&
+      params.team === undefined &&
+      params.season === undefined
+    ) {
+      throw createApiServiceError(
+        'For a lookup by player ID alone, add an NBA season year from get_seasons or a game ID.'
+      );
+    }
     return this.get('/players/statistics', params);
   }
   async getFootballSquads(params: { team?: number; player?: number }) {
