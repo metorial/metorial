@@ -22,7 +22,7 @@ export let deleteTask = SlateTool.create(spec, {
     })
   )
   .handleInvocation(async ctx => {
-    let client = new ClickUpClient(ctx.auth.token);
+    let client = new ClickUpClient(ctx.auth);
     await client.deleteTask(ctx.input.taskId);
 
     return {

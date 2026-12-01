@@ -35,7 +35,7 @@ export let getGoals = SlateTool.create(spec, {
     })
   )
   .handleInvocation(async ctx => {
-    let client = new ClickUpClient(ctx.auth.token);
+    let client = new ClickUpClient(ctx.auth);
     let goals = await client.getGoals(ctx.input.workspaceId, ctx.input.includeCompleted);
 
     return {
@@ -81,7 +81,7 @@ export let createGoal = SlateTool.create(spec, {
     })
   )
   .handleInvocation(async ctx => {
-    let client = new ClickUpClient(ctx.auth.token);
+    let client = new ClickUpClient(ctx.auth);
     let goal = await client.createGoal(ctx.input.workspaceId, {
       name: ctx.input.name,
       description: ctx.input.description,
@@ -127,7 +127,7 @@ export let updateGoal = SlateTool.create(spec, {
     })
   )
   .handleInvocation(async ctx => {
-    let client = new ClickUpClient(ctx.auth.token);
+    let client = new ClickUpClient(ctx.auth);
     let goal = await client.updateGoal(ctx.input.goalId, {
       name: ctx.input.name,
       description: ctx.input.description,
@@ -166,7 +166,7 @@ export let deleteGoal = SlateTool.create(spec, {
     })
   )
   .handleInvocation(async ctx => {
-    let client = new ClickUpClient(ctx.auth.token);
+    let client = new ClickUpClient(ctx.auth);
     await client.deleteGoal(ctx.input.goalId);
 
     return {

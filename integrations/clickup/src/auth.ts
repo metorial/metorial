@@ -1,5 +1,6 @@
 import { createAxios, SlateAuth } from 'slates';
 import { z } from 'zod';
+import { ClickUpClient } from './lib/client';
 import { clickupApiError } from './lib/errors';
 
 let axios = createAxios({
@@ -11,10 +12,23 @@ axios.interceptors.response.use(
   error => Promise.reject(clickupApiError(error))
 );
 
+let getProfile = async (token: string, authType: 'oauth' | 'personal_token') => {
+  let user = await new ClickUpClient({ token, authType }).getCurrentUser();
+  return {
+    profile: {
+      id: String(user.id),
+      name: user.username,
+      email: user.email,
+      imageUrl: user.profilePicture
+    }
+  };
+};
+
 export let auth = SlateAuth.create()
   .output(
     z.object({
-      token: z.string()
+      token: z.string(),
+      authType: z.enum(['oauth', 'personal_token']).optional()
     })
   )
   .addOauth({
@@ -45,28 +59,13 @@ export let auth = SlateAuth.create()
 
       return {
         output: {
-          token: response.data.access_token
+          token: response.data.access_token,
+          authType: 'oauth'
         }
       };
     },
 
-    getProfile: async (ctx: any) => {
-      let response = await axios.get('https://api.clickup.com/api/v2/user', {
-        headers: {
-          Authorization: ctx.output.token
-        }
-      });
-
-      let user = response.data.user;
-      return {
-        profile: {
-          id: String(user.id),
-          name: user.username,
-          email: user.email,
-          imageUrl: user.profilePicture
-        }
-      };
-    }
+    getProfile: (ctx: { output: { token: string } }) => getProfile(ctx.output.token, 'oauth')
   })
   .addTokenAuth({
     type: 'auth.token',
@@ -80,26 +79,12 @@ export let auth = SlateAuth.create()
     getOutput: async ctx => {
       return {
         output: {
-          token: ctx.input.token
+          token: ctx.input.token,
+          authType: 'personal_token'
         }
       };
     },
 
-    getProfile: async (ctx: any) => {
-      let response = await axios.get('https://api.clickup.com/api/v2/user', {
-        headers: {
-          Authorization: ctx.output.token
-        }
-      });
-
-      let user = response.data.user;
-      return {
-        profile: {
-          id: String(user.id),
-          name: user.username,
-          email: user.email,
-          imageUrl: user.profilePicture
-        }
-      };
-    }
+    getProfile: (ctx: { output: { token: string } }) =>
+      getProfile(ctx.output.token, 'personal_token')
   });

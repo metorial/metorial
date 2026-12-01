@@ -28,7 +28,7 @@ export let getSpaceTags = SlateTool.create(spec, {
     })
   )
   .handleInvocation(async ctx => {
-    let client = new ClickUpClient(ctx.auth.token);
+    let client = new ClickUpClient(ctx.auth);
     let tagList = await client.getSpaceTags(ctx.input.spaceId);
 
     return {
@@ -66,7 +66,7 @@ export let createSpaceTag = SlateTool.create(spec, {
     })
   )
   .handleInvocation(async ctx => {
-    let client = new ClickUpClient(ctx.auth.token);
+    let client = new ClickUpClient(ctx.auth);
     await client.createSpaceTag(ctx.input.spaceId, {
       name: ctx.input.tagName,
       tagFg: ctx.input.tagForegroundColor,
@@ -104,7 +104,7 @@ export let updateSpaceTag = SlateTool.create(spec, {
     })
   )
   .handleInvocation(async ctx => {
-    let client = new ClickUpClient(ctx.auth.token);
+    let client = new ClickUpClient(ctx.auth);
     let nextName = ctx.input.newTagName ?? ctx.input.tagName;
     await client.updateSpaceTag(ctx.input.spaceId, ctx.input.tagName, {
       name: nextName,
@@ -142,7 +142,7 @@ export let deleteSpaceTag = SlateTool.create(spec, {
     })
   )
   .handleInvocation(async ctx => {
-    let client = new ClickUpClient(ctx.auth.token);
+    let client = new ClickUpClient(ctx.auth);
     await client.deleteSpaceTag(ctx.input.spaceId, ctx.input.tagName);
 
     return {

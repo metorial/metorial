@@ -30,7 +30,7 @@ export let getCustomFields = SlateTool.create(spec, {
     })
   )
   .handleInvocation(async ctx => {
-    let client = new ClickUpClient(ctx.auth.token);
+    let client = new ClickUpClient(ctx.auth);
     let fields = await client.getAccessibleCustomFields(ctx.input.listId);
 
     return {
@@ -76,7 +76,7 @@ export let setCustomFieldValue = SlateTool.create(spec, {
     })
   )
   .handleInvocation(async ctx => {
-    let client = new ClickUpClient(ctx.auth.token);
+    let client = new ClickUpClient(ctx.auth);
     await client.setCustomFieldValue(ctx.input.taskId, ctx.input.fieldId, ctx.input.value);
 
     return {
@@ -106,7 +106,7 @@ export let removeCustomFieldValue = SlateTool.create(spec, {
     })
   )
   .handleInvocation(async ctx => {
-    let client = new ClickUpClient(ctx.auth.token);
+    let client = new ClickUpClient(ctx.auth);
     await client.removeCustomFieldValue(ctx.input.taskId, ctx.input.fieldId);
 
     return {

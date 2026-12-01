@@ -34,7 +34,7 @@ export let getLists = SlateTool.create(spec, {
     })
   )
   .handleInvocation(async ctx => {
-    let client = new ClickUpClient(ctx.auth.token);
+    let client = new ClickUpClient(ctx.auth);
     let lists: any[];
 
     if (ctx.input.folderId) {
@@ -86,7 +86,7 @@ export let createList = SlateTool.create(spec, {
     })
   )
   .handleInvocation(async ctx => {
-    let client = new ClickUpClient(ctx.auth.token);
+    let client = new ClickUpClient(ctx.auth);
     let list: any;
 
     let data = {
@@ -138,7 +138,7 @@ export let updateList = SlateTool.create(spec, {
     })
   )
   .handleInvocation(async ctx => {
-    let client = new ClickUpClient(ctx.auth.token);
+    let client = new ClickUpClient(ctx.auth);
     let list = await client.updateList(ctx.input.listId, {
       name: ctx.input.name,
       content: ctx.input.content,
@@ -175,7 +175,7 @@ export let deleteList = SlateTool.create(spec, {
     })
   )
   .handleInvocation(async ctx => {
-    let client = new ClickUpClient(ctx.auth.token);
+    let client = new ClickUpClient(ctx.auth);
     await client.deleteList(ctx.input.listId);
 
     return {

@@ -72,7 +72,7 @@ export let createChecklist = SlateTool.create(spec, {
   )
   .output(checklistOutput)
   .handleInvocation(async ctx => {
-    let client = new ClickUpClient(ctx.auth.token);
+    let client = new ClickUpClient(ctx.auth);
     let checklist = await client.createChecklist(ctx.input.taskId, ctx.input.name);
 
     return {
@@ -104,7 +104,7 @@ export let updateChecklist = SlateTool.create(spec, {
     })
   )
   .handleInvocation(async ctx => {
-    let client = new ClickUpClient(ctx.auth.token);
+    let client = new ClickUpClient(ctx.auth);
     await client.updateChecklist(ctx.input.checklistId, {
       name: ctx.input.name,
       position: ctx.input.position
@@ -139,7 +139,7 @@ export let deleteChecklist = SlateTool.create(spec, {
     })
   )
   .handleInvocation(async ctx => {
-    let client = new ClickUpClient(ctx.auth.token);
+    let client = new ClickUpClient(ctx.auth);
     await client.deleteChecklist(ctx.input.checklistId);
 
     return {
@@ -171,7 +171,7 @@ export let createChecklistItem = SlateTool.create(spec, {
     })
   )
   .handleInvocation(async ctx => {
-    let client = new ClickUpClient(ctx.auth.token);
+    let client = new ClickUpClient(ctx.auth);
     let checklist = await client.createChecklistItem(
       ctx.input.checklistId,
       ctx.input.name,
@@ -225,7 +225,7 @@ export let updateChecklistItem = SlateTool.create(spec, {
     })
   )
   .handleInvocation(async ctx => {
-    let client = new ClickUpClient(ctx.auth.token);
+    let client = new ClickUpClient(ctx.auth);
     let checklist = await client.updateChecklistItem(
       ctx.input.checklistId,
       ctx.input.checklistItemId,
@@ -273,7 +273,7 @@ export let deleteChecklistItem = SlateTool.create(spec, {
     })
   )
   .handleInvocation(async ctx => {
-    let client = new ClickUpClient(ctx.auth.token);
+    let client = new ClickUpClient(ctx.auth);
     await client.deleteChecklistItem(ctx.input.checklistId, ctx.input.checklistItemId);
 
     return {

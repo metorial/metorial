@@ -31,7 +31,7 @@ export let getTaskComments = SlateTool.create(spec, {
     })
   )
   .handleInvocation(async ctx => {
-    let client = new ClickUpClient(ctx.auth.token);
+    let client = new ClickUpClient(ctx.auth);
     let comments = await client.getTaskComments(ctx.input.taskId);
 
     return {
@@ -72,7 +72,7 @@ export let createComment = SlateTool.create(spec, {
     })
   )
   .handleInvocation(async ctx => {
-    let client = new ClickUpClient(ctx.auth.token);
+    let client = new ClickUpClient(ctx.auth);
     let result = await client.createTaskComment(ctx.input.taskId, {
       commentText: ctx.input.commentText,
       assignee: ctx.input.assignee,
@@ -111,7 +111,7 @@ export let updateComment = SlateTool.create(spec, {
     })
   )
   .handleInvocation(async ctx => {
-    let client = new ClickUpClient(ctx.auth.token);
+    let client = new ClickUpClient(ctx.auth);
     await client.updateComment(ctx.input.commentId, {
       commentText: ctx.input.commentText,
       assignee: ctx.input.assignee,
@@ -147,7 +147,7 @@ export let deleteComment = SlateTool.create(spec, {
     })
   )
   .handleInvocation(async ctx => {
-    let client = new ClickUpClient(ctx.auth.token);
+    let client = new ClickUpClient(ctx.auth);
     await client.deleteComment(ctx.input.commentId);
 
     return {

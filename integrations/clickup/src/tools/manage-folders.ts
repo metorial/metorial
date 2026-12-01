@@ -30,7 +30,7 @@ export let getFolders = SlateTool.create(spec, {
     })
   )
   .handleInvocation(async ctx => {
-    let client = new ClickUpClient(ctx.auth.token);
+    let client = new ClickUpClient(ctx.auth);
     let folders = await client.getFolders(ctx.input.spaceId, ctx.input.archived);
 
     return {
@@ -68,7 +68,7 @@ export let createFolder = SlateTool.create(spec, {
     })
   )
   .handleInvocation(async ctx => {
-    let client = new ClickUpClient(ctx.auth.token);
+    let client = new ClickUpClient(ctx.auth);
     let folder = await client.createFolder(ctx.input.spaceId, { name: ctx.input.name });
 
     return {
@@ -102,7 +102,7 @@ export let updateFolder = SlateTool.create(spec, {
     })
   )
   .handleInvocation(async ctx => {
-    let client = new ClickUpClient(ctx.auth.token);
+    let client = new ClickUpClient(ctx.auth);
     let folder = await client.updateFolder(ctx.input.folderId, { name: ctx.input.name });
 
     return {
@@ -134,7 +134,7 @@ export let deleteFolder = SlateTool.create(spec, {
     })
   )
   .handleInvocation(async ctx => {
-    let client = new ClickUpClient(ctx.auth.token);
+    let client = new ClickUpClient(ctx.auth);
     await client.deleteFolder(ctx.input.folderId);
 
     return {

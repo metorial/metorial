@@ -61,7 +61,7 @@ export let createTask = SlateTool.create(spec, {
     })
   )
   .handleInvocation(async ctx => {
-    let client = new ClickUpClient(ctx.auth.token);
+    let client = new ClickUpClient(ctx.auth);
 
     let task = await client.createTask(ctx.input.listId, {
       name: ctx.input.name,
