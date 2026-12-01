@@ -376,10 +376,12 @@ export class Client {
             serialize: p =>
               Object.entries(p)
                 .filter(([, v]) => v !== undefined)
-                .map(
-                  ([k, v]) =>
-                    `${atom(k)}=${['search', 'campaigns', 'accounts', 'creatives', 'campaignGroups', 'dateRange', 'owner', 'leadType', 'submittedAtTimeRange', 'versionedLeadGenFormUrn'].includes(k) ? String(v) : atom(String(v))}`
-                )
+                .map(([k, v]) => {
+                  if (path === '/rest/adAnalytics' && k === 'fields') {
+                    return `${atom(k)}=${String(v).split(',').map(atom).join(',')}`;
+                  }
+                  return `${atom(k)}=${['search', 'campaigns', 'accounts', 'creatives', 'campaignGroups', 'dateRange', 'owner', 'leadType', 'submittedAtTimeRange', 'versionedLeadGenFormUrn'].includes(k) ? String(v) : atom(String(v))}`;
+                })
                 .join('&')
           }
         }),
