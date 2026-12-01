@@ -1,4 +1,4 @@
-import { badRequestError, ServiceError } from '@lowerdeck/error';
+import { badRequestError, createError, ServiceError } from '@lowerdeck/error';
 
 type ErrorResponse = {
   status?: number;
@@ -74,6 +74,17 @@ let extractXeroMessage = (error: unknown) => {
 
 export let xeroServiceError = (message: string) =>
   new ServiceError(badRequestError({ message }));
+
+export let invalidBankTransferResponse = (upstreamStatus?: number) =>
+  new ServiceError(
+    createError({
+      code: 'invalid_upstream_response',
+      status: 502,
+      message: 'Xero returned an invalid response for the requested bank transfer.',
+      reason: 'xero_api_error',
+      upstreamStatus
+    })
+  );
 
 export let xeroApiError = (error: unknown, operation = 'request') => {
   if (error instanceof ServiceError) {
