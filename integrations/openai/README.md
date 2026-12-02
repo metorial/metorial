@@ -14,7 +14,7 @@ Generate a response using the OpenAI Responses API, the primary gateway for all 
 
 ### Generate Image
 
-Generate images from text prompts using OpenAI's image generation models (e.g. DALL·E 3, gpt-image-1). Returns generated image content as Slate attachments when the API returns base64 data. Supports configurable size, quality, and style.
+Generate downloadable PNG images from a text prompt with a GPT image model. The default is gpt-image-2.6-flare. Choose the size and quality, and describe the desired style in the prompt.
 
 ### Generate Text
 

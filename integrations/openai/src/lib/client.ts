@@ -293,31 +293,16 @@ export class Client {
 
   async createImage(params: {
     prompt: string;
-    model?: string;
+    model: string;
     n?: number;
     quality?: string;
-    responseFormat?: string;
     size?: string;
-    style?: string;
     user?: string;
-  }): Promise<any> {
-    let usesGptImageModelOrOptions =
-      params.model?.startsWith('gpt-image-') ||
-      ['low', 'medium', 'high', 'auto'].includes(params.quality ?? '');
-
-    let body: Record<string, any> = {
-      prompt: params.prompt
-    };
-
-    if (params.model !== undefined) body.model = params.model;
-    if (params.n !== undefined) body.n = params.n;
-    if (params.quality !== undefined) body.quality = params.quality;
-    if (params.responseFormat !== undefined && !usesGptImageModelOrOptions) {
-      body.response_format = params.responseFormat;
-    }
-    if (params.size !== undefined) body.size = params.size;
-    if (params.style !== undefined) body.style = params.style;
-    if (params.user !== undefined) body.user = params.user;
+  }): Promise<{
+    created: number;
+    data?: { b64_json?: string; revised_prompt?: string; url?: string }[];
+  }> {
+    let body = { ...params, output_format: 'png' };
 
     let response = await this.axios.post('/images/generations', body);
     return response.data;
