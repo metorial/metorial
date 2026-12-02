@@ -51,65 +51,21 @@ export let getPersons = SlateTool.create(spec, {
     })
   )
   .handleInvocation(async ctx => {
-    let client = createClient(ctx);
-
-    if (ctx.input.personId) {
-      let result = await client.getPerson(ctx.input.personId);
-      let p = result?.data;
+    const result = await createClient(ctx).getPersons(ctx.input);
+    let persons = result.rows.map((p: any) => {
       let primaryEmail =
-        p?.primary_email ??
-        (Array.isArray(p?.email) ? p.email.find((e: any) => e.primary)?.value : null);
-      let primaryPhone = Array.isArray(p?.phone)
-        ? p.phone.find((ph: any) => ph.primary)?.value
-        : null;
-
-      return {
-        output: {
-          persons: p
-            ? [
-                {
-                  personId: p.id,
-                  name: p.name,
-                  primaryEmail,
-                  primaryPhone,
-                  organizationName: p.org_id?.name ?? null,
-                  organizationId: p.org_id?.value ?? null,
-                  ownerName: p.owner_id?.name,
-                  openDealsCount: p.open_deals_count,
-                  addTime: p.add_time,
-                  updateTime: p.update_time
-                }
-              ]
-            : [],
-          totalCount: p ? 1 : 0
-        },
-        message: p ? `Found person **"${p.name}"** (ID: ${p.id}).` : 'Person not found.'
-      };
-    }
-
-    let result = await client.getPersons({
-      start: ctx.input.start,
-      limit: ctx.input.limit,
-      filterId: ctx.input.filterId,
-      sort: ctx.input.sort
-    });
-
-    let persons = (result?.data || []).map((p: any) => {
-      let primaryEmail =
-        p?.primary_email ??
-        (Array.isArray(p?.email) ? p.email.find((e: any) => e.primary)?.value : null);
-      let primaryPhone = Array.isArray(p?.phone)
-        ? p.phone.find((ph: any) => ph.primary)?.value
-        : null;
+        p.emails?.find((email: { primary: boolean }) => email.primary)?.value ?? null;
+      let primaryPhone =
+        p.phones?.find((phone: { primary: boolean }) => phone.primary)?.value ?? null;
 
       return {
         personId: p.id,
         name: p.name,
         primaryEmail,
         primaryPhone,
-        organizationName: p.org_id?.name ?? p.org_name ?? null,
-        organizationId: p.org_id?.value ?? null,
-        ownerName: p.owner_id?.name ?? p.owner_name,
+        organizationName: p.org_name ?? null,
+        organizationId: p.org_id ?? null,
+        ownerName: p.owner_name,
         openDealsCount: p.open_deals_count,
         addTime: p.add_time,
         updateTime: p.update_time
@@ -119,9 +75,14 @@ export let getPersons = SlateTool.create(spec, {
     return {
       output: {
         persons,
-        totalCount: result?.additional_data?.pagination?.total_count,
-        hasMore: result?.additional_data?.pagination?.more_items_in_collection ?? false
+        totalCount: result.totalCount,
+        hasMore: result.hasMore
       },
-      message: `Found **${persons.length}** person(s).`
+      message:
+        ctx.input.personId !== undefined
+          ? persons[0]
+            ? `Found person **"${persons[0].name}"** (ID: ${persons[0].personId}).`
+            : 'Person not found.'
+          : `Found **${persons.length}** person(s).`
     };
   });
