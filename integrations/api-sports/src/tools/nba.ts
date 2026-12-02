@@ -78,15 +78,20 @@ export const getNbaPlayerStatisticsTool = SlateTool.create(spec, {
   key: 'get_nba_player_statistics',
   name: 'Get NBA Player Statistics',
   description:
-    'Retrieve original NBA player game statistics by player, game, team or season, including points, minutes, shooting, rebounds and assists. Provide at least one filter.',
+    'Retrieve NBA player game statistics by player, game, team or season, including points, minutes, shooting, rebounds and assists. For a lookup by player ID alone, add a season.',
   tags: { readOnly: true }
 })
   .input(
     z.object({
-      id: z.number().optional().describe('Player ID from get_player_stats with sport nba'),
+      id: z
+        .number()
+        .optional()
+        .describe(
+          'Player ID from get_player_stats with sport nba. Add season for ID-only lookups.'
+        ),
       game: z.number().optional().describe('Game ID from get_fixtures with sport nba'),
       team: z.number().optional(),
-      season: z.number().optional()
+      season: z.number().optional().describe('Four-digit year from get_seasons with sport nba')
     })
   )
   .output(rawOutput)

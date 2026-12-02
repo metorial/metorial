@@ -72,7 +72,7 @@ export let getTask = SlateTool.create(spec, {
     })
   )
   .handleInvocation(async ctx => {
-    let client = new ClickUpClient(ctx.auth.token);
+    let client = new ClickUpClient(ctx.auth);
     let task = await client.getTask(ctx.input.taskId, {
       includeSubtasks: ctx.input.includeSubtasks
     });

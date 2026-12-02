@@ -37,7 +37,7 @@ export let joinIds = (...values: (string | string[] | undefined)[]) => {
   return ids.length > 0 ? Array.from(new Set(ids)).join(',') : undefined;
 };
 
-let UUID_PATTERN = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+export const UUID_PATTERN = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 export let joinUuids = (label: string, values: string[] | undefined) => {
   let invalid = (values ?? [])

@@ -64,7 +64,7 @@ export let searchTasks = SlateTool.create(spec, {
     })
   )
   .handleInvocation(async ctx => {
-    let client = new ClickUpClient(ctx.auth.token);
+    let client = new ClickUpClient(ctx.auth);
     let result = await client.searchTasks(ctx.input.workspaceId, {
       page: ctx.input.page,
       orderBy: ctx.input.orderBy,

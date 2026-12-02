@@ -20,7 +20,7 @@ let teamSchema = z.object({
 export let searchTeamsTool = SlateTool.create(spec, {
   name: 'Search Teams',
   key: 'search_teams',
-  description: `Search for teams across any supported sport. Filter by league, country, or name. Returns team details including venue information and logos. Use this to discover team IDs for use with other tools.`,
+  description: `Search for teams across any supported sport. Filter by league, country, or name. For a football league-only search, add the season year. Returns team details including venue information and logos. Use this to discover team IDs for use with other tools.`,
   tags: {
     readOnly: true
   }
@@ -56,8 +56,11 @@ export let searchTeamsTool = SlateTool.create(spec, {
         ),
       teamId: z.number().optional().describe('Get a specific team by ID'),
       name: z.string().optional().describe('Exact team name to search for'),
-      league: z.number().optional().describe('League ID to filter teams by'),
-      season: z.number().optional().describe('Season year'),
+      league: z
+        .number()
+        .optional()
+        .describe('League ID. Add season for a football league-only search.'),
+      season: z.number().optional().describe('Season year from get_seasons'),
       country: z.string().optional().describe('Country name to filter teams by'),
       search: z.string().optional().describe('Search term (minimum 3 characters)')
     })

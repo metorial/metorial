@@ -60,7 +60,7 @@ export let updateTask = SlateTool.create(spec, {
     })
   )
   .handleInvocation(async ctx => {
-    let client = new ClickUpClient(ctx.auth.token);
+    let client = new ClickUpClient(ctx.auth);
 
     let assignees: { add?: number[]; rem?: number[] } | undefined;
     if (ctx.input.addAssignees || ctx.input.removeAssignees) {

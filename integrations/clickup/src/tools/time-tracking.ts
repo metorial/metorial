@@ -48,7 +48,7 @@ export let getTimeEntries = SlateTool.create(spec, {
     })
   )
   .handleInvocation(async ctx => {
-    let client = new ClickUpClient(ctx.auth.token);
+    let client = new ClickUpClient(ctx.auth);
     let entries = await client.getTimeEntries(ctx.input.workspaceId, {
       startDate: ctx.input.startDate ? Number(ctx.input.startDate) : undefined,
       endDate: ctx.input.endDate ? Number(ctx.input.endDate) : undefined,
@@ -104,7 +104,7 @@ export let createTimeEntry = SlateTool.create(spec, {
     })
   )
   .handleInvocation(async ctx => {
-    let client = new ClickUpClient(ctx.auth.token);
+    let client = new ClickUpClient(ctx.auth);
     let entry = await client.createTimeEntry(ctx.input.workspaceId, {
       start: Number(ctx.input.start),
       duration: ctx.input.duration,
@@ -153,7 +153,7 @@ export let updateTimeEntry = SlateTool.create(spec, {
     })
   )
   .handleInvocation(async ctx => {
-    let client = new ClickUpClient(ctx.auth.token);
+    let client = new ClickUpClient(ctx.auth);
     let entry = await client.updateTimeEntry(ctx.input.workspaceId, ctx.input.timeEntryId, {
       start: ctx.input.start ? Number(ctx.input.start) : undefined,
       end: ctx.input.end ? Number(ctx.input.end) : undefined,
@@ -195,7 +195,7 @@ export let deleteTimeEntry = SlateTool.create(spec, {
     })
   )
   .handleInvocation(async ctx => {
-    let client = new ClickUpClient(ctx.auth.token);
+    let client = new ClickUpClient(ctx.auth);
     await client.deleteTimeEntry(ctx.input.workspaceId, ctx.input.timeEntryId);
 
     return {
@@ -230,7 +230,7 @@ export let getRunningTimer = SlateTool.create(spec, {
     })
   )
   .handleInvocation(async ctx => {
-    let client = new ClickUpClient(ctx.auth.token);
+    let client = new ClickUpClient(ctx.auth);
     let entry = await client.getRunningTimer(ctx.input.workspaceId, ctx.input.assignee);
 
     return {
@@ -270,7 +270,7 @@ export let startTimer = SlateTool.create(spec, {
     })
   )
   .handleInvocation(async ctx => {
-    let client = new ClickUpClient(ctx.auth.token);
+    let client = new ClickUpClient(ctx.auth);
     let entry = await client.startTimer(ctx.input.workspaceId, {
       taskId: ctx.input.taskId,
       description: ctx.input.description,
@@ -307,7 +307,7 @@ export let stopTimer = SlateTool.create(spec, {
     })
   )
   .handleInvocation(async ctx => {
-    let client = new ClickUpClient(ctx.auth.token);
+    let client = new ClickUpClient(ctx.auth);
     let entry = await client.stopTimer(ctx.input.workspaceId);
 
     return {

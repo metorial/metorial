@@ -15,6 +15,23 @@ import type {
   WrikeWorkflow
 } from './types';
 
+type ProjectSettings = {
+  ownerIds?: string[];
+  status?: string;
+  customStatusId?: string;
+  startDate?: string;
+  endDate?: string;
+};
+
+let validateProjectStatus = (project: ProjectSettings | undefined) => {
+  if (project?.status !== undefined && project.customStatusId !== undefined) {
+    throw createApiServiceError(
+      'Provide either a project workflow status ID or a legacy project status.',
+      { reason: 'invalid_project_status' }
+    );
+  }
+};
+
 export class WrikeClient {
   private axios: ReturnType<typeof createAuthenticatedAxios>;
 
@@ -231,14 +248,10 @@ export class WrikeClient {
       metadata?: Array<{ key: string; value: string }>;
       customFields?: Array<{ id: string; value: string }>;
       customColumns?: string[];
-      project?: {
-        ownerIds?: string[];
-        status?: string;
-        startDate?: string;
-        endDate?: string;
-      };
+      project?: ProjectSettings;
     }
   ): Promise<WrikeFolder> {
+    validateProjectStatus(data.project);
     let response = await this.write<WrikeFolder>(
       'post',
       `/folders/${parentFolderId}/folders`,
@@ -260,14 +273,10 @@ export class WrikeClient {
       customFields?: Array<{ id: string; value: string }>;
       customColumns?: string[];
       restore?: boolean;
-      project?: {
-        ownerIds?: string[];
-        status?: string;
-        startDate?: string;
-        endDate?: string;
-      };
+      project?: ProjectSettings;
     }
   ): Promise<WrikeFolder> {
+    validateProjectStatus(data.project);
     let response = await this.write<WrikeFolder>('put', `/folders/${folderId}`, data);
     return response;
   }
@@ -306,12 +315,22 @@ export class WrikeClient {
       url = `/folders/${params.folderId}/comments`;
     }
 
+    let scoped = url !== '/comments';
+    let limit = params?.limit;
+    if (limit !== undefined && (!Number.isSafeInteger(limit) || limit < 0)) {
+      throw createApiServiceError('Provide a nonnegative whole number for limit.', {
+        reason: 'invalid_comment_limit'
+      });
+    }
+
     let queryParams: Record<string, string> = {};
-    if (params?.limit) queryParams.limit = String(params.limit);
+    if (!scoped && limit) queryParams.limit = String(limit);
     if (params?.plainText !== undefined) queryParams.plainText = String(params.plainText);
 
-    let response = await this.axios.get(url, { params: queryParams });
-    return response.data;
+    let { data } = await this.axios.get<WrikeResponse<WrikeComment>>(url, {
+      params: queryParams
+    });
+    return scoped && limit ? { ...data, data: data.data.slice(0, limit) } : data;
   }
 
   async createComment(params: {

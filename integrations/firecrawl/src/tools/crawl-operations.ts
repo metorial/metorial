@@ -1,6 +1,7 @@
 import { SlateTool } from 'slates';
 import { z } from 'zod';
 import { Client } from '../lib/client';
+import { firecrawlServiceError } from '../lib/errors';
 import { spec } from '../spec';
 import { buildNestedScrapeOptions, commonScrapeInputShape } from './shared';
 
@@ -81,10 +82,10 @@ export let getCrawlErrorsTool = SlateTool.create(spec, {
 export let previewCrawlParamsTool = SlateTool.create(spec, {
   name: 'Preview Crawl Params',
   key: 'preview_crawl_params',
-  description: `Preview Firecrawl crawl parameters generated from a prompt and explicit crawl options without starting a crawl job.`,
+  description: `Preview Firecrawl crawl settings generated from a URL and a natural-language prompt before starting a crawl.`,
   instructions: [
-    'Use this to inspect prompt-generated crawl settings before starting a crawl.',
-    'Explicit parameters override generated equivalents.'
+    'Provide both url and prompt to preview generated crawl settings.',
+    'Set explicit crawl and scrape options in Crawl Website.'
   ],
   tags: {
     readOnly: true
@@ -93,7 +94,10 @@ export let previewCrawlParamsTool = SlateTool.create(spec, {
   .input(
     z.object({
       url: z.string().optional().describe('The base URL to preview crawl settings for'),
-      prompt: z.string().optional().describe('Natural-language crawl parameter prompt'),
+      prompt: z
+        .string()
+        .optional()
+        .describe('Natural-language crawl parameter prompt of up to 10,000 characters'),
       limit: z.number().optional().describe('Maximum number of pages to crawl'),
       maxDiscoveryDepth: z.number().optional().describe('Maximum discovery depth'),
       includePaths: z.array(z.string()).optional().describe('URL pathname regexes to include'),
@@ -111,11 +115,23 @@ export let previewCrawlParamsTool = SlateTool.create(spec, {
     })
   )
   .handleInvocation(async ctx => {
+    let url = z.url().safeParse(ctx.input.url);
+    let { prompt } = ctx.input;
+
+    if (!url.success) {
+      throw firecrawlServiceError('Provide a valid url to preview crawl parameters.');
+    }
+    if (prompt === undefined || prompt.length > 10_000) {
+      throw firecrawlServiceError(
+        'Provide a prompt of up to 10,000 characters to preview crawl parameters.'
+      );
+    }
+
     let client = new Client({ token: ctx.auth.token });
     let scrapeOptions = buildNestedScrapeOptions(ctx.input);
     let result = await client.previewCrawlParams({
-      url: ctx.input.url,
-      prompt: ctx.input.prompt,
+      url: url.data,
+      prompt,
       limit: ctx.input.limit,
       maxDiscoveryDepth: ctx.input.maxDiscoveryDepth,
       includePaths: ctx.input.includePaths,

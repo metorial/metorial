@@ -102,7 +102,12 @@ export let searchNewsTool = SlateTool.create(spec, {
         .string()
         .optional()
         .describe('Geo filter: "latitude,longitude,radiusKm" (e.g. "51.509865,-0.118092,15")'),
-      sort: z.enum(['relevance', 'publish-time']).optional().describe('Sort order'),
+      sort: z
+        .enum(['relevance', 'publish-time'])
+        .optional()
+        .describe(
+          'Use relevance for the default result order or publish-time to sort by date'
+        ),
       sortDirection: z.enum(['ASC', 'DESC']).optional().describe('Sort direction'),
       offset: z.number().min(0).max(100000).optional().describe('Number of results to skip'),
       maxResults: z

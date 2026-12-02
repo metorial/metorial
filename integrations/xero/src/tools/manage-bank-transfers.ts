@@ -1,6 +1,6 @@
 import { SlateTool } from '@slates/provider';
 import { z } from 'zod';
-import { xeroServiceError } from '../lib/errors';
+import { invalidBankTransferResponse, xeroServiceError } from '../lib/errors';
 import { createClientFromContext } from '../lib/helpers';
 import { spec } from '../spec';
 
@@ -115,6 +115,9 @@ export let getBankTransfer = SlateTool.create(spec, {
     let client = createClientFromContext(ctx);
     let transfer = await client.getBankTransfer(ctx.input.bankTransferId);
     let output = mapBankTransfer(transfer);
+    if (!bankTransferOutputSchema.safeParse(output).success) {
+      throw invalidBankTransferResponse();
+    }
 
     return {
       output,

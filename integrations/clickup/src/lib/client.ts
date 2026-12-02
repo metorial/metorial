@@ -3,14 +3,32 @@ import { clickupApiError } from './errors';
 
 let encodePathSegment = (value: string) => encodeURIComponent(value);
 
+type ClickUpAuth = {
+  token: string;
+  authType?: 'oauth' | 'personal_token';
+};
+
+let authorizationHeader = ({ token, authType }: ClickUpAuth) => {
+  let trimmedToken = token.trim();
+  let bearer = /^Bearer[ \t]+(.+)$/i.exec(trimmedToken);
+  let credential = bearer?.[1] ?? trimmedToken;
+
+  if (authType === 'oauth') return `Bearer ${credential}`;
+  // Saved connections without authType still have ClickUp's personal token prefix.
+  if (credential.startsWith('pk_') || (authType === 'personal_token' && !bearer)) {
+    return credential;
+  }
+  return `Bearer ${credential}`;
+};
+
 export class ClickUpClient {
   private axios: ReturnType<typeof createAxios>;
 
-  constructor(token: string) {
+  constructor(auth: ClickUpAuth) {
     this.axios = createAxios({
       baseURL: 'https://api.clickup.com/api/v2',
       headers: {
-        Authorization: token,
+        Authorization: authorizationHeader(auth),
         'Content-Type': 'application/json'
       }
     });
@@ -19,6 +37,11 @@ export class ClickUpClient {
       response => response,
       error => Promise.reject(clickupApiError(error))
     );
+  }
+
+  async getCurrentUser() {
+    let response = await this.axios.get('/user');
+    return response.data.user;
   }
 
   // ── Workspaces (Teams) ──

@@ -1,4 +1,4 @@
-import { SlateTool } from 'slates';
+import { createApiServiceError, SlateTool } from 'slates';
 import { z } from 'zod';
 import { Client } from '../lib/client';
 import { spec } from '../spec';
@@ -17,7 +17,8 @@ let campaignSchema = z.object({
 export let listCampaigns = SlateTool.create(spec, {
   name: 'List Campaigns',
   key: 'list_campaigns',
-  description: `Retrieve a paginated list of broadcast campaigns. Campaigns are used to send template messages to targeted groups of contacts.`,
+  description:
+    'Retrieve a paginated list of broadcast campaigns. Supply both dateFrom and dateTo to filter by a date range. Some Wati workspaces require this range.',
   tags: {
     destructive: false,
     readOnly: true
@@ -36,7 +37,19 @@ export let listCampaigns = SlateTool.create(spec, {
       channel: z
         .string()
         .optional()
-        .describe('Filter by channel name or phone number. Omit for default channel.')
+        .describe('Filter by channel name or phone number. Omit for default channel.'),
+      dateFrom: z.iso
+        .datetime({ offset: true })
+        .optional()
+        .describe(
+          'Start of the campaign date range as an ISO 8601 date-time. Provide with dateTo.'
+        ),
+      dateTo: z.iso
+        .datetime({ offset: true })
+        .optional()
+        .describe(
+          'End of the campaign date range as an ISO 8601 date-time. Provide with dateFrom.'
+        )
     })
   )
   .output(
@@ -48,16 +61,22 @@ export let listCampaigns = SlateTool.create(spec, {
     })
   )
   .handleInvocation(async ctx => {
+    let { dateFrom, dateTo } = ctx.input;
+    if ((dateFrom === undefined) !== (dateTo === undefined)) {
+      throw createApiServiceError(
+        'Provide both dateFrom and dateTo to filter campaigns by date.'
+      );
+    }
+    if (dateFrom && dateTo && Date.parse(dateFrom) > Date.parse(dateTo)) {
+      throw createApiServiceError('dateFrom must be earlier than or equal to dateTo.');
+    }
+
     let client = new Client({
       token: ctx.auth.token,
       apiEndpoint: ctx.config.apiEndpoint
     });
 
-    let result = await client.listCampaigns({
-      pageNumber: ctx.input.pageNumber,
-      pageSize: ctx.input.pageSize,
-      channel: ctx.input.channel
-    });
+    let result = await client.listCampaigns(ctx.input);
 
     let campaigns = (result?.broadcasts || []).map((b: any) => ({
       campaignId: b.id ?? undefined,

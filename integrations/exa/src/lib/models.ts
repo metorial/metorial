@@ -57,26 +57,6 @@ export const answerSchema = z
     costDollars: cost
   })
   .passthrough();
-export const researchSchema = z
-  .object({
-    researchId: z.string().min(1),
-    status: z.enum(['pending', 'running', 'completed', 'failed', 'canceled']),
-    createdAt: z.number().int().nonnegative(),
-    finishedAt: z.number().int().nonnegative().optional(),
-    model: z.string().optional(),
-    instructions: z.string().optional(),
-    output: z.object({ content: z.string(), parsed: records.optional() }).optional(),
-    costDollars: cost,
-    error: z.string().optional(),
-    events: z.array(records).optional()
-  })
-  .passthrough()
-  .superRefine((v, ctx) => {
-    if (v.status === 'completed' && !v.output)
-      ctx.addIssue({ code: 'custom', message: 'Completed research output is missing.' });
-    if (v.status === 'failed' && !v.error)
-      ctx.addIssue({ code: 'custom', message: 'Failed research error is missing.' });
-  });
 export const enrichmentSchema = z
   .object({
     id: z.string().min(1),

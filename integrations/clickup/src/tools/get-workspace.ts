@@ -25,7 +25,7 @@ export let getWorkspaces = SlateTool.create(spec, {
     })
   )
   .handleInvocation(async ctx => {
-    let client = new ClickUpClient(ctx.auth.token);
+    let client = new ClickUpClient(ctx.auth);
     let teams = await client.getWorkspaces();
 
     return {
@@ -68,7 +68,7 @@ export let getWorkspaceMembers = SlateTool.create(spec, {
     })
   )
   .handleInvocation(async ctx => {
-    let client = new ClickUpClient(ctx.auth.token);
+    let client = new ClickUpClient(ctx.auth);
     let members = await client.getWorkspaceMembers(ctx.input.workspaceId);
 
     return {

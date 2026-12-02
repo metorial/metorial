@@ -1,4 +1,4 @@
-import { SlateTool } from 'slates';
+import { createApiServiceError, SlateTool } from 'slates';
 import { z } from 'zod';
 import { SheetsClient } from '../lib/client';
 import { googleSheetsActionScopes } from '../scopes';
@@ -61,8 +61,14 @@ export let createChart = SlateTool.create(spec, {
     let columnSpan = input.sourceRange.endColumnIndex - input.sourceRange.startColumnIndex;
 
     if (columnSpan < 2) {
-      throw new Error(
+      throw createApiServiceError(
         'sourceRange must include at least two columns: one domain column and one series column.'
+      );
+    }
+
+    if (input.chartType === 'PIE' && columnSpan !== 2) {
+      throw createApiServiceError(
+        'PIE charts require exactly two columns in sourceRange: one domain column and one value column.'
       );
     }
 
@@ -87,12 +93,6 @@ export let createChart = SlateTool.create(spec, {
     };
 
     if (input.chartType === 'PIE') {
-      if (seriesRanges.length !== 1) {
-        throw new Error(
-          'PIE charts require exactly two columns in sourceRange: one domain column and one value column.'
-        );
-      }
-
       chartSpec.pieChart = {
         legendPosition: input.legendPosition ?? 'BOTTOM_LEGEND',
         domain: {

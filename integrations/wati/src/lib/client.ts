@@ -1,4 +1,10 @@
-import { buildApiServiceError, createApiServiceError, createAuthenticatedAxios } from 'slates';
+import {
+  buildApiServiceError,
+  createApiServiceError,
+  createAuthenticatedAxios,
+  getApiErrorStatus,
+  isApiErrorRecord
+} from 'slates';
 
 export class Client {
   private axios;
@@ -225,15 +231,40 @@ export class Client {
 
   // ─── Campaigns (Broadcasts) ───
 
-  async listCampaigns(options: { pageNumber: number; pageSize: number; channel?: string }) {
-    let response = await this.axios.get('/api/ext/v3/broadcasts', {
-      params: {
-        page_number: options.pageNumber,
-        page_size: options.pageSize,
-        channel: options.channel
+  async listCampaigns(options: {
+    pageNumber: number;
+    pageSize: number;
+    channel?: string;
+    dateFrom?: string;
+    dateTo?: string;
+  }) {
+    try {
+      let response = await this.axios.get('/api/ext/v3/broadcasts', {
+        params: {
+          page_number: options.pageNumber,
+          page_size: options.pageSize,
+          channel: options.channel,
+          date_from: options.dateFrom,
+          date_to: options.dateTo
+        }
+      });
+      return response.data;
+    } catch (error) {
+      let upstream = isApiErrorRecord(error) ? error.parent : undefined;
+      if (
+        options.dateFrom === undefined &&
+        options.dateTo === undefined &&
+        upstream instanceof Error &&
+        Number(getApiErrorStatus(upstream)) === 400 &&
+        upstream.message === 'Date from is required. Date to is required'
+      ) {
+        throw createApiServiceError(
+          'Wati requires a campaign date range. Provide both dateFrom and dateTo as ISO 8601 date-times with a timezone.',
+          { reason: 'wati_api_error', upstreamStatus: 400, parent: error }
+        );
       }
-    });
-    return response.data;
+      throw error;
+    }
   }
 
   async getCampaign(campaignId: string) {

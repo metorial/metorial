@@ -39,7 +39,7 @@ export let getSpaces = SlateTool.create(spec, {
     })
   )
   .handleInvocation(async ctx => {
-    let client = new ClickUpClient(ctx.auth.token);
+    let client = new ClickUpClient(ctx.auth);
     let spaces = await client.getSpaces(ctx.input.workspaceId, ctx.input.archived);
 
     return {
@@ -83,7 +83,7 @@ export let createSpace = SlateTool.create(spec, {
     })
   )
   .handleInvocation(async ctx => {
-    let client = new ClickUpClient(ctx.auth.token);
+    let client = new ClickUpClient(ctx.auth);
     let space = await client.createSpace(ctx.input.workspaceId, {
       name: ctx.input.name,
       multipleAssignees: ctx.input.multipleAssignees
@@ -123,7 +123,7 @@ export let updateSpace = SlateTool.create(spec, {
     })
   )
   .handleInvocation(async ctx => {
-    let client = new ClickUpClient(ctx.auth.token);
+    let client = new ClickUpClient(ctx.auth);
     let space = await client.updateSpace(ctx.input.spaceId, {
       name: ctx.input.name,
       color: ctx.input.color,
@@ -160,7 +160,7 @@ export let deleteSpace = SlateTool.create(spec, {
     })
   )
   .handleInvocation(async ctx => {
-    let client = new ClickUpClient(ctx.auth.token);
+    let client = new ClickUpClient(ctx.auth);
     await client.deleteSpace(ctx.input.spaceId);
 
     return {

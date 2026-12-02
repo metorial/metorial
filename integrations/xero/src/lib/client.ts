@@ -1,5 +1,6 @@
-import { createAxios } from '@slates/provider';
-import { xeroApiError } from './errors';
+import { notFoundError, ServiceError } from '@lowerdeck/error';
+import { createAxios, isApiErrorRecord } from '@slates/provider';
+import { invalidBankTransferResponse, xeroApiError } from './errors';
 import type {
   XeroAccount,
   XeroBankTransaction,
@@ -364,9 +365,35 @@ export class XeroClient {
   }
 
   async getBankTransfer(bankTransferId: string): Promise<XeroBankTransfer> {
-    let response = await this.axios.get(`/BankTransfers/${bankTransferId}`);
-    let data = response.data as { BankTransfers: XeroBankTransfer[] };
-    return data.BankTransfers[0]!;
+    let response = await this.axios.get<{ BankTransfers?: unknown } | null>(
+      `/BankTransfers/${bankTransferId}`,
+      { validateStatus: status => (status >= 200 && status < 300) || status === 404 }
+    );
+    let transfers = response.data?.BankTransfers;
+    if (response.status === 404 || (Array.isArray(transfers) && transfers.length === 0)) {
+      throw new ServiceError(
+        notFoundError({
+          entity: 'Xero bank transfer',
+          message:
+            'Xero could not find this bank transfer. Check the ID and connected organization.',
+          upstreamStatus: response.status
+        })
+      );
+    }
+
+    let transfer: unknown =
+      Array.isArray(transfers) && transfers.length === 1 ? transfers[0] : undefined;
+    if (
+      !isApiErrorRecord(transfer) ||
+      typeof transfer.BankTransferID !== 'string' ||
+      !transfer.BankTransferID.trim() ||
+      (transfer.FromBankAccount != null && !isApiErrorRecord(transfer.FromBankAccount)) ||
+      (transfer.ToBankAccount != null && !isApiErrorRecord(transfer.ToBankAccount))
+    ) {
+      throw invalidBankTransferResponse(response.status);
+    }
+
+    return transfer as XeroBankTransfer;
   }
 
   async createBankTransfer(transfer: Partial<XeroBankTransfer>): Promise<XeroBankTransfer> {

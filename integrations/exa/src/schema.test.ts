@@ -36,3 +36,15 @@ describe('Historical contracts', () => {
     expect(provider.actions.map(a => a.key)).toContain('get_team_info');
   });
 });
+
+describe('Research API retirement', () => {
+  const tools = provider.actions.filter(action => action.type === 'tool');
+  const retiredKeys = ['create_research', 'get_research_status'];
+
+  it.each(retiredKeys)('keeps %s registered as deprecated', key => {
+    const tool = tools.find(action => action.key === key)!;
+    expect(tool.tags?.deprecated).toBe(true);
+    expect(tool.description).toMatch(/^DEPRECATED — Exa retired Research/);
+    expect(tool.instructions).toEqual([expect.stringContaining('Exa Agent')]);
+  });
+});
