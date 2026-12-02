@@ -65,7 +65,8 @@ export let createDocumentTool = SlateTool.create(spec, {
   )
   .output(documentOutputSchema)
   .handleInvocation(async ctx => {
-    if (!ctx.input.projectId?.trim()) {
+    let projectId = ctx.input.projectId?.trim();
+    if (!projectId) {
       throw linearServiceError(
         'Provide projectId for the Linear project that should contain this document.'
       );
@@ -74,7 +75,7 @@ export let createDocumentTool = SlateTool.create(spec, {
 
     let input: Record<string, any> = {
       title: ctx.input.title,
-      projectId: ctx.input.projectId
+      projectId
     };
     if (ctx.input.content !== undefined) input.content = ctx.input.content;
     if (ctx.input.icon) input.icon = ctx.input.icon;

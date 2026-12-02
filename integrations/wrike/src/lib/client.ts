@@ -317,7 +317,7 @@ export class WrikeClient {
 
     let scoped = url !== '/comments';
     let limit = params?.limit;
-    if (scoped && limit !== undefined && (!Number.isSafeInteger(limit) || limit < 0)) {
+    if (limit !== undefined && (!Number.isSafeInteger(limit) || limit < 0)) {
       throw createApiServiceError('Provide a nonnegative whole number for limit.', {
         reason: 'invalid_comment_limit'
       });
@@ -330,7 +330,7 @@ export class WrikeClient {
     let { data } = await this.axios.get<WrikeResponse<WrikeComment>>(url, {
       params: queryParams
     });
-    return scoped && limit !== undefined ? { ...data, data: data.data.slice(0, limit) } : data;
+    return scoped && limit ? { ...data, data: data.data.slice(0, limit) } : data;
   }
 
   async createComment(params: {

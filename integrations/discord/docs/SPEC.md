@@ -48,7 +48,7 @@ Within Discord, there are multiple types of OAuth2 authentication. Discord suppo
 - `guilds.members.read` — Read a user's guild member info.
 - `connections` — Access user's linked third-party accounts.
 - `bot` — Install a bot to a guild.
-- `applications.commands` — Register application commands in a guild.
+- `applications.commands` — Install the application's commands in a Discord server.
 - `webhook.incoming` — Generate an incoming webhook via OAuth2 flow.
 - `role_connections.write` — Update a user's role connection metadata.
 - `dm_channels.read` — See user's DM and group DM info (requires Discord approval).

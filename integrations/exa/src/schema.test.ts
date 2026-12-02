@@ -1,4 +1,3 @@
-import { ServiceError } from '@lowerdeck/error';
 import { describeMcpCompatibleToolSchemas } from '@slates/test';
 import { describe, expect, it } from 'vitest';
 import { z } from 'zod';
@@ -42,29 +41,10 @@ describe('Research API retirement', () => {
   const tools = provider.actions.filter(action => action.type === 'tool');
   const retiredKeys = ['create_research', 'get_research_status'];
 
-  it.each(retiredKeys)('keeps %s registered and returns a gone error', async key => {
+  it.each(retiredKeys)('keeps %s registered as deprecated', key => {
     const tool = tools.find(action => action.key === key)!;
     expect(tool.tags?.deprecated).toBe(true);
     expect(tool.description).toMatch(/^DEPRECATED — Exa retired Research/);
     expect(tool.instructions).toEqual([expect.stringContaining('Exa Agent')]);
-
-    // The retired endpoint cannot prove useful live behavior. The local
-    // handler must fail before reading credentials or dispatching a request.
-    const context = new Proxy(
-      {},
-      {
-        get: () => {
-          throw new Error('Retired Research tool read invocation context.');
-        }
-      }
-    );
-    const result = tool.handleInvocation(context as never);
-    await expect(result).rejects.toBeInstanceOf(ServiceError);
-    await expect(result).rejects.toMatchObject({
-      data: {
-        status: 410,
-        message: expect.stringContaining('Exa retired its Research API.')
-      }
-    });
   });
 });

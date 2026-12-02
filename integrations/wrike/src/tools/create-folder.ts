@@ -35,7 +35,7 @@ export let createFolder = SlateTool.create(spec, {
             .string()
             .optional()
             .describe(
-              'Legacy project status such as Green or Completed. Provide either status or customStatusId.'
+              'Legacy project status: Green, Yellow, Red, Completed, OnHold, Cancelled. Provide either status or customStatusId.'
             ),
           customStatusId: z
             .string()
