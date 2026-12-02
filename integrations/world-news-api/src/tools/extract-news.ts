@@ -23,14 +23,14 @@ export let extractNewsTool = SlateTool.create(spec, {
   .output(
     z.object({
       quota: quotaSchema.optional().describe('API point usage, when returned by the provider'),
-      title: z.string().describe('Article headline'),
-      text: z.string().describe('Full text content'),
-      url: z.string().describe('Canonical URL of the article'),
+      title: z.string().nullable().describe('Article headline'),
+      text: z.string().nullable().describe('Full text content'),
+      url: z.string().nullable().describe('Canonical URL of the article'),
       image: z.string().nullable().describe('Main article image URL'),
       images: z
         .array(
           z.object({
-            url: z.string().describe('Image URL'),
+            url: z.string().nullable().describe('Image URL'),
             width: z.number().nullable().describe('Image width in pixels'),
             height: z.number().nullable().describe('Image height in pixels'),
             caption: z.string().nullable().optional().describe('Image caption, when available')
@@ -41,19 +41,22 @@ export let extractNewsTool = SlateTool.create(spec, {
       videos: z
         .array(
           z.object({
-            url: z.string().describe('Video URL'),
+            url: z.string().nullable().describe('Video URL'),
             summary: z.string().nullable().describe('Video summary'),
             duration: z.number().nullable().describe('Provider-reported duration'),
             thumbnail: z.string().nullable().describe('Video thumbnail URL')
           })
         )
         .describe('All videos in the article'),
-      publishDate: z.string().describe('Publication date and time reported by the provider'),
+      publishDate: z
+        .string()
+        .nullable()
+        .describe('Publication date and time reported by the provider'),
       authors: z.array(z.string()).describe('List of authors'),
-      language: z.string().describe('ISO 639-1 language code'),
+      language: z.string().nullable().describe('ISO 639-1 language code'),
       sourceCountry: z
         .string()
-        .optional()
+        .nullish()
         .describe('ISO 3166 source country code, when available'),
       sentiment: z
         .number()
@@ -93,7 +96,7 @@ export let extractNewsTool = SlateTool.create(spec, {
         sentiment: result.sentiment,
         raw: result.raw
       },
-      message: `Extracted article: **${result.title}** by ${result.authors.join(', ') || 'unknown author'}. Language: ${result.language}, sentiment: ${result.sentiment ?? 'N/A'}.`
+      message: `Extracted article: **${result.title ?? 'Untitled article'}** by ${result.authors.join(', ') || 'unknown author'}. Language: ${result.language ?? 'unknown'}, sentiment: ${result.sentiment ?? 'N/A'}.`
     };
   })
   .build();
