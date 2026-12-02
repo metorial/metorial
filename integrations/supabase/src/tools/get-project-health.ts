@@ -31,12 +31,18 @@ export let getProjectHealth = SlateTool.create(spec, {
         .describe('Project reference ID (uses config.projectRef if not provided)'),
       services: z
         .array(serviceSchema)
+        .min(1)
         .optional()
         .describe('Services to check. Defaults to auth, db, rest, and storage.'),
       timeoutMs: z
         .number()
+        .int()
+        .min(0)
+        .max(10000)
         .optional()
-        .describe('Health check timeout in milliseconds, up to 10000')
+        .describe(
+          'Provider health-check timeout in milliseconds (0–10000). Omit to use the provider default. If the provider rejects the timeout format, positive values bound the remaining request time locally.'
+        )
     })
   )
   .output(

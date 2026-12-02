@@ -1,3 +1,4 @@
+import { isServiceError, ServiceError, timeoutError } from '@lowerdeck/error';
 import { createAxios } from 'slates';
 import { supabaseApiError } from './errors';
 
@@ -208,63 +209,6 @@ export class ManagementClient {
     return response.data;
   }
 
-  async getStorageBucket(projectRef: string, bucketId: string) {
-    let response = await this.http.get(`/projects/${projectRef}/storage/buckets/${bucketId}`);
-    return response.data;
-  }
-
-  async createStorageBucket(
-    projectRef: string,
-    data: {
-      name: string;
-      public?: boolean;
-      fileSizeLimit?: number;
-      allowedMimeTypes?: string[];
-    }
-  ) {
-    let response = await this.http.post(`/projects/${projectRef}/storage/buckets`, {
-      name: data.name,
-      public: data.public ?? false,
-      file_size_limit: data.fileSizeLimit,
-      allowed_mime_types: data.allowedMimeTypes
-    });
-    return response.data;
-  }
-
-  async updateStorageBucket(
-    projectRef: string,
-    bucketId: string,
-    data: {
-      public?: boolean;
-      fileSizeLimit?: number;
-      allowedMimeTypes?: string[];
-    }
-  ) {
-    let response = await this.http.patch(
-      `/projects/${projectRef}/storage/buckets/${bucketId}`,
-      {
-        public: data.public,
-        file_size_limit: data.fileSizeLimit,
-        allowed_mime_types: data.allowedMimeTypes
-      }
-    );
-    return response.data;
-  }
-
-  async deleteStorageBucket(projectRef: string, bucketId: string) {
-    let response = await this.http.delete(
-      `/projects/${projectRef}/storage/buckets/${bucketId}`
-    );
-    return response.data;
-  }
-
-  async emptyStorageBucket(projectRef: string, bucketId: string) {
-    let response = await this.http.post(
-      `/projects/${projectRef}/storage/buckets/${bucketId}/empty`
-    );
-    return response.data;
-  }
-
   // ─── Custom Domains ───────────────────────────────────────
 
   async getCustomDomainConfig(projectRef: string) {
@@ -321,13 +265,43 @@ export class ManagementClient {
       timeoutMs?: number;
     }
   ) {
-    let response = await this.http.get(`/projects/${projectRef}/health`, {
-      params: {
-        services: params.services,
-        timeout_ms: params.timeoutMs
+    let path = `/projects/${projectRef}/health`;
+    let services = params.services.join(',');
+    let startedAt = performance.now();
+    try {
+      let response = await this.http.get(path, {
+        params: { services, timeout_ms: params.timeoutMs }
+      });
+      return response.data;
+    } catch (error) {
+      // Some deployments validate the query string before coercing timeout_ms to a number.
+      if (
+        !params.timeoutMs ||
+        !isServiceError(error) ||
+        error.data.reason !== 'supabase_api_error' ||
+        (error.data.upstreamStatus != null && Number(error.data.upstreamStatus) !== 400) ||
+        !/^Supabase API Management API request failed: (?:HTTP 400(?: Bad Request)?: )?timeout_ms: Invalid input: expected number, received string$/.test(
+          error.data.message
+        )
+      ) {
+        throw error;
       }
-    });
-    return response.data;
+    }
+
+    let remainingMs = params.timeoutMs - Math.ceil(performance.now() - startedAt);
+    let expired = () =>
+      new ServiceError(
+        timeoutError({ message: 'The Supabase health check exceeded the requested timeout.' })
+      );
+    if (remainingMs <= 0) throw expired();
+    let signal = AbortSignal.timeout(remainingMs);
+    try {
+      let response = await this.http.get(path, { params: { services }, signal });
+      return response.data;
+    } catch (error) {
+      if (signal.aborted) throw expired();
+      throw error;
+    }
   }
 
   async getDatabaseOpenApi(projectRef: string, schema?: string) {
