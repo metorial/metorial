@@ -1,5 +1,6 @@
 import { createAxios } from '@slates/provider';
 import { pipedriveApiError } from './errors';
+import { type ListOptions, readRecords } from './read-records';
 
 export interface PipedriveClientConfig {
   token: string;
@@ -49,32 +50,44 @@ export class PipedriveClient {
 
   // ── Deals ──
 
-  async getDeals(params?: {
-    start?: number;
-    limit?: number;
-    status?: string;
-    stageId?: number;
-    pipelineId?: number;
-    userId?: number;
-    filterId?: number;
-    sort?: string;
-  }) {
-    let { stageId, pipelineId, userId, filterId, ...rest } = params ?? {};
-    let response = await this.http.get('/deals', {
-      params: {
-        ...rest,
-        stage_id: stageId,
-        pipeline_id: pipelineId,
-        user_id: userId,
-        filter_id: filterId
-      }
-    });
-    return response.data;
+  private readRecords(
+    resource: 'deals' | 'persons' | 'products',
+    options: ListOptions & { id?: number },
+    filters?: Record<string, string | number | undefined>
+  ) {
+    const v2 = this.httpV2;
+    const v1 = this.http;
+    return readRecords(
+      async (path, params) => (await v2.get(path, { params })).data,
+      async (path, params) => (await v1.get(path, { params })).data,
+      resource,
+      options,
+      filters
+    );
   }
 
-  async getDeal(dealId: number) {
-    let response = await this.http.get(`/deals/${dealId}`);
-    return response.data;
+  async getDeals(
+    params: ListOptions & {
+      dealId?: number;
+      status?: string;
+      stageId?: number;
+      pipelineId?: number;
+      userId?: number;
+      filterId?: number;
+    } = {}
+  ) {
+    const { dealId, status, stageId, pipelineId, userId, filterId, ...options } = params;
+    return this.readRecords(
+      'deals',
+      { ...options, id: dealId },
+      {
+        status: status === 'all' || status === 'all_not_deleted' ? undefined : status,
+        stage_id: stageId,
+        pipeline_id: pipelineId,
+        owner_id: userId,
+        filter_id: filterId
+      }
+    );
   }
 
   async createDeal(data: Record<string, any>) {
@@ -180,21 +193,12 @@ export class PipedriveClient {
 
   // ── Persons ──
 
-  async getPersons(params?: {
-    start?: number;
-    limit?: number;
-    filterId?: number;
-    sort?: string;
-  }) {
-    let response = await this.http.get('/persons', {
-      params: { ...params, filter_id: params?.filterId }
-    });
-    return response.data;
-  }
-
-  async getPerson(personId: number) {
-    let response = await this.http.get(`/persons/${personId}`);
-    return response.data;
+  async getPersons(params: ListOptions & { personId?: number; filterId?: number } = {}) {
+    return this.readRecords(
+      'persons',
+      { ...params, id: params.personId },
+      { filter_id: params.filterId }
+    );
   }
 
   async createPerson(data: Record<string, any>) {
@@ -304,14 +308,8 @@ export class PipedriveClient {
 
   // ── Products ──
 
-  async getProducts(params?: { start?: number; limit?: number }) {
-    let response = await this.http.get('/products', { params });
-    return response.data;
-  }
-
-  async getProduct(productId: number) {
-    let response = await this.http.get(`/products/${productId}`);
-    return response.data;
+  async getProducts(params: ListOptions & { productId?: number } = {}) {
+    return this.readRecords('products', { ...params, id: params.productId });
   }
 
   async createProduct(data: Record<string, any>) {

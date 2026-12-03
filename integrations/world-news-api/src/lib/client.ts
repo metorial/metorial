@@ -28,23 +28,30 @@ export interface SearchNewsParams {
   number?: number;
 }
 
+let authorsSchema = z
+  .array(z.string().nullable())
+  .transform(authors => authors.filter(author => author !== null));
+
 let articleSchema = z.object({
   id: z.number().int(),
-  title: z.string(),
-  text: z.string(),
-  summary: z.string(),
-  url: z.string(),
+  title: z.string().nullable(),
+  text: z.string().nullable(),
+  summary: z.string().nullable(),
+  url: z.string().nullable(),
   image: z.string().nullable(),
   video: z.string().nullable().default(null),
-  publish_date: z.string(),
-  authors: z.array(z.string()),
+  publish_date: z.string().nullable(),
+  authors: authorsSchema,
   category: z.string().nullable(),
-  language: z.string(),
-  source_country: z.string(),
+  language: z.string().nullable(),
+  source_country: z.string().nullable(),
   sentiment: z.number().nullable()
 });
 
-let topArticleSchema = articleSchema.pick({ id: true, title: true, url: true }).extend({
+let topArticleSchema = z.object({
+  id: z.number().int(),
+  title: z.string(),
+  url: z.string(),
   text: z.string().nullable().optional(),
   summary: z.string().nullable().optional(),
   image: z.string().nullable().optional(),
@@ -54,13 +61,13 @@ let topArticleSchema = articleSchema.pick({ id: true, title: true, url: true }).
 });
 
 let extractSchema = z.object({
-  title: z.string(),
-  text: z.string(),
-  url: z.string(),
+  title: z.string().nullable(),
+  text: z.string().nullable(),
+  url: z.string().nullable(),
   image: z.string().nullable().default(null),
   images: z.array(
     z.object({
-      url: z.string(),
+      url: z.string().nullable(),
       width: z.number().nullable().default(null),
       height: z.number().nullable().default(null),
       caption: z.string().nullable().optional(),
@@ -70,16 +77,16 @@ let extractSchema = z.object({
   video: z.string().nullable().default(null),
   videos: z.array(
     z.object({
-      url: z.string(),
+      url: z.string().nullable(),
       summary: z.string().nullable(),
       duration: z.number().nullable().default(null),
       thumbnail: z.string().nullable()
     })
   ),
-  publish_date: z.string(),
-  authors: z.array(z.string()),
-  language: z.string(),
-  source_country: z.string().optional(),
+  publish_date: z.string().nullable(),
+  authors: authorsSchema,
+  language: z.string().nullable(),
+  source_country: z.string().nullish(),
   sentiment: z.number().nullable().optional()
 });
 

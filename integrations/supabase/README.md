@@ -54,7 +54,7 @@ List, create, or delete secrets (environment variables) for a Supabase project. 
 
 ### Manage Storage Buckets
 
-List, get, create, update, empty, or delete storage buckets in a Supabase project. Buckets organize files and control access policies.
+List storage buckets in a Supabase project or get a bucket by ID. Use the Supabase Dashboard or project Storage API to create, update, empty, or delete buckets.
 
 ### Manage Storage Objects
 

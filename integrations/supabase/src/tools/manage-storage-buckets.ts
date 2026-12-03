@@ -1,3 +1,4 @@
+import { notFoundError, ServiceError } from '@lowerdeck/error';
 import { createApiServiceError, SlateTool } from 'slates';
 import { z } from 'zod';
 import { ManagementClient } from '../lib/client';
@@ -7,9 +8,9 @@ import { spec } from '../spec';
 export let manageStorageBuckets = SlateTool.create(spec, {
   name: 'Manage Storage Buckets',
   key: 'manage_storage_buckets',
-  description: `List, get, create, update, empty, or delete storage buckets in a Supabase project. Buckets organize files and control access policies.`,
+  description: `List storage buckets in a Supabase project or get a bucket by ID. Use the Supabase Dashboard or project Storage API to create, update, empty, or delete buckets.`,
   tags: {
-    destructive: true
+    readOnly: true
   }
 })
   .input(
@@ -20,7 +21,9 @@ export let manageStorageBuckets = SlateTool.create(spec, {
         .describe('Project reference ID (uses config.projectRef if not provided)'),
       action: z
         .enum(['list', 'get', 'create', 'update', 'empty', 'delete'])
-        .describe('Action to perform'),
+        .describe(
+          'Management API actions are list and get. Bucket changes require the project Storage API.'
+        ),
       bucketId: z
         .string()
         .optional()
@@ -65,11 +68,18 @@ export let manageStorageBuckets = SlateTool.create(spec, {
     })
   )
   .handleInvocation(async ctx => {
+    let { action, bucketId } = ctx.input;
+    if (action !== 'list' && action !== 'get') {
+      throw createApiServiceError(
+        'Bucket changes require the project Storage API. Use the Supabase Dashboard Storage page or a Storage API client with permission to manage this bucket.'
+      );
+    }
+    if (action === 'get' && !bucketId) {
+      throw createApiServiceError('bucketId is required for get action');
+    }
+
     let projectRef = requireProjectRef(ctx.input.projectRef ?? ctx.config.projectRef);
-
     let client = new ManagementClient(ctx.auth.token);
-    let { action } = ctx.input;
-
     let mapBucket = (b: any) => ({
       bucketId: b.id ?? '',
       name: b.name ?? '',
@@ -79,77 +89,24 @@ export let manageStorageBuckets = SlateTool.create(spec, {
       createdAt: b.created_at ?? undefined
     });
 
+    let data = await client.listStorageBuckets(projectRef);
+    if (!Array.isArray(data)) {
+      throw createApiServiceError('Supabase returned an invalid storage bucket list.');
+    }
+    let buckets = data.map(mapBucket);
     if (action === 'list') {
-      let data = await client.listStorageBuckets(projectRef);
-      let buckets = (Array.isArray(data) ? data : []).map(mapBucket);
-
       return {
         output: { buckets },
         message: `Found **${buckets.length}** storage buckets in project **${projectRef}**.`
       };
     }
 
-    if (action === 'get') {
-      if (!ctx.input.bucketId)
-        throw createApiServiceError('bucketId is required for get action');
-      let b = await client.getStorageBucket(projectRef, ctx.input.bucketId);
-      return {
-        output: { bucket: mapBucket(b) },
-        message: `Retrieved bucket **${b.name ?? ctx.input.bucketId}**.`
-      };
-    }
-
-    if (action === 'create') {
-      if (!ctx.input.name) throw createApiServiceError('name is required for create action');
-      let b = await client.createStorageBucket(projectRef, {
-        name: ctx.input.name,
-        public: ctx.input.isPublic,
-        fileSizeLimit: ctx.input.fileSizeLimit,
-        allowedMimeTypes: ctx.input.allowedMimeTypes
-      });
-      return {
-        output: {
-          bucket: mapBucket({
-            ...b,
-            name: ctx.input.name,
-            public: ctx.input.isPublic ?? false
-          })
-        },
-        message: `Created storage bucket **${ctx.input.name}**.`
-      };
-    }
-
-    if (action === 'update') {
-      if (!ctx.input.bucketId)
-        throw createApiServiceError('bucketId is required for update action');
-      let b = await client.updateStorageBucket(projectRef, ctx.input.bucketId, {
-        public: ctx.input.isPublic,
-        fileSizeLimit: ctx.input.fileSizeLimit,
-        allowedMimeTypes: ctx.input.allowedMimeTypes
-      });
-      return {
-        output: { bucket: mapBucket(b) },
-        message: `Updated storage bucket **${ctx.input.bucketId}**.`
-      };
-    }
-
-    if (action === 'empty') {
-      if (!ctx.input.bucketId)
-        throw createApiServiceError('bucketId is required for empty action');
-      await client.emptyStorageBucket(projectRef, ctx.input.bucketId);
-      return {
-        output: { emptied: true },
-        message: `Emptied storage bucket **${ctx.input.bucketId}**.`
-      };
-    }
-
-    // delete
-    if (!ctx.input.bucketId)
-      throw createApiServiceError('bucketId is required for delete action');
-    await client.deleteStorageBucket(projectRef, ctx.input.bucketId);
+    let bucket = buckets.find(item => item.bucketId === bucketId);
+    if (!bucket)
+      throw new ServiceError(notFoundError({ entity: 'storage bucket', id: bucketId }));
     return {
-      output: { deleted: true },
-      message: `Deleted storage bucket **${ctx.input.bucketId}**.`
+      output: { bucket },
+      message: `Retrieved bucket **${bucket.name}**.`
     };
   })
   .build();

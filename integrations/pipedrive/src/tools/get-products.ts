@@ -40,47 +40,15 @@ export let getProducts = SlateTool.create(spec, {
     })
   )
   .handleInvocation(async ctx => {
-    let client = createClient(ctx);
-
-    if (ctx.input.productId) {
-      let result = await client.getProduct(ctx.input.productId);
-      let p = result?.data;
-      return {
-        output: {
-          products: p
-            ? [
-                {
-                  productId: p.id,
-                  name: p.name,
-                  code: p.code,
-                  unit: p.unit,
-                  tax: p.tax,
-                  activeFlag: p.active_flag,
-                  ownerName: p.owner_id?.name,
-                  addTime: p.add_time,
-                  updateTime: p.update_time
-                }
-              ]
-            : [],
-          totalCount: p ? 1 : 0
-        },
-        message: p ? `Found product **"${p.name}"** (ID: ${p.id}).` : 'Product not found.'
-      };
-    }
-
-    let result = await client.getProducts({
-      start: ctx.input.start,
-      limit: ctx.input.limit
-    });
-
-    let products = (result?.data || []).map((p: any) => ({
+    const result = await createClient(ctx).getProducts(ctx.input);
+    let products = result.rows.map((p: any) => ({
       productId: p.id,
       name: p.name,
       code: p.code,
       unit: p.unit,
       tax: p.tax,
-      activeFlag: p.active_flag,
-      ownerName: p.owner_id?.name ?? p.owner_name,
+      activeFlag: typeof p.is_deleted === 'boolean' ? !p.is_deleted : undefined,
+      ownerName: p.owner_name,
       addTime: p.add_time,
       updateTime: p.update_time
     }));
@@ -88,9 +56,14 @@ export let getProducts = SlateTool.create(spec, {
     return {
       output: {
         products,
-        totalCount: result?.additional_data?.pagination?.total_count,
-        hasMore: result?.additional_data?.pagination?.more_items_in_collection ?? false
+        totalCount: result.totalCount,
+        hasMore: result.hasMore
       },
-      message: `Found **${products.length}** product(s).`
+      message:
+        ctx.input.productId !== undefined
+          ? products[0]
+            ? `Found product **"${products[0].name}"** (ID: ${products[0].productId}).`
+            : 'Product not found.'
+          : `Found **${products.length}** product(s).`
     };
   });

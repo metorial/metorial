@@ -59,54 +59,8 @@ Returns deal properties including title, value, stage, linked contacts, and time
     })
   )
   .handleInvocation(async ctx => {
-    let client = createClient(ctx);
-
-    if (ctx.input.dealId) {
-      let result = await client.getDeal(ctx.input.dealId);
-      let deal = result?.data;
-      return {
-        output: {
-          deals: deal
-            ? [
-                {
-                  dealId: deal.id,
-                  title: deal.title,
-                  value: deal.value,
-                  currency: deal.currency,
-                  status: deal.status,
-                  stageId: deal.stage_id,
-                  pipelineId: deal.pipeline_id,
-                  personName: deal.person_id?.name ?? null,
-                  organizationName: deal.org_id?.name ?? null,
-                  ownerName: deal.owner_name,
-                  addTime: deal.add_time,
-                  updateTime: deal.update_time,
-                  expectedCloseDate: deal.expected_close_date,
-                  stageOrderNr: deal.stage_order_nr,
-                  probability: deal.probability
-                }
-              ]
-            : [],
-          totalCount: deal ? 1 : 0
-        },
-        message: deal
-          ? `Found deal **"${deal.title}"** (ID: ${deal.id}, status: ${deal.status}).`
-          : 'Deal not found.'
-      };
-    }
-
-    let result = await client.getDeals({
-      start: ctx.input.start,
-      limit: ctx.input.limit,
-      status: ctx.input.status === 'all' ? 'all_not_deleted' : ctx.input.status,
-      stageId: ctx.input.stageId,
-      pipelineId: ctx.input.pipelineId,
-      userId: ctx.input.userId,
-      filterId: ctx.input.filterId,
-      sort: ctx.input.sort
-    });
-
-    let deals = (result?.data || []).map((deal: any) => ({
+    const result = await createClient(ctx).getDeals(ctx.input);
+    let deals = result.rows.map((deal: any) => ({
       dealId: deal.id,
       title: deal.title,
       value: deal.value,
@@ -114,8 +68,8 @@ Returns deal properties including title, value, stage, linked contacts, and time
       status: deal.status,
       stageId: deal.stage_id,
       pipelineId: deal.pipeline_id,
-      personName: deal.person_id?.name ?? deal.person_name ?? null,
-      organizationName: deal.org_id?.name ?? deal.org_name ?? null,
+      personName: deal.person_name ?? null,
+      organizationName: deal.org_name ?? null,
       ownerName: deal.owner_name,
       addTime: deal.add_time,
       updateTime: deal.update_time,
@@ -127,9 +81,14 @@ Returns deal properties including title, value, stage, linked contacts, and time
     return {
       output: {
         deals,
-        totalCount: result?.additional_data?.pagination?.total_count,
-        hasMore: result?.additional_data?.pagination?.more_items_in_collection ?? false
+        totalCount: result.totalCount,
+        hasMore: result.hasMore
       },
-      message: `Found **${deals.length}** deal(s).`
+      message:
+        ctx.input.dealId !== undefined
+          ? deals[0]
+            ? `Found deal **"${deals[0].title}"** (ID: ${deals[0].dealId}, status: ${deals[0].status}).`
+            : 'Deal not found.'
+          : `Found **${deals.length}** deal(s).`
     };
   });

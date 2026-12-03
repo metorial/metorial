@@ -5,17 +5,20 @@ import { spec } from '../spec';
 
 let articleDetailSchema = z.object({
   articleId: z.number().describe('Unique ID of the news article'),
-  title: z.string().describe('Headline of the article'),
-  text: z.string().describe('Full text content of the article'),
-  summary: z.string().describe('Short summary of the article'),
-  url: z.string().describe('URL to the original article'),
+  title: z.string().nullable().describe('Headline of the article'),
+  text: z.string().nullable().describe('Full text content of the article'),
+  summary: z.string().nullable().describe('Short summary of the article'),
+  url: z.string().nullable().describe('URL to the original article'),
   image: z.string().nullable().describe('URL of the main article image'),
   video: z.string().nullable().describe('URL of the associated video'),
-  publishDate: z.string().describe('Publication date and time reported by the provider'),
+  publishDate: z
+    .string()
+    .nullable()
+    .describe('Publication date and time reported by the provider'),
   authors: z.array(z.string()).describe('List of article authors'),
   category: z.string().nullable().describe('Article category'),
-  language: z.string().describe('ISO 639-1 language code'),
-  sourceCountry: z.string().describe('ISO 3166 country code of the news source'),
+  language: z.string().nullable().describe('ISO 639-1 language code'),
+  sourceCountry: z.string().nullable().describe('ISO 3166 country code of the news source'),
   sentiment: z.number().nullable().describe('Sentiment score from -1 to +1')
 });
 
