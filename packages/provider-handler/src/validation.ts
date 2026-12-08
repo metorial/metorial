@@ -1,4 +1,5 @@
 import { ServiceError, validationError } from '@lowerdeck/error';
+import { resolveInputSchema, type VersionedSchemaInput } from '@slates/provider';
 import type z from 'zod';
 
 export let zodToValidationError = (entity: string, message: string, e: z.ZodError) => {
@@ -13,12 +14,12 @@ export let zodToValidationError = (entity: string, message: string, e: z.ZodErro
 };
 
 export let validate = <T>(
-  schema: z.ZodType<T>,
+  schema: VersionedSchemaInput<T>,
   data: unknown,
   entity: string,
   message: string
 ): T => {
-  let result = schema.safeParse(data);
+  let result = resolveInputSchema(schema).safeParse(data);
   if (!result.success) {
     throw new ServiceError(zodToValidationError(entity, message, result.error));
   }
@@ -26,8 +27,11 @@ export let validate = <T>(
   return result.data;
 };
 
-export let toJsonSchema = (schema: z.ZodType<any>, io: 'input' | 'output' = 'output') =>
-  schema.toJSONSchema({
+export let toJsonSchema = (
+  schema: VersionedSchemaInput<any>,
+  io: 'input' | 'output' = 'output'
+) =>
+  resolveInputSchema(schema).latestSchema.toJSONSchema({
     io,
     unrepresentable: 'any',
     override: ctx => {

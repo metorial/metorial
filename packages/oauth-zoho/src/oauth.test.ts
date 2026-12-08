@@ -147,6 +147,54 @@ describe('createZohoOauth', () => {
     expect(oauth.inputSchema.safeParse({ region: 'eu' }).success).toBe(false);
   });
 
+  it('exposes credentialsSchema with regional validation and credentials inputInheritance', () => {
+    let oauth = createZohoOauth({
+      supportedRegions: ['us', 'eu'],
+      scopes,
+      apiOrigins: { us: apiOrigins.us, eu: apiOrigins.eu }
+    });
+
+    let credsJsonSchema = z.toJSONSchema(oauth.credentialsSchema) as Record<string, any>;
+    expect(credsJsonSchema).toMatchObject({
+      type: 'object',
+      additionalProperties: false,
+      required: ['applicationType'],
+      properties: {
+        applicationType: { enum: ['multi_dc', 'regional'] },
+        region: { enum: ['us', 'eu'] }
+      }
+    });
+
+    expect(oauth.credentialsSchema.safeParse({ applicationType: 'multi_dc' }).success).toBe(
+      true
+    );
+    expect(
+      oauth.credentialsSchema.safeParse({ applicationType: 'regional', region: 'eu' }).success
+    ).toBe(true);
+    expect(oauth.credentialsSchema.safeParse({ applicationType: 'regional' }).success).toBe(
+      false
+    );
+    expect(
+      oauth.credentialsSchema.safeParse({ applicationType: 'regional', region: 'in' }).success
+    ).toBe(false);
+
+    expect(oauth.inputInheritance).toEqual([
+      {
+        id: 'region',
+        sources: [
+          {
+            from: 'credentials',
+            fields: {
+              applicationType: 'applicationType',
+              region: 'region'
+            },
+            requiredSourceFields: ['applicationType']
+          }
+        ]
+      }
+    ]);
+  });
+
   it('rejects regional authorization without a region before redirect or HTTP', async () => {
     let oauth = createZohoOauth(oauthOptions());
 
@@ -155,24 +203,25 @@ describe('createZohoOauth', () => {
     expect(httpMocks.post).not.toHaveBeenCalled();
   });
 
-  it.each(
-    ZOHO_REGION_CODES
-  )('starts regional %s authorization at the selected Accounts origin', async region => {
-    let oauth = createZohoOauth(oauthOptions());
-    let { url } = await oauth.getAuthorizationUrl(authorizationContext('regional', region));
-    let parsed = new URL(url);
+  it.each(ZOHO_REGION_CODES)(
+    'starts regional %s authorization at the selected Accounts origin',
+    async region => {
+      let oauth = createZohoOauth(oauthOptions());
+      let { url } = await oauth.getAuthorizationUrl(authorizationContext('regional', region));
+      let parsed = new URL(url);
 
-    expect(parsed.origin).toBe(ZOHO_REGION_METADATA[region].accountsOrigin);
-    expect(parsed.pathname).toBe('/oauth/v2/auth');
-    expect(parsed.searchParams.get('client_id')).toBe('customer-client-id');
-    expect(parsed.searchParams.get('scope')).toBe('ZohoCRM.modules.ALL');
-    expect(parsed.searchParams.get('access_type')).toBe('offline');
-    expect(parsed.searchParams.get('prompt')).toBe('consent');
-    expect(parsed.searchParams.get('redirect_uri')).toBe(
-      'https://example.test/oauth/callback'
-    );
-    expect(parsed.searchParams.get('state')).toBe('state-123');
-  });
+      expect(parsed.origin).toBe(ZOHO_REGION_METADATA[region].accountsOrigin);
+      expect(parsed.pathname).toBe('/oauth/v2/auth');
+      expect(parsed.searchParams.get('client_id')).toBe('customer-client-id');
+      expect(parsed.searchParams.get('scope')).toBe('ZohoCRM.modules.ALL');
+      expect(parsed.searchParams.get('access_type')).toBe('offline');
+      expect(parsed.searchParams.get('prompt')).toBe('consent');
+      expect(parsed.searchParams.get('redirect_uri')).toBe(
+        'https://example.test/oauth/callback'
+      );
+      expect(parsed.searchParams.get('state')).toBe('state-123');
+    }
+  );
 
   it.each([
     { label: 'without an expected region', region: undefined },
@@ -184,41 +233,42 @@ describe('createZohoOauth', () => {
     expect(new URL(url).origin).toBe('https://accounts.zoho.com');
   });
 
-  it.each(
-    ZOHO_REGION_CODES
-  )('infers %s from an exact multi-DC callback and exchanges there', async region => {
-    httpMocks.post.mockResolvedValueOnce({ data: tokenResponse(region) });
-    let oauth = createZohoOauth(oauthOptions());
+  it.each(ZOHO_REGION_CODES)(
+    'infers %s from an exact multi-DC callback and exchanges there',
+    async region => {
+      httpMocks.post.mockResolvedValueOnce({ data: tokenResponse(region) });
+      let oauth = createZohoOauth(oauthOptions());
 
-    let result = await oauth.handleCallback(callbackContext('multi_dc', region));
+      let result = await oauth.handleCallback(callbackContext('multi_dc', region));
 
-    expect(createAxios).toHaveBeenCalledWith({
-      baseURL: ZOHO_REGION_METADATA[region].accountsOrigin
-    });
-    let [config, path, body, requestConfig] = httpMocks.post.mock.calls[0]!;
-    expect(config).toEqual({ baseURL: ZOHO_REGION_METADATA[region].accountsOrigin });
-    expect(path).toBe('/oauth/v2/token');
-    expect(new URLSearchParams(String(body))).toEqual(
-      new URLSearchParams({
-        client_id: 'customer-client-id',
-        client_secret: 'customer-client-secret',
-        code: 'authorization-code',
-        redirect_uri: 'https://example.test/oauth/callback',
-        grant_type: 'authorization_code'
-      })
-    );
-    expect(requestConfig).toEqual({
-      headers: { 'Content-Type': 'application/x-www-form-urlencoded' }
-    });
-    expect(result.output).toMatchObject({
-      token: `token-${region}`,
-      refreshToken: `refresh-${region}`,
-      applicationType: 'multi_dc',
-      region,
-      accountsUrl: ZOHO_REGION_METADATA[region].accountsOrigin,
-      apiDomain: apiOrigins[region][0]
-    });
-  });
+      expect(createAxios).toHaveBeenCalledWith({
+        baseURL: ZOHO_REGION_METADATA[region].accountsOrigin
+      });
+      let [config, path, body, requestConfig] = httpMocks.post.mock.calls[0]!;
+      expect(config).toEqual({ baseURL: ZOHO_REGION_METADATA[region].accountsOrigin });
+      expect(path).toBe('/oauth/v2/token');
+      expect(new URLSearchParams(String(body))).toEqual(
+        new URLSearchParams({
+          client_id: 'customer-client-id',
+          client_secret: 'customer-client-secret',
+          code: 'authorization-code',
+          redirect_uri: 'https://example.test/oauth/callback',
+          grant_type: 'authorization_code'
+        })
+      );
+      expect(requestConfig).toEqual({
+        headers: { 'Content-Type': 'application/x-www-form-urlencoded' }
+      });
+      expect(result.output).toMatchObject({
+        token: `token-${region}`,
+        refreshToken: `refresh-${region}`,
+        applicationType: 'multi_dc',
+        region,
+        accountsUrl: ZOHO_REGION_METADATA[region].accountsOrigin,
+        apiDomain: apiOrigins[region][0]
+      });
+    }
+  );
 
   it('persists regional application type and selected region', async () => {
     httpMocks.post.mockResolvedValueOnce({ data: tokenResponse('eu') });
@@ -480,58 +530,58 @@ describe('createZohoOauth', () => {
     });
   });
 
-  it.each([
-    undefined,
-    ''
-  ])('preserves the prior refresh token when Zoho returns %s', async replacementRefreshToken => {
-    httpMocks.post.mockResolvedValueOnce({
-      data: {
-        access_token: 'new-access-token',
-        refresh_token: replacementRefreshToken,
-        expires_in: 1800
-      }
-    });
-    let oauth = createZohoOauth(oauthOptions());
-    let output = {
-      token: 'old-access-token',
-      refreshToken: 'stored-refresh-token',
-      expiresAt: '2020-01-01T00:00:00.000Z',
-      applicationType: 'multi_dc' as const,
-      region: 'eu' as const,
-      accountsUrl: ZOHO_REGION_METADATA.eu.accountsOrigin,
-      apiDomain: apiOrigins.eu[0],
-      accountId: 'account-123'
-    };
+  it.each([undefined, ''])(
+    'preserves the prior refresh token when Zoho returns %s',
+    async replacementRefreshToken => {
+      httpMocks.post.mockResolvedValueOnce({
+        data: {
+          access_token: 'new-access-token',
+          refresh_token: replacementRefreshToken,
+          expires_in: 1800
+        }
+      });
+      let oauth = createZohoOauth(oauthOptions());
+      let output = {
+        token: 'old-access-token',
+        refreshToken: 'stored-refresh-token',
+        expiresAt: '2020-01-01T00:00:00.000Z',
+        applicationType: 'multi_dc' as const,
+        region: 'eu' as const,
+        accountsUrl: ZOHO_REGION_METADATA.eu.accountsOrigin,
+        apiDomain: apiOrigins.eu[0],
+        accountId: 'account-123'
+      };
 
-    let result = await oauth.handleTokenRefresh({
-      clientId: 'customer-client-id',
-      clientSecret: 'customer-client-secret',
-      scopes: [],
-      input: { applicationType: 'multi_dc' },
-      output
-    });
+      let result = await oauth.handleTokenRefresh({
+        clientId: 'customer-client-id',
+        clientSecret: 'customer-client-secret',
+        scopes: [],
+        input: { applicationType: 'multi_dc' },
+        output
+      });
 
-    let [config, path, body] = httpMocks.post.mock.calls[0]!;
-    expect(config).toEqual({ baseURL: ZOHO_REGION_METADATA.eu.accountsOrigin });
-    expect(path).toBe('/oauth/v2/token');
-    expect(new URLSearchParams(String(body))).toEqual(
-      new URLSearchParams({
-        client_id: 'customer-client-id',
-        client_secret: 'customer-client-secret',
-        refresh_token: 'stored-refresh-token',
-        grant_type: 'refresh_token'
-      })
-    );
-    expect(result.output).toMatchObject({
-      token: 'new-access-token',
-      refreshToken: 'stored-refresh-token',
-      applicationType: 'multi_dc',
-      region: 'eu',
-      accountsUrl: ZOHO_REGION_METADATA.eu.accountsOrigin,
-      apiDomain: apiOrigins.eu[0],
-      accountId: 'account-123'
-    });
-  });
+      let [config, path, body] = httpMocks.post.mock.calls[0]!;
+      expect(config).toEqual({ baseURL: ZOHO_REGION_METADATA.eu.accountsOrigin });
+      expect(path).toBe('/oauth/v2/token');
+      expect(new URLSearchParams(String(body))).toEqual(
+        new URLSearchParams({
+          client_id: 'customer-client-id',
+          client_secret: 'customer-client-secret',
+          refresh_token: 'stored-refresh-token',
+          grant_type: 'refresh_token'
+        })
+      );
+      expect(result.output).toMatchObject({
+        token: 'new-access-token',
+        refreshToken: 'stored-refresh-token',
+        applicationType: 'multi_dc',
+        region: 'eu',
+        accountsUrl: ZOHO_REGION_METADATA.eu.accountsOrigin,
+        apiDomain: apiOrigins.eu[0],
+        accountId: 'account-123'
+      });
+    }
+  );
 
   it.each([
     {
@@ -569,32 +619,32 @@ describe('createZohoOauth', () => {
       input: { applicationType: 'multi_dc' },
       outputOverride: { apiDomain: 'https://evil.test' }
     }
-  ])('rejects refresh with $label before making a request', async ({
-    input,
-    outputOverride
-  }) => {
-    let oauth = createZohoOauth(oauthOptions());
-    let output = {
-      token: 'old-token',
-      refreshToken: 'refresh-token',
-      applicationType: 'multi_dc',
-      region: 'us',
-      accountsUrl: ZOHO_REGION_METADATA.us.accountsOrigin,
-      apiDomain: apiOrigins.us[0],
-      ...outputOverride
-    };
+  ])(
+    'rejects refresh with $label before making a request',
+    async ({ input, outputOverride }) => {
+      let oauth = createZohoOauth(oauthOptions());
+      let output = {
+        token: 'old-token',
+        refreshToken: 'refresh-token',
+        applicationType: 'multi_dc',
+        region: 'us',
+        accountsUrl: ZOHO_REGION_METADATA.us.accountsOrigin,
+        apiDomain: apiOrigins.us[0],
+        ...outputOverride
+      };
 
-    await expectServiceError(
-      oauth.handleTokenRefresh({
-        clientId: 'customer-client-id',
-        clientSecret: 'customer-client-secret',
-        scopes: [],
-        input: input as ZohoOauthInput,
-        output: output as never
-      })
-    );
-    expect(httpMocks.post).not.toHaveBeenCalled();
-  });
+      await expectServiceError(
+        oauth.handleTokenRefresh({
+          clientId: 'customer-client-id',
+          clientSecret: 'customer-client-secret',
+          scopes: [],
+          input: input as ZohoOauthInput,
+          output: output as never
+        })
+      );
+      expect(httpMocks.post).not.toHaveBeenCalled();
+    }
+  );
 
   it('rejects an unapproved API domain returned during refresh', async () => {
     httpMocks.post.mockResolvedValueOnce({

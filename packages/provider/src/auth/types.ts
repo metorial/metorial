@@ -1,5 +1,6 @@
-import type z from 'zod';
+import type { SlatesInputInheritanceRule } from '@slates/proto';
 import type { SlateAuthDocsReference } from '../docs';
+import type { VersionedSchemaInput } from '../schema';
 
 type SlateAuthCallbackConfig = Record<string, any>;
 
@@ -81,7 +82,9 @@ export type SlateAuthWithOauth<
 
   docs?: SlateAuthDocsReference[];
 
-  inputSchema?: z.ZodType<InputType>;
+  inputSchema?: VersionedSchemaInput<InputType>;
+  credentialsSchema?: VersionedSchemaInput<any>;
+  inputInheritance?: SlatesInputInheritanceRule[];
 
   onInputChanged?: (params: {
     previousInput: InputType | null;
@@ -130,7 +133,9 @@ export type SlateAuthWithToken<InputType extends {}, OutputType extends { token?
 
   adapters?: string[];
 
-  inputSchema?: z.ZodType<InputType>;
+  inputSchema?: VersionedSchemaInput<InputType>;
+  credentialsSchema?: VersionedSchemaInput<any>;
+  inputInheritance?: SlatesInputInheritanceRule[];
 
   docs?: SlateAuthDocsReference[];
 
@@ -164,7 +169,9 @@ export type SlateAuthWithServiceAccount<InputType extends {}, OutputType extends
 
   adapters?: string[];
 
-  inputSchema?: z.ZodType<InputType>;
+  inputSchema?: VersionedSchemaInput<InputType>;
+  credentialsSchema?: VersionedSchemaInput<any>;
+  inputInheritance?: SlatesInputInheritanceRule[];
 
   docs?: SlateAuthDocsReference[];
 
@@ -198,7 +205,9 @@ export type SlateAuthWithCustomData<InputType extends {}, OutputType extends {}>
 
   adapters?: string[];
 
-  inputSchema?: z.ZodType<InputType>;
+  inputSchema?: VersionedSchemaInput<InputType>;
+  credentialsSchema?: VersionedSchemaInput<any>;
+  inputInheritance?: SlatesInputInheritanceRule[];
 
   docs?: SlateAuthDocsReference[];
 

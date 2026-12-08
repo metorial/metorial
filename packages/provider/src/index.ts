@@ -1,3 +1,4 @@
+export type { SlatesInputInheritanceRule, SlatesInputInheritanceSource } from '@slates/proto';
 export * from './action';
 export * from './action/attachment';
 export * from './action/directUpload';
@@ -14,5 +15,6 @@ export * from './file';
 export * from './logger';
 export * from './object';
 export * from './pagination';
+export * from './schema';
 export * from './specification';
 export * from './webhook';

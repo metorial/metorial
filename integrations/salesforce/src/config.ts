@@ -1,4 +1,4 @@
-import { SlateConfig } from 'slates';
+import { defineVersionedSchema, SlateConfig } from 'slates';
 import { z } from 'zod';
 import { salesforceServiceError } from './lib/errors';
 
@@ -14,6 +14,19 @@ export type SalesforceConfig = {
 
 let isSalesforceEnvironment = (value: unknown): value is SalesforceEnvironment =>
   salesforceEnvironmentSchema.safeParse(value).success;
+
+export let refineSalesforceCustomDomain = (
+  value: { environment?: SalesforceEnvironment; customDomain?: string },
+  ctx: z.RefinementCtx
+) => {
+  if (value.environment === 'custom' && !value.customDomain?.trim()) {
+    ctx.addIssue({
+      code: 'custom',
+      path: ['customDomain'],
+      message: 'Salesforce customDomain is required when environment is custom.'
+    });
+  }
+};
 
 export let normalizeSalesforceCustomDomain = (customDomain: string) => {
   let raw = customDomain.trim().toLowerCase();
@@ -73,7 +86,13 @@ export let normalizeSalesforceConfig = (
   return config;
 };
 
-let salesforceConfigSchema = z
+let salesforceConfigBaseSchema = z.object({
+  environment: salesforceEnvironmentSchema.optional(),
+  customDomain: z.string().optional(),
+  apiVersion: z.string()
+});
+
+let salesforceConfigV1Schema = z
   .object({
     environment: salesforceEnvironmentSchema
       .default('production')
@@ -89,17 +108,46 @@ let salesforceConfigSchema = z
       .default('v62.0')
       .describe('Salesforce REST API version to use (e.g., v62.0)')
   })
-  .superRefine((value, ctx) => {
-    if (value.environment === 'custom' && !value.customDomain?.trim()) {
-      ctx.addIssue({
-        code: 'custom',
-        path: ['customDomain'],
-        message: 'Salesforce customDomain is required when environment is custom.'
-      });
-    }
-  });
+  .superRefine(refineSalesforceCustomDomain);
+
+let salesforceConfigV2Schema = z
+  .object({
+    environment: salesforceEnvironmentSchema.describe(
+      'Salesforce OAuth environment to use for authorization and token refresh'
+    ),
+    customDomain: z
+      .string()
+      .optional()
+      .describe(
+        'Custom Salesforce My Domain for custom OAuth environments. Accepts a bare prefix, *.my value, full host, or URL.'
+      ),
+    apiVersion: z
+      .string()
+      .default('v62.0')
+      .describe('Salesforce REST API version to use (e.g., v62.0)')
+  })
+  .superRefine(refineSalesforceCustomDomain);
+
+export let salesforceConfigSchema = defineVersionedSchema(salesforceConfigBaseSchema).versions(
+  [salesforceConfigV1Schema, salesforceConfigV2Schema]
+);
 
 export let config = SlateConfig.create(salesforceConfigSchema)
+  .inheritFrom([
+    {
+      id: 'environment',
+      sources: [
+        {
+          from: 'credentials',
+          fields: {
+            environment: 'environment',
+            customDomain: 'customDomain'
+          },
+          requiredSourceFields: ['environment']
+        }
+      ]
+    }
+  ])
   .getDefaultConfig(() => normalizeSalesforceConfig({}))
   .onConfigChanged(({ newConfig }) => ({
     config: normalizeSalesforceConfig(newConfig)

@@ -1,4 +1,5 @@
 import z from 'zod';
+import { slatesInputInheritanceRule } from './inheritance';
 
 export let slatesAuthenticationMethod = z.object({
   id: z.string(),
@@ -27,6 +28,8 @@ export let slatesAuthenticationMethod = z.object({
 
   inputSchema: z.record(z.string(), z.any()),
   outputSchema: z.record(z.string(), z.any()),
+  credentialsSchema: z.record(z.string(), z.any()).optional(),
+  inputInheritance: z.array(slatesInputInheritanceRule).optional(),
 
   capabilities: z.object({
     getDefaultInput: z.object({ enabled: z.boolean() }).optional(),

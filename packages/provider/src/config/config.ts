@@ -1,9 +1,16 @@
+import type { SlatesInputInheritanceRule } from '@slates/proto';
 import type z from 'zod';
 import type { SlateConfigDocsReference } from '../docs';
+import {
+  type ResolvedInputSchema,
+  resolveInputSchema,
+  type VersionedSchemaInput
+} from '../schema';
 
 export class SlateConfig<ConfigType extends {}> {
-  #configSchema: z.ZodType<ConfigType>;
+  #configSchema: VersionedSchemaInput<ConfigType>;
   #docs: SlateConfigDocsReference[] | undefined;
+  #inheritance: SlatesInputInheritanceRule[] | undefined;
   #configChanged:
     | ((params: {
         previousConfig: ConfigType | null;
@@ -12,16 +19,16 @@ export class SlateConfig<ConfigType extends {}> {
     | null = null;
   #getDefaultConfig: (() => ConfigType) | null = null;
 
-  private constructor(schema: z.ZodType<ConfigType>) {
+  private constructor(schema: VersionedSchemaInput<ConfigType>) {
     this.#configSchema = schema;
   }
 
-  static create<ConfigType extends {}>(schema: z.ZodType<ConfigType>) {
+  static create<ConfigType extends {}>(schema: VersionedSchemaInput<ConfigType>) {
     return new SlateConfig<ConfigType>(schema);
   }
 
   config<NewConfigType extends {}>(
-    schema: z.ZodType<NewConfigType>
+    schema: VersionedSchemaInput<NewConfigType>
   ): SlateConfig<NewConfigType> {
     this.#configSchema = schema as any;
     return this as any as SlateConfig<NewConfigType>;
@@ -29,6 +36,11 @@ export class SlateConfig<ConfigType extends {}> {
 
   docs(docs: SlateConfigDocsReference[]): SlateConfig<ConfigType> {
     this.#docs = docs;
+    return this;
+  }
+
+  inheritFrom(rules: SlatesInputInheritanceRule[]): SlateConfig<ConfigType> {
+    this.#inheritance = rules;
     return this;
   }
 
@@ -47,8 +59,32 @@ export class SlateConfig<ConfigType extends {}> {
     return this;
   }
 
-  get configSchema() {
+  get configSchema(): z.ZodType<ConfigType> {
+    return this.discoveryConfigSchema;
+  }
+
+  get discoveryConfigSchema(): z.ZodType<ConfigType> {
+    return resolveInputSchema(this.#configSchema).latestSchema;
+  }
+
+  get resolvedConfigSchema(): ResolvedInputSchema<ConfigType> {
+    return resolveInputSchema(this.#configSchema);
+  }
+
+  get rawConfigSchema(): VersionedSchemaInput<ConfigType> {
     return this.#configSchema;
+  }
+
+  parseConfig(raw: unknown): ConfigType {
+    return this.resolvedConfigSchema.parse(raw);
+  }
+
+  safeParseConfig(raw: unknown): z.ZodSafeParseResult<ConfigType> {
+    return this.resolvedConfigSchema.safeParse(raw);
+  }
+
+  get inheritance(): SlatesInputInheritanceRule[] {
+    return this.#inheritance ?? [];
   }
 
   get docsReferences() {
@@ -63,5 +99,5 @@ export class SlateConfig<ConfigType extends {}> {
   }
 }
 
-export let config = <ConfigType extends {}>(schema: z.ZodType<ConfigType>) =>
+export let config = <ConfigType extends {}>(schema: VersionedSchemaInput<ConfigType>) =>
   SlateConfig.create<ConfigType>(schema);

@@ -11,7 +11,7 @@
     "@lowerdeck/error": "^1.1.0",
     "@slates/oauth-zoho": "1.0.0-rc.12",
     "@types/node": "^20",
-    "slates": "1.0.0-rc.29",
+    "slates": "1.0.0-rc.35",
     "zod": "^4.2"
   },
   "devDependencies": {

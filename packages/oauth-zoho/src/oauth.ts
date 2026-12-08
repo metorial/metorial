@@ -3,7 +3,8 @@ import {
   createApiServiceError,
   createAxios,
   getApiErrorStatus,
-  normalizeOAuthTokenResponse
+  normalizeOAuthTokenResponse,
+  type SlatesInputInheritanceRule
 } from 'slates';
 import { z } from 'zod';
 import {
@@ -340,12 +341,53 @@ export let createZohoOauth = <const Regions extends readonly ZohoRegion[]>({
       )
   });
 
+  let credentialsSchema = z
+    .object({
+      applicationType: z
+        .enum(['multi_dc', 'regional'])
+        .describe(
+          'Type of Zoho OAuth application. Choose multi_dc for a Multi-DC application; no region selection is required. Choose regional for a regional application; region is required.'
+        ),
+      region: regionSchema
+        .optional()
+        .describe(
+          'Zoho data-center region. Required for a regional application and optional for a Multi-DC application.'
+        )
+    })
+    .superRefine((value, ctx) => {
+      if (value.applicationType === 'regional' && !value.region) {
+        ctx.addIssue({
+          code: 'custom',
+          path: ['region'],
+          message: 'Select a supported Zoho region when using a regional application.'
+        });
+      }
+    });
+
+  let inputInheritance: SlatesInputInheritanceRule[] = [
+    {
+      id: 'region',
+      sources: [
+        {
+          from: 'credentials',
+          fields: {
+            applicationType: 'applicationType',
+            region: 'region'
+          },
+          requiredSourceFields: ['applicationType']
+        }
+      ]
+    }
+  ];
+
   let oauth = {
     type: 'auth.oauth' as const,
     name: 'OAuth',
     key: 'oauth',
     scopes,
+    credentialsSchema,
     inputSchema,
+    inputInheritance,
 
     getAuthorizationUrl: async (ctx: ZohoAuthorizationUrlContext<Regions[number]>) => {
       let input = resolveInput(inputSchema, ctx.input);
