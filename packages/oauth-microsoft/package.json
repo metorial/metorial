@@ -1,6 +1,6 @@
 {
   "name": "@slates/oauth-microsoft",
-  "version": "1.0.0-rc.14",
+  "version": "1.0.0-rc.15",
   "publishConfig": {
     "access": "public"
   },
@@ -31,7 +31,7 @@
     "biome:check": "biome check --write src"
   },
   "dependencies": {
-    "slates": "1.0.0-rc.31"
+    "slates": "1.0.0-rc.35"
   },
   "devDependencies": {
     "@lowerdeck/error": "^1.1.0",
