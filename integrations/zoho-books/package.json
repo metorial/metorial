@@ -8,14 +8,14 @@
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
-    "@slates/oauth-zoho": "1.0.0-rc.12",
+    "@slates/oauth-zoho": "1.0.0-rc.13",
     "@types/node": "^20",
-    "slates": "1.0.0-rc.35",
+    "slates": "1.0.0-rc.36",
     "zod": "^4.2"
   },
   "devDependencies": {
     "typescript": "^5",
     "vitest": "^3.1.2"
   },
-  "version": "0.2.1"
+  "version": "0.2.2"
 }

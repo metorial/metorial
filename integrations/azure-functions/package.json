@@ -8,14 +8,14 @@
   },
   "dependencies": {
     "@lowerdeck/error": "^1.1.0",
-    "@slates/oauth-microsoft": "1.0.0-rc.15",
+    "@slates/oauth-microsoft": "1.0.0-rc.16",
     "@types/node": "^20",
-    "slates": "1.0.0-rc.35",
+    "slates": "1.0.0-rc.36",
     "zod": "^4.2"
   },
   "devDependencies": {
     "@vercel/ncc": "^0.38.4",
     "typescript": "^5"
   },
-  "version": "0.2.2"
+  "version": "0.2.3"
 }

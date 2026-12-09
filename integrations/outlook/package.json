@@ -8,16 +8,16 @@
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
-    "@slates/oauth-microsoft": "1.0.0-rc.15",
+    "@slates/oauth-microsoft": "1.0.0-rc.16",
     "@types/node": "^20",
-    "slates": "1.0.0-rc.35",
+    "slates": "1.0.0-rc.36",
     "zod": "^4.2"
   },
   "devDependencies": {
-    "@slates/test": "1.0.0-rc.30",
+    "@slates/test": "1.0.0-rc.31",
     "@vercel/ncc": "^0.38.4",
     "typescript": "^5",
     "vitest": "^3.1.2"
   },
-  "version": "0.2.3"
+  "version": "0.2.4"
 }

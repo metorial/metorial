@@ -1,4 +1,4 @@
-import { createPublicHealthCheck, Slate } from 'slates';
+import { Slate } from 'slates';
 import { spec } from './spec';
 import {
   addComment,
@@ -36,20 +36,5 @@ export let provider = Slate.create({
     listComments,
     listUsers
   ],
-  triggers: [],
-  health: {
-    publicCheck: createPublicHealthCheck({
-      probes: [
-        {
-          name: 'unauthenticated_request',
-          url: 'https://api.notion.com/v1/users/me',
-          expectStatus: [401]
-        }
-      ],
-      status: {
-        format: 'statuspage',
-        url: 'https://www.notion-status.com/api/v2/status.json'
-      }
-    })
-  }
+  triggers: []
 });

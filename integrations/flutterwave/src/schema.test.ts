@@ -1,6 +1,7 @@
 import { ServiceError } from '@lowerdeck/error';
 import { describeMcpCompatibleToolSchemas } from '@slates/test';
 import { describe, expect, it } from 'vitest';
+import { z } from 'zod';
 import { auth } from './auth';
 import { provider } from './index';
 import legacy from './legacy-contracts.json';
@@ -49,7 +50,7 @@ describe('Original public schema and auth deprecation contracts', () => {
       type: 'string'
     });
     const secret = auth.authStack.find(method => method.key === 'secret_key');
-    expect(secret?.inputSchema?.toJSONSchema().required).toEqual(['secretKey']);
+    expect(z.toJSONSchema(secret?.inputSchema as z.ZodType).required).toEqual(['secretKey']);
     const retained = auth.authStack.find(method => method.key === 'oauth_v4');
     expect(retained?.name).toMatch(/Deprecated/);
     expect(retained?.type).toBe('auth.oauth');

@@ -10,15 +10,15 @@
   "dependencies": {
     "@lowerdeck/error": "^1.1.0",
     "@types/node": "^20",
-    "slates": "1.0.0-rc.35",
+    "slates": "1.0.0-rc.36",
     "zod": "^4.2",
-    "@slates/google-identity-recipes": "1.0.1",
-    "@slates/tool-recipes": "1.0.0-rc.12"
+    "@slates/google-identity-recipes": "1.0.2",
+    "@slates/tool-recipes": "1.0.0-rc.13"
   },
   "devDependencies": {
-    "@slates/test": "1.0.0-rc.30",
+    "@slates/test": "1.0.0-rc.31",
     "typescript": "^5",
     "vitest": "^3.1.2"
   },
-  "version": "0.2.2"
+  "version": "0.2.3"
 }
