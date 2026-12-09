@@ -37,7 +37,7 @@ export let provider = Slate.create({
     manageSignRequest,
     listUsers,
     manageWebLink
-  ] as any,
+  ].map((tool: any) => tool.build()),
   triggers: [],
   health: {
     publicCheck: createPublicHealthCheck({

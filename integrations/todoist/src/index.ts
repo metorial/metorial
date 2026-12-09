@@ -67,7 +67,7 @@ export let provider = Slate.create({
     getCompletedTasks,
     getCurrentUser,
     getProductivityStats
-  ] as any[],
+  ].map((tool: any) => tool.build()),
   triggers: [],
   health: {
     publicCheck: createPublicHealthCheck({

@@ -45,7 +45,7 @@ export let provider = Slate.create({
     getOrganization,
     listMembers,
     listAuditLogs
-  ] as any,
+  ].map((tool: any) => tool.build()),
   triggers: [],
   health: {
     publicCheck: createPublicHealthCheck({
