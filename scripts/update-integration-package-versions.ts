@@ -1,5 +1,6 @@
 #!/usr/bin/env bun
 
+import { execFileSync } from 'node:child_process';
 import { existsSync } from 'node:fs';
 import { readdir, readFile, writeFile } from 'node:fs/promises';
 import path from 'node:path';
@@ -27,6 +28,7 @@ type IntegrationPackageJson = {
 type CliOptions = {
   packageFilters: string[];
   integrationFilters: string[];
+  allIntegrations: boolean;
   dryRun: boolean;
 };
 
@@ -77,6 +79,12 @@ Options:
                          Repeat the flag or provide a comma-separated list.
   --integration <name>   Update only matching integration package names.
                          Repeat the flag or provide a comma-separated list.
+                         Explicitly named integrations are updated even if
+                         they have no changes on this branch.
+  --all-integrations     Update every integration. By default only integrations
+                         changed on this branch (compared to main) or with
+                         pending changes are updated. Changes to an
+                         integration's package.json alone do not count.
   --dry-run              Print the planned updates without writing files.
   --help, -h             Show this help text.
 
@@ -84,6 +92,7 @@ Examples:
   bun scripts/update-integration-package-versions.ts --package slates,@slates/test
   bun scripts/update-integration-package-versions.ts --package @slates/* --dry-run
   bun scripts/update-integration-package-versions.ts --package slates --integration @slates-integrations/google-*
+  bun scripts/update-integration-package-versions.ts --all-integrations
 `.trim();
 
 async function main() {
@@ -104,8 +113,17 @@ async function main() {
   const selectedPackageNames = new Set(selectedPackages.map(pkg => pkg.name));
   const latestVersions = new Map(workspacePackages.map(pkg => [pkg.name, pkg.version]));
   const manifestTargets = await getManifestTargets();
+  const changedIntegrationDirectories =
+    options.allIntegrations || options.integrationFilters.length > 0
+      ? null
+      : getChangedIntegrationDirectories();
   const packageTargets = manifestTargets.filter(target => target.kind === 'package');
   const integrationTargets = manifestTargets.filter(target => target.kind === 'integration');
+  if (changedIntegrationDirectories) {
+    console.error(
+      `Limiting integrations to ${changedIntegrationDirectories.size} changed on this branch (use --all-integrations to update all).`
+    );
+  }
 
   console.error(
     `Syncing workspace package versions across ${packageTargets.length} package manifest${
@@ -128,7 +146,8 @@ async function main() {
     latestVersions,
     selectedPackageNames,
     dryRun: options.dryRun,
-    integrationFilters: options.integrationFilters
+    integrationFilters: options.integrationFilters,
+    changedIntegrationDirectories
   });
   reportPhase('Updating integrations', integrationUpdates, options.dryRun);
 
@@ -229,6 +248,7 @@ type UpdateIntegrationsOptions = {
   selectedPackageNames: Set<string>;
   dryRun: boolean;
   integrationFilters: string[];
+  changedIntegrationDirectories: Set<string> | null;
 };
 
 async function updateIntegrationManifests(
@@ -238,6 +258,13 @@ async function updateIntegrationManifests(
   const updates: ManifestUpdate[] = [];
 
   for (const target of targets) {
+    if (
+      options.changedIntegrationDirectories &&
+      !options.changedIntegrationDirectories.has(target.directory)
+    ) {
+      continue;
+    }
+
     const manifest = await loadManifest(target);
 
     if (!matchesAnyFilter(manifest.packageName, options.integrationFilters)) {
@@ -382,6 +409,7 @@ function parseArgs(args: string[]): CliOptions {
   const packageFilters: string[] = [];
   const integrationFilters: string[] = [];
   let dryRun = false;
+  let allIntegrations = false;
 
   for (let index = 0; index < args.length; index += 1) {
     const argument = args[index];
@@ -393,6 +421,11 @@ function parseArgs(args: string[]): CliOptions {
 
     if (argument === '--dry-run') {
       dryRun = true;
+      continue;
+    }
+
+    if (argument === '--all-integrations') {
+      allIntegrations = true;
       continue;
     }
 
@@ -432,8 +465,58 @@ function parseArgs(args: string[]): CliOptions {
   return {
     packageFilters: packageFilters.filter(Boolean),
     integrationFilters: integrationFilters.filter(Boolean),
+    allIntegrations,
     dryRun
   };
+}
+
+function git(args: string[]): string {
+  return execFileSync('git', args, {
+    cwd: ROOT_DIRECTORY,
+    encoding: 'utf8',
+    maxBuffer: 256 * 1024 * 1024
+  });
+}
+
+function getBaseRevision(): string {
+  for (const ref of ['origin/main', 'main']) {
+    try {
+      return git(['merge-base', 'HEAD', ref]).trim();
+    } catch {
+      // ref does not exist locally
+    }
+  }
+
+  throw new Error(
+    'Could not find main or origin/main to compare against. Use --all-integrations to update every integration.'
+  );
+}
+
+// Integrations with commits on this branch since main, plus staged, unstaged and untracked
+// changes. On main itself the merge base is HEAD, so only pending changes count.
+function getChangedIntegrationDirectories(): Set<string> {
+  const changedFiles = [
+    ...git(['diff', '--name-only', '-z', getBaseRevision()]).split('\0'),
+    ...git(['ls-files', '--others', '--exclude-standard', '-z']).split('\0')
+  ].filter(Boolean);
+
+  const directories = new Set<string>();
+
+  for (const file of changedFiles) {
+    const absolutePath = path.join(ROOT_DIRECTORY, file);
+
+    for (const integrationsDirectory of INTEGRATION_DIRECTORIES) {
+      const relative = path.relative(integrationsDirectory, absolutePath);
+      if (relative.startsWith('..') || path.isAbsolute(relative)) continue;
+
+      const [name, ...rest] = relative.split(path.sep);
+      if (!name || (rest.length === 1 && rest[0] === 'package.json')) continue;
+
+      directories.add(path.join(integrationsDirectory, name));
+    }
+  }
+
+  return directories;
 }
 
 function splitFilters(value: string): string[] {
