@@ -12,6 +12,7 @@ import {
   type SlatesMessageTriggerGroupWebhookProcessRequest,
   type SlatesParticipant,
   type SlatesRuntimeInfo,
+  slatesHealthCheckResult,
   slatesTriggerGroupWebhookDeliveryAuthentication,
   slatesTriggerGroupWebhookExpansionResult,
   slatesTriggerGroupWebhookRegistrationResult
@@ -24,6 +25,7 @@ import {
   type Slate,
   type SlateAttachment,
   SlateContext,
+  type SlateHealthCheckResult,
   type SlateLiveInvocationInfo,
   SlateLogger,
   type SlateLogListener,
@@ -228,6 +230,15 @@ let toErrorMetadata = (error: unknown) => {
 };
 
 let formatEntityLabel = (name: string, key: string) => `"${name}" (${key})`;
+
+// biome-ignore lint/suspicious/noConfusingVoidType: health checks may resolve without a result
+let normalizeHealthResult = (result: SlateHealthCheckResult | void) =>
+  validate(
+    slatesHealthCheckResult,
+    { ...result, status: result?.status ?? 'healthy' },
+    'output',
+    'Invalid health check result'
+  );
 let resolveTraceMessage = <ResultType>(
   message: string | ((result: ResultType) => string),
   result: ResultType
@@ -287,7 +298,7 @@ export let createProviderHandler = <ConfigType extends {}, AuthType extends {}>(
 
     let traceProviderCall = async <ResultType>(
       trace: {
-        component: 'config' | 'auth' | 'action';
+        component: 'config' | 'auth' | 'action' | 'health';
         functionName: string;
         message: string;
         successMessage: string | ((result: ResultType) => string);
@@ -588,7 +599,9 @@ export let createProviderHandler = <ConfigType extends {}, AuthType extends {}>(
           triggerGroups:
             (slate.triggerGroups?.length ?? 0) > 0 &&
             (slate.actions ?? []).every(isMappableTrigger),
-          toolCategories: (slate.toolCategories?.length ?? 0) > 0
+          toolCategories: (slate.toolCategories?.length ?? 0) > 0,
+          healthCheck: !!slate.health.check,
+          publicHealthCheck: !!slate.health.publicCheck
         }
       }
     }));
@@ -1214,6 +1227,55 @@ export let createProviderHandler = <ConfigType extends {}, AuthType extends {}>(
           mapToolCategory
         )
       };
+    });
+
+    manager.onRequest('slates/health.check', async () => {
+      let check = slate.health.check;
+      if (!check) {
+        throw new ServiceError(
+          preconditionFailedError({ message: 'Provider does not implement a health check' })
+        );
+      }
+
+      let ctx = getContextFull();
+      let context = createContext(ctx.config, {}, ctx.auth?.output!);
+      let result = await traceProviderCall(
+        {
+          component: 'health',
+          functionName: 'check',
+          message: 'Running health check',
+          successMessage: result => `Health check reported ${result.status}`
+        },
+        async () => normalizeHealthResult(await runWithContext(context, () => check(context)))
+      );
+
+      return withRequestTraces(context, result);
+    });
+
+    manager.onRequest('slates/health.public_check', async () => {
+      let publicCheck = slate.health.publicCheck;
+      if (!publicCheck) {
+        throw new ServiceError(
+          preconditionFailedError({
+            message: 'Provider does not implement a public health check'
+          })
+        );
+      }
+
+      getContextBasic();
+      let context = new SlatePublicContext({}, slate.spec, logger, null, runtimeInfo.get());
+      let result = await traceProviderCall(
+        {
+          component: 'health',
+          functionName: 'publicCheck',
+          message: 'Running public health check',
+          successMessage: result => `Public health check reported ${result.status}`
+        },
+        async () =>
+          normalizeHealthResult(await runWithContext(context, () => publicCheck(context)))
+      );
+
+      return withRequestTraces(context, result);
     });
 
     manager.onRequest('slates/trigger_group.get', async ({ params }) => {

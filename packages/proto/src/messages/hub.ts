@@ -98,7 +98,9 @@ export let slatesMessageProviderCapabilitiesGetResponse = z.object({
       provider: z
         .object({
           triggerGroups: z.boolean().optional(),
-          toolCategories: z.boolean().optional()
+          toolCategories: z.boolean().optional(),
+          healthCheck: z.boolean().optional(),
+          publicHealthCheck: z.boolean().optional()
         })
         .optional()
     })

@@ -5,5 +5,9 @@ import { request } from './tools';
 export let provider = Slate.create({
   spec,
   tools: [request],
-  triggers: []
+  triggers: [],
+  health: {
+    check: async () => ({ status: 'healthy', message: 'Test HTTP credentials are valid.' }),
+    publicCheck: async () => ({ status: 'healthy', message: 'Test HTTP is reachable.' })
+  }
 });
