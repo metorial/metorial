@@ -13,6 +13,7 @@ export * from './docs';
 export * from './error';
 export * from './file';
 export * from './health';
+export * from './health/public';
 export * from './logger';
 export * from './object';
 export * from './pagination';
