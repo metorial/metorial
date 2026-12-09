@@ -1,4 +1,4 @@
-import { Slate } from 'slates';
+import { createPublicHealthCheck, Slate } from 'slates';
 import { toolCategories } from './categories';
 import { spec } from './spec';
 import {
@@ -81,5 +81,16 @@ export let provider = Slate.create({
     datafactoryCreateDataflow,
     datafactoryExecuteQuery
   ],
-  triggers: []
+  triggers: [],
+  health: {
+    publicCheck: createPublicHealthCheck({
+      probes: [
+        {
+          name: 'unauthenticated_request',
+          url: 'https://api.fabric.microsoft.com/v1/workspaces',
+          expectStatus: [401]
+        }
+      ]
+    })
+  }
 });

@@ -1,4 +1,4 @@
-import { Slate } from 'slates';
+import { createPublicHealthCheck, Slate } from 'slates';
 import { spec } from './spec';
 import {
   createForm,
@@ -36,5 +36,16 @@ export let provider = Slate.create({
     createWorkspace,
     deleteWorkspace
   ],
-  triggers: []
+  triggers: [],
+  health: {
+    publicCheck: createPublicHealthCheck({
+      probes: [
+        {
+          name: 'unauthenticated_request',
+          url: 'https://api.tally.so/forms',
+          expectStatus: [401]
+        }
+      ]
+    })
+  }
 });

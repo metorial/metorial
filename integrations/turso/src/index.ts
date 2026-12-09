@@ -1,4 +1,4 @@
-import { Slate } from 'slates';
+import { createPublicHealthCheck, Slate } from 'slates';
 import { spec } from './spec';
 import {
   createDatabase,
@@ -52,5 +52,16 @@ export let provider = Slate.create({
     manageApiTokens,
     listAuditLogs
   ],
-  triggers: []
+  triggers: [],
+  health: {
+    publicCheck: createPublicHealthCheck({
+      probes: [
+        {
+          name: 'unauthenticated_request',
+          url: 'https://api.turso.tech/v1/organizations',
+          expectStatus: [401]
+        }
+      ]
+    })
+  }
 });

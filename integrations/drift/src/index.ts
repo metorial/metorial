@@ -1,4 +1,4 @@
-import { Slate } from 'slates';
+import { createPublicHealthCheck, Slate } from 'slates';
 import { spec } from './spec';
 import {
   createContact,
@@ -44,5 +44,16 @@ export let provider = Slate.create({
     listTeams,
     getTokenInfo
   ],
-  triggers: []
+  triggers: [],
+  health: {
+    publicCheck: createPublicHealthCheck({
+      probes: [
+        {
+          name: 'unauthenticated_request',
+          url: 'https://driftapi.com/users/list',
+          expectStatus: [401]
+        }
+      ]
+    })
+  }
 });

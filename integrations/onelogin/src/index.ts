@@ -1,4 +1,4 @@
-import { Slate } from 'slates';
+import { createPublicHealthCheck, Slate } from 'slates';
 import { spec } from './spec';
 import {
   createUser,
@@ -44,5 +44,18 @@ export let provider = Slate.create({
     enrollMfaFactor.build(),
     verifyMfaFactor.build()
   ],
-  triggers: []
+  triggers: [],
+  health: {
+    publicCheck: createPublicHealthCheck({
+      probes: [
+        {
+          name: 'unauthenticated_request',
+          url: 'https://api.us.onelogin.com/auth/oauth2/v2/token',
+          expectStatus: [400],
+          method: 'POST',
+          body: '{}'
+        }
+      ]
+    })
+  }
 });

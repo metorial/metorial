@@ -1,4 +1,4 @@
-import { Slate } from 'slates';
+import { createPublicHealthCheck, Slate } from 'slates';
 import { spec } from './spec';
 import {
   cancelScheduledSmsTool,
@@ -44,5 +44,16 @@ export let provider = Slate.create({
     getAccountTool,
     listDedicatedNumbersTool
   ],
-  triggers: []
+  triggers: [],
+  health: {
+    publicCheck: createPublicHealthCheck({
+      probes: [
+        {
+          name: 'unauthenticated_request',
+          url: 'https://rest.clicksend.com/v3/account',
+          expectStatus: [401]
+        }
+      ]
+    })
+  }
 });

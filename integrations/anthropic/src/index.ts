@@ -1,4 +1,4 @@
-import { Slate } from 'slates';
+import { createPublicHealthCheck, Slate } from 'slates';
 import { spec } from './spec';
 import {
   countTokens,
@@ -27,5 +27,20 @@ export let provider = Slate.create({
     manageFiles,
     getUsageReport
   ],
-  triggers: []
+  triggers: [],
+  health: {
+    publicCheck: createPublicHealthCheck({
+      probes: [
+        {
+          name: 'unauthenticated_request',
+          url: 'https://api.anthropic.com/v1/models',
+          expectStatus: [401]
+        }
+      ],
+      status: {
+        format: 'statuspage',
+        url: 'https://status.claude.com/api/v2/status.json'
+      }
+    })
+  }
 });

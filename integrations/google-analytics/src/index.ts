@@ -1,4 +1,4 @@
-import { Slate } from 'slates';
+import { createPublicHealthCheck, Slate } from 'slates';
 import { spec } from './spec';
 import {
   auditDataAccess,
@@ -32,5 +32,16 @@ export let provider = Slate.create({
     manageAudiences,
     auditDataAccess
   ],
-  triggers: []
+  triggers: [],
+  health: {
+    publicCheck: createPublicHealthCheck({
+      probes: [
+        {
+          name: 'unauthenticated_request',
+          url: 'https://analyticsadmin.googleapis.com/v1beta/accounts',
+          expectStatus: [401]
+        }
+      ]
+    })
+  }
 });

@@ -1,4 +1,4 @@
-import { Slate } from 'slates';
+import { createPublicHealthCheck, Slate } from 'slates';
 import { spec } from './spec';
 import {
   createCampaign,
@@ -58,5 +58,16 @@ export let provider = Slate.create({
     getEmail,
     getBackgroundJob
   ],
-  triggers: []
+  triggers: [],
+  health: {
+    publicCheck: createPublicHealthCheck({
+      probes: [
+        {
+          name: 'unauthenticated_request',
+          url: 'https://api.instantly.ai/api/v2/accounts',
+          expectStatus: [401]
+        }
+      ]
+    })
+  }
 });

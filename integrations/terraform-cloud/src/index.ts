@@ -1,4 +1,4 @@
-import { Slate } from 'slates';
+import { createPublicHealthCheck, Slate } from 'slates';
 import { spec } from './spec';
 import {
   createNotificationTool,
@@ -92,5 +92,20 @@ export let provider = Slate.create({
     createRunTriggerTool,
     deleteRunTriggerTool
   ],
-  triggers: []
+  triggers: [],
+  health: {
+    publicCheck: createPublicHealthCheck({
+      probes: [
+        {
+          name: 'unauthenticated_request',
+          url: 'https://app.terraform.io/api/v2/account/details',
+          expectStatus: [401]
+        }
+      ],
+      status: {
+        format: 'statuspage',
+        url: 'https://status.hashicorp.com/api/v2/status.json'
+      }
+    })
+  }
 });

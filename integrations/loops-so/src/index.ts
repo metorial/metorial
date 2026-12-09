@@ -1,4 +1,4 @@
-import { Slate } from 'slates';
+import { createPublicHealthCheck, Slate } from 'slates';
 import { spec } from './spec';
 import {
   checkContactSuppression,
@@ -28,5 +28,20 @@ export let provider = Slate.create({
     listContactProperties,
     listTransactionalEmails
   ],
-  triggers: []
+  triggers: [],
+  health: {
+    publicCheck: createPublicHealthCheck({
+      probes: [
+        {
+          name: 'unauthenticated_request',
+          url: 'https://app.loops.so/api/v1/api-key',
+          expectStatus: [401]
+        }
+      ],
+      status: {
+        format: 'statuspage',
+        url: 'https://status.loops.so/api/v2/status.json'
+      }
+    })
+  }
 });

@@ -1,4 +1,4 @@
-import { Slate } from 'slates';
+import { createPublicHealthCheck, Slate } from 'slates';
 import { spec } from './spec';
 
 import {
@@ -96,5 +96,16 @@ export let provider = Slate.create({
     getKnowledgeBaseContent.build(),
     listEvents.build()
   ],
-  triggers: []
+  triggers: [],
+  health: {
+    publicCheck: createPublicHealthCheck({
+      probes: [
+        {
+          name: 'unauthenticated_request',
+          url: 'https://api2.frontapp.com/me',
+          expectStatus: [401]
+        }
+      ]
+    })
+  }
 });

@@ -1,4 +1,4 @@
-import { Slate } from '@slates/provider';
+import { createPublicHealthCheck, Slate } from '@slates/provider';
 import { spec } from './spec';
 import {
   createPost,
@@ -40,5 +40,16 @@ export let provider = Slate.create({
     manageReplyVisibility,
     uploadMedia
   ],
-  triggers: []
+  triggers: [],
+  health: {
+    publicCheck: createPublicHealthCheck({
+      probes: [
+        {
+          name: 'unauthenticated_request',
+          url: 'https://api.x.com/2/users/me',
+          expectStatus: [401]
+        }
+      ]
+    })
+  }
 });

@@ -1,4 +1,4 @@
-import { Slate } from 'slates';
+import { createPublicHealthCheck, Slate } from 'slates';
 import { spec } from './spec';
 import {
   batchScrapeTool,
@@ -86,5 +86,16 @@ export let provider = Slate.create({
     getQueueStatusTool.build(),
     listActivityTool.build()
   ],
-  triggers: []
+  triggers: [],
+  health: {
+    publicCheck: createPublicHealthCheck({
+      probes: [
+        {
+          name: 'unauthenticated_request',
+          url: 'https://api.firecrawl.dev/v2/team/credit-usage',
+          expectStatus: [401]
+        }
+      ]
+    })
+  }
 });

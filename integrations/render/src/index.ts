@@ -1,4 +1,4 @@
-import { Slate } from 'slates';
+import { createPublicHealthCheck, Slate } from 'slates';
 import { spec } from './spec';
 import {
   getMetrics,
@@ -58,5 +58,26 @@ export let provider = Slate.create({
     manageMaintenance,
     listWorkspaces
   ],
-  triggers: []
+  triggers: [],
+  health: {
+    publicCheck: createPublicHealthCheck({
+      probes: [
+        {
+          name: 'public_endpoint',
+          url: 'https://api.render.com/',
+          expectStatus: [200],
+          depth: 'edge'
+        },
+        {
+          name: 'unauthenticated_request',
+          url: 'https://api.render.com/v1/services',
+          expectStatus: [401]
+        }
+      ],
+      status: {
+        format: 'statuspage',
+        url: 'https://status.render.com/api/v2/status.json'
+      }
+    })
+  }
 });

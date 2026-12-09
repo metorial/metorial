@@ -1,4 +1,4 @@
-import { Slate } from 'slates';
+import { createPublicHealthCheck, Slate } from 'slates';
 import { spec } from './spec';
 import {
   createCategoryTool,
@@ -80,5 +80,17 @@ export let provider = Slate.create({
     getSiteStatsTool,
     searchContentTool
   ],
-  triggers: []
+  triggers: [],
+  health: {
+    publicCheck: createPublicHealthCheck({
+      probes: [
+        {
+          name: 'unauthenticated_request',
+          url: 'https://public-api.wordpress.com/rest/v1.1/me',
+          expectStatus: [403],
+          bodyIncludes: 'authorization_required'
+        }
+      ]
+    })
+  }
 });

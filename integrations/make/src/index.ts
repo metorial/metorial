@@ -1,4 +1,4 @@
-import { Slate } from 'slates';
+import { createPublicHealthCheck, Slate } from 'slates';
 import { spec } from './spec';
 import {
   createScenario,
@@ -44,5 +44,20 @@ export let provider = Slate.create({
     getScenarioLogs,
     getUsage
   ],
-  triggers: []
+  triggers: [],
+  health: {
+    publicCheck: createPublicHealthCheck({
+      probes: [
+        {
+          name: 'unauthenticated_request',
+          url: 'https://eu1.make.com/api/v2/users/me',
+          expectStatus: [401]
+        }
+      ],
+      status: {
+        format: 'statuspage',
+        url: 'https://status.make.com/api/v2/status.json'
+      }
+    })
+  }
 });

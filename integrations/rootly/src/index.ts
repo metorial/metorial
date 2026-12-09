@@ -1,4 +1,4 @@
-import { Slate } from 'slates';
+import { createPublicHealthCheck, Slate } from 'slates';
 import { spec } from './spec';
 import {
   createActionItem,
@@ -60,5 +60,20 @@ export let provider = Slate.create({
     listSeverities,
     listEnvironments
   ],
-  triggers: []
+  triggers: [],
+  health: {
+    publicCheck: createPublicHealthCheck({
+      probes: [
+        {
+          name: 'unauthenticated_request',
+          url: 'https://api.rootly.com/v1/incidents',
+          expectStatus: [401]
+        }
+      ],
+      status: {
+        format: 'statuspage',
+        url: 'https://status.rootly.com/api/v2/status.json'
+      }
+    })
+  }
 });

@@ -1,4 +1,4 @@
-import { Slate } from 'slates';
+import { createPublicHealthCheck, Slate } from 'slates';
 import { spec } from './spec';
 import {
   listAccounts,
@@ -28,5 +28,16 @@ export let provider = Slate.create({
     manageFolder,
     manageUserPermission
   ],
-  triggers: []
+  triggers: [],
+  health: {
+    publicCheck: createPublicHealthCheck({
+      probes: [
+        {
+          name: 'unauthenticated_request',
+          url: 'https://tagmanager.googleapis.com/tagmanager/v2/accounts',
+          expectStatus: [401]
+        }
+      ]
+    })
+  }
 });

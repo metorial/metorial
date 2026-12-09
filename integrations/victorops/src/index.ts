@@ -1,4 +1,4 @@
-import { Slate } from 'slates';
+import { createPublicHealthCheck, Slate } from 'slates';
 import { spec } from './spec';
 import {
   createIncident,
@@ -42,5 +42,20 @@ export let provider = Slate.create({
     getTeamRotations,
     getShiftLog
   ],
-  triggers: []
+  triggers: [],
+  health: {
+    publicCheck: createPublicHealthCheck({
+      probes: [
+        {
+          name: 'unauthenticated_request',
+          url: 'https://api.victorops.com/api-public/v1/user',
+          expectStatus: [401]
+        }
+      ],
+      status: {
+        format: 'statuspage',
+        url: 'https://status.victorops.com/api/v2/status.json'
+      }
+    })
+  }
 });

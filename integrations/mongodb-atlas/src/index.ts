@@ -1,4 +1,4 @@
-import { Slate } from 'slates';
+import { createPublicHealthCheck, Slate } from 'slates';
 import { spec } from './spec';
 import {
   getClusterMetricsTool,
@@ -36,5 +36,20 @@ export let provider = Slate.create({
     listEventsTool,
     manageOnlineArchiveTool
   ],
-  triggers: []
+  triggers: [],
+  health: {
+    publicCheck: createPublicHealthCheck({
+      probes: [
+        {
+          name: 'unauthenticated_request',
+          url: 'https://cloud.mongodb.com/api/atlas/v2',
+          expectStatus: [401]
+        }
+      ],
+      status: {
+        format: 'statuspage',
+        url: 'https://status.mongodb.com/api/v2/status.json'
+      }
+    })
+  }
 });

@@ -1,4 +1,4 @@
-import { Slate } from 'slates';
+import { createPublicHealthCheck, Slate } from 'slates';
 import { spec } from './spec';
 import {
   createCheckoutTool,
@@ -56,5 +56,16 @@ export let provider = Slate.create({
     manageLicenseKeyTool,
     listLicenseKeysTool
   ],
-  triggers: []
+  triggers: [],
+  health: {
+    publicCheck: createPublicHealthCheck({
+      probes: [
+        {
+          name: 'unauthenticated_request',
+          url: 'https://api.lemonsqueezy.com/v1/users/me',
+          expectStatus: [401]
+        }
+      ]
+    })
+  }
 });

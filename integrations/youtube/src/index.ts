@@ -1,4 +1,4 @@
-import { Slate } from '@slates/provider';
+import { createPublicHealthCheck, Slate } from '@slates/provider';
 import { spec } from './spec';
 import {
   deleteVideo,
@@ -51,5 +51,21 @@ export let provider = Slate.create({
     listActivities
   ],
   triggerGroups: [uploadActivities],
-  triggers: [newVideo]
+  triggers: [newVideo],
+  health: {
+    publicCheck: createPublicHealthCheck({
+      probes: [
+        {
+          name: 'unauthenticated_request',
+          url: 'https://www.googleapis.com/youtube/v3/videos?part=id',
+          expectStatus: [403]
+        }
+      ],
+      status: {
+        format: 'google',
+        url: 'https://www.google.com/appsstatus/dashboard/incidents.json',
+        products: ['YouTube']
+      }
+    })
+  }
 });

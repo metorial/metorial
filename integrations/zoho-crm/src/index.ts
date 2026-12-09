@@ -1,4 +1,4 @@
-import { Slate } from 'slates';
+import { createPublicHealthCheck, Slate } from 'slates';
 import { spec } from './spec';
 import {
   createRecord,
@@ -36,5 +36,23 @@ export let provider = Slate.create({
     sendEmail,
     getOrganization
   ],
-  triggers: []
+  triggers: [],
+  health: {
+    publicCheck: createPublicHealthCheck({
+      probes: [
+        {
+          name: 'identity_service',
+          url: 'https://accounts.zoho.com/.well-known/openid-configuration',
+          expectStatus: [200],
+          bodyIncludes: 'issuer'
+        },
+        {
+          name: 'unauthenticated_request',
+          url: 'https://www.zohoapis.com/crm/v6/org',
+          expectStatus: [401],
+          bodyIncludes: 'AUTHENTICATION_FAILURE'
+        }
+      ]
+    })
+  }
 });

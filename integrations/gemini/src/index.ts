@@ -1,4 +1,4 @@
-import { Slate } from '@slates/provider';
+import { createPublicHealthCheck, Slate } from '@slates/provider';
 import { spec } from './spec';
 import {
   countTokens,
@@ -41,5 +41,16 @@ export let provider = Slate.create({
     updateCachedContent,
     deleteCachedContent
   ],
-  triggers: []
+  triggers: [],
+  health: {
+    publicCheck: createPublicHealthCheck({
+      probes: [
+        {
+          name: 'unauthenticated_request',
+          url: 'https://generativelanguage.googleapis.com/v1beta/models',
+          expectStatus: [403]
+        }
+      ]
+    })
+  }
 });

@@ -1,4 +1,4 @@
-import { Slate } from 'slates';
+import { createPublicHealthCheck, Slate } from 'slates';
 import { spec } from './spec';
 import {
   createEntry,
@@ -64,5 +64,16 @@ export let provider = Slate.create({
     listPipelines,
     listUsers
   ],
-  triggers: []
+  triggers: [],
+  health: {
+    publicCheck: createPublicHealthCheck({
+      probes: [
+        {
+          name: 'unauthenticated_request',
+          url: 'https://api.capsulecrm.com/api/v2/users/current',
+          expectStatus: [401]
+        }
+      ]
+    })
+  }
 });

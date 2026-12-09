@@ -1,4 +1,4 @@
-import { Slate } from 'slates';
+import { createPublicHealthCheck, Slate } from 'slates';
 import { spec } from './spec';
 import {
   getCommentTree,
@@ -12,5 +12,16 @@ import {
 export let provider = Slate.create({
   spec,
   tools: [getItem, getUser, listStories, search, getCommentTree, getUpdates, getMaxItemId],
-  triggers: []
+  triggers: [],
+  health: {
+    publicCheck: createPublicHealthCheck({
+      probes: [
+        {
+          name: 'public_endpoint',
+          url: 'https://hacker-news.firebaseio.com/v0/maxitem.json',
+          expectStatus: [200]
+        }
+      ]
+    })
+  }
 });

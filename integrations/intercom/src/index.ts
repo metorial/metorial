@@ -1,4 +1,4 @@
-import { Slate } from '@slates/provider';
+import { createPublicHealthCheck, Slate } from '@slates/provider';
 import { spec } from './spec';
 import {
   createNote,
@@ -50,5 +50,16 @@ export let provider = Slate.create({
     manageSubscriptions,
     getNotes
   ],
-  triggers: []
+  triggers: [],
+  health: {
+    publicCheck: createPublicHealthCheck({
+      probes: [
+        {
+          name: 'unauthenticated_request',
+          url: 'https://api.intercom.io/me',
+          expectStatus: [401]
+        }
+      ]
+    })
+  }
 });

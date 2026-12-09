@@ -1,4 +1,4 @@
-import { Slate } from 'slates';
+import { createPublicHealthCheck, Slate } from 'slates';
 import { spec } from './spec';
 import {
   cancelPickup,
@@ -54,5 +54,16 @@ export let provider = Slate.create({
     listShippingResources,
     downloadShippingDocument
   ],
-  triggers: []
+  triggers: [],
+  health: {
+    publicCheck: createPublicHealthCheck({
+      probes: [
+        {
+          name: 'unauthenticated_request',
+          url: 'https://api.shipengine.com/v1/carriers',
+          expectStatus: [401]
+        }
+      ]
+    })
+  }
 });

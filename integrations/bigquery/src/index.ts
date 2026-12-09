@@ -1,4 +1,4 @@
-import { Slate } from 'slates';
+import { createPublicHealthCheck, Slate } from 'slates';
 import { spec } from './spec';
 import {
   cancelJob,
@@ -64,5 +64,16 @@ export let provider = Slate.create({
     createRoutine,
     deleteRoutine
   ],
-  triggers: []
+  triggers: [],
+  health: {
+    publicCheck: createPublicHealthCheck({
+      probes: [
+        {
+          name: 'unauthenticated_request',
+          url: 'https://bigquery.googleapis.com/bigquery/v2/projects',
+          expectStatus: [401]
+        }
+      ]
+    })
+  }
 });

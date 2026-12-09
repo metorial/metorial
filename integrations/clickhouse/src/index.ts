@@ -1,4 +1,4 @@
-import { Slate } from 'slates';
+import { createPublicHealthCheck, Slate } from 'slates';
 import { spec } from './spec';
 import {
   configureCdcClickPipesScaling,
@@ -141,5 +141,20 @@ export let provider = Slate.create({
     describeTable,
     insertRows
   ],
-  triggers: []
+  triggers: [],
+  health: {
+    publicCheck: createPublicHealthCheck({
+      probes: [
+        {
+          name: 'unauthenticated_request',
+          url: 'https://api.clickhouse.cloud/v1/organizations',
+          expectStatus: [401]
+        }
+      ],
+      status: {
+        format: 'statuspage',
+        url: 'https://status.clickhouse.com/api/v2/status.json'
+      }
+    })
+  }
 });

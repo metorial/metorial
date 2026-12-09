@@ -1,4 +1,4 @@
-import { Slate } from 'slates';
+import { createPublicHealthCheck, Slate } from 'slates';
 import { spec } from './spec';
 import {
   createCampaign,
@@ -48,5 +48,20 @@ export let provider = Slate.create({
     listTimezones,
     listCampaignLanguages
   ],
-  triggers: []
+  triggers: [],
+  health: {
+    publicCheck: createPublicHealthCheck({
+      probes: [
+        {
+          name: 'unauthenticated_request',
+          url: 'https://connect.mailerlite.com/api/subscribers',
+          expectStatus: [401]
+        }
+      ],
+      status: {
+        format: 'statuspage',
+        url: 'https://status.mailerlite.com/api/v2/status.json'
+      }
+    })
+  }
 });

@@ -1,4 +1,4 @@
-import { Slate } from '@slates/provider';
+import { createPublicHealthCheck, Slate } from '@slates/provider';
 import { spec } from './spec';
 import {
   createDatabase,
@@ -99,5 +99,20 @@ export let provider = Slate.create({
     listCdnEndpoints,
     listCertificates
   ],
-  triggers: []
+  triggers: [],
+  health: {
+    publicCheck: createPublicHealthCheck({
+      probes: [
+        {
+          name: 'unauthenticated_request',
+          url: 'https://api.digitalocean.com/v2/account',
+          expectStatus: [401]
+        }
+      ],
+      status: {
+        format: 'statuspage',
+        url: 'https://status.digitalocean.com/api/v2/status.json'
+      }
+    })
+  }
 });

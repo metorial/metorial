@@ -1,4 +1,4 @@
-import { Slate } from 'slates';
+import { createPublicHealthCheck, Slate } from 'slates';
 import { spec } from './spec';
 import {
   cancelEmbedJobTool,
@@ -41,5 +41,20 @@ export let provider = Slate.create({
     cancelEmbedJobTool,
     transcribeAudioTool
   ],
-  triggers: []
+  triggers: [],
+  health: {
+    publicCheck: createPublicHealthCheck({
+      probes: [
+        {
+          name: 'unauthenticated_request',
+          url: 'https://api.cohere.com/v1/models',
+          expectStatus: [401]
+        }
+      ],
+      status: {
+        format: 'statuspage',
+        url: 'https://status.cohere.com/api/v2/status.json'
+      }
+    })
+  }
 });

@@ -1,4 +1,4 @@
-import { Slate } from 'slates';
+import { createPublicHealthCheck, Slate } from 'slates';
 import { spec } from './spec';
 import {
   createFunction,
@@ -26,5 +26,16 @@ export let provider = Slate.create({
     manageIamPolicy,
     getOperation
   ],
-  triggers: []
+  triggers: [],
+  health: {
+    publicCheck: createPublicHealthCheck({
+      probes: [
+        {
+          name: 'unauthenticated_request',
+          url: 'https://cloudfunctions.googleapis.com/v2/projects/x/locations/-/functions',
+          expectStatus: [401]
+        }
+      ]
+    })
+  }
 });

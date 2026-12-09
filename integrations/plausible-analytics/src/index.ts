@@ -1,4 +1,4 @@
-import { Slate } from 'slates';
+import { createPublicHealthCheck, Slate } from 'slates';
 import { spec } from './spec';
 import {
   checkApiHealth,
@@ -49,5 +49,16 @@ export let provider = Slate.create({
     checkApiHealth,
     getTrackerInstallation
   ],
-  triggers: []
+  triggers: [],
+  health: {
+    publicCheck: createPublicHealthCheck({
+      probes: [
+        {
+          name: 'unauthenticated_request',
+          url: 'https://plausible.io/api/v1/stats/realtime/visitors?site_id=x',
+          expectStatus: [401]
+        }
+      ]
+    })
+  }
 });

@@ -1,4 +1,4 @@
-import { Slate } from 'slates';
+import { createPublicHealthCheck, Slate } from 'slates';
 import { spec } from './spec';
 import {
   createCommentTool,
@@ -60,5 +60,28 @@ export let provider = Slate.create({
     listUsersTool,
     listWorkflowStatesTool
   ],
-  triggers: []
+  triggers: [],
+  health: {
+    publicCheck: createPublicHealthCheck({
+      probes: [
+        {
+          name: 'public_endpoint',
+          url: 'https://api.linear.app/',
+          expectStatus: [200],
+          bodyIncludes: 'Hello from the Linear GraphQL API'
+        },
+        {
+          name: 'unauthenticated_request',
+          url: 'https://api.linear.app/graphql',
+          expectStatus: [401],
+          method: 'POST',
+          body: '{"query":"{ viewer { id } }"}'
+        }
+      ],
+      status: {
+        format: 'statuspage',
+        url: 'https://linearstatus.com/api/v2/status.json'
+      }
+    })
+  }
 });

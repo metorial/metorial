@@ -1,4 +1,4 @@
-import { Slate } from 'slates';
+import { createPublicHealthCheck, Slate } from 'slates';
 import { spec } from './spec';
 import {
   cancelDowntime,
@@ -76,5 +76,16 @@ export let provider = Slate.create({
     getDowntime,
     cancelDowntime
   ],
-  triggers: []
+  triggers: [],
+  health: {
+    publicCheck: createPublicHealthCheck({
+      probes: [
+        {
+          name: 'unauthenticated_request',
+          url: 'https://api.datadoghq.com/api/v1/validate',
+          expectStatus: [403]
+        }
+      ]
+    })
+  }
 });

@@ -1,4 +1,4 @@
-import { Slate } from 'slates';
+import { createPublicHealthCheck, Slate } from 'slates';
 import { spec } from './spec';
 import {
   downloadBulkReport,
@@ -20,5 +20,16 @@ export let provider = Slate.create({
     listReportTypes,
     downloadBulkReport
   ],
-  triggers: []
+  triggers: [],
+  health: {
+    publicCheck: createPublicHealthCheck({
+      probes: [
+        {
+          name: 'unauthenticated_request',
+          url: 'https://youtubeanalytics.googleapis.com/v2/reports',
+          expectStatus: [401]
+        }
+      ]
+    })
+  }
 });

@@ -1,4 +1,4 @@
-import { Slate } from 'slates';
+import { createPublicHealthCheck, Slate } from 'slates';
 import { spec } from './spec';
 import {
   calculateEorCost,
@@ -42,5 +42,16 @@ export let provider = Slate.create({
     getEorCountryGuide,
     calculateEorCost
   ],
-  triggers: []
+  triggers: [],
+  health: {
+    publicCheck: createPublicHealthCheck({
+      probes: [
+        {
+          name: 'unauthenticated_request',
+          url: 'https://api.letsdeel.com/rest/v2/contracts',
+          expectStatus: [401]
+        }
+      ]
+    })
+  }
 });

@@ -1,4 +1,4 @@
-import { Slate } from 'slates';
+import { createPublicHealthCheck, Slate } from 'slates';
 import { spec } from './spec';
 import {
   deprecatePackage,
@@ -25,5 +25,26 @@ export let provider = Slate.create({
     manageTrustedPublishers,
     getUserProfile
   ],
-  triggers: []
+  triggers: [],
+  health: {
+    publicCheck: createPublicHealthCheck({
+      probes: [
+        {
+          name: 'public_endpoint',
+          url: 'https://registry.npmjs.org/-/ping',
+          expectStatus: [200],
+          bodyIncludes: '{}'
+        },
+        {
+          name: 'unauthenticated_request',
+          url: 'https://registry.npmjs.org/-/whoami',
+          expectStatus: [401]
+        }
+      ],
+      status: {
+        format: 'statuspage',
+        url: 'https://status.npmjs.org/api/v2/status.json'
+      }
+    })
+  }
 });

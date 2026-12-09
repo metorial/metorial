@@ -1,4 +1,4 @@
-import { Slate } from '@slates/provider';
+import { createPublicHealthCheck, Slate } from '@slates/provider';
 import { spec } from './spec';
 import {
   createBillingPortalSession,
@@ -60,5 +60,28 @@ export let provider = Slate.create({
     customerEvents,
     checkoutEvents,
     payoutEvents
-  ]
+  ],
+  health: {
+    publicCheck: createPublicHealthCheck({
+      probes: [
+        {
+          name: 'public_endpoint',
+          url: 'https://api.stripe.com/healthcheck',
+          expectStatus: [200],
+          bodyIncludes: '(Up)',
+          depth: 'edge'
+        },
+        {
+          name: 'unauthenticated_request',
+          url: 'https://api.stripe.com/v1/account',
+          expectStatus: [401],
+          bodyIncludes: 'did not provide an API key'
+        }
+      ],
+      status: {
+        format: 'stripe',
+        url: 'https://status.stripe.com/current'
+      }
+    })
+  }
 });

@@ -1,4 +1,4 @@
-import { Slate } from 'slates';
+import { createPublicHealthCheck, Slate } from 'slates';
 import { spec } from './spec';
 import {
   convertLead,
@@ -96,5 +96,20 @@ export let provider = Slate.create({
     createRelatedItem,
     deleteRelatedItem
   ],
-  triggers: []
+  triggers: [],
+  health: {
+    publicCheck: createPublicHealthCheck({
+      probes: [
+        {
+          name: 'unauthenticated_request',
+          url: 'https://api.copper.com/developer_api/v1/account',
+          expectStatus: [401]
+        }
+      ],
+      status: {
+        format: 'statuspage',
+        url: 'https://status.copper.com/api/v2/status.json'
+      }
+    })
+  }
 });

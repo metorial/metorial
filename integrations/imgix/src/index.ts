@@ -1,4 +1,4 @@
-import { Slate } from 'slates';
+import { createPublicHealthCheck, Slate } from 'slates';
 import { spec } from './spec';
 import {
   addAsset,
@@ -36,5 +36,20 @@ export const provider = Slate.create({
     downloadAsset,
     getFileUrl
   ],
-  triggers: []
+  triggers: [],
+  health: {
+    publicCheck: createPublicHealthCheck({
+      probes: [
+        {
+          name: 'unauthenticated_request',
+          url: 'https://api.imgix.com/api/v1/sources',
+          expectStatus: [401]
+        }
+      ],
+      status: {
+        format: 'statuspage',
+        url: 'https://status.imgix.com/api/v2/status.json'
+      }
+    })
+  }
 });

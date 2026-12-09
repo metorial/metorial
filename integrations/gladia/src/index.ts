@@ -1,4 +1,4 @@
-import { Slate } from 'slates';
+import { createPublicHealthCheck, Slate } from 'slates';
 import { spec } from './spec';
 import {
   deleteLiveSession,
@@ -23,5 +23,16 @@ export let provider = Slate.create({
     listTranscriptions,
     deleteLiveSession
   ],
-  triggers: []
+  triggers: [],
+  health: {
+    publicCheck: createPublicHealthCheck({
+      probes: [
+        {
+          name: 'unauthenticated_request',
+          url: 'https://api.gladia.io/v2/transcription',
+          expectStatus: [401]
+        }
+      ]
+    })
+  }
 });

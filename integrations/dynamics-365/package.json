@@ -8,19 +8,19 @@
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
-    "@slates/dynamics-commerce-recipes": "1.0.0-rc.6",
-    "@slates/dynamics-finops-recipes": "1.0.0-rc.2",
-    "@slates/microsoft-dataverse-recipes": "1.0.0-rc.6",
-    "@slates/oauth-microsoft": "1.0.0-rc.14",
+    "@slates/dynamics-commerce-recipes": "1.0.0-rc.13",
+    "@slates/dynamics-finops-recipes": "1.0.0-rc.9",
+    "@slates/microsoft-dataverse-recipes": "1.0.0-rc.13",
+    "@slates/oauth-microsoft": "1.0.0-rc.15",
     "@types/node": "^20",
-    "slates": "1.0.0-rc.31",
+    "slates": "1.0.0-rc.35",
     "zod": "^4.2"
   },
   "devDependencies": {
-    "@slates/test": "1.0.0-rc.14",
+    "@slates/test": "1.0.0-rc.30",
     "@vercel/ncc": "^0.38.4",
     "typescript": "^5",
     "vitest": "^3.1.2"
   },
-  "version": "0.3.1"
+  "version": "0.3.2"
 }

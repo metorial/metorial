@@ -1,4 +1,4 @@
-import { Slate } from 'slates';
+import { createPublicHealthCheck, Slate } from 'slates';
 import { spec } from './spec';
 import {
   completeTask,
@@ -68,5 +68,16 @@ export let provider = Slate.create({
     getCurrentUser,
     getProductivityStats
   ] as any[],
-  triggers: []
+  triggers: [],
+  health: {
+    publicCheck: createPublicHealthCheck({
+      probes: [
+        {
+          name: 'unauthenticated_request',
+          url: 'https://api.todoist.com/api/v1/projects',
+          expectStatus: [401]
+        }
+      ]
+    })
+  }
 });

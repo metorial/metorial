@@ -1,4 +1,4 @@
-import { Slate } from 'slates';
+import { createPublicHealthCheck, Slate } from 'slates';
 import { spec } from './spec';
 import {
   assignWorkspaceCapacity,
@@ -48,5 +48,22 @@ export let provider = Slate.create({
     listCapacities,
     assignWorkspaceCapacity
   ],
-  triggers: []
+  triggers: [],
+  health: {
+    publicCheck: createPublicHealthCheck({
+      probes: [
+        {
+          name: 'unauthenticated_request',
+          url: 'https://api.powerbi.com/v1.0/myorg/groups',
+          expectStatus: [403]
+        },
+        {
+          name: 'identity_service',
+          url: 'https://login.microsoftonline.com/common/discovery/v2.0/keys',
+          expectStatus: [200],
+          bodyIncludes: '"keys"'
+        }
+      ]
+    })
+  }
 });

@@ -1,4 +1,4 @@
-import { Slate } from 'slates';
+import { createPublicHealthCheck, Slate } from 'slates';
 import { spec } from './spec';
 import {
   cancelEmergency,
@@ -30,5 +30,19 @@ export let provider = Slate.create({
     listSounds,
     migrateSubscription
   ],
-  triggers: []
+  triggers: [],
+  health: {
+    publicCheck: createPublicHealthCheck({
+      probes: [
+        {
+          name: 'unauthenticated_request',
+          url: 'https://api.pushover.net/1/users/validate.json',
+          expectStatus: [400],
+          method: 'POST',
+          body: '{}',
+          bodyIncludes: 'application token is invalid'
+        }
+      ]
+    })
+  }
 });

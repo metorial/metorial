@@ -1,4 +1,4 @@
-import { Slate } from 'slates';
+import { createPublicHealthCheck, Slate } from 'slates';
 import { spec } from './spec';
 import {
   createCampaign,
@@ -48,5 +48,16 @@ export let provider = Slate.create({
     listLeadForms,
     getLeadFormResponses
   ],
-  triggers: []
+  triggers: [],
+  health: {
+    publicCheck: createPublicHealthCheck({
+      probes: [
+        {
+          name: 'unauthenticated_request',
+          url: 'https://api.linkedin.com/rest/adAccounts',
+          expectStatus: [401]
+        }
+      ]
+    })
+  }
 });

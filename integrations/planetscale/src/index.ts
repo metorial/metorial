@@ -1,4 +1,4 @@
-import { Slate } from 'slates';
+import { createPublicHealthCheck, Slate } from 'slates';
 import { spec } from './spec';
 import {
   createBranch,
@@ -46,5 +46,20 @@ export let provider = Slate.create({
     listMembers,
     listAuditLogs
   ] as any,
-  triggers: []
+  triggers: [],
+  health: {
+    publicCheck: createPublicHealthCheck({
+      probes: [
+        {
+          name: 'unauthenticated_request',
+          url: 'https://api.planetscale.com/v1/organizations',
+          expectStatus: [401]
+        }
+      ],
+      status: {
+        format: 'statuspage',
+        url: 'https://www.planetscalestatus.com/api/v2/status.json'
+      }
+    })
+  }
 });

@@ -1,4 +1,4 @@
-import { Slate } from 'slates';
+import { createPublicHealthCheck, Slate } from 'slates';
 import { spec } from './spec';
 import {
   addListEntryTool,
@@ -54,5 +54,20 @@ export let provider = Slate.create({
     deleteCommentTool,
     listWorkspaceMembersTool
   ],
-  triggers: []
+  triggers: [],
+  health: {
+    publicCheck: createPublicHealthCheck({
+      probes: [
+        {
+          name: 'unauthenticated_request',
+          url: 'https://api.attio.com/v2/self',
+          expectStatus: [400, 401]
+        }
+      ],
+      status: {
+        format: 'statuspage',
+        url: 'https://status.attio.com/api/v2/status.json'
+      }
+    })
+  }
 });

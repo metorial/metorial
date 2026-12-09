@@ -1,4 +1,4 @@
-import { Slate } from 'slates';
+import { createPublicHealthCheck, Slate } from 'slates';
 import { spec } from './spec';
 import {
   getResource,
@@ -44,5 +44,14 @@ export let provider = Slate.create({
     listApplications,
     queryEvents
   ],
-  triggers: []
+  triggers: [],
+  health: {
+    publicCheck: createPublicHealthCheck({
+      probes: [],
+      status: {
+        format: 'statuspage',
+        url: 'https://status.jumpcloud.com/api/v2/status.json'
+      }
+    })
+  }
 });

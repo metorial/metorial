@@ -1,4 +1,4 @@
-import { Slate } from '@slates/provider';
+import { createPublicHealthCheck, Slate } from '@slates/provider';
 import { spec } from './spec';
 import {
   addUsersToSegment,
@@ -48,5 +48,16 @@ export let provider = Slate.create({
     getAudienceSize,
     getBidEstimate
   ],
-  triggers: []
+  triggers: [],
+  health: {
+    publicCheck: createPublicHealthCheck({
+      probes: [
+        {
+          name: 'unauthenticated_request',
+          url: 'https://adsapi.snapchat.com/v1/me',
+          expectStatus: [401]
+        }
+      ]
+    })
+  }
 });

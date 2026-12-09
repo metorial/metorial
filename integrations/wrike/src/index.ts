@@ -1,4 +1,4 @@
-import { Slate } from 'slates';
+import { createPublicHealthCheck, Slate } from 'slates';
 import { spec } from './spec';
 import {
   createComment,
@@ -58,5 +58,16 @@ export let provider = Slate.create({
     deleteDependency,
     listAttachments
   ],
-  triggers: []
+  triggers: [],
+  health: {
+    publicCheck: createPublicHealthCheck({
+      probes: [
+        {
+          name: 'unauthenticated_request',
+          url: 'https://www.wrike.com/api/v4/contacts',
+          expectStatus: [401]
+        }
+      ]
+    })
+  }
 });

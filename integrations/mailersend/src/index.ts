@@ -1,4 +1,4 @@
-import { Slate } from 'slates';
+import { createPublicHealthCheck, Slate } from 'slates';
 import { spec } from './spec';
 import {
   addToSuppressions,
@@ -60,5 +60,20 @@ export let provider = Slate.create({
     getRecipient,
     deleteRecipient
   ],
-  triggers: []
+  triggers: [],
+  health: {
+    publicCheck: createPublicHealthCheck({
+      probes: [
+        {
+          name: 'unauthenticated_request',
+          url: 'https://api.mailersend.com/v1/domains',
+          expectStatus: [401]
+        }
+      ],
+      status: {
+        format: 'statuspage',
+        url: 'https://status.mailersend.com/api/v2/status.json'
+      }
+    })
+  }
 });

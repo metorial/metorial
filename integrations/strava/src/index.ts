@@ -1,4 +1,4 @@
-import { Slate } from 'slates';
+import { createPublicHealthCheck, Slate } from 'slates';
 import { spec } from './spec';
 import {
   createActivity,
@@ -48,5 +48,16 @@ export let provider = Slate.create({
     listClubs,
     getGear
   ],
-  triggers: []
+  triggers: [],
+  health: {
+    publicCheck: createPublicHealthCheck({
+      probes: [
+        {
+          name: 'unauthenticated_request',
+          url: 'https://www.strava.com/api/v3/athlete',
+          expectStatus: [401]
+        }
+      ]
+    })
+  }
 });

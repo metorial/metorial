@@ -1,4 +1,4 @@
-import { Slate } from 'slates';
+import { createPublicHealthCheck, Slate } from 'slates';
 import { spec } from './spec';
 import {
   getBounces,
@@ -36,5 +36,16 @@ export let provider = Slate.create({
     getServer.build(),
     manageWebhooks.build()
   ],
-  triggers: []
+  triggers: [],
+  health: {
+    publicCheck: createPublicHealthCheck({
+      probes: [
+        {
+          name: 'unauthenticated_request',
+          url: 'https://api.postmarkapp.com/server',
+          expectStatus: [401]
+        }
+      ]
+    })
+  }
 });

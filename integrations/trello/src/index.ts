@@ -1,4 +1,4 @@
-import { Slate } from 'slates';
+import { createPublicHealthCheck, Slate } from 'slates';
 import { spec } from './spec';
 import {
   addAttachment,
@@ -46,5 +46,27 @@ export let provider = Slate.create({
     getNotifications,
     getActivity
   ],
-  triggers: []
+  triggers: [],
+  health: {
+    publicCheck: createPublicHealthCheck({
+      probes: [
+        {
+          name: 'public_endpoint',
+          url: 'https://api.trello.com/1/boards/4d5ea62fd76aa1136000000c',
+          expectStatus: [200],
+          bodyIncludes: '"id"'
+        },
+        {
+          name: 'unauthenticated_request',
+          url: 'https://api.trello.com/1/members/me',
+          expectStatus: [400],
+          bodyIncludes: 'invalid token'
+        }
+      ],
+      status: {
+        format: 'statuspage',
+        url: 'https://trello.status.atlassian.com/api/v2/status.json'
+      }
+    })
+  }
 });

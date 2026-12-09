@@ -1,4 +1,4 @@
-import { Slate } from 'slates';
+import { createPublicHealthCheck, Slate } from 'slates';
 import { spec } from './spec';
 import {
   appendToBlob,
@@ -36,5 +36,17 @@ export let provider = Slate.create({
     manageLease,
     appendToBlob
   ],
-  triggers: []
+  triggers: [],
+  health: {
+    publicCheck: createPublicHealthCheck({
+      probes: [
+        {
+          name: 'unauthenticated_request',
+          url: 'https://management.azure.com/subscriptions?api-version=2020-01-01',
+          expectStatus: [401],
+          bodyIncludes: 'AuthenticationFailed'
+        }
+      ]
+    })
+  }
 });

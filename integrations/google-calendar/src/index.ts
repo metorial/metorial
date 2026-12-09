@@ -1,4 +1,4 @@
-import { Slate } from 'slates';
+import { createPublicHealthCheck, Slate } from 'slates';
 import { spec } from './spec';
 import {
   batchModifyEvents,
@@ -40,5 +40,21 @@ export let provider = Slate.create({
     getSettings
   ],
   triggerGroups: [calendarEvents],
-  triggers: [eventChanged, eventCancelled]
+  triggers: [eventChanged, eventCancelled],
+  health: {
+    publicCheck: createPublicHealthCheck({
+      probes: [
+        {
+          name: 'unauthenticated_request',
+          url: 'https://www.googleapis.com/calendar/v3/users/me/calendarList',
+          expectStatus: [401]
+        }
+      ],
+      status: {
+        format: 'google',
+        url: 'https://www.google.com/appsstatus/dashboard/incidents.json',
+        products: ['Google Calendar']
+      }
+    })
+  }
 });

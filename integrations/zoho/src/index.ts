@@ -1,4 +1,4 @@
-import { Slate } from 'slates';
+import { createPublicHealthCheck, Slate } from 'slates';
 import { toolCategories } from './categories';
 import { biginTools } from './products/bigin';
 import { booksTools } from './products/books';
@@ -36,5 +36,16 @@ export let provider = Slate.create({
     ...projectsTools
   ],
   triggers: [],
-  toolCategories
+  toolCategories,
+  health: {
+    publicCheck: createPublicHealthCheck({
+      probes: [
+        {
+          name: 'identity_service',
+          url: 'https://accounts.zoho.com/.well-known/openid-configuration',
+          expectStatus: [200]
+        }
+      ]
+    })
+  }
 });

@@ -1,4 +1,4 @@
-import { Slate } from 'slates';
+import { createPublicHealthCheck, Slate } from 'slates';
 import { spec } from './spec';
 import {
   addImage,
@@ -30,5 +30,21 @@ export let provider = Slate.create({
     batchUpdate,
     deleteElement
   ],
-  triggers: []
+  triggers: [],
+  health: {
+    publicCheck: createPublicHealthCheck({
+      probes: [
+        {
+          name: 'unauthenticated_request',
+          url: 'https://slides.googleapis.com/v1/presentations/test',
+          expectStatus: [401]
+        }
+      ],
+      status: {
+        format: 'google',
+        url: 'https://www.google.com/appsstatus/dashboard/incidents.json',
+        products: ['Google Slides']
+      }
+    })
+  }
 });

@@ -1,4 +1,4 @@
-import { Slate } from 'slates';
+import { createPublicHealthCheck, Slate } from 'slates';
 import { spec } from './spec';
 import {
   batchUpdate,
@@ -46,5 +46,21 @@ export let provider = Slate.create({
   // The code under ./triggers is kept so the triggers can be registered again.
   // triggerGroups: [newRows],
   // triggers: [newRow]
-  triggers: []
+  triggers: [],
+  health: {
+    publicCheck: createPublicHealthCheck({
+      probes: [
+        {
+          name: 'unauthenticated_request',
+          url: 'https://sheets.googleapis.com/v4/spreadsheets/test',
+          expectStatus: [403]
+        }
+      ],
+      status: {
+        format: 'google',
+        url: 'https://www.google.com/appsstatus/dashboard/incidents.json',
+        products: ['Google Sheets']
+      }
+    })
+  }
 });

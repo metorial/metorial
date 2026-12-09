@@ -1,4 +1,4 @@
-import { Slate } from 'slates';
+import { createPublicHealthCheck, Slate } from 'slates';
 import { spec } from './spec';
 import {
   complianceCheck,
@@ -36,5 +36,20 @@ export let provider = Slate.create({
     lookupData,
     lookupFields
   ],
-  triggers: []
+  triggers: [],
+  health: {
+    publicCheck: createPublicHealthCheck({
+      probes: [
+        {
+          name: 'unauthenticated_request',
+          url: 'https://api.zoominfo.com/lookup/inputfields/contact/search',
+          expectStatus: [401]
+        }
+      ],
+      status: {
+        format: 'statuspage',
+        url: 'https://status.zoominfo.com/api/v2/status.json'
+      }
+    })
+  }
 });

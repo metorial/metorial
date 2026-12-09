@@ -1,4 +1,4 @@
-import { Slate } from 'slates';
+import { createPublicHealthCheck, Slate } from 'slates';
 import { spec } from './spec';
 import {
   changePostStatusTool,
@@ -68,5 +68,19 @@ export let provider = Slate.create({
     enqueueAutopilotFeedbackTool,
     listOpportunitiesTool
   ],
-  triggers: []
+  triggers: [],
+  health: {
+    publicCheck: createPublicHealthCheck({
+      probes: [
+        {
+          name: 'unauthenticated_request',
+          url: 'https://canny.io/api/v1/boards/list',
+          expectStatus: [400],
+          method: 'POST',
+          body: '{}',
+          bodyIncludes: 'invalid api key'
+        }
+      ]
+    })
+  }
 });

@@ -1,4 +1,4 @@
-import { Slate } from 'slates';
+import { createPublicHealthCheck, Slate } from 'slates';
 import { spec } from './spec';
 import {
   abortRun,
@@ -44,5 +44,26 @@ export let provider = Slate.create({
     buildActor,
     manageWebhook
   ],
-  triggers: []
+  triggers: [],
+  health: {
+    publicCheck: createPublicHealthCheck({
+      probes: [
+        {
+          name: 'public_endpoint',
+          url: 'https://api.apify.com/v2/store?limit=1',
+          expectStatus: [200],
+          bodyIncludes: '"total"'
+        },
+        {
+          name: 'unauthenticated_request',
+          url: 'https://api.apify.com/v2/users/me',
+          expectStatus: [401]
+        }
+      ],
+      status: {
+        format: 'statuspage',
+        url: 'https://status.apify.com/api/v2/status.json'
+      }
+    })
+  }
 });

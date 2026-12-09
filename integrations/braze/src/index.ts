@@ -1,4 +1,4 @@
-import { Slate } from 'slates';
+import { createPublicHealthCheck, Slate } from 'slates';
 import { spec } from './spec';
 import {
   deleteUsers,
@@ -66,5 +66,20 @@ export let provider = Slate.create({
     getPurchaseAnalytics,
     scheduleMessage
   ],
-  triggers: []
+  triggers: [],
+  health: {
+    publicCheck: createPublicHealthCheck({
+      probes: [
+        {
+          name: 'unauthenticated_request',
+          url: 'https://rest.iad-01.braze.com/campaigns/list',
+          expectStatus: [401]
+        }
+      ],
+      status: {
+        format: 'statuspage',
+        url: 'https://status.braze.com/api/v2/status.json'
+      }
+    })
+  }
 });

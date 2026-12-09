@@ -1,4 +1,4 @@
-import { Slate } from 'slates';
+import { createPublicHealthCheck, Slate } from 'slates';
 import { spec } from './spec';
 import {
   createConnection,
@@ -96,5 +96,20 @@ export let provider = Slate.create({
     updateWebhook,
     deleteWebhook
   ],
-  triggers: []
+  triggers: [],
+  health: {
+    publicCheck: createPublicHealthCheck({
+      probes: [
+        {
+          name: 'unauthenticated_request',
+          url: 'https://api.fivetran.com/v1/account/info',
+          expectStatus: [401]
+        }
+      ],
+      status: {
+        format: 'statuspage',
+        url: 'https://status.fivetran.com/api/v2/status.json'
+      }
+    })
+  }
 });

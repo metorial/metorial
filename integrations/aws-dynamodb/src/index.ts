@@ -1,4 +1,4 @@
-import { Slate } from 'slates';
+import { createPublicHealthCheck, Slate } from 'slates';
 import { spec } from './spec';
 import {
   batchGetItems,
@@ -52,5 +52,17 @@ export let provider = Slate.create({
     describeBackup,
     restoreTableFromBackup
   ],
-  triggers: []
+  triggers: [],
+  health: {
+    publicCheck: createPublicHealthCheck({
+      probes: [
+        {
+          name: 'public_endpoint',
+          url: 'https://dynamodb.us-east-1.amazonaws.com/',
+          expectStatus: [200],
+          bodyIncludes: 'healthy'
+        }
+      ]
+    })
+  }
 });

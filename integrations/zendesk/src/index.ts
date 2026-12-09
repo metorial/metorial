@@ -1,4 +1,4 @@
-import { Slate } from '@slates/provider';
+import { createPublicHealthCheck, Slate } from '@slates/provider';
 import { spec } from './spec';
 import {
   createArticle,
@@ -60,5 +60,20 @@ export let provider = Slate.create({
     listTicketFields,
     listMacros
   ],
-  triggers: []
+  triggers: [],
+  health: {
+    publicCheck: createPublicHealthCheck({
+      probes: [
+        {
+          name: 'unauthenticated_request',
+          url: 'https://z3n.zendesk.com/api/v2/tickets.json',
+          expectStatus: [401]
+        }
+      ],
+      status: {
+        format: 'zendesk',
+        url: 'https://status.zendesk.com/api/incidents/active'
+      }
+    })
+  }
 });

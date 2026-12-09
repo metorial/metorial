@@ -1,4 +1,4 @@
-import { Slate } from 'slates';
+import { createPublicHealthCheck, Slate } from 'slates';
 import { spec } from './spec';
 import {
   addRows,
@@ -56,5 +56,20 @@ export let provider = Slate.create({
     listDashboards,
     createUpdateRequest
   ],
-  triggers: []
+  triggers: [],
+  health: {
+    publicCheck: createPublicHealthCheck({
+      probes: [
+        {
+          name: 'unauthenticated_request',
+          url: 'https://api.smartsheet.com/2.0/users/me',
+          expectStatus: [401]
+        }
+      ],
+      status: {
+        format: 'statuspage',
+        url: 'https://status.smartsheet.com/api/v2/status.json'
+      }
+    })
+  }
 });

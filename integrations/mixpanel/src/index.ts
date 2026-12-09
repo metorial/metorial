@@ -1,4 +1,4 @@
-import { Slate } from 'slates';
+import { createPublicHealthCheck, Slate } from 'slates';
 import { spec } from './spec';
 import {
   exportEvents,
@@ -46,5 +46,20 @@ export let provider = Slate.create({
     listCohorts,
     queryInsights
   ],
-  triggers: []
+  triggers: [],
+  health: {
+    publicCheck: createPublicHealthCheck({
+      probes: [
+        {
+          name: 'unauthenticated_request',
+          url: 'https://mixpanel.com/api/app/me',
+          expectStatus: [401]
+        }
+      ],
+      status: {
+        format: 'statuspage',
+        url: 'https://www.mixpanelstatus.com/api/v2/status.json'
+      }
+    })
+  }
 });

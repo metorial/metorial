@@ -1,4 +1,4 @@
-import { Slate } from 'slates';
+import { createPublicHealthCheck, Slate } from 'slates';
 import { spec } from './spec';
 
 import {
@@ -88,5 +88,16 @@ export let provider = Slate.create({
     listUsers,
     listCategories
   ],
-  triggers: []
+  triggers: [],
+  health: {
+    publicCheck: createPublicHealthCheck({
+      probes: [
+        {
+          name: 'unauthenticated_request',
+          url: 'https://api.freeagent.com/v2/company',
+          expectStatus: [400]
+        }
+      ]
+    })
+  }
 });

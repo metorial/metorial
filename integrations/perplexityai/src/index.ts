@@ -1,4 +1,4 @@
-import { Slate } from 'slates';
+import { createPublicHealthCheck, Slate } from 'slates';
 import { spec } from './spec';
 import {
   agentCompletion,
@@ -25,5 +25,22 @@ export let provider = Slate.create({
     generateEmbeddings,
     generateContextualizedEmbeddings
   ],
-  triggers: []
+  triggers: [],
+  health: {
+    publicCheck: createPublicHealthCheck({
+      probes: [
+        {
+          name: 'unauthenticated_request',
+          url: 'https://api.perplexity.ai/chat/completions',
+          expectStatus: [401],
+          method: 'POST',
+          body: '{}'
+        }
+      ],
+      status: {
+        format: 'statuspage',
+        url: 'https://status.perplexity.com/api/v2/status.json'
+      }
+    })
+  }
 });

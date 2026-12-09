@@ -1,4 +1,4 @@
-import { Slate } from 'slates';
+import { createPublicHealthCheck, Slate } from 'slates';
 import { spec } from './spec';
 import {
   cancelDeploymentTool,
@@ -102,5 +102,19 @@ export let provider = Slate.create({
     createTcpProxyTool,
     deleteTcpProxyTool
   ],
-  triggers: []
+  triggers: [],
+  health: {
+    publicCheck: createPublicHealthCheck({
+      probes: [
+        {
+          name: 'unauthenticated_request',
+          url: 'https://backboard.railway.com/graphql/v2',
+          expectStatus: [200],
+          method: 'POST',
+          body: '{"query":"{ me { id } }"}',
+          bodyIncludes: 'Not Authorized'
+        }
+      ]
+    })
+  }
 });

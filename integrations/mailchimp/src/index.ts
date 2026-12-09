@@ -1,4 +1,4 @@
-import { Slate } from '@slates/provider';
+import { createPublicHealthCheck, Slate } from '@slates/provider';
 import { spec } from './spec';
 import {
   addMemberEventTool,
@@ -48,5 +48,16 @@ export let provider = Slate.create({
     manageInterestGroupsTool,
     manageFileManagerTool
   ],
-  triggers: []
+  triggers: [],
+  health: {
+    publicCheck: createPublicHealthCheck({
+      probes: [
+        {
+          name: 'unauthenticated_request',
+          url: 'https://us1.api.mailchimp.com/3.0/ping',
+          expectStatus: [401]
+        }
+      ]
+    })
+  }
 });

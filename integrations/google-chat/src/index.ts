@@ -1,4 +1,4 @@
-import { Slate } from 'slates';
+import { createPublicHealthCheck, Slate } from 'slates';
 import { googleChatChatAdapter } from './chat';
 import { spec } from './spec';
 import { tools } from './tools';
@@ -9,5 +9,21 @@ export let provider = Slate.create({
   tools,
   adapters: [googleChatChatAdapter],
   triggerGroups: [googleChatInteractionEvents],
-  triggers: []
+  triggers: [],
+  health: {
+    publicCheck: createPublicHealthCheck({
+      probes: [
+        {
+          name: 'unauthenticated_request',
+          url: 'https://chat.googleapis.com/v1/spaces',
+          expectStatus: [401]
+        }
+      ],
+      status: {
+        format: 'google',
+        url: 'https://www.google.com/appsstatus/dashboard/incidents.json',
+        products: ['Google Chat']
+      }
+    })
+  }
 });

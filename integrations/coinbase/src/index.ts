@@ -1,4 +1,4 @@
-import { Slate } from 'slates';
+import { createPublicHealthCheck, Slate } from 'slates';
 import { spec } from './spec';
 import {
   buySellCrypto,
@@ -42,5 +42,26 @@ export let provider = Slate.create({
     manageAddresses,
     manageCommerceCharges
   ],
-  triggers: []
+  triggers: [],
+  health: {
+    publicCheck: createPublicHealthCheck({
+      probes: [
+        {
+          name: 'public_endpoint',
+          url: 'https://api.coinbase.com/v2/time',
+          expectStatus: [200],
+          bodyIncludes: '"epoch"'
+        },
+        {
+          name: 'unauthenticated_request',
+          url: 'https://api.coinbase.com/v2/user',
+          expectStatus: [401]
+        }
+      ],
+      status: {
+        format: 'statuspage',
+        url: 'https://status.coinbase.com/api/v2/status.json'
+      }
+    })
+  }
 });

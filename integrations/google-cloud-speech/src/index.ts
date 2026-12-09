@@ -1,4 +1,4 @@
-import { Slate } from 'slates';
+import { createPublicHealthCheck, Slate } from 'slates';
 import { spec } from './spec';
 import {
   batchTranscribeAudio,
@@ -27,5 +27,16 @@ export let provider = Slate.create({
     synthesizeSpeech,
     listVoices
   ],
-  triggers: []
+  triggers: [],
+  health: {
+    publicCheck: createPublicHealthCheck({
+      probes: [
+        {
+          name: 'unauthenticated_request',
+          url: 'https://speech.googleapis.com/v1/operations',
+          expectStatus: [403]
+        }
+      ]
+    })
+  }
 });

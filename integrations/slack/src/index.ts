@@ -1,4 +1,4 @@
-import { Slate } from 'slates';
+import { createPublicHealthCheck, Slate } from 'slates';
 import { slackChatAdapter } from './chat';
 import { spec } from './spec';
 import {
@@ -151,5 +151,29 @@ export let provider = Slate.create({
     userGroupCreated,
     userGroupUpdated,
     userGroupMembersChanged
-  ]
+  ],
+  health: {
+    publicCheck: createPublicHealthCheck({
+      probes: [
+        {
+          name: 'public_endpoint',
+          url: 'https://slack.com/api/api.test',
+          expectStatus: [200],
+          bodyIncludes: '"ok":true',
+          method: 'POST'
+        },
+        {
+          name: 'unauthenticated_request',
+          url: 'https://slack.com/api/auth.test',
+          expectStatus: [200],
+          bodyIncludes: 'not_authed',
+          method: 'POST'
+        }
+      ],
+      status: {
+        format: 'slack',
+        url: 'https://slack-status.com/api/v2.0.0/current'
+      }
+    })
+  }
 });

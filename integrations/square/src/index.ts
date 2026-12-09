@@ -1,4 +1,4 @@
-import { Slate } from 'slates';
+import { createPublicHealthCheck, Slate } from 'slates';
 import { spec } from './spec';
 import {
   adjustInventory,
@@ -139,5 +139,16 @@ export let provider = Slate.create({
     disputeEvents,
     subscriptionEvents,
     loyaltyEvents
-  ]
+  ],
+  health: {
+    publicCheck: createPublicHealthCheck({
+      probes: [
+        {
+          name: 'unauthenticated_request',
+          url: 'https://connect.squareup.com/v2/merchants',
+          expectStatus: [401]
+        }
+      ]
+    })
+  }
 });

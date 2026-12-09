@@ -1,4 +1,4 @@
-import { Slate } from 'slates';
+import { createPublicHealthCheck, Slate } from 'slates';
 import { spec } from './spec';
 import {
   createRecordsTool,
@@ -30,5 +30,20 @@ export let provider = Slate.create({
     listBasesTool,
     uploadAttachmentTool
   ],
-  triggers: []
+  triggers: [],
+  health: {
+    publicCheck: createPublicHealthCheck({
+      probes: [
+        {
+          name: 'unauthenticated_request',
+          url: 'https://api.airtable.com/v0/meta/whoami',
+          expectStatus: [401]
+        }
+      ],
+      status: {
+        format: 'statuspage',
+        url: 'https://status.airtable.com/api/v2/status.json'
+      }
+    })
+  }
 });

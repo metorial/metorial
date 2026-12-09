@@ -1,4 +1,4 @@
-import { Slate } from 'slates';
+import { createPublicHealthCheck, Slate } from 'slates';
 import { spec } from './spec';
 import {
   addRepository,
@@ -52,5 +52,16 @@ export let provider = Slate.create({
     listToolPatterns,
     getQualitySettings
   ],
-  triggers: []
+  triggers: [],
+  health: {
+    publicCheck: createPublicHealthCheck({
+      probes: [
+        {
+          name: 'unauthenticated_request',
+          url: 'https://app.codacy.com/api/v3/user',
+          expectStatus: [401]
+        }
+      ]
+    })
+  }
 });

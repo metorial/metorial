@@ -1,4 +1,4 @@
-import { Slate } from 'slates';
+import { createPublicHealthCheck, Slate } from 'slates';
 import { spec } from './spec';
 import {
   createInsightCard,
@@ -42,5 +42,20 @@ export let provider = Slate.create({
     downloadCallMedia,
     getFileUrl
   ],
-  triggers: []
+  triggers: [],
+  health: {
+    publicCheck: createPublicHealthCheck({
+      probes: [
+        {
+          name: 'unauthenticated_request',
+          url: 'https://api.aircall.io/v1/ping',
+          expectStatus: [401]
+        }
+      ],
+      status: {
+        format: 'statuspage',
+        url: 'https://status.aircall.io/api/v2/status.json'
+      }
+    })
+  }
 });

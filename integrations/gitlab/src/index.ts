@@ -1,4 +1,4 @@
-import { Slate } from 'slates';
+import { createPublicHealthCheck, Slate } from 'slates';
 import { spec } from './spec';
 import {
   addComment,
@@ -66,5 +66,26 @@ export let provider = Slate.create({
     createRelease,
     listGroups
   ],
-  triggers: []
+  triggers: [],
+  health: {
+    publicCheck: createPublicHealthCheck({
+      probes: [
+        {
+          name: 'public_endpoint',
+          url: 'https://gitlab.com/api/v4/projects/278964',
+          expectStatus: [200],
+          bodyIncludes: '"id":278964'
+        },
+        {
+          name: 'unauthenticated_request',
+          url: 'https://gitlab.com/api/v4/user',
+          expectStatus: [401]
+        }
+      ],
+      status: {
+        format: 'statusio',
+        url: 'https://status.gitlab.com/1.0/status/5b36dc6502d06804c08349f7'
+      }
+    })
+  }
 });

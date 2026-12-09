@@ -1,4 +1,4 @@
-import { Slate } from 'slates';
+import { createPublicHealthCheck, Slate } from 'slates';
 import { spec } from './spec';
 import {
   inspectUrl,
@@ -11,5 +11,16 @@ import {
 export let provider = Slate.create({
   spec,
   tools: [querySearchAnalytics, listSites, manageSite, manageSitemap, inspectUrl],
-  triggers: []
+  triggers: [],
+  health: {
+    publicCheck: createPublicHealthCheck({
+      probes: [
+        {
+          name: 'unauthenticated_request',
+          url: 'https://searchconsole.googleapis.com/webmasters/v3/sites',
+          expectStatus: [401]
+        }
+      ]
+    })
+  }
 });

@@ -1,4 +1,4 @@
-import { Slate } from 'slates';
+import { createPublicHealthCheck, Slate } from 'slates';
 import { spec } from './spec';
 import {
   cancelTask,
@@ -41,5 +41,20 @@ export let provider = Slate.create({
     importFile,
     createEvaluationTask,
     resendCallback
-  ]
+  ],
+  health: {
+    publicCheck: createPublicHealthCheck({
+      probes: [
+        {
+          name: 'unauthenticated_request',
+          url: 'https://api.scale.com/v1/projects',
+          expectStatus: [401]
+        }
+      ],
+      status: {
+        format: 'statuspage',
+        url: 'https://status.scale.com/api/v2/status.json'
+      }
+    })
+  }
 });

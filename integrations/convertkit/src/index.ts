@@ -1,4 +1,4 @@
-import { Slate } from 'slates';
+import { createPublicHealthCheck, Slate } from 'slates';
 import { spec } from './spec';
 import {
   createPurchase,
@@ -38,5 +38,16 @@ export let provider = Slate.create({
     manageSnippets.build(),
     manageSequenceEmails.build()
   ],
-  triggers: []
+  triggers: [],
+  health: {
+    publicCheck: createPublicHealthCheck({
+      probes: [
+        {
+          name: 'unauthenticated_request',
+          url: 'https://api.convertkit.com/v3/account',
+          expectStatus: [401]
+        }
+      ]
+    })
+  }
 });

@@ -1,4 +1,4 @@
-import { Slate } from 'slates';
+import { createPublicHealthCheck, Slate } from 'slates';
 import { spec } from './spec';
 import {
   chatWithAssistantTool,
@@ -49,5 +49,20 @@ export let provider = Slate.create({
     manageAssistantFilesTool,
     manageAssistantTool
   ],
-  triggers: []
+  triggers: [],
+  health: {
+    publicCheck: createPublicHealthCheck({
+      probes: [
+        {
+          name: 'unauthenticated_request',
+          url: 'https://api.pinecone.io/indexes',
+          expectStatus: [401]
+        }
+      ],
+      status: {
+        format: 'statuspage',
+        url: 'https://status.pinecone.io/api/v2/status.json'
+      }
+    })
+  }
 });

@@ -1,4 +1,4 @@
-import { Slate } from '@slates/provider';
+import { createPublicHealthCheck, Slate } from '@slates/provider';
 import { messengerChatAdapter, messengerGetFileUrl } from './chat';
 import { spec } from './spec';
 import {
@@ -32,5 +32,17 @@ export let provider = Slate.create({
   ],
   adapters: [messengerChatAdapter],
   triggerGroups: [messengerEventsTriggerGroup],
-  triggers: []
+  triggers: [],
+  health: {
+    publicCheck: createPublicHealthCheck({
+      probes: [
+        {
+          name: 'unauthenticated_request',
+          url: 'https://graph.facebook.com/v21.0/me',
+          expectStatus: [400],
+          bodyIncludes: 'access token'
+        }
+      ]
+    })
+  }
 });

@@ -1,4 +1,4 @@
-import { Slate } from 'slates';
+import { createPublicHealthCheck, Slate } from 'slates';
 import { spec } from './spec';
 import {
   exportDashboard,
@@ -30,5 +30,16 @@ export let provider = Slate.create({
     manageIncomingWebhook,
     exportDashboard
   ],
-  triggers: []
+  triggers: [],
+  health: {
+    publicCheck: createPublicHealthCheck({
+      probes: [
+        {
+          name: 'unauthenticated_request',
+          url: 'https://uptime.betterstack.com/api/v2/monitors',
+          expectStatus: [401]
+        }
+      ]
+    })
+  }
 });

@@ -1,4 +1,4 @@
-import { Slate } from 'slates';
+import { createPublicHealthCheck, Slate } from 'slates';
 import { spec } from './spec';
 import {
   discoverQueryTool,
@@ -36,5 +36,26 @@ export let provider = Slate.create({
     getOrganizationTool,
     listMembersTool
   ],
-  triggers: []
+  triggers: [],
+  health: {
+    publicCheck: createPublicHealthCheck({
+      probes: [
+        {
+          name: 'public_endpoint',
+          url: 'https://sentry.io/api/0/',
+          expectStatus: [200],
+          bodyIncludes: '"version":"0"'
+        },
+        {
+          name: 'unauthenticated_request',
+          url: 'https://sentry.io/api/0/organizations/',
+          expectStatus: [401]
+        }
+      ],
+      status: {
+        format: 'statuspage',
+        url: 'https://status.sentry.io/api/v2/status.json'
+      }
+    })
+  }
 });

@@ -1,4 +1,4 @@
-import { Slate } from '@slates/provider';
+import { createPublicHealthCheck, Slate } from '@slates/provider';
 import { spec } from './spec';
 import {
   addContactsToSequence,
@@ -88,5 +88,17 @@ export let provider = Slate.create({
     listEmailAccounts,
     getUsageStats
   ],
-  triggers: []
+  triggers: [],
+  health: {
+    publicCheck: createPublicHealthCheck({
+      probes: [
+        {
+          name: 'public_endpoint',
+          url: 'https://api.apollo.io/api/v1/auth/health',
+          expectStatus: [200],
+          bodyIncludes: '"healthy":true'
+        }
+      ]
+    })
+  }
 });

@@ -1,4 +1,4 @@
-import { Slate } from 'slates';
+import { createPublicHealthCheck, Slate } from 'slates';
 import { spec } from './spec';
 import { relabelDynamicsAction } from './subservices';
 import {
@@ -289,5 +289,17 @@ export let provider = Slate.create({
     action(listBusinessCentralJournals, 'business_central_list_journals'),
     action(listDocumentAttachments, 'business_central_list_document_attachments')
   ],
-  triggers: []
+  triggers: [],
+  health: {
+    publicCheck: createPublicHealthCheck({
+      probes: [
+        {
+          name: 'identity_service',
+          url: 'https://login.microsoftonline.com/common/discovery/v2.0/keys',
+          expectStatus: [200],
+          bodyIncludes: '"keys"'
+        }
+      ]
+    })
+  }
 });

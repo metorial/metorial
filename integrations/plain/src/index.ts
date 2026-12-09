@@ -1,4 +1,4 @@
-import { Slate } from 'slates';
+import { createPublicHealthCheck, Slate } from 'slates';
 import { spec } from './spec';
 import {
   assignThread,
@@ -60,5 +60,22 @@ export let provider = Slate.create({
     createNote,
     listThreadTimeline
   ],
-  triggers: []
+  triggers: [],
+  health: {
+    publicCheck: createPublicHealthCheck({
+      probes: [
+        {
+          name: 'unauthenticated_request',
+          url: 'https://core-api.uk.plain.com/graphql/v1',
+          expectStatus: [401],
+          method: 'POST',
+          body: '{"query":"{ viewer { id } }"}'
+        }
+      ],
+      status: {
+        format: 'statuspage',
+        url: 'https://status.plain.com/api/v2/status.json'
+      }
+    })
+  }
 });

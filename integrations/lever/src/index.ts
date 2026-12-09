@@ -1,4 +1,4 @@
-import { Slate } from 'slates';
+import { createPublicHealthCheck, Slate } from 'slates';
 import { spec } from './spec';
 import {
   addNoteTool,
@@ -40,5 +40,25 @@ export let provider = Slate.create({
     manageRequisitionTool,
     updateContactTool
   ],
-  triggers: []
+  triggers: [],
+  health: {
+    publicCheck: createPublicHealthCheck({
+      probes: [
+        {
+          name: 'public_endpoint',
+          url: 'https://api.lever.co/v0/postings/leverdemo',
+          expectStatus: [200]
+        },
+        {
+          name: 'unauthenticated_request',
+          url: 'https://api.lever.co/v1/postings',
+          expectStatus: [401]
+        }
+      ],
+      status: {
+        format: 'statuspage',
+        url: 'https://status.lever.co/api/v2/status.json'
+      }
+    })
+  }
 });

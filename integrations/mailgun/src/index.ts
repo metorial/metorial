@@ -1,4 +1,4 @@
-import { Slate } from 'slates';
+import { createPublicHealthCheck, Slate } from 'slates';
 import { spec } from './spec';
 import {
   addAllowlistEntry,
@@ -104,5 +104,27 @@ export let provider = Slate.create({
     updateWebhook,
     deleteWebhook
   ],
-  triggers: []
+  triggers: [],
+  health: {
+    publicCheck: createPublicHealthCheck({
+      probes: [
+        {
+          name: 'public_endpoint',
+          url: 'https://api.mailgun.net/',
+          expectStatus: [200],
+          bodyIncludes: 'Mailgun Magnificent API',
+          depth: 'edge'
+        },
+        {
+          name: 'unauthenticated_request',
+          url: 'https://api.mailgun.net/v3/domains',
+          expectStatus: [401]
+        }
+      ],
+      status: {
+        format: 'statuspage',
+        url: 'https://status.mailgun.com/api/v2/status.json'
+      }
+    })
+  }
 });

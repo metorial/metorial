@@ -1,4 +1,4 @@
-import { Slate } from 'slates';
+import { createPublicHealthCheck, Slate } from 'slates';
 import { spec } from './spec';
 import {
   deleteMessagesPermanently,
@@ -45,5 +45,21 @@ export let provider = Slate.create({
     insertMessage.build()
   ],
   triggerGroups: [mailboxEvents],
-  triggers: [emailReceived]
+  triggers: [emailReceived],
+  health: {
+    publicCheck: createPublicHealthCheck({
+      probes: [
+        {
+          name: 'unauthenticated_request',
+          url: 'https://gmail.googleapis.com/gmail/v1/users/me/profile',
+          expectStatus: [401]
+        }
+      ],
+      status: {
+        format: 'google',
+        url: 'https://www.google.com/appsstatus/dashboard/incidents.json',
+        products: ['Gmail']
+      }
+    })
+  }
 });

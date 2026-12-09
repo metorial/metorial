@@ -1,4 +1,4 @@
-import { Slate } from 'slates';
+import { createPublicHealthCheck, Slate } from 'slates';
 import { spec } from './spec';
 import {
   createAnnotation,
@@ -38,5 +38,20 @@ export let provider = Slate.create({
     manageWebhookEndpoint,
     listWebhookEndpoints
   ],
-  triggers: []
+  triggers: [],
+  health: {
+    publicCheck: createPublicHealthCheck({
+      probes: [
+        {
+          name: 'unauthenticated_request',
+          url: 'https://api.fullstory.com/v2/users',
+          expectStatus: [401]
+        }
+      ],
+      status: {
+        format: 'statuspage',
+        url: 'https://status.fullstory.com/api/v2/status.json'
+      }
+    })
+  }
 });

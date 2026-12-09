@@ -1,4 +1,4 @@
-import { Slate } from 'slates';
+import { createPublicHealthCheck, Slate } from 'slates';
 import { spec } from './spec';
 import {
   getAuthConfig,
@@ -40,5 +40,20 @@ export let provider = Slate.create({
     getProjectLogs,
     getDatabaseSchema
   ],
-  triggers: []
+  triggers: [],
+  health: {
+    publicCheck: createPublicHealthCheck({
+      probes: [
+        {
+          name: 'unauthenticated_request',
+          url: 'https://api.supabase.com/v1/projects',
+          expectStatus: [401]
+        }
+      ],
+      status: {
+        format: 'statuspage',
+        url: 'https://status.supabase.com/api/v2/status.json'
+      }
+    })
+  }
 });

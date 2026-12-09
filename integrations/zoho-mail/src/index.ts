@@ -1,4 +1,4 @@
-import { Slate } from 'slates';
+import { createPublicHealthCheck, Slate } from 'slates';
 import { spec } from './spec';
 import {
   getAccountInfo,
@@ -30,5 +30,16 @@ export let provider = Slate.create({
     getAccountInfo,
     manageOrganization
   ],
-  triggers: []
+  triggers: [],
+  health: {
+    publicCheck: createPublicHealthCheck({
+      probes: [
+        {
+          name: 'identity_service',
+          url: 'https://accounts.zoho.com/.well-known/openid-configuration',
+          expectStatus: [200]
+        }
+      ]
+    })
+  }
 });

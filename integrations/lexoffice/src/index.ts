@@ -1,4 +1,4 @@
-import { Slate } from 'slates';
+import { createPublicHealthCheck, Slate } from 'slates';
 import { spec } from './spec';
 import {
   createContact,
@@ -42,5 +42,16 @@ export let provider = Slate.create({
     downloadDocument,
     listReferenceData
   ],
-  triggers: []
+  triggers: [],
+  health: {
+    publicCheck: createPublicHealthCheck({
+      probes: [
+        {
+          name: 'unauthenticated_request',
+          url: 'https://api.lexoffice.io/v1/profile',
+          expectStatus: [401]
+        }
+      ]
+    })
+  }
 });

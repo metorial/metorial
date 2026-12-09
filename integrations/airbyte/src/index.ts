@@ -1,4 +1,4 @@
-import { Slate } from 'slates';
+import { createPublicHealthCheck, Slate } from 'slates';
 import { spec } from './spec';
 
 import {
@@ -78,5 +78,16 @@ export let provider = Slate.create({
     updateTagTool,
     deleteTagTool
   ],
-  triggers: []
+  triggers: [],
+  health: {
+    publicCheck: createPublicHealthCheck({
+      probes: [
+        {
+          name: 'unauthenticated_request',
+          url: 'https://api.airbyte.com/v1/workspaces',
+          expectStatus: [401]
+        }
+      ]
+    })
+  }
 });

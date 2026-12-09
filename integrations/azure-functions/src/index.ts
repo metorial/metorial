@@ -1,4 +1,4 @@
-import { Slate } from 'slates';
+import { createPublicHealthCheck, Slate } from 'slates';
 import { spec } from './spec';
 import {
   getFunction,
@@ -26,5 +26,23 @@ export let provider = Slate.create({
     manageSlots,
     listDeployments
   ],
-  triggers: []
+  triggers: [],
+  health: {
+    publicCheck: createPublicHealthCheck({
+      probes: [
+        {
+          name: 'identity_service',
+          url: 'https://login.microsoftonline.com/common/v2.0/.well-known/openid-configuration',
+          expectStatus: [200],
+          bodyIncludes: 'token_endpoint'
+        },
+        {
+          name: 'unauthenticated_request',
+          url: 'https://management.azure.com/subscriptions?api-version=2020-01-01',
+          expectStatus: [401],
+          bodyIncludes: 'AuthenticationFailed'
+        }
+      ]
+    })
+  }
 });

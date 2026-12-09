@@ -1,4 +1,4 @@
-import { Slate } from '@slates/provider';
+import { createPublicHealthCheck, Slate } from '@slates/provider';
 import { spec } from './spec';
 import {
   convertLeadToDeal,
@@ -50,5 +50,16 @@ export let provider = Slate.create({
     getActivityTypes.build(),
     convertLeadToDeal.build()
   ],
-  triggers: []
+  triggers: [],
+  health: {
+    publicCheck: createPublicHealthCheck({
+      probes: [
+        {
+          name: 'unauthenticated_request',
+          url: 'https://api.pipedrive.com/v1/users/me',
+          expectStatus: [401]
+        }
+      ]
+    })
+  }
 });

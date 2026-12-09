@@ -1,4 +1,4 @@
-import { Slate } from 'slates';
+import { createPublicHealthCheck, Slate } from 'slates';
 import { spec } from './spec';
 import {
   cancelAppointment,
@@ -60,5 +60,20 @@ export let provider = Slate.create({
     listLabels,
     getAccount
   ],
-  triggers: []
+  triggers: [],
+  health: {
+    publicCheck: createPublicHealthCheck({
+      probes: [
+        {
+          name: 'unauthenticated_request',
+          url: 'https://acuityscheduling.com/api/v1/me',
+          expectStatus: [401]
+        }
+      ],
+      status: {
+        format: 'statuspage',
+        url: 'https://status.acuityscheduling.com/api/v2/status.json'
+      }
+    })
+  }
 });

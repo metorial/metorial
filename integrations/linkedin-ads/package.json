@@ -10,13 +10,13 @@
   "dependencies": {
     "@types/node": "^20",
     "@lowerdeck/error": "^1.0.5",
-    "slates": "1.0.0-rc.28",
+    "slates": "1.0.0-rc.35",
     "zod": "^4.2"
   },
   "devDependencies": {
-    "@slates/test": "1.0.0-rc.23",
+    "@slates/test": "1.0.0-rc.30",
     "typescript": "^5",
     "vitest": "^3.2.4"
   },
-  "version": "0.3.3"
+  "version": "0.3.4"
 }

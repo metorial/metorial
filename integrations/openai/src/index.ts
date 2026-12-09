@@ -1,4 +1,4 @@
-import { Slate } from '@slates/provider';
+import { createPublicHealthCheck, Slate } from '@slates/provider';
 import { spec } from './spec';
 import {
   addVectorStoreFile,
@@ -74,5 +74,20 @@ export let provider = Slate.create({
     transcribeAudio,
     translateAudio
   ],
-  triggers: []
+  triggers: [],
+  health: {
+    publicCheck: createPublicHealthCheck({
+      probes: [
+        {
+          name: 'unauthenticated_request',
+          url: 'https://api.openai.com/v1/models',
+          expectStatus: [401]
+        }
+      ],
+      status: {
+        format: 'statuspage',
+        url: 'https://status.openai.com/api/v2/status.json'
+      }
+    })
+  }
 });

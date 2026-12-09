@@ -1,4 +1,4 @@
-import { Slate } from 'slates';
+import { createPublicHealthCheck, Slate } from 'slates';
 import { spec } from './spec';
 import {
   createEmbeddedSigningUrl,
@@ -32,5 +32,23 @@ export let provider = Slate.create({
     createSenderView,
     getEnvelopeRecipients
   ],
-  triggers: []
+  triggers: [],
+  health: {
+    publicCheck: createPublicHealthCheck({
+      probes: [
+        {
+          name: 'identity_service',
+          url: 'https://account.docusign.com/.well-known/openid-configuration',
+          expectStatus: [200],
+          bodyIncludes: 'issuer'
+        },
+        {
+          name: 'unauthenticated_request',
+          url: 'https://www.docusign.net/restapi/v2.1/accounts/x',
+          expectStatus: [401],
+          bodyIncludes: 'PARTNER_AUTHENTICATION_FAILED'
+        }
+      ]
+    })
+  }
 });

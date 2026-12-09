@@ -1,4 +1,4 @@
-import { Slate } from 'slates';
+import { createPublicHealthCheck, Slate } from 'slates';
 import { spec } from './spec';
 import {
   archivePaymentRequest,
@@ -88,5 +88,16 @@ export let provider = Slate.create({
     deleteTransferRecipient,
     archivePaymentRequest
   ],
-  triggers: []
+  triggers: [],
+  health: {
+    publicCheck: createPublicHealthCheck({
+      probes: [
+        {
+          name: 'unauthenticated_request',
+          url: 'https://api.paystack.co/balance',
+          expectStatus: [401]
+        }
+      ]
+    })
+  }
 });

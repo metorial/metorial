@@ -1,4 +1,4 @@
-import { Slate } from 'slates';
+import { createPublicHealthCheck, Slate } from 'slates';
 import { spec } from './spec';
 import {
   addFeed,
@@ -54,5 +54,16 @@ export let provider = Slate.create({
     getFeeds,
     deleteFeed
   ],
-  triggers: []
+  triggers: [],
+  health: {
+    publicCheck: createPublicHealthCheck({
+      probes: [
+        {
+          name: 'unauthenticated_request',
+          url: 'https://api.ayrshare.com/api/user',
+          expectStatus: [403]
+        }
+      ]
+    })
+  }
 });

@@ -1,4 +1,4 @@
-import { Slate } from 'slates';
+import { createPublicHealthCheck, Slate } from 'slates';
 import { spec } from './spec';
 import {
   agentCompletionTool,
@@ -56,5 +56,20 @@ export let provider = Slate.create({
     cancelBatchJobTool,
     deleteModelTool
   ],
-  triggers: []
+  triggers: [],
+  health: {
+    publicCheck: createPublicHealthCheck({
+      probes: [
+        {
+          name: 'unauthenticated_request',
+          url: 'https://api.mistral.ai/v1/models',
+          expectStatus: [401]
+        }
+      ],
+      status: {
+        format: 'statuspage',
+        url: 'https://status.mistral.ai/api/v2/status.json'
+      }
+    })
+  }
 });

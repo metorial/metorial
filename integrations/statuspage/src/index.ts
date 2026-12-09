@@ -1,4 +1,4 @@
-import { Slate } from 'slates';
+import { createPublicHealthCheck, Slate } from 'slates';
 import { spec } from './spec';
 import {
   createIncident,
@@ -38,5 +38,16 @@ export let provider = Slate.create({
     submitMetricData,
     managePostmortem
   ],
-  triggers: []
+  triggers: [],
+  health: {
+    publicCheck: createPublicHealthCheck({
+      probes: [
+        {
+          name: 'unauthenticated_request',
+          url: 'https://api.statuspage.io/v1/pages',
+          expectStatus: [401]
+        }
+      ]
+    })
+  }
 });

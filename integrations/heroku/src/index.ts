@@ -1,4 +1,4 @@
-import { Slate } from '@slates/provider';
+import { createPublicHealthCheck, Slate } from '@slates/provider';
 import { spec } from './spec';
 import {
   createApp,
@@ -42,5 +42,23 @@ export let provider = Slate.create({
     createLogSession,
     getAccount
   ],
-  triggers: []
+  triggers: [],
+  health: {
+    publicCheck: createPublicHealthCheck({
+      probes: [
+        {
+          name: 'unauthenticated_request',
+          url: 'https://api.heroku.com/account',
+          expectStatus: [401],
+          headers: {
+            Accept: 'application/vnd.heroku+json; version=3'
+          }
+        }
+      ],
+      status: {
+        format: 'heroku',
+        url: 'https://status.heroku.com/api/v4/current-status'
+      }
+    })
+  }
 });

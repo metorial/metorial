@@ -1,4 +1,4 @@
-import { Slate } from 'slates';
+import { createPublicHealthCheck, Slate } from 'slates';
 import { spec } from './spec';
 import {
   assignFeatureToReleaseTool,
@@ -92,5 +92,20 @@ export let provider = Slate.create({
     getCustomFieldValuesTool,
     setCustomFieldValueTool
   ],
-  triggers: []
+  triggers: [],
+  health: {
+    publicCheck: createPublicHealthCheck({
+      probes: [
+        {
+          name: 'unauthenticated_request',
+          url: 'https://api.productboard.com/features',
+          expectStatus: [401]
+        }
+      ],
+      status: {
+        format: 'statuspage',
+        url: 'https://status.productboard.com/api/v2/status.json'
+      }
+    })
+  }
 });

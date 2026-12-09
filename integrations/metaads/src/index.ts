@@ -1,4 +1,4 @@
-import { Slate } from 'slates';
+import { createPublicHealthCheck, Slate } from 'slates';
 import { spec } from './spec';
 import {
   addUsersToAudience,
@@ -74,5 +74,17 @@ export let provider = Slate.create({
     listLeadForms,
     getLeads
   ],
-  triggers: []
+  triggers: [],
+  health: {
+    publicCheck: createPublicHealthCheck({
+      probes: [
+        {
+          name: 'unauthenticated_request',
+          url: 'https://graph.facebook.com/v21.0/me',
+          expectStatus: [400],
+          bodyIncludes: 'access token'
+        }
+      ]
+    })
+  }
 });

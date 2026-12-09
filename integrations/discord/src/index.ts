@@ -1,4 +1,4 @@
-import { Slate } from '@slates/provider';
+import { createPublicHealthCheck, Slate } from '@slates/provider';
 import { discordChatAdapter, discordGetFileUrl } from './chat';
 import { spec } from './spec';
 import {
@@ -45,5 +45,20 @@ export let provider = Slate.create({
   ],
   adapters: [discordChatAdapter],
   triggers: [],
-  triggerGroups: [discordGatewayTriggerGroup]
+  triggerGroups: [discordGatewayTriggerGroup],
+  health: {
+    publicCheck: createPublicHealthCheck({
+      probes: [
+        {
+          name: 'unauthenticated_request',
+          url: 'https://discord.com/api/v10/users/@me',
+          expectStatus: [401]
+        }
+      ],
+      status: {
+        format: 'statuspage',
+        url: 'https://discordstatus.com/api/v2/status.json'
+      }
+    })
+  }
 });
