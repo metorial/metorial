@@ -15228,11 +15228,11 @@
     },
     "packages/client": {
       "name": "@slates/client",
-      "version": "1.0.0-rc.36",
+      "version": "1.0.0-rc.37",
       "dependencies": {
         "@slates/proto": "1.0.0-rc.32",
         "@slates/provider": "1.0.0-rc.37",
-        "@slates/provider-handler": "1.0.0-rc.47",
+        "@slates/provider-handler": "1.0.0-rc.48",
       },
       "devDependencies": {
         "@slates/tsconfig": "1.0.0-rc.1",
@@ -15448,7 +15448,7 @@
     },
     "packages/provider-handler": {
       "name": "@slates/provider-handler",
-      "version": "1.0.0-rc.47",
+      "version": "1.0.0-rc.48",
       "dependencies": {
         "@lowerdeck/error": "^1.1.0",
         "@slates/proto": "1.0.0-rc.32",
@@ -21835,6 +21835,12 @@
 
     "@slates-integrations/zyte-api/slates": ["slates@1.0.0-rc.28", "", { "dependencies": { "@slates/provider": "1.0.0-rc.29" } }, "sha512-YO2lOMDrCNh9T7Otj7KTmVFT9+qPLu/n76Dz0VoA9grgCk6R3t353xpyuHv+ullbpxDsFuNJgEskFf732tU1Yw=="],
 
+    "@slates/cli/@slates/client": ["@slates/client@1.0.0-rc.36", "", { "dependencies": { "@slates/proto": "1.0.0-rc.32", "@slates/provider": "1.0.0-rc.37", "@slates/provider-handler": "1.0.0-rc.47" } }, "sha512-KDY19ZdF3iYSvXi/QSiNrDfODDHD8RB106Em++aWlk4fQFPNJDVEU2jf6xgbijAjRPkn4nZlUrsgqgr+910s7Q=="],
+
+    "@slates/profiles/@slates/client": ["@slates/client@1.0.0-rc.36", "", { "dependencies": { "@slates/proto": "1.0.0-rc.32", "@slates/provider": "1.0.0-rc.37", "@slates/provider-handler": "1.0.0-rc.47" } }, "sha512-KDY19ZdF3iYSvXi/QSiNrDfODDHD8RB106Em++aWlk4fQFPNJDVEU2jf6xgbijAjRPkn4nZlUrsgqgr+910s7Q=="],
+
+    "@slates/test/@slates/client": ["@slates/client@1.0.0-rc.36", "", { "dependencies": { "@slates/proto": "1.0.0-rc.32", "@slates/provider": "1.0.0-rc.37", "@slates/provider-handler": "1.0.0-rc.47" } }, "sha512-KDY19ZdF3iYSvXi/QSiNrDfODDHD8RB106Em++aWlk4fQFPNJDVEU2jf6xgbijAjRPkn4nZlUrsgqgr+910s7Q=="],
+
     "@slates/tsconfig/@types/node": ["@types/node@22.19.19", "", { "dependencies": { "undici-types": "~6.21.0" } }, "sha512-dyh/xO2Fh5bYrfWaaqGrRQQGkNdmYw6AmaAUvYeUMNTWQtvb796ikLdmTchRmOlOiIJ1TDXfWgVx1QkUlQ6Hew=="],
 
     "@smithy/util-buffer-from/@smithy/is-array-buffer": ["@smithy/is-array-buffer@2.2.0", "", { "dependencies": { "tslib": "^2.6.2" } }, "sha512-GGP3O9QFD24uGeAXYUjwSTXARoqpZykHadOmA8G5vfJPK0/DC67qa//0qvqrJzL1xc8WQWX7/yc7fwudjPHPhA=="],
@@ -24114,6 +24120,12 @@
     "@slates-integrations/zylvie/slates/@slates/provider": ["@slates/provider@1.0.0-rc.29", "", { "dependencies": { "@lowerdeck/error": "^1.1.0", "@toon-format/toon": "^2.1.0", "axios": "^1.13.2", "p-queue": "^6.6.2", "zod": "^4.2.1" } }, "sha512-aK//o0Jyj+H55crUlY+O0AtWGzv3P/N015Hr91ACsHCx+GwwOCkIRFkaScm23qMSXt6P587pShyYPrYmemwiLg=="],
 
     "@slates-integrations/zyte-api/slates/@slates/provider": ["@slates/provider@1.0.0-rc.29", "", { "dependencies": { "@lowerdeck/error": "^1.1.0", "@toon-format/toon": "^2.1.0", "axios": "^1.13.2", "p-queue": "^6.6.2", "zod": "^4.2.1" } }, "sha512-aK//o0Jyj+H55crUlY+O0AtWGzv3P/N015Hr91ACsHCx+GwwOCkIRFkaScm23qMSXt6P587pShyYPrYmemwiLg=="],
+
+    "@slates/cli/@slates/client/@slates/provider-handler": ["@slates/provider-handler@1.0.0-rc.47", "", { "dependencies": { "@lowerdeck/error": "^1.1.0", "@slates/proto": "1.0.0-rc.32", "@slates/provider": "1.0.0-rc.37", "p-queue": "^6.6.2", "zod": "^4.2.1" } }, "sha512-QmSp9/nhTwMjSoB84WDsbTAYRufS+DTkDWJiqAw3NMERLDMgFT/+/i7RY//3T08qTxdanHULkMmy8ZC8JjOqlw=="],
+
+    "@slates/profiles/@slates/client/@slates/provider-handler": ["@slates/provider-handler@1.0.0-rc.47", "", { "dependencies": { "@lowerdeck/error": "^1.1.0", "@slates/proto": "1.0.0-rc.32", "@slates/provider": "1.0.0-rc.37", "p-queue": "^6.6.2", "zod": "^4.2.1" } }, "sha512-QmSp9/nhTwMjSoB84WDsbTAYRufS+DTkDWJiqAw3NMERLDMgFT/+/i7RY//3T08qTxdanHULkMmy8ZC8JjOqlw=="],
+
+    "@slates/test/@slates/client/@slates/provider-handler": ["@slates/provider-handler@1.0.0-rc.47", "", { "dependencies": { "@lowerdeck/error": "^1.1.0", "@slates/proto": "1.0.0-rc.32", "@slates/provider": "1.0.0-rc.37", "p-queue": "^6.6.2", "zod": "^4.2.1" } }, "sha512-QmSp9/nhTwMjSoB84WDsbTAYRufS+DTkDWJiqAw3NMERLDMgFT/+/i7RY//3T08qTxdanHULkMmy8ZC8JjOqlw=="],
 
     "cliui/strip-ansi/ansi-regex": ["ansi-regex@5.0.1", "", {}, "sha512-quJQXlTSUGL2LH9SUXo8VwsY4soanhgo6LNSm84E1LBcE8s3O0wpdiRzyR9z/ZZJMlMWv37qOOb9pdJlMUEKFQ=="],
 

@@ -600,8 +600,8 @@ export let createProviderHandler = <ConfigType extends {}, AuthType extends {}>(
             (slate.triggerGroups?.length ?? 0) > 0 &&
             (slate.actions ?? []).every(isMappableTrigger),
           toolCategories: (slate.toolCategories?.length ?? 0) > 0,
-          healthCheck: !!slate.health.check,
-          publicHealthCheck: !!slate.health.publicCheck
+          healthCheck: !!slate.health?.check,
+          publicHealthCheck: !!slate.health?.publicCheck
         }
       }
     }));
@@ -1230,7 +1230,7 @@ export let createProviderHandler = <ConfigType extends {}, AuthType extends {}>(
     });
 
     manager.onRequest('slates/health.check', async () => {
-      let check = slate.health.check;
+      let check = slate.health?.check;
       if (!check) {
         throw new ServiceError(
           preconditionFailedError({ message: 'Provider does not implement a health check' })
@@ -1253,7 +1253,7 @@ export let createProviderHandler = <ConfigType extends {}, AuthType extends {}>(
     });
 
     manager.onRequest('slates/health.public_check', async () => {
-      let publicCheck = slate.health.publicCheck;
+      let publicCheck = slate.health?.publicCheck;
       if (!publicCheck) {
         throw new ServiceError(
           preconditionFailedError({
