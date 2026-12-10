@@ -99,7 +99,7 @@ export let getDeal = SlateTool.create(spec, {
 })
   .input(
     z.object({
-      dealId: z.string().describe('The Apollo deal/opportunity ID')
+      dealId: z.string().trim().min(1).describe('The Apollo deal/opportunity ID')
     })
   )
   .output(
