@@ -45,7 +45,7 @@ let thinkingSchema = z
   .record(z.string(), z.unknown())
   .optional()
   .describe(
-    'Extended thinking config: { type: "enabled", budget_tokens: 1024 }, { type: "disabled" }, or { type: "adaptive" }'
+    'Omit to use the model default. Claude Sonnet 5.5 defaults to { type: "adaptive" }. Use { type: "between_tools" } on that model to skip up-front thinking and allow updates between tool calls. Other models accept different thinking modes.'
   );
 
 export let sendMessage = SlateTool.create(spec, {
@@ -57,7 +57,7 @@ Provide a conversation history as messages and configure model parameters to con
     'The messages array must alternate between user and assistant roles.',
     'Use content blocks (arrays) for multi-modal input like images or tool results.',
     'Set tools and toolChoice to enable function calling.',
-    'Enable extended thinking with the thinking parameter for complex reasoning tasks (minimum 1024 budget tokens).'
+    'Omit temperature, topK and topP when the model does not support sampling controls, including Claude Sonnet 5.5 and Claude Opus 5.5.'
   ],
   tags: {
     destructive: false,
@@ -66,9 +66,7 @@ Provide a conversation history as messages and configure model parameters to con
 })
   .input(
     z.object({
-      model: z
-        .string()
-        .describe('Claude model ID, e.g. "claude-sonnet-4-5-20250929", "claude-haiku-4-5"'),
+      model: z.string().describe('Model ID returned by List Models for your account'),
       maxTokens: z.number().describe('Maximum number of tokens to generate'),
       messages: z.array(messageSchema).describe('Conversation messages'),
       system: z
@@ -80,7 +78,7 @@ Provide a conversation history as messages and configure model parameters to con
         .min(0)
         .max(1)
         .optional()
-        .describe('Sampling temperature (0-1). Lower values are more deterministic'),
+        .describe('Sampling temperature (0-1) for models that support it'),
       topK: z.number().optional().describe('Top-K sampling parameter'),
       topP: z.number().optional().describe('Nucleus sampling parameter'),
       stopSequences: z.array(z.string()).optional().describe('Custom stop sequences'),
