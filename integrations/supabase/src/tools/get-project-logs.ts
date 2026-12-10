@@ -10,7 +10,7 @@ export let getProjectLogs = SlateTool.create(spec, {
   description: `Query Supabase project logs through the Management API. Use a custom logs SQL query for specific sources, or omit SQL to retrieve the default recent Edge Logs window.`,
   instructions: [
     'When startTimestamp and endTimestamp are provided, the range must be no more than 24 hours.',
-    'Timestamps should be ISO 8601 strings.'
+    'Use ISO 8601 timestamps. Omit both timestamps to query the most recent minute.'
   ],
   tags: {
     readOnly: true
@@ -25,7 +25,9 @@ export let getProjectLogs = SlateTool.create(spec, {
       sql: z
         .string()
         .optional()
-        .describe('Custom log SQL query. Omit to query the default recent edge_logs window.'),
+        .describe(
+          'ClickHouse SQL for the unified logs table. Filter by the source column. Omit to retrieve recent edge_logs entries.'
+        ),
       startTimestamp: z
         .string()
         .optional()

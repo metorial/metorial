@@ -1,4 +1,5 @@
-import { createAxios } from 'slates';
+import { createApiServiceError, createAxios, isApiErrorRecord } from 'slates';
+import { ManagementClient } from './client';
 import { supabaseApiError } from './errors';
 
 let storagePath = (bucketId: string, path: string) =>
@@ -11,13 +12,42 @@ export class ProjectClient {
   private http: ReturnType<typeof createAxios>;
   private projectRef: string;
 
+  static async fromManagement(token: string, projectRef: string, access: 'admin' | 'read') {
+    if (!/^[a-z0-9-]+$/.test(projectRef)) {
+      throw createApiServiceError('Provide a valid Supabase project reference.');
+    }
+    let raw: unknown = await new ManagementClient(token).getProjectApiKeys(projectRef);
+    let keys = Array.isArray(raw) ? raw.filter(isApiErrorRecord) : [];
+    let findKey = (type: 'secret' | 'publishable', legacyName: string) => {
+      for (let key of keys) {
+        if (typeof key.api_key !== 'string' || !key.api_key.trim()) continue;
+        if (key.type === type && key.api_key.startsWith(`sb_${type}_`)) return key.api_key;
+        if ((key.type === 'legacy' || key.type === undefined) && key.name === legacyName)
+          return key.api_key;
+      }
+    };
+    let apiKey =
+      findKey('secret', 'service_role') ??
+      (access === 'read' ? findKey('publishable', 'anon') : undefined);
+    if (!apiKey) {
+      throw createApiServiceError(
+        access === 'admin'
+          ? 'A secret or service_role API key is required for this operation.'
+          : 'No usable project API key was returned.'
+      );
+    }
+    return new ProjectClient(projectRef, apiKey);
+  }
+
   constructor(projectRef: string, apiKey: string) {
     this.projectRef = projectRef;
     this.http = createAxios({
       baseURL: `https://${projectRef}.supabase.co`,
       headers: {
         apikey: apiKey,
-        Authorization: `Bearer ${apiKey}`
+        ...(apiKey.startsWith('sb_secret_') || apiKey.startsWith('sb_publishable_')
+          ? {}
+          : { Authorization: `Bearer ${apiKey}` })
       }
     });
 
