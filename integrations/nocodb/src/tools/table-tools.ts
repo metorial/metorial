@@ -60,7 +60,7 @@ export let getField = SlateTool.create(spec, {
     'Read a field definition and all provider options. Call get_table to discover field IDs.',
   tags: { readOnly: true }
 })
-  .input(z.object({ fieldId: z.string().describe('Column ID from get_table') }))
+  .input(z.object({ fieldId: z.string().trim().min(1).describe('Column ID from get_table') }))
   .output(
     z.object({
       fieldId: z.string(),
