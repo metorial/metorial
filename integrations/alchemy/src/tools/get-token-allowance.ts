@@ -12,9 +12,13 @@ export let getTokenAllowance = SlateTool.create(spec, {
 })
   .input(
     z.object({
-      contractAddress: z.string().describe('ERC-20 token contract address'),
-      owner: z.string().describe('Wallet that granted the allowance'),
-      spender: z.string().describe('Address authorized to spend the owner’s tokens')
+      contractAddress: z.string().trim().min(1).describe('ERC-20 token contract address'),
+      owner: z.string().trim().min(1).describe('Wallet that granted the allowance'),
+      spender: z
+        .string()
+        .trim()
+        .min(1)
+        .describe('Address authorized to spend the owner’s tokens')
     })
   )
   .output(
