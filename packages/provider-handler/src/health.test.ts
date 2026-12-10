@@ -12,7 +12,10 @@ import { createProviderHandler } from './index';
 
 type Config = { region: string };
 
-let createManager = async (health?: SlateHealth<Config, {}>) => {
+let createManager = async (
+  health?: SlateHealth<Config, {}>,
+  opts: { withoutHealthGetter?: boolean } = {}
+) => {
   let spec = SlateSpecification.create({
     key: 'health-test',
     name: 'Health Test',
@@ -20,6 +23,10 @@ let createManager = async (health?: SlateHealth<Config, {}>) => {
     auth: SlateAuth.create().output(z.object({}))
   });
   let slate = Slate.create({ spec, triggers: [], tools: [], health });
+  if (opts.withoutHealthGetter) {
+    // Slates built with an older pinned @slates/provider have no `health` getter.
+    Object.defineProperty(slate, 'health', { value: undefined });
+  }
   let manager = await createProviderHandler(slate, []).run();
 
   for (let message of [
@@ -131,5 +138,21 @@ describe('health checks', () => {
 
     expect(await request(manager, 'slates/health.check')).toHaveProperty('error');
     expect(await request(manager, 'slates/health.public_check')).toHaveProperty('error');
+  });
+
+  it('supports slates built with a provider that predates health checks', async () => {
+    let manager = await createManager(undefined, { withoutHealthGetter: true });
+
+    expect(await request(manager, 'slates/provider.capabilities.get')).toMatchObject({
+      result: { capabilities: { provider: { healthCheck: false, publicHealthCheck: false } } }
+    });
+
+    await startSession(manager);
+    expect(await request(manager, 'slates/health.check')).toMatchObject({
+      error: { code: 'request.precondition_failed' }
+    });
+    expect(await request(manager, 'slates/health.public_check')).toMatchObject({
+      error: { code: 'request.precondition_failed' }
+    });
   });
 });
