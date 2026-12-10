@@ -1,4 +1,4 @@
-import { Slate } from 'slates';
+import { createPublicHealthCheck, Slate } from 'slates';
 import { spec } from './spec';
 import {
   createBooking,
@@ -38,5 +38,16 @@ export let provider = Slate.create({
     listCalendars,
     getBusyTimes
   ],
-  triggers: []
+  triggers: [],
+  health: {
+    publicCheck: createPublicHealthCheck({
+      probes: [
+        {
+          name: 'unauthenticated_request',
+          url: 'https://api.cal.com/v2/me',
+          expectStatus: [401]
+        }
+      ]
+    })
+  }
 });

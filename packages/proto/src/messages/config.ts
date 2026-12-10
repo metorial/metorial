@@ -1,4 +1,5 @@
 import z from 'zod';
+import { slatesInputInheritanceRule } from '../types';
 import { withRequestTraces } from './tracing';
 
 /**
@@ -41,7 +42,8 @@ export let slatesMessageConfigSchemaGetResponse = z.object({
         name: z.string(),
         url: z.string()
       })
-    )
+    ),
+    inheritance: z.array(slatesInputInheritanceRule).optional()
   })
 });
 

@@ -1,4 +1,4 @@
-import { Slate } from 'slates';
+import { createPublicHealthCheck, Slate } from 'slates';
 import { spec } from './spec';
 import {
   cancelEventTool,
@@ -26,5 +26,16 @@ export let provider = Slate.create({
     listWorkflowsTool,
     listTimeZonesTool
   ],
-  triggers: []
+  triggers: [],
+  health: {
+    publicCheck: createPublicHealthCheck({
+      probes: [
+        {
+          name: 'unauthenticated_request',
+          url: 'https://api.savvycal.com/v1/me',
+          expectStatus: [401]
+        }
+      ]
+    })
+  }
 });

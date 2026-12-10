@@ -1,4 +1,4 @@
-import { Slate } from 'slates';
+import { createPublicHealthCheck, Slate } from 'slates';
 import { spec } from './spec';
 import {
   createAsset,
@@ -46,5 +46,26 @@ export let provider = Slate.create({
     scheduleAction,
     manageRelease
   ],
-  triggers: []
+  triggers: [],
+  health: {
+    publicCheck: createPublicHealthCheck({
+      probes: [
+        {
+          name: 'public_endpoint',
+          url: 'https://api.contentful.com/',
+          expectStatus: [200],
+          bodyIncludes: 'welcome'
+        },
+        {
+          name: 'unauthenticated_request',
+          url: 'https://api.contentful.com/users/me',
+          expectStatus: [401]
+        }
+      ],
+      status: {
+        format: 'statuspage',
+        url: 'https://www.contentfulstatus.com/api/v2/status.json'
+      }
+    })
+  }
 });

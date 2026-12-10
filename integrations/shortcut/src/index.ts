@@ -1,4 +1,4 @@
-import { Slate } from 'slates';
+import { createPublicHealthCheck, Slate } from 'slates';
 import { spec } from './spec';
 import {
   createDocument,
@@ -66,5 +66,20 @@ export let provider = Slate.create({
     getDocument,
     updateDocument
   ],
-  triggers: []
+  triggers: [],
+  health: {
+    publicCheck: createPublicHealthCheck({
+      probes: [
+        {
+          name: 'unauthenticated_request',
+          url: 'https://api.app.shortcut.com/api/v3/member',
+          expectStatus: [401]
+        }
+      ],
+      status: {
+        format: 'statuspage',
+        url: 'https://status.shortcut.com/api/v2/status.json'
+      }
+    })
+  }
 });

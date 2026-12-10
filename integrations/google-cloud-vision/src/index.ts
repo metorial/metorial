@@ -1,4 +1,4 @@
-import { Slate } from 'slates';
+import { createPublicHealthCheck, Slate } from 'slates';
 import { spec } from './spec';
 import {
   analyzeImage,
@@ -29,5 +29,18 @@ export let provider = Slate.create({
     getCropHints,
     detectWeb
   ],
-  triggers: []
+  triggers: [],
+  health: {
+    publicCheck: createPublicHealthCheck({
+      probes: [
+        {
+          name: 'unauthenticated_request',
+          url: 'https://vision.googleapis.com/v1/images:annotate',
+          expectStatus: [403],
+          method: 'POST',
+          body: '{}'
+        }
+      ]
+    })
+  }
 });

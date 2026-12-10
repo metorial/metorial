@@ -1,4 +1,4 @@
-import { Slate } from 'slates';
+import { createPublicHealthCheck, Slate } from 'slates';
 import { spec } from './spec';
 import {
   getErrorDetails,
@@ -38,5 +38,20 @@ export let provider = Slate.create({
     reportError,
     manageEnvironments
   ],
-  triggers: []
+  triggers: [],
+  health: {
+    publicCheck: createPublicHealthCheck({
+      probes: [
+        {
+          name: 'unauthenticated_request',
+          url: 'https://app.honeybadger.io/v2/projects',
+          expectStatus: [403]
+        }
+      ],
+      status: {
+        format: 'statuspage',
+        url: 'https://status.honeybadger.io/api/v2/status.json'
+      }
+    })
+  }
 });

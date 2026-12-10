@@ -1,4 +1,4 @@
-import { Slate } from 'slates';
+import { createPublicHealthCheck, Slate } from 'slates';
 import { spec } from './spec';
 import {
   cancelAgentRun,
@@ -76,5 +76,20 @@ export let provider = Slate.create({
     upsertRepoBlocklists,
     deleteRepoBlocklist
   ],
-  triggers: []
+  triggers: [],
+  health: {
+    publicCheck: createPublicHealthCheck({
+      probes: [
+        {
+          name: 'unauthenticated_request',
+          url: 'https://api.cursor.com/v0/me',
+          expectStatus: [401]
+        }
+      ],
+      status: {
+        format: 'statuspage',
+        url: 'https://status.cursor.com/api/v2/status.json'
+      }
+    })
+  }
 });

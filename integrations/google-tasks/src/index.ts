@@ -1,4 +1,4 @@
-import { Slate } from 'slates';
+import { createPublicHealthCheck, Slate } from 'slates';
 import { spec } from './spec';
 import {
   clearCompletedTasks,
@@ -30,5 +30,21 @@ export let provider = Slate.create({
     clearCompletedTasks
   ],
   triggerGroups: [taskCompletionEvents],
-  triggers: [taskCompleted]
+  triggers: [taskCompleted],
+  health: {
+    publicCheck: createPublicHealthCheck({
+      probes: [
+        {
+          name: 'unauthenticated_request',
+          url: 'https://tasks.googleapis.com/tasks/v1/users/@me/lists',
+          expectStatus: [401]
+        }
+      ],
+      status: {
+        format: 'google',
+        url: 'https://www.google.com/appsstatus/dashboard/incidents.json',
+        products: ['Google Tasks']
+      }
+    })
+  }
 });

@@ -1,4 +1,4 @@
-import { Slate } from 'slates';
+import { createPublicHealthCheck, Slate } from 'slates';
 import { spec } from './spec';
 import {
   createEvent,
@@ -38,5 +38,16 @@ export let provider = Slate.create({
     manageOrganizer,
     getUser
   ],
-  triggers: []
+  triggers: [],
+  health: {
+    publicCheck: createPublicHealthCheck({
+      probes: [
+        {
+          name: 'unauthenticated_request',
+          url: 'https://www.eventbriteapi.com/v3/users/me/',
+          expectStatus: [401]
+        }
+      ]
+    })
+  }
 });

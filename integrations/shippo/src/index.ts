@@ -1,4 +1,4 @@
-import { Slate } from 'slates';
+import { createPublicHealthCheck, Slate } from 'slates';
 import { spec } from './spec';
 import {
   createAddress,
@@ -56,5 +56,16 @@ export let provider = Slate.create({
     createBatch,
     purchaseBatch
   ],
-  triggers: []
+  triggers: [],
+  health: {
+    publicCheck: createPublicHealthCheck({
+      probes: [
+        {
+          name: 'unauthenticated_request',
+          url: 'https://api.goshippo.com/addresses/',
+          expectStatus: [401]
+        }
+      ]
+    })
+  }
 });

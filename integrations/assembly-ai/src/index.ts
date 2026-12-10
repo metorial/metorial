@@ -1,4 +1,4 @@
-import { Slate } from 'slates';
+import { createPublicHealthCheck, Slate } from 'slates';
 import { spec } from './spec';
 import {
   createChatCompletion,
@@ -30,5 +30,20 @@ export let provider = Slate.create({
     createSpeechUnderstanding,
     createStreamingToken
   ],
-  triggers: []
+  triggers: [],
+  health: {
+    publicCheck: createPublicHealthCheck({
+      probes: [
+        {
+          name: 'unauthenticated_request',
+          url: 'https://api.assemblyai.com/v2/transcript',
+          expectStatus: [401]
+        }
+      ],
+      status: {
+        format: 'statuspage',
+        url: 'https://status.assemblyai.com/api/v2/status.json'
+      }
+    })
+  }
 });

@@ -1,4 +1,4 @@
-import { Slate } from 'slates';
+import { createPublicHealthCheck, Slate } from 'slates';
 import { spec } from './spec';
 import {
   createCheck,
@@ -66,5 +66,16 @@ export let provider = Slate.create({
     getActions,
     getAnalysis
   ],
-  triggers: []
+  triggers: [],
+  health: {
+    publicCheck: createPublicHealthCheck({
+      probes: [
+        {
+          name: 'unauthenticated_request',
+          url: 'https://api.pingdom.com/api/3.1/checks',
+          expectStatus: [401]
+        }
+      ]
+    })
+  }
 });

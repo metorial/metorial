@@ -1,4 +1,4 @@
-import { Slate } from 'slates';
+import { createPublicHealthCheck, Slate } from 'slates';
 import { spec } from './spec';
 import {
   getClient,
@@ -52,5 +52,20 @@ export let provider = Slate.create({
     listItems,
     manageCreditNotes
   ],
-  triggers: []
+  triggers: [],
+  health: {
+    publicCheck: createPublicHealthCheck({
+      probes: [
+        {
+          name: 'unauthenticated_request',
+          url: 'https://api.freshbooks.com/auth/api/v1/users/me',
+          expectStatus: [401]
+        }
+      ],
+      status: {
+        format: 'statuspage',
+        url: 'https://status.freshbooks.com/api/v2/status.json'
+      }
+    })
+  }
 });

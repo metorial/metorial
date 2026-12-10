@@ -1,4 +1,4 @@
-import { Slate } from '@slates/provider';
+import { createPublicHealthCheck, Slate } from '@slates/provider';
 import { spec } from './spec';
 import {
   cancelEvent,
@@ -34,5 +34,16 @@ export let provider = Slate.create({
     listOrganizationMembers,
     listRoutingForms
   ],
-  triggers: []
+  triggers: [],
+  health: {
+    publicCheck: createPublicHealthCheck({
+      probes: [
+        {
+          name: 'unauthenticated_request',
+          url: 'https://api.calendly.com/users/me',
+          expectStatus: [401]
+        }
+      ]
+    })
+  }
 });

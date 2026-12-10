@@ -1,4 +1,4 @@
-import { Slate } from 'slates';
+import { createPublicHealthCheck, Slate } from 'slates';
 import { spec } from './spec';
 import {
   addContactsToList,
@@ -96,5 +96,20 @@ export let provider = Slate.create({
     listSenders.build(),
     trackEvent.build()
   ],
-  triggers: []
+  triggers: [],
+  health: {
+    publicCheck: createPublicHealthCheck({
+      probes: [
+        {
+          name: 'unauthenticated_request',
+          url: 'https://api.brevo.com/v3/account',
+          expectStatus: [401]
+        }
+      ],
+      status: {
+        format: 'statuspage',
+        url: 'https://status.brevo.com/api/v2/status.json'
+      }
+    })
+  }
 });

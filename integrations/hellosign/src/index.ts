@@ -1,4 +1,4 @@
-import { Slate } from 'slates';
+import { createPublicHealthCheck, Slate } from 'slates';
 import { spec } from './spec';
 import {
   bulkSendTemplateRequest,
@@ -36,5 +36,20 @@ export let provider = Slate.create({
     manageTeam,
     createReport
   ],
-  triggers: []
+  triggers: [],
+  health: {
+    publicCheck: createPublicHealthCheck({
+      probes: [
+        {
+          name: 'unauthenticated_request',
+          url: 'https://api.hellosign.com/v3/account',
+          expectStatus: [401]
+        }
+      ],
+      status: {
+        format: 'statuspage',
+        url: 'https://status.hellosign.com/api/v2/status.json'
+      }
+    })
+  }
 });

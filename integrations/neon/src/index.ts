@@ -1,4 +1,4 @@
-import { Slate } from 'slates';
+import { createPublicHealthCheck, Slate } from 'slates';
 import { spec } from './spec';
 import {
   controlEndpoint,
@@ -89,5 +89,16 @@ export let provider = Slate.create({
     restoreSnapshot,
     getConsumption
   ],
-  triggers: []
+  triggers: [],
+  health: {
+    publicCheck: createPublicHealthCheck({
+      probes: [
+        {
+          name: 'unauthenticated_request',
+          url: 'https://console.neon.tech/api/v2/projects',
+          expectStatus: [401]
+        }
+      ]
+    })
+  }
 });

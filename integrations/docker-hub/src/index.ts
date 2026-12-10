@@ -1,4 +1,4 @@
-import { Slate } from 'slates';
+import { createPublicHealthCheck, Slate } from 'slates';
 import { spec } from './spec';
 import {
   assignRepositoryTeam,
@@ -74,5 +74,22 @@ export let provider = Slate.create({
     listAuditLogs,
     listAuditLogActions
   ],
-  triggers: []
+  triggers: [],
+  health: {
+    publicCheck: createPublicHealthCheck({
+      probes: [
+        {
+          name: 'public_endpoint',
+          url: 'https://hub.docker.com/v2/repositories/library/alpine/',
+          expectStatus: [200],
+          bodyIncludes: '"alpine"'
+        },
+        {
+          name: 'unauthenticated_request',
+          url: 'https://hub.docker.com/v2/user/',
+          expectStatus: [401]
+        }
+      ]
+    })
+  }
 });

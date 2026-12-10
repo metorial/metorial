@@ -1,4 +1,4 @@
-import { Slate } from 'slates';
+import { createPublicHealthCheck, Slate } from 'slates';
 import { spec } from './spec';
 import {
   cancelDeployment,
@@ -46,5 +46,20 @@ export let provider = Slate.create({
     listPolicyPacks,
     manageWebhooks
   ],
-  triggers: []
+  triggers: [],
+  health: {
+    publicCheck: createPublicHealthCheck({
+      probes: [
+        {
+          name: 'unauthenticated_request',
+          url: 'https://api.pulumi.com/api/user',
+          expectStatus: [401]
+        }
+      ],
+      status: {
+        format: 'statuspage',
+        url: 'https://status.pulumi.com/api/v2/status.json'
+      }
+    })
+  }
 });

@@ -1,4 +1,4 @@
-import { Slate } from '@slates/provider';
+import { createPublicHealthCheck, Slate } from '@slates/provider';
 import { spec } from './spec';
 import {
   cloneFormTool,
@@ -42,5 +42,20 @@ export let provider = Slate.create({
     listFormFilesTool,
     manageFormQuestionTool
   ],
-  triggers: []
+  triggers: [],
+  health: {
+    publicCheck: createPublicHealthCheck({
+      probes: [
+        {
+          name: 'unauthenticated_request',
+          url: 'https://api.jotform.com/user',
+          expectStatus: [401]
+        }
+      ],
+      status: {
+        format: 'statuspage',
+        url: 'https://status.jotform.com/api/v2/status.json'
+      }
+    })
+  }
 });

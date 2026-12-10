@@ -1,4 +1,4 @@
-import { Slate } from 'slates';
+import { createPublicHealthCheck, Slate } from 'slates';
 import { spec } from './spec';
 import {
   createDraftPost,
@@ -30,5 +30,20 @@ export let provider = Slate.create({
     getCases.build(),
     getPublishingPost.build()
   ],
-  triggers: []
+  triggers: [],
+  health: {
+    publicCheck: createPublicHealthCheck({
+      probes: [
+        {
+          name: 'unauthenticated_request',
+          url: 'https://api.sproutsocial.com/v1/metadata/client',
+          expectStatus: [401]
+        }
+      ],
+      status: {
+        format: 'statuspage',
+        url: 'https://status.sproutsocial.com/api/v2/status.json'
+      }
+    })
+  }
 });

@@ -1,6 +1,6 @@
 {
   "name": "@slates/google-identity-recipes",
-  "version": "1.0.0",
+  "version": "1.0.2",
   "publishConfig": {
     "access": "public"
   },
@@ -33,14 +33,14 @@
   },
   "dependencies": {
     "@lowerdeck/error": "^1.1.0",
-    "@slates/tool-recipes": "1.0.0-rc.11",
-    "slates": "1.0.0-rc.25",
+    "@slates/tool-recipes": "1.0.0-rc.13",
+    "slates": "1.0.0-rc.36",
     "zod": "^4.2"
   },
   "devDependencies": {
     "@slates/tsconfig": "1.0.0-rc.1",
     "typescript": "5.8.2",
     "vitest": "^3.1.2",
-    "@slates/test": "1.0.0-rc.14"
+    "@slates/test": "1.0.0-rc.31"
   }
 }

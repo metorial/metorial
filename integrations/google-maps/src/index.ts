@@ -1,4 +1,4 @@
-import { Slate } from 'slates';
+import { createPublicHealthCheck, Slate } from 'slates';
 import { spec } from './spec';
 import {
   autocompleteTool,
@@ -35,5 +35,17 @@ export let provider = Slate.create({
     generateStaticMapTool,
     geolocateTool
   ],
-  triggers: []
+  triggers: [],
+  health: {
+    publicCheck: createPublicHealthCheck({
+      probes: [
+        {
+          name: 'unauthenticated_request',
+          url: 'https://maps.googleapis.com/maps/api/geocode/json?address=x',
+          expectStatus: [200],
+          bodyIncludes: 'REQUEST_DENIED'
+        }
+      ]
+    })
+  }
 });

@@ -1,4 +1,4 @@
-import { Slate } from 'slates';
+import { createPublicHealthCheck, Slate } from 'slates';
 import { spec } from './spec';
 import {
   deleteCallAnalyticsJob,
@@ -40,5 +40,17 @@ export let provider = Slate.create({
     manageMedicalVocabulary.build(),
     listLanguageModels.build()
   ],
-  triggers: []
+  triggers: [],
+  health: {
+    publicCheck: createPublicHealthCheck({
+      probes: [
+        {
+          name: 'unauthenticated_request',
+          url: 'https://transcribe.us-east-1.amazonaws.com/',
+          expectStatus: [404],
+          bodyIncludes: 'UnknownOperationException'
+        }
+      ]
+    })
+  }
 });

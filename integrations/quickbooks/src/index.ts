@@ -1,4 +1,4 @@
-import { Slate } from '@slates/provider';
+import { createPublicHealthCheck, Slate } from '@slates/provider';
 import { spec } from './spec';
 import {
   createAccount,
@@ -56,5 +56,20 @@ export let provider = Slate.create({
     searchCustomersAndVendors,
     getCompanyInfo
   ],
-  triggers: []
+  triggers: [],
+  health: {
+    publicCheck: createPublicHealthCheck({
+      probes: [
+        {
+          name: 'unauthenticated_request',
+          url: 'https://quickbooks.api.intuit.com/v3/company/0/companyinfo/0',
+          expectStatus: [401]
+        }
+      ],
+      status: {
+        format: 'statuspage',
+        url: 'https://status.developer.intuit.com/api/v2/status.json'
+      }
+    })
+  }
 });

@@ -1,4 +1,4 @@
-import { Slate } from 'slates';
+import { createPublicHealthCheck, Slate } from 'slates';
 import { spec } from './spec';
 import {
   createCourse,
@@ -44,5 +44,16 @@ export let provider = Slate.create({
     getUserProfile,
     manageRubrics
   ],
-  triggers: []
+  triggers: [],
+  health: {
+    publicCheck: createPublicHealthCheck({
+      probes: [
+        {
+          name: 'unauthenticated_request',
+          url: 'https://classroom.googleapis.com/v1/courses',
+          expectStatus: [401]
+        }
+      ]
+    })
+  }
 });

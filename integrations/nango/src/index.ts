@@ -1,4 +1,4 @@
-import { Slate } from 'slates';
+import { createPublicHealthCheck, Slate } from 'slates';
 import { spec } from './spec';
 import {
   createConnectSession,
@@ -30,5 +30,16 @@ export let provider = Slate.create({
     createConnectSession,
     manageConnectionMetadata
   ],
-  triggers: []
+  triggers: [],
+  health: {
+    publicCheck: createPublicHealthCheck({
+      probes: [
+        {
+          name: 'unauthenticated_request',
+          url: 'https://api.nango.dev/connection',
+          expectStatus: [401]
+        }
+      ]
+    })
+  }
 });

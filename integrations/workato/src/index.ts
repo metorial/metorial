@@ -1,4 +1,4 @@
-import { Slate } from 'slates';
+import { createPublicHealthCheck, Slate } from 'slates';
 import { spec } from './spec';
 import {
   deployProjectTool,
@@ -46,5 +46,20 @@ export let provider = Slate.create({
     manageApiEndpointsTool.build(),
     getWorkspaceInfoTool.build()
   ],
-  triggers: []
+  triggers: [],
+  health: {
+    publicCheck: createPublicHealthCheck({
+      probes: [
+        {
+          name: 'unauthenticated_request',
+          url: 'https://www.workato.com/api/users/me',
+          expectStatus: [401]
+        }
+      ],
+      status: {
+        format: 'statuspage',
+        url: 'https://status.workato.com/api/v2/status.json'
+      }
+    })
+  }
 });

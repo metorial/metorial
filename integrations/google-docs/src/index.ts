@@ -1,4 +1,4 @@
-import { Slate } from 'slates';
+import { createPublicHealthCheck, Slate } from 'slates';
 import { spec } from './spec';
 import {
   createDocument,
@@ -23,5 +23,21 @@ export let provider = Slate.create({
     manageNamedRanges,
     updateDocumentMarkdown
   ],
-  triggers: []
+  triggers: [],
+  health: {
+    publicCheck: createPublicHealthCheck({
+      probes: [
+        {
+          name: 'unauthenticated_request',
+          url: 'https://docs.googleapis.com/v1/documents/test',
+          expectStatus: [401]
+        }
+      ],
+      status: {
+        format: 'google',
+        url: 'https://www.google.com/appsstatus/dashboard/incidents.json',
+        products: ['Google Docs']
+      }
+    })
+  }
 });

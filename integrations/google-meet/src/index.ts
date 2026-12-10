@@ -1,4 +1,4 @@
-import { Slate } from 'slates';
+import { createPublicHealthCheck, Slate } from 'slates';
 import { spec } from './spec';
 import {
   addMemberTool,
@@ -52,5 +52,21 @@ export let provider = Slate.create({
     listTranscriptEntriesTool
   ],
   triggerGroups: [meetArtifactEvents],
-  triggers: [transcriptReady, recordingReady]
+  triggers: [transcriptReady, recordingReady],
+  health: {
+    publicCheck: createPublicHealthCheck({
+      probes: [
+        {
+          name: 'unauthenticated_request',
+          url: 'https://meet.googleapis.com/v2/conferenceRecords',
+          expectStatus: [401]
+        }
+      ],
+      status: {
+        format: 'google',
+        url: 'https://www.google.com/appsstatus/dashboard/incidents.json',
+        products: ['Google Meet']
+      }
+    })
+  }
 });

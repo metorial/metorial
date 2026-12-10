@@ -1,4 +1,4 @@
-import { Slate } from 'slates';
+import { createPublicHealthCheck, Slate } from 'slates';
 import { spec } from './spec';
 import {
   downloadFile,
@@ -37,6 +37,21 @@ export let provider = Slate.create({
     manageSignRequest,
     listUsers,
     manageWebLink
-  ] as any,
-  triggers: []
+  ].map((tool: any) => tool.build()),
+  triggers: [],
+  health: {
+    publicCheck: createPublicHealthCheck({
+      probes: [
+        {
+          name: 'unauthenticated_request',
+          url: 'https://api.box.com/2.0/users/me',
+          expectStatus: [401]
+        }
+      ],
+      status: {
+        format: 'statuspage',
+        url: 'https://status.box.com/api/v2/status.json'
+      }
+    })
+  }
 });

@@ -1,4 +1,4 @@
-import { Slate } from 'slates';
+import { createPublicHealthCheck, Slate } from 'slates';
 import { spec } from './spec';
 import {
   addComment,
@@ -77,5 +77,20 @@ export let provider = Slate.create({
     listTimeTrackingEntries,
     typeaheadSearch
   ],
-  triggers: []
+  triggers: [],
+  health: {
+    publicCheck: createPublicHealthCheck({
+      probes: [
+        {
+          name: 'unauthenticated_request',
+          url: 'https://app.asana.com/api/1.0/users/me',
+          expectStatus: [401]
+        }
+      ],
+      status: {
+        format: 'statuspage',
+        url: 'https://status.asana.com/api/v2/status.json'
+      }
+    })
+  }
 });

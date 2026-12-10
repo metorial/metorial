@@ -1,4 +1,4 @@
-import { Slate } from 'slates';
+import { createPublicHealthCheck, Slate } from 'slates';
 import { spec } from './spec';
 import {
   aliasUser,
@@ -56,5 +56,20 @@ export let provider = Slate.create({
     getUsage,
     listAuditEvents
   ],
-  triggers: []
+  triggers: [],
+  health: {
+    publicCheck: createPublicHealthCheck({
+      probes: [
+        {
+          name: 'unauthenticated_request',
+          url: 'https://api.segmentapis.com/workspace',
+          expectStatus: [401]
+        }
+      ],
+      status: {
+        format: 'statuspage',
+        url: 'https://status.segment.com/api/v2/status.json'
+      }
+    })
+  }
 });

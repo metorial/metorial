@@ -1,4 +1,4 @@
-import { Slate } from 'slates';
+import { createPublicHealthCheck, Slate } from 'slates';
 import { spec } from './spec';
 import {
   composeMusic,
@@ -44,5 +44,20 @@ export let provider = Slate.create({
     getHistoryAudio,
     getAccount
   ],
-  triggers: []
+  triggers: [],
+  health: {
+    publicCheck: createPublicHealthCheck({
+      probes: [
+        {
+          name: 'unauthenticated_request',
+          url: 'https://api.elevenlabs.io/v1/user',
+          expectStatus: [401]
+        }
+      ],
+      status: {
+        format: 'statuspage',
+        url: 'https://status.elevenlabs.io/api/v2/status.json'
+      }
+    })
+  }
 });

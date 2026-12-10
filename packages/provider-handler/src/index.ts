@@ -12,6 +12,7 @@ import {
   type SlatesMessageTriggerGroupWebhookProcessRequest,
   type SlatesParticipant,
   type SlatesRuntimeInfo,
+  slatesHealthCheckResult,
   slatesTriggerGroupWebhookDeliveryAuthentication,
   slatesTriggerGroupWebhookExpansionResult,
   slatesTriggerGroupWebhookRegistrationResult
@@ -19,10 +20,12 @@ import {
 import {
   AuthConfigSecretRedactor,
   redactUrlAttachmentSecrets,
+  resolveInputSchema,
   runWithContext,
   type Slate,
   type SlateAttachment,
   SlateContext,
+  type SlateHealthCheckResult,
   type SlateLiveInvocationInfo,
   SlateLogger,
   type SlateLogListener,
@@ -227,6 +230,15 @@ let toErrorMetadata = (error: unknown) => {
 };
 
 let formatEntityLabel = (name: string, key: string) => `"${name}" (${key})`;
+
+// biome-ignore lint/suspicious/noConfusingVoidType: health checks may resolve without a result
+let normalizeHealthResult = (result: SlateHealthCheckResult | void) =>
+  validate(
+    slatesHealthCheckResult,
+    { ...result, status: result?.status ?? 'healthy' },
+    'output',
+    'Invalid health check result'
+  );
 let resolveTraceMessage = <ResultType>(
   message: string | ((result: ResultType) => string),
   result: ResultType
@@ -286,7 +298,7 @@ export let createProviderHandler = <ConfigType extends {}, AuthType extends {}>(
 
     let traceProviderCall = async <ResultType>(
       trace: {
-        component: 'config' | 'auth' | 'action';
+        component: 'config' | 'auth' | 'action' | 'health';
         functionName: string;
         message: string;
         successMessage: string | ((result: ResultType) => string);
@@ -387,6 +399,31 @@ export let createProviderHandler = <ConfigType extends {}, AuthType extends {}>(
 
     let getAuthConfig = (): Record<string, any> => config.get()?.value ?? {};
 
+    let parseConfigValue = (raw: unknown): ConfigType =>
+      validate(
+        slate.spec.config?.resolvedConfigSchema ?? slate.spec.configSchema,
+        raw,
+        'config',
+        'Invalid configuration'
+      );
+
+    let parseAuthMethodInput = (
+      authMethod: ReturnType<typeof getAuthMethod<ConfigType, AuthType>>,
+      raw: unknown,
+      authenticationMethodId: string
+    ) => {
+      if (!('inputSchema' in authMethod) || !authMethod.inputSchema) {
+        return raw as Record<string, any>;
+      }
+
+      return validate(
+        resolveInputSchema(authMethod.inputSchema),
+        raw,
+        'auth',
+        `Invalid authentication input for method ID: ${authenticationMethodId}`
+      );
+    };
+
     let createContext = <ConfigType extends {}, InputType extends {}, AuthType extends {}>(
       config: ConfigType,
       input: InputType,
@@ -414,11 +451,12 @@ export let createProviderHandler = <ConfigType extends {}, AuthType extends {}>(
     };
 
     let buildAuthorizationUrlContext = (
-      params: SlatesMessageAuthAuthorizationUrlGetRequest['params']
+      params: SlatesMessageAuthAuthorizationUrlGetRequest['params'],
+      input: Record<string, any> = params.input
     ) => ({
       redirectUri: params.redirectUri,
       state: params.state,
-      input: params.input,
+      input,
       clientId: params.clientId,
       clientSecret: params.clientSecret,
       scopes: params.scopes,
@@ -426,11 +464,12 @@ export let createProviderHandler = <ConfigType extends {}, AuthType extends {}>(
     });
 
     let buildCallbackContext = (
-      params: Omit<SlatesMessageAuthAdminCallbackHandleRequest['params'], 'code'>
+      params: Omit<SlatesMessageAuthAdminCallbackHandleRequest['params'], 'code'>,
+      input: Record<string, any> = params.input
     ) => ({
       state: params.state,
       redirectUri: params.redirectUri,
-      input: params.input,
+      input,
       clientId: params.clientId,
       clientSecret: params.clientSecret,
       scopes: params.scopes,
@@ -441,6 +480,7 @@ export let createProviderHandler = <ConfigType extends {}, AuthType extends {}>(
 
     let getTracedAuthorizationUrl = async (
       params: SlatesMessageAuthAuthorizationUrlGetRequest['params'],
+      input: Record<string, any>,
       authenticationMethodName: string,
       trace: {
         functionName: string;
@@ -463,7 +503,7 @@ export let createProviderHandler = <ConfigType extends {}, AuthType extends {}>(
             authenticationMethodId: params.authenticationMethodId,
             authenticationMethodName,
             scopeCount: params.scopes.length,
-            inputKeyCount: getObjectKeyCount(params.input),
+            inputKeyCount: getObjectKeyCount(input),
             ...trace.metadata
           },
           onSuccess: result => ({
@@ -473,7 +513,7 @@ export let createProviderHandler = <ConfigType extends {}, AuthType extends {}>(
         },
         () =>
           runWithContext(context, () =>
-            getAuthorizationUrl(buildAuthorizationUrlContext(params))
+            getAuthorizationUrl(buildAuthorizationUrlContext(params, input))
           )
       );
 
@@ -518,12 +558,7 @@ export let createProviderHandler = <ConfigType extends {}, AuthType extends {}>(
     manager.onNotification('slates/config.set', async ({ params }) => {
       getContextBasic();
 
-      let value = validate(
-        slate.spec.configSchema,
-        params.config,
-        'config',
-        'Invalid configuration'
-      );
+      let value = parseConfigValue(params.config);
 
       config.set({ value });
     });
@@ -564,7 +599,9 @@ export let createProviderHandler = <ConfigType extends {}, AuthType extends {}>(
           triggerGroups:
             (slate.triggerGroups?.length ?? 0) > 0 &&
             (slate.actions ?? []).every(isMappableTrigger),
-          toolCategories: (slate.toolCategories?.length ?? 0) > 0
+          toolCategories: (slate.toolCategories?.length ?? 0) > 0,
+          healthCheck: !!slate.health?.check,
+          publicHealthCheck: !!slate.health?.publicCheck
         }
       }
     }));
@@ -572,16 +609,21 @@ export let createProviderHandler = <ConfigType extends {}, AuthType extends {}>(
     manager.onRequest('slates/config.changed', async ({ params }) => {
       getContextBasic();
 
-      let newConfig = validate(
-        slate.spec.config.configSchema,
-        params.newConfig,
-        'config',
-        'Invalid configuration'
-      );
+      let newConfig = parseConfigValue(params.newConfig);
 
       let configChanged = slate.spec.config.handlers.configChanged;
       if (!configChanged) {
         return { success: true, config: newConfig };
+      }
+
+      let previousConfig: ConfigType | null = null;
+      if (params.previousConfig !== null) {
+        let parsedPrev = resolveInputSchema(
+          slate.spec.config?.resolvedConfigSchema ?? slate.spec.configSchema
+        ).safeParse(params.previousConfig);
+        previousConfig = parsedPrev.success
+          ? parsedPrev.data
+          : (params.previousConfig as ConfigType);
       }
 
       let context = getEmptyContext();
@@ -602,7 +644,7 @@ export let createProviderHandler = <ConfigType extends {}, AuthType extends {}>(
         () =>
           runWithContext(context, async () =>
             configChanged({
-              previousConfig: params.previousConfig as ConfigType | null,
+              previousConfig,
               newConfig
             })
           )
@@ -643,9 +685,13 @@ export let createProviderHandler = <ConfigType extends {}, AuthType extends {}>(
     manager.onRequest('slates/config.schema.get', async () => {
       getContextBasic();
 
+      let configSchema = slate.spec.config?.discoveryConfigSchema ?? slate.spec.configSchema;
+      let inheritance = slate.spec.config?.inheritance;
+
       return {
-        schema: toJsonSchema(slate.spec.configSchema),
-        docs: slate.spec.config.docsReferences ?? []
+        schema: toJsonSchema(configSchema),
+        docs: slate.spec.config?.docsReferences ?? [],
+        ...(inheritance && inheritance.length > 0 ? { inheritance } : {})
       };
     });
 
@@ -714,9 +760,26 @@ export let createProviderHandler = <ConfigType extends {}, AuthType extends {}>(
     manager.onRequest('slates/auth.input.changed', async ({ params }) => {
       getContextBasic();
       let authMethod = getAuthMethod(slate, params.authenticationMethodId);
+      let newInput = parseAuthMethodInput(
+        authMethod,
+        params.newInput,
+        params.authenticationMethodId
+      );
 
       if (!authMethod.onInputChanged) {
-        return { success: true, input: params.newInput };
+        return { success: true, input: newInput };
+      }
+
+      let previousInput: any = null;
+      if (params.previousInput !== null) {
+        if ('inputSchema' in authMethod && authMethod.inputSchema) {
+          let parsedPrev = resolveInputSchema(authMethod.inputSchema).safeParse(
+            params.previousInput
+          );
+          previousInput = parsedPrev.success ? parsedPrev.data : params.previousInput;
+        } else {
+          previousInput = params.previousInput;
+        }
       }
 
       let context = getEmptyContext();
@@ -730,7 +793,7 @@ export let createProviderHandler = <ConfigType extends {}, AuthType extends {}>(
             authenticationMethodId: params.authenticationMethodId,
             authenticationMethodName: authMethod.name,
             hasPreviousInput: params.previousInput !== null,
-            newInputKeyCount: getObjectKeyCount(params.newInput)
+            newInputKeyCount: getObjectKeyCount(newInput)
           },
           onSuccess: result => ({
             returnedInput: !!result?.input
@@ -739,15 +802,15 @@ export let createProviderHandler = <ConfigType extends {}, AuthType extends {}>(
         () =>
           runWithContext(context, () =>
             authMethod.onInputChanged!({
-              previousInput: params.previousInput as any | null,
-              newInput: params.newInput
+              previousInput,
+              newInput
             })
           )
       );
 
       return withRequestTraces(context, {
         success: true,
-        input: updatedInput?.input ?? params.newInput
+        input: updatedInput?.input ?? newInput
       });
     });
 
@@ -755,16 +818,11 @@ export let createProviderHandler = <ConfigType extends {}, AuthType extends {}>(
       getContextBasic();
       let authMethod = getAuthMethod(slate, params.authenticationMethodId);
 
-      let input = params.input;
-
-      if (authMethod.inputSchema) {
-        input = validate(
-          authMethod.inputSchema,
-          input,
-          'auth',
-          `Invalid authentication input for method ID: ${params.authenticationMethodId}`
-        );
-      }
+      let input = parseAuthMethodInput(
+        authMethod,
+        params.input,
+        params.authenticationMethodId
+      );
 
       if ('getOutput' in authMethod) {
         let context = getAuthContext();
@@ -806,6 +864,11 @@ export let createProviderHandler = <ConfigType extends {}, AuthType extends {}>(
       let authMethod = getAuthMethod(slate, params.authenticationMethodId);
 
       if ('handleCallback' in authMethod) {
+        let input = parseAuthMethodInput(
+          authMethod,
+          params.input,
+          params.authenticationMethodId
+        );
         let context = getEmptyContext();
         let callbackRes = await traceProviderCall(
           {
@@ -827,7 +890,10 @@ export let createProviderHandler = <ConfigType extends {}, AuthType extends {}>(
           },
           () =>
             runWithContext(context, () =>
-              authMethod.handleCallback({ ...buildCallbackContext(params), code: params.code })
+              authMethod.handleCallback({
+                ...buildCallbackContext(params, input),
+                code: params.code
+              })
             )
         );
 
@@ -850,8 +916,14 @@ export let createProviderHandler = <ConfigType extends {}, AuthType extends {}>(
       let authMethod = getAuthMethod(slate, params.authenticationMethodId);
 
       if ('getAuthorizationUrl' in authMethod) {
+        let input = parseAuthMethodInput(
+          authMethod,
+          params.input,
+          params.authenticationMethodId
+        );
         return getTracedAuthorizationUrl(
           params,
+          input,
           authMethod.name,
           {
             functionName: 'getAuthorizationUrl',
@@ -875,8 +947,14 @@ export let createProviderHandler = <ConfigType extends {}, AuthType extends {}>(
 
       if (authMethod.type === 'auth.oauth' && authMethod.adminSetup) {
         let { adminSetup } = authMethod;
+        let input = parseAuthMethodInput(
+          authMethod,
+          params.input,
+          params.authenticationMethodId
+        );
         return getTracedAuthorizationUrl(
           params,
+          input,
           authMethod.name,
           {
             functionName: 'adminSetup.getAuthorizationUrl',
@@ -904,7 +982,12 @@ export let createProviderHandler = <ConfigType extends {}, AuthType extends {}>(
 
       if (authMethod.type === 'auth.oauth' && authMethod.adminSetup) {
         let { adminSetup } = authMethod;
-        let ctx = { ...buildCallbackContext(params), code: params.code };
+        let input = parseAuthMethodInput(
+          authMethod,
+          params.input,
+          params.authenticationMethodId
+        );
+        let ctx = { ...buildCallbackContext(params, input), code: params.code };
 
         let handleCallback = async (): Promise<{ instructions?: string }> => {
           if (adminSetup.handleCallback) return adminSetup.handleCallback(ctx);
@@ -961,6 +1044,11 @@ export let createProviderHandler = <ConfigType extends {}, AuthType extends {}>(
       let authMethod = getAuthMethod(slate, params.authenticationMethodId);
 
       if (authMethod.getProfile) {
+        let input = parseAuthMethodInput(
+          authMethod,
+          params.input,
+          params.authenticationMethodId
+        );
         let context = getAuthContext();
         let profileRes = await traceProviderCall(
           {
@@ -972,7 +1060,7 @@ export let createProviderHandler = <ConfigType extends {}, AuthType extends {}>(
               authenticationMethodId: params.authenticationMethodId,
               authenticationMethodName: authMethod.name,
               scopeCount: params.scopes.length,
-              inputKeyCount: getObjectKeyCount(params.input),
+              inputKeyCount: getObjectKeyCount(input),
               outputKeyCount: getObjectKeyCount(params.output)
             },
             onSuccess: result => ({
@@ -984,7 +1072,7 @@ export let createProviderHandler = <ConfigType extends {}, AuthType extends {}>(
               if (authMethod.type === 'auth.oauth') {
                 return authMethod.getProfile!({
                   output: params.output as any,
-                  input: params.input,
+                  input,
                   scopes: params.scopes,
                   config: getAuthConfig()
                 });
@@ -992,7 +1080,7 @@ export let createProviderHandler = <ConfigType extends {}, AuthType extends {}>(
 
               return authMethod.getProfile!({
                 output: params.output as any,
-                input: params.input,
+                input,
                 scopes: params.scopes,
                 config: getAuthConfig()
               })!;
@@ -1016,6 +1104,11 @@ export let createProviderHandler = <ConfigType extends {}, AuthType extends {}>(
       let authMethod = getAuthMethod(slate, params.authenticationMethodId);
 
       if ('handleTokenRefresh' in authMethod && authMethod.handleTokenRefresh) {
+        let input = parseAuthMethodInput(
+          authMethod,
+          params.input,
+          params.authenticationMethodId
+        );
         let context = getAuthContext();
         let refreshRes = await traceProviderCall(
           {
@@ -1027,7 +1120,7 @@ export let createProviderHandler = <ConfigType extends {}, AuthType extends {}>(
               authenticationMethodId: params.authenticationMethodId,
               authenticationMethodName: authMethod.name,
               scopeCount: params.scopes.length,
-              inputKeyCount: getObjectKeyCount(params.input),
+              inputKeyCount: getObjectKeyCount(input),
               outputKeyCount: getObjectKeyCount(params.output)
             },
             onSuccess: result => ({
@@ -1040,7 +1133,7 @@ export let createProviderHandler = <ConfigType extends {}, AuthType extends {}>(
               if (authMethod.type === 'auth.oauth') {
                 return authMethod.handleTokenRefresh!({
                   output: params.output as any,
-                  input: params.input,
+                  input,
                   clientId: params.clientId,
                   clientSecret: params.clientSecret,
                   scopes: params.scopes,
@@ -1050,7 +1143,7 @@ export let createProviderHandler = <ConfigType extends {}, AuthType extends {}>(
 
               return authMethod.handleTokenRefresh!({
                 output: params.output as any,
-                input: params.input,
+                input,
                 clientId: params.clientId,
                 clientSecret: params.clientSecret,
                 scopes: params.scopes,
@@ -1134,6 +1227,55 @@ export let createProviderHandler = <ConfigType extends {}, AuthType extends {}>(
           mapToolCategory
         )
       };
+    });
+
+    manager.onRequest('slates/health.check', async () => {
+      let check = slate.health?.check;
+      if (!check) {
+        throw new ServiceError(
+          preconditionFailedError({ message: 'Provider does not implement a health check' })
+        );
+      }
+
+      let ctx = getContextFull();
+      let context = createContext(ctx.config, {}, ctx.auth?.output!);
+      let result = await traceProviderCall(
+        {
+          component: 'health',
+          functionName: 'check',
+          message: 'Running health check',
+          successMessage: result => `Health check reported ${result.status}`
+        },
+        async () => normalizeHealthResult(await runWithContext(context, () => check(context)))
+      );
+
+      return withRequestTraces(context, result);
+    });
+
+    manager.onRequest('slates/health.public_check', async () => {
+      let publicCheck = slate.health?.publicCheck;
+      if (!publicCheck) {
+        throw new ServiceError(
+          preconditionFailedError({
+            message: 'Provider does not implement a public health check'
+          })
+        );
+      }
+
+      getContextBasic();
+      let context = new SlatePublicContext({}, slate.spec, logger, null, runtimeInfo.get());
+      let result = await traceProviderCall(
+        {
+          component: 'health',
+          functionName: 'publicCheck',
+          message: 'Running public health check',
+          successMessage: result => `Public health check reported ${result.status}`
+        },
+        async () =>
+          normalizeHealthResult(await runWithContext(context, () => publicCheck(context)))
+      );
+
+      return withRequestTraces(context, result);
     });
 
     manager.onRequest('slates/trigger_group.get', async ({ params }) => {

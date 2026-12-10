@@ -1,4 +1,4 @@
-import { Slate } from '@slates/provider';
+import { createPublicHealthCheck, Slate } from '@slates/provider';
 import { spec } from './spec';
 import {
   getInsightsTool,
@@ -26,5 +26,17 @@ export let provider = Slate.create({
     getStoriesTool,
     getPublishingLimitTool
   ],
-  triggers: []
+  triggers: [],
+  health: {
+    publicCheck: createPublicHealthCheck({
+      probes: [
+        {
+          name: 'unauthenticated_request',
+          url: 'https://graph.instagram.com/me',
+          expectStatus: [400],
+          bodyIncludes: 'Invalid OAuth 2.0 Access Token'
+        }
+      ]
+    })
+  }
 });

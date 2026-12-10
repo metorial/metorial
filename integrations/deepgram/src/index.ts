@@ -1,4 +1,4 @@
-import { Slate } from 'slates';
+import { createPublicHealthCheck, Slate } from 'slates';
 import { spec } from './spec';
 import {
   analyzeTextTool,
@@ -72,5 +72,20 @@ export let provider = Slate.create({
     getBillingFieldsTool,
     listPurchasesTool
   ],
-  triggers: []
+  triggers: [],
+  health: {
+    publicCheck: createPublicHealthCheck({
+      probes: [
+        {
+          name: 'unauthenticated_request',
+          url: 'https://api.deepgram.com/v1/projects',
+          expectStatus: [401]
+        }
+      ],
+      status: {
+        format: 'statuspage',
+        url: 'https://status.deepgram.com/api/v2/status.json'
+      }
+    })
+  }
 });

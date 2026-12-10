@@ -1,4 +1,4 @@
-import { Slate } from 'slates';
+import { createPublicHealthCheck, Slate } from 'slates';
 import { spec } from './spec';
 import {
   archivePipeline,
@@ -56,5 +56,16 @@ export let provider = Slate.create({
     listArtifacts.build(),
     createAnnotation.build()
   ],
-  triggers: []
+  triggers: [],
+  health: {
+    publicCheck: createPublicHealthCheck({
+      probes: [
+        {
+          name: 'unauthenticated_request',
+          url: 'https://api.buildkite.com/v2/user',
+          expectStatus: [401]
+        }
+      ]
+    })
+  }
 });

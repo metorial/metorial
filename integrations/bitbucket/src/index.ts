@@ -1,4 +1,4 @@
-import { Slate } from '@slates/provider';
+import { createPublicHealthCheck, Slate } from '@slates/provider';
 import { spec } from './spec';
 import {
   browseSourceTool,
@@ -54,5 +54,26 @@ export let provider = Slate.create({
     manageDefaultReviewersTool,
     manageBranchRestrictionsTool
   ],
-  triggers: []
+  triggers: [],
+  health: {
+    publicCheck: createPublicHealthCheck({
+      probes: [
+        {
+          name: 'public_endpoint',
+          url: 'https://api.bitbucket.org/2.0/repositories/atlassian?pagelen=1',
+          expectStatus: [200],
+          bodyIncludes: '"values"'
+        },
+        {
+          name: 'unauthenticated_request',
+          url: 'https://api.bitbucket.org/2.0/user',
+          expectStatus: [401]
+        }
+      ],
+      status: {
+        format: 'statuspage',
+        url: 'https://bitbucket.status.atlassian.com/api/v2/status.json'
+      }
+    })
+  }
 });

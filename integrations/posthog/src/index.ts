@@ -1,4 +1,4 @@
-import { Slate } from 'slates';
+import { createPublicHealthCheck, Slate } from 'slates';
 import { spec } from './spec';
 import {
   captureEventTool,
@@ -118,5 +118,16 @@ export let provider = Slate.create({
     getCurrentUserTool,
     listProjectsTool
   ],
-  triggers: []
+  triggers: [],
+  health: {
+    publicCheck: createPublicHealthCheck({
+      probes: [
+        {
+          name: 'unauthenticated_request',
+          url: 'https://us.posthog.com/api/users/@me/',
+          expectStatus: [401]
+        }
+      ]
+    })
+  }
 });

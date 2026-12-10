@@ -1,4 +1,4 @@
-import { Slate } from 'slates';
+import { createPublicHealthCheck, Slate } from 'slates';
 import { spec } from './spec';
 import {
   getCollection,
@@ -62,5 +62,20 @@ export let provider = Slate.create({
     listAssets,
     manageWebhook
   ],
-  triggers: []
+  triggers: [],
+  health: {
+    publicCheck: createPublicHealthCheck({
+      probes: [
+        {
+          name: 'unauthenticated_request',
+          url: 'https://api.webflow.com/v2/token/introspect',
+          expectStatus: [401]
+        }
+      ],
+      status: {
+        format: 'statuspage',
+        url: 'https://status.webflow.com/api/v2/status.json'
+      }
+    })
+  }
 });

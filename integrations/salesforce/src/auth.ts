@@ -1,7 +1,12 @@
 import { createHash, randomBytes } from 'node:crypto';
-import { createAxios, SlateAuth } from 'slates';
+import { createAxios, defineVersionedSchema, SlateAuth } from 'slates';
 import { z } from 'zod';
-import { normalizeSalesforceConfig, type SalesforceConfig } from './config';
+import {
+  normalizeSalesforceConfig,
+  refineSalesforceCustomDomain,
+  type SalesforceConfig,
+  salesforceEnvironmentSchema
+} from './config';
 import { salesforceOAuthError, salesforceServiceError } from './lib/errors';
 
 let generateCodeVerifier = () => randomBytes(32).toString('base64url');
@@ -16,6 +21,21 @@ let normalizeSalesforceRedirectUri = (redirectUri: string) => {
   }
 
   return url.toString();
+};
+
+let mergeSalesforceOAuthContext = (
+  config?: Record<string, any>,
+  input?: Record<string, any>
+): Record<string, any> => {
+  let merged: Record<string, any> = { ...(config ?? {}) };
+  if (input) {
+    for (let [key, value] of Object.entries(input)) {
+      if (value !== undefined) {
+        merged[key] = value;
+      }
+    }
+  }
+  return merged;
 };
 
 export let resolveSalesforceOAuthConfig = (config: Record<string, any>): SalesforceConfig =>
@@ -34,6 +54,33 @@ export let resolveSalesforceOAuthBaseUrl = (config: Record<string, any>) => {
 
   return 'https://login.salesforce.com';
 };
+
+let salesforceOAuthEnvironmentObject = z
+  .object({
+    environment: salesforceEnvironmentSchema.describe(
+      'Salesforce OAuth environment to use for authorization and token refresh'
+    ),
+    customDomain: z
+      .string()
+      .optional()
+      .describe(
+        'Custom Salesforce My Domain for custom OAuth environments. Accepts a bare prefix, *.my value, full host, or URL.'
+      )
+  })
+  .superRefine(refineSalesforceCustomDomain);
+
+export let salesforceOAuthCredentialsSchema = salesforceOAuthEnvironmentObject;
+
+let salesforceOAuthInputBaseSchema = z.object({
+  environment: salesforceEnvironmentSchema.optional(),
+  customDomain: z.string().optional()
+});
+
+let salesforceOAuthInputV1Schema = z.object({});
+
+export let salesforceOAuthInputSchema = defineVersionedSchema(
+  salesforceOAuthInputBaseSchema
+).versions([salesforceOAuthInputV1Schema, salesforceOAuthEnvironmentObject]);
 
 export let auth = SlateAuth.create()
   .output(
@@ -84,10 +131,36 @@ export let auth = SlateAuth.create()
       }
     ],
 
-    inputSchema: z.object({}),
+    credentialsSchema: salesforceOAuthCredentialsSchema,
+    inputSchema: salesforceOAuthInputSchema,
+    inputInheritance: [
+      {
+        id: 'environment',
+        sources: [
+          {
+            from: 'config',
+            fields: {
+              environment: 'environment',
+              customDomain: 'customDomain'
+            },
+            requiredSourceFields: ['environment']
+          },
+          {
+            from: 'credentials',
+            fields: {
+              environment: 'environment',
+              customDomain: 'customDomain'
+            },
+            requiredSourceFields: ['environment']
+          }
+        ]
+      }
+    ],
 
     getAuthorizationUrl: async ctx => {
-      let baseUrl = resolveSalesforceOAuthBaseUrl(ctx.config ?? {});
+      let baseUrl = resolveSalesforceOAuthBaseUrl(
+        mergeSalesforceOAuthContext(ctx.config, ctx.input)
+      );
       let redirectUri = normalizeSalesforceRedirectUri(ctx.redirectUri);
       let codeVerifier = generateCodeVerifier();
       let params = new URLSearchParams({
@@ -107,7 +180,9 @@ export let auth = SlateAuth.create()
     },
 
     handleCallback: async ctx => {
-      let baseUrl = resolveSalesforceOAuthBaseUrl(ctx.config ?? {});
+      let baseUrl = resolveSalesforceOAuthBaseUrl(
+        mergeSalesforceOAuthContext(ctx.config, ctx.input)
+      );
       let http = createAxios({ baseURL: baseUrl });
       let redirectUri = normalizeSalesforceRedirectUri(ctx.redirectUri);
       let codeVerifier = ctx.callbackState.codeVerifier as string | undefined;
@@ -159,7 +234,9 @@ export let auth = SlateAuth.create()
         );
       }
 
-      let baseUrl = resolveSalesforceOAuthBaseUrl(ctx.config ?? {});
+      let baseUrl = resolveSalesforceOAuthBaseUrl(
+        mergeSalesforceOAuthContext(ctx.config, ctx.input)
+      );
       let http = createAxios({ baseURL: baseUrl });
 
       let response: any;

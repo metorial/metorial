@@ -1,4 +1,4 @@
-import { Slate } from 'slates';
+import { createPublicHealthCheck, Slate } from 'slates';
 import { spec } from './spec';
 import {
   downloadAsset,
@@ -24,5 +24,20 @@ export let provider = Slate.create({
     getCurrentUser,
     downloadAsset
   ],
-  triggers: []
+  triggers: [],
+  health: {
+    publicCheck: createPublicHealthCheck({
+      probes: [
+        {
+          name: 'unauthenticated_request',
+          url: 'https://api.sanity.io/v2021-06-07/projects',
+          expectStatus: [401]
+        }
+      ],
+      status: {
+        format: 'statuspage',
+        url: 'https://status.sanity.io/api/v2/status.json'
+      }
+    })
+  }
 });

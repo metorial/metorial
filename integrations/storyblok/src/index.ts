@@ -1,4 +1,4 @@
-import { Slate } from 'slates';
+import { createPublicHealthCheck, Slate } from 'slates';
 import { spec } from './spec';
 import {
   getCurrentUser,
@@ -36,5 +36,16 @@ export let provider = Slate.create({
     getSpaceInfo,
     listActivities
   ],
-  triggers: []
+  triggers: [],
+  health: {
+    publicCheck: createPublicHealthCheck({
+      probes: [
+        {
+          name: 'unauthenticated_request',
+          url: 'https://mapi.storyblok.com/v1/spaces/',
+          expectStatus: [401]
+        }
+      ]
+    })
+  }
 });

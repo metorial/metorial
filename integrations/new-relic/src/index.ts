@@ -1,4 +1,4 @@
-import { Slate } from 'slates';
+import { createPublicHealthCheck, Slate } from 'slates';
 import { spec } from './spec';
 import {
   createChangeTrackingMarker,
@@ -26,5 +26,22 @@ export let provider = Slate.create({
     manageEntityTags,
     ingestData
   ],
-  triggers: []
+  triggers: [],
+  health: {
+    publicCheck: createPublicHealthCheck({
+      probes: [
+        {
+          name: 'unauthenticated_request',
+          url: 'https://api.newrelic.com/graphql',
+          expectStatus: [401],
+          method: 'POST',
+          body: '{"query":"{ actor { user { id } } }"}'
+        }
+      ],
+      status: {
+        format: 'statuspage',
+        url: 'https://status.newrelic.com/api/v2/status.json'
+      }
+    })
+  }
 });

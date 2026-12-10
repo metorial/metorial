@@ -1,4 +1,4 @@
-import { Slate } from 'slates';
+import { createPublicHealthCheck, Slate } from 'slates';
 import { spec } from './spec';
 import {
   deleteAssets,
@@ -28,5 +28,20 @@ export let provider = Slate.create({
     getEnvironmentContext,
     downloadAsset
   ],
-  triggers: []
+  triggers: [],
+  health: {
+    publicCheck: createPublicHealthCheck({
+      probes: [
+        {
+          name: 'unauthenticated_request',
+          url: 'https://api.cloudinary.com/v1_1/demo/resources/image',
+          expectStatus: [401]
+        }
+      ],
+      status: {
+        format: 'statuspage',
+        url: 'https://status.cloudinary.com/api/v2/status.json'
+      }
+    })
+  }
 });

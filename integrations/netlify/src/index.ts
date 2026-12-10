@@ -1,4 +1,4 @@
-import { Slate } from '@slates/provider';
+import { createPublicHealthCheck, Slate } from '@slates/provider';
 import { spec } from './spec';
 import {
   createHook,
@@ -82,5 +82,20 @@ export let provider = Slate.create({
     manageSiteMetadata,
     manageSiteFiles
   ],
-  triggers: []
+  triggers: [],
+  health: {
+    publicCheck: createPublicHealthCheck({
+      probes: [
+        {
+          name: 'unauthenticated_request',
+          url: 'https://api.netlify.com/api/v1/user',
+          expectStatus: [401]
+        }
+      ],
+      status: {
+        format: 'statuspage',
+        url: 'https://www.netlifystatus.com/api/v2/status.json'
+      }
+    })
+  }
 });

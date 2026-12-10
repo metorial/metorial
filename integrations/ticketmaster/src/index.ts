@@ -1,4 +1,4 @@
-import { Slate } from 'slates';
+import { createPublicHealthCheck, Slate } from 'slates';
 import { toolCategories } from './categories';
 import { spec } from './spec';
 import {
@@ -30,5 +30,16 @@ export let provider = Slate.create({
     getClassificationDetailsTool,
     suggestSearchTool
   ],
-  triggers: []
+  triggers: [],
+  health: {
+    publicCheck: createPublicHealthCheck({
+      probes: [
+        {
+          name: 'unauthenticated_request',
+          url: 'https://app.ticketmaster.com/discovery/v2/events.json',
+          expectStatus: [401]
+        }
+      ]
+    })
+  }
 });

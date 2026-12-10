@@ -8,8 +8,8 @@
   },
   "dependencies": {
     "@lowerdeck/error": "^1.1.0",
-    "@slates/adapter-chat": "1.0.0-rc.13",
-    "@slates/provider": "1.0.0-rc.28",
+    "@slates/adapter-chat": "1.0.0-rc.18",
+    "@slates/provider": "1.0.0-rc.37",
     "@types/node": "^20",
     "axios": "^1.13.2",
     "zod": "^4.2"
@@ -17,5 +17,5 @@
   "devDependencies": {
     "typescript": "^5"
   },
-  "version": "0.4.1"
+  "version": "0.4.3"
 }

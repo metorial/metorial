@@ -1,4 +1,4 @@
-import { Slate } from 'slates';
+import { createPublicHealthCheck, Slate } from 'slates';
 import { spec } from './spec';
 import {
   animatedEmoji,
@@ -29,5 +29,20 @@ export let provider = Slate.create({
     uploadGif,
     searchChannels
   ],
-  triggers: []
+  triggers: [],
+  health: {
+    publicCheck: createPublicHealthCheck({
+      probes: [
+        {
+          name: 'unauthenticated_request',
+          url: 'https://api.giphy.com/v1/gifs/trending',
+          expectStatus: [401]
+        }
+      ],
+      status: {
+        format: 'statuspage',
+        url: 'https://status.giphy.com/api/v2/status.json'
+      }
+    })
+  }
 });

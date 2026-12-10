@@ -1,4 +1,4 @@
-import { Slate } from 'slates';
+import { createPublicHealthCheck, Slate } from 'slates';
 import { spec } from './spec';
 import {
   cancelRunTool,
@@ -52,5 +52,20 @@ export let provider = Slate.create({
     testWebhookTool,
     manageWebhookTool
   ],
-  triggers: []
+  triggers: [],
+  health: {
+    publicCheck: createPublicHealthCheck({
+      probes: [
+        {
+          name: 'unauthenticated_request',
+          url: 'https://cloud.getdbt.com/api/v2/accounts/',
+          expectStatus: [403]
+        }
+      ],
+      status: {
+        format: 'statuspage',
+        url: 'https://status.getdbt.com/api/v2/status.json'
+      }
+    })
+  }
 });

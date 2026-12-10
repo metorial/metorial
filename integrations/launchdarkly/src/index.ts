@@ -1,4 +1,4 @@
-import { Slate } from 'slates';
+import { createPublicHealthCheck, Slate } from 'slates';
 import { spec } from './spec';
 import {
   createFeatureFlag,
@@ -50,5 +50,20 @@ export let provider = Slate.create({
     listExperiments,
     getExperiment
   ],
-  triggers: []
+  triggers: [],
+  health: {
+    publicCheck: createPublicHealthCheck({
+      probes: [
+        {
+          name: 'unauthenticated_request',
+          url: 'https://app.launchdarkly.com/api/v2/projects',
+          expectStatus: [401]
+        }
+      ],
+      status: {
+        format: 'statuspage',
+        url: 'https://status.launchdarkly.com/api/v2/status.json'
+      }
+    })
+  }
 });

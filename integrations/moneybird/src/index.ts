@@ -1,4 +1,4 @@
-import { Slate } from 'slates';
+import { createPublicHealthCheck, Slate } from 'slates';
 import { spec } from './spec';
 import {
   createContact,
@@ -50,5 +50,16 @@ export let provider = Slate.create({
     listFinancialMutations,
     linkBooking
   ],
-  triggers: []
+  triggers: [],
+  health: {
+    publicCheck: createPublicHealthCheck({
+      probes: [
+        {
+          name: 'unauthenticated_request',
+          url: 'https://moneybird.com/api/v2/administrations.json',
+          expectStatus: [401]
+        }
+      ]
+    })
+  }
 });

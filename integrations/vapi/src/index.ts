@@ -1,4 +1,4 @@
-import { Slate } from 'slates';
+import { createPublicHealthCheck, Slate } from 'slates';
 import { spec } from './spec';
 import {
   downloadCallArtifact,
@@ -41,5 +41,16 @@ export let provider = Slate.create({
     downloadCallArtifact,
     manageFile
   ],
-  triggers: []
+  triggers: [],
+  health: {
+    publicCheck: createPublicHealthCheck({
+      probes: [
+        {
+          name: 'unauthenticated_request',
+          url: 'https://api.vapi.ai/assistant',
+          expectStatus: [401]
+        }
+      ]
+    })
+  }
 });

@@ -1,5 +1,40 @@
-import type z from 'zod';
+import z from 'zod';
+import { resolveInputSchema } from '../schema';
 import type { SlateAuthType } from './types';
+
+type SlateAuthMethodWithSchemas = {
+  inputSchema?: any;
+  credentialsSchema?: any;
+};
+
+export let getDiscoveryInputSchema = (method: SlateAuthMethodWithSchemas): z.ZodType<any> =>
+  method.inputSchema ? resolveInputSchema(method.inputSchema).latestSchema : z.object({});
+
+export let getDiscoveryCredentialsSchema = (
+  method: SlateAuthMethodWithSchemas
+): z.ZodType<any> | undefined =>
+  method.credentialsSchema
+    ? resolveInputSchema(method.credentialsSchema).latestSchema
+    : undefined;
+
+export let safeParseInput = (
+  method: SlateAuthMethodWithSchemas,
+  raw: unknown
+): z.ZodSafeParseResult<any> => {
+  if (!method.inputSchema) {
+    return { success: true, data: raw };
+  }
+
+  return resolveInputSchema(method.inputSchema).safeParse(raw);
+};
+
+export let parseInput = (method: SlateAuthMethodWithSchemas, raw: unknown): any => {
+  if (!method.inputSchema) {
+    return raw;
+  }
+
+  return resolveInputSchema(method.inputSchema).parse(raw);
+};
 
 export class SlateAuth<OutputType extends {} = {}> {
   #outputSchema: z.ZodType<OutputType> | null = null;
@@ -10,6 +45,11 @@ export class SlateAuth<OutputType extends {} = {}> {
   static create<OutputType extends {}>() {
     return new SlateAuth<OutputType>();
   }
+
+  static getDiscoveryInputSchema = getDiscoveryInputSchema;
+  static getDiscoveryCredentialsSchema = getDiscoveryCredentialsSchema;
+  static parseInput = parseInput;
+  static safeParseInput = safeParseInput;
 
   output<NewOutputType extends {}>(
     schema: z.ZodType<NewOutputType>
@@ -76,6 +116,22 @@ export class SlateAuth<OutputType extends {} = {}> {
       throw new Error('Output schema is not defined for this auth');
     }
     return this.#outputSchema;
+  }
+
+  getDiscoveryInputSchema(method: SlateAuthMethodWithSchemas) {
+    return getDiscoveryInputSchema(method);
+  }
+
+  getDiscoveryCredentialsSchema(method: SlateAuthMethodWithSchemas) {
+    return getDiscoveryCredentialsSchema(method);
+  }
+
+  parseInput(method: SlateAuthMethodWithSchemas, raw: unknown) {
+    return parseInput(method, raw);
+  }
+
+  safeParseInput(method: SlateAuthMethodWithSchemas, raw: unknown) {
+    return safeParseInput(method, raw);
   }
 }
 

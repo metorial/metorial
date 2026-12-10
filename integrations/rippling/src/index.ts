@@ -1,4 +1,4 @@
-import { Slate } from 'slates';
+import { createPublicHealthCheck, Slate } from 'slates';
 import { spec } from './spec';
 import {
   createGroup,
@@ -44,5 +44,16 @@ export let provider = Slate.create({
     getCurrentUser,
     listCustomFields
   ],
-  triggers: []
+  triggers: [],
+  health: {
+    publicCheck: createPublicHealthCheck({
+      probes: [
+        {
+          name: 'unauthenticated_request',
+          url: 'https://api.rippling.com/platform/api/me',
+          expectStatus: [401]
+        }
+      ]
+    })
+  }
 });

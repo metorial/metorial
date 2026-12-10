@@ -1,4 +1,4 @@
-import { Slate } from 'slates';
+import { createPublicHealthCheck, Slate } from 'slates';
 import { spec } from './spec';
 import {
   createUser,
@@ -59,5 +59,16 @@ export let provider = Slate.create({
     getCustomerInfo
   ],
   triggerGroups: [adminLifecycle],
-  triggers: [userCreated, userSuspended, userDeleted]
+  triggers: [userCreated, userSuspended, userDeleted],
+  health: {
+    publicCheck: createPublicHealthCheck({
+      probes: [
+        {
+          name: 'unauthenticated_request',
+          url: 'https://admin.googleapis.com/admin/directory/v1/users?customer=my_customer',
+          expectStatus: [401]
+        }
+      ]
+    })
+  }
 });

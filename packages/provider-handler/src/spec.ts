@@ -12,6 +12,8 @@ import {
   slatesSelectionOptionsSchemaKey
 } from '@slates/proto';
 import {
+  getDiscoveryCredentialsSchema,
+  getDiscoveryInputSchema,
   type Slate,
   type SlateAdapter,
   SlateDefaultPollingIntervalSeconds,
@@ -19,7 +21,7 @@ import {
   type SlateTrigger,
   type SlateTriggerGroupSelectionOptionsSources
 } from '@slates/provider';
-import z from 'zod';
+import type z from 'zod';
 import { toJsonSchema } from './validation';
 
 export let getAuthMethod = <ConfigType extends {}, AuthType extends {}>(
@@ -41,45 +43,52 @@ export let getAuthMethod = <ConfigType extends {}, AuthType extends {}>(
 export let mapAuthMethod = <ConfigType extends {}, AuthType extends {}>(
   slate: Slate<ConfigType, AuthType>,
   m: ReturnType<typeof getAuthMethod<ConfigType, AuthType>>
-): SlateAuthenticationMethod => ({
-  id: m.key,
-  name: m.name,
-  type: m.type,
+): SlateAuthenticationMethod => {
+  let credentialsSchema = getDiscoveryCredentialsSchema(m);
+  let inputInheritance = 'inputInheritance' in m ? m.inputInheritance : undefined;
 
-  scopes:
-    'scopes' in m
-      ? m.scopes.map(s => ({
-          id: s.scope,
-          title: s.title,
-          description: s.description
-        }))
-      : undefined,
+  return {
+    id: m.key,
+    name: m.name,
+    type: m.type,
 
-  adapters: 'adapters' in m ? m.adapters : undefined,
+    scopes:
+      'scopes' in m
+        ? m.scopes.map(s => ({
+            id: s.scope,
+            title: s.title,
+            description: s.description
+          }))
+        : undefined,
 
-  ...('syncTokensAcrossConnections' in m && m.syncTokensAcrossConnections
-    ? { syncTokensAcrossConnections: true }
-    : {}),
+    adapters: 'adapters' in m ? m.adapters : undefined,
 
-  inputSchema: toJsonSchema(m.inputSchema ?? z.object({})),
-  outputSchema: toJsonSchema(slate.spec.auth.outputSchema),
+    ...('syncTokensAcrossConnections' in m && m.syncTokensAcrossConnections
+      ? { syncTokensAcrossConnections: true }
+      : {}),
 
-  capabilities: {
-    getDefaultInput: { enabled: !!('getDefaultInput' in m && m.getDefaultInput) },
-    handleTokenRefresh: {
-      enabled: !!('handleTokenRefresh' in m && m.handleTokenRefresh)
+    inputSchema: toJsonSchema(getDiscoveryInputSchema(m)),
+    outputSchema: toJsonSchema(slate.spec.auth.outputSchema),
+    ...(credentialsSchema ? { credentialsSchema: toJsonSchema(credentialsSchema) } : {}),
+    ...(inputInheritance && inputInheritance.length > 0 ? { inputInheritance } : {}),
+
+    capabilities: {
+      getDefaultInput: { enabled: !!('getDefaultInput' in m && m.getDefaultInput) },
+      handleTokenRefresh: {
+        enabled: !!('handleTokenRefresh' in m && m.handleTokenRefresh)
+      },
+      handleChangedInput: {
+        enabled: !!m.onInputChanged
+      },
+      getProfile: { enabled: !!m.getProfile },
+      ...('adminSetup' in m && m.adminSetup
+        ? { adminSetup: { enabled: true, required: m.adminSetup.required === true } }
+        : {})
     },
-    handleChangedInput: {
-      enabled: !!m.onInputChanged
-    },
-    getProfile: { enabled: !!m.getProfile },
-    ...('adminSetup' in m && m.adminSetup
-      ? { adminSetup: { enabled: true, required: m.adminSetup.required === true } }
-      : {})
-  },
 
-  docs: m.docs ?? []
-});
+    docs: m.docs ?? []
+  };
+};
 
 export let getAction = <ConfigType extends {}, AuthType extends {}>(
   slate: Slate<ConfigType, AuthType>,

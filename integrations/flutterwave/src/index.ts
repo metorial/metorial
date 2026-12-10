@@ -1,4 +1,4 @@
-import { Slate } from 'slates';
+import { createPublicHealthCheck, Slate } from 'slates';
 import { spec } from './spec';
 import {
   createRefund,
@@ -42,5 +42,20 @@ export let provider = Slate.create({
     getVirtualAccount,
     getBillPayment
   ],
-  triggers: []
+  triggers: [],
+  health: {
+    publicCheck: createPublicHealthCheck({
+      probes: [
+        {
+          name: 'unauthenticated_request',
+          url: 'https://api.flutterwave.com/v3/balances',
+          expectStatus: [401]
+        }
+      ],
+      status: {
+        format: 'statuspage',
+        url: 'https://status.flutterwave.com/api/v2/status.json'
+      }
+    })
+  }
 });

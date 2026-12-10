@@ -1,4 +1,4 @@
-import { Slate } from '@slates/provider';
+import { createPublicHealthCheck, Slate } from '@slates/provider';
 import { spec } from './spec';
 import {
   createCustomer,
@@ -50,5 +50,21 @@ export let provider = Slate.create({
     managePages,
     manageMetafields
   ],
-  triggers: []
+  triggers: [],
+  health: {
+    publicCheck: createPublicHealthCheck({
+      probes: [
+        {
+          name: 'identity_service',
+          url: 'https://accounts.shopify.com/.well-known/openid-configuration',
+          expectStatus: [200],
+          bodyIncludes: 'issuer'
+        }
+      ],
+      status: {
+        format: 'statuspage',
+        url: 'https://www.shopifystatus.com/api/v2/status.json'
+      }
+    })
+  }
 });

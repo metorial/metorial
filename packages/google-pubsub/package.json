@@ -1,6 +1,6 @@
 {
   "name": "@slates/google-pubsub",
-  "version": "1.0.0",
+  "version": "1.0.2",
   "license": "FSL 1.1",
   "type": "module",
   "source": "src/index.ts",
@@ -29,7 +29,7 @@
   "dependencies": {
     "@lowerdeck/error": "^1.1.0",
     "jose": "^6.2.3",
-    "slates": "1.0.0-rc.34",
+    "slates": "1.0.0-rc.36",
     "zod": "^4.2"
   },
   "devDependencies": {

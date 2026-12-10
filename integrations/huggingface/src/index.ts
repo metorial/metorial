@@ -1,4 +1,4 @@
-import { Slate } from 'slates';
+import { createPublicHealthCheck, Slate } from 'slates';
 import { spec } from './spec';
 import {
   addCollectionItemTool,
@@ -76,5 +76,21 @@ export let provider = Slate.create({
     runInferenceTool,
     getUserInfoTool
   ],
-  triggers: []
+  triggers: [],
+  health: {
+    publicCheck: createPublicHealthCheck({
+      probes: [
+        {
+          name: 'public_endpoint',
+          url: 'https://huggingface.co/api/models?limit=1',
+          expectStatus: [200]
+        },
+        {
+          name: 'unauthenticated_request',
+          url: 'https://huggingface.co/api/whoami-v2',
+          expectStatus: [401]
+        }
+      ]
+    })
+  }
 });

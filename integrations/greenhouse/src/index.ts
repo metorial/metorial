@@ -1,4 +1,4 @@
-import { Slate } from 'slates';
+import { createPublicHealthCheck, Slate } from 'slates';
 import { spec } from './spec';
 import {
   addCandidateNoteTool,
@@ -54,5 +54,26 @@ export let provider = Slate.create({
     addCandidateNoteTool,
     manageCandidateTagsTool
   ],
-  triggers: []
+  triggers: [],
+  health: {
+    publicCheck: createPublicHealthCheck({
+      probes: [
+        {
+          name: 'public_endpoint',
+          url: 'https://boards-api.greenhouse.io/v1/boards/greenhouse/jobs',
+          expectStatus: [200],
+          bodyIncludes: '"jobs"'
+        },
+        {
+          name: 'unauthenticated_request',
+          url: 'https://harvest.greenhouse.io/v1/candidates',
+          expectStatus: [401]
+        }
+      ],
+      status: {
+        format: 'statuspage',
+        url: 'https://status.greenhouse.io/api/v2/status.json'
+      }
+    })
+  }
 });

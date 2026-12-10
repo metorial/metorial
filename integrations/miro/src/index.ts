@@ -1,4 +1,4 @@
-import { Slate } from 'slates';
+import { createPublicHealthCheck, Slate } from 'slates';
 import { spec } from './spec';
 import {
   attachTag,
@@ -56,5 +56,20 @@ export let provider = Slate.create({
     updateBoardMember,
     removeBoardMember
   ],
-  triggers: []
+  triggers: [],
+  health: {
+    publicCheck: createPublicHealthCheck({
+      probes: [
+        {
+          name: 'unauthenticated_request',
+          url: 'https://api.miro.com/v2/boards',
+          expectStatus: [401]
+        }
+      ],
+      status: {
+        format: 'statuspage',
+        url: 'https://status.miro.com/api/v2/status.json'
+      }
+    })
+  }
 });

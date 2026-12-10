@@ -1,4 +1,4 @@
-import { Slate } from 'slates';
+import { createPublicHealthCheck, Slate } from 'slates';
 import { spec } from './spec';
 import {
   createForm,
@@ -25,5 +25,21 @@ export let provider = Slate.create({
   // The code under ./triggers is kept so the triggers can be registered again.
   // triggerGroups: [formResponses],
   // triggers: [newResponse]
-  triggers: []
+  triggers: [],
+  health: {
+    publicCheck: createPublicHealthCheck({
+      probes: [
+        {
+          name: 'unauthenticated_request',
+          url: 'https://forms.googleapis.com/v1/forms/test',
+          expectStatus: [401]
+        }
+      ],
+      status: {
+        format: 'google',
+        url: 'https://www.google.com/appsstatus/dashboard/incidents.json',
+        products: ['Google Forms']
+      }
+    })
+  }
 });

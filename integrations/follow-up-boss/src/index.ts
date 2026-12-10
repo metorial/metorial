@@ -1,4 +1,4 @@
-import { Slate } from 'slates';
+import { createPublicHealthCheck, Slate } from 'slates';
 import { spec } from './spec';
 import {
   deleteContact,
@@ -38,5 +38,16 @@ export let provider = Slate.create({
     listPipelines,
     whoAmI
   ],
-  triggers: []
+  triggers: [],
+  health: {
+    publicCheck: createPublicHealthCheck({
+      probes: [
+        {
+          name: 'unauthenticated_request',
+          url: 'https://api.followupboss.com/v1/me',
+          expectStatus: [401]
+        }
+      ]
+    })
+  }
 });

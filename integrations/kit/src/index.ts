@@ -1,4 +1,4 @@
-import { Slate } from 'slates';
+import { createPublicHealthCheck, Slate } from 'slates';
 import { spec } from './spec';
 import {
   addSubscriberToForm,
@@ -60,5 +60,20 @@ export let provider = Slate.create({
     managePosts,
     manageSnippets
   ],
-  triggers: []
+  triggers: [],
+  health: {
+    publicCheck: createPublicHealthCheck({
+      probes: [
+        {
+          name: 'unauthenticated_request',
+          url: 'https://api.kit.com/v4/account',
+          expectStatus: [401]
+        }
+      ],
+      status: {
+        format: 'statuspage',
+        url: 'https://status.kit.com/api/v2/status.json'
+      }
+    })
+  }
 });

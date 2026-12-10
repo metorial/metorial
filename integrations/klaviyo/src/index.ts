@@ -1,4 +1,4 @@
-import { Slate } from 'slates';
+import { createPublicHealthCheck, Slate } from 'slates';
 import { spec } from './spec';
 import {
   createUpdateProfile,
@@ -50,5 +50,20 @@ export let provider = Slate.create({
     manageCoupons,
     requestProfileDeletion
   ],
-  triggers: []
+  triggers: [],
+  health: {
+    publicCheck: createPublicHealthCheck({
+      probes: [
+        {
+          name: 'unauthenticated_request',
+          url: 'https://a.klaviyo.com/api/accounts',
+          expectStatus: [401]
+        }
+      ],
+      status: {
+        format: 'statuspage',
+        url: 'https://status.klaviyo.com/api/v2/status.json'
+      }
+    })
+  }
 });

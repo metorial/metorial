@@ -1,4 +1,4 @@
-import { Slate } from 'slates';
+import { createPublicHealthCheck, Slate } from 'slates';
 import { spec } from './spec';
 import {
   addMember,
@@ -62,5 +62,16 @@ export let provider = Slate.create({
     createTeam,
     deleteTeam
   ],
-  triggers: []
+  triggers: [],
+  health: {
+    publicCheck: createPublicHealthCheck({
+      probes: [
+        {
+          name: 'unauthenticated_request',
+          url: 'https://webexapis.com/v1/people/me',
+          expectStatus: [401]
+        }
+      ]
+    })
+  }
 });

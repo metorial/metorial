@@ -1,4 +1,4 @@
-import { Slate } from 'slates';
+import { createPublicHealthCheck, Slate } from 'slates';
 import { spec } from './spec';
 import {
   calculateTax,
@@ -48,5 +48,16 @@ export let provider = Slate.create({
     validateAddress,
     listSummarizedRates
   ],
-  triggers: []
+  triggers: [],
+  health: {
+    publicCheck: createPublicHealthCheck({
+      probes: [
+        {
+          name: 'unauthenticated_request',
+          url: 'https://api.taxjar.com/v2/categories',
+          expectStatus: [401]
+        }
+      ]
+    })
+  }
 });

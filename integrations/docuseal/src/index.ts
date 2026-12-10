@@ -1,4 +1,4 @@
-import { Slate } from 'slates';
+import { createPublicHealthCheck, Slate } from 'slates';
 import { spec } from './spec';
 import {
   archiveSubmission,
@@ -40,5 +40,16 @@ export let provider = Slate.create({
     updateSubmission,
     updateSubmitter
   ],
-  triggers: []
+  triggers: [],
+  health: {
+    publicCheck: createPublicHealthCheck({
+      probes: [
+        {
+          name: 'unauthenticated_request',
+          url: 'https://api.docuseal.com/templates',
+          expectStatus: [401]
+        }
+      ]
+    })
+  }
 });

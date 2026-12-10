@@ -1,4 +1,4 @@
-import { Slate } from 'slates';
+import { createPublicHealthCheck, Slate } from 'slates';
 import { spec } from './spec';
 import {
   createMuralFromTemplateTool,
@@ -80,5 +80,16 @@ export let provider = Slate.create({
     managePrivateModeTool,
     getChatHistoryTool
   ],
-  triggers: []
+  triggers: [],
+  health: {
+    publicCheck: createPublicHealthCheck({
+      probes: [
+        {
+          name: 'unauthenticated_request',
+          url: 'https://app.mural.co/api/public/v1/users/me',
+          expectStatus: [401]
+        }
+      ]
+    })
+  }
 });

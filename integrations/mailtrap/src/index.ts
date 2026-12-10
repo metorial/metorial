@@ -1,4 +1,4 @@
-import { Slate } from 'slates';
+import { createPublicHealthCheck, Slate } from 'slates';
 import { spec } from './spec';
 import {
   getEmailLog,
@@ -36,5 +36,16 @@ export let provider = Slate.create({
     listContacts,
     listSandboxInboxes
   ],
-  triggers: []
+  triggers: [],
+  health: {
+    publicCheck: createPublicHealthCheck({
+      probes: [
+        {
+          name: 'unauthenticated_request',
+          url: 'https://mailtrap.io/api/accounts',
+          expectStatus: [401]
+        }
+      ]
+    })
+  }
 });

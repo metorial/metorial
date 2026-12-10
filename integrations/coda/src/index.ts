@@ -1,4 +1,4 @@
-import { Slate } from 'slates';
+import { createPublicHealthCheck, Slate } from 'slates';
 import { spec } from './spec';
 import {
   addPermissionTool,
@@ -96,5 +96,20 @@ export let provider = Slate.create({
     getDocAnalyticsTool,
     getUserInfoTool
   ],
-  triggers: []
+  triggers: [],
+  health: {
+    publicCheck: createPublicHealthCheck({
+      probes: [
+        {
+          name: 'unauthenticated_request',
+          url: 'https://coda.io/apis/v1/whoami',
+          expectStatus: [401]
+        }
+      ],
+      status: {
+        format: 'statuspage',
+        url: 'https://status.coda.io/api/v2/status.json'
+      }
+    })
+  }
 });

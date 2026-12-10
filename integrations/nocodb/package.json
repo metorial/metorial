@@ -9,12 +9,12 @@
   },
   "dependencies": {
     "@types/node": "^20",
-    "slates": "1.0.0-rc.28",
+    "slates": "1.0.0-rc.36",
     "zod": "^4.2"
   },
   "devDependencies": {
     "typescript": "^5",
-    "@slates/test": "1.0.0-rc.14",
+    "@slates/test": "1.0.0-rc.31",
     "vitest": "^3.2.4"
   },
   "version": "0.3.1"

@@ -1,4 +1,4 @@
-import { Slate } from '@slates/provider';
+import { createPublicHealthCheck, Slate } from '@slates/provider';
 import { spec } from './spec';
 import {
   addTracking,
@@ -42,5 +42,16 @@ export let provider = Slate.create({
     searchTransactions,
     addTracking
   ],
-  triggers: []
+  triggers: [],
+  health: {
+    publicCheck: createPublicHealthCheck({
+      probes: [
+        {
+          name: 'unauthenticated_request',
+          url: 'https://api-m.paypal.com/v1/identity/oauth2/userinfo',
+          expectStatus: [401]
+        }
+      ]
+    })
+  }
 });

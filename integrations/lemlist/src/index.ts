@@ -1,4 +1,4 @@
-import { Slate } from 'slates';
+import { createPublicHealthCheck, Slate } from 'slates';
 import { spec } from './spec';
 import {
   addLeadToCampaign,
@@ -40,5 +40,17 @@ export let provider = Slate.create({
     getDatabaseFilters,
     getCampaignSequences
   ],
-  triggers: []
+  triggers: [],
+  health: {
+    publicCheck: createPublicHealthCheck({
+      probes: [
+        {
+          name: 'unauthenticated_request',
+          url: 'https://api.lemlist.com/api/team',
+          expectStatus: [400],
+          bodyIncludes: 'no api key provided'
+        }
+      ]
+    })
+  }
 });

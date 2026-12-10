@@ -1,4 +1,4 @@
-import { Slate } from 'slates';
+import { createPublicHealthCheck, Slate } from 'slates';
 import { spec } from './spec';
 import {
   callAction,
@@ -44,5 +44,20 @@ export let provider = Slate.create({
     getFax,
     getFileUrl
   ],
-  triggers: []
+  triggers: [],
+  health: {
+    publicCheck: createPublicHealthCheck({
+      probes: [
+        {
+          name: 'unauthenticated_request',
+          url: 'https://api.telnyx.com/v2/balance',
+          expectStatus: [401]
+        }
+      ],
+      status: {
+        format: 'statuspage',
+        url: 'https://status.telnyx.com/api/v2/status.json'
+      }
+    })
+  }
 });

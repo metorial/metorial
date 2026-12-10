@@ -1,4 +1,4 @@
-import { Slate } from 'slates';
+import { createPublicHealthCheck, Slate } from 'slates';
 import { spec } from './spec';
 import {
   batchTasks,
@@ -36,5 +36,16 @@ export let provider = Slate.create({
     moveTasks,
     searchTasks
   ],
-  triggers: []
+  triggers: [],
+  health: {
+    publicCheck: createPublicHealthCheck({
+      probes: [
+        {
+          name: 'unauthenticated_request',
+          url: 'https://api.ticktick.com/open/v1/project',
+          expectStatus: [401]
+        }
+      ]
+    })
+  }
 });

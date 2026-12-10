@@ -1,4 +1,4 @@
-import { Slate } from 'slates';
+import { createPublicHealthCheck, Slate } from 'slates';
 import { spec } from './spec';
 import {
   createApiKey,
@@ -48,5 +48,22 @@ export let provider = Slate.create({
     updateGuardrail,
     deleteGuardrail
   ],
-  triggers: []
+  triggers: [],
+  health: {
+    publicCheck: createPublicHealthCheck({
+      probes: [
+        {
+          name: 'public_endpoint',
+          url: 'https://openrouter.ai/api/v1/models',
+          expectStatus: [200],
+          bodyIncludes: '"data"'
+        },
+        {
+          name: 'unauthenticated_request',
+          url: 'https://openrouter.ai/api/v1/key',
+          expectStatus: [401]
+        }
+      ]
+    })
+  }
 });

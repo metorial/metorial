@@ -1,4 +1,4 @@
-import { Slate } from 'slates';
+import { createPublicHealthCheck, Slate } from 'slates';
 import { spec } from './spec';
 import {
   curatedPhotos,
@@ -27,5 +27,16 @@ export let provider = Slate.create({
     downloadPhoto,
     downloadVideo
   ],
-  triggers: []
+  triggers: [],
+  health: {
+    publicCheck: createPublicHealthCheck({
+      probes: [
+        {
+          name: 'unauthenticated_request',
+          url: 'https://api.pexels.com/v1/curated',
+          expectStatus: [401]
+        }
+      ]
+    })
+  }
 });

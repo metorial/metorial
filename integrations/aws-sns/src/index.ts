@@ -1,4 +1,4 @@
-import { Slate } from 'slates';
+import { createPublicHealthCheck, Slate } from 'slates';
 import { spec } from './spec';
 import {
   checkSmsOptOut,
@@ -42,5 +42,17 @@ export let provider = Slate.create({
     checkSmsOptOut,
     listOriginationNumbers
   ],
-  triggers: []
+  triggers: [],
+  health: {
+    publicCheck: createPublicHealthCheck({
+      probes: [
+        {
+          name: 'unauthenticated_request',
+          url: 'https://sns.us-east-1.amazonaws.com/',
+          expectStatus: [404],
+          bodyIncludes: 'UnknownOperationException'
+        }
+      ]
+    })
+  }
 });

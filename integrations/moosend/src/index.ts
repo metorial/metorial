@@ -1,4 +1,4 @@
-import { Slate } from 'slates';
+import { createPublicHealthCheck, Slate } from 'slates';
 import { spec } from './spec';
 import {
   campaignAnalytics,
@@ -32,5 +32,17 @@ export let provider = Slate.create({
     manageSegment,
     sendTransactionalEmail
   ],
-  triggers: []
+  triggers: [],
+  health: {
+    publicCheck: createPublicHealthCheck({
+      probes: [
+        {
+          name: 'unauthenticated_request',
+          url: 'https://api.moosend.com/v3/lists.json',
+          expectStatus: [200],
+          bodyIncludes: 'API_KEY_NOT_VALID'
+        }
+      ]
+    })
+  }
 });

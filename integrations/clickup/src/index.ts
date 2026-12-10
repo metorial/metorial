@@ -1,4 +1,4 @@
-import { Slate } from 'slates';
+import { createPublicHealthCheck, Slate } from 'slates';
 import { spec } from './spec';
 import {
   createChecklist,
@@ -100,5 +100,21 @@ export let provider = Slate.create({
     getWorkspaces,
     getWorkspaceMembers
   ],
-  triggers: []
+  triggers: [],
+  health: {
+    publicCheck: createPublicHealthCheck({
+      probes: [
+        {
+          name: 'unauthenticated_request',
+          url: 'https://api.clickup.com/api/v2/user',
+          expectStatus: [400],
+          bodyIncludes: 'OAUTH_017'
+        }
+      ],
+      status: {
+        format: 'statuspage',
+        url: 'https://status.clickup.com/api/v2/status.json'
+      }
+    })
+  }
 });

@@ -1,4 +1,4 @@
-import { Slate } from 'slates';
+import { createPublicHealthCheck, Slate } from 'slates';
 import { spec } from './spec';
 import {
   changeMessageVisibility,
@@ -32,5 +32,17 @@ export let provider = Slate.create({
     changeMessageVisibility,
     manageMessageMoveTask
   ],
-  triggers: []
+  triggers: [],
+  health: {
+    publicCheck: createPublicHealthCheck({
+      probes: [
+        {
+          name: 'unauthenticated_request',
+          url: 'https://sqs.us-east-1.amazonaws.com/',
+          expectStatus: [404],
+          bodyIncludes: 'UnknownOperationException'
+        }
+      ]
+    })
+  }
 });

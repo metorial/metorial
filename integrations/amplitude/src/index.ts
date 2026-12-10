@@ -1,4 +1,4 @@
-import { Slate } from 'slates';
+import { createPublicHealthCheck, Slate } from 'slates';
 import { spec } from './spec';
 import {
   deleteUserDataTool,
@@ -46,5 +46,16 @@ export let provider = Slate.create({
     ...amplitudeReportTools,
     ...amplitudeProjectAnalyticsTools
   ],
-  triggers: []
+  triggers: [],
+  health: {
+    publicCheck: createPublicHealthCheck({
+      probes: [
+        {
+          name: 'unauthenticated_request',
+          url: 'https://amplitude.com/api/2/events/list',
+          expectStatus: [401]
+        }
+      ]
+    })
+  }
 });

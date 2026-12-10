@@ -1,4 +1,4 @@
-import { Slate } from 'slates';
+import { createPublicHealthCheck, Slate } from 'slates';
 import { spec } from './spec';
 import {
   createFolder,
@@ -38,5 +38,21 @@ export let provider = Slate.create({
     getAccountInfo,
     fileRevisions
   ],
-  triggers: []
+  triggers: [],
+  health: {
+    publicCheck: createPublicHealthCheck({
+      probes: [
+        {
+          name: 'unauthenticated_request',
+          url: 'https://api.dropboxapi.com/2/users/get_current_account',
+          expectStatus: [400],
+          method: 'POST'
+        }
+      ],
+      status: {
+        format: 'statuspage',
+        url: 'https://status.dropbox.com/api/v2/status.json'
+      }
+    })
+  }
 });

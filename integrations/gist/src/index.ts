@@ -1,4 +1,4 @@
-import { Slate } from 'slates';
+import { createPublicHealthCheck, Slate } from 'slates';
 import { spec } from './spec';
 import {
   batchImportContacts,
@@ -70,5 +70,27 @@ export let provider = Slate.create({
     manageProduct,
     manageCustomer
   ],
-  triggers: []
+  triggers: [],
+  health: {
+    publicCheck: createPublicHealthCheck({
+      probes: [
+        {
+          name: 'public_endpoint',
+          url: 'https://api.github.com/emojis',
+          expectStatus: [200],
+          bodyIncludes: '"octocat"'
+        },
+        {
+          name: 'unauthenticated_request',
+          url: 'https://api.github.com/user',
+          expectStatus: [401],
+          bodyIncludes: 'Requires authentication'
+        }
+      ],
+      status: {
+        format: 'statuspage',
+        url: 'https://www.githubstatus.com/api/v2/status.json'
+      }
+    })
+  }
 });

@@ -1,4 +1,4 @@
-import { Slate } from 'slates';
+import { createPublicHealthCheck, Slate } from 'slates';
 import { spec } from './spec';
 import {
   cancelPrediction,
@@ -74,5 +74,16 @@ export let provider = Slate.create({
     getWebhookSigningSecret,
     getAccount
   ],
-  triggers: []
+  triggers: [],
+  health: {
+    publicCheck: createPublicHealthCheck({
+      probes: [
+        {
+          name: 'unauthenticated_request',
+          url: 'https://api.replicate.com/v1/account',
+          expectStatus: [401]
+        }
+      ]
+    })
+  }
 });

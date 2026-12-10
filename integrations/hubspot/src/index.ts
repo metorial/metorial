@@ -1,4 +1,4 @@
-import { Slate } from 'slates';
+import { createPublicHealthCheck, Slate } from 'slates';
 import { spec } from './spec';
 import {
   createAssociation,
@@ -98,5 +98,20 @@ export let provider = Slate.create({
     enrollContactInSequence,
     getSequenceEnrollmentStatus
   ],
-  triggers: []
+  triggers: [],
+  health: {
+    publicCheck: createPublicHealthCheck({
+      probes: [
+        {
+          name: 'unauthenticated_request',
+          url: 'https://api.hubapi.com/account-info/v3/details',
+          expectStatus: [401]
+        }
+      ],
+      status: {
+        format: 'statuspage',
+        url: 'https://status.hubspot.com/api/v2/status.json'
+      }
+    })
+  }
 });

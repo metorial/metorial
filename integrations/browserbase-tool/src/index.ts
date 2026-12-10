@@ -1,4 +1,4 @@
-import { Slate } from 'slates';
+import { createPublicHealthCheck, Slate } from 'slates';
 import { spec } from './spec';
 import {
   completeSession,
@@ -52,5 +52,20 @@ export let provider = Slate.create({
     getDownload,
     deleteDownload
   ],
-  triggers: []
+  triggers: [],
+  health: {
+    publicCheck: createPublicHealthCheck({
+      probes: [
+        {
+          name: 'unauthenticated_request',
+          url: 'https://api.browserbase.com/v1/sessions',
+          expectStatus: [401]
+        }
+      ],
+      status: {
+        format: 'statuspage',
+        url: 'https://status.browserbase.com/api/v2/status.json'
+      }
+    })
+  }
 });

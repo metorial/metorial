@@ -3,6 +3,7 @@ export * from './adapter';
 export * from './auth';
 export * from './config';
 export * from './controlFlow';
+export * from './health';
 export * from './hub';
 export * from './identify';
 export * from './legacyTrigger';
@@ -45,6 +46,12 @@ import {
   type SlatesControlFlowNotifications,
   slatesControlFlowNotificationsByMethod
 } from './controlFlow';
+import {
+  type SlatesHealthRequests,
+  type SlatesHealthResponses,
+  slatesHealthRequestsByMethod,
+  slatesHealthResponsesByMethod
+} from './health';
 import {
   type SlatesHubNotifications,
   type SlatesHubRequests,
@@ -101,6 +108,7 @@ export type SlatesRequests =
   | SlatesToolCategoryRequests
   | SlatesOptionListRequests
   | SlatesHubRequests
+  | SlatesHealthRequests
   | SlatesIdentifyRequests;
 
 export type SlatesResponses =
@@ -114,6 +122,7 @@ export type SlatesResponses =
   | SlatesToolCategoryResponses
   | SlatesOptionListResponses
   | SlatesHubResponses
+  | SlatesHealthResponses
   | SlatesIdentifyResponses;
 
 export let slatesResponsesByMethod = {
@@ -127,6 +136,7 @@ export let slatesResponsesByMethod = {
   ...slatesToolCategoryResponsesByMethod,
   ...slatesOptionListResponsesByMethod,
   ...slatesHubResponsesByMethod,
+  ...slatesHealthResponsesByMethod,
   ...slatesIdentifyResponsesByMethod
 };
 
@@ -141,6 +151,7 @@ export let slatesRequestsByMethod = {
   ...slatesToolCategoryRequestsByMethod,
   ...slatesOptionListRequestsByMethod,
   ...slatesHubRequestsByMethod,
+  ...slatesHealthRequestsByMethod,
   ...slatesIdentifyRequestsByMethod
 };
 

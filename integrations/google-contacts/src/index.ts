@@ -1,4 +1,4 @@
-import { Slate } from 'slates';
+import { createPublicHealthCheck, Slate } from 'slates';
 import { spec } from './spec';
 import {
   batchModifyContacts,
@@ -47,5 +47,16 @@ export let provider = Slate.create({
     batchModifyContacts
   ],
   triggerGroups: [contactEvents],
-  triggers: [contactChanged]
+  triggers: [contactChanged],
+  health: {
+    publicCheck: createPublicHealthCheck({
+      probes: [
+        {
+          name: 'unauthenticated_request',
+          url: 'https://people.googleapis.com/v1/people/me?personFields=names',
+          expectStatus: [403]
+        }
+      ]
+    })
+  }
 });

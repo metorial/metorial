@@ -1,4 +1,4 @@
-import { Slate } from 'slates';
+import { createPublicHealthCheck, Slate } from 'slates';
 import { whatsappChatAdapter } from './chat';
 import { spec } from './spec';
 import {
@@ -43,5 +43,17 @@ export let provider = Slate.create({
   ],
   adapters: [whatsappChatAdapter],
   triggerGroups: [whatsappWebhookTriggerGroup],
-  triggers: []
+  triggers: [],
+  health: {
+    publicCheck: createPublicHealthCheck({
+      probes: [
+        {
+          name: 'unauthenticated_request',
+          url: 'https://graph.facebook.com/v21.0/me',
+          expectStatus: [400],
+          bodyIncludes: 'access token'
+        }
+      ]
+    })
+  }
 });

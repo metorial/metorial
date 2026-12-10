@@ -1,4 +1,4 @@
-import { Slate } from 'slates';
+import { createPublicHealthCheck, Slate } from 'slates';
 import { spec } from './spec';
 import {
   createCall,
@@ -44,5 +44,16 @@ export let provider = Slate.create({
     createCall,
     listUsers
   ],
-  triggers: []
+  triggers: [],
+  health: {
+    publicCheck: createPublicHealthCheck({
+      probes: [
+        {
+          name: 'unauthenticated_request',
+          url: 'https://api.outreach.io/api/v2/users',
+          expectStatus: [401]
+        }
+      ]
+    })
+  }
 });

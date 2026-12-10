@@ -1,4 +1,4 @@
-import { Slate } from 'slates';
+import { createPublicHealthCheck, Slate } from 'slates';
 import { spec } from './spec';
 import {
   getPresence,
@@ -30,5 +30,16 @@ export let provider = Slate.create({
     listExtensions,
     listPhoneNumbers
   ],
-  triggers: []
+  triggers: [],
+  health: {
+    publicCheck: createPublicHealthCheck({
+      probes: [
+        {
+          name: 'unauthenticated_request',
+          url: 'https://platform.ringcentral.com/restapi/v1.0/account/~',
+          expectStatus: [401]
+        }
+      ]
+    })
+  }
 });

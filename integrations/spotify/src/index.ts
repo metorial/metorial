@@ -1,4 +1,4 @@
-import { Slate } from 'slates';
+import { createPublicHealthCheck, Slate } from 'slates';
 import { spec } from './spec';
 import {
   controlPlayback,
@@ -28,5 +28,22 @@ export let provider = Slate.create({
     manageFollowing.build(),
     getRecentlyPlayed.build()
   ],
-  triggers: []
+  triggers: [],
+  health: {
+    publicCheck: createPublicHealthCheck({
+      probes: [
+        {
+          name: 'identity_service',
+          url: 'https://accounts.spotify.com/.well-known/openid-configuration',
+          expectStatus: [200],
+          bodyIncludes: 'issuer'
+        },
+        {
+          name: 'unauthenticated_request',
+          url: 'https://api.spotify.com/v1/me',
+          expectStatus: [401]
+        }
+      ]
+    })
+  }
 });

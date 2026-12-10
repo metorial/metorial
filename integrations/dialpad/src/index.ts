@@ -1,4 +1,4 @@
-import { Slate } from 'slates';
+import { createPublicHealthCheck, Slate } from 'slates';
 import { spec } from './spec';
 import {
   getCompanyTool,
@@ -40,5 +40,20 @@ export let provider = Slate.create({
     getResourceTool,
     listResourcesTool
   ],
-  triggers: []
+  triggers: [],
+  health: {
+    publicCheck: createPublicHealthCheck({
+      probes: [
+        {
+          name: 'unauthenticated_request',
+          url: 'https://dialpad.com/api/v2/users',
+          expectStatus: [401]
+        }
+      ],
+      status: {
+        format: 'statuspage',
+        url: 'https://status.dialpad.com/api/v2/status.json'
+      }
+    })
+  }
 });

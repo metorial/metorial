@@ -1,4 +1,4 @@
-import { Slate } from 'slates';
+import { createPublicHealthCheck, Slate } from 'slates';
 import { spec } from './spec';
 import {
   getAccount,
@@ -32,5 +32,17 @@ export let provider = Slate.create({
     getEmailAddressInsights,
     getMessageInsights
   ],
-  triggers: []
+  triggers: [],
+  health: {
+    publicCheck: createPublicHealthCheck({
+      probes: [
+        {
+          name: 'unauthenticated_request',
+          url: 'https://email.us-east-1.amazonaws.com/',
+          expectStatus: [404],
+          bodyIncludes: 'UnknownOperationException'
+        }
+      ]
+    })
+  }
 });

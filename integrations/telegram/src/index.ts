@@ -1,4 +1,4 @@
-import { Slate } from 'slates';
+import { createPublicHealthCheck, Slate } from 'slates';
 import { telegramChatAdapter } from './chat';
 import { spec } from './spec';
 import {
@@ -47,5 +47,17 @@ export let provider = Slate.create({
   ],
   adapters: [telegramChatAdapter],
   triggerGroups: [telegramUpdatesTriggerGroup],
-  triggers: []
+  triggers: [],
+  health: {
+    publicCheck: createPublicHealthCheck({
+      probes: [
+        {
+          name: 'unauthenticated_request',
+          url: 'https://api.telegram.org/bot0:invalid/getMe',
+          expectStatus: [401],
+          bodyIncludes: 'Unauthorized'
+        }
+      ]
+    })
+  }
 });

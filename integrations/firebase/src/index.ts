@@ -1,4 +1,4 @@
-import { Slate } from '@slates/provider';
+import { createPublicHealthCheck, Slate } from '@slates/provider';
 import { spec } from './spec';
 import {
   getFirebaseApps,
@@ -30,5 +30,16 @@ export let provider = Slate.create({
     manageStorage,
     getFirebaseApps
   ],
-  triggers: []
+  triggers: [],
+  health: {
+    publicCheck: createPublicHealthCheck({
+      probes: [
+        {
+          name: 'unauthenticated_request',
+          url: 'https://firebase.googleapis.com/v1beta1/projects',
+          expectStatus: [401]
+        }
+      ]
+    })
+  }
 });

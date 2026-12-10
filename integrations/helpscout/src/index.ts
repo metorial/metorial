@@ -1,4 +1,4 @@
-import { Slate } from 'slates';
+import { createPublicHealthCheck, Slate } from 'slates';
 import { spec } from './spec';
 import {
   addThread,
@@ -48,5 +48,20 @@ export let provider = Slate.create({
     listSatisfactionRatings,
     manageDocs
   ],
-  triggers: []
+  triggers: [],
+  health: {
+    publicCheck: createPublicHealthCheck({
+      probes: [
+        {
+          name: 'unauthenticated_request',
+          url: 'https://api.helpscout.net/v2/users/me',
+          expectStatus: [401]
+        }
+      ],
+      status: {
+        format: 'statuspage',
+        url: 'https://status.helpscout.com/api/v2/status.json'
+      }
+    })
+  }
 });

@@ -2,6 +2,8 @@ export * from './action';
 export * from './adapter';
 export * from './authMethod';
 export * from './error';
+export * from './health';
+export * from './inheritance';
 export * from './optionList';
 export * from './participant';
 export * from './toolCategory';

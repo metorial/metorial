@@ -1,4 +1,4 @@
-import { Slate } from 'slates';
+import { createPublicHealthCheck, Slate } from 'slates';
 import { spec } from './spec';
 import {
   createOrder,
@@ -44,5 +44,20 @@ export let provider = Slate.create({
     getSiteInfo,
     listStorePages
   ],
-  triggers: []
+  triggers: [],
+  health: {
+    publicCheck: createPublicHealthCheck({
+      probes: [
+        {
+          name: 'unauthenticated_request',
+          url: 'https://api.squarespace.com/1.0/commerce/products',
+          expectStatus: [401]
+        }
+      ],
+      status: {
+        format: 'statuspage',
+        url: 'https://status.squarespace.com/api/v2/status.json'
+      }
+    })
+  }
 });

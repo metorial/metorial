@@ -1,4 +1,4 @@
-import { Slate } from 'slates';
+import { createPublicHealthCheck, Slate } from 'slates';
 import { spec } from './spec';
 import {
   createOrUpdateGroup,
@@ -38,5 +38,16 @@ export let provider = Slate.create({
     getContent,
     manageWebhookSubscription
   ],
-  triggers: []
+  triggers: [],
+  health: {
+    publicCheck: createPublicHealthCheck({
+      probes: [
+        {
+          name: 'unauthenticated_request',
+          url: 'https://api.userflow.com/users',
+          expectStatus: [401]
+        }
+      ]
+    })
+  }
 });

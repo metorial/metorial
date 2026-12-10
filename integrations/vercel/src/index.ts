@@ -1,4 +1,4 @@
-import { Slate } from '@slates/provider';
+import { createPublicHealthCheck, Slate } from '@slates/provider';
 import { spec } from './spec';
 import {
   cancelDeploymentTool,
@@ -42,5 +42,21 @@ export let provider = Slate.create({
     manageDeployHooksTool,
     promoteDeploymentTool
   ],
-  triggers: []
+  triggers: [],
+  health: {
+    publicCheck: createPublicHealthCheck({
+      probes: [
+        {
+          name: 'unauthenticated_request',
+          url: 'https://api.vercel.com/v2/user',
+          expectStatus: [403],
+          bodyIncludes: 'missingToken'
+        }
+      ],
+      status: {
+        format: 'statuspage',
+        url: 'https://www.vercel-status.com/api/v2/status.json'
+      }
+    })
+  }
 });

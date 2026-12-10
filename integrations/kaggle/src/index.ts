@@ -1,4 +1,4 @@
-import { Slate } from 'slates';
+import { createPublicHealthCheck, Slate } from 'slates';
 import { spec } from './spec';
 import {
   createDataset,
@@ -37,5 +37,16 @@ export let provider = Slate.create({
     manageModel,
     manageModelVariation
   ],
-  triggers: []
+  triggers: [],
+  health: {
+    publicCheck: createPublicHealthCheck({
+      probes: [
+        {
+          name: 'public_endpoint',
+          url: 'https://www.kaggle.com/api/v1/datasets/list',
+          expectStatus: [200]
+        }
+      ]
+    })
+  }
 });

@@ -1,4 +1,4 @@
-import { Slate } from '@slates/provider';
+import { createPublicHealthCheck, Slate } from '@slates/provider';
 import { zoomChatAdapter } from './chat';
 import { spec } from './spec';
 import {
@@ -65,5 +65,20 @@ export let provider = Slate.create({
     deleteRecording,
     getMeetingReport
   ],
-  triggers: []
+  triggers: [],
+  health: {
+    publicCheck: createPublicHealthCheck({
+      probes: [
+        {
+          name: 'unauthenticated_request',
+          url: 'https://api.zoom.us/v2/users/me',
+          expectStatus: [401]
+        }
+      ],
+      status: {
+        format: 'statuspage',
+        url: 'https://status.zoom.us/api/v2/status.json'
+      }
+    })
+  }
 });

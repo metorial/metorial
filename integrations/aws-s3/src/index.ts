@@ -1,4 +1,4 @@
-import { Slate } from 'slates';
+import { createPublicHealthCheck, Slate } from 'slates';
 import { spec } from './spec';
 import {
   copyObjectTool,
@@ -34,5 +34,17 @@ export let provider = Slate.create({
     manageBucketPolicyTool,
     manageBucketLifecycleTool
   ],
-  triggers: []
+  triggers: [],
+  health: {
+    publicCheck: createPublicHealthCheck({
+      probes: [
+        {
+          name: 'unauthenticated_request',
+          url: 'https://s3.amazonaws.com/metorial-health-probe-nonexistent-bucket',
+          expectStatus: [404],
+          bodyIncludes: 'NoSuchBucket'
+        }
+      ]
+    })
+  }
 });

@@ -1,4 +1,4 @@
-import { Slate } from 'slates';
+import { createPublicHealthCheck, Slate } from 'slates';
 import { spec } from './spec';
 import {
   deletePerson,
@@ -54,5 +54,16 @@ export let provider = Slate.create({
     manageCollection,
     listCollections
   ],
-  triggers: []
+  triggers: [],
+  health: {
+    publicCheck: createPublicHealthCheck({
+      probes: [
+        {
+          name: 'unauthenticated_request',
+          url: 'https://api.customer.io/v1/campaigns',
+          expectStatus: [401]
+        }
+      ]
+    })
+  }
 });

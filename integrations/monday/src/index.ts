@@ -1,4 +1,4 @@
-import { Slate } from 'slates';
+import { createPublicHealthCheck, Slate } from 'slates';
 import { spec } from './spec';
 import {
   clearItemUpdatesTool,
@@ -88,5 +88,22 @@ export let provider = Slate.create({
     listTagsTool,
     getActivityLogsTool
   ],
-  triggers: []
+  triggers: [],
+  health: {
+    publicCheck: createPublicHealthCheck({
+      probes: [
+        {
+          name: 'unauthenticated_request',
+          url: 'https://api.monday.com/v2',
+          expectStatus: [401],
+          method: 'POST',
+          body: '{"query":"{ me { id } }"}'
+        }
+      ],
+      status: {
+        format: 'statuspage',
+        url: 'https://status.monday.com/api/v2/status.json'
+      }
+    })
+  }
 });

@@ -1,4 +1,4 @@
-import { Slate } from '@slates/provider';
+import { createPublicHealthCheck, Slate } from '@slates/provider';
 import { spec } from './spec';
 import {
   createAdGroup,
@@ -34,5 +34,16 @@ export let provider = Slate.create({
     getAds,
     getAdReport
   ],
-  triggers: []
+  triggers: [],
+  health: {
+    publicCheck: createPublicHealthCheck({
+      probes: [
+        {
+          name: 'unauthenticated_request',
+          url: 'https://open.tiktokapis.com/v2/user/info/',
+          expectStatus: [401]
+        }
+      ]
+    })
+  }
 });

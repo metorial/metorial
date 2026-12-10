@@ -1,4 +1,4 @@
-import { Slate } from 'slates';
+import { createPublicHealthCheck, Slate } from 'slates';
 import { spec } from './spec';
 import {
   createInstance,
@@ -64,5 +64,16 @@ export let provider = Slate.create({
     listCommitmentReservations,
     getZoneOperation
   ],
-  triggers: []
+  triggers: [],
+  health: {
+    publicCheck: createPublicHealthCheck({
+      probes: [
+        {
+          name: 'unauthenticated_request',
+          url: 'https://compute.googleapis.com/compute/v1/projects/x/zones',
+          expectStatus: [401]
+        }
+      ]
+    })
+  }
 });

@@ -1,4 +1,4 @@
-import { Slate } from 'slates';
+import { createPublicHealthCheck, Slate } from 'slates';
 import { spec } from './spec';
 import {
   createInteractionTool,
@@ -42,5 +42,20 @@ export let provider = Slate.create({
     manageStudioFlowsTool,
     getWorkspaceStatisticsTool
   ],
-  triggers: []
+  triggers: [],
+  health: {
+    publicCheck: createPublicHealthCheck({
+      probes: [
+        {
+          name: 'unauthenticated_request',
+          url: 'https://api.twilio.com/2010-04-01/Accounts.json',
+          expectStatus: [401]
+        }
+      ],
+      status: {
+        format: 'statuspage',
+        url: 'https://status.twilio.com/api/v2/status.json'
+      }
+    })
+  }
 });

@@ -1,4 +1,4 @@
-import { Slate } from 'slates';
+import { createPublicHealthCheck, Slate } from 'slates';
 import { spec } from './spec';
 import {
   addAlbumEnrichment,
@@ -37,5 +37,16 @@ export let provider = Slate.create({
     listPickedMedia,
     deletePickerSession
   ],
-  triggers: []
+  triggers: [],
+  health: {
+    publicCheck: createPublicHealthCheck({
+      probes: [
+        {
+          name: 'unauthenticated_request',
+          url: 'https://photoslibrary.googleapis.com/v1/albums',
+          expectStatus: [401]
+        }
+      ]
+    })
+  }
 });

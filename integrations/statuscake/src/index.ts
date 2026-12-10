@@ -1,4 +1,4 @@
-import { Slate } from 'slates';
+import { createPublicHealthCheck, Slate } from 'slates';
 import { spec } from './spec';
 import {
   createContactGroup,
@@ -72,5 +72,20 @@ export let provider = Slate.create({
     deleteMaintenanceWindow,
     listMonitoringLocations
   ],
-  triggers: []
+  triggers: [],
+  health: {
+    publicCheck: createPublicHealthCheck({
+      probes: [
+        {
+          name: 'unauthenticated_request',
+          url: 'https://api.statuscake.com/v1/uptime',
+          expectStatus: [403]
+        }
+      ],
+      status: {
+        format: 'statuspage',
+        url: 'https://status.statuscake.com/api/v2/status.json'
+      }
+    })
+  }
 });

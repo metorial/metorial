@@ -1,4 +1,4 @@
-import { Slate } from 'slates';
+import { createPublicHealthCheck, Slate } from 'slates';
 import { spec } from './spec';
 import {
   getAuthInfo,
@@ -32,5 +32,16 @@ export let provider = Slate.create({
     runTemplate,
     manageNotificationIntegration
   ],
-  triggers: []
+  triggers: [],
+  health: {
+    publicCheck: createPublicHealthCheck({
+      probes: [
+        {
+          name: 'unauthenticated_request',
+          url: 'https://api.northflank.com/v1/projects',
+          expectStatus: [401]
+        }
+      ]
+    })
+  }
 });

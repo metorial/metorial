@@ -1,4 +1,4 @@
-import { Slate } from 'slates';
+import { createPublicHealthCheck, Slate } from 'slates';
 import { spec } from './spec';
 import {
   createAccount,
@@ -78,5 +78,16 @@ export let provider = Slate.create({
     listNotes,
     listCustomFields
   ],
-  triggers: []
+  triggers: [],
+  health: {
+    publicCheck: createPublicHealthCheck({
+      probes: [
+        {
+          name: 'unauthenticated_request',
+          url: 'https://api.salesflare.com/me',
+          expectStatus: [401]
+        }
+      ]
+    })
+  }
 });

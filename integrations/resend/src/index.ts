@@ -1,4 +1,4 @@
-import { Slate } from 'slates';
+import { createPublicHealthCheck, Slate } from 'slates';
 import { spec } from './spec';
 import {
   addContactToSegment,
@@ -178,5 +178,26 @@ export let provider = Slate.create({
     getReceivedEmail,
     getFileUrl
   ],
-  triggers: []
+  triggers: [],
+  health: {
+    publicCheck: createPublicHealthCheck({
+      probes: [
+        {
+          name: 'public_endpoint',
+          url: 'https://api.resend.com/',
+          expectStatus: [200],
+          bodyIncludes: '"result":"ok"'
+        },
+        {
+          name: 'unauthenticated_request',
+          url: 'https://api.resend.com/domains',
+          expectStatus: [401]
+        }
+      ],
+      status: {
+        format: 'statuspage',
+        url: 'https://resend-status.com/api/v2/status.json'
+      }
+    })
+  }
 });

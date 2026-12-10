@@ -1,4 +1,4 @@
-import { Slate } from 'slates';
+import { createPublicHealthCheck, Slate } from 'slates';
 import { spec } from './spec';
 import {
   addContactsToList,
@@ -74,5 +74,20 @@ export let provider = Slate.create({
     resendSenderVerification.build(),
     listEventWebhooks.build()
   ],
-  triggers: []
+  triggers: [],
+  health: {
+    publicCheck: createPublicHealthCheck({
+      probes: [
+        {
+          name: 'unauthenticated_request',
+          url: 'https://api.sendgrid.com/v3/user/profile',
+          expectStatus: [401]
+        }
+      ],
+      status: {
+        format: 'statuspage',
+        url: 'https://status.sendgrid.com/api/v2/status.json'
+      }
+    })
+  }
 });

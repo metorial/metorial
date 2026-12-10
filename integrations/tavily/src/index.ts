@@ -1,4 +1,4 @@
-import { Slate } from 'slates';
+import { createPublicHealthCheck, Slate } from 'slates';
 import { spec } from './spec';
 import {
   crawlWebsite,
@@ -21,5 +21,22 @@ export let provider = Slate.create({
     getUsage,
     getResearch
   ],
-  triggers: []
+  triggers: [],
+  health: {
+    publicCheck: createPublicHealthCheck({
+      probes: [
+        {
+          name: 'unauthenticated_request',
+          url: 'https://api.tavily.com/search',
+          expectStatus: [401],
+          method: 'POST',
+          body: '{}'
+        }
+      ],
+      status: {
+        format: 'statuspage',
+        url: 'https://status.tavily.com/api/v2/status.json'
+      }
+    })
+  }
 });

@@ -1,4 +1,4 @@
-import { Slate } from 'slates';
+import { createPublicHealthCheck, Slate } from 'slates';
 import { spec } from './spec';
 import {
   addPersonToCadence,
@@ -70,5 +70,20 @@ export let provider = Slate.create({
     deleteNote,
     listCadenceMemberships
   ],
-  triggers: []
+  triggers: [],
+  health: {
+    publicCheck: createPublicHealthCheck({
+      probes: [
+        {
+          name: 'unauthenticated_request',
+          url: 'https://api.salesloft.com/v2/me',
+          expectStatus: [401]
+        }
+      ],
+      status: {
+        format: 'statuspage',
+        url: 'https://status.salesloft.com/api/v2/status.json'
+      }
+    })
+  }
 });

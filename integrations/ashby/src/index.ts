@@ -1,4 +1,4 @@
-import { Slate } from 'slates';
+import { createPublicHealthCheck, Slate } from 'slates';
 import { spec } from './spec';
 import {
   createApplicationTool,
@@ -38,5 +38,17 @@ export let provider = Slate.create({
     downloadFile,
     getFileUrl
   ],
-  triggers: []
+  triggers: [],
+  health: {
+    publicCheck: createPublicHealthCheck({
+      probes: [
+        {
+          name: 'unauthenticated_request',
+          url: 'https://api.ashbyhq.com/apiKey.info',
+          expectStatus: [401],
+          method: 'POST'
+        }
+      ]
+    })
+  }
 });
