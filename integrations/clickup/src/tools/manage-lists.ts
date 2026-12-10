@@ -76,7 +76,10 @@ export let createList = SlateTool.create(spec, {
       name: z.string().describe('Name for the new list'),
       content: z.string().optional().describe('Description/content for the list'),
       priority: z.number().optional().describe('Default priority for the list'),
-      status: z.string().optional().describe('Default status for tasks in the list')
+      status: z
+        .string()
+        .optional()
+        .describe('Color for the new List. Omit to use the default List color.')
     })
   )
   .output(
