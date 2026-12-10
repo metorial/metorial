@@ -2,6 +2,7 @@ import { SlateTool } from 'slates';
 import { z } from 'zod';
 import { NeonClient } from '../lib/client';
 import { spec } from '../spec';
+import { projectIdSchema } from './shared';
 
 let roleSchema = z.object({
   branchId: z.string().describe('Branch the role belongs to'),
@@ -22,8 +23,8 @@ export let listRoles = SlateTool.create(spec, {
 })
   .input(
     z.object({
-      projectId: z.string().describe('ID of the project'),
-      branchId: z.string().describe('ID of the branch to list roles for')
+      projectId: projectIdSchema.describe('ID of the project'),
+      branchId: z.string().trim().min(1).describe('ID of the branch to list roles for')
     })
   )
   .output(

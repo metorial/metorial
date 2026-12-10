@@ -2,6 +2,7 @@ import { SlateTool } from 'slates';
 import { z } from 'zod';
 import { NeonClient } from '../lib/client';
 import { spec } from '../spec';
+import { projectIdSchema } from './shared';
 
 export let getProject = SlateTool.create(spec, {
   name: 'Get Project',
@@ -13,7 +14,7 @@ export let getProject = SlateTool.create(spec, {
 })
   .input(
     z.object({
-      projectId: z.string().describe('The ID of the project to retrieve')
+      projectId: projectIdSchema.describe('The ID of the project to retrieve')
     })
   )
   .output(

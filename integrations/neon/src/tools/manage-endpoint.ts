@@ -3,6 +3,7 @@ import { z } from 'zod';
 import { NeonClient } from '../lib/client';
 import { neonValidationError } from '../lib/errors';
 import { spec } from '../spec';
+import { projectIdSchema } from './shared';
 
 let endpointSchema = z.object({
   endpointId: z.string().describe('Unique identifier of the compute endpoint'),
@@ -48,7 +49,7 @@ export let listEndpoints = SlateTool.create(spec, {
 })
   .input(
     z.object({
-      projectId: z.string().describe('ID of the project to list endpoints for')
+      projectId: projectIdSchema.describe('ID of the project to list endpoints for')
     })
   )
   .output(
