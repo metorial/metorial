@@ -192,7 +192,7 @@ export let updateCohortTool = SlateTool.create(spec, {
 export let deleteCohortTool = SlateTool.create(spec, {
   name: 'Delete Cohort',
   key: 'delete_cohort',
-  description: `Permanently delete a cohort from PostHog.`,
+  description: `Mark a cohort as deleted in PostHog.`,
   tags: { destructive: true }
 })
   .input(
