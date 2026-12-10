@@ -4,6 +4,7 @@
   "type": "module",
   "scripts": {
     "build": "bunx @vercel/ncc build src/index.ts -o dist -m -s",
+    "test": "bun test src/deprecation.contract.test.ts",
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
@@ -14,5 +15,5 @@
   "devDependencies": {
     "typescript": "^5"
   },
-  "version": "0.3.0"
+  "version": "0.3.1"
 }
