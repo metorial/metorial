@@ -17,10 +17,13 @@ export let downloadResponseFile = SlateTool.create(spec, {
 })
   .input(
     z.object({
-      formId: z.string().describe('ID of the form'),
-      responseId: z.string().describe('ID of the response'),
-      fieldId: z.string().describe('ID of the file upload field'),
-      filename: z.string().describe('Uploaded file name'),
+      formId: z.string().trim().min(1).describe('ID of the form'),
+      responseId: z.string().trim().min(1).describe('ID of the response'),
+      fieldId: z.string().trim().min(1).describe('ID of the file upload field'),
+      filename: z
+        .string()
+        .regex(/\S/, 'Provide the uploaded file name.')
+        .describe('Uploaded file name'),
       inline: z
         .boolean()
         .optional()

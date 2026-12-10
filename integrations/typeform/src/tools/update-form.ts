@@ -10,7 +10,7 @@ export let updateForm = SlateTool.create(spec, {
   description: `Update an existing typeform. Performs a full replacement of the form definition. Retrieve the current form first with **Get Form**, modify the desired properties, and pass the complete form data here.`,
   instructions: [
     'This performs a **full PUT** update — all fields, screens, and settings must be included or they will be removed.',
-    'Use **Get Form** first to retrieve the current definition, then modify what you need.'
+    'Use the definition object from Get Form as your source. Pass its complete native fields array, keeping each existing field’s id. Copy screens, settings, logic, and variables you intend to retain.'
   ],
   tags: {
     destructive: true
@@ -21,10 +21,26 @@ export let updateForm = SlateTool.create(spec, {
       formId: z.string().describe('ID of the form to update'),
       title: z.string().optional().describe('Updated form title'),
       fields: z
-        .array(z.any())
+        .array(
+          z
+            .looseObject({
+              type: z.string().min(1).describe('Native Typeform field type'),
+              id: z
+                .string()
+                .min(1)
+                .optional()
+                .describe('Existing field ID; omit for a new field')
+            })
+            .refine(
+              field => !('fieldId' in field),
+              'Use the native id from Get Form definition.fields for existing fields.'
+            )
+        )
         .min(1)
         .optional()
-        .describe('Complete array of field definitions, including existing field IDs'),
+        .describe(
+          'Complete array of field definitions, including each existing field’s native id'
+        ),
       welcomeScreens: z.array(z.any()).optional().describe('Welcome screens array'),
       thankYouScreens: z.array(z.any()).optional().describe('Thank-you screens array'),
       themeUrl: z.string().optional().describe('Theme API URL to apply'),

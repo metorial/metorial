@@ -41,6 +41,12 @@ export let getForm = SlateTool.create(spec, {
       title: z.string().describe('Form title'),
       language: z.string().optional().describe('Form language code'),
       fields: z.array(fieldSchema).describe('Form fields/questions'),
+      definition: z
+        .record(z.string(), z.unknown())
+        .optional()
+        .describe(
+          'Original Typeform definition, including complete fields, screens, logic, and settings for Update Form.'
+        ),
       welcomeScreens: z
         .array(
           z.object({
@@ -114,6 +120,7 @@ export let getForm = SlateTool.create(spec, {
         title: form.title,
         language: form.language,
         fields,
+        definition: form,
         welcomeScreens,
         thankYouScreens,
         hiddenFields,
