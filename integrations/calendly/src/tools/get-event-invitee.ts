@@ -13,8 +13,8 @@ export let getEventInvitee = SlateTool.create(spec, {
 })
   .input(
     z.object({
-      eventUri: z.string().describe('URI or UUID of the scheduled event'),
-      inviteeUri: z.string().describe('URI or UUID of the invitee')
+      eventUri: z.string().trim().min(1).describe('URI or UUID of the scheduled event'),
+      inviteeUri: z.string().trim().min(1).describe('URI or UUID of the invitee')
     })
   )
   .output(

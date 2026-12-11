@@ -18,7 +18,11 @@ export let getTokenCharges = SlateTool.create(spec, {
 })
   .input(
     z.object({
-      tokenId: z.string().describe('The jti (JWT ID) claim value from the token body'),
+      tokenId: z
+        .string()
+        .trim()
+        .min(1)
+        .describe('The jti (JWT ID) claim value from the token body'),
       size: z.number().optional().describe('Maximum charges per page; use an integer'),
       pageCursor: z.string().optional().describe('nextPageCursor from the previous response')
     })

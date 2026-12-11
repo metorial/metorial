@@ -84,6 +84,8 @@ export let getRecordingTool = SlateTool.create(spec, {
     z.object({
       recordingName: z
         .string()
+        .trim()
+        .min(1)
         .describe(
           'Recording resource name (e.g., "conferenceRecords/abc123/recordings/def456")'
         )

@@ -9,6 +9,7 @@ import {
   mapOperation,
   mapSnapshot,
   operationSchema,
+  projectIdSchema,
   snapshotSchema
 } from './shared';
 
@@ -22,7 +23,7 @@ export let listSnapshots = SlateTool.create(spec, {
 })
   .input(
     z.object({
-      projectId: z.string().describe('ID of the project to list snapshots for')
+      projectId: projectIdSchema.describe('ID of the project to list snapshots for')
     })
   )
   .output(

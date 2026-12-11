@@ -16,7 +16,7 @@ For databases with multiple data sources, the response lists the data sources; p
 })
   .input(
     z.object({
-      databaseId: z.string().describe('ID of the database to retrieve'),
+      databaseId: z.string().trim().min(1).describe('ID of the database to retrieve'),
       dataSourceId: z
         .string()
         .min(1)

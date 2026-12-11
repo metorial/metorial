@@ -30,7 +30,7 @@ export let listPermissionsTool = SlateTool.create(spec, {
   .scopes(googleDriveActionScopes.listPermissions)
   .input(
     z.object({
-      fileId: z.string().describe('ID of the file or folder'),
+      fileId: z.string().trim().min(1).describe('ID of the file or folder'),
       pageSize: z.number().optional().describe('Maximum number of permissions to return'),
       pageToken: z.string().optional().describe('Token for fetching the next page')
     })

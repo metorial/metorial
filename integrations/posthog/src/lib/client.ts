@@ -241,8 +241,9 @@ export class PostHogClient {
   }
 
   async deleteFeatureFlag(flagId: string) {
-    return this.privateDelete(
+    return this.privatePatch(
       this.projectPath(`/feature_flags/${flagId}/`, 'delete a feature flag'),
+      { deleted: true },
       'delete feature flag'
     );
   }
@@ -441,8 +442,9 @@ export class PostHogClient {
   }
 
   async deleteDashboard(dashboardId: string) {
-    return this.privateDelete(
-      this.envPath(`/dashboards/${dashboardId}/`, 'delete a dashboard'),
+    return this.privatePatch(
+      this.projectPath(`/dashboards/${dashboardId}/`, 'delete a dashboard'),
+      { deleted: true },
       'delete dashboard'
     );
   }
@@ -484,8 +486,9 @@ export class PostHogClient {
   }
 
   async deleteCohort(cohortId: string) {
-    return this.privateDelete(
+    return this.privatePatch(
       this.projectPath(`/cohorts/${cohortId}/`, 'delete a cohort'),
+      { deleted: true },
       'delete cohort'
     );
   }
@@ -529,8 +532,9 @@ export class PostHogClient {
   }
 
   async deleteAnnotation(annotationId: string) {
-    return this.privateDelete(
+    return this.privatePatch(
       this.projectPath(`/annotations/${annotationId}/`, 'delete an annotation'),
+      { deleted: true },
       'delete annotation'
     );
   }
@@ -572,8 +576,9 @@ export class PostHogClient {
   }
 
   async deleteAction(actionId: string) {
-    return this.privateDelete(
+    return this.privatePatch(
       this.projectPath(`/actions/${actionId}/`, 'delete an action'),
+      { deleted: true },
       'delete action'
     );
   }

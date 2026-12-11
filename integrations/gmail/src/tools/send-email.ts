@@ -1,4 +1,4 @@
-import { SlateTool } from 'slates';
+import { createApiServiceError, SlateTool } from 'slates';
 import { z } from 'zod';
 import { Client } from '../lib/client';
 import { gmailActionScopes } from '../scopes';
@@ -9,6 +9,7 @@ export let sendEmail = SlateTool.create(spec, {
   key: 'send_email',
   description: `Send an email message to one or more recipients. Supports plain text and HTML bodies, CC/BCC recipients, file attachments (base64-encoded), and replying within existing threads.`,
   instructions: [
+    'Provide at least one recipient in to, cc, or bcc. Use an empty to list for CC-only or BCC-only messages.',
     'For HTML emails, set **isHtml** to true and provide HTML markup in the body field.',
     'To reply in an existing thread, provide the **threadId** along with **inReplyTo** (the Message-ID header of the message being replied to).',
     'Attachments must be base64-encoded. Provide the raw base64 string (not base64url).'
@@ -62,6 +63,11 @@ export let sendEmail = SlateTool.create(spec, {
     })
   )
   .handleInvocation(async ctx => {
+    let recipients = [...ctx.input.to, ...(ctx.input.cc ?? []), ...(ctx.input.bcc ?? [])];
+    if (!recipients.some(address => address.trim())) {
+      throw createApiServiceError('Provide at least one recipient in to, cc, or bcc.');
+    }
+
     let client = new Client({
       token: ctx.auth.token,
       userId: ctx.config.userId

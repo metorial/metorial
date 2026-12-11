@@ -2,6 +2,7 @@ import { SlateTool } from 'slates';
 import { z } from 'zod';
 import { NeonClient } from '../lib/client';
 import { spec } from '../spec';
+import { projectIdSchema } from './shared';
 
 export let getConnectionUri = SlateTool.create(spec, {
   name: 'Get Connection URI',
@@ -13,7 +14,7 @@ export let getConnectionUri = SlateTool.create(spec, {
 })
   .input(
     z.object({
-      projectId: z.string().describe('ID of the project'),
+      projectId: projectIdSchema.describe('ID of the project'),
       databaseName: z.string().describe('Database name to connect to'),
       roleName: z.string().describe('Role name to authenticate as'),
       branchId: z

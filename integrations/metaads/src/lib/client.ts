@@ -40,7 +40,7 @@ export class MetaAdsClient {
     fields?: string;
     limit?: number;
     after?: string;
-    filtering?: Array<{ field: string; operator: string; value: string }>;
+    filtering?: Array<{ field: string; operator: string; value: string | string[] }>;
   }) {
     let response = await this.axios.get(`${this.accountPath}/campaigns`, {
       params: {
@@ -88,7 +88,7 @@ export class MetaAdsClient {
     fields?: string;
     limit?: number;
     after?: string;
-    filtering?: Array<{ field: string; operator: string; value: string }>;
+    filtering?: Array<{ field: string; operator: string; value: string | string[] }>;
   }) {
     let path = params?.campaignId
       ? `/${params.campaignId}/adsets`
@@ -140,7 +140,7 @@ export class MetaAdsClient {
     fields?: string;
     limit?: number;
     after?: string;
-    filtering?: Array<{ field: string; operator: string; value: string }>;
+    filtering?: Array<{ field: string; operator: string; value: string | string[] }>;
   }) {
     let path = params?.adSetId ? `/${params.adSetId}/ads` : `${this.accountPath}/ads`;
 

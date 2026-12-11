@@ -1,5 +1,13 @@
 import { z } from 'zod';
 
+export let projectIdSchema = z
+  .string()
+  .trim()
+  .regex(
+    /^[a-z0-9-]{1,60}$/,
+    'Use a Neon project ID containing 1 to 60 lowercase letters, digits, or hyphens.'
+  );
+
 export let operationSchema = z.object({
   operationId: z.string().describe('Unique identifier of the operation'),
   projectId: z.string().describe('Project the operation belongs to'),

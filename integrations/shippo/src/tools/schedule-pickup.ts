@@ -44,7 +44,14 @@ export let schedulePickup = SlateTool.create(spec, {
             .optional(),
           instructions: z.string().optional().describe('Special instructions for the carrier'),
           address: z
-            .any()
+            .looseObject({
+              name: z.string().min(1),
+              street1: z.string().min(1),
+              city: z.string().min(1),
+              zip: z.string().min(1),
+              country: z.string().min(1),
+              phone: z.string().min(1)
+            })
             .describe(
               'Complete inline pickup address, including country and phone. An address ID is not supported here.'
             )

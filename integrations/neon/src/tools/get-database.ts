@@ -2,7 +2,7 @@ import { SlateTool } from 'slates';
 import { z } from 'zod';
 import { NeonClient } from '../lib/client';
 import { spec } from '../spec';
-import { databaseSchema, mapDatabase } from './shared';
+import { databaseSchema, mapDatabase, projectIdSchema } from './shared';
 
 export let getDatabase = SlateTool.create(spec, {
   name: 'Get Database',
@@ -14,7 +14,7 @@ export let getDatabase = SlateTool.create(spec, {
 })
   .input(
     z.object({
-      projectId: z.string().describe('ID of the project'),
+      projectId: projectIdSchema.describe('ID of the project'),
       branchId: z.string().describe('ID of the branch containing the database'),
       databaseName: z.string().describe('Name of the database to retrieve')
     })

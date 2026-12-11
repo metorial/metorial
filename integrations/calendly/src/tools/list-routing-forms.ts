@@ -1,6 +1,7 @@
 import { SlateTool } from '@slates/provider';
 import { z } from 'zod';
 import { Client } from '../lib/client';
+import { calendlyServiceError } from '../lib/errors';
 import { spec } from '../spec';
 
 export let listRoutingForms = SlateTool.create(spec, {
@@ -15,6 +16,7 @@ export let listRoutingForms = SlateTool.create(spec, {
     z.object({
       organizationUri: z
         .string()
+        .trim()
         .describe('URI of the organization to list routing forms for'),
       routingFormUri: z
         .string()
@@ -105,6 +107,10 @@ export let listRoutingForms = SlateTool.create(spec, {
         message: `Found **${submissions.length}** routing form submissions.${result.pagination.nextPageToken ? ' More results available.' : ''}`
       };
     } else {
+      if (!ctx.input.organizationUri) {
+        throw calendlyServiceError('Provide an organization URI to list routing forms.');
+      }
+
       let result = await client.listRoutingForms({
         organizationUri: ctx.input.organizationUri,
         count: ctx.input.count,

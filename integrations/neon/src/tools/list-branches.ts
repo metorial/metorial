@@ -2,6 +2,7 @@ import { SlateTool } from 'slates';
 import { z } from 'zod';
 import { NeonClient } from '../lib/client';
 import { spec } from '../spec';
+import { projectIdSchema } from './shared';
 
 let branchSchema = z.object({
   branchId: z.string().describe('Unique identifier of the branch'),
@@ -28,7 +29,7 @@ export let listBranches = SlateTool.create(spec, {
 })
   .input(
     z.object({
-      projectId: z.string().describe('ID of the project to list branches for'),
+      projectId: projectIdSchema.describe('ID of the project to list branches for'),
       search: z.string().optional().describe('Search term to filter branches by name'),
       limit: z.number().optional().describe('Maximum number of branches to return'),
       cursor: z.string().optional().describe('Pagination cursor for fetching next page'),

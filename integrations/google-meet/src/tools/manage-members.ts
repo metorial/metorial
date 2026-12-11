@@ -180,6 +180,8 @@ export let removeMemberTool = SlateTool.create(spec, {
     z.object({
       memberName: z
         .string()
+        .trim()
+        .min(1)
         .describe(
           'Full resource name of the member to remove (e.g., "spaces/abc123/members/def456")'
         )
