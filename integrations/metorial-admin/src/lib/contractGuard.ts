@@ -68,8 +68,15 @@ let branchTypes = (schema: Schema) => {
 
 let matchBranch = (branch: Schema, index: number, branches: Schema[]) => {
   let positional = branches[index];
+  let discriminator = branch.properties?.type?.const;
+  let taggedMatches =
+    discriminator === undefined
+      ? []
+      : branches.filter(candidate => same(candidate.properties?.type?.const, discriminator));
+
   return (
     branches.find(candidate => same(candidate, branch)) ??
+    (taggedMatches.length === 1 ? taggedMatches[0] : undefined) ??
     (positional && same(positional.type, branch.type)
       ? positional
       : branches.find(candidate => same(candidate.type, branch.type)))
