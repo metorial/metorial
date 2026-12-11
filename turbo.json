@@ -1,6 +1,7 @@
 {
   "$schema": "https://turborepo.com/schema.json",
   "ui": "tui",
+  "globalDependencies": ["bunfig.toml", "tsup.packages.config.ts", "test-helpers/**"],
   "tasks": {
     "build": {
       "dependsOn": ["^build"],
@@ -14,7 +15,7 @@
       "outputs": []
     },
     "typecheck": {
-      "dependsOn": ["^typecheck"]
+      "dependsOn": ["^build", "^typecheck"]
     },
     "@slates-integrations/super-booble-2a#build": {
       "dependsOn": [

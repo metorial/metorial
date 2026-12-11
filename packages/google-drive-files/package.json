@@ -24,7 +24,7 @@
   "scripts": {
     "test": "vitest run --config vitest.config.ts",
     "build": "tsup --config ../../tsup.packages.config.ts --external async_hooks",
-    "typecheck": "tsc --noEmit",
+    "typecheck": "bun check",
     "biome:check": "biome check --write src"
   },
   "dependencies": {

@@ -5,18 +5,18 @@
   "scripts": {
     "build": "bunx @vercel/ncc build src/index.ts -o dist -m -s",
     "test": "vitest run --passWithNoTests",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "bun check"
   },
   "dependencies": {
     "@types/node": "^20",
-    "slates": "1.0.0-rc.34",
+    "slates": "1.0.0-rc.36",
     "zod": "^4.2",
-    "@slates/google-pubsub": "1.0.0"
+    "@slates/google-pubsub": "1.0.2"
   },
   "devDependencies": {
-    "@slates/test": "1.0.0-rc.28",
+    "@slates/test": "1.0.0-rc.31",
     "typescript": "^5",
     "vitest": "^3.1.2"
   },
-  "version": "0.3.1"
+  "version": "0.3.2"
 }
