@@ -343,8 +343,8 @@ export let addVectorStoreFile = SlateTool.create(spec, {
 })
   .input(
     z.object({
-      vectorStoreId: z.string().describe('Vector store ID'),
-      fileId: z.string().describe('Uploaded OpenAI file ID to attach'),
+      vectorStoreId: z.string().trim().min(1).describe('Vector store ID'),
+      fileId: z.string().trim().min(1).describe('Uploaded OpenAI file ID to attach'),
       attributes: z
         .record(z.string(), z.union([z.string(), z.number(), z.boolean()]))
         .optional()
@@ -427,8 +427,8 @@ export let getVectorStoreFile = SlateTool.create(spec, {
 })
   .input(
     z.object({
-      vectorStoreId: z.string().describe('Vector store ID'),
-      fileId: z.string().describe('OpenAI file ID attached to the vector store')
+      vectorStoreId: z.string().trim().min(1).describe('Vector store ID'),
+      fileId: z.string().trim().min(1).describe('OpenAI file ID attached to the vector store')
     })
   )
   .output(vectorStoreFileOutputSchema)
@@ -454,8 +454,8 @@ export let getVectorStoreFileContent = SlateTool.create(spec, {
 })
   .input(
     z.object({
-      vectorStoreId: z.string().describe('Vector store ID'),
-      fileId: z.string().describe('OpenAI file ID attached to the vector store')
+      vectorStoreId: z.string().trim().min(1).describe('Vector store ID'),
+      fileId: z.string().trim().min(1).describe('OpenAI file ID attached to the vector store')
     })
   )
   .output(

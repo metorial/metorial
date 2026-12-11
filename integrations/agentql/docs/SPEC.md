@@ -45,7 +45,7 @@ Create a remote browser session that provides a Chrome DevTools Protocol (CDP) U
 
 ### Browser Session Usage
 
-`list_session_usage` retrieves browser session IDs, lifecycle status, duration, proxy byte counts, and timestamps from `/v1/tetra/usage`. Supports session/sub-user filtering, timestamp filters, `created_at_desc` or `updated_at_asc` sorting, and page-number pagination with `has_more`.
+`list_session_usage` is deprecated. AgentQL’s public API does not expose the per-session usage route. Use `get_usage` for aggregate API key and account usage.
 
 ### Cross-Site Query Compatibility
 

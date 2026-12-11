@@ -85,7 +85,7 @@ let bufferAttachmentBody = async (
 
 // Hands out the body in exact slices, so a stream is held in memory only one part at a time.
 class ExactByteReader {
-  #reader: ReadableStreamDefaultReader<Uint8Array> | null;
+  #reader;
   #buffered: Uint8Array | null;
   #offset = 0;
 

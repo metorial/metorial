@@ -98,6 +98,8 @@ export let listParticipantsTool = SlateTool.create(spec, {
     z.object({
       conferenceRecordName: z
         .string()
+        .trim()
+        .min(1)
         .describe('Conference record resource name (e.g., "conferenceRecords/abc123")'),
       filter: z.string().optional().describe('Filter expression for participants'),
       pageSize: z.number().optional().describe('Maximum number of participants to return'),
@@ -178,6 +180,8 @@ export let getParticipantSessionsTool = SlateTool.create(spec, {
     z.object({
       participantName: z
         .string()
+        .trim()
+        .min(1)
         .describe(
           'Participant resource name (e.g., "conferenceRecords/abc123/participants/def456")'
         ),

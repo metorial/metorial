@@ -2,7 +2,7 @@ import { SlateTool } from 'slates';
 import { z } from 'zod';
 import { NeonClient } from '../lib/client';
 import { spec } from '../spec';
-import { endpointSchema, mapEndpoint } from './shared';
+import { endpointSchema, mapEndpoint, projectIdSchema } from './shared';
 
 export let getEndpoint = SlateTool.create(spec, {
   name: 'Get Endpoint',
@@ -14,7 +14,7 @@ export let getEndpoint = SlateTool.create(spec, {
 })
   .input(
     z.object({
-      projectId: z.string().describe('ID of the project'),
+      projectId: projectIdSchema.describe('ID of the project'),
       endpointId: z.string().describe('ID of the endpoint to retrieve')
     })
   )

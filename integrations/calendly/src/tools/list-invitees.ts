@@ -13,7 +13,7 @@ export let listInvitees = SlateTool.create(spec, {
 })
   .input(
     z.object({
-      eventUri: z.string().describe('URI or UUID of the scheduled event'),
+      eventUri: z.string().trim().min(1).describe('URI or UUID of the scheduled event'),
       status: z.enum(['active', 'canceled']).optional().describe('Filter by invitee status'),
       email: z.string().optional().describe('Filter by invitee email address'),
       sort: z.string().optional().describe('Sort order, e.g. "created_at:asc"'),

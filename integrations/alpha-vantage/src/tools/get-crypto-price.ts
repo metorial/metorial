@@ -42,7 +42,10 @@ export let getCryptoPrice = SlateTool.create(spec, {
             low: z.string().describe('Lowest price'),
             close: z.string().describe('Closing price'),
             volume: z.string().describe('Trading volume'),
-            marketCap: z.string().describe('Market capitalization in USD')
+            marketCap: z
+              .string()
+              .optional()
+              .describe('Market capitalization in USD when provided')
           })
         )
         .describe('Price data points, most recent first')
@@ -85,7 +88,10 @@ export let getCryptoPrice = SlateTool.create(spec, {
         'close in requested market currency'
       ),
       volume: responseText(values['5. volume'], ' volume'),
-      marketCap: responseText(values['6. market cap (USD)'], 'market cap (USD)')
+      marketCap:
+        values['6. market cap (USD)'] == null
+          ? undefined
+          : responseText(values['6. market cap (USD)'], 'market cap (USD)')
     }));
 
     return {

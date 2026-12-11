@@ -39,9 +39,14 @@ let mapCycleToOutput = (cycle: any) => ({
 export let createCycleTool = SlateTool.create(spec, {
   name: 'Create Cycle',
   key: 'create_cycle',
-  description: `Creates a new cycle (sprint) for a team in Linear. Cycles are time-boxed iterations that contain a set of issues.`,
+  description:
+    'DEPRECATED — Linear generates cycles from the team’s cycle settings. Use `list_cycles` to find scheduled cycles and `update_cycle` to edit an existing cycle.',
+  instructions: [
+    'Configure cycle scheduling in the Linear team settings. Use list_cycles to find the generated cycles.'
+  ],
   tags: {
-    readOnly: false
+    readOnly: false,
+    deprecated: true
   }
 })
   .input(

@@ -540,7 +540,11 @@ export class GoogleDriveClient {
 
     let fileContent: string;
     if (params.contentEncoding === 'base64') {
-      fileContent = atob(params.content);
+      try {
+        fileContent = atob(params.content);
+      } catch {
+        throw createApiServiceError('Provide valid base64 file content or use text encoding.');
+      }
     } else {
       fileContent = params.content;
     }

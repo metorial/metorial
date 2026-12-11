@@ -176,7 +176,7 @@ export let updateDashboardTool = SlateTool.create(spec, {
 export let deleteDashboardTool = SlateTool.create(spec, {
   name: 'Delete Dashboard',
   key: 'delete_dashboard',
-  description: `Permanently delete a dashboard.`,
+  description: `Mark a dashboard as deleted in PostHog.`,
   tags: { destructive: true }
 })
   .input(

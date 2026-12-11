@@ -245,16 +245,13 @@ export class ManagementClient {
       endTimestamp?: string;
     }
   ) {
-    let response = await this.http.get(
-      `/projects/${projectRef}/analytics/endpoints/logs.all`,
-      {
-        params: {
-          iso_timestamp_start: params.startTimestamp,
-          iso_timestamp_end: params.endTimestamp,
-          sql: params.sql
-        }
+    let response = await this.http.get(`/projects/${projectRef}/analytics/endpoints/logs`, {
+      params: {
+        iso_timestamp_start: params.startTimestamp,
+        iso_timestamp_end: params.endTimestamp,
+        sql: params.sql
       }
-    );
+    });
     return response.data;
   }
 

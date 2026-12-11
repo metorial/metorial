@@ -20,7 +20,7 @@
   },
   "scripts": {
     "test": "vitest run --passWithNoTests",
-    "typecheck": "tsc --noEmit",
+    "typecheck": "bun check",
     "biome:check": "biome check --write src"
   },
   "dependencies": {

@@ -4,18 +4,18 @@
   "type": "module",
   "scripts": {
     "build": "bunx @vercel/ncc build src/index.ts -o dist -m -s",
-    "typecheck": "tsc --noEmit",
+    "typecheck": "bun check",
     "test": "vitest run --config vitest.config.ts"
   },
   "dependencies": {
     "@types/node": "^20",
-    "slates": "1.0.0-rc.28",
+    "slates": "1.0.0-rc.36",
     "zod": "^4.2"
   },
   "devDependencies": {
     "typescript": "^5",
-    "@slates/test": "1.0.0-rc.14",
+    "@slates/test": "1.0.0-rc.31",
     "vitest": "^3.2.4"
   },
-  "version": "0.3.0"
+  "version": "0.3.1"
 }

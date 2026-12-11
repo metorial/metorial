@@ -5,7 +5,7 @@
   "scripts": {
     "build": "bunx @vercel/ncc build src/index.ts -o dist -m -s",
     "test": "vitest run --config vitest.config.ts --passWithNoTests",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "bun check"
   },
   "dependencies": {
     "@slates/oauth-zoho": "1.0.0-rc.13",

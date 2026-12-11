@@ -24,7 +24,7 @@ export let getFileTool = SlateTool.create(spec, {
   .scopes(googleDriveActionScopes.getFile)
   .input(
     z.object({
-      fileId: z.string().describe('ID of the file or folder to retrieve')
+      fileId: z.string().trim().min(1).describe('ID of the file or folder to retrieve')
     })
   )
   .output(

@@ -2,6 +2,7 @@ import { SlateTool } from 'slates';
 import { z } from 'zod';
 import { NeonClient } from '../lib/client';
 import { spec } from '../spec';
+import { projectIdSchema } from './shared';
 
 let operationSchema = z.object({
   operationId: z.string().describe('Unique identifier of the operation'),
@@ -34,7 +35,7 @@ export let listOperations = SlateTool.create(spec, {
 })
   .input(
     z.object({
-      projectId: z.string().describe('ID of the project to list operations for'),
+      projectId: projectIdSchema.describe('ID of the project to list operations for'),
       limit: z.number().optional().describe('Maximum number of operations to return'),
       cursor: z.string().optional().describe('Pagination cursor for fetching next page')
     })
@@ -84,7 +85,7 @@ export let getOperation = SlateTool.create(spec, {
 })
   .input(
     z.object({
-      projectId: z.string().describe('ID of the project containing the operation'),
+      projectId: projectIdSchema.describe('ID of the project containing the operation'),
       operationId: z.string().describe('ID of the operation to retrieve')
     })
   )
