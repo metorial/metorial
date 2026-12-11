@@ -93,10 +93,55 @@ describe('contract sync guard (contract test: generated schema changes ship with
     ]);
   });
 
+  it('matches tagged object branches when a new variant shifts their positions', () => {
+    let access = (type: string): Schema => ({
+      type: 'object',
+      properties: { type: { const: type }, [`${type}_id`]: { type: 'string' } },
+      required: ['type', `${type}_id`]
+    });
+
+    let skill = access('skill');
+    let nextSkill = {
+      ...skill,
+      properties: { ...skill.properties, permission: { type: 'string' } }
+    };
+    let previous = { anyOf: [access('provider_template'), skill] };
+    let next = { anyOf: [access('provider_template'), access('integration'), nextSkill] };
+
+    expect(breaks(previous, next)).toEqual([]);
+    expect(
+      breaks(previous, {
+        anyOf: [
+          ...next.anyOf.slice(0, 2),
+          { ...nextSkill, required: [...skill.required!, 'permission'] }
+        ]
+      })
+    ).toEqual(['field.anyOf[1].permission: newly required']);
+  });
+
   it('flags an items schema added to an array that accepted any items', () => {
     expect(breaks({ type: 'array' }, { type: 'array', items: { type: 'string' } })).toEqual([
       'field: items schema added'
     ]);
+  });
+
+  it('keeps positional matching when branches share a tag', () => {
+    let from = (field: string): Schema => ({
+      type: 'object',
+      properties: { type: { const: 'function' }, [field]: { type: 'string' } },
+      required: ['type', field]
+    });
+
+    let repository = from('repository');
+    let previous = { anyOf: [from('files'), repository] };
+    let next = {
+      anyOf: [
+        from('files'),
+        { ...repository, properties: { ...repository.properties, path: { type: 'string' } } }
+      ]
+    };
+
+    expect(breaks(previous, next)).toEqual([]);
   });
 
   it('fails when the generated contract targets a different API version than the default', () => {
