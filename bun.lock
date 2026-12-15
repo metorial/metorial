@@ -9398,7 +9398,7 @@
     },
     "integrations/ocr-web-service": {
       "name": "@slates-integrations/ocr-web-service",
-      "version": "0.2.0",
+      "version": "0.2.1",
       "dependencies": {
         "@lowerdeck/error": "^1.1.0",
         "@types/node": "^20",
@@ -9410,6 +9410,12 @@
         "typescript": "^5",
         "vitest": "^3.1.2",
       },
+      "peerDependencies": {
+        "@slates/public-download": "1.0.0",
+      },
+      "optionalPeers": [
+        "@slates/public-download",
+      ],
     },
     "integrations/ocrspace": {
       "name": "@slates-integrations/ocrspace",
@@ -15463,6 +15469,16 @@
         "vitest": "^3.1.2",
       },
     },
+    "packages/public-download": {
+      "name": "@slates/public-download",
+      "version": "1.0.0",
+      "devDependencies": {
+        "@slates/tsconfig": "1.0.0-rc.1",
+        "@types/node": "^20",
+        "typescript": "5.8.2",
+        "vitest": "^3.1.2",
+      },
+    },
     "packages/slack-tools": {
       "name": "@slates/slack-tools",
       "version": "1.0.0-rc.19",
@@ -18490,6 +18506,8 @@
     "@slates/provider": ["@slates/provider@workspace:packages/provider"],
 
     "@slates/provider-handler": ["@slates/provider-handler@workspace:packages/provider-handler"],
+
+    "@slates/public-download": ["@slates/public-download@workspace:packages/public-download"],
 
     "@slates/slack-tools": ["@slates/slack-tools@workspace:packages/slack-tools"],
 

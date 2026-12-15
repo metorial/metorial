@@ -1,3 +1,4 @@
+import { downloadPublicFile } from '@slates/public-download';
 import { createAxios } from 'slates';
 import { ocrWebServiceApiError, ocrWebServiceServiceError } from './errors';
 
@@ -38,6 +39,7 @@ export interface AccountInfoResponse {
 }
 
 export interface DownloadedFile {
+  url: string;
   contentBase64: string;
   mimeType: string;
   byteLength: number;
@@ -130,41 +132,20 @@ export class Client {
     return Buffer.from(normalized, 'base64');
   }
 
-  private async downloadUrl(
-    url: string,
-    operation: string
-  ): Promise<{
-    buffer: Buffer;
-    mimeType: string;
-  }> {
-    let response: Response;
-
+  private async downloadUrl(url: string, kind: 'source' | 'output') {
     try {
-      response = await fetch(url);
-    } catch (error) {
-      throw ocrWebServiceApiError(error, operation);
+      return await downloadPublicFile(url, {
+        maxBytes: 100 * 1024 * 1024,
+        timeoutMs: 30_000,
+        ...(kind === 'output' && {
+          allowedHosts: ['ocrwebservice.com', 'www.ocrwebservice.com'],
+          // The provider's REST examples still return HTTP links.
+          upgradeHttp: true
+        })
+      });
+    } catch {
+      throw ocrWebServiceServiceError(`OCR Web Service ${kind} file download failed.`);
     }
-
-    if (!response.ok) {
-      throw ocrWebServiceServiceError(
-        `OCR Web Service ${operation} failed: HTTP ${response.status} ${response.statusText}`
-      );
-    }
-
-    let buffer: Buffer;
-
-    try {
-      buffer = Buffer.from(await response.arrayBuffer());
-    } catch (error) {
-      throw ocrWebServiceApiError(error, operation);
-    }
-
-    return {
-      buffer,
-      mimeType:
-        response.headers.get('content-type')?.split(';')[0]?.trim() ||
-        'application/octet-stream'
-    };
   }
 
   private inferFileNameFromUrl(fileUrl: string) {
@@ -219,7 +200,7 @@ export class Client {
     fileName: string | undefined,
     params: OcrRequestParams
   ): Promise<OcrResponse> {
-    let source = await this.downloadUrl(fileUrl, 'source file download');
+    let source = await this.downloadUrl(fileUrl, 'source');
     let resolvedFileName = fileName?.trim() || this.inferFileNameFromUrl(fileUrl);
 
     if (!resolvedFileName) {
@@ -259,9 +240,10 @@ export class Client {
       );
     }
 
-    let result = await this.downloadUrl(outputFileUrl, 'output file download');
+    let result = await this.downloadUrl(outputFileUrl, 'output');
 
     return {
+      url: result.url,
       contentBase64: result.buffer.toString('base64'),
       mimeType:
         result.mimeType === 'application/octet-stream' ? fallbackMimeType : result.mimeType,

@@ -63,7 +63,7 @@ let languageEnum = z.enum([
 export let extractText = SlateTool.create(spec, {
   name: 'Extract Text',
   key: 'extract_text',
-  description: `Extracts text from a scanned document or image using OCR. Supports 46 recognition languages and can process specific page ranges from multi-page documents. Optionally define rectangular zones to extract text from specific regions of the document. Provide either base64-encoded file content or a publicly accessible file URL that Slates can download and upload to OCR Web Service.`,
+  description: `Extracts text from a scanned document or image using OCR. Supports 46 recognition languages and can process specific page ranges from multi-page documents. Optionally define rectangular zones to extract text from specific regions of the document. Provide either base64-encoded file content or a direct public HTTPS file URL.`,
   instructions: [
     'Provide either fileContent (base64) with fileName, or fileUrl - not both.',
     'For multi-language documents, specify multiple languages in the languages array.',
@@ -95,7 +95,7 @@ export let extractText = SlateTool.create(spec, {
         .url()
         .optional()
         .describe(
-          'Publicly accessible URL of the document or image to process. Slates downloads this URL and uploads the file bytes to OCR Web Service.'
+          'Direct public HTTPS file URL on port 443. Use a DNS name without embedded credentials or redirects. The file is uploaded to OCR Web Service.'
         ),
       languages: z
         .array(languageEnum)

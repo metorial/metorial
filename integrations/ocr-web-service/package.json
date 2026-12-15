@@ -18,5 +18,13 @@
     "typescript": "^5",
     "vitest": "^3.1.2"
   },
-  "version": "0.2.0"
+  "version": "0.2.1",
+  "peerDependencies": {
+    "@slates/public-download": "1.0.0"
+  },
+  "peerDependenciesMeta": {
+    "@slates/public-download": {
+      "optional": true
+    }
+  }
 }

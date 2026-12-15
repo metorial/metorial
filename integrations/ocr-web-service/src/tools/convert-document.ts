@@ -78,7 +78,7 @@ let languageEnum = z.enum([
 export let convertDocument = SlateTool.create(spec, {
   name: 'Convert Document',
   key: 'convert_document',
-  description: `Converts a scanned document or image into an editable document format using OCR. Returns converted files as Slate attachments with provider download URLs in metadata. Supports output formats: PDF, Word (.doc/.docx), Excel (.xls/.xlsx), RTF, and plain text. You can request up to two output formats per conversion. Optionally also returns extracted text alongside the converted file.`,
+  description: `Converts a scanned document or image into an editable document format using OCR. Returns downloadable files and provider links. Supports output formats: PDF, Word (.doc/.docx), Excel (.xls/.xlsx), RTF, and plain text. You can request up to two output formats per conversion. Optionally also returns extracted text alongside the converted file.`,
   instructions: [
     'Provide either fileContent (base64) with fileName, or fileUrl - not both.',
     'You can specify up to 2 output formats per request.',
@@ -110,7 +110,7 @@ export let convertDocument = SlateTool.create(spec, {
         .url()
         .optional()
         .describe(
-          'Publicly accessible URL of the document or image to process. Slates downloads this URL and uploads the file bytes to OCR Web Service.'
+          'Direct public HTTPS file URL on port 443. Use a DNS name without embedded credentials or redirects. The file is uploaded to OCR Web Service.'
         ),
       outputFormats: z
         .array(outputFormatEnum)
@@ -169,7 +169,7 @@ export let convertDocument = SlateTool.create(spec, {
           })
         )
         .describe('Converted file metadata in the same order as returned attachments'),
-      attachmentCount: z.number().describe('Number of Slate attachments returned')
+      attachmentCount: z.number().describe('Number of files returned')
     })
   )
   .handleInvocation(async ctx => {
@@ -207,18 +207,18 @@ export let convertDocument = SlateTool.create(spec, {
       ? await client.processDocument(ctx.input.fileContent!, ctx.input.fileName!, params)
       : await client.processDocumentFromUrl(ctx.input.fileUrl!, ctx.input.fileName, params);
 
-    let outputFileUrls = [result.OutputFileUrl, result.OutputFileUrl2].filter(
+    let providerUrls = [result.OutputFileUrl, result.OutputFileUrl2].filter(
       (url): url is string => typeof url === 'string' && url.length > 0
     );
 
-    if (outputFileUrls.length < ctx.input.outputFormats.length) {
+    if (providerUrls.length < ctx.input.outputFormats.length) {
       throw ocrWebServiceServiceError(
         'OCR Web Service did not return a download URL for every requested output format.'
       );
     }
 
     let downloadedFiles = await Promise.all(
-      outputFileUrls.map((url, index) =>
+      providerUrls.map((url, index) =>
         client.downloadOutputFile(
           url,
           mimeTypeForOutputFormat(ctx.input.outputFormats[index]!)
@@ -226,6 +226,7 @@ export let convertDocument = SlateTool.create(spec, {
       )
     );
 
+    let outputFileUrls = downloadedFiles.map(file => file.url);
     let files = downloadedFiles.map((file, index) => {
       let outputFormat = ctx.input.outputFormats[index]!;
       let fallbackMimeType = mimeTypeForOutputFormat(outputFormat);
