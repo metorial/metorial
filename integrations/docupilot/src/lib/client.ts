@@ -1,3 +1,4 @@
+import { downloadPublicFile } from '@slates/public-download';
 import { buildApiServiceError, createApiServiceError, createAuthenticatedAxios } from 'slates';
 import { z } from 'zod';
 import type {
@@ -231,12 +232,9 @@ export class Client {
       throw createApiServiceError('Docupilot returned an invalid document download URL.');
     }
     // Signed storage URLs authenticate themselves; never forward the API credential.
-    let download = createAuthenticatedAxios({
-      contentType: false,
-      timeout: 60000,
-      errorAdapter: error => docupilotApiError(error, 'document download')
+    return downloadPublicFile(url, { timeoutMs: 60_000 }).catch(error => {
+      throw docupilotApiError(error, 'document download');
     });
-    return download.get<ArrayBuffer>(url, { responseType: 'arraybuffer' });
   }
 
   async getCurrentUser(): Promise<DocupilotUser> {

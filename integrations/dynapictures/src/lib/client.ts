@@ -1,12 +1,11 @@
+import { downloadPublicFile } from '@slates/public-download';
 import {
   buildApiServiceError,
   createApiServiceError,
   createAuthenticatedAxios,
-  createAxios,
   decodeApiErrorBody,
   getResponseHeaderValue,
   readApiErrorText,
-  requestAxios,
   truncateApiErrorMessage
 } from 'slates';
 
@@ -387,27 +386,23 @@ export class Client {
     filename: string
   ): Promise<MediaAsset> {
     requireText(filename, 'Filename');
-    let source = await requestAxios(
-      'download for media upload',
-      () => createAxios().get<ArrayBuffer>(fileUrl, { responseType: 'arraybuffer' }),
-      (error, operation) =>
-        buildApiServiceError(error, {
-          providerLabel: 'Image source',
-          operation,
-          reason: 'dynapictures_source_download_error',
-          extractResponse: (input, helpers) => helpers.getResponseWithBody(input)
-        })
-    );
-    let mimeType = getResponseHeaderValue(source.headers, 'content-type')
-      ?.split(';')[0]
-      ?.trim();
+    const source = await downloadPublicFile(fileUrl).catch(() => {
+      throw createApiServiceError(
+        'Provide a direct public HTTPS image URL without credentials or redirects (maximum 100 MiB).'
+      );
+    });
+    const mimeType = source.mimeType;
     if (!mimeType?.startsWith('image/')) {
       throw createApiServiceError(
         'The image URL must return an image with an image Content-Type.'
       );
     }
     let form = new FormData();
-    form.append('file', new Blob([new Uint8Array(source.data)], { type: mimeType }), filename);
+    form.append(
+      'file',
+      new Blob([new Uint8Array(source.buffer)], { type: mimeType }),
+      filename
+    );
     let response = await this.axios.post(
       `/media/${resourceId(workspaceId, 'Workspace ID')}/assets`,
       form,

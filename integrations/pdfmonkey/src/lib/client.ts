@@ -1,3 +1,4 @@
+import { downloadPublicFile } from '@slates/public-download';
 import { createAxios } from 'slates';
 import {
   applyPdfmonkeyApiErrorInterceptor,
@@ -78,41 +79,6 @@ export interface DownloadedDocumentFile {
   filename: string | null;
 }
 
-let getHeader = (headers: unknown, key: string) => {
-  if (!headers || typeof headers !== 'object') {
-    return undefined;
-  }
-
-  let lowerKey = key.toLowerCase();
-  for (let [headerKey, value] of Object.entries(headers as Record<string, unknown>)) {
-    if (headerKey.toLowerCase() === lowerKey) {
-      return Array.isArray(value) ? value[0] : value;
-    }
-  }
-
-  return undefined;
-};
-
-let toBuffer = (data: unknown) => {
-  if (Buffer.isBuffer(data)) {
-    return data;
-  }
-
-  if (data instanceof ArrayBuffer) {
-    return Buffer.from(data);
-  }
-
-  if (ArrayBuffer.isView(data)) {
-    return Buffer.from(data.buffer, data.byteOffset, data.byteLength);
-  }
-
-  if (typeof data === 'string') {
-    return Buffer.from(data);
-  }
-
-  return Buffer.from([]);
-};
-
 let defaultMimeTypeFor = (document: Record<string, unknown>) => {
   let filename = typeof document.filename === 'string' ? document.filename.toLowerCase() : '';
 
@@ -125,7 +91,6 @@ let defaultMimeTypeFor = (document: Record<string, unknown>) => {
 
 export class Client {
   private axios: ReturnType<typeof createAxios>;
-  private downloadAxios: ReturnType<typeof createAxios>;
 
   constructor(config: { token: string }) {
     this.axios = createAxios({
@@ -136,9 +101,6 @@ export class Client {
       }
     });
     applyPdfmonkeyApiErrorInterceptor(this.axios);
-
-    this.downloadAxios = createAxios({});
-    applyPdfmonkeyApiErrorInterceptor(this.downloadAxios);
   }
 
   // === Current User ===
@@ -270,11 +232,7 @@ export class Client {
     }
 
     try {
-      let response = await this.downloadAxios.get(document.download_url, {
-        responseType: 'arraybuffer'
-      });
-      let buffer = toBuffer(response.data);
-      let contentType = getHeader(response.headers, 'content-type');
+      const { buffer, contentType } = await downloadPublicFile(document.download_url);
       let mimeType =
         typeof contentType === 'string' && contentType.length > 0
           ? contentType.split(';')[0]!

@@ -1,3 +1,4 @@
+import { downloadPublicFile } from '@slates/public-download';
 import {
   createApiServiceError,
   getBase64ByteLength,
@@ -75,26 +76,22 @@ export const addImageDataUrl = async (ctx: FileContext, value: string, filename:
 };
 
 export const addHostedImage = async (ctx: FileContext, url: string, filename: string) => {
-  let response: Response;
-  try {
-    response = await fetch(url, { signal: AbortSignal.timeout(60_000) });
-    if (!response.ok) {
-      throw createApiServiceError(
-        `The hosted image could not be downloaded (HTTP ${response.status}). Request the image again.`
-      );
-    }
-  } catch (error) {
+  const file = await downloadPublicFile(url, {
+    maxBytes: 50 * 1024 * 1024,
+    timeoutMs: 60_000
+  }).catch(error => {
     throw contextApiError(error, 'download hosted page image');
-  }
-  const mimeType = response.headers.get('content-type') ?? 'application/octet-stream';
-  const length = response.headers.get('content-length');
-  const byteLength =
-    length !== null && Number.isFinite(Number(length)) ? Number(length) : undefined;
-  if (byteLength !== undefined && byteLength > 50 * 1024 * 1024) {
-    throw createApiServiceError('The hosted image exceeds the 50 MiB file limit.');
-  }
-  await ctx.addAttachment({ type: 'content', content: response, mimeType, filename });
-  return { filename, mimeType, ...(byteLength === undefined ? {} : { byteLength }) };
+  });
+  const mimeType = file.mimeType;
+  await ctx.addAttachment({
+    type: 'content',
+    content: new Response(new Uint8Array(file.buffer), {
+      headers: { 'Content-Type': mimeType }
+    }),
+    mimeType,
+    filename
+  });
+  return { filename, mimeType, byteLength: file.buffer.length };
 };
 
 // Preserve page text while delivering any embedded image bytes as files.

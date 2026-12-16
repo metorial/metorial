@@ -18,7 +18,7 @@ export let createTemplate = SlateTool.create(spec, {
       fileUrl: z
         .string()
         .url()
-        .describe('Public HTTP or HTTPS URL that directly returns the template file.'),
+        .describe('Direct public HTTPS template file URL (maximum 100 MiB, no redirects).'),
       filename: z
         .string()
         .min(1)

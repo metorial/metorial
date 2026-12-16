@@ -1,4 +1,5 @@
 import { ServiceError } from '@lowerdeck/error';
+import { downloadPublicFile } from '@slates/public-download';
 import { createAxios } from 'slates';
 import { slackApiError, slackRequestError, slackServiceError } from './errors';
 import type {
@@ -821,7 +822,23 @@ export class SlackClient {
     maxBytes = SLACK_MAX_ATTACHMENT_BYTES
   ): Promise<SlackFileDownload> {
     try {
-      let response = await this.axios.get<ArrayBuffer>(url, {
+      // Private downloads carry the workspace token. Never send it to an external export host.
+      const target = new URL(url);
+      if (
+        target.protocol !== 'https:' ||
+        target.username ||
+        target.password ||
+        target.port ||
+        (!['files.slack.com', 'files.slack-gov.com', 'slack-files.com'].includes(
+          target.hostname
+        ) &&
+          !target.hostname.endsWith('.slack-files.com'))
+      ) {
+        throw slackServiceError('Slack private downloads require an official HTTPS file URL.');
+      }
+      let response = await this.axios.get<ArrayBuffer>(target.href, {
+        maxRedirects: 0,
+        timeout: 30_000,
         responseType: 'arraybuffer',
         maxBodyLength: maxBytes,
         maxContentLength: maxBytes
@@ -847,68 +864,18 @@ export class SlackClient {
     url: string,
     maxBytes = SLACK_MAX_ATTACHMENT_BYTES
   ): Promise<SlackFileDownload> {
-    let parsedUrl: URL;
     try {
-      parsedUrl = new URL(url);
+      const file = await downloadPublicFile(url, { maxBytes });
+      return {
+        content: file.buffer,
+        contentType: file.contentType,
+        contentLength: file.buffer.length
+      };
     } catch {
-      throw slackServiceError('Slack returned an invalid export download URL');
+      throw slackServiceError(
+        'Slack export download failed. Request a fresh direct link and check the file size limit.'
+      );
     }
-    if (parsedUrl.protocol !== 'https:') {
-      throw slackServiceError('Slack export downloads require an HTTPS URL');
-    }
-
-    let response: Response;
-    try {
-      response = await fetch(parsedUrl);
-    } catch {
-      throw slackServiceError('Slack export download failed');
-    }
-    if (!response.ok) {
-      throw slackServiceError(`Slack export download failed: HTTP ${response.status}`);
-    }
-
-    let contentLengthHeader = response.headers.get('content-length');
-    if (contentLengthHeader && /^\d+$/.test(contentLengthHeader)) {
-      let declaredLength = Number(contentLengthHeader);
-      if (!Number.isSafeInteger(declaredLength) || declaredLength > maxBytes) {
-        throw slackServiceError(`Slack export exceeds the ${maxBytes}-byte download limit`);
-      }
-    }
-
-    let reader = response.body?.getReader();
-    if (!reader) {
-      throw slackServiceError('Slack export download did not return a readable body');
-    }
-
-    let chunks: Uint8Array[] = [];
-    let contentLength = 0;
-    try {
-      while (true) {
-        let { done, value } = await reader.read();
-        if (done) break;
-        if (!value) continue;
-
-        contentLength += value.byteLength;
-        if (contentLength > maxBytes) {
-          await reader.cancel();
-          throw slackServiceError(`Slack export exceeds the ${maxBytes}-byte download limit`);
-        }
-        chunks.push(value);
-      }
-    } catch (error) {
-      if (error instanceof ServiceError) throw error;
-      throw slackServiceError('Slack export download failed while reading its content');
-    }
-
-    let content = Buffer.concat(
-      chunks.map(chunk => Buffer.from(chunk)),
-      contentLength
-    );
-    return {
-      content,
-      contentType: response.headers.get('content-type') ?? undefined,
-      contentLength
-    };
   }
 
   async downloadFileById(

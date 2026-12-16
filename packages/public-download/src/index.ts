@@ -36,15 +36,23 @@ function isPublic(address: string) {
   );
 }
 
-type Download = { buffer: Buffer; mimeType: string; url: string };
+type Download = { contentType?: string; buffer: Buffer; mimeType: string; url: string };
 type Options = {
-  maxBytes: number;
-  timeoutMs: number;
+  maxBytes?: number;
+  timeoutMs?: number;
+  accept?: string;
   allowedHosts?: readonly string[];
   upgradeHttp?: boolean;
 };
 
-async function readFile(raw: string, options: Options, signal: AbortSignal) {
+async function readFile(
+  raw: string,
+  options: Options,
+  signal: AbortSignal,
+  mode: 'download' | 'availability'
+) {
+  const maxBytes = options.maxBytes ?? 100 * 1024 * 1024;
+  if (!Number.isSafeInteger(maxBytes) || maxBytes < 0) throw new Error();
   const url = new URL(raw);
   const host = url.hostname;
   if (options.allowedHosts && !options.allowedHosts.includes(host)) throw new Error();
@@ -68,12 +76,16 @@ async function readFile(raw: string, options: Options, signal: AbortSignal) {
     throw new Error();
   const target = addresses.find(record => record.family === 4) ?? addresses[0]!;
   // Connect directly to the vetted address. Preserve the DNS name for TLS and HTTP only.
-  return new Promise<Download>((resolve, reject) => {
+  return new Promise<Download | boolean>((resolve, reject) => {
     const request = get(
       {
         hostname: target.address,
         servername: host,
-        headers: { Host: host, 'Accept-Encoding': 'identity' },
+        headers: {
+          Host: host,
+          Accept: options.accept ?? '*/*',
+          'Accept-Encoding': 'identity'
+        },
         path: url.pathname + url.search,
         agent: false,
         signal
@@ -84,13 +96,18 @@ async function readFile(raw: string, options: Options, signal: AbortSignal) {
           response.destroy();
         };
         response.on('error', reject);
+        if (mode === 'availability') {
+          if (response.statusCode === 200) resolve(true);
+          else if (response.statusCode === 404 || response.statusCode === 202) resolve(false);
+          else return fail();
+          response.destroy();
+          return;
+        }
         const encoding = response.headers['content-encoding'];
         if (
           (encoding && encoding.toLowerCase() !== 'identity') ||
-          !response.statusCode ||
-          response.statusCode < 200 ||
-          response.statusCode >= 300 ||
-          Number(response.headers['content-length']) > options.maxBytes
+          response.statusCode !== 200 ||
+          Number(response.headers['content-length']) > maxBytes
         )
           return fail();
 
@@ -98,18 +115,21 @@ async function readFile(raw: string, options: Options, signal: AbortSignal) {
         const chunks: Buffer[] = [];
         response.on('data', (chunk: Buffer) => {
           size += chunk.length;
-          if (size > options.maxBytes) return fail();
+          if (size > maxBytes) return fail();
           chunks.push(chunk);
         });
-        response.on('end', () =>
+        response.on('end', () => {
+          const declared = response.headers['content-length'];
+          if (declared !== undefined && Number(declared) !== size) return fail();
           resolve({
+            contentType: response.headers['content-type'],
             buffer: Buffer.concat(chunks, size),
             mimeType:
               response.headers['content-type']?.split(';')[0]?.trim() ||
               'application/octet-stream',
             url: url.href
-          })
-        );
+          });
+        });
         response.on('close', () => {
           if (!response.complete) reject(new Error());
         });
@@ -119,12 +139,12 @@ async function readFile(raw: string, options: Options, signal: AbortSignal) {
   });
 }
 
-export async function downloadPublicFile(raw: string, options: Options): Promise<Download> {
+async function requestFile(raw: string, options: Options, mode: 'download' | 'availability') {
   const controller = new AbortController();
-  const timer = setTimeout(() => controller.abort(), options.timeoutMs);
+  const timer = setTimeout(() => controller.abort(), options.timeoutMs ?? 30_000);
   try {
     return await Promise.race([
-      readFile(raw, options, controller.signal),
+      readFile(raw, options, controller.signal, mode),
       new Promise<never>((_, reject) =>
         controller.signal.addEventListener('abort', () => reject(new Error()))
       )
@@ -135,4 +155,18 @@ export async function downloadPublicFile(raw: string, options: Options): Promise
   } finally {
     clearTimeout(timer);
   }
+}
+
+export async function downloadPublicFile(
+  raw: string,
+  options: Options = {}
+): Promise<Download> {
+  const result = await requestFile(raw, options, 'download');
+  if (typeof result === 'boolean') throw new Error('Public file download failed.');
+  return result;
+}
+
+// Poll asynchronous exports without buffering their body or exposing upstream status codes.
+export async function isPublicFileReady(raw: string): Promise<boolean> {
+  return (await requestFile(raw, {}, 'availability')) === true;
 }

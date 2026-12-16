@@ -1,8 +1,8 @@
+import { downloadPublicFile } from '@slates/public-download';
 import {
   buildApiServiceError,
   createApiServiceError,
   createAuthenticatedAxios,
-  createAxios,
   pickDefined
 } from 'slates';
 import { z } from 'zod';
@@ -30,8 +30,6 @@ let workspaceSchema = z.object({
   created: z.string(),
   modified: z.string().nullish()
 });
-
-let downloadHttp = createAxios({ timeout: 30000 });
 
 export interface GeneratePdfParams {
   templateId: string;
@@ -172,11 +170,7 @@ export class PdflessClient {
 
   async downloadPdf(url: string): Promise<Buffer> {
     try {
-      let response = await downloadHttp.get<ArrayBuffer>(url, {
-        responseType: 'arraybuffer',
-        headers: { Accept: 'application/pdf' }
-      });
-      let content = Buffer.from(response.data);
+      const { buffer: content } = await downloadPublicFile(url, { accept: 'application/pdf' });
       if (!content.subarray(0, 1024).includes(Buffer.from('%PDF-'))) {
         throw createApiServiceError(
           'The generated PDF could not be downloaded. Use the returned URL before it expires.',

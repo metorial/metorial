@@ -1,7 +1,7 @@
 import { EventEmitter } from 'node:events';
 import { Readable } from 'node:stream';
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
-import { downloadPublicFile } from './index';
+import { downloadPublicFile, isPublicFileReady } from './index';
 
 const { lookup, get } = vi.hoisted(() => ({ lookup: vi.fn(), get: vi.fn() }));
 vi.mock('node:dns/promises', () => ({ lookup }));
@@ -131,4 +131,41 @@ it('rejects compressed content instead of treating it as document bytes', async 
   const response = respond(200, ['file'], { 'content-encoding': 'gzip' });
   await expect(downloadPublicFile(url, options)).rejects.toThrow(failure);
   expect(response.destroyed).toBe(true);
+});
+
+it.each([
+  [200, true],
+  [202, false],
+  [404, false]
+] as const)('checks readiness at HTTP %i without reading the body', async (status, ready) => {
+  const response = respond(status);
+  expect(await isPublicFileReady(url)).toBe(ready);
+  expect(response.destroyed).toBe(true);
+  expect(response.readableDidRead).toBe(false);
+});
+
+it('applies the same address and redirect checks to readiness requests', async () => {
+  lookup.mockResolvedValueOnce([{ address: '10.0.0.1', family: 4 }]);
+  await expect(isPublicFileReady(url)).rejects.toThrow(failure);
+  expect(get).not.toHaveBeenCalled();
+  respond(302);
+  await expect(isPublicFileReady(url)).rejects.toThrow(failure);
+  expect(get).toHaveBeenCalledTimes(1);
+});
+
+it('rejects partial, incomplete and oversized downloads with default limits', async () => {
+  respond(206);
+  await expect(downloadPublicFile(url)).rejects.toThrow(failure);
+  respond(200, ['file'], { 'content-length': '5' });
+  await expect(downloadPublicFile(url)).rejects.toThrow(failure);
+  respond(200, [], { 'content-length': String(100 * 1024 * 1024 + 1) });
+  await expect(downloadPublicFile(url)).rejects.toThrow(failure);
+});
+
+it('preserves the full content type and explicit Accept header', async () => {
+  respond(200, ['file'], { 'content-type': 'text/plain; charset=utf-8' });
+  const file = await downloadPublicFile(url, { accept: 'text/plain' });
+  expect(file.contentType).toBe('text/plain; charset=utf-8');
+  expect(file.mimeType).toBe('text/plain');
+  expect(get.mock.calls[0]?.[0].headers.Accept).toBe('text/plain');
 });

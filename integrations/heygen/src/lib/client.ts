@@ -1,11 +1,9 @@
+import { downloadPublicFile } from '@slates/public-download';
 import {
   buildApiServiceError,
   createApiServiceError,
   createAuthenticatedAxios,
-  createAxios,
-  getResponseHeaderValue,
-  pickDefined,
-  requestAxios
+  pickDefined
 } from 'slates';
 import { z } from 'zod';
 
@@ -634,27 +632,15 @@ export class HeyGenClient {
 
   async uploadAsset(params: { url: string; type?: string }) {
     const source = new URL(params.url);
-    if (!['https:', 'http:'].includes(source.protocol)) {
-      throw createApiServiceError('Asset URLs must use HTTP or HTTPS.');
-    }
-    const download = await requestAxios(
-      'asset download',
-      () =>
-        createAxios({ timeout: 120_000, maxContentLength: 32 * 1024 * 1024 }).get<ArrayBuffer>(
-          params.url,
-          { responseType: 'arraybuffer' }
-        ),
-      (error, operation) =>
-        buildApiServiceError(error, {
-          parent: {},
-          providerLabel: 'HeyGen',
-          reason: 'heygen_api_error',
-          operation
-        })
-    );
-    const mimeType =
-      getResponseHeaderValue(download.headers, 'content-type')?.split(';')[0] ||
-      'application/octet-stream';
+    const download = await downloadPublicFile(params.url, {
+      timeoutMs: 120_000,
+      maxBytes: 32 * 1024 * 1024
+    }).catch(() => {
+      throw createApiServiceError(
+        'Provide a direct public HTTPS asset URL without credentials or redirects (maximum 32 MiB).'
+      );
+    });
+    const mimeType = download.mimeType;
     if (
       params.type &&
       mimeType !== 'application/octet-stream' &&
@@ -679,7 +665,7 @@ export class HeyGenClient {
       fileName += `.${extensions[mimeType]}`;
     form.append(
       'file',
-      new Blob([new Uint8Array(download.data)], { type: mimeType }),
+      new Blob([new Uint8Array(download.buffer)], { type: mimeType }),
       fileName
     );
     const result = await this.request(

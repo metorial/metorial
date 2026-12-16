@@ -1,3 +1,4 @@
+import { downloadPublicFile } from '@slates/public-download';
 import { buildApiServiceError, createApiServiceError, createAxios } from 'slates';
 
 let REGION_BASE_URLS: Record<string, string> = {
@@ -34,28 +35,19 @@ let validateGeneration = (params: CreatePdfParams | CreateImageParams) => {
 // Signed file URLs cannot be renewed through the documented API. Download them
 // once during generation rather than re-running a billable generation on refresh.
 export let downloadGeneratedFile = async (url: string) => {
-  if (!/^https?:\/\//i.test(url)) {
-    throw createApiServiceError('CraftMyPDF did not return a valid download URL.');
-  }
   try {
-    let response = await fetch(url, { signal: AbortSignal.timeout(100_000) });
-    if (!response.ok) {
-      throw createApiServiceError(
-        `CraftMyPDF file download failed (HTTP ${response.status}). Generate the file again.`,
-        { upstreamStatus: response.status }
-      );
-    }
+    const file = await downloadPublicFile(url, { timeoutMs: 100_000 });
     if (
-      !response.body ||
-      /(?:text\/html|application\/json|application\/xml|text\/xml)/i.test(
-        response.headers.get('content-type') ?? ''
-      )
+      !file.buffer.length ||
+      /(?:text\/html|application\/json|application\/xml|text\/xml)/i.test(file.mimeType)
     ) {
       throw createApiServiceError(
         'CraftMyPDF returned an unexpected response instead of the generated file. Generate the file again.'
       );
     }
-    return response;
+    return new Response(new Uint8Array(file.buffer), {
+      headers: { 'Content-Type': file.mimeType }
+    });
   } catch (error) {
     throw buildApiServiceError(error, {
       providerLabel: 'CraftMyPDF',

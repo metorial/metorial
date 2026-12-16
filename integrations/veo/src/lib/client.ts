@@ -1,3 +1,4 @@
+import { downloadPublicFile } from '@slates/public-download';
 import { buildApiServiceError, createApiServiceError, createAuthenticatedAxios } from 'slates';
 import { z } from 'zod';
 
@@ -91,21 +92,13 @@ export class Client {
   }
 
   async downloadVideo(url: string) {
-    let parsedUrl = z.url().safeParse(url);
-    if (!parsedUrl.success || !url.startsWith('https://')) {
-      throw createApiServiceError('VEO returned an invalid video download URL.');
-    }
-    let downloads = createAuthenticatedAxios({
-      contentType: false,
-      timeout: 120_000,
-      errorAdapter: error =>
-        buildApiServiceError(error, {
-          providerLabel: 'VEO',
-          operation: 'video download',
-          reason: 'veo_download_error'
-        })
+    return downloadPublicFile(url, { timeoutMs: 120_000 }).catch(error => {
+      throw buildApiServiceError(error, {
+        providerLabel: 'VEO',
+        operation: 'video download',
+        reason: 'veo_download_error'
+      });
     });
-    return downloads.get(url, { responseType: 'stream' });
   }
 
   async getVideoTranscript(videoId: string) {

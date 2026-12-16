@@ -718,7 +718,7 @@
     },
     "integrations/api2pdf": {
       "name": "@slates-integrations/api2pdf",
-      "version": "0.2.0",
+      "version": "0.2.1",
       "dependencies": {
         "@lowerdeck/error": "^1.1.0",
         "@types/node": "^20",
@@ -730,6 +730,12 @@
         "typescript": "^5",
         "vitest": "^3.1.2",
       },
+      "peerDependencies": {
+        "@slates/public-download": "1.0.0",
+      },
+      "optionalPeers": [
+        "@slates/public-download",
+      ],
     },
     "integrations/apiflash": {
       "name": "@slates-integrations/apiflash",
@@ -3015,7 +3021,7 @@
     },
     "integrations/context-dev": {
       "name": "@slates-integrations/context-dev",
-      "version": "0.1.0-rc.1",
+      "version": "0.1.0",
       "dependencies": {
         "@lowerdeck/error": "^1.1.0",
         "@types/node": "^20",
@@ -3027,6 +3033,12 @@
         "typescript": "^5",
         "vitest": "^3.2.4",
       },
+      "peerDependencies": {
+        "@slates/public-download": "1.0.0",
+      },
+      "optionalPeers": [
+        "@slates/public-download",
+      ],
     },
     "integrations/control-d": {
       "name": "@slates-integrations/control-d",
@@ -3175,7 +3187,7 @@
     },
     "integrations/craftmypdf": {
       "name": "@slates-integrations/craftmypdf",
-      "version": "0.3.0",
+      "version": "0.3.1",
       "dependencies": {
         "@types/node": "^20",
         "slates": "1.0.0-rc.28",
@@ -3184,6 +3196,12 @@
       "devDependencies": {
         "typescript": "^5",
       },
+      "peerDependencies": {
+        "@slates/public-download": "1.0.0",
+      },
+      "optionalPeers": [
+        "@slates/public-download",
+      ],
     },
     "integrations/crisp": {
       "name": "@slates-integrations/crisp",
@@ -3304,7 +3322,7 @@
     },
     "integrations/customer-io": {
       "name": "@slates-integrations/customerio",
-      "version": "0.2.2",
+      "version": "0.2.3",
       "dependencies": {
         "@lowerdeck/error": "^1.1.0",
         "@types/node": "^20",
@@ -3316,6 +3334,12 @@
         "typescript": "^5",
         "vitest": "^3.1.2",
       },
+      "peerDependencies": {
+        "@slates/public-download": "1.0.0",
+      },
+      "optionalPeers": [
+        "@slates/public-download",
+      ],
     },
     "integrations/customgpt": {
       "name": "@slates-integrations/customgpt",
@@ -3921,7 +3945,7 @@
     },
     "integrations/docugenerate": {
       "name": "@slates-integrations/docugenerate",
-      "version": "0.3.0",
+      "version": "0.3.1",
       "dependencies": {
         "@types/node": "^20",
         "slates": "1.0.0-rc.28",
@@ -3930,6 +3954,12 @@
       "devDependencies": {
         "typescript": "^5",
       },
+      "peerDependencies": {
+        "@slates/public-download": "1.0.0",
+      },
+      "optionalPeers": [
+        "@slates/public-download",
+      ],
     },
     "integrations/documenso": {
       "name": "@slates-integrations/documenso",
@@ -3960,7 +3990,7 @@
     },
     "integrations/docupilot": {
       "name": "@slates-integrations/docupilot",
-      "version": "0.3.0",
+      "version": "0.3.1",
       "dependencies": {
         "@types/node": "^20",
         "slates": "1.0.0-rc.28",
@@ -3969,6 +3999,12 @@
       "devDependencies": {
         "typescript": "^5",
       },
+      "peerDependencies": {
+        "@slates/public-download": "1.0.0",
+      },
+      "optionalPeers": [
+        "@slates/public-download",
+      ],
     },
     "integrations/docupost": {
       "name": "@slates-integrations/docupost",
@@ -4247,7 +4283,7 @@
     },
     "integrations/dynapictures": {
       "name": "@slates-integrations/dynapictures",
-      "version": "0.3.0",
+      "version": "0.3.1",
       "dependencies": {
         "@types/node": "^20",
         "slates": "1.0.0-rc.28",
@@ -4256,6 +4292,12 @@
       "devDependencies": {
         "typescript": "^5",
       },
+      "peerDependencies": {
+        "@slates/public-download": "1.0.0",
+      },
+      "optionalPeers": [
+        "@slates/public-download",
+      ],
     },
     "integrations/e2b": {
       "name": "@slates-integrations/e2b",
@@ -4770,7 +4812,7 @@
     },
     "integrations/fal-ai": {
       "name": "@slates-integrations/falai",
-      "version": "0.2.2",
+      "version": "0.2.3",
       "dependencies": {
         "@types/node": "^20",
         "slates": "1.0.0-rc.25",
@@ -4781,6 +4823,12 @@
         "typescript": "^5",
         "vitest": "^3.1.2",
       },
+      "peerDependencies": {
+        "@slates/public-download": "1.0.0",
+      },
+      "optionalPeers": [
+        "@slates/public-download",
+      ],
     },
     "integrations/faraday": {
       "name": "@slates-integrations/faraday",
@@ -4809,7 +4857,7 @@
     },
     "integrations/feathery": {
       "name": "@slates-integrations/feathery",
-      "version": "0.3.0",
+      "version": "0.3.1",
       "dependencies": {
         "@types/node": "^20",
         "slates": "1.0.0-rc.28",
@@ -4818,6 +4866,12 @@
       "devDependencies": {
         "typescript": "^5",
       },
+      "peerDependencies": {
+        "@slates/public-download": "1.0.0",
+      },
+      "optionalPeers": [
+        "@slates/public-download",
+      ],
     },
     "integrations/felt": {
       "name": "@slates-integrations/felt",
@@ -4884,7 +4938,7 @@
     },
     "integrations/files-com": {
       "name": "@slates-integrations/filescom",
-      "version": "0.3.1",
+      "version": "0.3.2",
       "dependencies": {
         "@lowerdeck/error": "^1.0.5",
         "@types/node": "^20",
@@ -4896,10 +4950,16 @@
         "typescript": "^5",
         "vitest": "^3.2.4",
       },
+      "peerDependencies": {
+        "@slates/public-download": "1.0.0",
+      },
+      "optionalPeers": [
+        "@slates/public-download",
+      ],
     },
     "integrations/fillout-forms": {
       "name": "@slates-integrations/fillout-forms",
-      "version": "0.3.1",
+      "version": "0.3.2",
       "dependencies": {
         "@lowerdeck/error": "^1.0.5",
         "@types/node": "^20",
@@ -4911,6 +4971,12 @@
         "typescript": "^5",
         "vitest": "^3.2.4",
       },
+      "peerDependencies": {
+        "@slates/public-download": "1.0.0",
+      },
+      "optionalPeers": [
+        "@slates/public-download",
+      ],
     },
     "integrations/finage": {
       "name": "@slates-integrations/finage",
@@ -4926,7 +4992,7 @@
     },
     "integrations/finago": {
       "name": "@slates-integrations/finago",
-      "version": "0.1.0-rc.6",
+      "version": "0.1.0",
       "dependencies": {
         "@lowerdeck/error": "^1.1.0",
         "@types/node": "^20",
@@ -4938,6 +5004,12 @@
         "typescript": "^5",
         "vitest": "^3.1.2",
       },
+      "peerDependencies": {
+        "@slates/public-download": "1.0.0",
+      },
+      "optionalPeers": [
+        "@slates/public-download",
+      ],
     },
     "integrations/findymail": {
       "name": "@slates-integrations/findymail",
@@ -6155,7 +6227,7 @@
     },
     "integrations/google-slides": {
       "name": "@slates-integrations/google-slides",
-      "version": "0.2.5",
+      "version": "0.2.6",
       "dependencies": {
         "@types/node": "^20",
         "slates": "1.0.0-rc.36",
@@ -6168,9 +6240,11 @@
       },
       "peerDependencies": {
         "@slates/oauth-google": "1.0.9",
+        "@slates/public-download": "1.0.0",
       },
       "optionalPeers": [
         "@slates/oauth-google",
+        "@slates/public-download",
       ],
     },
     "integrations/google-tag-manager": {
@@ -6627,7 +6701,7 @@
     },
     "integrations/heygen": {
       "name": "@slates-integrations/heygen",
-      "version": "0.2.1",
+      "version": "0.2.2",
       "dependencies": {
         "@types/node": "^20",
         "slates": "1.0.0-rc.25",
@@ -6636,6 +6710,12 @@
       "devDependencies": {
         "typescript": "^5",
       },
+      "peerDependencies": {
+        "@slates/public-download": "1.0.0",
+      },
+      "optionalPeers": [
+        "@slates/public-download",
+      ],
     },
     "integrations/heyreach": {
       "name": "@slates-integrations/heyreach",
@@ -7333,7 +7413,7 @@
     },
     "integrations/jigsawstack": {
       "name": "@slates-integrations/jigsawstack",
-      "version": "0.3.0",
+      "version": "0.3.1",
       "dependencies": {
         "@types/node": "^20",
         "slates": "1.0.0-rc.28",
@@ -7342,6 +7422,12 @@
       "devDependencies": {
         "typescript": "^5",
       },
+      "peerDependencies": {
+        "@slates/public-download": "1.0.0",
+      },
+      "optionalPeers": [
+        "@slates/public-download",
+      ],
     },
     "integrations/jira": {
       "name": "@slates-integrations/jira",
@@ -9419,7 +9505,7 @@
     },
     "integrations/ocrspace": {
       "name": "@slates-integrations/ocrspace",
-      "version": "0.2.0",
+      "version": "0.2.1",
       "dependencies": {
         "@lowerdeck/error": "^1.1.0",
         "@types/node": "^20",
@@ -9429,6 +9515,12 @@
       "devDependencies": {
         "typescript": "^5",
       },
+      "peerDependencies": {
+        "@slates/public-download": "1.0.0",
+      },
+      "optionalPeers": [
+        "@slates/public-download",
+      ],
     },
     "integrations/odoo": {
       "name": "@slates-integrations/odoo",
@@ -10027,7 +10119,7 @@
     },
     "integrations/pdf-co": {
       "name": "@slates-integrations/pdfco",
-      "version": "0.2.0",
+      "version": "0.2.1",
       "dependencies": {
         "@lowerdeck/error": "^1.1.0",
         "@types/node": "^20",
@@ -10037,6 +10129,12 @@
       "devDependencies": {
         "typescript": "^5",
       },
+      "peerDependencies": {
+        "@slates/public-download": "1.0.0",
+      },
+      "optionalPeers": [
+        "@slates/public-download",
+      ],
     },
     "integrations/pdf4me": {
       "name": "@slates-integrations/pdf4me",
@@ -10055,7 +10153,7 @@
     },
     "integrations/pdfless": {
       "name": "@slates-integrations/pdfless",
-      "version": "0.3.0",
+      "version": "0.3.1",
       "dependencies": {
         "@types/node": "^20",
         "slates": "1.0.0-rc.28",
@@ -10064,10 +10162,16 @@
       "devDependencies": {
         "typescript": "^5",
       },
+      "peerDependencies": {
+        "@slates/public-download": "1.0.0",
+      },
+      "optionalPeers": [
+        "@slates/public-download",
+      ],
     },
     "integrations/pdfmonkey": {
       "name": "@slates-integrations/pdfmonkey",
-      "version": "0.2.0",
+      "version": "0.2.1",
       "dependencies": {
         "@lowerdeck/error": "^1.1.0",
         "@types/node": "^20",
@@ -10079,6 +10183,12 @@
         "typescript": "^5",
         "vitest": "^3.1.2",
       },
+      "peerDependencies": {
+        "@slates/public-download": "1.0.0",
+      },
+      "optionalPeers": [
+        "@slates/public-download",
+      ],
     },
     "integrations/pendo": {
       "name": "@slates-integrations/pendo",
@@ -10902,7 +11012,7 @@
     },
     "integrations/ragic": {
       "name": "@slates-integrations/ragic",
-      "version": "0.3.0",
+      "version": "0.3.1",
       "dependencies": {
         "@types/node": "^20",
         "slates": "1.0.0-rc.28",
@@ -10911,6 +11021,12 @@
       "devDependencies": {
         "typescript": "^5",
       },
+      "peerDependencies": {
+        "@slates/public-download": "1.0.0",
+      },
+      "optionalPeers": [
+        "@slates/public-download",
+      ],
     },
     "integrations/ragie": {
       "name": "@slates-integrations/ragie",
@@ -10993,7 +11109,7 @@
     },
     "integrations/recallai": {
       "name": "@slates-integrations/recallai",
-      "version": "0.2.3",
+      "version": "0.2.4",
       "dependencies": {
         "@types/node": "^20",
         "slates": "1.0.0-rc.25",
@@ -11002,6 +11118,12 @@
       "devDependencies": {
         "typescript": "^5",
       },
+      "peerDependencies": {
+        "@slates/public-download": "1.0.0",
+      },
+      "optionalPeers": [
+        "@slates/public-download",
+      ],
     },
     "integrations/recruitee": {
       "name": "@slates-integrations/recruitee",
@@ -12425,7 +12547,7 @@
     },
     "integrations/slack": {
       "name": "@slates-integrations/slack",
-      "version": "0.3.21",
+      "version": "0.3.22",
       "dependencies": {
         "@lowerdeck/error": "^1.1.0",
         "@slates/adapter-chat": "1.0.0-rc.18",
@@ -12439,6 +12561,12 @@
         "typescript": "^5",
         "vitest": "^3.1.2",
       },
+      "peerDependencies": {
+        "@slates/public-download": "1.0.0",
+      },
+      "optionalPeers": [
+        "@slates/public-download",
+      ],
     },
     "integrations/slite": {
       "name": "@slates-integrations/slite",
@@ -12495,7 +12623,7 @@
     },
     "integrations/smugmug": {
       "name": "@slates-integrations/smugmug",
-      "version": "0.3.0",
+      "version": "0.3.1",
       "dependencies": {
         "@types/node": "^20",
         "slates": "1.0.0-rc.28",
@@ -12504,6 +12632,12 @@
       "devDependencies": {
         "typescript": "^5",
       },
+      "peerDependencies": {
+        "@slates/public-download": "1.0.0",
+      },
+      "optionalPeers": [
+        "@slates/public-download",
+      ],
     },
     "integrations/snapchat": {
       "name": "@slates-integrations/snapchat",
@@ -14193,7 +14327,7 @@
     },
     "integrations/veo": {
       "name": "@slates-integrations/veo",
-      "version": "0.3.0",
+      "version": "0.3.1",
       "dependencies": {
         "@types/node": "^20",
         "slates": "1.0.0-rc.28",
@@ -14202,6 +14336,12 @@
       "devDependencies": {
         "typescript": "^5",
       },
+      "peerDependencies": {
+        "@slates/public-download": "1.0.0",
+      },
+      "optionalPeers": [
+        "@slates/public-download",
+      ],
     },
     "integrations/vercel": {
       "name": "@slates-integrations/vercel",
@@ -14682,7 +14822,7 @@
     },
     "integrations/wordpress": {
       "name": "@slates-integrations/wordpress",
-      "version": "0.3.2",
+      "version": "0.3.3",
       "dependencies": {
         "@lowerdeck/error": "^1.1.0",
         "@types/node": "^20",
@@ -14694,6 +14834,12 @@
         "typescript": "^5",
         "vitest": "^3.1.2",
       },
+      "peerDependencies": {
+        "@slates/public-download": "1.0.0",
+      },
+      "optionalPeers": [
+        "@slates/public-download",
+      ],
     },
     "integrations/workable": {
       "name": "@slates-integrations/workable",

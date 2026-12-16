@@ -1,9 +1,4 @@
-import {
-  createApiServiceError,
-  getResponseHeaderValue,
-  isApiErrorRecord,
-  SlateTool
-} from 'slates';
+import { createApiServiceError, isApiErrorRecord, SlateTool } from 'slates';
 import { z } from 'zod';
 import { Client } from '../lib/client';
 import { spec } from '../spec';
@@ -11,7 +6,7 @@ import { spec } from '../spec';
 export let getVideoDownload = SlateTool.create(spec, {
   name: 'Get Video Download',
   key: 'get_video_download',
-  description: `Download a transcoded VEO video in its available resolutions and retrieve the original download token details. The video must have finished transcoding.`,
+  description: `Download a transcoded VEO video in its available resolutions and retrieve the original download token details. The video must have finished transcoding. Each download is limited to 100 MiB.`,
   tags: {
     readOnly: true
   }
@@ -48,10 +43,13 @@ export let getVideoDownload = SlateTool.create(spec, {
         );
       }
       let download = await client.downloadVideo(url);
+      const mimeType = download.contentType ?? 'video/mp4';
       await ctx.addAttachment({
         type: 'content',
-        content: download.data,
-        mimeType: getResponseHeaderValue(download.headers, 'content-type') ?? 'video/mp4'
+        content: new Response(new Uint8Array(download.buffer), {
+          headers: { 'Content-Type': mimeType }
+        }),
+        mimeType
       });
     }
 

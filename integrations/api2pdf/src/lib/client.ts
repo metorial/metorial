@@ -1,5 +1,6 @@
+import { downloadPublicFile } from '@slates/public-download';
 import { createAxios } from 'slates';
-import { api2PdfApiError, api2PdfServiceError } from './errors';
+import { api2PdfApiError } from './errors';
 import type {
   AnyToPdfParams,
   Api2PdfFileAttachment,
@@ -516,32 +517,12 @@ export class Api2PdfClient {
   }
 
   async downloadFile(fileUrl: string): Promise<Api2PdfFileAttachment> {
-    let response: globalThis.Response;
-
-    try {
-      response = await fetch(fileUrl);
-    } catch (error) {
+    const { buffer: bytes, mimeType } = await downloadPublicFile(fileUrl).catch(error => {
       throw api2PdfApiError(error, 'generated file download');
-    }
-
-    if (!response.ok) {
-      throw api2PdfServiceError(
-        `API2PDF generated file download failed: HTTP ${response.status} ${response.statusText}`
-      );
-    }
-
-    let contentType = response.headers.get('content-type')?.split(';')[0]?.trim();
-    let bytes: Buffer;
-
-    try {
-      bytes = Buffer.from(await response.arrayBuffer());
-    } catch (error) {
-      throw api2PdfApiError(error, 'generated file download');
-    }
-
+    });
     return {
       contentBase64: bytes.toString('base64'),
-      mimeType: contentType || 'application/octet-stream',
+      mimeType,
       byteLength: bytes.byteLength
     };
   }

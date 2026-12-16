@@ -204,7 +204,7 @@ export let uploadImageTool = SlateTool.create(spec, {
   key: 'upload_image_from_url',
   description: `Upload an image or video to a SmugMug album from an external URL. The file is downloaded from the URL and uploaded to the specified album. Optionally set title, caption, keywords, and other metadata during upload.`,
   constraints: [
-    'The source URL must be directly accessible over HTTP or HTTPS without redirects or embedded credentials.',
+    'The source URL must be directly accessible over HTTPS (maximum 100 MiB) without redirects or embedded credentials.',
     'The file format and size must be supported by the destination SmugMug account.'
   ],
   tags: {

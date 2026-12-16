@@ -1,4 +1,4 @@
-import { getResponseHeaderValue, SlateTool } from 'slates';
+import { SlateTool } from 'slates';
 import { z } from 'zod';
 import { Client } from '../lib/client';
 import { spec } from '../spec';
@@ -51,10 +51,10 @@ export let generateDocument = SlateTool.create(spec, {
 
     if (result.file_url) {
       let download = await client.downloadGeneratedDocument(result.file_url);
-      let contentType = getResponseHeaderValue(download.headers, 'content-type');
+      let contentType = download.contentType;
       await ctx.addAttachment({
         type: 'content',
-        content: new Response(new Uint8Array(download.data), {
+        content: new Response(new Uint8Array(download.buffer), {
           headers: contentType ? { 'Content-Type': contentType } : {}
         }),
         filename: result.file_name ?? undefined

@@ -14,5 +14,13 @@
   "devDependencies": {
     "typescript": "^5"
   },
-  "version": "0.2.1"
+  "version": "0.2.2",
+  "peerDependencies": {
+    "@slates/public-download": "1.0.0"
+  },
+  "peerDependenciesMeta": {
+    "@slates/public-download": {
+      "optional": true
+    }
+  }
 }

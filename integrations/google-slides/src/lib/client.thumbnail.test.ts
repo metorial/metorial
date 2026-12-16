@@ -20,11 +20,18 @@ let loadClient = async () => {
     return { ...actual, createAxios: createAxiosMock };
   });
 
+  vi.doMock('@slates/public-download', () => ({
+    downloadPublicFile: async (url: string) => {
+      const response = await downloadGet(url);
+      return { buffer: response.data, contentType: response.headers['content-type'] };
+    }
+  }));
   return await import('./client');
 };
 
 afterEach(() => {
   vi.doUnmock('slates');
+  vi.doUnmock('@slates/public-download');
   vi.resetModules();
 });
 
@@ -60,10 +67,9 @@ describe('SlidesClient getPageThumbnail', () => {
       baseURL: 'https://slides.googleapis.com/v1',
       headers: { Authorization: 'Bearer oauth-token' }
     });
-    expect(createAxiosMock).toHaveBeenNthCalledWith(2);
+    expect(createAxiosMock).toHaveBeenCalledTimes(1);
     expect(downloadGet).toHaveBeenCalledWith(
-      'https://lh3.googleusercontent.com/thumbnail?token=signed',
-      { responseType: 'arraybuffer' }
+      'https://lh3.googleusercontent.com/thumbnail?token=signed'
     );
     expect(result).toEqual({
       width: 1600,

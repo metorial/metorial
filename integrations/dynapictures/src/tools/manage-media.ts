@@ -164,7 +164,11 @@ export let uploadMediaAsset = SlateTool.create(spec, {
       workspaceId: z
         .string()
         .describe('Workspace ID. Call list_workspaces to discover available workspaces.'),
-      fileUrl: z.url().describe('Public URL returning image bytes with an image Content-Type'),
+      fileUrl: z
+        .url()
+        .describe(
+          'Direct public HTTPS image URL (maximum 100 MiB, no redirects). Requires an image Content-Type.'
+        ),
       filename: z.string().describe('Filename for the uploaded image, including its extension')
     })
   )

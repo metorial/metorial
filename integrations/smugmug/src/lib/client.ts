@@ -1,5 +1,6 @@
+import { downloadPublicFile } from '@slates/public-download';
 import crypto from 'crypto';
-import { createApiServiceError, createAxios, getResponseHeaderValue } from 'slates';
+import { createApiServiceError, createAxios } from 'slates';
 import { redactCredentials, requireRecord, requireString, smugMugError } from './errors';
 import { buildOAuth1Header, type OAuth1Credentials } from './oauth1';
 
@@ -426,22 +427,20 @@ export class Client {
     try {
       source = new URL(sourceUrl);
     } catch {
-      throw createApiServiceError('Use a publicly accessible HTTP or HTTPS source URL.', {
+      throw createApiServiceError('Use a publicly accessible HTTPS source URL.', {
         reason: 'invalid_source_url'
       });
     }
-    if (!['http:', 'https:'].includes(source.protocol) || source.username || source.password) {
+    if (source.protocol !== 'https:' || source.username || source.password) {
       throw createApiServiceError(
-        'Use a publicly accessible HTTP or HTTPS source URL without embedded credentials.',
+        'Use a publicly accessible HTTPS source URL without embedded credentials.',
         { reason: 'invalid_source_url' }
       );
     }
     try {
       let httpClient = createAxios({ maxRedirects: 0 });
-      let imageResponse = await httpClient.get(source.toString(), {
-        responseType: 'arraybuffer'
-      });
-      let imageBuffer = Buffer.from(imageResponse.data);
+      const imageResponse = await downloadPublicFile(source.href);
+      const imageBuffer = imageResponse.buffer;
       if (!imageBuffer.length) {
         throw createApiServiceError('The source URL returned an empty file.', {
           reason: 'invalid_source_file'
@@ -449,9 +448,7 @@ export class Client {
       }
       let headers: Record<string, string> = {
         Authorization: this.getAuthHeader('POST', uploadUrl),
-        'Content-Type':
-          getResponseHeaderValue(imageResponse.headers, 'content-type') ||
-          'application/octet-stream',
+        'Content-Type': imageResponse.contentType || 'application/octet-stream',
         'Content-Length': String(imageBuffer.length),
         'Content-MD5': crypto.createHash('md5').update(imageBuffer).digest('base64'),
         'X-Smug-AlbumUri': albumUri,

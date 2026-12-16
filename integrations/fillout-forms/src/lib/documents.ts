@@ -1,3 +1,4 @@
+import { downloadPublicFile } from '@slates/public-download';
 import { createApiServiceError } from 'slates';
 import { httpsUrl, privacy } from './validation';
 
@@ -8,68 +9,22 @@ export async function documentContent(
   maximumBytes = limit
 ): Promise<{ content: Buffer; mimeType: string }> {
   const source = httpsUrl(url);
-  let response: Response;
-  try {
-    response = await fetch(source, { redirect: 'error', signal: AbortSignal.timeout(30000) });
-  } catch {
+  const { buffer: bytes, mimeType: nativeMime } = await downloadPublicFile(source.href, {
+    maxBytes: maximumBytes
+  }).catch(() => {
     throw createApiServiceError(
-      'The submission document could not be downloaded safely. Retrieve the exact submission again for its current document link.',
+      'The document could not be downloaded safely within the 64 MiB limit. Retrieve the exact submission again for its current document link.',
       { parent: {} }
     );
-  }
-  if (response.status !== 200) {
-    await response.body?.cancel();
-    throw createApiServiceError(
-      'The document download was not accepted. Retrieve the exact submission again; interactive login URLs are unsupported.',
-      { upstreamStatus: response.status, parent: {} }
-    );
-  }
-  const declared = response.headers.get('content-length');
-  if (declared && /^\d+$/.test(declared) && Number(declared) > maximumBytes) {
-    await response.body?.cancel();
-    throw createApiServiceError(
-      'The document exceeds the 64 MiB download limit. Use its provider link instead.',
-      { parent: {} }
-    );
-  }
-  const reader = response.body?.getReader();
-  if (!reader)
-    throw createApiServiceError('The document download has no content.', { parent: {} });
-  let size = 0;
-  const chunks: Uint8Array[] = [];
-  try {
-    while (true) {
-      const part = await reader.read();
-      if (part.done) break;
-      size += part.value.byteLength;
-      if (size > maximumBytes)
-        throw createApiServiceError(
-          'The document exceeds the 64 MiB download limit. Use its provider link instead.',
-          { parent: {} }
-        );
-      chunks.push(part.value);
-    }
-    if (!size || (declared && /^\d+$/.test(declared) && Number(declared) !== size))
-      throw createApiServiceError(
-        'The document download was empty or incomplete. Retrieve the submission again before retrying.',
-        { parent: {} }
-      );
-  } catch {
-    await reader.cancel().catch(() => undefined);
-    throw createApiServiceError(
-      'The document could not be read within the 64 MiB limit. Use its current provider link or retry with a smaller document.',
-      { parent: {} }
-    );
-  } finally {
-    reader.releaseLock();
-  }
-  const bytes = Buffer.concat(chunks);
+  });
+  if (!bytes.length)
+    throw createApiServiceError('The document download was empty.', { parent: {} });
   if (privacy(bytes.toString('utf8'), secrets) !== bytes.toString('utf8'))
     throw createApiServiceError(
       'The document contains authentication data and cannot be delivered.',
       { parent: {} }
     );
-  const nativeMime = response.headers.get('content-type')?.split(';')[0]?.trim();
+
   if (
     nativeMime &&
     ['text/html', 'application/xhtml+xml'].includes(nativeMime.toLowerCase())

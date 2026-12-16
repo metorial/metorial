@@ -10,7 +10,7 @@ export let uploadFile = SlateTool.create(spec, {
 The uploaded file can then be referenced by its CDN URL in model inference requests.
 Useful for providing input images, audio, or video files to Fal.ai models.`,
   instructions: [
-    'The sourceUrl must be a publicly accessible URL.',
+    'The sourceUrl must be a direct public HTTPS URL without embedded credentials or redirects.',
     'The basename of targetPath supplies the uploaded filename; the CDN assigns its own storage location. Files expire after expiresInSeconds (default one hour).'
   ],
   tags: {
@@ -21,8 +21,8 @@ Useful for providing input images, audio, or video files to Fal.ai models.`,
     z.object({
       sourceUrl: z
         .url()
-        .regex(/^https?:\/\//)
-        .describe('Publicly accessible URL of the file to upload'),
+        .regex(/^https:\/\//)
+        .describe('Publicly accessible HTTPS URL of the file to upload'),
       targetPath: z
         .string()
         .min(1)

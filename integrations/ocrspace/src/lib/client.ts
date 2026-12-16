@@ -1,5 +1,5 @@
-import { Buffer } from 'node:buffer';
-import { createAxios, getResponseHeaderValue } from 'slates';
+import { downloadPublicFile } from '@slates/public-download';
+import { createAxios } from 'slates';
 import { ocrspaceApiError, ocrspaceUpstreamError } from './errors';
 
 export interface OcrParseOptions {
@@ -112,16 +112,6 @@ let normalizeErrorMessage = (value: string[] | string | null | undefined) => {
   return value || null;
 };
 
-let toBuffer = (value: unknown) => {
-  if (Buffer.isBuffer(value)) return value;
-  if (value instanceof ArrayBuffer) return Buffer.from(value);
-  if (ArrayBuffer.isView(value)) {
-    return Buffer.from(value.buffer, value.byteOffset, value.byteLength);
-  }
-  if (typeof value === 'string') return Buffer.from(value);
-  return Buffer.alloc(0);
-};
-
 let normalizeOverlayWord = (word: RawTextOverlayWord): TextOverlayWord => ({
   wordText: word.WordText,
   left: word.Left,
@@ -167,7 +157,6 @@ let normalizeResponse = (raw: RawOcrResponse): OcrResponse => {
 
 export class Client {
   private axios: ReturnType<typeof createAxios>;
-  private downloadAxios: ReturnType<typeof createAxios>;
 
   constructor(opts: { token: string }) {
     this.axios = createAxios({
@@ -176,7 +165,6 @@ export class Client {
         apikey: opts.token
       }
     });
-    this.downloadAxios = createAxios({});
   }
 
   async parseImage(options: OcrParseOptions): Promise<OcrResponse> {
@@ -240,13 +228,8 @@ export class Client {
 
   async downloadFile(url: string, fallbackMimeType = 'application/octet-stream') {
     try {
-      let response = await this.downloadAxios.get(url, {
-        responseType: 'arraybuffer'
-      });
-      let content = toBuffer(response.data);
-      let mimeType =
-        getResponseHeaderValue(response.headers, 'content-type') || fallbackMimeType;
-
+      const { buffer: content, contentType } = await downloadPublicFile(url);
+      const mimeType = contentType || fallbackMimeType;
       return {
         contentBase64: content.toString('base64'),
         mimeType,

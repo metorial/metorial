@@ -1,10 +1,5 @@
-import {
-  buildApiServiceError,
-  createApiServiceError,
-  createAuthenticatedAxios,
-  createAxios,
-  requestAxiosData
-} from 'slates';
+import { downloadPublicFile } from '@slates/public-download';
+import { buildApiServiceError, createApiServiceError, createAuthenticatedAxios } from 'slates';
 
 let regionBaseUrls: Record<string, string> = {
   us: 'https://api.docugenerate.com/v1',
@@ -129,33 +124,12 @@ export class DocuGenerateClient {
           'Provide a template filename ending in .docx, .doc, .odt, .rtf, .txt, or .sql.'
         );
       }
-      let source: URL;
-      try {
-        source = new URL(params.fileUrl);
-      } catch {
-        throw createApiServiceError('Provide a valid public HTTP or HTTPS template file URL.');
-      }
-      if (
-        !['https:', 'http:'].includes(source.protocol) ||
-        source.username ||
-        source.password
-      ) {
+      const file = await downloadPublicFile(params.fileUrl).catch(() => {
         throw createApiServiceError(
-          'Provide a public HTTP or HTTPS template file URL without credentials.'
+          'Provide a direct public HTTPS template URL without credentials or redirects (maximum 100 MiB).'
         );
-      }
-      let file = await requestAxiosData(
-        'download template source',
-        () =>
-          createAxios().get<ArrayBuffer>(source.toString(), { responseType: 'arraybuffer' }),
-        (error, operation) =>
-          buildApiServiceError(error, {
-            providerLabel: 'Template source',
-            reason: 'docugenerate_template_source_error',
-            operation
-          })
-      );
-      let bytes = new Uint8Array(file);
+      });
+      const bytes = new Uint8Array(file.buffer);
       if (bytes.byteLength === 0) {
         throw createApiServiceError(
           'The template source file is empty. Provide a valid template.'

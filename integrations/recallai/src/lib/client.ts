@@ -1,3 +1,4 @@
+import { downloadPublicFile } from '@slates/public-download';
 import { buildApiServiceError, createApiServiceError, createAxios, pickDefined } from 'slates';
 import { z } from 'zod';
 
@@ -280,13 +281,8 @@ export class Client {
     if (!z.string().url().safeParse(url).success || !url.startsWith('https://'))
       throw createApiServiceError('Recall.ai returned an invalid data download URL.');
     try {
-      const response = await fetch(url, { signal: AbortSignal.timeout(30000) });
-      if (!response.ok)
-        throw createApiServiceError(
-          'The recording data download failed. Request it again to refresh its URL.',
-          { upstreamStatus: response.status }
-        );
-      return await response.json();
+      const file = await downloadPublicFile(url);
+      return JSON.parse(new TextDecoder().decode(file.buffer));
     } catch (error) {
       throw buildApiServiceError(error, {
         parent: {},

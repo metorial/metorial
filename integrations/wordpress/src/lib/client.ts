@@ -1,3 +1,4 @@
+import { downloadPublicFile } from '@slates/public-download';
 import { createAxios } from 'slates';
 import { wordpressApiError, wordpressServiceError } from './errors';
 
@@ -124,40 +125,14 @@ export class WordPressClient {
   }
 
   private async fetchRemoteFile(fileUrl: string) {
-    let url: URL;
     try {
-      url = new URL(fileUrl);
+      const file = await downloadPublicFile(fileUrl);
+      return { body: file.buffer, mimeType: file.contentType };
     } catch {
-      throw wordpressServiceError('fileUrl must be a valid HTTP or HTTPS URL.');
-    }
-
-    if (url.protocol !== 'http:' && url.protocol !== 'https:') {
-      throw wordpressServiceError('fileUrl must use HTTP or HTTPS.');
-    }
-
-    let response: Response;
-    try {
-      response = await fetch(url);
-    } catch (error) {
-      let serviceError = wordpressServiceError(
-        `Unable to fetch media file URL: ${error instanceof Error ? error.message : 'Unknown error'}`
-      );
-      if (error instanceof Error) {
-        serviceError.setParent(error);
-      }
-      throw serviceError;
-    }
-
-    if (!response.ok) {
       throw wordpressServiceError(
-        `Unable to fetch media file URL: HTTP ${response.status} ${response.statusText}`.trim()
+        'Provide a direct public HTTPS media URL without credentials or redirects (maximum 100 MiB).'
       );
     }
-
-    return {
-      body: Buffer.from(await response.arrayBuffer()),
-      mimeType: response.headers.get('content-type') ?? undefined
-    };
   }
 
   private async findWpcomCategory(identifier: string) {

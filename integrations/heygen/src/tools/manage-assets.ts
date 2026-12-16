@@ -68,7 +68,7 @@ export let uploadAsset = SlateTool.create(spec, {
 })
   .input(
     z.object({
-      url: z.url().describe('Public HTTPS URL of the file to upload; maximum 32 MB'),
+      url: z.url().describe('Direct public HTTPS file URL without redirects (maximum 32 MiB)'),
       type: z
         .enum(['image', 'video', 'audio'])
         .optional()

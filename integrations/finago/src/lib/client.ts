@@ -1,3 +1,4 @@
+import { downloadPublicFile } from '@slates/public-download';
 import type { AxiosResponse } from 'axios';
 import {
   createAuthenticatedAxios,
@@ -222,21 +223,15 @@ export class FinagoClient {
   }
 
   async downloadUrl(url: string, contentType?: string) {
-    let response = await requestAxios<ArrayBuffer>(
-      'download Finago document',
-      () =>
-        this.unauthenticatedHttp.get(url, {
-          responseType: 'arraybuffer',
-          headers: contentType ? { Accept: contentType } : undefined
-        }),
-      finagoApiError
-    );
-
-    let buffer = Buffer.from(response.data);
+    const { buffer, contentType: responseType } = await downloadPublicFile(url, {
+      accept: contentType
+    }).catch(error => {
+      throw finagoApiError(error, 'download Finago document');
+    });
     return {
       contentBase64: buffer.toString('base64'),
       byteLength: buffer.byteLength,
-      contentType: headerValue(response.headers, 'content-type') ?? contentType
+      contentType: responseType ?? contentType
     };
   }
 

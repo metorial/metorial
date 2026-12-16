@@ -1,3 +1,4 @@
+import { isPublicFileReady } from '@slates/public-download';
 import { buildApiServiceError, createApiServiceError, createAuthenticatedAxios } from 'slates';
 
 let BASE_URLS: Record<string, string> = {
@@ -209,22 +210,13 @@ export class FeatheryClient {
 
   async waitForSubmissionPdf(url: string): Promise<void> {
     for (let attempt = 0; attempt < 5; attempt++) {
-      let response: Response;
       try {
-        response = await fetch(url, { signal: AbortSignal.timeout(30_000) });
-        await response.body?.cancel();
+        if (await isPublicFileReady(url)) return;
       } catch (error) {
         throw buildApiServiceError(error, {
           providerLabel: 'Feathery',
           reason: 'Could not check submission PDF availability'
         });
-      }
-      if (response.status === 200) return;
-      if (response.status !== 404 && response.status !== 202) {
-        throw buildApiServiceError(
-          { response: { status: response.status } },
-          { providerLabel: 'Feathery', reason: 'Submission PDF download failed' }
-        );
       }
       if (attempt < 4) await new Promise(resolve => setTimeout(resolve, 1000));
     }

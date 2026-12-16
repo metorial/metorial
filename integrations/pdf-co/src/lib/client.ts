@@ -1,5 +1,6 @@
+import { downloadPublicFile } from '@slates/public-download';
 import { createAxios } from 'slates';
-import { pdfCoUpstreamError, toPdfCoServiceError } from './errors';
+import { toPdfCoServiceError } from './errors';
 import type {
   PdfCoBarcodeReadResponse,
   PdfCoClassifierResponse,
@@ -50,20 +51,8 @@ export class Client {
     fallbackMimeType = 'application/octet-stream'
   ): Promise<PdfCoDownloadedFile> {
     try {
-      let response = await fetch(url);
-      if (!response.ok) {
-        throw pdfCoUpstreamError(
-          `PDF.co output download failed with HTTP ${response.status}.`,
-          {
-            status: response.status
-          }
-        );
-      }
-
-      let content = Buffer.from(await response.arrayBuffer());
-      let mimeType =
-        response.headers.get('content-type')?.split(';')[0]?.trim() || fallbackMimeType;
-
+      const { buffer: content, contentType } = await downloadPublicFile(url);
+      const mimeType = contentType?.split(';')[0]?.trim() || fallbackMimeType;
       return {
         contentBase64: content.toString('base64'),
         mimeType,

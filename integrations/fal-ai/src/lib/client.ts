@@ -1,9 +1,9 @@
+import { downloadPublicFile } from '@slates/public-download';
 import {
   buildApiServiceError,
   createApiServiceError,
   createAuthenticatedAxios,
   createAxios,
-  requestAxios,
   requestAxiosData
 } from 'slates';
 import { z } from 'zod';
@@ -306,20 +306,15 @@ export class FalClient {
   ): Promise<{ url: string }> {
     // Serverless import writes a mounted file and returns a boolean. CDN uploads
     // produce the public URLs documented for model inference inputs.
-    const source = await requestAxios(
-      'download the source file',
-      () =>
-        this.publicAxios.get<ArrayBuffer>(sourceUrl, {
-          responseType: 'arraybuffer',
-          maxContentLength: 90 * 1024 * 1024
-        }),
-      apiError
-    );
+    const source = await downloadPublicFile(sourceUrl, {
+      maxBytes: 90 * 1024 * 1024,
+      timeoutMs: 120_000
+    }).catch(error => {
+      throw apiError(error, 'download the source file');
+    });
     const filename = targetPath.split('/').filter(Boolean).at(-1);
     if (!filename) throw createApiServiceError('Provide a target path with a filename.');
-    const contentType =
-      String(source.headers['content-type'] ?? 'application/octet-stream').split(';')[0] ??
-      'application/octet-stream';
+    const contentType = source.mimeType;
     const initiated = await requestAxiosData(
       'prepare a CDN upload',
       () =>
@@ -351,7 +346,7 @@ export class FalClient {
     await requestAxiosData(
       'upload file bytes',
       () =>
-        this.publicAxios.put(upload.upload_url, source.data, {
+        this.publicAxios.put(upload.upload_url, source.buffer, {
           headers: { 'Content-Type': contentType },
           maxBodyLength: 90 * 1024 * 1024
         }),

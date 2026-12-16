@@ -1,4 +1,5 @@
-import { createApiServiceError, createAxios, getResponseHeaderValue, SlateTool } from 'slates';
+import { downloadPublicFile } from '@slates/public-download';
+import { createApiServiceError, SlateTool } from 'slates';
 import { z } from 'zod';
 import { createClient, readCreatedRecordId } from '../lib/client';
 import { spec } from '../spec';
@@ -22,7 +23,11 @@ export let uploadFile = SlateTool.create(spec, {
         .optional()
         .describe('Existing record ID to update; omit to create a new record'),
       fieldId: z.string().describe('Field ID of the target file or image field'),
-      fileUrl: z.string().describe('Accessible HTTPS URL of the file to upload'),
+      fileUrl: z
+        .string()
+        .describe(
+          'Direct public HTTPS URL of the file to upload (maximum 100 MiB, no redirects)'
+        ),
       fileName: z.string().describe('File name to store in Ragic, including its extension')
     })
   )
@@ -46,27 +51,17 @@ export let uploadFile = SlateTool.create(spec, {
       throw createApiServiceError('fileUrl must use HTTPS without embedded credentials.');
     if (!ctx.input.fileName.trim() || /[/\\]/.test(ctx.input.fileName))
       throw createApiServiceError('Provide a file name without folder separators.');
-    let source: { status: number; data: ArrayBuffer; headers: Record<string, any> };
-    try {
-      source = await createAxios({
-        timeout: 60000,
-        validateStatus: () => true
-      }).get<ArrayBuffer>(url.toString(), { responseType: 'arraybuffer' });
-    } catch {
+    const source = await downloadPublicFile(url.href, { timeoutMs: 60_000 }).catch(() => {
       throw createApiServiceError(
-        'The source file could not be downloaded. Check fileUrl and try again.'
+        'The source file could not be downloaded. Provide a direct public HTTPS file URL (maximum 100 MiB).'
       );
-    }
-    if (source.status < 200 || source.status >= 300)
-      throw createApiServiceError(
-        `The source file could not be downloaded (HTTP ${source.status}).`
-      );
+    });
     let response = await createClient(ctx.auth, ctx.config).uploadFile(
       ctx.input,
       ctx.input.fieldId,
       ctx.input.fileName,
-      source.data,
-      getResponseHeaderValue(source.headers, 'content-type'),
+      new Uint8Array(source.buffer).buffer,
+      source.contentType,
       ctx.input.recordId
     );
     let recordId =

@@ -1,3 +1,4 @@
+import { downloadPublicFile } from '@slates/public-download';
 import {
   buildApiServiceError,
   createApiServiceError,
@@ -9,7 +10,11 @@ import {
 import type { z } from 'zod';
 import { responses } from './responses';
 
-let downloads = createAxios();
+let downloads = createAxios({
+  maxRedirects: 0,
+  timeout: 30_000,
+  maxContentLength: 100 * 1024 * 1024
+});
 
 let validateSources = (sources: Record<string, string | undefined>) => {
   if (
@@ -633,15 +638,20 @@ export class Client {
     }
     if (parsed.protocol !== 'https:')
       throw createApiServiceError('JigsawStack returned an unsupported file URL.');
-    let response = await requestAxios(
+    if (parsed.origin !== 'https://api.jigsawstack.com') {
+      const file = await downloadPublicFile(url).catch(() => {
+        throw createApiServiceError('The generated file could not be downloaded safely.');
+      });
+      return new Response(new Uint8Array(file.buffer), {
+        headers: { 'content-type': file.mimeType }
+      });
+    }
+    const response = await requestAxios(
       'generated file download',
       () =>
-        downloads.get<ArrayBuffer>(url, {
+        downloads.get<ArrayBuffer>(parsed.href, {
           responseType: 'arraybuffer',
-          headers:
-            parsed.origin === 'https://api.jigsawstack.com'
-              ? { 'x-api-key': this.token }
-              : undefined
+          headers: { 'x-api-key': this.token }
         }),
       (error, operation) =>
         buildApiServiceError(error, {

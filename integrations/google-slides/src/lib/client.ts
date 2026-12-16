@@ -1,9 +1,5 @@
-import {
-  buildApiServiceError,
-  createApiServiceError,
-  createAxios,
-  getResponseHeaderValue
-} from 'slates';
+import { downloadPublicFile } from '@slates/public-download';
+import { buildApiServiceError, createApiServiceError, createAxios } from 'slates';
 
 let BASE_URL = 'https://slides.googleapis.com/v1';
 let PNG_SIGNATURE = Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]);
@@ -104,14 +100,11 @@ export class SlidesClient {
       );
     }
 
-    let downloadResponse: any;
+    let file: Awaited<ReturnType<typeof downloadPublicFile>>;
     try {
       // Google documents this requester-tagged URL as directly accessible to anyone who
       // has it. Fetch it without OAuth so a bearer token can never leak to the URL host.
-      let downloadHttp = createAxios();
-      downloadResponse = await downloadHttp.get(parsedContentUrl.toString(), {
-        responseType: 'arraybuffer'
-      });
+      file = await downloadPublicFile(parsedContentUrl.href);
     } catch (error) {
       throw buildApiServiceError(error, {
         providerLabel: 'Google Slides',
@@ -121,29 +114,15 @@ export class SlidesClient {
       });
     }
 
-    let downloadedData = downloadResponse?.data;
-    let content: Buffer;
-    if (Buffer.isBuffer(downloadedData)) {
-      content = downloadedData;
-    } else if (downloadedData instanceof ArrayBuffer) {
-      content = Buffer.from(downloadedData);
-    } else if (ArrayBuffer.isView(downloadedData)) {
-      content = Buffer.from(
-        downloadedData.buffer,
-        downloadedData.byteOffset,
-        downloadedData.byteLength
-      );
-    } else {
+    const content = file.buffer;
+    if (!Buffer.isBuffer(content)) {
       throw createApiServiceError(
         'Google Slides returned an invalid thumbnail download response.',
         { reason: 'google_slides_thumbnail_content_invalid' }
       );
     }
 
-    let responseMimeType = getResponseHeaderValue(downloadResponse.headers, 'content-type')
-      ?.split(';', 1)[0]
-      ?.trim()
-      .toLowerCase();
+    let responseMimeType = file.contentType?.split(';', 1)[0]?.trim().toLowerCase();
     if (responseMimeType !== 'image/png') {
       throw createApiServiceError(
         responseMimeType

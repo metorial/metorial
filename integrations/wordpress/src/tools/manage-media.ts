@@ -21,7 +21,7 @@ export let uploadMediaTool = SlateTool.create(spec, {
   key: 'upload_media',
   description: `Upload an image, document, or other supported file to the WordPress media library from a publicly accessible URL. Returns the created media item ID and URL for use as a featured image or attachment.`,
   instructions: [
-    'Provide a publicly accessible HTTP/HTTPS fileUrl.',
+    'For self-hosted sites, provide a direct public HTTPS fileUrl without credentials or redirects (maximum 100 MiB).',
     'Use the returned mediaId as featuredImageId when creating or updating posts and pages.'
   ],
   tags: {
@@ -31,7 +31,7 @@ export let uploadMediaTool = SlateTool.create(spec, {
 })
   .input(
     z.object({
-      fileUrl: z.string().describe('Publicly accessible HTTP/HTTPS URL of the file to upload'),
+      fileUrl: z.string().describe('Publicly accessible HTTPS URL of the file to upload'),
       fileName: z.string().describe('File name including extension, such as "image.png"'),
       title: z.string().optional().describe('Media title'),
       caption: z.string().optional().describe('Media caption'),

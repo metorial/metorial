@@ -1,4 +1,4 @@
-import { Buffer } from 'node:buffer';
+import { downloadPublicFile } from '@slates/public-download';
 import { createAxios } from 'slates';
 import { customerIoApiError, customerIoServiceError } from './errors';
 
@@ -463,16 +463,7 @@ export class AppClient {
     }
 
     try {
-      let response = await fetch(result.url);
-      if (!response.ok) {
-        throw customerIoServiceError(
-          `Customer.io export file download failed: HTTP ${response.status} ${response.statusText}`
-        );
-      }
-
-      let mimeType = response.headers.get('content-type') ?? 'application/octet-stream';
-      let bytes = Buffer.from(await response.arrayBuffer());
-
+      const { buffer: bytes, mimeType } = await downloadPublicFile(result.url);
       return {
         exportId,
         mimeType,

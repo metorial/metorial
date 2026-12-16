@@ -25,7 +25,7 @@ export let updateTemplate = SlateTool.create(spec, {
         .url()
         .optional()
         .describe(
-          'Public HTTP or HTTPS URL of the replacement template file. Requires filename.'
+          'Direct public HTTPS URL (maximum 100 MiB, no redirects) of the replacement template file. Requires filename.'
         ),
       filename: z
         .string()

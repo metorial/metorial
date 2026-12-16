@@ -1,4 +1,4 @@
-import { ServiceError } from '@lowerdeck/error';
+import { downloadPublicFile } from '@slates/public-download';
 import {
   createAuthenticatedAxios,
   getResponseHeaderValue,
@@ -496,37 +496,13 @@ export class FilesComClient {
     if (typeof file.size !== 'number' || file.size > MAX_BYTES)
       reject('Downloads require a known file size of at most 10 MiB.');
     const target = signedTarget(file.download_uri, this.token);
-    let response: Response;
-    try {
-      response = await fetch(target, {
-        redirect: 'error',
-        signal: AbortSignal.timeout(30000)
-      });
-    } catch {
-      throw upstream({});
-    }
-    if (!response.ok) throw upstream({ response: { status: response.status } });
-    const reader = response.body?.getReader();
-    if (!reader) incomplete();
-    const chunks: Uint8Array[] = [];
-    let size = 0;
-    try {
-      for (;;) {
-        const chunk = await reader.read();
-        if (chunk.done) break;
-        size += chunk.value.byteLength;
-        if (size > MAX_BYTES) {
-          await reader.cancel();
-          reject('The download exceeds 10 MiB.');
-        }
-        chunks.push(chunk.value);
+    const { buffer: bytes } = await downloadPublicFile(target, { maxBytes: MAX_BYTES }).catch(
+      () => {
+        throw upstream({});
       }
-    } catch (error) {
-      if (error instanceof ServiceError) throw error;
-      throw upstream({});
-    }
-    if (size !== file.size) incomplete();
-    return { file, bytes: Buffer.concat(chunks) };
+    );
+    if (bytes.length !== file.size) incomplete();
+    return { file, bytes };
   }
   async uploadFile(path: string, bytes: Buffer, mkdirParents: boolean) {
     filePath(path);
