@@ -236,12 +236,7 @@ const USER_OAUTH_SCOPE_MANIFEST = [
   'reminders:read',
   'reminders:write',
   'team:read',
-  'search:read.public',
-  'search:read.private',
-  'search:read.im',
-  'search:read.mpim',
-  'search:read.files',
-  'search:read.users',
+  'search:read',
   'dnd:read',
   'dnd:write'
 ] as const;
@@ -301,11 +296,8 @@ const EXPECTED_TOOL_AUTHORIZATION: Record<string, ExpectedToolAuthorization> = {
   manage_reactions: { scopes: [['reactions:read'], ['reactions:write']], authMethods: null },
   manage_pins: { scopes: [['pins:read'], ['pins:write']], authMethods: null },
   manage_files: { scopes: [['files:read'], ['files:write']], authMethods: null },
-  search_messages: { scopes: [['search:read.public']], authMethods: USER_AUTH_METHODS },
-  search_files: {
-    scopes: [['search:read.public'], ['search:read.files']],
-    authMethods: USER_AUTH_METHODS
-  },
+  search_messages: { scopes: [['search:read']], authMethods: USER_AUTH_METHODS },
+  search_files: { scopes: [['search:read']], authMethods: USER_AUTH_METHODS },
   manage_reminders: {
     scopes: [['reminders:read'], ['reminders:write']],
     authMethods: USER_AUTH_METHODS
@@ -321,18 +313,10 @@ const EXPECTED_TOOL_AUTHORIZATION: Record<string, ExpectedToolAuthorization> = {
   get_message_permalink: { scopes: null, authMethods: null },
   read_file: { scopes: [['files:read']], authMethods: null },
   upload_file: { scopes: [['files:write']], authMethods: null },
-  search_public: { scopes: [['search:read.public']], authMethods: USER_AUTH_METHODS },
-  search_public_and_private: {
-    scopes: [
-      ['search:read.public'],
-      ['search:read.private'],
-      ['search:read.im'],
-      ['search:read.mpim']
-    ],
-    authMethods: USER_AUTH_METHODS
-  },
-  search_channels: { scopes: [['search:read.public']], authMethods: USER_AUTH_METHODS },
-  search_users: { scopes: [['search:read.users']], authMethods: USER_AUTH_METHODS },
+  search_public: { scopes: [['search:read']], authMethods: USER_AUTH_METHODS },
+  search_public_and_private: { scopes: [['search:read']], authMethods: USER_AUTH_METHODS },
+  search_channels: { scopes: [['channels:read']], authMethods: USER_AUTH_METHODS },
+  search_users: { scopes: [['users:read']], authMethods: USER_AUTH_METHODS },
   create_canvas: { scopes: [['canvases:write']], authMethods: null },
   edit_canvas: { scopes: [['canvases:write']], authMethods: null },
   lookup_canvas_sections: { scopes: [['canvases:read']], authMethods: null },
@@ -363,7 +347,7 @@ const EXPECTED_TOOL_AUTHORIZATION: Record<string, ExpectedToolAuthorization> = {
   'metorial_chat$message.get': { scopes: CONVERSATION_HISTORY_GATE, authMethods: null },
   'metorial_chat$message.list': { scopes: CONVERSATION_HISTORY_GATE, authMethods: null },
   'metorial_chat$message.search': {
-    scopes: [['search:read.public']],
+    scopes: [['search:read']],
     authMethods: USER_AUTH_METHODS
   },
   'metorial_chat$message.sendEphemeral': { scopes: [['chat:write']], authMethods: null },

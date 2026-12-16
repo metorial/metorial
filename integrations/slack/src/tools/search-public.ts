@@ -2,9 +2,11 @@ import { SlateTool } from 'slates';
 import { z } from 'zod';
 import { slackUserAuthMethods } from '../lib/auth-methods';
 import { SlackClient } from '../lib/client';
-import { isSlackApiErrorCode, slackServiceError } from '../lib/errors';
+import { searchWorkspaceContent } from '../lib/legacy-search';
 import { slackActionScopes } from '../lib/scopes';
 import { spec } from '../spec';
+
+const CHANNEL_TYPES: ['public_channel'] = ['public_channel'];
 
 let searchResultSchema = z.record(z.string(), z.unknown());
 
@@ -12,22 +14,22 @@ export let searchPublic = SlateTool.create(spec, {
   name: 'Search Public Content',
   key: 'search_public',
   description:
-    'Search messages and other discoverable content in public Slack channels with Real-time Search. This tool never searches private channels, DMs, or group DMs; use search_public_and_private only after the user has consented to that broader search. Results default to messages. File and user result types require the connected user token to have the matching granular search scopes.',
+    'Search messages and other discoverable content in public Slack channels by keyword. This tool never returns private-channel, DM, or group-DM content; use search_public_and_private only after the user has consented to that broader search. Results default to messages; files, channels, and users can be added with contentTypes.',
   instructions: [
     'Use several focused queries and follow important message results with read_thread or conversation reads.',
     'Use search_channels to resolve channel names and search_users to resolve people before composing channel- or person-scoped queries.',
     'Use search_messages or search_files when only message results or only file results are needed.'
   ],
   constraints: [
-    'Requires a user token with search:read.public.',
-    'File results require search:read.files, and user results require search:read.users.'
+    'Requires a user token with search:read.',
+    'Channel results require channels:read, and user results require users:read.'
   ],
   tags: {
     destructive: false,
     readOnly: true
   }
 })
-  .scopes(slackActionScopes.searchPublic)
+  .scopes(slackActionScopes.search)
   .authMethods(slackUserAuthMethods)
   .input(
     z.object({
@@ -35,7 +37,7 @@ export let searchPublic = SlateTool.create(spec, {
         .string()
         .min(1)
         .describe(
-          'Keywords or a natural-language question. Use the structured before, after, and contextChannelId parameters to narrow results rather than embedding search modifiers in the query.'
+          'Keywords to search for. Prefer the structured before and after parameters over date modifiers in the query.'
         ),
       contentTypes: z
         .array(z.enum(['messages', 'files', 'channels', 'users']))
@@ -58,14 +60,6 @@ export let searchPublic = SlateTool.create(spec, {
         .boolean()
         .optional()
         .describe('Include content authored by bots (default: false).'),
-      includeContextMessages: z
-        .boolean()
-        .optional()
-        .describe('Include surrounding messages when Slack provides them.'),
-      contextChannelId: z
-        .string()
-        .optional()
-        .describe('Public channel ID to use as a relevance-ranking hint.'),
       cursor: z.string().optional().describe('Pagination cursor from a previous search.'),
       limit: z
         .number()
@@ -92,56 +86,27 @@ export let searchPublic = SlateTool.create(spec, {
   )
   .handleInvocation(async ctx => {
     let client = new SlackClient(ctx.auth.token);
-    let contentTypes = ctx.input.contentTypes ?? ['messages'];
+    let result = await searchWorkspaceContent(client, {
+      query: ctx.input.query,
+      contentTypes: ctx.input.contentTypes ?? ['messages'],
+      channelTypes: CHANNEL_TYPES,
+      before: ctx.input.before,
+      after: ctx.input.after,
+      includeBots: ctx.input.includeBots,
+      limit: ctx.input.limit ?? 20,
+      sort: ctx.input.sort ?? 'score',
+      sortDir: ctx.input.sortDir ?? 'desc',
+      cursor: ctx.input.cursor
+    });
+    let count =
+      result.messages.length +
+      result.files.length +
+      result.channels.length +
+      result.users.length;
 
-    try {
-      let result = await client.searchContext({
-        query: ctx.input.query,
-        contentTypes,
-        channelTypes: ['public_channel'],
-        before: ctx.input.before,
-        after: ctx.input.after,
-        includeBots: ctx.input.includeBots ?? false,
-        includeContextMessages: ctx.input.includeContextMessages,
-        contextChannelId: ctx.input.contextChannelId,
-        cursor: ctx.input.cursor,
-        limit: ctx.input.limit ?? 20,
-        sort: ctx.input.sort ?? 'score',
-        sortDir: ctx.input.sortDir ?? 'desc'
-      });
-
-      let messages = result.messages ?? [];
-      let files = result.files ?? [];
-      let channels = result.channels ?? [];
-      let users = result.users ?? [];
-      let count = messages.length + files.length + channels.length + users.length;
-
-      return {
-        output: {
-          messages,
-          files,
-          channels,
-          users,
-          nextCursor: result.nextCursor
-        },
-        message: `Found ${count} public Slack search result(s) for "${ctx.input.query}".`
-      };
-    } catch (error) {
-      if (isSlackApiErrorCode(error, 'missing_scope')) {
-        let optionalScopes = [
-          contentTypes.includes('files') ? 'search:read.files' : undefined,
-          contentTypes.includes('users') ? 'search:read.users' : undefined
-        ].filter(Boolean);
-        let scopeHint = optionalScopes.length
-          ? ` Add ${optionalScopes.join(' and ')} or request only messages/channels.`
-          : '';
-
-        throw slackServiceError(
-          `Slack Real-time Search is missing a required granular scope.${scopeHint}`
-        );
-      }
-
-      throw error;
-    }
+    return {
+      output: result,
+      message: `Found ${count} public Slack search result(s) for "${ctx.input.query}".`
+    };
   })
   .build();

@@ -1,5 +1,10 @@
 import { searchMessages as contract } from '@slates/adapter-chat';
 import { slackUserAuthMethods } from '../../lib/auth-methods';
+import {
+  buildLegacySearchQuery,
+  collectLegacySearchPage,
+  keepMessageMatch
+} from '../../lib/legacy-search';
 import { slackActionScopes } from '../../lib/scopes';
 import type { SlackMessage } from '../../lib/types';
 import { spec } from '../../spec';
@@ -9,7 +14,7 @@ import { getSlackIdentity, mapSlackMessage } from '../lib/mappers';
 
 export let chatSearchMessages = contract
   .implement(spec)
-  .scopes(slackActionScopes.searchPublic)
+  .scopes(slackActionScopes.search)
   .authMethods(slackUserAuthMethods)
   .handleInvocation(async ctx => {
     let client = createSlackChatClient(ctx, { action: contract.key });
@@ -19,22 +24,28 @@ export let chatSearchMessages = contract
       contract.key
     );
 
-    let query = ctx.input.channelId
-      ? `${ctx.input.query} in:${ctx.input.channelId}`
-      : ctx.input.query;
+    let channelId = ctx.input.channelId;
+    let limit = Math.min(ctx.input.limit ?? 100, 100);
+    let query = buildLegacySearchQuery(ctx.input.query, { channelId });
+    let keepPublic = keepMessageMatch({ channelTypes: ['public_channel'] });
 
-    let result = await client.searchContext({
-      query,
-      contentTypes: ['messages'],
-      contextChannelId: ctx.input.channelId,
-      sort: 'timestamp',
-      sortDir: cursor.direction === 'forward' ? 'asc' : 'desc',
-      limit: ctx.input.limit ?? 100,
-      cursor: cursor.data.cursor
+    let result = await collectLegacySearchPage({
+      startPage: cursor.data.page ?? 1,
+      limit,
+      fetchPage: page =>
+        client.searchMessages({
+          query,
+          count: limit,
+          page,
+          sort: 'timestamp',
+          sortDir: cursor.direction === 'forward' ? 'asc' : 'desc'
+        }),
+      keep: match =>
+        channelId ? match.channel?.id === channelId && !match.bot_id : keepPublic(match)
     });
 
     let identity = await getSlackIdentity(client);
-    let matches = (result.messages ?? []) as Array<Record<string, any>>;
+    let matches = result.matches;
 
     let messages = await Promise.all(
       matches.map(match =>
@@ -55,8 +66,8 @@ export let chatSearchMessages = contract
     return {
       output: {
         messages,
-        nextCursor: result.nextCursor
-          ? encodeSlackCursor(cursor.direction, { cursor: result.nextCursor })
+        nextCursor: result.nextPage
+          ? encodeSlackCursor(cursor.direction, { page: result.nextPage })
           : undefined,
         raw: result
       },

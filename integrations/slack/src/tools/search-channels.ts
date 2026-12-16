@@ -2,7 +2,11 @@ import { SlateTool } from 'slates';
 import { z } from 'zod';
 import { slackUserAuthMethods } from '../lib/auth-methods';
 import { SlackClient } from '../lib/client';
-import { isSlackApiErrorCode, slackServiceError } from '../lib/errors';
+import {
+  decodeLegacySearchCursor,
+  encodeLegacySearchCursor,
+  searchChannelDirectory
+} from '../lib/legacy-search';
 import { slackActionScopes } from '../lib/scopes';
 import { spec } from '../spec';
 
@@ -27,28 +31,25 @@ export let searchChannels = SlateTool.create(spec, {
   name: 'Search Channels',
   key: 'search_channels',
   description:
-    'Find Slack channels by partial name, topic, purpose, or description with bounded Real-time Search. Use this query-driven tool to resolve a channel ID before reads or writes; use list_conversations when you need to browse and paginate the full accessible conversation list. Public-channel search is the default. Private-channel requests search only channels accessible to the connected user and require search:read.private.',
+    'Find Slack channels whose name, topic, or purpose contains every search term. Use this query-driven tool to resolve a channel ID before reads or writes; use list_conversations when you need to browse and paginate the full accessible conversation list. Public channels are the default. Private-channel requests return only channels the connected user belongs to.',
   instructions: [
     'Use the returned channel ID with conversation read or write tools.',
     'Use list_conversations instead when no search terms are known or when exhaustive pagination is required.'
   ],
   constraints: [
-    'Requires a user token with search:read.public.',
-    'Including private_channel requires search:read.private and returns only channels accessible to the connected user.'
+    'Requires a user token with channels:read; including private_channel also requires groups:read.',
+    'Each call scans a bounded part of the channel list. An empty page with a nextCursor means more channels remain to scan.'
   ],
   tags: {
     destructive: false,
     readOnly: true
   }
 })
-  .scopes(slackActionScopes.searchPublic)
+  .scopes(slackActionScopes.channelSearch)
   .authMethods(slackUserAuthMethods)
   .input(
     z.object({
-      query: z
-        .string()
-        .min(1)
-        .describe('Partial channel name, topic, purpose, or description to find.'),
+      query: z.string().min(1).describe('Partial channel name, topic, or purpose to find.'),
       channelTypes: z
         .array(z.enum(['public_channel', 'private_channel']))
         .min(1)
@@ -82,40 +83,24 @@ export let searchChannels = SlateTool.create(spec, {
   )
   .handleInvocation(async ctx => {
     let client = new SlackClient(ctx.auth.token);
-    let channelTypes = ctx.input.channelTypes ?? ['public_channel'];
+    let result = await searchChannelDirectory(client, {
+      query: ctx.input.query,
+      channelTypes: ctx.input.channelTypes ?? ['public_channel'],
+      includeArchived: ctx.input.includeArchived,
+      limit: ctx.input.limit ?? 20,
+      start: decodeLegacySearchCursor(ctx.input.cursor)?.channels
+    });
+    let channels = result.items as unknown as Record<string, unknown>[];
 
-    try {
-      let result = await client.searchContext({
-        query: ctx.input.query,
-        contentTypes: ['channels'],
-        channelTypes,
-        includeArchivedChannels: ctx.input.includeArchived ?? false,
-        cursor: ctx.input.cursor,
-        limit: ctx.input.limit ?? 20,
-        sort: 'score',
-        sortDir: 'desc'
-      });
-      let channels = result.channels ?? [];
-
-      return {
-        output: {
-          channels:
-            ctx.input.responseFormat === 'concise' ? channels.map(toConciseChannel) : channels,
-          nextCursor: result.nextCursor
-        },
-        message: `Found ${channels.length} Slack channel(s) matching "${ctx.input.query}".`
-      };
-    } catch (error) {
-      if (
-        isSlackApiErrorCode(error, 'missing_scope') &&
-        channelTypes.includes('private_channel')
-      ) {
-        throw slackServiceError(
-          'Private-channel search requires search:read.private. Reconnect with that scope or request only public_channel results.'
-        );
-      }
-
-      throw error;
-    }
+    return {
+      output: {
+        channels:
+          ctx.input.responseFormat === 'concise' ? channels.map(toConciseChannel) : channels,
+        nextCursor: result.next
+          ? encodeLegacySearchCursor({ channels: result.next })
+          : undefined
+      },
+      message: `Found ${channels.length} Slack channel(s) matching "${ctx.input.query}".`
+    };
   })
   .build();

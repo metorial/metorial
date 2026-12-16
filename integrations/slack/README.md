@@ -4,9 +4,9 @@ Use Slack bot OAuth or user OAuth to work with messages, threads, conversations,
 
 ## Authentication and compatibility
 
-The existing `oauth`, `user_oauth`, `bot_token`, and `user_token` connection methods remain supported. Existing OAuth connections keep their previously granted scopes and continue to work with the original tools. Reconnect the same OAuth method to approve the expanded scope manifest before using tools that need modern search, Canvas, Lists, custom emoji, DND, or presence permissions. Pasted tokens do not have a consent flow and must already carry each tool's required scopes.
+The existing `oauth`, `user_oauth`, `bot_token`, and `user_token` connection methods remain supported. Existing OAuth connections keep their previously granted scopes and continue to work with the original non-search tools. Search tools need the `search:read` user scope; connections approved without it must reconnect. Reconnect the same OAuth method to approve the expanded scope manifest before using search, Canvas, Lists, custom emoji, DND, or presence tools. Pasted tokens do not have a consent flow and must already carry each tool's required scopes.
 
-Real-time private search is user-authenticated and searches only content visible to the connected user. `search_public_and_private` must be used only after the user explicitly consents to searching private channels, DMs, or group DMs. `search_messages` and `search_files` also use Real-time Search; they default to public channels and require the same explicit consent before widening to private conversations.
+Message and file search is user-authenticated, needs the `search:read` user scope, and returns only content visible to the connected user. Results are filtered by conversation type, so `search_public`, `search_messages`, and `search_files` return public-channel content unless private channels, DMs, or group DMs are requested explicitly. `search_public_and_private` and any widened `channelTypes` must be used only after the user explicitly consents to searching private conversations. `search_channels` and `search_users` match against the channel and member lists.
 
 File downloads and Slack List exports return downloadable files capped at 10 MiB per call, alongside structured metadata. Binary uploads accept validated base64 input up to 6 MiB decoded; use another transfer path for larger files.
 
@@ -78,11 +78,11 @@ Create, complete, delete, or list Slack reminders. Reminders notify a user at a 
 
 ### Search Messages
 
-Search messages across a Slack workspace with Real-time Search. Defaults to public channels; private conversations require consent and granular search scopes.
+Search messages across a Slack workspace by keyword. Defaults to public channels; private conversations require explicit consent.
 
 ### Search Files
 
-Search files shared across a Slack workspace with Real-time Search. Defaults to public channels; private conversations require consent and granular search scopes.
+Search files shared across a Slack workspace by keyword. Defaults to public channels; private conversations require explicit consent.
 
 ### Manage Scheduled Messages
 
@@ -126,7 +126,7 @@ Upload validated binary content to Slack and optionally share it to a conversati
 
 ### Search Public
 
-Use Slack Real-time Search for content in public conversations accessible to the connected user.
+Search messages, files, channels, and people in public conversations accessible to the connected user.
 
 ### Search Public and Private
 

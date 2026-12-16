@@ -11,6 +11,9 @@ import type {
   SlackDndInfo,
   SlackFile,
   SlackFileDownload,
+  SlackLegacySearchPage,
+  SlackLegacySearchParams,
+  SlackLegacySearchSection,
   SlackList,
   SlackListDownloadJob,
   SlackListItem,
@@ -20,9 +23,6 @@ import type {
   SlackReminder,
   SlackResponse,
   SlackScheduledMessage,
-  SlackSearchChannelType,
-  SlackSearchContentType,
-  SlackSearchContextResult,
   SlackTeamInfo,
   SlackUser,
   SlackUserGroup
@@ -66,6 +66,26 @@ const normalizeSlackRichTextBlocks = (
     ];
   }
   return Array.isArray(blocks) ? blocks : [blocks];
+};
+
+const toLegacySearchQuery = (params: SlackLegacySearchParams) => {
+  let query: Record<string, string | number> = { query: params.query };
+  if (params.count !== undefined) query.count = params.count;
+  if (params.page !== undefined) query.page = params.page;
+  if (params.sort) query.sort = params.sort;
+  if (params.sortDir) query.sort_dir = params.sortDir;
+  return query;
+};
+
+const toLegacySearchPage = (section?: SlackLegacySearchSection): SlackLegacySearchPage => {
+  let page = section?.paging?.page ?? 1;
+  let pages = section?.paging?.pages ?? 0;
+  return {
+    matches: section?.matches ?? [],
+    total: section?.total ?? section?.paging?.total ?? 0,
+    page,
+    hasMore: page < pages
+  };
 };
 
 export class SlackClient {
@@ -1401,71 +1421,31 @@ export class SlackClient {
 
   // ─── Search ───────────────────────────────────────────────────
 
-  async searchContext(params: {
-    query: string;
-    channelTypes?: SlackSearchChannelType[];
-    contentTypes?: SlackSearchContentType[];
-    includeBots?: boolean;
-    includeDeletedUsers?: boolean;
-    before?: number;
-    after?: number;
-    includeContextMessages?: boolean;
-    contextChannelId?: string;
-    cursor?: string;
-    limit?: number;
-    sort?: 'score' | 'timestamp';
-    sortDir?: 'asc' | 'desc';
-    includeMessageBlocks?: boolean;
-    highlight?: boolean;
-    includeArchivedChannels?: boolean;
-    disableSemanticSearch?: boolean;
-  }): Promise<SlackSearchContextResult> {
-    let body: Record<string, any> = { query: params.query };
-    if (params.channelTypes) body.channel_types = params.channelTypes;
-    if (params.contentTypes) body.content_types = params.contentTypes;
-    if (params.includeBots !== undefined) body.include_bots = params.includeBots;
-    if (params.includeDeletedUsers !== undefined) {
-      body.include_deleted_users = params.includeDeletedUsers;
-    }
-    if (params.before !== undefined) body.before = params.before;
-    if (params.after !== undefined) body.after = params.after;
-    if (params.includeContextMessages !== undefined) {
-      body.include_context_messages = params.includeContextMessages;
-    }
-    if (params.contextChannelId) body.context_channel_id = params.contextChannelId;
-    if (params.cursor) body.cursor = params.cursor;
-    if (params.limit !== undefined) body.limit = params.limit;
-    if (params.sort) body.sort = params.sort;
-    if (params.sortDir) body.sort_dir = params.sortDir;
-    if (params.includeMessageBlocks !== undefined) {
-      body.include_message_blocks = params.includeMessageBlocks;
-    }
-    if (params.highlight !== undefined) body.highlight = params.highlight;
-    if (params.includeArchivedChannels !== undefined) {
-      body.include_archived_channels = params.includeArchivedChannels;
-    }
-    if (params.disableSemanticSearch !== undefined) {
-      body.disable_semantic_search = params.disableSemanticSearch;
-    }
+  async searchMessages(params: SlackLegacySearchParams): Promise<SlackLegacySearchPage> {
+    let data = await this.get<SlackResponse & { messages?: SlackLegacySearchSection }>(
+      'search.messages',
+      toLegacySearchQuery(params)
+    );
+    return toLegacySearchPage(data.messages);
+  }
 
-    let data = await this.call<
-      SlackResponse & {
-        results?: {
-          messages?: Record<string, unknown>[];
-          files?: Record<string, unknown>[];
-          channels?: Record<string, unknown>[];
-          users?: Record<string, unknown>[];
-        };
-      }
-    >('assistant.search.context', body);
+  async searchFiles(params: SlackLegacySearchParams): Promise<SlackLegacySearchPage> {
+    let data = await this.get<SlackResponse & { files?: SlackLegacySearchSection }>(
+      'search.files',
+      toLegacySearchQuery(params)
+    );
+    return toLegacySearchPage(data.files);
+  }
 
+  async searchAll(
+    params: SlackLegacySearchParams
+  ): Promise<{ messages: SlackLegacySearchPage; files: SlackLegacySearchPage }> {
+    let data = await this.get<
+      SlackResponse & { messages?: SlackLegacySearchSection; files?: SlackLegacySearchSection }
+    >('search.all', toLegacySearchQuery(params));
     return {
-      messages: data.results?.messages,
-      files: data.results?.files,
-      channels: data.results?.channels,
-      users: data.results?.users,
-      nextCursor: data.response_metadata?.next_cursor || undefined,
-      raw: data as unknown as Record<string, unknown>
+      messages: toLegacySearchPage(data.messages),
+      files: toLegacySearchPage(data.files)
     };
   }
 

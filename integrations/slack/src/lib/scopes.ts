@@ -339,34 +339,9 @@ export let slackUserOAuthScopes = [
     scope: 'team:read'
   },
   {
-    title: 'Search Public Content',
-    description: 'Search messages and channels in public conversations',
-    scope: 'search:read.public'
-  },
-  {
-    title: 'Search Private Content',
-    description: 'Search content in private channels the authorized user can access',
-    scope: 'search:read.private'
-  },
-  {
-    title: 'Search Direct Messages',
-    description: 'Search direct messages the authorized user can access',
-    scope: 'search:read.im'
-  },
-  {
-    title: 'Search Group Direct Messages',
-    description: 'Search group direct messages the authorized user can access',
-    scope: 'search:read.mpim'
-  },
-  {
-    title: 'Search Files',
-    description: 'Include files in Real-time Search results',
-    scope: 'search:read.files'
-  },
-  {
-    title: 'Search Users',
-    description: 'Include people in Real-time Search results',
-    scope: 'search:read.users'
+    title: 'Search Workspace Content',
+    description: 'Search messages and files the authorized user can access',
+    scope: 'search:read'
   },
   {
     title: 'Read Do Not Disturb',
@@ -433,15 +408,9 @@ export let slackActionScopes = {
   userGroups: allOf('usergroups:read', 'usergroups:write'),
   bookmarks: allOf('bookmarks:read', 'bookmarks:write'),
   teamInfo: anyOf('team:read'),
-  searchPublic: anyOf('search:read.public'),
-  searchPrivate: allOf(
-    'search:read.public',
-    'search:read.private',
-    'search:read.im',
-    'search:read.mpim'
-  ),
-  searchUsers: anyOf('search:read.users'),
-  searchFiles: allOf('search:read.public', 'search:read.files'),
+  search: anyOf('search:read'),
+  channelSearch: anyOf('channels:read'),
+  userSearch: anyOf('users:read'),
   userStatus: allOf('users.profile:read', 'users.profile:write'),
   userProfileWrite: anyOf('users.profile:write'),
   dndRead: anyOf('dnd:read'),

@@ -2,6 +2,11 @@ import { SlateTool } from 'slates';
 import { z } from 'zod';
 import { slackUserAuthMethods } from '../lib/auth-methods';
 import { SlackClient } from '../lib/client';
+import {
+  decodeLegacySearchCursor,
+  encodeLegacySearchCursor,
+  searchUserDirectory
+} from '../lib/legacy-search';
 import { slackActionScopes } from '../lib/scopes';
 import { spec } from '../spec';
 
@@ -26,25 +31,25 @@ export let searchUsers = SlateTool.create(spec, {
   name: 'Search Users',
   key: 'search_users',
   description:
-    'Find Slack people by partial name, email, title, department, role, or other profile terms and return stable user IDs for messages and mentions. Use this query-driven discovery tool when the identity is not yet known; use get_user_info for a known user ID or exact email, a full profile lookup, or paginated member listing.',
+    'Find Slack people whose username, real name, display name, email, or title contains every search term, and return stable user IDs for messages and mentions. Use this query-driven discovery tool when the identity is not yet known; use get_user_info for a known user ID or exact email, a full profile lookup, or paginated member listing.',
   instructions: [
     'Use the returned user ID for direct messages, mentions, and user-scoped searches.',
     'Use get_user_info after resolving an ID when complete profile and status details are needed.'
   ],
-  constraints: ['Requires a user token with search:read.users.'],
+  constraints: [
+    'Requires a user token with users:read; matching on email also requires users:read.email.',
+    'Each call scans a bounded part of the member list. An empty page with a nextCursor means more members remain to scan.'
+  ],
   tags: {
     destructive: false,
     readOnly: true
   }
 })
-  .scopes(slackActionScopes.searchUsers)
+  .scopes(slackActionScopes.userSearch)
   .authMethods(slackUserAuthMethods)
   .input(
     z.object({
-      query: z
-        .string()
-        .min(1)
-        .describe('Name, email, title, department, role, or profile terms to search for.'),
+      query: z.string().min(1).describe('Name, email, or title terms to search for.'),
       cursor: z.string().optional().describe('Pagination cursor from a previous search.'),
       limit: z
         .number()
@@ -74,22 +79,19 @@ export let searchUsers = SlateTool.create(spec, {
   )
   .handleInvocation(async ctx => {
     let client = new SlackClient(ctx.auth.token);
-    let result = await client.searchContext({
+    let result = await searchUserDirectory(client, {
       query: ctx.input.query,
-      contentTypes: ['users'],
-      includeBots: ctx.input.includeBots ?? false,
-      includeDeletedUsers: ctx.input.includeDeleted ?? false,
-      cursor: ctx.input.cursor,
+      includeBots: ctx.input.includeBots,
+      includeDeleted: ctx.input.includeDeleted,
       limit: ctx.input.limit ?? 20,
-      sort: 'score',
-      sortDir: 'desc'
+      start: decodeLegacySearchCursor(ctx.input.cursor)?.users
     });
-    let users = result.users ?? [];
+    let users = result.items as unknown as Record<string, unknown>[];
 
     return {
       output: {
         users: ctx.input.responseFormat === 'concise' ? users.map(toConciseUser) : users,
-        nextCursor: result.nextCursor
+        nextCursor: result.next ? encodeLegacySearchCursor({ users: result.next }) : undefined
       },
       message: `Found ${users.length} Slack user(s) matching "${ctx.input.query}".`
     };

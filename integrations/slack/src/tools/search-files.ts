@@ -2,7 +2,14 @@ import { SlateTool } from 'slates';
 import { z } from 'zod';
 import { slackUserAuthMethods } from '../lib/auth-methods';
 import { SlackClient } from '../lib/client';
-import { isSlackApiErrorCode, slackServiceError } from '../lib/errors';
+import {
+  buildLegacySearchQuery,
+  collectLegacySearchPage,
+  decodeLegacySearchCursor,
+  encodeLegacySearchCursor,
+  keepFileMatch,
+  legacySearchError
+} from '../lib/legacy-search';
 import { slackActionScopes } from '../lib/scopes';
 import { spec } from '../spec';
 
@@ -12,37 +19,36 @@ export let searchFiles = SlateTool.create(spec, {
   name: 'Search Files',
   key: 'search_files',
   description:
-    'Search files shared across a Slack workspace with Real-time Search using keywords or a natural-language question. Public-channel search is the default. Widening channelTypes to private channels, DMs, or group DMs requires explicit user consent and the matching granular search scopes, and it never expands access beyond conversations the connected user can already read. Follow file results with read_file to download content.',
+    'Search files shared across a Slack workspace by keyword. Files shared in public channels are the default. Widening channelTypes to private channels, DMs, or group DMs requires explicit user consent, and results never go beyond conversations the connected user can already read. Follow file results with read_file to download content.',
   instructions: [
     'Obtain explicit user consent before widening channelTypes beyond public_channel because results may reference private-channel or direct-message files.',
-    'Use the structured channelTypes, before, and after parameters to narrow results rather than embedding search modifiers in the query.',
+    'Use keywords rather than a full question; prefer the structured channelTypes, before, and after parameters over search modifiers in the query.',
     'Use read_file with a resolved file ID when file content is needed.'
   ],
   constraints: [
-    'Requires a user token with search:read.public and search:read.files.',
-    'Searching private channels, DMs, or group DMs requires search:read.private, search:read.im, or search:read.mpim for those conversation types and returns only content accessible to the connected user.'
+    'Requires a user token with search:read.',
+    'Returns only files accessible to the connected user. Pages can hold fewer than limit results after channel-type filtering; continue with nextCursor.',
+    'Files shared only in private channels or group DMs are returned only when channelTypes includes both private_channel and mpim, because Slack does not distinguish the two for files.'
   ],
   tags: {
     destructive: false,
     readOnly: true
   }
 })
-  .scopes(slackActionScopes.searchFiles)
+  .scopes(slackActionScopes.search)
   .authMethods(slackUserAuthMethods)
   .input(
     z.object({
       query: z
         .string()
         .min(1)
-        .describe(
-          'Keywords or a natural-language question. Use the structured channelTypes, before, and after parameters to narrow results rather than embedding search modifiers in the query.'
-        ),
+        .describe('Keywords to search for in file names, titles, and content.'),
       channelTypes: z
         .array(z.enum(['public_channel', 'private_channel', 'im', 'mpim']))
         .min(1)
         .optional()
         .describe(
-          'Conversation types to search (default: public_channel). Private types require consent and the matching granular search scopes.'
+          'Conversation types the file must be shared in (default: public_channel). Private types require explicit user consent.'
         ),
       before: z
         .number()
@@ -84,42 +90,43 @@ export let searchFiles = SlateTool.create(spec, {
   .handleInvocation(async ctx => {
     let client = new SlackClient(ctx.auth.token);
     let channelTypes = ctx.input.channelTypes ?? ['public_channel'];
+    let limit = ctx.input.limit ?? 20;
+    let query = buildLegacySearchQuery(ctx.input.query, {
+      before: ctx.input.before,
+      after: ctx.input.after
+    });
 
     try {
-      let result = await client.searchContext({
-        query: ctx.input.query,
-        contentTypes: ['files'],
-        channelTypes,
-        before: ctx.input.before,
-        after: ctx.input.after,
-        includeBots: ctx.input.includeBots ?? false,
-        cursor: ctx.input.cursor,
-        limit: ctx.input.limit ?? 20,
-        sort: ctx.input.sort ?? 'score',
-        sortDir: ctx.input.sortDir ?? 'desc'
+      let result = await collectLegacySearchPage({
+        startPage: decodeLegacySearchCursor(ctx.input.cursor)?.page ?? 1,
+        limit,
+        fetchPage: page =>
+          client.searchFiles({
+            query,
+            count: limit,
+            page,
+            sort: ctx.input.sort ?? 'score',
+            sortDir: ctx.input.sortDir ?? 'desc'
+          }),
+        keep: keepFileMatch({
+          channelTypes,
+          includeBots: ctx.input.includeBots,
+          before: ctx.input.before,
+          after: ctx.input.after
+        })
       });
-
-      let files = result.files ?? [];
 
       return {
         output: {
-          files,
-          nextCursor: result.nextCursor
+          files: result.matches,
+          nextCursor: result.nextPage
+            ? encodeLegacySearchCursor({ page: result.nextPage })
+            : undefined
         },
-        message: `Found ${files.length} Slack file(s) matching "${ctx.input.query}".`
+        message: `Found ${result.matches.length} Slack file(s) matching "${ctx.input.query}".`
       };
     } catch (error) {
-      if (isSlackApiErrorCode(error, 'missing_scope')) {
-        let widened = channelTypes.some(type => type !== 'public_channel');
-
-        throw slackServiceError(
-          widened
-            ? 'Searching private channels, DMs, or group DMs requires search:read.private, search:read.im, or search:read.mpim in addition to search:read.files. Reconnect with those scopes or request only public_channel results.'
-            : 'Slack file search requires the search:read.public and search:read.files scopes. Reconnect with those scopes.'
-        );
-      }
-
-      throw error;
+      throw legacySearchError(error);
     }
   })
   .build();

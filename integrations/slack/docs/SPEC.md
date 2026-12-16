@@ -4,7 +4,7 @@
 
 This integration exposes Slack messaging and collaboration through bot OAuth, user OAuth, bot tokens, and user tokens. It supports classic messaging and conversation workflows together with focused identity, thread, file, search, Canvas, Slack List, profile, DND, presence, and read-cursor tools.
 
-The release is additive. These 21 established tool keys remain registered (`search_messages` and `search_files` are re-based on Real-time Search; the other 19 keep their existing contracts):
+The release is additive. These 21 established tool keys remain registered (`search_messages` and `search_files` gained channel-type filtering and cursor pagination; the other 19 keep their existing contracts):
 
 - `send_message`, `update_message`, `schedule_message`, `manage_scheduled_messages`
 - `get_conversation_history`, `get_conversation_info`, `open_conversation`, `list_conversations`
@@ -48,13 +48,13 @@ Downloaded file bytes are never returned in structured output. `read_file` and `
 
 ### Search and discovery
 
-- `search_public` uses Slack Real-time Search for accessible public content.
+- `search_public` searches accessible public content with `search.all`, plus the channel and member lists for channel and user results.
 - `search_public_and_private` searches accessible public channels, private channels, DMs, and group DMs.
-- `search_channels` resolves partial channel names, topics, and purposes.
-- `search_users` resolves people by profile fields.
+- `search_channels` resolves partial channel names, topics, and purposes from `conversations.list`.
+- `search_users` resolves people by name, email, and title from `users.list`.
 - `search_emojis` finds custom emoji names and aliases.
 
-`search_public_and_private` is consent-sensitive. An agent must obtain explicit user consent before invoking it because results may include private-channel and direct-message content. Search never expands access beyond content the connected Slack user can already read. All six Real-time Search tools (`search_public`, `search_public_and_private`, `search_channels`, `search_users`, `search_messages`, `search_files`) are user-auth-only, as are `update_user_profile`, `mark_conversation_read`, `manage_dnd`, and the pre-existing `manage_reminders` and `manage_user_status`. `search_messages` and `search_files` are message-only and file-only Real-time Search tools; they default to public channels and require explicit consent plus the matching granular scopes before widening to private channels, DMs, or group DMs.
+`search_public_and_private` is consent-sensitive. An agent must obtain explicit user consent before invoking it because results may include private-channel and direct-message content. Search never expands access beyond content the connected Slack user can already read. All six search tools (`search_public`, `search_public_and_private`, `search_channels`, `search_users`, `search_messages`, `search_files`) are user-auth-only, as are `update_user_profile`, `mark_conversation_read`, `manage_dnd`, and the pre-existing `manage_reminders` and `manage_user_status`. `search_messages` and `search_files` are message-only and file-only tools on `search.messages` and `search.files`; they default to public channels and require explicit consent before widening to private channels, DMs, or group DMs. Message and file search filters each result by its conversation type after retrieval, so a page can hold fewer than `limit` results; callers continue with `nextCursor`.
 
 ### Canvases
 
@@ -97,7 +97,7 @@ The auth-method keys remain stable:
 
 The bot OAuth method includes the existing collaboration scopes plus `canvases:read`, `canvases:write`, `lists:read`, `lists:write`, `emoji:read`, and `app_mentions:read` (needed for the `app_mentioned` trigger). Unused `commands`, `incoming-webhook`, and `users.profile:read` scopes are not requested; the profile tools are user-auth-only, so profile scopes live only on the user method.
 
-The user OAuth method requests only the granular search scopes `search:read.public`, `search:read.private`, `search:read.im`, `search:read.mpim`, `search:read.files`, and `search:read.users`. The legacy `search:read` scope is not requested; Slack has deprecated it and does not accept it for Marketplace-listed apps, and all search tools now use the Real-time Search API. It also includes Canvas, Lists, custom emoji, `dnd:read`, `dnd:write`, and `users:write` scopes for the added user-productivity tools.
+The user OAuth method requests the `search:read` scope for `search.messages`, `search.files`, and `search.all`. Slack's Real-time Search API (`assistant.search.context`) and its granular `search:read.*` scopes are not used because Slack enables that API only for Marketplace-listed and internal apps. Slack lists `search:read` as legacy and rejects it for Marketplace submissions, so a Marketplace listing requires moving search back to Real-time Search. It also includes Canvas, Lists, custom emoji, `dnd:read`, `dnd:write`, and `users:write` scopes for the added user-productivity tools.
 
 Existing OAuth connections keep their previously granted scopes and continue to pass established tool gates. New tools remain unavailable until the customer reconnects the same auth method and approves its expanded scope manifest. This is expected upgrade behavior. Pasted tokens have no OAuth reconnection step; each new tool becomes available only when the pasted token already carries its required scopes.
 
@@ -106,6 +106,6 @@ Existing OAuth connections keep their previously granted scopes and continue to 
 - Tool input schemas serialize to top-level JSON Schema objects.
 - Slack API and validation failures are exposed as `ServiceError` instances.
 - File content and Slack List exports are returned as downloadable files rather than inline base64 output.
-- Real-time private search requires explicit consent and is limited to the connected user's visibility.
+- Private-conversation search requires explicit consent and is limited to the connected user's visibility.
 - Canvas and Slack Lists can fail on unsupported plans or when workspace policy disables them.
 - `read_canvas`, attached Slack drafts, Stars/Later, Enterprise administration, custom emoji administration, Calls, RTM, raw API passthrough, and deprecated action aliases are outside this integration surface.

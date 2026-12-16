@@ -230,17 +230,27 @@ export interface SlackAuthIdentity {
   is_enterprise_install?: boolean;
 }
 
-export type SlackSearchContentType = 'messages' | 'files' | 'channels' | 'users';
-
 export type SlackSearchChannelType = 'public_channel' | 'private_channel' | 'im' | 'mpim';
 
-export interface SlackSearchContextResult {
-  messages?: Record<string, unknown>[];
-  files?: Record<string, unknown>[];
-  channels?: Record<string, unknown>[];
-  users?: Record<string, unknown>[];
-  nextCursor?: string;
-  raw?: Record<string, unknown>;
+export interface SlackLegacySearchParams {
+  query: string;
+  count?: number;
+  page?: number;
+  sort?: 'score' | 'timestamp';
+  sortDir?: 'asc' | 'desc';
+}
+
+export interface SlackLegacySearchSection {
+  matches?: Record<string, any>[];
+  total?: number;
+  paging?: { count?: number; total?: number; page?: number; pages?: number };
+}
+
+export interface SlackLegacySearchPage {
+  matches: Record<string, any>[];
+  total: number;
+  page: number;
+  hasMore: boolean;
 }
 
 export interface SlackFileDownload {

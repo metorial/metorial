@@ -2,7 +2,14 @@ import { SlateTool } from 'slates';
 import { z } from 'zod';
 import { slackUserAuthMethods } from '../lib/auth-methods';
 import { SlackClient } from '../lib/client';
-import { isSlackApiErrorCode, slackServiceError } from '../lib/errors';
+import {
+  buildLegacySearchQuery,
+  collectLegacySearchPage,
+  decodeLegacySearchCursor,
+  encodeLegacySearchCursor,
+  keepMessageMatch,
+  legacySearchError
+} from '../lib/legacy-search';
 import { slackActionScopes } from '../lib/scopes';
 import { spec } from '../spec';
 
@@ -12,22 +19,22 @@ export let searchMessages = SlateTool.create(spec, {
   name: 'Search Messages',
   key: 'search_messages',
   description:
-    'Search messages across a Slack workspace with Real-time Search using keywords or a natural-language question. Public-channel search is the default. Widening channelTypes to private channels, DMs, or group DMs requires explicit user consent and the matching granular search scopes, and it never expands access beyond conversations the connected user can already read. Use search_public_and_private when message results should be combined with file, channel, or user results.',
+    'Search messages across a Slack workspace by keyword. Public-channel results are the default. Widening channelTypes to private channels, DMs, or group DMs requires explicit user consent, and results never go beyond conversations the connected user can already read. Use search_public_and_private when message results should be combined with file, channel, or user results.',
   instructions: [
     'Obtain explicit user consent before widening channelTypes beyond public_channel because results may contain private-channel or direct-message content.',
-    'Use the structured channelTypes, before, after, and contextChannelId parameters to narrow results rather than embedding search modifiers in the query.',
+    'Use keywords rather than a full question. Slack modifiers such as from:@name, in:#channel, or has:link narrow results; prefer the structured channelTypes, before, and after parameters for conversation type and time range.',
     'Follow important message results with read_thread or get_message for full context.'
   ],
   constraints: [
-    'Requires a user token with search:read.public.',
-    'Searching private channels, DMs, or group DMs requires search:read.private, search:read.im, or search:read.mpim for those conversation types and returns only content accessible to the connected user.'
+    'Requires a user token with search:read.',
+    'Returns only content accessible to the connected user. Pages can hold fewer than limit results after channel-type filtering; continue with nextCursor.'
   ],
   tags: {
     destructive: false,
     readOnly: true
   }
 })
-  .scopes(slackActionScopes.searchPublic)
+  .scopes(slackActionScopes.search)
   .authMethods(slackUserAuthMethods)
   .input(
     z.object({
@@ -35,14 +42,14 @@ export let searchMessages = SlateTool.create(spec, {
         .string()
         .min(1)
         .describe(
-          'Keywords or a natural-language question. Use the structured channelTypes, before, and after parameters to narrow results rather than embedding search modifiers in the query.'
+          'Keywords to search for. Slack search modifiers such as from:@name or has:link are supported.'
         ),
       channelTypes: z
         .array(z.enum(['public_channel', 'private_channel', 'im', 'mpim']))
         .min(1)
         .optional()
         .describe(
-          'Conversation types to search (default: public_channel). Private types require consent and the matching granular search scopes.'
+          'Conversation types to include (default: public_channel). Private types require explicit user consent.'
         ),
       before: z
         .number()
@@ -60,14 +67,6 @@ export let searchMessages = SlateTool.create(spec, {
         .boolean()
         .optional()
         .describe('Include messages authored by bots (default: false).'),
-      includeContextMessages: z
-        .boolean()
-        .optional()
-        .describe('Include surrounding messages when Slack provides them.'),
-      contextChannelId: z
-        .string()
-        .optional()
-        .describe('Accessible conversation ID to use as a relevance-ranking hint.'),
       cursor: z.string().optional().describe('Pagination cursor from a previous search.'),
       limit: z
         .number()
@@ -92,44 +91,43 @@ export let searchMessages = SlateTool.create(spec, {
   .handleInvocation(async ctx => {
     let client = new SlackClient(ctx.auth.token);
     let channelTypes = ctx.input.channelTypes ?? ['public_channel'];
+    let limit = ctx.input.limit ?? 20;
+    let query = buildLegacySearchQuery(ctx.input.query, {
+      before: ctx.input.before,
+      after: ctx.input.after
+    });
 
     try {
-      let result = await client.searchContext({
-        query: ctx.input.query,
-        contentTypes: ['messages'],
-        channelTypes,
-        before: ctx.input.before,
-        after: ctx.input.after,
-        includeBots: ctx.input.includeBots ?? false,
-        includeContextMessages: ctx.input.includeContextMessages,
-        contextChannelId: ctx.input.contextChannelId,
-        cursor: ctx.input.cursor,
-        limit: ctx.input.limit ?? 20,
-        sort: ctx.input.sort ?? 'score',
-        sortDir: ctx.input.sortDir ?? 'desc'
+      let result = await collectLegacySearchPage({
+        startPage: decodeLegacySearchCursor(ctx.input.cursor)?.page ?? 1,
+        limit,
+        fetchPage: page =>
+          client.searchMessages({
+            query,
+            count: limit,
+            page,
+            sort: ctx.input.sort ?? 'score',
+            sortDir: ctx.input.sortDir ?? 'desc'
+          }),
+        keep: keepMessageMatch({
+          channelTypes,
+          includeBots: ctx.input.includeBots,
+          before: ctx.input.before,
+          after: ctx.input.after
+        })
       });
-
-      let messages = result.messages ?? [];
 
       return {
         output: {
-          messages,
-          nextCursor: result.nextCursor
+          messages: result.matches,
+          nextCursor: result.nextPage
+            ? encodeLegacySearchCursor({ page: result.nextPage })
+            : undefined
         },
-        message: `Found ${messages.length} Slack message(s) matching "${ctx.input.query}".`
+        message: `Found ${result.matches.length} Slack message(s) matching "${ctx.input.query}".`
       };
     } catch (error) {
-      if (isSlackApiErrorCode(error, 'missing_scope')) {
-        let widened = channelTypes.some(type => type !== 'public_channel');
-
-        throw slackServiceError(
-          widened
-            ? 'Searching private channels, DMs, or group DMs requires search:read.private, search:read.im, or search:read.mpim. Reconnect with those scopes or request only public_channel results.'
-            : 'Slack Real-time Search requires the search:read.public scope. Reconnect with that scope.'
-        );
-      }
-
-      throw error;
+      throw legacySearchError(error);
     }
   })
   .build();
