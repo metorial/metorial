@@ -4,15 +4,16 @@
   "type": "module",
   "scripts": {
     "build": "bunx @vercel/ncc build src/index.ts -o dist -m -s",
+    "test": "bun test src/deprecation.contract.test.ts",
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
     "@types/node": "^20",
-    "slates": "1.0.0-rc.28",
+    "slates": "1.0.0-rc.36",
     "zod": "^4.2"
   },
   "devDependencies": {
     "typescript": "^5"
   },
-  "version": "0.3.0"
+  "version": "0.3.1"
 }

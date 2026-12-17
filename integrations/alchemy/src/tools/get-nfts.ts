@@ -34,7 +34,12 @@ Use this to list all NFTs in a wallet, look up a specific NFT's metadata and att
           'Token ID of a specific NFT. Used with contractAddress to fetch single NFT metadata.'
         ),
       pageSize: z.number().optional().describe('Number of NFTs per page (max 100)'),
-      pageKey: z.string().optional().describe('Pagination key for fetching the next page'),
+      pageKey: z
+        .string()
+        .optional()
+        .describe(
+          'For wallet pagination, omit on the first request. For the next page, pass the exact pageKey returned by the previous wallet listing.'
+        ),
       excludeSpam: z
         .boolean()
         .optional()

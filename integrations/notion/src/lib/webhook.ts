@@ -1,8 +1,4 @@
-import {
-  type SlateWebhookHttpOptions,
-  type SlateWebhookHttpResponseInit,
-  verifyHmacSignature
-} from 'slates';
+import { type SlateWebhookHttpResponseInit, verifyHmacSignature } from 'slates';
 
 export const notionWebhookHttp = {
   methods: ['POST'],
@@ -10,7 +6,7 @@ export const notionWebhookHttp = {
     mode: 'match',
     match: [{ jsonBodyField: { path: 'verification_token' } }]
   }
-} satisfies SlateWebhookHttpOptions;
+} as const;
 
 export type NotionWebhookRequestResult =
   | {

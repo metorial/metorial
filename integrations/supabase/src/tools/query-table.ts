@@ -1,6 +1,5 @@
-import { createApiServiceError, SlateTool } from 'slates';
+import { SlateTool } from 'slates';
 import { z } from 'zod';
-import { ManagementClient } from '../lib/client';
 import { requireProjectRef } from '../lib/errors';
 import { ProjectClient } from '../lib/project-client';
 import { spec } from '../spec';
@@ -12,7 +11,7 @@ export let queryTable = SlateTool.create(spec, {
   instructions: [
     'Filters use PostgREST syntax: key is the column name, value is "operator.value", e.g. {"age": "gt.18", "status": "eq.active"}.',
     'For column selection, use a comma-separated list of column names.',
-    'Requires a service_role key for bypassing RLS, or anon key for RLS-protected queries.'
+    'Uses a secret or service_role key when available. With a publishable or anon key, row-level security applies.'
   ],
   tags: {
     readOnly: true
@@ -55,19 +54,7 @@ export let queryTable = SlateTool.create(spec, {
   .handleInvocation(async ctx => {
     let projectRef = requireProjectRef(ctx.input.projectRef ?? ctx.config.projectRef);
 
-    let mgmt = new ManagementClient(ctx.auth.token);
-    let keys = await mgmt.getProjectApiKeys(projectRef);
-    let serviceKey = (Array.isArray(keys) ? keys : []).find(
-      (k: any) => k.name === 'service_role'
-    );
-    let anonKey = (Array.isArray(keys) ? keys : []).find((k: any) => k.name === 'anon');
-    let apiKey = serviceKey?.api_key ?? anonKey?.api_key;
-
-    if (!apiKey) {
-      throw createApiServiceError('Could not retrieve API keys for the project');
-    }
-
-    let projectClient = new ProjectClient(projectRef, apiKey);
+    let projectClient = await ProjectClient.fromManagement(ctx.auth.token, projectRef, 'read');
     let rows = await projectClient.selectRows(ctx.input.table, {
       select: ctx.input.select,
       filters: ctx.input.filters,

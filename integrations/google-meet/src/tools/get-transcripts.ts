@@ -45,6 +45,8 @@ export let listTranscriptsTool = SlateTool.create(spec, {
     z.object({
       conferenceRecordName: z
         .string()
+        .trim()
+        .min(1)
         .describe('Conference record resource name (e.g., "conferenceRecords/abc123")'),
       pageSize: z.number().optional().describe('Maximum number of transcripts to return'),
       pageToken: z.string().optional().describe('Page token for pagination')
@@ -168,6 +170,8 @@ export let listTranscriptEntriesTool = SlateTool.create(spec, {
     z.object({
       transcriptName: z
         .string()
+        .trim()
+        .min(1)
         .describe(
           'Transcript resource name (e.g., "conferenceRecords/abc123/transcripts/def456")'
         ),

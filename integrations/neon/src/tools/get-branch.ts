@@ -2,7 +2,7 @@ import { SlateTool } from 'slates';
 import { z } from 'zod';
 import { NeonClient } from '../lib/client';
 import { spec } from '../spec';
-import { branchSchema, mapBranch } from './shared';
+import { branchSchema, mapBranch, projectIdSchema } from './shared';
 
 export let getBranch = SlateTool.create(spec, {
   name: 'Get Branch',
@@ -14,7 +14,7 @@ export let getBranch = SlateTool.create(spec, {
 })
   .input(
     z.object({
-      projectId: z.string().describe('ID of the project containing the branch'),
+      projectId: projectIdSchema.describe('ID of the project containing the branch'),
       branchId: z.string().describe('ID of the branch to retrieve')
     })
   )

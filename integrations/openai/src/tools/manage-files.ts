@@ -164,7 +164,7 @@ export let getFileContent = SlateTool.create(spec, {
 })
   .input(
     z.object({
-      fileId: z.string().describe('File ID whose content should be retrieved')
+      fileId: z.string().trim().min(1).describe('File ID whose content should be retrieved')
     })
   )
   .output(

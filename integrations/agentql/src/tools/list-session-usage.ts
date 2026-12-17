@@ -7,13 +7,11 @@ export let listSessionUsage = SlateTool.create(spec, {
   key: 'list_session_usage',
   name: 'List Session Usage',
   description:
-    'List remote browser session usage, including session IDs, status, duration, and proxy traffic. Filter by session, sub-user, and timestamps, and page through results.',
+    'DEPRECATED — use `get_usage` instead. Get Usage reports aggregate API key and account usage. The public AgentQL API does not expose per-session usage records.',
   instructions: [
-    'Pass the sessionId returned by create_browser_session to inspect a specific session.',
-    'For incremental usage reads, use updatedAfter with updated_at_asc sorting.',
-    'If has_more is true, request the next page with the same filters.'
+    'Use get_usage for aggregate usage. Session IDs, durations, and proxy traffic are unavailable from the public usage API.'
   ],
-  tags: { readOnly: true }
+  tags: { readOnly: true, deprecated: true }
 })
   .input(
     z.object({

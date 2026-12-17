@@ -18,7 +18,11 @@ Returns comment text, author, timestamps, and discussion thread IDs. Only unreso
 })
   .input(
     z.object({
-      blockId: z.string().describe('ID of the page or block to list comments for'),
+      blockId: z
+        .string()
+        .trim()
+        .min(1)
+        .describe('ID of the page or block to list comments for'),
       startCursor: z
         .string()
         .optional()

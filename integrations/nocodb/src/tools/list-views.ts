@@ -1,7 +1,7 @@
 import { SlateTool } from 'slates';
 import { z } from 'zod';
 import { Client } from '../lib/client';
-import { optionalBoolean, requireString, responseList } from '../lib/schemas';
+import { optionalBoolean, requireString, responseList, tableIdSchema } from '../lib/schemas';
 import { spec } from '../spec';
 
 export let listViews = SlateTool.create(spec, {
@@ -14,7 +14,7 @@ export let listViews = SlateTool.create(spec, {
 })
   .input(
     z.object({
-      tableId: z.string().describe('The table ID (prefixed with m)')
+      tableId: tableIdSchema
     })
   )
   .output(

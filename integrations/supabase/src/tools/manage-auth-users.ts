@@ -1,6 +1,5 @@
 import { createApiServiceError, SlateTool } from 'slates';
 import { z } from 'zod';
-import { ManagementClient } from '../lib/client';
 import { requireProjectRef } from '../lib/errors';
 import { ProjectClient } from '../lib/project-client';
 import { spec } from '../spec';
@@ -8,7 +7,7 @@ import { spec } from '../spec';
 export let manageAuthUsers = SlateTool.create(spec, {
   name: 'Manage Auth Users',
   key: 'manage_auth_users',
-  description: `List, get, create, update, or delete authentication users in a Supabase project. Uses the admin Auth API with the service_role key to manage user accounts.`,
+  description: `List, get, create, update, or delete authentication users in a Supabase project. Uses the admin Auth API with a secret or service_role key to manage user accounts.`,
   instructions: [
     'For **list**: returns paginated users.',
     'For **create**: provide at least email or phone, and a password.',
@@ -74,18 +73,11 @@ export let manageAuthUsers = SlateTool.create(spec, {
   .handleInvocation(async ctx => {
     let projectRef = requireProjectRef(ctx.input.projectRef ?? ctx.config.projectRef);
 
-    let mgmt = new ManagementClient(ctx.auth.token);
-    let keys = await mgmt.getProjectApiKeys(projectRef);
-    let serviceKey = (Array.isArray(keys) ? keys : []).find(
-      (k: any) => k.name === 'service_role'
+    let projectClient = await ProjectClient.fromManagement(
+      ctx.auth.token,
+      projectRef,
+      'admin'
     );
-    let apiKey = serviceKey?.api_key;
-
-    if (!apiKey) {
-      throw createApiServiceError('Could not retrieve service_role API key for the project');
-    }
-
-    let projectClient = new ProjectClient(projectRef, apiKey);
     let { action } = ctx.input;
 
     let mapUser = (u: any) => ({

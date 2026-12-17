@@ -1,5 +1,6 @@
 import { SlateTool } from '@slates/provider';
 import { z } from 'zod';
+import { xeroServiceError } from '../lib/errors';
 import { createClientFromContext } from '../lib/helpers';
 import { spec } from '../spec';
 
@@ -53,10 +54,12 @@ export let createPayment = SlateTool.create(spec, {
     z.object({
       invoiceId: z
         .string()
+        .trim()
         .optional()
         .describe('Invoice ID to pay (use either this or creditNoteId)'),
       creditNoteId: z
         .string()
+        .trim()
         .optional()
         .describe('Credit note ID to pay (use either this or invoiceId)'),
       accountCode: z.string().describe('Bank account code to pay from/to'),
@@ -71,6 +74,11 @@ export let createPayment = SlateTool.create(spec, {
   )
   .output(paymentOutputSchema)
   .handleInvocation(async ctx => {
+    if (Boolean(ctx.input.invoiceId) === Boolean(ctx.input.creditNoteId)) {
+      throw xeroServiceError(
+        'Provide exactly one invoiceId or creditNoteId to link the payment.'
+      );
+    }
     let client = createClientFromContext(ctx);
 
     let paymentData: Record<string, any> = {

@@ -13,7 +13,7 @@ export let listDnsRecordsTool = SlateTool.create(spec, {
 })
   .input(
     z.object({
-      zoneId: z.string().describe('Zone ID to list DNS records for'),
+      zoneId: z.string().trim().min(1).describe('Zone ID to list DNS records for'),
       recordType: z
         .string()
         .optional()

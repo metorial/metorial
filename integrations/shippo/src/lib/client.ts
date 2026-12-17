@@ -163,7 +163,9 @@ export class ShippoClient {
     const data = record(
       await this.request('get', next ?? path, undefined, next ? undefined : pickDefined(query))
     );
-    if (!Array.isArray(data.results)) throw invalid('Shippo returned an invalid collection.');
+    const templateList = path === '/user-parcel-templates' || path === '/parcel-templates';
+    const results = templateList && data.results === undefined ? [] : data.results;
+    if (!Array.isArray(results)) throw invalid('Shippo returned an invalid collection.');
     let count: number | undefined;
     if (data.count !== undefined && data.count !== null) {
       if (
@@ -178,7 +180,7 @@ export class ShippoClient {
       count,
       next: this.continuation(data.next, path),
       previous: this.continuation(data.previous, path),
-      results: data.results.map(r => parse(schema, r))
+      results: results.map(r => parse(schema, r))
     };
   }
   private address(value: unknown, inlineOnly = false): unknown {

@@ -52,7 +52,9 @@ export let manageFileRequest = SlateTool.create(spec, {
       destination: z
         .string()
         .optional()
-        .describe('Destination folder path (for "create" and "update")'),
+        .describe(
+          'Dropbox folder path starting with /, for example /File Requests/Homework (for "create" and "update")'
+        ),
       deadline: z
         .string()
         .optional()
@@ -85,6 +87,15 @@ export let manageFileRequest = SlateTool.create(spec, {
     })
   )
   .handleInvocation(async ctx => {
+    if (
+      (ctx.input.action === 'create' || ctx.input.action === 'update') &&
+      ctx.input.destination !== undefined &&
+      !ctx.input.destination.startsWith('/')
+    ) {
+      throw dropboxServiceError(
+        'The destination folder path must start with /, for example /File Requests/Homework.'
+      );
+    }
     let client = new DropboxClient(ctx.auth.token);
 
     let mapRequest = (fr: any) => ({
