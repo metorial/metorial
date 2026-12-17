@@ -3,6 +3,7 @@ import { z } from 'zod';
 import { NeonClient } from '../lib/client';
 import { neonValidationError } from '../lib/errors';
 import { spec } from '../spec';
+import { projectIdSchema } from './shared';
 
 let databaseSchema = z.object({
   databaseId: z.number().describe('Numeric identifier of the database'),
@@ -23,8 +24,8 @@ export let listDatabases = SlateTool.create(spec, {
 })
   .input(
     z.object({
-      projectId: z.string().describe('ID of the project'),
-      branchId: z.string().describe('ID of the branch to list databases for')
+      projectId: projectIdSchema.describe('ID of the project'),
+      branchId: z.string().trim().min(1).describe('ID of the branch to list databases for')
     })
   )
   .output(

@@ -3,11 +3,23 @@ import { z } from 'zod';
 import { Client } from '../lib/client';
 import { spec } from '../spec';
 
-let scheduleSchema = z.object({
-  cron: z.string().optional().describe('Five-field cron expression'),
-  text: z.string().optional().describe('Natural language schedule, e.g. every 30 minutes'),
-  timezone: z.string().optional().describe('IANA timezone, defaults to UTC')
-});
+let scheduleSchema = z
+  .object({
+    cron: z
+      .string()
+      .optional()
+      .describe('Five-field cron expression. Omit text when using cron.'),
+    text: z
+      .string()
+      .optional()
+      .describe(
+        'Natural language schedule, e.g. every 30 minutes. Omit cron when using text.'
+      ),
+    timezone: z.string().optional().describe('IANA timezone, defaults to UTC')
+  })
+  .refine(schedule => schedule.cron === undefined || schedule.text === undefined, {
+    message: 'Provide only one schedule expression, cron or text.'
+  });
 
 let monitorTargetSchema = z.object({
   id: z.string().optional().describe('Optional stable target ID'),
@@ -315,8 +327,8 @@ export let getMonitorCheckTool = SlateTool.create(spec, {
 })
   .input(
     z.object({
-      monitorId: z.string().describe('Firecrawl monitor ID'),
-      checkId: z.string().describe('Firecrawl monitor check ID'),
+      monitorId: z.string().trim().min(1).describe('Firecrawl monitor ID'),
+      checkId: z.string().trim().min(1).describe('Firecrawl monitor check ID'),
       limit: z.number().optional().describe('Number of page results to return'),
       skip: z.number().optional().describe('Number of page results to skip'),
       status: z

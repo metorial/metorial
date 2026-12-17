@@ -3,6 +3,7 @@
   "extends": "@slates/tsconfig/base.json",
   "exclude": ["dist"],
   "compilerOptions": {
+    "rootDir": "../..",
     "outDir": "dist"
   }
 }

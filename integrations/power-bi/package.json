@@ -4,7 +4,7 @@
   "type": "module",
   "scripts": {
     "build": "ncc build src/index.ts -o dist -m -s",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "bun check"
   },
   "dependencies": {
     "@slates/oauth-microsoft": "1.0.0-rc.16",

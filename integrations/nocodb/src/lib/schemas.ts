@@ -6,6 +6,8 @@ export let baseIdSchema = z
   .describe('Base ID. Call list_bases to discover accessible bases.');
 export let tableIdSchema = z
   .string()
+  .trim()
+  .min(1)
   .describe('Table ID. Call list_tables to discover tables in a base.');
 export let pageInfoSchema = z.object({
   totalRows: z.number().optional(),

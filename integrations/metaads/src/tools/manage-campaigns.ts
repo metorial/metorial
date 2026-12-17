@@ -55,7 +55,7 @@ export let listCampaigns = SlateTool.create(spec, {
     });
 
     let filtering = ctx.input.statusFilter
-      ? [{ field: 'effective_status', operator: 'IN', value: `["${ctx.input.statusFilter}"]` }]
+      ? [{ field: 'effective_status', operator: 'IN', value: [ctx.input.statusFilter] }]
       : undefined;
 
     let result = await client.getCampaigns({

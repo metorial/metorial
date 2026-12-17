@@ -202,7 +202,7 @@ Only provided fields will be updated.`,
 export let deleteFeatureFlagTool = SlateTool.create(spec, {
   name: 'Delete Feature Flag',
   key: 'delete_feature_flag',
-  description: `Permanently delete a feature flag. This cannot be undone.`,
+  description: `Mark a feature flag as deleted in PostHog.`,
   tags: { destructive: true }
 })
   .input(

@@ -1,10 +1,37 @@
 import { SlateTool } from '@slates/provider';
 import { z } from 'zod';
 import { Client } from '../lib/client';
+import { intercomServiceError } from '../lib/errors';
 import { stringOrUndefined, timestampOrUndefined } from '../lib/output';
 import { spec } from '../spec';
 
-let filterSchema: z.ZodType<any> = z.lazy(() =>
+type ContactFilter = {
+  field?: string;
+  operator?: string;
+  value?: unknown;
+  AND?: ContactFilter[];
+  OR?: ContactFilter[];
+};
+
+let toIntercomFilter = (filter: ContactFilter): Record<string, unknown> => {
+  let children = filter.AND ?? filter.OR;
+  if (!children) return { ...filter };
+
+  if (
+    (filter.AND && filter.OR) ||
+    filter.field !== undefined ||
+    filter.operator !== undefined ||
+    filter.value !== undefined
+  ) {
+    throw intercomServiceError(
+      'Use a single AND or OR group, or a field comparison, at each level of the search query.'
+    );
+  }
+
+  return { operator: filter.AND ? 'AND' : 'OR', value: children.map(toIntercomFilter) };
+};
+
+let filterSchema: z.ZodType<ContactFilter> = z.lazy(() =>
   z.object({
     field: z
       .string()
@@ -91,7 +118,7 @@ Returns paginated results with cursor-based pagination.`,
     let client = new Client({ token: ctx.auth.token, region: ctx.config.region });
 
     let result = await client.searchContacts(
-      ctx.input.query,
+      toIntercomFilter(ctx.input.query),
       ctx.input.paginationCursor,
       ctx.input.perPage
     );

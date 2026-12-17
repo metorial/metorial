@@ -2,6 +2,7 @@ import { access, readdir } from 'node:fs/promises';
 import path from 'node:path';
 
 export type PackageJson = {
+  dependencies?: Record<string, string>;
   files?: string[];
   main?: string;
   name?: string;
@@ -14,7 +15,7 @@ const OPTIONAL_PUBLISH_PATTERNS = ['slate.json', 'docs/**', 'logo.*'] as const;
 export async function preparePackageJsonForPublish(
   packageDirectory: string,
   packageJson: PackageJson
-): Promise<PackageJson> {
+) {
   const main = await resolveDistMain(packageDirectory);
   const files = await resolvePublishFiles(packageDirectory);
 

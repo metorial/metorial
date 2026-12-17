@@ -4,22 +4,22 @@
   "type": "module",
   "scripts": {
     "build": "bunx @vercel/ncc build src/index.ts -o dist -m -s",
-    "typecheck": "tsc --noEmit",
+    "typecheck": "bun check",
     "test": "vitest run --config vitest.config.ts"
   },
   "dependencies": {
     "@types/node": "^20",
-    "slates": "1.0.0-rc.31",
+    "slates": "1.0.0-rc.36",
     "zod": "^4.2"
   },
   "devDependencies": {
     "typescript": "^5",
-    "@slates/test": "1.0.0-rc.23",
+    "@slates/test": "1.0.0-rc.31",
     "vitest": "^3.2.4"
   },
-  "version": "0.3.2",
+  "version": "0.3.3",
   "peerDependencies": {
-    "@slates/oauth-google": "1.0.7"
+    "@slates/oauth-google": "1.0.9"
   },
   "peerDependenciesMeta": {
     "@slates/oauth-google": {

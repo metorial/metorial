@@ -1,6 +1,7 @@
 import { SlateTool } from 'slates';
 import { z } from 'zod';
 import { AlchemyClient } from '../lib/client';
+import { hexData } from '../lib/responses';
 import { spec } from '../spec';
 
 export let sendRawTransaction = SlateTool.create(spec, {
@@ -19,7 +20,9 @@ Use this to broadcast pre-signed transactions to the blockchain.`,
 })
   .input(
     z.object({
-      signedTransaction: z.string().describe('Hex-encoded signed transaction data')
+      signedTransaction: hexData
+        .min(4)
+        .describe('Signed transaction bytes, hex-encoded with a 0x prefix')
     })
   )
   .output(

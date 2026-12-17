@@ -30,7 +30,7 @@ Creates a new comment on a Linear issue. Supports Markdown formatting and @menti
 
 ### Create Cycle
 
-Creates a new cycle (sprint) for a team in Linear. Cycles are time-boxed iterations that contain a set of issues.
+DEPRECATED — Linear generates cycles from the team’s cycle settings. Use `list_cycles` to find scheduled cycles and `update_cycle` to edit an existing cycle.
 
 ### Create Document
 
@@ -46,7 +46,7 @@ Creates a new project in Linear. Projects group related issues across teams and 
 
 ### List Teams
 
-Lists all teams in the workspace. Use this to discover team IDs needed for creating issues, cycles, and filtering.
+Lists all teams in the workspace. Use this to discover team IDs for creating issues and filtering cycles.
 
 ### Get Current User
 

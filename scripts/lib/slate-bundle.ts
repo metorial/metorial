@@ -3,6 +3,8 @@ import { cp, mkdir, mkdtemp, readdir, readFile, rm, writeFile } from 'node:fs/pr
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { $ } from 'bun';
+import proto from '../../packages/proto/package.json';
+import providerHandler from '../../packages/provider-handler/package.json';
 import { type PackageJson, preparePackageJsonForPublish } from './prepare-package-for-publish';
 
 type SlateBundle = {
@@ -25,7 +27,16 @@ const EXCLUDED_NAMES = new Set([
 ]);
 const INTEGRATION_PACKAGE_PREFIX = '@slates-integrations/';
 
-export async function createSlateBundle(packageDirectory: string): Promise<SlateBundle> {
+export const slateRuntimeDependencies = {
+  [providerHandler.name]: providerHandler.version,
+  [proto.name]: proto.version,
+  '@lowerdeck/serialize': '1.0.4'
+};
+
+export async function createSlateBundle(
+  packageDirectory: string,
+  localVersions: Record<string, string> = {}
+): Promise<SlateBundle> {
   const packageJson = JSON.parse(
     await readFile(path.join(packageDirectory, 'package.json'), 'utf8')
   ) as PackageJson & { version?: string };
@@ -41,10 +52,8 @@ export async function createSlateBundle(packageDirectory: string): Promise<Slate
     throw new Error(`Missing version in ${path.join(packageDirectory, 'package.json')}.`);
   }
 
-  const publishPackageJson = stripIntegrationDependencies(
-    await preparePackageJsonForPublish(packageDirectory, packageJson)
-  );
-  const files = await resolveBundleFiles(packageDirectory, publishPackageJson.files ?? []);
+  const publishPackageJson = await preparePackageJsonForPublish(packageDirectory, packageJson);
+  const files = await resolveBundleFiles(packageDirectory, publishPackageJson.files);
 
   const workDirectory = await mkdtemp(path.join(tmpdir(), 'slate-bundle-'));
   const stageDirectory = path.join(workDirectory, 'package');
@@ -61,8 +70,20 @@ export async function createSlateBundle(packageDirectory: string): Promise<Slate
 
     await writeFile(
       path.join(stageDirectory, 'package.json'),
-      `${JSON.stringify(publishPackageJson, null, 2)}\n`,
+      `${JSON.stringify(
+        {
+          ...publishPackageJson,
+          dependencies: getBundleDependencies(publishPackageJson, localVersions)
+        },
+        null,
+        2
+      )}\n`,
       'utf8'
+    );
+
+    const smokeCheck = path.resolve(import.meta.dir, '../check-built-provider.mjs');
+    await $`node ${smokeCheck} ${path.resolve(stageDirectory, publishPackageJson.main)}`.cwd(
+      stageDirectory
     );
 
     const zipFiles = ['package.json', ...files].sort();
@@ -94,18 +115,21 @@ async function getContentChecksum(directory: string, sortedFiles: string[]) {
 }
 
 // ncc already bundles these, and the hub would try to npm-install them.
-function stripIntegrationDependencies(packageJson: PackageJson): PackageJson {
-  const dependencies = packageJson.dependencies as Record<string, string> | undefined;
-  if (!dependencies) {
-    return packageJson;
-  }
-
+function getBundleDependencies(
+  packageJson: PackageJson,
+  localVersions: Record<string, string>
+) {
   return {
-    ...packageJson,
-    dependencies: Object.fromEntries(
-      Object.entries(dependencies).filter(
+    ...Object.fromEntries(
+      Object.entries(packageJson.dependencies ?? {}).filter(
         ([name]) => !name.startsWith(INTEGRATION_PACKAGE_PREFIX)
       )
+    ),
+    ...Object.fromEntries(
+      Object.entries(slateRuntimeDependencies).map(([name, version]) => [
+        name,
+        localVersions[name] ?? version
+      ])
     )
   };
 }

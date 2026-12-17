@@ -17,7 +17,7 @@ import {
   sortRangeTool,
   writeValuesTool
 } from './tools';
-import { spreadsheetChangedTrigger } from './triggers';
+import { spreadsheetChangedTrigger, spreadsheetChanges } from './triggers';
 
 export let provider = Slate.create({
   spec,
@@ -38,5 +38,6 @@ export let provider = Slate.create({
     namedRangesTool,
     copyPasteTool
   ],
+  triggerGroups: [spreadsheetChanges],
   triggers: [spreadsheetChangedTrigger]
 });

@@ -1467,14 +1467,11 @@ export let createProviderHandler = <ConfigType extends {}, AuthType extends {}>(
       let group = getTriggerGroup(slate, params.triggerGroupId);
       let autoRegistration = getWebhookAutoRegistration(group);
 
-      let context = createContext(
-        ctx.config,
-        {
-          pageToken: params.pageToken ?? null,
-          selection: validateTriggerGroupSelection(group, params.selection)
-        },
-        ctx.auth?.output!
-      );
+      const input: Parameters<typeof autoRegistration.webhookTargetList>[0]['input'] = {
+        pageToken: params.pageToken ?? null,
+        selection: validateTriggerGroupSelection(group, params.selection)
+      };
+      let context = createContext(ctx.config, input, ctx.auth?.output!);
       let res = await traceProviderCall(
         {
           component: 'action',
@@ -1507,18 +1504,15 @@ export let createProviderHandler = <ConfigType extends {}, AuthType extends {}>(
       let group = getTriggerGroup(slate, params.triggerGroupId);
       let autoRegistration = getWebhookAutoRegistration(group);
 
-      let context = createContext(
-        ctx.config,
-        {
-          webhookTargetIdentifier: params.webhookTargetIdentifier,
-          webhookTargetPayload: params.webhookTargetPayload,
-          webhookUrl: params.webhookUrl,
-          operationId: params.operationId,
-          selection: validateTriggerGroupSelection(group, params.selection),
-          deliveryConfig: params.deliveryConfig
-        },
-        ctx.auth?.output!
-      );
+      const input: Parameters<typeof autoRegistration.webhookRegister>[0]['input'] = {
+        webhookTargetIdentifier: params.webhookTargetIdentifier,
+        webhookTargetPayload: params.webhookTargetPayload,
+        webhookUrl: params.webhookUrl,
+        operationId: params.operationId,
+        selection: validateTriggerGroupSelection(group, params.selection),
+        deliveryConfig: params.deliveryConfig
+      };
+      let context = createContext(ctx.config, input, ctx.auth?.output!);
       let res = await traceProviderCall(
         {
           component: 'action',
@@ -1554,20 +1548,17 @@ export let createProviderHandler = <ConfigType extends {}, AuthType extends {}>(
         );
       }
 
-      let context = createContext(
-        ctx.config,
-        {
-          webhookRegistrationIdentifier: params.webhookRegistrationIdentifier,
-          webhookRegistrationPayload: params.webhookRegistrationPayload,
-          webhookUrl: params.webhookUrl,
-          webhookTargetIdentifier: params.webhookTargetIdentifier,
-          webhookTargetPayload: params.webhookTargetPayload,
-          operationId: params.operationId,
-          selection: validateTriggerGroupSelection(group, params.selection),
-          deliveryConfig: params.deliveryConfig
-        },
-        ctx.auth?.output!
-      );
+      const input: Parameters<typeof renew>[0]['input'] = {
+        webhookRegistrationIdentifier: params.webhookRegistrationIdentifier,
+        webhookRegistrationPayload: params.webhookRegistrationPayload,
+        webhookUrl: params.webhookUrl,
+        webhookTargetIdentifier: params.webhookTargetIdentifier,
+        webhookTargetPayload: params.webhookTargetPayload,
+        operationId: params.operationId,
+        selection: validateTriggerGroupSelection(group, params.selection),
+        deliveryConfig: params.deliveryConfig
+      };
+      let context = createContext(ctx.config, input, ctx.auth?.output!);
       let res = await traceProviderCall(
         {
           component: 'action',
@@ -1823,17 +1814,14 @@ export let createProviderHandler = <ConfigType extends {}, AuthType extends {}>(
         );
       }
 
-      let context = createContext(
-        ctx.config,
-        {
-          payload: params.payload,
-          state: params.state ?? null,
-          selection: validateTriggerGroupSelection(group, params.selection),
-          deliveryId: params.deliveryId,
-          webhookRegistrationPayload: params.webhookRegistrationPayload
-        },
-        ctx.auth?.output!
-      );
+      const input: Parameters<typeof expand>[0]['input'] = {
+        payload: params.payload,
+        state: params.state ?? null,
+        selection: validateTriggerGroupSelection(group, params.selection),
+        deliveryId: params.deliveryId,
+        webhookRegistrationPayload: params.webhookRegistrationPayload
+      };
+      let context = createContext(ctx.config, input, ctx.auth?.output!);
       let res = await traceProviderCall(
         {
           component: 'action',
@@ -1993,14 +1981,11 @@ export let createProviderHandler = <ConfigType extends {}, AuthType extends {}>(
         );
       }
 
-      let context = createContext(
-        ctx.config,
-        {
-          state: params.state,
-          selection: validateTriggerGroupSelection(group, params.selection)
-        },
-        ctx.auth?.output!
-      );
+      const input: Parameters<NonNullable<typeof group.polling>['pollEvents']>[0]['input'] = {
+        state: params.state,
+        selection: validateTriggerGroupSelection(group, params.selection)
+      };
+      let context = createContext(ctx.config, input, ctx.auth?.output!);
       let res = await traceProviderCall(
         {
           component: 'action',
@@ -2073,11 +2058,12 @@ export let createProviderHandler = <ConfigType extends {}, AuthType extends {}>(
       let ctx = getContextFull();
       let { group, gateway } = getGatewayTriggerGroup(params.triggerGroupId);
 
-      let context = createContext(
-        ctx.config,
-        { state: params.state, frames: params.frames, closed: params.closed ?? null },
-        ctx.auth?.output!
-      );
+      const input: Parameters<typeof gateway.receive>[0]['input'] = {
+        state: params.state,
+        frames: params.frames,
+        closed: params.closed ?? null
+      };
+      let context = createContext(ctx.config, input, ctx.auth?.output!);
       let res = await traceProviderCall(
         {
           component: 'action',

@@ -4,7 +4,7 @@
   "type": "module",
   "scripts": {
     "build": "bunx @vercel/ncc build src/index.ts -o dist -m -s",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "bun check"
   },
   "dependencies": {
     "@lowerdeck/error": "^1.1.0",
@@ -15,5 +15,5 @@
   "devDependencies": {
     "typescript": "^5"
   },
-  "version": "0.2.4"
+  "version": "0.2.5"
 }

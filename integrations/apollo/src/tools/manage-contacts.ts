@@ -87,7 +87,16 @@ export let searchContacts = SlateTool.create(spec, {
     z.object({
       keywords: z.string().optional().describe('Keywords to search contacts'),
       contactStageIds: z.array(z.string()).optional().describe('Filter by contact stage IDs'),
-      sortByField: z.string().optional().describe('Field to sort results by'),
+      sortByField: z
+        .enum([
+          'contact_last_activity_date',
+          'contact_email_last_opened_at',
+          'contact_email_last_clicked_at',
+          'contact_created_at',
+          'contact_updated_at'
+        ])
+        .optional()
+        .describe('Contact activity or timestamp field to sort results by'),
       sortAscending: z
         .boolean()
         .optional()

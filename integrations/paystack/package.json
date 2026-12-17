@@ -5,7 +5,7 @@
   "scripts": {
     "build": "bunx @vercel/ncc build src/index.ts -o dist -m -s",
     "test": "vitest run",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "bun check"
   },
   "dependencies": {
     "@types/node": "^20",

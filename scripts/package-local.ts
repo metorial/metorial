@@ -43,8 +43,11 @@ async function main() {
 
   console.error(`Packaging ${integration.packageName} from ${integration.directory}...`);
 
-  await $`bun install`.cwd(ROOT_DIRECTORY).quiet();
-  await $`bunx turbo run build --filter=${integration.packageName}`.cwd(ROOT_DIRECTORY);
+  await $`bun install --frozen-lockfile`.cwd(ROOT_DIRECTORY).quiet();
+  await $`bun run turbo run build --filter=./packages/provider-handler`.cwd(ROOT_DIRECTORY);
+  await $`bun run turbo run typecheck build --filter=${integration.packageName}`.cwd(
+    ROOT_DIRECTORY
+  );
 
   const bundle = await createSlateBundle(packageDirectory);
   try {

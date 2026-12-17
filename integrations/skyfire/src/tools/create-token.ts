@@ -46,9 +46,45 @@ Use a seller service ID from search_services for any token type. External seller
       buyerTag: z.string().optional().describe('Internal identifier for tracking this token'),
       expiresAt: z.number().optional().describe('Unix timestamp for token expiration'),
       identityPermissions: z
-        .array(z.string())
+        .array(
+          z.enum([
+            'selectedCountryCode',
+            'selectedIdClass',
+            'addressStreet1',
+            'addressStreet2',
+            'addressCity',
+            'addressSubdivision',
+            'addressPostalCode',
+            'addressCountryCode',
+            'birthdate',
+            'expirationDate',
+            'nameFirst',
+            'nameMiddle',
+            'nameLast',
+            'phoneNumber',
+            'issueDate',
+            'issuingAuthority',
+            'businessName',
+            'businessPhysicalAddressFull',
+            'businessPhysicalAddressCity',
+            'businessPhysicalAddressCountryCode',
+            'businessPhysicalAddressPostalCode',
+            'businessPhysicalAddressStreet1',
+            'businessPhysicalAddressStreet2',
+            'businessPhysicalAddressSubdivision',
+            'businessRegisteredAddressCity',
+            'businessRegisteredAddressCountryCode',
+            'businessRegisteredAddressPostalCode',
+            'businessRegisteredAddressStreet1',
+            'businessRegisteredAddressStreet2',
+            'businessRegisteredAddressSubdivision',
+            'businessTaxIdentificationNumber'
+          ])
+        )
         .optional()
-        .describe('Additional identity fields to include in KYA or KYA+PAY tokens')
+        .describe(
+          'Additional verified identity fields to share in KYA or KYA+PAY tokens. Choose fields available for your individual or business verification.'
+        )
     })
   )
   .output(

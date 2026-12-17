@@ -16,7 +16,11 @@ Results are paginated; use the cursor to retrieve additional blocks.`,
 })
   .input(
     z.object({
-      blockId: z.string().describe('ID of the block or page to get children for'),
+      blockId: z
+        .string()
+        .trim()
+        .min(1)
+        .describe('ID of the block or page to get children for'),
       startCursor: z
         .string()
         .optional()

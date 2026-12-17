@@ -28,7 +28,7 @@
   "scripts": {
     "test": "vitest run --config vitest.config.ts --passWithNoTests",
     "build": "tsup --config ../../tsup.packages.config.ts",
-    "typecheck": "tsc --noEmit",
+    "typecheck": "bun check",
     "biome:check": "biome check --write src"
   },
   "dependencies": {

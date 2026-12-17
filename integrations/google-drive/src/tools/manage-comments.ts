@@ -50,7 +50,7 @@ export let listCommentsTool = SlateTool.create(spec, {
   .scopes(googleDriveActionScopes.listComments)
   .input(
     z.object({
-      fileId: z.string().describe('ID of the file'),
+      fileId: z.string().trim().min(1).describe('ID of the file'),
       pageSize: z.number().optional().describe('Maximum number of comments to return'),
       pageToken: z.string().optional().describe('Token for fetching the next page'),
       includeDeleted: z.boolean().optional().describe('Include deleted comments')

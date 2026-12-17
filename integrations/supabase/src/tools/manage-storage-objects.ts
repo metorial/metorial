@@ -1,6 +1,5 @@
 import { createApiServiceError, createBase64Attachment, SlateTool } from 'slates';
 import { z } from 'zod';
-import { ManagementClient } from '../lib/client';
 import { requireProjectRef } from '../lib/errors';
 import { ProjectClient } from '../lib/project-client';
 import { spec } from '../spec';
@@ -162,18 +161,11 @@ export let manageStorageObjects = SlateTool.create(spec, {
   .handleInvocation(async ctx => {
     let projectRef = requireProjectRef(ctx.input.projectRef ?? ctx.config.projectRef);
 
-    let mgmt = new ManagementClient(ctx.auth.token);
-    let keys = await mgmt.getProjectApiKeys(projectRef);
-    let serviceKey = (Array.isArray(keys) ? keys : []).find(
-      (k: any) => k.name === 'service_role'
+    let projectClient = await ProjectClient.fromManagement(
+      ctx.auth.token,
+      projectRef,
+      'admin'
     );
-    let apiKey = serviceKey?.api_key;
-
-    if (!apiKey) {
-      throw createApiServiceError('Could not retrieve service_role API key for the project');
-    }
-
-    let projectClient = new ProjectClient(projectRef, apiKey);
     let { action, bucketId } = ctx.input;
 
     if (action === 'list') {

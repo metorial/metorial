@@ -20,9 +20,9 @@
   },
   "engines": {
     "node": ">=18",
-    "bun": ">=1.4.0"
+    "bun": ">=1.4.3"
   },
-  "packageManager": "bun@1.4.0",
+  "packageManager": "bun@1.4.5",
   "workspaces": [
     "packages/*",
     "adapters/*",

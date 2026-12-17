@@ -210,7 +210,7 @@ export let getResponse = SlateTool.create(spec, {
 })
   .input(
     z.object({
-      responseId: z.string().describe('Response ID to retrieve')
+      responseId: z.string().trim().min(1).describe('Response ID to retrieve')
     })
   )
   .output(responseOutputSchema)
@@ -271,7 +271,11 @@ export let listResponseInputItems = SlateTool.create(spec, {
 })
   .input(
     z.object({
-      responseId: z.string().describe('Response ID whose input items should be listed'),
+      responseId: z
+        .string()
+        .trim()
+        .min(1)
+        .describe('Response ID whose input items should be listed'),
       limit: z.number().optional().describe('Maximum number of input items to return'),
       order: z.enum(['asc', 'desc']).optional().describe('Sort order'),
       after: z.string().optional().describe('Cursor for pagination'),

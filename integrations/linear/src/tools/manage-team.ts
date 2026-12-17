@@ -21,7 +21,7 @@ let teamSummarySchema = z.object({
 export let listTeamsTool = SlateTool.create(spec, {
   name: 'List Teams',
   key: 'list_teams',
-  description: `Lists all teams in the workspace. Use this to discover team IDs needed for creating issues, cycles, and filtering.`,
+  description: `Lists all teams in the workspace. Use this to discover team IDs for creating issues and filtering cycles.`,
   tags: {
     readOnly: true
   }
