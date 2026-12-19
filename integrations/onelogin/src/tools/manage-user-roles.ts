@@ -8,7 +8,7 @@ export let manageUserRoles = SlateTool.create(spec, {
   key: 'manage_user_roles',
   description: `Assign or remove roles from a OneLogin user. Roles control which applications a user can access. You can assign multiple roles at once or remove specific roles. Removal does not remove roles assigned through mapping or provisioning. Successful acknowledgment does not prove all indirect access is removed.`,
   tags: {
-    destructive: false
+    destructive: true
   }
 })
   .input(

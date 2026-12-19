@@ -10,7 +10,8 @@ export let manageOrganizationUsers = SlateTool.create(spec, {
 - **list**: Get all users in the organization.
 - **add**: Add a new or existing user by email.
 - **update**: Change a user's role/permissions (Admin, Read-Only).
-- **remove**: Remove a user from the organization (does not delete their account).`
+- **remove**: Remove a user from the organization (does not delete their account).`,
+  tags: { destructive: true }
 })
   .input(
     z.object({

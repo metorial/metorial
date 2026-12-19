@@ -10,7 +10,7 @@ export let manageRoles = SlateTool.create(spec, {
   description: `List, create, or delete admin roles, and manage role assignments. Roles define sets of admin privileges that can be assigned to users for delegated administration.`,
   tags: {
     readOnly: false,
-    destructive: false
+    destructive: true
   }
 })
   .scopes(googleAdminActionScopes.manageRoles)

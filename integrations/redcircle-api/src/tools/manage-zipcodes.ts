@@ -13,7 +13,7 @@ export let manageZipcodes = SlateTool.create(spec, {
     'Use action "delete" to remove one or more zipcodes. Warning: deleting a zipcode will cause any requests referencing it to fail.'
   ],
   tags: {
-    destructive: false
+    destructive: true
   }
 })
   .input(

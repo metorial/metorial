@@ -18,7 +18,7 @@ export let manageContactList = SlateTool.create(spec, {
   key: 'manage_contact_list',
   description: `Create, update, retrieve, delete, or list SES contact lists. Contact lists enable subscription management and compliance with unsubscribe requirements. Each list can have multiple topics that contacts can individually subscribe to or opt out of.`,
   tags: {
-    destructive: false,
+    destructive: true,
     readOnly: false
   }
 })

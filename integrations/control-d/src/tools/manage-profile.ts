@@ -11,7 +11,8 @@ export let manageProfile = SlateTool.create(spec, {
     'To create a profile, provide the "name" field and set operation to "create".',
     'To update, provide "profileId" and the fields you want to change.',
     'To delete, provide "profileId" and set operation to "delete". Profile must not be enforced on any device.'
-  ]
+  ],
+  tags: { destructive: true }
 })
   .input(
     z.object({

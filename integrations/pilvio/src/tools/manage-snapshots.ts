@@ -21,7 +21,8 @@ export let manageSnapshots = SlateTool.create(spec, {
     'Use "restore" to rebuild a VM from a specific snapshot.',
     'Use "delete" to remove a snapshot (requires replicaUuid).'
   ],
-  constraints: ['Automatic backups keep up to 4 weekly copies.']
+  constraints: ['Automatic backups keep up to 4 weekly copies.'],
+  tags: { destructive: true }
 })
   .input(
     z.object({

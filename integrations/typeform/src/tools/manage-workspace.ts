@@ -30,7 +30,7 @@ export let manageWorkspace = SlateTool.create(spec, {
     'To **delete**, set **delete** to true and provide the **workspaceId**.'
   ],
   tags: {
-    destructive: false
+    destructive: true
   }
 })
   .input(

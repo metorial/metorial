@@ -8,7 +8,7 @@ export let manageLabels = SlateTool.create(spec, {
   key: 'manage_labels',
   description: `Create, list, rename, or delete labels for an AI agent. Labels are used to organize documents and control user access to specific content within the agent's knowledge base.`,
   tags: {
-    destructive: false
+    destructive: true
   }
 })
   .input(

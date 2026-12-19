@@ -11,7 +11,8 @@ export let managePermissions = SlateTool.create(spec, {
   instructions: [
     'For resourceType use the plural API path: "workbooks", "datasources", "projects", "views", "flows", or "collections".',
     'For delete, granteeType must be "users" or "groups" (plural).'
-  ]
+  ],
+  tags: { destructive: true }
 })
   .input(
     z.object({

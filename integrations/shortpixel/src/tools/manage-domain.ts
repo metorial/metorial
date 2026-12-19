@@ -17,7 +17,7 @@ Use this to set up domains for ShortPixel Adaptive Images or to manage existing 
     'If your domain is example.com and you use cdn.example.com, associate both domains.'
   ],
   tags: {
-    destructive: false,
+    destructive: true,
     readOnly: false
   }
 })

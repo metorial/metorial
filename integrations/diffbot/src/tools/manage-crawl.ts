@@ -48,7 +48,8 @@ export let manageCrawl = SlateTool.create(spec, {
     'Use "list" to see all crawl jobs on your account.',
     'Use "results" to download extracted data from a completed crawl.'
   ],
-  constraints: ['Crawl job names must be unique within your account.']
+  constraints: ['Crawl job names must be unique within your account.'],
+  tags: { destructive: true }
 })
   .input(
     z.object({

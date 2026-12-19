@@ -21,7 +21,8 @@ export let manageWorkspaceUsers = SlateTool.create(spec, {
     'Use "list" to see current workspace members and their roles.',
     'Use "add" to grant a user access. Use "update" to change an existing user\'s role.',
     'Use "remove" to revoke a user\'s access — requires the user ID (not email). List users first to find the ID.'
-  ]
+  ],
+  tags: { destructive: true }
 })
   .input(
     z.object({

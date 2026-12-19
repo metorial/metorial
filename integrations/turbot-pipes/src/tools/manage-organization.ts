@@ -177,7 +177,8 @@ export let listOrgMembers = SlateTool.create(spec, {
 export let manageOrgMember = SlateTool.create(spec, {
   name: 'Manage Organization Member',
   key: 'manage_org_member',
-  description: `Add, update, or remove a member from an organization. Use action "add" to add an existing tenant user (custom tenants only), "update" to change their role, or "remove" to remove them.`
+  description: `Add, update, or remove a member from an organization. Use action "add" to add an existing tenant user (custom tenants only), "update" to change their role, or "remove" to remove them.`,
+  tags: { destructive: true }
 })
   .input(
     z.object({

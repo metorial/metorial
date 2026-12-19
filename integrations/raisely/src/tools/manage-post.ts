@@ -12,7 +12,8 @@ export let managePost = SlateTool.create(spec, {
     'To create, set action to "create" and provide campaignUuid and profileUuid.',
     'To update, set action to "update" and provide postUuid.',
     'To delete, set action to "delete" and provide postUuid.'
-  ]
+  ],
+  tags: { destructive: true }
 })
   .input(
     z.object({

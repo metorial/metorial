@@ -9,7 +9,7 @@ export let manageApplicationsTool = SlateTool.create(spec, {
   key: 'manage_applications',
   description: `Create, update, delete, or list applications (clients) in Auth0. Applications represent the apps and services that use Auth0 for authentication. Supports native, SPA, regular web, and machine-to-machine app types.`,
   tags: {
-    destructive: false
+    destructive: true
   }
 })
   .input(

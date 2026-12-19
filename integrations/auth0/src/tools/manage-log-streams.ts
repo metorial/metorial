@@ -28,7 +28,7 @@ export let manageLogStreamsTool = SlateTool.create(spec, {
     'For update, provide logStreamId plus any of name, status, or filters.'
   ],
   tags: {
-    destructive: false
+    destructive: true
   }
 })
   .input(

@@ -37,7 +37,8 @@ export let manageSequenceEmails = SlateTool.create(spec, {
     'Create sequence emails as drafts with published=false unless you explicitly intend to send.',
     'Only the first email in a sequence can use delayValue=0 with delayUnit=days.',
     'Use includeContent for list only when the email HTML body is needed.'
-  ]
+  ],
+  tags: { destructive: true }
 })
   .input(
     z.object({

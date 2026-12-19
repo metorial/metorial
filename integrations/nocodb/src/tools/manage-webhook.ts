@@ -21,7 +21,8 @@ export let manageWebhook = SlateTool.create(spec, {
   instructions: [
     'Supported events: after.insert, after.update, after.delete',
     'The notification type for URL-based webhooks is "URL".'
-  ]
+  ],
+  tags: { destructive: true }
 })
   .input(
     z.object({

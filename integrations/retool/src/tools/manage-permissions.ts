@@ -12,7 +12,10 @@ export let managePermissions = SlateTool.create(spec, {
   ],
   constraints: [
     'Requires the relevant read or write API token scope and support in this deployment.'
-  ]
+  ],
+  tags: {
+    destructive: true
+  }
 })
   .input(
     z.object({

@@ -22,7 +22,10 @@ export let manageDeployRequest = SlateTool.create(spec, {
   constraints: [
     'Deploy requests are only available for Vitess (MySQL) databases.',
     'A service token cannot approve its own deploy request.'
-  ]
+  ],
+  tags: {
+    destructive: true
+  }
 })
   .input(
     z.object({

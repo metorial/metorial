@@ -17,7 +17,8 @@ export let manageFlexClusterTool = SlateTool.create(spec, {
     'For create, provide clusterName, backingProviderName, and regionName.',
     'For update, Atlas currently supports tags and terminationProtectionEnabled.',
     'For delete, disable termination protection first if it is enabled.'
-  ]
+  ],
+  tags: { destructive: true }
 })
   .input(
     z.object({

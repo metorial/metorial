@@ -6,7 +6,10 @@ import { spec } from '../spec';
 export let manageSubaccount = SlateTool.create(spec, {
   name: 'Manage Subaccount',
   key: 'manage_subaccount',
-  description: `Create, retrieve, update, delete, or list subaccounts for agency-level operations. Subaccounts share the main account's total concurrency, as set by your plan.`
+  description: `Create, retrieve, update, delete, or list subaccounts for agency-level operations. Subaccounts share the main account's total concurrency, as set by your plan.`,
+  tags: {
+    destructive: true
+  }
 })
   .input(
     z.object({

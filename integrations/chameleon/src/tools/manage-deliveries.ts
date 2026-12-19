@@ -30,7 +30,8 @@ Use this to schedule or send experiences to individual users on demand.`,
   constraints: [
     'Maximum 3 pending deliveries per user (adjustable via deliveryIdsLimit).',
     'Cannot delete or update already-triggered deliveries.'
-  ]
+  ],
+  tags: { destructive: true }
 })
   .input(
     z.object({

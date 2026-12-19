@@ -12,7 +12,7 @@ export let manageOrder = SlateTool.create(spec, {
 - **open**: Reopen a closed order
 - **cancel**: Cancel an order with optional reason, email notification, and restocking
 - **update**: Update order notes or tags`,
-  tags: { destructive: false }
+  tags: { destructive: true }
 })
   .input(
     z.object({

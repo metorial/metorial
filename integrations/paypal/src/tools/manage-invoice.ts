@@ -17,7 +17,7 @@ export let manageInvoice = SlateTool.create(spec, {
     'Use action **get** to retrieve full invoice details.'
   ],
   tags: {
-    destructive: false,
+    destructive: true,
     readOnly: false
   }
 })

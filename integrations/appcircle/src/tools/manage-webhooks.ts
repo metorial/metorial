@@ -15,7 +15,10 @@ export let manageWebhooks = SlateTool.create(spec, {
     'Use action "delete" to remove a webhook.',
     'Use action "list_modules" to see available webhook event scopes.',
     'Use action "history" to view delivery history for all or a specific webhook.'
-  ]
+  ],
+  tags: {
+    destructive: true
+  }
 })
   .input(
     z.object({

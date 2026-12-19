@@ -172,7 +172,7 @@ export let updateQuote = SlateTool.create(spec, {
   name: 'Update Quote',
   key: 'update_quote',
   description: `Updates an existing quote in Xero. Can modify status, line items, dates, and other details.`,
-  tags: { destructive: false, readOnly: false }
+  tags: { destructive: true, readOnly: false }
 })
   .input(
     z.object({

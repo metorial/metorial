@@ -10,7 +10,10 @@ export let manageContact = SlateTool.create(spec, {
   instructions: [
     'When adding a contact, `emailPermission` should be set to true to indicate the contact has opted in to receive emails.',
     'Custom fields are stored as `field1` through `field24` in the `customFields` object.'
-  ]
+  ],
+  tags: {
+    destructive: true
+  }
 })
   .input(
     z.object({

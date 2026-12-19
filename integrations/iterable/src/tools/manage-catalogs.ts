@@ -14,7 +14,7 @@ export let manageCatalogs = SlateTool.create(spec, {
     'Catalog item uploads are asynchronous — a 202 response means the request was accepted.'
   ],
   tags: {
-    destructive: false,
+    destructive: true,
     readOnly: false
   }
 })

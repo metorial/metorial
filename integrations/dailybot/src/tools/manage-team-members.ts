@@ -9,7 +9,7 @@ export let manageTeamMembers = SlateTool.create(spec, {
   description: `Add or remove users from a team. Provide user UUIDs to add and/or remove in a single operation.`,
   instructions: ['Provide at least one of addUserUuids or removeUserUuids.'],
   tags: {
-    destructive: false
+    destructive: true
   }
 })
   .input(

@@ -19,7 +19,8 @@ export let manageNetworks = SlateTool.create(spec, {
   description: `Create, list, rename, set as default, or delete private networks. Networks isolate VMs within a private VLAN segment.`,
   constraints: [
     'A network can only be deleted if it has no attached resources and is not the default.'
-  ]
+  ],
+  tags: { destructive: true }
 })
   .input(
     z.object({

@@ -31,7 +31,8 @@ export let manageSequenceEmails = SlateTool.create(spec, {
     'Use action "get" with sequenceId and emailId to retrieve one email including content.',
     'Use action "update" with sequenceId, emailId, and fields to change.',
     'Use action "delete" with sequenceId and emailId to permanently remove a sequence email.'
-  ]
+  ],
+  tags: { destructive: true }
 })
   .input(
     z.object({

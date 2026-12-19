@@ -30,7 +30,7 @@ export const manageDataJob = SlateTool.create(spec, {
   key: 'manage_data_job',
   description:
     'Refresh an existing Griptape Cloud data source, read or list ingestion jobs, or request cancellation. Call list_data_connectors to discover a data source, then create a job to refresh it before ingesting its documents into a knowledge base.',
-  tags: { destructive: false, readOnly: false }
+  tags: { destructive: true, readOnly: false }
 })
   .input(
     z.object({

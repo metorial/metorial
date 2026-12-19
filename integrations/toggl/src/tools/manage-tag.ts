@@ -10,7 +10,7 @@ export let manageTag = SlateTool.create(spec, {
   description: `Create, update, or delete a tag in Toggl Track. Tags are used to label time entries for cross-project filtering and categorization.
 To **create**: provide a name. To **update**: provide a tagId and a new name. To **delete**: provide a tagId and set \`delete\` to true.`,
   tags: {
-    destructive: false
+    destructive: true
   }
 })
   .input(

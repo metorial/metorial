@@ -12,7 +12,8 @@ export let enrichData = SlateTool.create(spec, {
     'Custom HTTP enrichments use the "custom_http" type and require additional configuration.',
     'Use list_tasks to monitor enrichment progress, and cancel_task to stop a running enrichment.'
   ],
-  constraints: ['Enrichments consume credits from your Gigasheet account.']
+  constraints: ['Enrichments consume credits from your Gigasheet account.'],
+  tags: { destructive: true }
 })
   .input(
     z.object({

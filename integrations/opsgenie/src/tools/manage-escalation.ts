@@ -64,7 +64,10 @@ export let manageEscalation = SlateTool.create(spec, {
     'To create: set action to "create" and provide name and rules.',
     'To update: set action to "update" and provide escalationIdentifier plus the fields to change.',
     'To delete: set action to "delete" and provide escalationIdentifier.'
-  ]
+  ],
+  tags: {
+    destructive: true
+  }
 })
   .input(
     z.object({

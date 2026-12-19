@@ -13,7 +13,8 @@ export let manageNetworkPeeringTool = SlateTool.create(spec, {
     'Azure peering requires: azureDirectoryId, azureSubscriptionId, resourceGroupName, vNetName, containerId.',
     'GCP peering requires: gcpProjectId, networkName, containerId.',
     'Use the Atlas container ID (get from Atlas network container settings) for the containerId.'
-  ]
+  ],
+  tags: { destructive: true }
 })
   .input(
     z.object({

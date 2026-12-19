@@ -27,7 +27,10 @@ Links can include tracking pixels, email capture forms, social sharing metadata,
   instructions: [
     'Use the "expand" action to auto-generate a template link from a URL, UPC, or ISRC code before creating.',
     'Use "validate_path" action to check if a shortened path is available before creating/updating.'
-  ]
+  ],
+  tags: {
+    destructive: true
+  }
 })
   .input(
     z.object({

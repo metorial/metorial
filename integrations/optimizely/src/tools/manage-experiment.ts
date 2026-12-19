@@ -34,7 +34,7 @@ Use this to set up new experiments with variations and metrics, modify existing 
     'A projectId is required for creating and listing experiments.'
   ],
   tags: {
-    destructive: false,
+    destructive: true,
     readOnly: false
   }
 })

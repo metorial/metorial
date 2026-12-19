@@ -13,7 +13,7 @@ export let manageCustomerTool = SlateTool.create(spec, {
     'Use action "add" or "remove" to manage which customers have access to a service desk.'
   ],
   tags: {
-    destructive: false
+    destructive: true
   }
 })
   .input(

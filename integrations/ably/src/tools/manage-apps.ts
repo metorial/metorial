@@ -15,7 +15,7 @@ Supports listing all apps in an account, creating new apps, updating app setting
     'App ID is required for update and delete operations.'
   ],
   tags: {
-    destructive: false,
+    destructive: true,
     readOnly: false
   }
 })

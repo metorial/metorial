@@ -12,7 +12,7 @@ export let manageFiles = SlateTool.create(spec, {
     'When downloading a remote file, provide the full URL and the destination path in storage.'
   ],
   tags: {
-    destructive: false,
+    destructive: true,
     readOnly: false
   }
 })

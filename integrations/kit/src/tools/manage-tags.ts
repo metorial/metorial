@@ -7,7 +7,10 @@ import { spec } from '../spec';
 export let manageTags = SlateTool.create(spec, {
   name: 'Manage Tags',
   key: 'manage_tags',
-  description: `Create, update, delete, and list tags. Tags are used to organize and segment subscribers for targeted campaigns and automation triggers.`
+  description: `Create, update, delete, and list tags. Tags are used to organize and segment subscribers for targeted campaigns and automation triggers.`,
+  tags: {
+    destructive: true
+  }
 })
   .input(
     z.object({

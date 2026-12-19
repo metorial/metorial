@@ -10,7 +10,10 @@ export const proxyRequest = SlateTool.create(spec, {
   instructions: [
     'Use a relative endpoint path and queryParams separately. Do not supply credentials in paths, query, body or custom headers.',
     'Only safe condition/content headers are supported. Write retries are refused to prevent duplicate effects; inspect native state after an uncertain result.'
-  ]
+  ],
+  tags: {
+    destructive: true
+  }
 })
   .input(
     z.object({

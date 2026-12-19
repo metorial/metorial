@@ -1,3 +1,4 @@
+import { googlePeopleResourceNameSchema } from '@slates/google-people-recipes';
 import { SlateTool } from 'slates';
 import { z } from 'zod';
 import { Client } from '../lib/client';
@@ -16,9 +17,9 @@ export let deleteContact = SlateTool.create(spec, {
   .scopes(googleContactsActionScopes.deleteContact)
   .input(
     z.object({
-      resourceName: z
-        .string()
-        .describe('Resource name of the contact to delete (e.g., "people/c12345")')
+      resourceName: googlePeopleResourceNameSchema('person').describe(
+        'Resource name of the contact to delete (e.g., "people/c12345")'
+      )
     })
   )
   .output(

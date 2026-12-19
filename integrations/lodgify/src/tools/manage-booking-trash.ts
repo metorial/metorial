@@ -12,7 +12,7 @@ export let manageBookingTrash = SlateTool.create(spec, {
     'Trashed bookings are still retrievable: list bookings with trashed items included to find them.'
   ],
   tags: {
-    destructive: false
+    destructive: true
   }
 })
   .input(

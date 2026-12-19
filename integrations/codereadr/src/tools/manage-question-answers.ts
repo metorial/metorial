@@ -6,7 +6,10 @@ import { spec } from '../spec';
 export let manageQuestionAnswers = SlateTool.create(spec, {
   name: 'Manage Question Answers',
   key: 'manage_question_answers',
-  description: `Add or remove predefined answer options for a question. Used with question types that have selectable options (option, checkbox, dropdown).`
+  description: `Add or remove predefined answer options for a question. Used with question types that have selectable options (option, checkbox, dropdown).`,
+  tags: {
+    destructive: true
+  }
 })
   .input(
     z.object({

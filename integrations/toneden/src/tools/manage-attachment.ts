@@ -27,7 +27,10 @@ export let manageAttachment = SlateTool.create(spec, {
     'Set attachmentType to "unlock" for social unlocks or "contest" for contests.',
     'For unlocks, also set unlockType to specify what fans receive (download, coupon, link, or stream).',
     'Supported social action platforms include: facebook, twitter, spotify, soundcloud, email, twitch, and more.'
-  ]
+  ],
+  tags: {
+    destructive: true
+  }
 })
   .input(
     z.object({

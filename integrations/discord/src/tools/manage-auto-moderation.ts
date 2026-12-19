@@ -90,7 +90,7 @@ export let manageAutoModerationTool = SlateTool.create(spec, {
     'Action types: 1 = BLOCK_MESSAGE, 2 = SEND_ALERT_MESSAGE (requires channel_id in metadata), 3 = TIMEOUT (requires duration_seconds in metadata).'
   ],
   tags: {
-    destructive: false,
+    destructive: true,
     readOnly: false
   }
 })

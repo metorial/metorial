@@ -16,7 +16,7 @@ export let runInferenceTool = SlateTool.create(spec, {
     'For completion and chat_completion, provide "input" as the prompt text.'
   ],
   tags: {
-    destructive: false,
+    destructive: true,
     readOnly: false
   }
 })

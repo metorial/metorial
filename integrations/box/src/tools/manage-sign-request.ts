@@ -9,7 +9,7 @@ export let manageSignRequest = SlateTool.create(spec, {
   key: 'manage_sign_request',
   description: `Create, view, list, or cancel Box Sign e-signature requests. Send documents for signature to one or more signers with configurable options.`,
   tags: {
-    destructive: false,
+    destructive: true,
     readOnly: false
   }
 })

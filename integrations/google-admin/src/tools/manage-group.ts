@@ -10,7 +10,7 @@ export let manageGroup = SlateTool.create(spec, {
   description: `Create, update, or delete a Google Workspace group. Groups can be used for email distribution, collaboration, and access control. Supports updating group name, description, and email.`,
   tags: {
     readOnly: false,
-    destructive: false
+    destructive: true
   }
 })
   .scopes(googleAdminActionScopes.manageGroup)

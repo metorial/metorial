@@ -29,7 +29,7 @@ export let manageRecurringScheduleTool = SlateTool.create(spec, {
     'For get, set_enabled, or delete, first list schedules to discover the schedule ID.',
     'To change the time or AC state, create a replacement schedule and then delete the original after reviewing the replacement.'
   ],
-  tags: { destructive: false }
+  tags: { destructive: true }
 })
   .input(
     z.object({

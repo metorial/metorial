@@ -61,7 +61,7 @@ export let addUnsubscribe = SlateTool.create(spec, {
   key: 'add_unsubscribe',
   description: `Add an email address to the unsubscribe list. The address will be blocked from receiving sequences from all team members.`,
   tags: {
-    destructive: false
+    destructive: true
   }
 })
   .input(

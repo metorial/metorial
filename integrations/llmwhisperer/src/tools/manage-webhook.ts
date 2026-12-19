@@ -13,7 +13,7 @@ When registering, LLMWhisperer sends a test payload to verify the URL is functio
     'The authToken is a Bearer token (without the "Bearer" prefix). Leave empty if the webhook endpoint has no authentication.'
   ],
   tags: {
-    destructive: false,
+    destructive: true,
     readOnly: false
   }
 })

@@ -54,7 +54,10 @@ export let manageServiceToken = SlateTool.create(spec, {
   constraints: [
     'PlanetScale service token APIs require service token authentication with read_service_tokens, write_service_tokens, or delete_service_tokens access as appropriate.',
     'OAuth tokens cannot call PlanetScale service token management endpoints.'
-  ]
+  ],
+  tags: {
+    destructive: true
+  }
 })
   .input(
     z.object({

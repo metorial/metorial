@@ -10,8 +10,45 @@ export type GooglePeopleApi = {
 };
 
 let peopleAxios = createAxios({
-  baseURL: GOOGLE_PEOPLE_API_BASE_URL
+  baseURL: GOOGLE_PEOPLE_API_BASE_URL,
+  allowAbsoluteUrls: false
 }) as GooglePeopleApi;
+
+let googlePeopleResourceNames = {
+  person: { pattern: /^people\/[A-Za-z0-9_-]+$/, label: 'contact', example: 'people/c12345' },
+  contactGroup: {
+    pattern: /^contactGroups\/[A-Za-z0-9_-]+$/,
+    label: 'contact group',
+    example: 'contactGroups/myContacts'
+  },
+  otherContact: {
+    pattern: /^otherContacts\/[A-Za-z0-9_-]+$/,
+    label: 'other contact',
+    example: 'otherContacts/c12345'
+  }
+} as const;
+
+export type GooglePeopleResourceKind = keyof typeof googlePeopleResourceNames;
+
+let invalidResourceNameMessage = (kind: GooglePeopleResourceKind) => {
+  let { label, example } = googlePeopleResourceNames[kind];
+  return `Must be a Google ${label} resource name such as "${example}".`;
+};
+
+export let googlePeopleResourceNameSchema = (kind: GooglePeopleResourceKind) =>
+  z.string().regex(googlePeopleResourceNames[kind].pattern, invalidResourceNameMessage(kind));
+
+export let assertGooglePeopleResourceName = (
+  resourceName: string,
+  kind: GooglePeopleResourceKind
+) => {
+  if (!googlePeopleResourceNames[kind].pattern.test(resourceName)) {
+    throw googlePeopleServiceError(
+      `Invalid resource name. ${invalidResourceNameMessage(kind)}`
+    );
+  }
+  return resourceName;
+};
 
 export let googlePeopleScopes = {
   contactsReadonly: 'https://www.googleapis.com/auth/contacts.readonly'
@@ -265,9 +302,9 @@ export let searchContactsOutputSchema = z.object({
 });
 
 export let getContactInputSchema = z.object({
-  resourceName: z
-    .string()
-    .describe('Resource name of the contact (e.g., "people/c12345" or "people/me")')
+  resourceName: googlePeopleResourceNameSchema('person').describe(
+    'Resource name of the contact (e.g., "people/c12345" or "people/me")'
+  )
 });
 
 export let formatContact = (person: any) => {
@@ -436,6 +473,7 @@ export class GooglePeopleClient {
   }
 
   async getContact(resourceName: string, personFields?: string) {
+    assertGooglePeopleResourceName(resourceName, 'person');
     try {
       let response = await this.api.get(resourceName, {
         params: { personFields: personFields || DEFAULT_PERSON_FIELDS },

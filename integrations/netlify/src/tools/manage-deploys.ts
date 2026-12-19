@@ -112,7 +112,10 @@ export let manageDeploy = SlateTool.create(spec, {
     'Use "unlock" to resume auto-publishing new deploys.',
     'Use "restore" to re-publish a previous deploy (rollback). Requires siteId.',
     'Use "cancel" to stop a running build.'
-  ]
+  ],
+  tags: {
+    destructive: true
+  }
 })
   .input(
     z.object({

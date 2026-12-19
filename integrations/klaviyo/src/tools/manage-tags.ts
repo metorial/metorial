@@ -9,7 +9,7 @@ export let manageTags = SlateTool.create(spec, {
   key: 'manage_tags',
   description: `Create, retrieve, update, or delete tags and tag groups in Klaviyo. Tags are used to organize campaigns, flows, lists, and segments for easier filtering and management.`,
   tags: {
-    destructive: false,
+    destructive: true,
     readOnly: false
   }
 })

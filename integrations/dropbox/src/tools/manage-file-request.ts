@@ -21,7 +21,7 @@ export let manageFileRequest = SlateTool.create(spec, {
   key: 'manage_file_request',
   description: `Create, list, update, or delete Dropbox file requests. File requests allow others to upload files to your Dropbox. Use action "create" to make a new request, "list" to see all requests, "get" for a specific request, "update" to modify, or "delete" to remove requests.`,
   tags: {
-    destructive: false
+    destructive: true
   }
 })
   .input(

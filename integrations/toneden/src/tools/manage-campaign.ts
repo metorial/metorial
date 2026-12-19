@@ -42,7 +42,10 @@ Supports A/B testing through multiple creative variations in the creatives field
     'To create a campaign, set action to "create" and provide platform, title, targetType, and budget fields.',
     'To update a campaign, set action to "update" and provide campaignId plus the fields to modify.',
     'Budget amounts are in the lowest currency denomination (e.g., cents for USD).'
-  ]
+  ],
+  tags: {
+    destructive: true
+  }
 })
   .input(
     z.object({

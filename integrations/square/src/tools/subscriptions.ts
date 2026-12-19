@@ -432,7 +432,10 @@ export const cancelSubscription = SlateTool.create(spec, {
   name: 'Cancel Subscription',
   key: 'cancel_subscription',
   description:
-    'Schedule cancellation at the end of the active billing period. The subscription can remain ACTIVE until its canceled date.'
+    'Schedule cancellation at the end of the active billing period. The subscription can remain ACTIVE until its canceled date.',
+  tags: {
+    destructive: true
+  }
 })
   .scopes(allOf('SUBSCRIPTIONS_WRITE'))
   .input(

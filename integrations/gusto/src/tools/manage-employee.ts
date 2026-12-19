@@ -38,7 +38,10 @@ export let manageEmployee = SlateTool.create(spec, {
     'When creating, companyId is required along with firstName and lastName.',
     'When updating, employeeId and version are required. Only include fields you want to change.',
     'The version field is required for updates to prevent conflicts (optimistic locking).'
-  ]
+  ],
+  tags: {
+    destructive: true
+  }
 })
   .input(
     z.object({

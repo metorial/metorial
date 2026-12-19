@@ -1,3 +1,4 @@
+import { googlePeopleResourceNameSchema } from '@slates/google-people-recipes';
 import { SlateTool } from 'slates';
 import { z } from 'zod';
 import { Client } from '../lib/client';
@@ -19,11 +20,9 @@ export let modifyGroupMembers = SlateTool.create(spec, {
   .scopes(googleContactsActionScopes.modifyGroupMembers)
   .input(
     z.object({
-      groupResourceName: z
-        .string()
-        .describe(
-          'Resource name of the group (e.g., "contactGroups/abc123" or "contactGroups/starred")'
-        ),
+      groupResourceName: googlePeopleResourceNameSchema('contactGroup').describe(
+        'Resource name of the group (e.g., "contactGroups/abc123" or "contactGroups/starred")'
+      ),
       addContactResourceNames: z
         .array(z.string())
         .optional()

@@ -19,7 +19,7 @@ export let managePages = SlateTool.create(spec, {
   name: 'Manage Pages',
   key: 'manage_pages',
   description: `List, retrieve, create, update, or delete Shopify online store pages. Pages are useful for static storefront content such as About, FAQ, policy, and campaign pages.`,
-  tags: { destructive: false }
+  tags: { destructive: true }
 })
   .input(
     z.object({

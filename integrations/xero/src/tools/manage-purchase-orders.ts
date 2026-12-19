@@ -171,7 +171,7 @@ export let updatePurchaseOrder = SlateTool.create(spec, {
   name: 'Update Purchase Order',
   key: 'update_purchase_order',
   description: `Updates an existing purchase order. Can modify line items, dates, delivery details, and status (e.g. approve or delete).`,
-  tags: { destructive: false, readOnly: false }
+  tags: { destructive: true, readOnly: false }
 })
   .input(
     z.object({

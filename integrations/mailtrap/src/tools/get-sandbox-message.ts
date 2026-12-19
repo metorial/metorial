@@ -8,6 +8,7 @@ export let getSandboxMessage = SlateTool.create(spec, {
   key: 'get_sandbox_message',
   description: `Retrieve detailed information about a specific email in a sandbox inbox, including its HTML/text body, spam report, HTML analysis, and attachments. Can also mark messages as read, delete them, or forward them to a real email address.`,
   tags: {
+    destructive: true,
     readOnly: false
   }
 })

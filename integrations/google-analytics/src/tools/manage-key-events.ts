@@ -18,7 +18,7 @@ export let manageKeyEvents = SlateTool.create(spec, {
 Previously known as "conversion events" in Google Analytics.`,
   instructions: propertyIdInstructions,
   tags: {
-    destructive: false
+    destructive: true
   }
 })
   .scopes(googleAnalyticsActionScopes.manageKeyEvents)

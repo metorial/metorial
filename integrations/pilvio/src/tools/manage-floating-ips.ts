@@ -17,7 +17,8 @@ let floatingIpSchema = z.object({
 export let manageFloatingIps = SlateTool.create(spec, {
   name: 'Manage Floating IPs',
   key: 'manage_floating_ips',
-  description: `Create, list, update, assign, unassign, or delete floating (public) IPv4 addresses. Floating IPs can be assigned to VMs or load balancers.`
+  description: `Create, list, update, assign, unassign, or delete floating (public) IPv4 addresses. Floating IPs can be assigned to VMs or load balancers.`,
+  tags: { destructive: true }
 })
   .input(
     z.object({

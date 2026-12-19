@@ -1,4 +1,5 @@
 import { createPublicHealthCheck, Slate } from 'slates';
+import { toolCategories } from './categories';
 import { spec } from './spec';
 import {
   configureCdcClickPipesScaling,
@@ -141,6 +142,7 @@ export let provider = Slate.create({
     describeTable,
     insertRows
   ],
+  toolCategories,
   triggers: [],
   health: {
     publicCheck: createPublicHealthCheck({

@@ -8,7 +8,7 @@ export let manageTableSettings = SlateTool.create(spec, {
   key: 'manage_table_settings',
   description: `Get, create, update, or delete display settings for a table. Table settings control how data is displayed including column ordering, visibility, search fields, and more.`,
   tags: {
-    destructive: false
+    destructive: true
   }
 })
   .input(

@@ -6,7 +6,8 @@ import { spec } from '../spec';
 export let manageTag = SlateTool.create(spec, {
   name: 'Manage Tag',
   key: 'manage_tag',
-  description: `Create or delete tags and tag folders. Tags are used to organize and categorize people. Folders provide hierarchical grouping for tags.`
+  description: `Create or delete tags and tag folders. Tags are used to organize and categorize people. Folders provide hierarchical grouping for tags.`,
+  tags: { destructive: true }
 })
   .input(
     z.object({

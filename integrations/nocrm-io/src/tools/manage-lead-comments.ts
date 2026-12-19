@@ -14,7 +14,7 @@ export let manageLeadComments = SlateTool.create(spec, {
     'Set action to "delete" to remove a comment (requires commentId).'
   ],
   tags: {
-    destructive: false,
+    destructive: true,
     readOnly: false
   }
 })

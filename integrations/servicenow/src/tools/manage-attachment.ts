@@ -7,7 +7,8 @@ import { spec } from '../spec';
 export let manageAttachment = SlateTool.create(spec, {
   name: 'Manage Attachment',
   key: 'manage_attachment',
-  description: `List, upload, download, or delete file attachments on ServiceNow records. Attachments can be associated with any record in any table (incidents, changes, etc.). Downloaded bytes are returned as Slate attachments, not inline output fields.`
+  description: `List, upload, download, or delete file attachments on ServiceNow records. Attachments can be associated with any record in any table (incidents, changes, etc.). Downloaded files are returned as downloadable files, not inline output fields.`,
+  tags: { destructive: true }
 })
   .input(
     z.object({
@@ -60,7 +61,7 @@ export let manageAttachment = SlateTool.create(spec, {
       attachmentCount: z
         .number()
         .optional()
-        .describe('Number of Slate attachments returned for download action')
+        .describe('Number of downloadable files returned for download action')
     })
   )
   .handleInvocation(async ctx => {

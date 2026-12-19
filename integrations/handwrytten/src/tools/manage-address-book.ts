@@ -29,7 +29,7 @@ export let manageAddressBook = SlateTool.create(spec, {
     'To list all: set action to "list".'
   ],
   tags: {
-    destructive: false,
+    destructive: true,
     readOnly: false
   }
 })

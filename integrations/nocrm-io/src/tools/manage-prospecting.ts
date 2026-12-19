@@ -18,7 +18,7 @@ export let manageProspecting = SlateTool.create(spec, {
     'Use "convert_to_lead" to convert a prospect into a lead.'
   ],
   tags: {
-    destructive: false,
+    destructive: true,
     readOnly: false
   }
 })

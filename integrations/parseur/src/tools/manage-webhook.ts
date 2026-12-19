@@ -13,7 +13,7 @@ export let manageWebhook = SlateTool.create(spec, {
     'Webhooks are global — enabling/disabling is done per-mailbox.'
   ],
   tags: {
-    destructive: false
+    destructive: true
   }
 })
   .input(

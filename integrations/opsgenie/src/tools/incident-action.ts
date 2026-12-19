@@ -15,7 +15,8 @@ export let incidentAction = SlateTool.create(spec, {
     'For "add_tags" / "remove_tags", provide tags.',
     'For "update_priority", provide priority.',
     'Use get_incident_request_status with the returned requestId to confirm processing.'
-  ]
+  ],
+  tags: { destructive: true }
 })
   .input(
     z.object({

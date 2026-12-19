@@ -29,7 +29,7 @@ export let manageStylesTool = SlateTool.create(spec, {
     'Use action "update" to modify an existing style (partial updates supported).'
   ],
   tags: {
-    destructive: false
+    destructive: true
   }
 })
   .input(

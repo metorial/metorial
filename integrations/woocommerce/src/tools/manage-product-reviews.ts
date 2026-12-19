@@ -21,7 +21,7 @@ export let manageProductReviews = SlateTool.create(spec, {
   key: 'manage_product_reviews',
   description: `List, get, create, update, or delete product reviews for catalog moderation and customer feedback workflows.`,
   tags: {
-    destructive: false
+    destructive: true
   }
 })
   .input(

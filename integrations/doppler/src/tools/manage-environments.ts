@@ -25,7 +25,7 @@ export let manageEnvironments = SlateTool.create(spec, {
     'Use action "delete" to remove an environment and its associated configs.'
   ],
   tags: {
-    destructive: false,
+    destructive: true,
     readOnly: false
   }
 })

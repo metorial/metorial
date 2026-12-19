@@ -8,7 +8,7 @@ export let manageUser = SlateTool.create(spec, {
   key: 'manage_user',
   description: `Create, retrieve, list, or delete Snowflake users. Users represent individual accounts that can connect to and interact with Snowflake. When creating a user, optionally assign a default role, warehouse, and namespace.`,
   tags: {
-    destructive: false,
+    destructive: true,
     readOnly: false
   }
 })

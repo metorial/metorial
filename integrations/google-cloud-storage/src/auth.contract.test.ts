@@ -166,7 +166,7 @@ describe('google-cloud-storage auth contract', () => {
       scopes: [googleCloudStorageScopes.devstorageReadOnly]
     });
 
-    expect(result.profile).toBeNull();
+    expect(result.profile).toEqual({});
     expect(profileGet).not.toHaveBeenCalled();
   });
 });

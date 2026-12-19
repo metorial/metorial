@@ -11,7 +11,8 @@ export let manageSender = SlateTool.create(spec, {
     'Use identityType "domain" for domain-based sending (requires DNS verification).',
     'Use identityType "email" for individual email address senders.',
     'Set shareType to "all" to share the sender across all brands, or "none" for the current brand only.'
-  ]
+  ],
+  tags: { destructive: true }
 })
   .input(
     z.object({

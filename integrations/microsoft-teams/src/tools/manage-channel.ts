@@ -13,7 +13,10 @@ export let manageChannel = SlateTool.create(spec, {
     'For creating a channel, provide teamId, action="create", displayName, and optionally description and membershipType.',
     'For updating, provide teamId, channelId, action="update", and the fields to change.',
     'For deleting, provide teamId, channelId, and action="delete".'
-  ]
+  ],
+  tags: {
+    destructive: true
+  }
 })
   .scopes(microsoftTeamsActionScopes.manageChannel)
   .authMethods(graphAuthMethodKeys)

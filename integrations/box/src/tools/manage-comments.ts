@@ -9,7 +9,7 @@ export let manageComments = SlateTool.create(spec, {
   key: 'manage_comments',
   description: `Add, list, update, or delete comments on a Box file. Use tagged messages to @mention users in comments.`,
   tags: {
-    destructive: false,
+    destructive: true,
     readOnly: false
   }
 })

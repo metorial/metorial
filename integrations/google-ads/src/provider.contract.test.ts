@@ -32,15 +32,15 @@ describe('google-ads provider contract', () => {
       tools: [
         { id: 'list_accounts', readOnly: true, destructive: false },
         { id: 'search_reports', readOnly: true, destructive: false },
-        { id: 'manage_campaigns', readOnly: false, destructive: false },
-        { id: 'manage_ad_groups', readOnly: false, destructive: false },
-        { id: 'manage_ads', readOnly: false, destructive: false },
-        { id: 'manage_keywords', readOnly: false, destructive: false },
-        { id: 'manage_bidding_strategies', readOnly: false, destructive: false },
-        { id: 'manage_conversion_actions', readOnly: false, destructive: false },
+        { id: 'manage_campaigns', readOnly: false, destructive: true },
+        { id: 'manage_ad_groups', readOnly: false, destructive: true },
+        { id: 'manage_ads', readOnly: false, destructive: true },
+        { id: 'manage_keywords', readOnly: false, destructive: true },
+        { id: 'manage_bidding_strategies', readOnly: false, destructive: true },
+        { id: 'manage_conversion_actions', readOnly: false, destructive: true },
         { id: 'generate_keyword_ideas', readOnly: true, destructive: false },
         { id: 'upload_offline_conversions', readOnly: false, destructive: false },
-        { id: 'manage_audience_lists', readOnly: false, destructive: false }
+        { id: 'manage_audience_lists', readOnly: false, destructive: true }
       ],
       triggers: [{ id: 'lead_received' }]
     });

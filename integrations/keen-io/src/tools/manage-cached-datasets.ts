@@ -12,7 +12,7 @@ export let manageCachedDatasets = SlateTool.create(spec, {
     'Use "get_results" to fetch pre-computed results by index value and timeframe.'
   ],
   tags: {
-    destructive: false,
+    destructive: true,
     readOnly: false
   }
 })

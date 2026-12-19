@@ -8,7 +8,7 @@ export let manageSharedLink = SlateTool.create(spec, {
   key: 'manage_shared_link',
   description: `Create, update, or remove shared links on Box files and folders. Configure access levels (open, company, collaborators), optional passwords, and expiration dates.`,
   tags: {
-    destructive: false,
+    destructive: true,
     readOnly: false
   }
 })

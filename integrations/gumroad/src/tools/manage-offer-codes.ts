@@ -58,7 +58,7 @@ export let manageOfferCodes = SlateTool.create(spec, {
     'Only maxPurchaseCount and minimumAmountCents can be updated after creation.'
   ],
   tags: {
-    destructive: false
+    destructive: true
   }
 })
   .scopes(gumroadActionScopes.editProducts)

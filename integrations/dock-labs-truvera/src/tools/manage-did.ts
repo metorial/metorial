@@ -16,7 +16,7 @@ Current DID creation supports cheqd, key, and legacy Dock methods. Older Polygon
     'To export a DID, set action to "export", provide the did and a password for encryption.'
   ],
   tags: {
-    destructive: false,
+    destructive: true,
     readOnly: false
   }
 })

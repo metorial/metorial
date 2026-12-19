@@ -16,7 +16,10 @@ export let manageEnterpriseStore = SlateTool.create(spec, {
     'Use action "unpublish" to remove a version from the store.',
     'Use action "get_download_link" to get a download link for a version.',
     'Use action "delete_app_version" to remove an app version from the store.'
-  ]
+  ],
+  tags: {
+    destructive: true
+  }
 })
   .input(
     z.object({

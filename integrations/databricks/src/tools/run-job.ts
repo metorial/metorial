@@ -9,7 +9,7 @@ export let runJob = SlateTool.create(spec, {
   key: 'run_job',
   description: `Trigger an immediate run of an existing job, optionally with override parameters. Also supports cancelling a running job run.`,
   tags: {
-    destructive: false
+    destructive: true
   }
 })
   .input(

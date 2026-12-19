@@ -14,7 +14,8 @@ export let sendInvitation = SlateTool.create(spec, {
     'send retains the existing create-and-send workflow. resume requires an existing messageId and never adds recipients or creates a replacement message.',
     'After a timeout or uncertain send, use get with the same messageId. Do not create or resend a replacement implicitly.',
     'Email content must preserve [SurveyLink], [OptOutLink], [PrivacyLink], and [FooterLink]. Recipients must have consented to receive the invitation.'
-  ]
+  ],
+  tags: { destructive: true }
 })
   .input(
     z.object({

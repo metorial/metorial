@@ -9,7 +9,7 @@ export let manageDevice = SlateTool.create(spec, {
   key: 'manage_device',
   description: `Register or remove a device for push notifications associated with a person. Use this to add mobile devices (iOS/Android) to a person for push notification targeting, or to remove a device when a user logs out or opts out.`,
   tags: {
-    destructive: false,
+    destructive: true,
     readOnly: false
   }
 })

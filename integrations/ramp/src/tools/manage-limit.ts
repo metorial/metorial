@@ -28,7 +28,10 @@ export let manageLimit = SlateTool.create(spec, {
     'Choose resource=fund for the documented current Funds API and supply fundId for exact fund actions. Legacy limitId values are never reinterpreted as fund IDs.',
     'Legacy routes are retained for existing connections; current public documentation does not establish their availability. New grants request current Funds scopes and do not supply legacy Limits scopes. Use resource=fund for a new connection; confirm a stored legacy grant before using legacy routes. Legacy deferred receipts are not completion.',
     'Terminating a fund is permanent and affects associated cards and members. permittedSpendTypes updates replace the full permission object after preserving omitted flags from readback.'
-  ]
+  ],
+  tags: {
+    destructive: true
+  }
 })
   .input(
     z.object({

@@ -8,7 +8,8 @@ export let manageRuleFolders = SlateTool.create(spec, {
   key: 'manage_rule_folders',
   description: `Create, list, update, or delete custom rule folders on a profile. Folders organize custom DNS rules and apply a shared action (block, bypass, spoof, redirect) to all rules within them.`,
   instructions: ['Deleting a folder permanently removes all custom rules inside it.'],
-  constraints: ['Deleting a folder is irreversible and removes all rules within it.']
+  constraints: ['Deleting a folder is irreversible and removes all rules within it.'],
+  tags: { destructive: true }
 })
   .input(
     z.object({

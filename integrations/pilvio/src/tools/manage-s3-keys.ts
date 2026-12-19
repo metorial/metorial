@@ -12,7 +12,8 @@ let s3KeySchema = z.object({
 export let manageS3Keys = SlateTool.create(spec, {
   name: 'Manage S3 Credentials',
   key: 'manage_s3_keys',
-  description: `List, generate, or delete S3 access credentials for Pilvio's StorageVault object storage. These keys are used to authenticate with the S3-compatible API.`
+  description: `List, generate, or delete S3 access credentials for Pilvio's StorageVault object storage. These keys are used to authenticate with the S3-compatible API.`,
+  tags: { destructive: true }
 })
   .input(
     z.object({

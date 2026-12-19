@@ -12,7 +12,8 @@ Specify the **action** to perform: create, update, delete, moveTemplate, or move
     'To create a folder, set action to "create" and provide a folderName.',
     'To move a template, set action to "moveTemplate" and provide both folderId and templateId.',
     'To move a render, set action to "moveRender" and provide both folderId and renderId.'
-  ]
+  ],
+  tags: { destructive: true }
 })
   .input(
     z.object({

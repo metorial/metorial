@@ -160,7 +160,7 @@ export let manageInvitation = SlateTool.create(spec, {
   key: 'manage_invitation',
   description: `Resend or revoke a pending invitation by invitation ID or email address.`,
   tags: {
-    destructive: false,
+    destructive: true,
     readOnly: false
   }
 })

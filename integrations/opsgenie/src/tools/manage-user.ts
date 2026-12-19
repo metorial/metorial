@@ -14,7 +14,8 @@ export let manageUser = SlateTool.create(spec, {
     'To delete: set action to "delete" and provide userIdentifier.',
     'Role can be "Admin", "User", or a custom role name.',
     'Updates are rejected for accounts linked to Atlassian accounts.'
-  ]
+  ],
+  tags: { destructive: true }
 })
   .input(
     z.object({

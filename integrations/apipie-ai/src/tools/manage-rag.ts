@@ -14,7 +14,7 @@ export let manageRag = SlateTool.create(spec, {
     'After uploading, reference the collection in chat completions by setting "ragTune" to the collection name.'
   ],
   tags: {
-    destructive: false,
+    destructive: true,
     readOnly: false
   }
 })

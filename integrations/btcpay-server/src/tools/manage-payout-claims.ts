@@ -27,7 +27,7 @@ export let managePayoutClaims = SlateTool.create(spec, {
   constraints: [
     'Only mark a payout as paid after verifying that the recipient has received the payment.'
   ],
-  tags: { readOnly: false, destructive: false }
+  tags: { readOnly: false, destructive: true }
 })
   .input(
     z.object({

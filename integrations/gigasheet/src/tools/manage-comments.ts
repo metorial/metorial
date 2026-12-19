@@ -6,7 +6,8 @@ import { spec } from '../spec';
 export let manageComments = SlateTool.create(spec, {
   name: 'Manage Comments',
   key: 'manage_comments',
-  description: `Add, retrieve, or delete comments on a Gigasheet sheet. Supports both column-level and cell-level comments.`
+  description: `Add, retrieve, or delete comments on a Gigasheet sheet. Supports both column-level and cell-level comments.`,
+  tags: { destructive: true }
 })
   .input(
     z.object({

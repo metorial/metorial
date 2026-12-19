@@ -14,7 +14,7 @@ export let manageMoveOutTool = SlateTool.create(spec, {
     'Set action to "get" to retrieve details of a move-out job.'
   ],
   tags: {
-    destructive: false
+    destructive: true
   }
 })
   .input(

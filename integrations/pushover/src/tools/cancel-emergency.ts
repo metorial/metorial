@@ -8,7 +8,7 @@ export let cancelEmergency = SlateTool.create(spec, {
   key: 'cancel_emergency',
   description: `Cancel retries for an emergency-priority notification. You can cancel by a specific receipt ID or by a tag that was assigned when the notification was sent. Canceling by tag will stop all emergency notifications matching that tag.`,
   tags: {
-    destructive: false,
+    destructive: true,
     readOnly: false
   }
 })

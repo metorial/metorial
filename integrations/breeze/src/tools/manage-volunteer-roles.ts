@@ -9,7 +9,8 @@ export let manageVolunteerRoles = SlateTool.create(spec, {
   description: `List, create, or remove volunteer roles for an event instance. Roles define the positions that volunteers can fill. Each role has a name and an optional quantity requirement.`,
   instructions: [
     'Roles are tied to the event series — adding or removing a role on one instance affects all instances in the series.'
-  ]
+  ],
+  tags: { destructive: true }
 })
   .input(
     z.object({

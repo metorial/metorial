@@ -14,7 +14,7 @@ export let manageVocabulary = SlateTool.create(spec, {
     'For "list" action, all parameters are optional filters.'
   ],
   tags: {
-    destructive: false
+    destructive: true
   }
 })
   .input(

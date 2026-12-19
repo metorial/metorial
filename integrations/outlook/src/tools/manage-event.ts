@@ -19,7 +19,7 @@ export let manageEvent = SlateTool.create(spec, {
     'For **delete**: only the eventId is required.'
   ],
   tags: {
-    destructive: false,
+    destructive: true,
     readOnly: false
   }
 })

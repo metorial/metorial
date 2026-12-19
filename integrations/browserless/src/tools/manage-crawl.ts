@@ -29,6 +29,7 @@ export let manageCrawl = SlateTool.create(spec, {
     'Crawl page content is exposed by Browserless as short-lived contentUrl values.'
   ],
   tags: {
+    destructive: true,
     readOnly: false
   }
 })

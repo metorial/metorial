@@ -31,7 +31,7 @@ export let manageTemplates = SlateTool.create(spec, {
     'Use action "delete" to permanently remove a template.'
   ],
   tags: {
-    destructive: false,
+    destructive: true,
     readOnly: false
   }
 })

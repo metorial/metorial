@@ -60,7 +60,10 @@ export let manageDNSRecords = SlateTool.create(spec, {
     'Use "@" as the record name to target the root domain',
     'CNAME records must point to a fully-qualified domain name ending with a dot',
     'MX records require a priority value'
-  ]
+  ],
+  tags: {
+    destructive: true
+  }
 })
   .input(
     z.object({

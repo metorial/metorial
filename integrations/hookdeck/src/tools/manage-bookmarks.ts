@@ -23,7 +23,7 @@ export let manageBookmarks = SlateTool.create(spec, {
     'Use action "trigger" to replay a bookmarked request, creating a new event on the associated connection.'
   ],
   tags: {
-    destructive: false,
+    destructive: true,
     readOnly: false
   }
 })

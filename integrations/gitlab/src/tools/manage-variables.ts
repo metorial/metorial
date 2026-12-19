@@ -22,7 +22,10 @@ export let manageVariables = SlateTool.create(spec, {
     'Use action "create" to create a new variable.',
     'Use action "update" to modify an existing variable.',
     'Use action "delete" to remove a variable.'
-  ]
+  ],
+  tags: {
+    destructive: true
+  }
 })
   .input(
     z.object({

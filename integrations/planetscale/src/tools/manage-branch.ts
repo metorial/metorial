@@ -15,7 +15,10 @@ export let manageBranch = SlateTool.create(spec, {
     'Use action "schema" to retrieve the branch schema.',
     'Use action "lint" to run schema lint checks.',
     'Use action "delete" to permanently delete a branch.'
-  ]
+  ],
+  tags: {
+    destructive: true
+  }
 })
   .input(
     z.object({

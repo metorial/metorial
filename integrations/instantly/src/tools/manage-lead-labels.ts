@@ -12,7 +12,10 @@ export let manageLeadLabels = SlateTool.create(spec, {
     'Use action "create" with a name and interestStatusLabel category.',
     'Use action "update" to change the name, category, or description of an existing label.',
     'Use action "delete" to remove a label by its ID.'
-  ]
+  ],
+  tags: {
+    destructive: true
+  }
 })
   .input(
     z.object({

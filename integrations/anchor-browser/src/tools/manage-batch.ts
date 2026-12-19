@@ -10,7 +10,10 @@ export let manageBatch = SlateTool.create(spec, {
   instructions: [
     'To create a batch, set action to "create" and provide count and optionally sessionConfig.',
     'To retry failed sessions in a batch, set action to "retry" and provide the batchId.'
-  ]
+  ],
+  tags: {
+    destructive: true
+  }
 })
   .input(
     z.object({

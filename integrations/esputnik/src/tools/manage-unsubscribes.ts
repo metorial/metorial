@@ -8,7 +8,7 @@ export let manageUnsubscribes = SlateTool.create(spec, {
   key: 'manage_unsubscribes',
   description: `Add or remove email addresses from the unsubscribed list. Unsubscribing an email prevents email delivery to that address; other channels (SMS, Viber, etc.) remain active.`,
   tags: {
-    destructive: false,
+    destructive: true,
     readOnly: false
   }
 })

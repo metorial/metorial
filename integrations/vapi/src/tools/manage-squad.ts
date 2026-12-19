@@ -33,7 +33,7 @@ export let manageSquad = SlateTool.create(spec, {
   key: 'manage_squad',
   description: `Create, update, retrieve, or delete a Vapi squad. Squads orchestrate multiple assistants with context-preserving transfers, enabling workflows where specialized assistants handle different parts of a conversation.`,
   tags: {
-    destructive: false,
+    destructive: true,
     readOnly: false
   }
 })

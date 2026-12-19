@@ -8,7 +8,7 @@ export let manageTask = SlateTool.create(spec, {
   key: 'manage_task',
   description: `Update or delete a Microsoft To Do task. Use **action** to specify the operation. For updates, only the provided fields will be changed. Supports changing title, status, due date, importance, and more.`,
   tags: {
-    destructive: false,
+    destructive: true,
     readOnly: false
   }
 })

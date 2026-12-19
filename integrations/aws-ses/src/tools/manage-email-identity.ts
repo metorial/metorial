@@ -13,7 +13,7 @@ export let manageEmailIdentity = SlateTool.create(spec, {
     'For email identities, SES sends a verification email to the address.'
   ],
   tags: {
-    destructive: false,
+    destructive: true,
     readOnly: false
   }
 })

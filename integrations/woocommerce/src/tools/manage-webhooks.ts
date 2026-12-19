@@ -21,7 +21,7 @@ export let manageWebhooks = SlateTool.create(spec, {
   key: 'manage_webhooks',
   description: `List, get, create, update, or delete WooCommerce webhooks for store events such as order, product, customer, and coupon changes.`,
   tags: {
-    destructive: false
+    destructive: true
   }
 })
   .input(

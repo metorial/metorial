@@ -14,7 +14,10 @@ export let manageDestinations = SlateTool.create(spec, {
     'Use action "delete" to remove a destination.',
     'A connectivity test is run on creation and when credentials are updated.'
   ],
-  constraints: ['Maximum 50 destinations per account.']
+  constraints: ['Maximum 50 destinations per account.'],
+  tags: {
+    destructive: true
+  }
 })
   .input(
     z.object({

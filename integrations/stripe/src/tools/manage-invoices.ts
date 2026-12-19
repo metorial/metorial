@@ -13,7 +13,7 @@ export let manageInvoices = SlateTool.create(spec, {
     'Use add_line_item action to add items before finalizing.'
   ],
   tags: {
-    destructive: false,
+    destructive: true,
     readOnly: false
   }
 })

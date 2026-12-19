@@ -21,7 +21,10 @@ let translationSchema = z.object({
 export let manageArticle = SlateTool.create(spec, {
   name: 'Manage Article',
   key: 'manage_article',
-  description: `Create, update, or delete a knowledge base article in Gist. Articles support multi-language translations and can be organized into collections.`
+  description: `Create, update, or delete a knowledge base article in Gist. Articles support multi-language translations and can be organized into collections.`,
+  tags: {
+    destructive: true
+  }
 })
   .input(
     z.object({

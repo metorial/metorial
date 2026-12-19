@@ -17,7 +17,10 @@ export let manageInterviewTool = SlateTool.create(spec, {
   constraints: [
     'Only interviews on externally managed panels can be updated or deleted. Deleting the last interview deletes its panel.',
     'Replacement updates read and preserve current fields; concurrent changes after the final read remain possible.'
-  ]
+  ],
+  tags: {
+    destructive: true
+  }
 })
   .input(
     z.object({

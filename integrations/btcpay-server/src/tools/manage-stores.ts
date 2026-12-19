@@ -20,7 +20,7 @@ export let manageStores = SlateTool.create(spec, {
   key: 'manage_stores',
   description: `Create, list, retrieve, update, or delete stores on a BTCPay Server instance. Each store operates as an independent tenant with its own settings, payment methods, and wallets.`,
   tags: {
-    destructive: false,
+    destructive: true,
     readOnly: false
   }
 })

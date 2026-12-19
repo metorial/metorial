@@ -63,7 +63,8 @@ export let manageRecurringInvoices = SlateTool.create(spec, {
   instructions: [
     'frequencyType options: day, week, month, quarter, year.',
     'Recurring invoices with existing generated invoices will be deactivated instead of deleted.'
-  ]
+  ],
+  tags: { destructive: true }
 })
   .input(
     z.object({

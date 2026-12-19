@@ -8,7 +8,7 @@ export let manageEmailSubscriptions = SlateTool.create(spec, {
   key: 'manage_email_subscriptions',
   description: `Manage the email unsubscribe list. Add or remove emails from the unsubscribe list, or query currently unsubscribed emails. Use to control which emails receive referral communications.`,
   tags: {
-    destructive: false,
+    destructive: true,
     readOnly: false
   }
 })

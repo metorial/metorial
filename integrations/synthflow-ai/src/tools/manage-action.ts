@@ -13,7 +13,10 @@ Use the **operation** field to choose what to do. For "attach" and "detach", pro
   instructions: [
     'For "create", provide the full action configuration in actionConfig.',
     'For "attach"/"detach", provide the agentId and actionIds.'
-  ]
+  ],
+  tags: {
+    destructive: true
+  }
 })
   .input(
     z.object({

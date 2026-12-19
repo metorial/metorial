@@ -15,7 +15,8 @@ export let manageCertificates = SlateTool.create(spec, {
     'Use "request_acme" to request an automatic Let\'s Encrypt certificate for a hostname.',
     'Use "check" to check DNS validation status and diagnostics for a hostname.',
     'Use "delete" to remove all certificates for a hostname.'
-  ]
+  ],
+  tags: { destructive: true }
 })
   .input(
     z.object({

@@ -11,7 +11,8 @@ export let manageBlockPage = SlateTool.create(spec, {
 - **get**: Retrieve a specific block page.
 - **create**: Create a new custom block page.
 - **update**: Modify an existing block page.
-- **delete**: Remove a block page.`
+- **delete**: Remove a block page.`,
+  tags: { destructive: true }
 })
   .input(
     z.object({

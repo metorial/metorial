@@ -14,7 +14,7 @@ export let manageData = SlateTool.create(spec, {
     'To delete data, provide the dataId and set action to "delete".'
   ],
   tags: {
-    destructive: false
+    destructive: true
   }
 })
   .input(

@@ -21,7 +21,8 @@ export let manageBucketIam = SlateTool.create(spec, {
     'When adding or removing a binding, the tool fetches the current policy and modifies it accordingly.',
     'Common roles: roles/storage.admin, roles/storage.objectViewer, roles/storage.objectCreator, roles/storage.objectAdmin.'
   ],
-  constraints: ['Requires full-control or cloud-platform scope.']
+  constraints: ['Requires full-control or cloud-platform scope.'],
+  tags: { destructive: true }
 })
   .scopes(googleCloudStorageActionScopes.manageBucketIam)
   .input(

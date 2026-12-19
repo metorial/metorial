@@ -10,7 +10,7 @@ export let manageUserRolesTool = SlateTool.create(spec, {
   key: 'manage_user_roles',
   description: `List, assign, or remove roles for a user. Use the action parameter to specify the operation: "list" to get current roles, "assign" to add roles, or "remove" to remove roles.`,
   tags: {
-    destructive: false
+    destructive: true
   }
 })
   .input(

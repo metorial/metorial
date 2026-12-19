@@ -8,7 +8,7 @@ export let manageVideoComments = SlateTool.create(spec, {
   key: 'manage_video_comments',
   description: `List, create, or delete comments on a VEO video. Comments support threaded replies (max 2 levels deep). You cannot reply to a reply.`,
   tags: {
-    destructive: false
+    destructive: true
   }
 })
   .input(

@@ -38,7 +38,8 @@ export let managePage = SlateTool.create(spec, {
     'For **updating**: set `action` to `"update"`, provide `pageId` and `updatedAt`, plus fields to change.',
     'For **deleting**: set `action` to `"delete"` and provide `pageId`.',
     'When providing HTML content, set `source` to `"html"`.'
-  ]
+  ],
+  tags: { destructive: true }
 })
   .input(
     z.object({

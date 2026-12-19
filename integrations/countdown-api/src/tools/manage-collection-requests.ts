@@ -12,7 +12,10 @@ export let manageCollectionRequests = SlateTool.create(spec, {
     'Use add with requests, update with requestId and parameters, delete with requestId, or clear to remove every request.',
     'Request objects use provider snake_case parameter names, such as type, ebay_domain, epid, search_term, url, and custom_id. Omit api_key; the connection supplies authentication.',
     'Make calls sequentially. Add up to 1,000 requests per call; a collection holds up to 15,000, or 100 when include_html is used.'
-  ]
+  ],
+  tags: {
+    destructive: true
+  }
 })
   .input(
     z.object({

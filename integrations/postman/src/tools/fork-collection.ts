@@ -8,7 +8,7 @@ export let forkCollectionTool = SlateTool.create(spec, {
   key: 'fork_collection',
   description: `Fork a Postman collection into a specified workspace, or merge a forked collection back into its parent. Also supports listing existing forks of a collection.`,
   tags: {
-    destructive: false
+    destructive: true
   }
 })
   .input(

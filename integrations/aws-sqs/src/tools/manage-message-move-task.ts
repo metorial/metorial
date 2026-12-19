@@ -14,7 +14,7 @@ export let manageMessageMoveTask = SlateTool.create(spec, {
     'Set "action" to "cancel" to stop an in-progress move task.'
   ],
   tags: {
-    destructive: false,
+    destructive: true,
     readOnly: false
   }
 })

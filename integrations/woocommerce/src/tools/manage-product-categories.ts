@@ -18,7 +18,7 @@ export let manageProductCategories = SlateTool.create(spec, {
   key: 'manage_product_categories',
   description: `List, create, update, or delete product categories. Categories help organize products and can be nested hierarchically.`,
   tags: {
-    destructive: false
+    destructive: true
   }
 })
   .input(

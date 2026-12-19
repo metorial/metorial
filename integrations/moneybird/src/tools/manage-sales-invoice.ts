@@ -34,7 +34,8 @@ export let manageSalesInvoice = SlateTool.create(spec, {
     'Set exactly one action: "update", "send", "registerPayment", "createCredit", "pause", "resume", or "delete".',
     'For "update", provide updateFields. For "registerPayment", provide paymentAmount and paymentDate.',
     'For "send", optionally provide sendMethod and emailAddress.'
-  ]
+  ],
+  tags: { destructive: true }
 })
   .input(
     z.object({

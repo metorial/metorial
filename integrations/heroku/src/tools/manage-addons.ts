@@ -16,7 +16,8 @@ export let manageAddons = SlateTool.create(spec, {
   instructions: [
     'For "list", omit appIdOrName to list add-ons across all apps.',
     'For "create", provide a plan identifier like "heroku-postgresql:essential-0".'
-  ]
+  ],
+  tags: { destructive: true }
 })
   .input(
     z.object({

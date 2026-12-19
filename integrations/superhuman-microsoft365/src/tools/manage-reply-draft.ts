@@ -20,7 +20,7 @@ export let manageReplyDraft = SlateTool.create(spec, {
     'Send the finished draft with **Send Reply** (`send_draft` mode).'
   ],
   tags: {
-    destructive: false,
+    destructive: true,
     readOnly: false
   }
 })

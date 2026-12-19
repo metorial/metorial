@@ -13,7 +13,8 @@ For campaign-level bidding, use the Manage Campaigns tool instead. This tool is 
   instructions: [
     'Provide exactly one strategy configuration (targetCpa, targetRoas, maximizeConversions, maximizeConversionValue, or targetSpend).',
     'Monetary values use micros (1 currency unit = 1,000,000 micros).'
-  ]
+  ],
+  tags: { destructive: true }
 })
   .scopes(googleAdsActionScopes.manageBiddingStrategies)
   .input(

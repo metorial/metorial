@@ -16,7 +16,7 @@ export let bulkOperationsTool = SlateTool.create(spec, {
     'Large bulk operations may time out. Consider splitting into smaller batches for very large datasets.'
   ],
   tags: {
-    destructive: false,
+    destructive: true,
     readOnly: false
   }
 })

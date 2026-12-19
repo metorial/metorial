@@ -12,7 +12,10 @@ export let manageEmailProviders = SlateTool.create(spec, {
 - **delete**: Remove an email provider.
 - **enable_warmup**: Enable email warmup for a provider.
 - **disable_warmup**: Disable email warmup for a provider.
-- **list_warmups**: List warmup status for all providers.`
+- **list_warmups**: List warmup status for all providers.`,
+  tags: {
+    destructive: true
+  }
 })
   .input(
     z.object({

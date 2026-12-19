@@ -15,7 +15,10 @@ export let manageApplication = SlateTool.create(spec, {
     'To clone: set action to "clone", provide applicationId (clones within same workspace).',
     'To get: set action to "get" and provide applicationId.',
     'To fork: set action to "fork", provide applicationId and targetWorkspaceId.'
-  ]
+  ],
+  tags: {
+    destructive: true
+  }
 })
   .input(
     z.object({

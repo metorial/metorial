@@ -8,7 +8,7 @@ export let manageDashboards = SlateTool.create(spec, {
   key: 'manage_dashboards',
   description: `List, create, update, or delete dashboards for a database connection. Dashboards provide data visualization through customizable widgets.`,
   tags: {
-    destructive: false
+    destructive: true
   }
 })
   .input(

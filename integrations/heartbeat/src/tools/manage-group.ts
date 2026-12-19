@@ -11,7 +11,7 @@ export let manageGroup = SlateTool.create(spec, {
     'Membership changes first look up the user ID with the same API key to resolve the documented email body. A failed lookup stops the request before any mutation. Group creation returns IDs and names only when Heartbeat actually supplies them.'
   ],
   tags: {
-    destructive: false,
+    destructive: true,
     readOnly: false
   }
 })

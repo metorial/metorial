@@ -21,7 +21,7 @@ export let manageWebhooks = SlateTool.create(spec, {
     'Webhook limits depend on your workspace subscription.'
   ],
   tags: {
-    destructive: false,
+    destructive: true,
     readOnly: false
   }
 })

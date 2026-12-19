@@ -12,7 +12,8 @@ export let manageUserPoolDomain = SlateTool.create(spec, {
     'For prefix domains, pass only the prefix, such as "myapp"; Cognito expands it to the regional amazoncognito.com domain.',
     'For custom domains, pass the fully-qualified domain and certificateArn for an ACM certificate in us-east-1.',
     'managedLoginVersion 1 selects classic hosted UI; managedLoginVersion 2 selects newer managed login when the user pool tier supports it.'
-  ]
+  ],
+  tags: { destructive: true }
 })
   .input(
     z.object({

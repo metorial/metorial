@@ -6,7 +6,10 @@ import { spec } from '../spec';
 export let manageUserAttributes = SlateTool.create(spec, {
   name: 'Manage User Attributes',
   key: 'manage_user_attributes',
-  description: `Set or delete custom attributes (key-value metadata) on a Retool user. Use the "set" action to update an existing attribute with a string or null, or "delete" to remove its value. The attribute name must already exist in Retool.`
+  description: `Set or delete custom attributes (key-value metadata) on a Retool user. Use the "set" action to update an existing attribute with a string or null, or "delete" to remove its value. The attribute name must already exist in Retool.`,
+  tags: {
+    destructive: true
+  }
 })
   .input(
     z.object({

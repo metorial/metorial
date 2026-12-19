@@ -27,7 +27,7 @@ export let manageProductAttributes = SlateTool.create(spec, {
   key: 'manage_product_attributes',
   description: `List, get, create, update, or delete global product attributes and their terms. Use these for reusable product facets and variable product options.`,
   tags: {
-    destructive: false
+    destructive: true
   }
 })
   .input(

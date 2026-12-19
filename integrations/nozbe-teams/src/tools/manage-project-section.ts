@@ -17,7 +17,7 @@ export let manageProjectSection = SlateTool.create(spec, {
   key: 'manage_project_section',
   description: `List, create, update, or delete project sections in Nozbe Teams. Sections organize tasks within a project into groups.`,
   tags: {
-    destructive: false
+    destructive: true
   }
 })
   .input(

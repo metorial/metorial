@@ -11,7 +11,8 @@ export let manageIdentityProvider = SlateTool.create(spec, {
   instructions: [
     'Provider details vary by type. For OIDC: oidc_issuer, client_id, client_secret, authorize_scopes, etc. For SAML: MetadataURL or MetadataFile.',
     'Attribute mapping maps user pool attributes to IdP attributes, e.g., {"email": "idp_email_field"}.'
-  ]
+  ],
+  tags: { destructive: true }
 })
   .input(
     z.object({

@@ -16,7 +16,7 @@ export let manageTopics = SlateTool.create(spec, {
   key: 'manage_topics',
   description: `Create, list, update, or delete topics in a Google Classroom course. Topics organize coursework and materials within a course.`,
   tags: {
-    destructive: false
+    destructive: true
   }
 })
   .scopes(googleClassroomActionScopes.manageTopics)

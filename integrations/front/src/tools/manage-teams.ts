@@ -85,7 +85,7 @@ export let manageTeamMembers = SlateTool.create(spec, {
   name: 'Manage Team Members',
   key: 'manage_team_members',
   description: `Add or remove teammates from a team. Provide teammate IDs to add, remove, or both in a single operation.`,
-  tags: { destructive: false }
+  tags: { destructive: true }
 })
   .input(
     z.object({

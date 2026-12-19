@@ -18,7 +18,10 @@ export let manageCollection = SlateTool.create(spec, {
     'Maximum 15,000 requests per collection (100 if include_html=true).',
     'Maximum 10,000 collections per account.',
     'Collections are auto-deleted after 2 months of inactivity.'
-  ]
+  ],
+  tags: {
+    destructive: true
+  }
 })
   .input(
     z.object({

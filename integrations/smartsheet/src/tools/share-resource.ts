@@ -30,7 +30,7 @@ export let shareResource = SlateTool.create(spec, {
     'Updating a share does not support ownership transfer; OWNER cannot be used with update.'
   ],
   tags: {
-    destructive: false
+    destructive: true
   }
 })
   .input(

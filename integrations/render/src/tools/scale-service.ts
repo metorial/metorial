@@ -6,7 +6,10 @@ import { spec } from '../spec';
 export let scaleService = SlateTool.create(spec, {
   name: 'Scale Service',
   key: 'scale_service',
-  description: `Scale a Render service manually or configure autoscaling. Use **manual** to set a fixed instance count, **autoscale** to configure CPU/memory-based autoscaling rules, or **disable_autoscale** to remove autoscaling and revert to manual scaling.`
+  description: `Scale a Render service manually or configure autoscaling. Use **manual** to set a fixed instance count, **autoscale** to configure CPU/memory-based autoscaling rules, or **disable_autoscale** to remove autoscaling and revert to manual scaling.`,
+  tags: {
+    destructive: true
+  }
 })
   .input(
     z.object({

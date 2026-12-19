@@ -12,7 +12,10 @@ export let manageDbfs = SlateTool.create(spec, {
     'File content for upload must be base64-encoded.',
     'Read returns file bytes as a Slate attachment, not an inline base64 output field.',
     'Use Unity Catalog Volumes for governed file management where possible.'
-  ]
+  ],
+  tags: {
+    destructive: true
+  }
 })
   .input(
     z.object({

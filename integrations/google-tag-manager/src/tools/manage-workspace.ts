@@ -39,7 +39,7 @@ export let manageWorkspace = SlateTool.create(spec, {
     'Use "status" to see what changes exist in the workspace.'
   ],
   tags: {
-    destructive: false,
+    destructive: true,
     readOnly: false
   }
 })

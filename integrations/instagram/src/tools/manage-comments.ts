@@ -51,7 +51,8 @@ export let manageCommentsTool = SlateTool.create(spec, {
     'Use action "delete" to remove a comment.',
     'Use action "hide" / "unhide" to toggle comment visibility.',
     'Use action "enable" / "disable" to toggle commenting on a post.'
-  ]
+  ],
+  tags: { destructive: true }
 })
   .input(
     z.object({

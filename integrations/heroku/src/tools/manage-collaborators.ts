@@ -7,7 +7,8 @@ import { spec } from '../spec';
 export let manageCollaborators = SlateTool.create(spec, {
   name: 'Manage Collaborators',
   key: 'manage_collaborators',
-  description: `List, add, or remove collaborators who have access to a Heroku app. Collaborators can deploy and manage the app based on their permissions.`
+  description: `List, add, or remove collaborators who have access to a Heroku app. Collaborators can deploy and manage the app based on their permissions.`,
+  tags: { destructive: true }
 })
   .input(
     z.object({

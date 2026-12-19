@@ -75,7 +75,7 @@ export let manageWebhooks = SlateTool.create(spec, {
     'To **execute** a webhook (send a message), set action to "execute" and provide the webhookId, webhookToken, and message content or embeds.'
   ],
   tags: {
-    destructive: false,
+    destructive: true,
     readOnly: false
   }
 })

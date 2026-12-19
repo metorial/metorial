@@ -23,7 +23,7 @@ export let manageDiscount = SlateTool.create(spec, {
   key: 'manage_discount',
   description: `Create, update, delete, get, or list discount codes for an organization. Discounts can be percentage-based or fixed-amount and can be scoped to specific events or ticket classes.`,
   tags: {
-    destructive: false
+    destructive: true
   }
 })
   .input(

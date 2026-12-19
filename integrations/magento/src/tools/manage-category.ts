@@ -48,7 +48,7 @@ export let manageCategory = SlateTool.create(spec, {
     'To **remove a product**, set action to "remove_product" with categoryId and productSku.'
   ],
   tags: {
-    destructive: false,
+    destructive: true,
     readOnly: false
   }
 })

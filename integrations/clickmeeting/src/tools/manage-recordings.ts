@@ -11,7 +11,10 @@ export let manageRecordings = SlateTool.create(spec, {
     'Use action "list" to view all recordings for a room.',
     'Use action "delete" with a recordingId to remove a specific recording.',
     'Use action "delete_all" to remove all recordings for the room.'
-  ]
+  ],
+  tags: {
+    destructive: true
+  }
 })
   .input(
     z.object({

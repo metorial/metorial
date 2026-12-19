@@ -8,7 +8,7 @@ export let manageAddresses = SlateTool.create(spec, {
   key: 'manage_addresses',
   description: `Add, update, or remove postal addresses for a person in CentralStationCRM. Each person can have multiple addresses (e.g., work, home).`,
   tags: {
-    destructive: false,
+    destructive: true,
     readOnly: false
   }
 })

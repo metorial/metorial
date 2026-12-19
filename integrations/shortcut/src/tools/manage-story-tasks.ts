@@ -8,7 +8,7 @@ export let manageStoryTasks = SlateTool.create(spec, {
   key: 'manage_story_tasks',
   description: `Create, update, or delete checklist tasks on a story. Tasks are sub-items within a story that can be individually assigned and completed. Use the \`action\` field to specify the operation.`,
   tags: {
-    destructive: false,
+    destructive: true,
     readOnly: false
   }
 })

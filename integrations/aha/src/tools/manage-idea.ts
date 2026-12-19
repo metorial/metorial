@@ -28,7 +28,7 @@ export let manageIdea = SlateTool.create(spec, {
     'Set **skipPortal** to true when creating to avoid submitting the idea to any portal.'
   ],
   tags: {
-    destructive: false
+    destructive: true
   }
 })
   .input(

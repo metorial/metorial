@@ -15,7 +15,10 @@ export let manageIntegration = SlateTool.create(spec, {
   name: 'Manage Integration',
   key: 'manage_integration',
   description: `Get, create, update, clone, or delete an integration. Integrations are organizational containers for flows, connections, and other resources.
-Use **action** to specify the operation. For "create" and "update", provide the integration configuration in **integrationData**.`
+Use **action** to specify the operation. For "create" and "update", provide the integration configuration in **integrationData**.`,
+  tags: {
+    destructive: true
+  }
 })
   .input(
     z.object({

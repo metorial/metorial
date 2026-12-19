@@ -9,7 +9,7 @@ export let manageTeam = SlateTool.create(spec, {
   key: 'manage_team',
   description: `View team information or manage team membership. Retrieve team details, update the team name, add members, or remove members.`,
   tags: {
-    destructive: false,
+    destructive: true,
     readOnly: false
   }
 })

@@ -11,7 +11,10 @@ export let manageKlip = SlateTool.create(spec, {
   instructions: [
     'Use action "create" to create a new klip, "update" to modify an existing one, or "delete" to remove one.',
     'The schema field is the underlying data mapping configuration for the klip visualization.'
-  ]
+  ],
+  tags: {
+    destructive: true
+  }
 })
   .input(
     z.object({

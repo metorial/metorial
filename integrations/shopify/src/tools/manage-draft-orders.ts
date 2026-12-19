@@ -32,7 +32,7 @@ Supports:
 - **complete**: Convert a draft order into a real order
 - **send_invoice**: Email the invoice to the customer
 - **delete**: Delete a draft order`,
-  tags: { destructive: false }
+  tags: { destructive: true }
 })
   .input(
     z.object({

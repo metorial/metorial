@@ -9,7 +9,8 @@ export let manageCollectionUsers = SlateTool.create(spec, {
   description: `List, add, or remove users from a user collection. Collections are used for policy assignment - each user in a collection inherits the collection's assigned policy.
 - **list**: Get all users in the collection.
 - **add**: Add a user to the collection.
-- **remove**: Remove a user from the collection.`
+- **remove**: Remove a user from the collection.`,
+  tags: { destructive: true }
 })
   .input(
     z.object({

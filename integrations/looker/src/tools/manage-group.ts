@@ -94,7 +94,10 @@ export let manageGroup = SlateTool.create(spec, {
     'To permanently delete: set action to "delete" with groupId.',
     'To add a user: set action to "add_user" with groupId and userId.',
     'To remove a user: set action to "remove_user" with groupId and userId.'
-  ]
+  ],
+  tags: {
+    destructive: true
+  }
 })
   .input(
     z.object({

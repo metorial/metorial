@@ -10,7 +10,10 @@ export let manageWebhooks = SlateTool.create(spec, {
 - **list**: List all webhooks.
 - **create**: Create a new webhook for a campaign.
 - **delete**: Delete a webhook.
-- **test**: Send a test event to a webhook URL.`
+- **test**: Send a test event to a webhook URL.`,
+  tags: {
+    destructive: true
+  }
 })
   .input(
     z.object({

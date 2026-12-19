@@ -14,7 +14,10 @@ export let manageTeamsTool = SlateTool.create(spec, {
     'Use action "list_members" to list members of a team.',
     'Use action "invite_member" to invite a user by email.',
     'Use action "remove_member" to remove a member by user ID.'
-  ]
+  ],
+  tags: {
+    destructive: true
+  }
 })
   .input(
     z.object({

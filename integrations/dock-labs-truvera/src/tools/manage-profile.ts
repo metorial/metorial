@@ -12,7 +12,7 @@ export let manageProfile = SlateTool.create(spec, {
     'To update a profile, set action to "update" and provide the issuer DID as profileId with the fields to change.'
   ],
   tags: {
-    destructive: false,
+    destructive: true,
     readOnly: false
   }
 })

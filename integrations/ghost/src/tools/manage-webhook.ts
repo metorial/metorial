@@ -29,7 +29,8 @@ export let manageWebhook = SlateTool.create(spec, {
     'For **deleting**: set `action` to `"delete"` and provide `webhookId`.',
     'Supported events include: `site.changed`, `post.added`, `post.edited`, `post.deleted`, `post.published`, `post.unpublished`, `post.scheduled`, `post.unscheduled`, `post.rescheduled`, `member.added`, `member.edited`, `member.deleted`, and more.'
   ],
-  constraints: ['Ghost does not provide a browse/list endpoint for webhooks.']
+  constraints: ['Ghost does not provide a browse/list endpoint for webhooks.'],
+  tags: { destructive: true }
 })
   .input(
     z.object({

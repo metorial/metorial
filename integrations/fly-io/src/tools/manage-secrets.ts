@@ -17,7 +17,8 @@ export let manageSecrets = SlateTool.create(spec, {
   constraints: [
     'Secret values cannot be read back — only names and digests are shown.',
     'Existing running Machines must be restarted to pick up newly set secrets.'
-  ]
+  ],
+  tags: { destructive: true }
 })
   .input(
     z.object({

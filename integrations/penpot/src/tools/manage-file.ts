@@ -6,7 +6,8 @@ import { spec } from '../spec';
 export let manageFileTool = SlateTool.create(spec, {
   name: 'Manage File',
   key: 'manage_file',
-  description: `Create, rename, delete, or update sharing settings of a design file. Use **action** to specify the operation.`
+  description: `Create, rename, delete, or update sharing settings of a design file. Use **action** to specify the operation.`,
+  tags: { destructive: true }
 })
   .input(
     z.object({

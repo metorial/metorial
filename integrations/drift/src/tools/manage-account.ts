@@ -13,7 +13,8 @@ export let manageAccount = SlateTool.create(spec, {
     'Set action to "get" or "list" to retrieve accounts.',
     'Set action to "update" to update an existing account.',
     'Set action to "delete" to permanently remove an account.'
-  ]
+  ],
+  tags: { destructive: true }
 })
   .input(
     z.object({

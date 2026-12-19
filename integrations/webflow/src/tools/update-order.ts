@@ -6,7 +6,10 @@ import { spec } from '../spec';
 export let updateOrder = SlateTool.create(spec, {
   name: 'Update Order',
   key: 'update_order',
-  description: `Update an ecommerce order's editable details, or transition it through Webflow's supported fulfill, unfulfill, and refund endpoints.`
+  description: `Update an ecommerce order's editable details, or transition it through Webflow's supported fulfill, unfulfill, and refund endpoints.`,
+  tags: {
+    destructive: true
+  }
 })
   .input(
     z.object({

@@ -12,7 +12,8 @@ export let manageSearchIndexesTool = SlateTool.create(spec, {
     'Atlas Search indexes require a dedicated or flex cluster.',
     'The definition object should contain mappings with field definitions.',
     'Use "dynamic" mappings to automatically index all fields, or "static" for explicit field configurations.'
-  ]
+  ],
+  tags: { destructive: true }
 })
   .input(
     z.object({

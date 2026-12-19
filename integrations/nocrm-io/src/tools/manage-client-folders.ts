@@ -8,7 +8,7 @@ export let manageClientFolders = SlateTool.create(spec, {
   key: 'manage_client_folders',
   description: `List, create, retrieve, update, or delete client folders (company-level records). Client folders can be associated with leads to group them by company. Use the "action" field to specify the operation.`,
   tags: {
-    destructive: false,
+    destructive: true,
     readOnly: false
   }
 })

@@ -12,7 +12,8 @@ export let manageDataStoreRecords = SlateTool.create(spec, {
     'For "list", only dataStoreId is required.',
     'For "get", "update", or "delete", provide dataStoreId and recordKey.',
     'For "create" or "update", provide the record data as key-value pairs.'
-  ]
+  ],
+  tags: { destructive: true }
 })
   .input(
     z.object({

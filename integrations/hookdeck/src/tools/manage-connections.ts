@@ -33,7 +33,7 @@ export let manageConnections = SlateTool.create(spec, {
     'Connection IDs are prefixed with "web_" due to legacy naming.'
   ],
   tags: {
-    destructive: false,
+    destructive: true,
     readOnly: false
   }
 })

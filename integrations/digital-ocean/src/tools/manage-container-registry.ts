@@ -7,7 +7,10 @@ import { spec } from '../spec';
 export let manageContainerRegistry = SlateTool.create(spec, {
   name: 'Manage Container Registry',
   key: 'manage_container_registry',
-  description: `View your container registry, list repositories and tags, or trigger garbage collection. DigitalOcean provides a private container registry for storing Docker images.`
+  description: `View your container registry, list repositories and tags, or trigger garbage collection. DigitalOcean provides a private container registry for storing Docker images.`,
+  tags: {
+    destructive: true
+  }
 })
   .input(
     z.object({

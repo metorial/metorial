@@ -12,7 +12,10 @@ export let manageLeadLists = SlateTool.create(spec, {
     'Use action "create" to add a new lead list.',
     'Use action "update" to rename an existing lead list.',
     'Use action "delete" to remove a lead list.'
-  ]
+  ],
+  tags: {
+    destructive: true
+  }
 })
   .input(
     z.object({

@@ -33,7 +33,8 @@ export let manageSequences = SlateTool.create(spec, {
     'Use action "update" with sequenceId and fields to change sequence settings.',
     'Use action "delete" with sequenceId to soft-delete a sequence.',
     'Use action "add_subscriber" to enroll a subscriber — provide sequenceId and either subscriberId or subscriberEmail.'
-  ]
+  ],
+  tags: { destructive: true }
 })
   .input(
     z.object({

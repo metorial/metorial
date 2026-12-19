@@ -17,7 +17,7 @@ export let manageLinkedInScraper = SlateTool.create(spec, {
 - **split**: Detach contacts already extracted from a segmented scraper. The provider determines the split; parts is retained for compatibility.
 - **start_enrichment**: Start email/phone enrichment on scraped data.`,
   tags: {
-    destructive: false
+    destructive: true
   }
 })
   .input(

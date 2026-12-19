@@ -35,7 +35,7 @@ export let manageContainer = SlateTool.create(spec, {
     'The usageContext determines the container type: "web", "androidSdk5", "iosSdk5", "amp", or "server".'
   ],
   tags: {
-    destructive: false,
+    destructive: true,
     readOnly: false
   }
 })

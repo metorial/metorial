@@ -50,7 +50,8 @@ export let manageOrganization = SlateTool.create(spec, {
   description: `List, get, create, update, or delete organizations. Organizations represent companies that can be associated with multiple customers.`,
   instructions: [
     'update only changes the fields you provide; other organization fields are preserved.'
-  ]
+  ],
+  tags: { destructive: true }
 })
   .input(
     z.object({

@@ -29,6 +29,7 @@ export let manageSettings = SlateTool.create(spec, {
     'update_send_as can only update the primary address (isPrimary in list_send_as): Gmail allows updates to other send-as addresses only from domain-wide delegated service accounts, not from a user sign-in.'
   ],
   tags: {
+    destructive: true,
     readOnly: false
   }
 })

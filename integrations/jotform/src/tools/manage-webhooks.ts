@@ -12,7 +12,8 @@ export let manageWebhooksTool = SlateTool.create(spec, {
     'To add a webhook, provide formId and webhookUrl.',
     'To delete a webhook, provide formId and deleteWebhookId.',
     'Webhooks are only triggered for UI submissions, not API-created submissions.'
-  ]
+  ],
+  tags: { destructive: true }
 })
   .input(
     z.object({

@@ -44,7 +44,7 @@ export let manageVariable = SlateTool.create(spec, {
     'Built-in variable types include: "pageUrl", "pageHostname", "pagePath", "referrer", "event", "clickElement", "clickClasses", "clickId", "clickTarget", "clickUrl", "clickText", "formElement", "formClasses", "formId", "formTarget", "formUrl", "formText", "errorMessage", "errorUrl", "errorLine", "newHistoryFragment", "oldHistoryFragment", "newHistoryState", "oldHistoryState", "historySource", etc.'
   ],
   tags: {
-    destructive: false,
+    destructive: true,
     readOnly: false
   }
 })

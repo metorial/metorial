@@ -31,7 +31,8 @@ export let manageTag = SlateTool.create(spec, {
     'For **updating**: set `action` to `"update"`, provide `tagId` plus fields to change.',
     'For **deleting**: set `action` to `"delete"` and provide `tagId`.',
     'Prefix the tag name with `#` to create an internal (private) tag.'
-  ]
+  ],
+  tags: { destructive: true }
 })
   .input(
     z.object({

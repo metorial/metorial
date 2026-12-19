@@ -14,7 +14,7 @@ export let manageSources = SlateTool.create(spec, {
     'Use action "sync" to trigger an immediate re-sync of a source.'
   ],
   tags: {
-    destructive: false
+    destructive: true
   }
 })
   .input(

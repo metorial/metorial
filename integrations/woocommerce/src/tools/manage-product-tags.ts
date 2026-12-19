@@ -17,7 +17,7 @@ export let manageProductTags = SlateTool.create(spec, {
   key: 'manage_product_tags',
   description: `List, get, create, update, or delete product tags used to organize and filter products in WooCommerce.`,
   tags: {
-    destructive: false
+    destructive: true
   }
 })
   .input(

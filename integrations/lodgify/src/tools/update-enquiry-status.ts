@@ -20,7 +20,7 @@ export let updateEnquiryStatus = SlateTool.create(spec, {
     'Use the Get Enquiry tool first to check the current state of the enquiry.'
   ],
   tags: {
-    destructive: false
+    destructive: true
   }
 })
   .input(

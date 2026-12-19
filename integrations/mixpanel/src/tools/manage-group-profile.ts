@@ -16,7 +16,7 @@ export let manageGroupProfile = SlateTool.create(spec, {
 Supports setting properties, setting properties only once, list-property updates, unsetting properties, or deleting the group profile entirely.
 Requires Group Analytics to be enabled on the Mixpanel project.`,
   tags: {
-    destructive: false,
+    destructive: true,
     readOnly: false
   }
 })

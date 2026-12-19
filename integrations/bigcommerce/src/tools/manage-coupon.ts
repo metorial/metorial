@@ -13,7 +13,10 @@ export let manageCoupon = SlateTool.create(spec, {
     'Use action "create" to create a new coupon with a code, type, and amount.',
     'Use action "update" to modify an existing coupon.',
     'Use action "delete" to remove a coupon.'
-  ]
+  ],
+  tags: {
+    destructive: true
+  }
 })
   .input(
     z.object({

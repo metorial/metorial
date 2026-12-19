@@ -15,7 +15,8 @@ export let manageComments = SlateTool.create(spec, {
     'For updating: set action to "update" with commentId and text.',
     'For deleting: set action to "delete" with commentId.',
     'For moderating: set action to "moderate" with commentIds and moderationStatus.'
-  ]
+  ],
+  tags: { destructive: true }
 })
   .scopes(youtubeActionScopes.manageComments)
   .input(

@@ -9,7 +9,7 @@ export let manageBackups = SlateTool.create(spec, {
   key: 'manage_backups',
   description: `Create, list, or delete on-demand backups for DynamoDB tables. Also supports viewing and toggling point-in-time recovery (PITR) settings.`,
   tags: {
-    destructive: false
+    destructive: true
   }
 })
   .input(

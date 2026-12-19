@@ -14,7 +14,8 @@ export let managePagesTool = SlateTool.create(spec, {
     'For "delete", provide the pageId to remove.',
     'For "move", provide pageId and the target index position.'
   ],
-  constraints: ['Requires current revn and vern values from the file to avoid conflicts.']
+  constraints: ['Requires current revn and vern values from the file to avoid conflicts.'],
+  tags: { destructive: true }
 })
   .input(
     z.object({

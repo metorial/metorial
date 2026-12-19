@@ -56,7 +56,10 @@ export let listAlertPolicies = SlateTool.create(spec, {
 export let manageUptimeChecks = SlateTool.create(spec, {
   name: 'Manage Uptime Checks',
   key: 'manage_uptime_checks',
-  description: `List, create, update, or delete uptime checks. Uptime checks monitor the availability, latency, and SSL certificate status of URLs and IP addresses.`
+  description: `List, create, update, or delete uptime checks. Uptime checks monitor the availability, latency, and SSL certificate status of URLs and IP addresses.`,
+  tags: {
+    destructive: true
+  }
 })
   .input(
     z.object({

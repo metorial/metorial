@@ -22,7 +22,7 @@ export let manageAnnouncements = SlateTool.create(spec, {
   key: 'manage_announcements',
   description: `Create, list, update, or delete announcements in a Google Classroom course. Announcements appear at the top of the Stream page and can include materials and be targeted to specific students.`,
   tags: {
-    destructive: false
+    destructive: true
   }
 })
   .scopes(googleClassroomActionScopes.manageAnnouncements)

@@ -10,7 +10,7 @@ export let manageCatalogItems = SlateTool.create(spec, {
   description: `Create, retrieve, update, or delete product catalog items in Klaviyo. Catalog items power product recommendations, back-in-stock notifications, price-drop flows, and dynamic template content.
 Also supports listing item variants and browsing categories.`,
   tags: {
-    destructive: false,
+    destructive: true,
     readOnly: false
   }
 })

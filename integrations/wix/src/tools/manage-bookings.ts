@@ -16,7 +16,7 @@ Services represent appointments, classes, or courses. Bookings are customer rese
     '"list_bookings" uses cursor paging: pass nextCursor from the previous response as cursor. Filter with fields such as status, startDate (recommended in every filter), or bookedEntity.item.slot.serviceId.',
     '"cancel_booking" uses the booking revision; it is fetched automatically when revision is omitted.'
   ],
-  tags: { destructive: false, readOnly: false }
+  tags: { destructive: true, readOnly: false }
 })
   .input(
     z.object({

@@ -25,7 +25,7 @@ export let manageTicketClass = SlateTool.create(spec, {
   key: 'manage_ticket_class',
   description: `Create, retrieve, update, delete, or list ticket classes for an event. Ticket classes define the types of tickets available (e.g., General Admission, VIP) with pricing, quantity, and sales configuration.`,
   tags: {
-    destructive: false
+    destructive: true
   }
 })
   .input(

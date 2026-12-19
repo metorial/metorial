@@ -46,7 +46,10 @@ export let manageSnsTool = SlateTool.create(spec, {
     'For "list_subscriptions": provide "topicArn" and optionally "nextToken".',
     'For "subscribe": provide "topicArn", "protocol", and "endpoint". HTTP/S and email subscriptions require confirmation by the endpoint owner.',
     'For "unsubscribe": provide "subscriptionArn".'
-  ]
+  ],
+  tags: {
+    destructive: true
+  }
 })
   .input(
     z.object({

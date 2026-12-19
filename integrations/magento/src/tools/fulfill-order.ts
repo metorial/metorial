@@ -29,7 +29,7 @@ export let fulfillOrder = SlateTool.create(spec, {
     'Refunds require the order to have been invoiced first.'
   ],
   tags: {
-    destructive: false,
+    destructive: true,
     readOnly: false
   }
 })

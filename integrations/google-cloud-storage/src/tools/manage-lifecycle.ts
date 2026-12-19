@@ -46,7 +46,10 @@ export let manageLifecycle = SlateTool.create(spec, {
   instructions: [
     'Use action "get" to view current rules, "set" to replace all rules, "add" to append a rule, or "clear" to remove all rules.',
     'SetStorageClass transitions: STANDARD → NEARLINE → COLDLINE → ARCHIVE (downgrade only).'
-  ]
+  ],
+  tags: {
+    destructive: true
+  }
 })
   .scopes(googleCloudStorageActionScopes.manageLifecycle)
   .input(

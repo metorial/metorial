@@ -13,7 +13,8 @@ export let managePolicy = SlateTool.create(spec, {
   instructions: [
     'To add domains to the allow list, include them in allowListDomains. To add to block list, use blockListDomains.',
     'Category IDs can be retrieved using the List Categories tool.'
-  ]
+  ],
+  tags: { destructive: true }
 })
   .input(
     z.object({

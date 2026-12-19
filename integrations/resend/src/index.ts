@@ -1,4 +1,5 @@
 import { createPublicHealthCheck, Slate } from 'slates';
+import { toolCategories } from './categories';
 import { spec } from './spec';
 import {
   addContactToSegment,
@@ -178,6 +179,7 @@ export let provider = Slate.create({
     getReceivedEmail,
     getFileUrl
   ],
+  toolCategories,
   triggers: [],
   health: {
     publicCheck: createPublicHealthCheck({

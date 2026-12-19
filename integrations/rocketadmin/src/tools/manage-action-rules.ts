@@ -28,7 +28,7 @@ export let manageActionRules = SlateTool.create(spec, {
   key: 'manage_action_rules',
   description: `List, create, update, or delete action rules for a table. Action rules define triggers and webhook-based actions that fire when table events occur (e.g., row created, updated, or deleted).`,
   tags: {
-    destructive: false
+    destructive: true
   }
 })
   .input(

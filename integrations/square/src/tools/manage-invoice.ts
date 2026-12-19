@@ -8,7 +8,10 @@ export let manageInvoice = SlateTool.create(spec, {
   name: 'Manage Invoice',
   key: 'manage_invoice',
   description:
-    'Publish a draft invoice, cancel a published invoice, or delete a draft. Publishing can email the customer or charge a saved card based on settings. Deleting a draft cancels its order.'
+    'Publish a draft invoice, cancel a published invoice, or delete a draft. Publishing can email the customer or charge a saved card based on settings. Deleting a draft cancels its order.',
+  tags: {
+    destructive: true
+  }
 })
   .scopes(allOf('INVOICES_READ', 'INVOICES_WRITE', 'ORDERS_WRITE'))
   .input(

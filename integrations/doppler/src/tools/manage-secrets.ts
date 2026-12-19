@@ -27,7 +27,7 @@ Secrets are environment variables stored in a specific config within a project.`
     'To delete a secret, use action "delete" and provide the secretName.'
   ],
   tags: {
-    destructive: false,
+    destructive: true,
     readOnly: false
   }
 })

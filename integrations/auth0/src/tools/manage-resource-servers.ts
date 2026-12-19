@@ -9,7 +9,7 @@ export let manageResourceServersTool = SlateTool.create(spec, {
   key: 'manage_resource_servers',
   description: `Create, update, delete, or list API resource servers. Resource servers represent APIs protected by Auth0, with defined scopes/permissions and token settings.`,
   tags: {
-    destructive: false
+    destructive: true
   }
 })
   .input(

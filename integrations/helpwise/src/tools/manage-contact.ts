@@ -6,7 +6,8 @@ import { spec } from '../spec';
 export let manageContact = SlateTool.create(spec, {
   name: 'Manage Contact',
   key: 'manage_contact',
-  description: `Create, retrieve, update, or delete a contact. Contacts represent customers who communicate with your team. Use this to maintain your contact database programmatically.`
+  description: `Create, retrieve, update, or delete a contact. Contacts represent customers who communicate with your team. Use this to maintain your contact database programmatically.`,
+  tags: { destructive: true }
 })
   .input(
     z.object({

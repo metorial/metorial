@@ -16,7 +16,10 @@ let permissionDetailSchema = z.object({
 export let managePermissions = SlateTool.create(spec, {
   name: 'Manage Permissions',
   key: 'manage_permissions',
-  description: `List or revoke sharing permissions on a file in OneDrive or SharePoint. Use "list" to see all current permissions, or "revoke" to remove a specific permission by its ID.`
+  description: `List or revoke sharing permissions on a file in OneDrive or SharePoint. Use "list" to see all current permissions, or "revoke" to remove a specific permission by its ID.`,
+  tags: {
+    destructive: true
+  }
 })
   .input(
     z.object({

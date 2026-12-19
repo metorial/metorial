@@ -51,7 +51,10 @@ export let manageContractorPayment = SlateTool.create(spec, {
   instructions: [
     'When creating a payment, provide contractorId and either hourly or fixed compensation details.',
     'start_date and end_date query params are required when listing payments.'
-  ]
+  ],
+  tags: {
+    destructive: true
+  }
 })
   .input(
     z.object({

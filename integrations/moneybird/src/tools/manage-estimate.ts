@@ -32,7 +32,8 @@ export let manageEstimate = SlateTool.create(spec, {
     'Set exactly one action per invocation.',
     'Use "changeState" with the desired newState to transition the estimate.',
     'Use "bill" to convert an accepted estimate into a sales invoice.'
-  ]
+  ],
+  tags: { destructive: true }
 })
   .input(
     z.object({

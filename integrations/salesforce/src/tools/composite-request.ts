@@ -18,7 +18,10 @@ export let compositeRequest = SlateTool.create(spec, {
   constraints: [
     'Composite requests can contain up to 25 subrequests.',
     'sObject Collections can process up to 200 records per request.'
-  ]
+  ],
+  tags: {
+    destructive: true
+  }
 })
   .input(
     z.object({

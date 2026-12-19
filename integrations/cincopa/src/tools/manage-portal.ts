@@ -13,7 +13,10 @@ export let managePortal = SlateTool.create(spec, {
     'Use action "create" with a name to create a new portal.',
     'Use action "update" with a portalId and the fields to change.',
     'Use action "deactivate" or "remove" with a portalId.'
-  ]
+  ],
+  tags: {
+    destructive: true
+  }
 })
   .input(
     z.object({

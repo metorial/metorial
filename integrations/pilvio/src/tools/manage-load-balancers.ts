@@ -43,7 +43,8 @@ export let manageLoadBalancers = SlateTool.create(spec, {
   constraints: [
     'Load balancers operate at layer 4 (TCP).',
     'Supports session persistence (source IP) and connection limits.'
-  ]
+  ],
+  tags: { destructive: true }
 })
   .input(
     z.object({

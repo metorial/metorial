@@ -1,3 +1,4 @@
+import { googlePeopleResourceNameSchema } from '@slates/google-people-recipes';
 import { SlateTool } from 'slates';
 import { z } from 'zod';
 import { Client } from '../lib/client';
@@ -49,9 +50,9 @@ export let updateContactGroup = SlateTool.create(spec, {
   .scopes(googleContactsActionScopes.updateContactGroup)
   .input(
     z.object({
-      resourceName: z
-        .string()
-        .describe('Resource name of the contact group (e.g., "contactGroups/abc123")'),
+      resourceName: googlePeopleResourceNameSchema('contactGroup').describe(
+        'Resource name of the contact group (e.g., "contactGroups/abc123")'
+      ),
       etag: z
         .string()
         .optional()
@@ -102,11 +103,9 @@ export let deleteContactGroup = SlateTool.create(spec, {
   .scopes(googleContactsActionScopes.deleteContactGroup)
   .input(
     z.object({
-      resourceName: z
-        .string()
-        .describe(
-          'Resource name of the contact group to delete (e.g., "contactGroups/abc123")'
-        ),
+      resourceName: googlePeopleResourceNameSchema('contactGroup').describe(
+        'Resource name of the contact group to delete (e.g., "contactGroups/abc123")'
+      ),
       deleteContacts: z
         .boolean()
         .optional()

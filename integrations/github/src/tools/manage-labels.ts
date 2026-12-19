@@ -24,7 +24,8 @@ export let manageLabels = SlateTool.create(spec, {
   name: 'Manage Labels',
   key: 'manage_labels',
   description:
-    'List, create, update, rename, or delete labels in a GitHub repository. Use labels on issues and pull requests for categorization; existing action-based calls remain supported.'
+    'List, create, update, rename, or delete labels in a GitHub repository. Use labels on issues and pull requests for categorization; existing action-based calls remain supported.',
+  tags: { destructive: true }
 })
   .scopes(anyOf('repo', 'public_repo'))
   .input(

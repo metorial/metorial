@@ -9,6 +9,7 @@ export let cancelAgentTool = SlateTool.create(spec, {
   description: `Cancel a running Firecrawl agent job.`,
   instructions: ['Provide the agentId returned by Run Agent.'],
   tags: {
+    destructive: true,
     readOnly: false
   }
 })

@@ -13,7 +13,7 @@ export let manageRoles = SlateTool.create(spec, {
     'Use action "add" or "remove" to manage a user\'s role.'
   ],
   tags: {
-    destructive: false
+    destructive: true
   }
 })
   .input(

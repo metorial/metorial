@@ -7,7 +7,8 @@ import { spec } from '../spec';
 export let manageLogDrains = SlateTool.create(spec, {
   name: 'Manage Log Drains',
   key: 'manage_log_drains',
-  description: `List, add, or remove log drains for a Heroku app. Log drains forward application logs to external services like Papertrail, Datadog, or custom syslog endpoints.`
+  description: `List, add, or remove log drains for a Heroku app. Log drains forward application logs to external services like Papertrail, Datadog, or custom syslog endpoints.`,
+  tags: { destructive: true }
 })
   .input(
     z.object({

@@ -8,7 +8,7 @@ export let manageIssueCommentTool = SlateTool.create(spec, {
   key: 'manage_issue_comment',
   description: `List, create, update, or delete comments (notes) on a Sentry issue. Comments support markdown formatting.`,
   tags: {
-    destructive: false
+    destructive: true
   }
 })
   .input(

@@ -16,7 +16,7 @@ Rules define how events (messages, presence, lifecycle, occupancy) are forwarded
     'Event source types: channel.message, channel.presence, channel.lifecycle, channel.occupancy.'
   ],
   tags: {
-    destructive: false,
+    destructive: true,
     readOnly: false
   }
 })

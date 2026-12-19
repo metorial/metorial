@@ -25,7 +25,7 @@ Use without a **salesOrderId** to create, or with one to update. Use **action** 
     'Use the action field to confirm or void an existing order.'
   ],
   tags: {
-    destructive: false,
+    destructive: true,
     readOnly: false
   }
 })

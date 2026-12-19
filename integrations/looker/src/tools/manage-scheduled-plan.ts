@@ -474,7 +474,10 @@ export let manageScheduledPlan = SlateTool.create(spec, {
     'To update: set action to "update" with scheduledPlanId and fields to change. Passing destinations replaces all current destinations; an empty destination array is invalid. Use null to clear nullable fields when switching a source or recurrence.',
     'To permanently delete (there is no undo): set action to "delete" with scheduledPlanId.',
     'To run once immediately: set action to "run_once" with name, exactly one content source, and at least one destination.'
-  ]
+  ],
+  tags: {
+    destructive: true
+  }
 })
   .input(scheduledPlanInputSchema)
   .output(

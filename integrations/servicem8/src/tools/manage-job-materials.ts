@@ -20,7 +20,7 @@ export let manageJobMaterials = SlateTool.create(spec, {
   key: 'manage_job_materials',
   description: `List, add, update, or remove job materials (line items). Use **action** to specify the operation: \`list\` returns materials for a job or across the account when jobUuid is omitted, \`add\` creates a new line item, \`update\` modifies an existing one, and \`remove\` deletes it.`,
   tags: {
-    destructive: false
+    destructive: true
   }
 })
   .input(

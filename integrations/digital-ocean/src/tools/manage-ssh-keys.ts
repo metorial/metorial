@@ -7,7 +7,10 @@ import { spec } from '../spec';
 export let manageSSHKeys = SlateTool.create(spec, {
   name: 'Manage SSH Keys',
   key: 'manage_ssh_keys',
-  description: `List, create, or delete SSH keys on your DigitalOcean account. SSH keys are used for secure authentication when creating Droplets.`
+  description: `List, create, or delete SSH keys on your DigitalOcean account. SSH keys are used for secure authentication when creating Droplets.`,
+  tags: {
+    destructive: true
+  }
 })
   .input(
     z.object({

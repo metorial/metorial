@@ -26,7 +26,10 @@ export let manageSchedule = SlateTool.create(spec, {
     'Availability times use 24-hour format (e.g., "08:00", "17:00").',
     'Availability days use weekday strings such as monday, tuesday, wednesday.',
     'Default availability is Mon-Fri 09:00-17:00 if not specified.'
-  ]
+  ],
+  tags: {
+    destructive: true
+  }
 })
   .input(
     z.object({

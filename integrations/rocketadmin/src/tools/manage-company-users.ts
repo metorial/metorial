@@ -11,7 +11,7 @@ export let manageCompanyUsers = SlateTool.create(spec, {
     'Hosted invitations require a current turnstileToken issued by Rocketadmin after completing its interactive invitation challenge. Self-hosted deployments may omit the token.'
   ],
   tags: {
-    destructive: false
+    destructive: true
   }
 })
   .input(

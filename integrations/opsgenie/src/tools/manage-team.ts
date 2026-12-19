@@ -21,7 +21,10 @@ export let manageTeam = SlateTool.create(spec, {
     'When updating members, provide the complete desired members list — it replaces the existing list entirely.',
     'To add one member without replacing others: set action to "add_member", provide teamIdentifier (or teamId) and memberUserId or memberUsername, optionally memberRole.',
     'To remove one member: set action to "remove_member", provide teamIdentifier (or teamId) and memberUserId or memberUsername.'
-  ]
+  ],
+  tags: {
+    destructive: true
+  }
 })
   .input(
     z.object({

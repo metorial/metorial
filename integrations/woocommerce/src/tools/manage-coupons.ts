@@ -30,7 +30,7 @@ export let manageCoupons = SlateTool.create(spec, {
   key: 'manage_coupons',
   description: `List, get, create, update, or delete discount coupons. Configure discount types (percentage, fixed cart, fixed product), usage limits, product/category restrictions, and expiration.`,
   tags: {
-    destructive: false
+    destructive: true
   }
 })
   .input(

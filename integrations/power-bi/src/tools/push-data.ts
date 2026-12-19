@@ -14,7 +14,8 @@ export let pushData = SlateTool.create(spec, {
   constraints: [
     'The target dataset must be a push dataset.',
     'Maximum 10,000 rows per single push request.'
-  ]
+  ],
+  tags: { destructive: true }
 })
   .input(
     z.object({

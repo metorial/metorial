@@ -6,7 +6,8 @@ import { spec } from '../spec';
 export let manageTemplate = SlateTool.create(spec, {
   name: 'Manage Template',
   key: 'manage_template',
-  description: `List, retrieve, update, or delete email templates (canned responses). Templates help maintain consistent messaging and save time on repetitive replies.`
+  description: `List, retrieve, update, or delete email templates (canned responses). Templates help maintain consistent messaging and save time on repetitive replies.`,
+  tags: { destructive: true }
 })
   .input(
     z.object({

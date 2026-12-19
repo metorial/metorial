@@ -25,7 +25,7 @@ export let manageProject = SlateTool.create(spec, {
   description: `Create, update, or delete a project in Toggl Track. Projects group time entries and can be assigned to clients, set as billable, and configured with hourly rates.
 To **create**: provide a name. To **update**: provide a projectId and fields to change. To **delete**: provide a projectId and set \`delete\` to true.`,
   tags: {
-    destructive: false
+    destructive: true
   }
 })
   .input(

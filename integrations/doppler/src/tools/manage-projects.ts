@@ -24,7 +24,7 @@ export let manageProjects = SlateTool.create(spec, {
     'Use action "delete" to permanently remove a project and all its configs/secrets.'
   ],
   tags: {
-    destructive: false,
+    destructive: true,
     readOnly: false
   }
 })

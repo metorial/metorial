@@ -58,7 +58,8 @@ export let manageAttachments = SlateTool.create(spec, {
     'Use action "attach_external" with parentId, url, and name to attach an external URL.',
     'Use action "upload" with parentId, fileName, and contentBase64 to upload file bytes to Asana.',
     'Use action "get" or "delete" with attachmentId for a specific attachment.'
-  ]
+  ],
+  tags: { destructive: true }
 })
   .input(
     z.object({

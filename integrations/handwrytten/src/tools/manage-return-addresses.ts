@@ -8,7 +8,7 @@ export let manageReturnAddresses = SlateTool.create(spec, {
   key: 'manage_return_addresses',
   description:
     'Create or delete a saved sender address, or choose the default sender address for basket orders. Use list_return_addresses to find existing address IDs.',
-  tags: { destructive: false, readOnly: false }
+  tags: { destructive: true, readOnly: false }
 })
   .input(
     z.object({

@@ -6,7 +6,10 @@ import { spec } from '../spec';
 export let manageContactList = SlateTool.create(spec, {
   name: 'Manage Contact List',
   key: 'manage_contact_list',
-  description: `Create, update, or delete a contact list. When creating, provide a name and optional description. When updating, provide the list ID and the fields to change.`
+  description: `Create, update, or delete a contact list. When creating, provide a name and optional description. When updating, provide the list ID and the fields to change.`,
+  tags: {
+    destructive: true
+  }
 })
   .input(
     z.object({

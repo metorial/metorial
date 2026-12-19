@@ -30,7 +30,8 @@ export let manageProjects = SlateTool.create(spec, {
   instructions: [
     'Project names must be unique within the administration.',
     'For "list", use filter "state:active", "state:archived", or "state:all".'
-  ]
+  ],
+  tags: { destructive: true }
 })
   .input(
     z.object({

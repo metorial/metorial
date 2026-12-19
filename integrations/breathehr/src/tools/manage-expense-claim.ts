@@ -20,7 +20,8 @@ export let manageExpenseClaim = SlateTool.create(spec, {
   instructions: [
     'When creating, employeeId is required. Provide a nonempty list of expenseIds; creation submits a claim and can retain financial history.',
     'When updating, claimId, an approve decision (or legacy approved/rejected status) and approverRejectorId are required. Get reads the exact claim; delete requires the existing claim to be readable first.'
-  ]
+  ],
+  tags: { destructive: true }
 })
   .input(
     z.object({

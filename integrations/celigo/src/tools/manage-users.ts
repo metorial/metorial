@@ -29,7 +29,10 @@ const outputSchema = z.object({
 export let manageUsers = SlateTool.create(spec, {
   name: 'Manage Users',
   key: 'manage_users',
-  description: `List account access records, retrieve one exact access record, invite by email, replace access settings, or irreversibly remove account access. Native access-record IDs are not person identity IDs. The owner is absent from the list. Access updates require complete settings and production-environment permission; email, name, disabled and userType changes are refused. Invitations may send emails and have per-recipient partial failures.`
+  description: `List account access records, retrieve one exact access record, invite by email, replace access settings, or irreversibly remove account access. Native access-record IDs are not person identity IDs. The owner is absent from the list. Access updates require complete settings and production-environment permission; email, name, disabled and userType changes are refused. Invitations may send emails and have per-recipient partial failures.`,
+  tags: {
+    destructive: true
+  }
 })
   .input(
     z.object({

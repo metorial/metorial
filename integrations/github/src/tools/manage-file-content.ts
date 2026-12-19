@@ -15,7 +15,8 @@ export let manageFileContent = SlateTool.create(spec, {
     'For read operations, only owner, repo, path, and optionally ref are needed.',
     'For write operations, file content must be Base64-encoded.',
     'For update/delete, provide the current SHA of the file to avoid conflicts.'
-  ]
+  ],
+  tags: { destructive: true }
 })
   .input(
     z.object({

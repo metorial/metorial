@@ -18,7 +18,8 @@ export let manageResourceServer = SlateTool.create(spec, {
   instructions: [
     'Resource server identifiers appear in access-token scopes as "identifier/scopeName".',
     'For update, provide the full desired name and scope list; omitted optional fields may reset to defaults.'
-  ]
+  ],
+  tags: { destructive: true }
 })
   .input(
     z.object({

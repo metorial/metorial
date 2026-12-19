@@ -88,7 +88,7 @@ export let manageOrder = SlateTool.create(spec, {
     'To **hold** or **unhold**, set action to "hold" or "unhold" respectively.'
   ],
   tags: {
-    destructive: false,
+    destructive: true,
     readOnly: false
   }
 })

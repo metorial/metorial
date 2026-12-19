@@ -14,6 +14,7 @@ export let manageTransformation = SlateTool.create(spec, {
     'To delete, set action to "delete" with transformationId.'
   ],
   tags: {
+    destructive: true,
     readOnly: false
   }
 })

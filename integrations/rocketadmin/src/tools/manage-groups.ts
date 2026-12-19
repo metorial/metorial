@@ -8,7 +8,7 @@ export let manageGroups = SlateTool.create(spec, {
   key: 'manage_groups',
   description: `List, create, or delete groups within a database connection. Groups control user access at the table and field level. Also supports adding and removing users from groups.`,
   tags: {
-    destructive: false
+    destructive: true
   }
 })
   .input(

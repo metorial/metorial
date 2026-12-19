@@ -29,7 +29,7 @@ export let manageShippingZones = SlateTool.create(spec, {
   key: 'manage_shipping_zones',
   description: `List, create, update, or delete shipping zones. View and add shipping methods within zones, and manage zone locations.`,
   tags: {
-    destructive: false
+    destructive: true
   }
 })
   .input(

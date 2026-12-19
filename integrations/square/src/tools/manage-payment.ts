@@ -9,7 +9,10 @@ export let managePayment = SlateTool.create(spec, {
   name: 'Manage Payment',
   key: 'manage_payment',
   description:
-    'Capture or void an approved payment, update its amount or tip, or void an uncertain create request using its idempotency key.'
+    'Capture or void an approved payment, update its amount or tip, or void an uncertain create request using its idempotency key.',
+  tags: {
+    destructive: true
+  }
 })
   .scopes(allOf('PAYMENTS_WRITE'))
   .input(

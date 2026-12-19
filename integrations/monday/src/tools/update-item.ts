@@ -10,7 +10,8 @@ export let updateItemTool = SlateTool.create(spec, {
   instructions: [
     'Column values use Monday.com column value JSON format. For example: {"status": {"label": "Working on it"}, "numbers": 42}',
     'Use createLabelsIfMissing to auto-create missing status/dropdown labels.'
-  ]
+  ],
+  tags: { destructive: true }
 })
   .input(
     z.object({

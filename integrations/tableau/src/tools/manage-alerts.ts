@@ -7,7 +7,8 @@ import { spec } from '../spec';
 export let manageAlerts = SlateTool.create(spec, {
   name: 'Manage Data-Driven Alerts',
   key: 'manage_alerts',
-  description: `List, get, delete data-driven alerts, and add or remove users from alert recipient lists. Data-driven alerts trigger when data in a view meets specified conditions.`
+  description: `List, get, delete data-driven alerts, and add or remove users from alert recipient lists. Data-driven alerts trigger when data in a view meets specified conditions.`,
+  tags: { destructive: true }
 })
   .input(
     z.object({

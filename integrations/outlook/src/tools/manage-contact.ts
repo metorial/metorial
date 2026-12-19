@@ -16,7 +16,7 @@ export let manageContact = SlateTool.create(spec, {
   key: 'manage_contact',
   description: `Update or delete an existing contact. Use **action** to specify the operation. For updates, only the provided fields will be changed.`,
   tags: {
-    destructive: false,
+    destructive: true,
     readOnly: false
   }
 })

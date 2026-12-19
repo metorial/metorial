@@ -19,7 +19,7 @@ export let manageInboundRules = SlateTool.create(spec, {
     'For "delete", provide **ruleId**.'
   ],
   tags: {
-    destructive: false,
+    destructive: true,
     readOnly: false
   }
 })

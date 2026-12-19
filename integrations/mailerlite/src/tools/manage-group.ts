@@ -9,7 +9,7 @@ export let manageGroup = SlateTool.create(spec, {
   key: 'manage_group',
   description: `Creates, updates, or deletes a subscriber group. Groups organize subscribers into lists. Provide a **groupId** to update or delete an existing group, or omit it to create a new group.`,
   tags: {
-    destructive: false,
+    destructive: true,
     readOnly: false
   }
 })

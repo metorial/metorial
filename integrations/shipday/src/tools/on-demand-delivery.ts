@@ -61,7 +61,7 @@ export let onDemandDelivery = SlateTool.create(spec, {
     'Availability, account billing setup, cancellation fees and provider restrictions depend on your Shipday account. Assignment can dispatch a courier and incur charges.'
   ],
   tags: {
-    destructive: false,
+    destructive: true,
     readOnly: false
   }
 })

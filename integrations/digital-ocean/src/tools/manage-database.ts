@@ -168,7 +168,10 @@ export let deleteDatabase = SlateTool.create(spec, {
 export let manageDatabaseUsers = SlateTool.create(spec, {
   name: 'Manage Database Users',
   key: 'manage_database_users',
-  description: `List, create, or delete users on a managed database cluster. Lists all users when no action is specified. Create or delete a specific user by providing the action and user name.`
+  description: `List, create, or delete users on a managed database cluster. Lists all users when no action is specified. Create or delete a specific user by providing the action and user name.`,
+  tags: {
+    destructive: true
+  }
 })
   .input(
     z.object({

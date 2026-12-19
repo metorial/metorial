@@ -8,7 +8,7 @@ export let managePages = SlateTool.create(spec, {
   key: 'manage_pages',
   description: `Deploy, update, list, retrieve, or delete hosted HTML pages on CustomJS. Pages are deployed instantly with no build steps required. Use this for landing pages, AI-generated pages, campaign pages, and prototypes. Supports custom slugs for friendly URLs.`,
   tags: {
-    destructive: false,
+    destructive: true,
     readOnly: false
   }
 })

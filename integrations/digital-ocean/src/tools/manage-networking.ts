@@ -54,7 +54,10 @@ export let listLoadBalancers = SlateTool.create(spec, {
 export let manageFirewall = SlateTool.create(spec, {
   name: 'Manage Firewall',
   key: 'manage_firewall',
-  description: `List, create, or delete cloud firewalls. Firewalls define inbound and outbound traffic rules applied to Droplets by ID or tag.`
+  description: `List, create, or delete cloud firewalls. Firewalls define inbound and outbound traffic rules applied to Droplets by ID or tag.`,
+  tags: {
+    destructive: true
+  }
 })
   .input(
     z.object({
@@ -205,7 +208,10 @@ export let manageFirewall = SlateTool.create(spec, {
 export let manageVPC = SlateTool.create(spec, {
   name: 'Manage VPCs',
   key: 'manage_vpcs',
-  description: `List, create, update, or delete Virtual Private Clouds (VPCs). VPCs provide network isolation for Droplets and other resources.`
+  description: `List, create, update, or delete Virtual Private Clouds (VPCs). VPCs provide network isolation for Droplets and other resources.`,
+  tags: {
+    destructive: true
+  }
 })
   .input(
     z.object({
@@ -321,7 +327,10 @@ export let manageVPC = SlateTool.create(spec, {
 export let manageReservedIPs = SlateTool.create(spec, {
   name: 'Manage Reserved IPs',
   key: 'manage_reserved_ips',
-  description: `List, create, assign, unassign, or delete reserved (static) IP addresses. Reserved IPs persist across Droplet destruction and can be reassigned.`
+  description: `List, create, assign, unassign, or delete reserved (static) IP addresses. Reserved IPs persist across Droplet destruction and can be reassigned.`,
+  tags: {
+    destructive: true
+  }
 })
   .input(
     z.object({

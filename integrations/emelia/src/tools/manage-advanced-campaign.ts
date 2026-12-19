@@ -10,7 +10,10 @@ export let manageAdvancedCampaign = SlateTool.create(spec, {
 - **list**: List all advanced campaigns.
 - **create**: Create a new advanced campaign.
 - **get_manual_tasks**: Retrieve pending manual tasks for a campaign.
-- **update_manual_task**: Update the status of a manual task.`
+- **update_manual_task**: Update the status of a manual task.`,
+  tags: {
+    destructive: true
+  }
 })
   .input(
     z.object({

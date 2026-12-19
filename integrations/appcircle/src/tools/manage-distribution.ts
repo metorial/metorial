@@ -13,7 +13,10 @@ export let manageDistribution = SlateTool.create(spec, {
     'Use action "send_to_testing" to share an app version with testers.',
     'Use action "get_download_link" to get a temporary download link for an app version.',
     'Use action "delete_app_version" to remove an app version from a distribution profile.'
-  ]
+  ],
+  tags: {
+    destructive: true
+  }
 })
   .input(
     z.object({

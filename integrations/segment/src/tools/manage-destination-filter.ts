@@ -15,6 +15,7 @@ export let manageDestinationFilter = SlateTool.create(spec, {
     'To remove, set action to "remove" with destinationId and filterId.'
   ],
   tags: {
+    destructive: true,
     readOnly: false
   }
 })

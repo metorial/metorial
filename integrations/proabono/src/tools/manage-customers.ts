@@ -47,7 +47,7 @@ Creating or retrieving a customer returns encrypted links for the hosted custome
     'Hosted page links expire — always request fresh links via the API.'
   ],
   tags: {
-    destructive: false,
+    destructive: true,
     readOnly: false
   }
 })

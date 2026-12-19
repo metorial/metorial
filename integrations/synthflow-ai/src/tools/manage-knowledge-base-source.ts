@@ -7,7 +7,10 @@ export const manageKnowledgeBaseSource = SlateTool.create(spec, {
   name: 'Manage Knowledge Base Source',
   key: 'manage_knowledge_base_source',
   description:
-    'List, add, update, or delete content sources in a knowledge base. Add plain text, a website URL, or a hosted PDF so agents can answer questions about your content.'
+    'List, add, update, or delete content sources in a knowledge base. Add plain text, a website URL, or a hosted PDF so agents can answer questions about your content.',
+  tags: {
+    destructive: true
+  }
 })
   .input(
     z.object({

@@ -24,7 +24,7 @@ export let manageDatasetsTool = SlateTool.create(spec, {
     'Use action "update" to change a dataset\'s name or description.'
   ],
   tags: {
-    destructive: false
+    destructive: true
   }
 })
   .input(

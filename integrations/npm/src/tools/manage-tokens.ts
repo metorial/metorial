@@ -37,7 +37,7 @@ export let manageTokens = SlateTool.create(spec, {
     'Write tokens are limited to 90 days maximum.'
   ],
   tags: {
-    destructive: false
+    destructive: true
   }
 })
   .input(

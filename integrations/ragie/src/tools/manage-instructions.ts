@@ -15,7 +15,7 @@ Once created, an instruction is applied to all new and updated documents.`,
     'Use action "delete" to remove an instruction.'
   ],
   tags: {
-    destructive: false,
+    destructive: true,
     readOnly: false
   }
 })

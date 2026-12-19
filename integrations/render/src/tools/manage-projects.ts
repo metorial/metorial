@@ -6,7 +6,10 @@ import { spec } from '../spec';
 export let manageProjects = SlateTool.create(spec, {
   name: 'Manage Projects',
   key: 'manage_projects',
-  description: `Manage Render projects and environments. Supports **list**, **get**, **create**, **update**, and **delete** for projects. Also supports **list_environments** and **create_environment** within a project.`
+  description: `Manage Render projects and environments. Supports **list**, **get**, **create**, **update**, and **delete** for projects. Also supports **list_environments** and **create_environment** within a project.`,
+  tags: {
+    destructive: true
+  }
 })
   .input(
     z.object({

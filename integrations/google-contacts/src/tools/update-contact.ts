@@ -1,3 +1,4 @@
+import { googlePeopleResourceNameSchema } from '@slates/google-people-recipes';
 import { SlateTool } from 'slates';
 import { z } from 'zod';
 import { Client } from '../lib/client';
@@ -21,9 +22,9 @@ export let updateContact = SlateTool.create(spec, {
   .scopes(googleContactsActionScopes.updateContact)
   .input(
     z.object({
-      resourceName: z
-        .string()
-        .describe('Resource name of the contact to update (e.g., "people/c12345")'),
+      resourceName: googlePeopleResourceNameSchema('person').describe(
+        'Resource name of the contact to update (e.g., "people/c12345")'
+      ),
       etag: z.string().describe('ETag of the contact for concurrency control'),
       contactData: contactInputSchema.describe('Fields to update on the contact')
     })

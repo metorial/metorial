@@ -10,7 +10,7 @@ export let reservationAction = SlateTool.create(spec, {
 
 Available actions: **Confirm**, **Cancel** (admin cancel), **User_cancel** (customer cancel), **Checkin**, **Checkout**, **Noshow**, **Clear_checkin**, **Clear_noshow**, **Unconfirm**, **Uncancel**, **Lock**, **Unlock**, **Preapprove**, **Verify**, **Mark_as_quote**, **Promote** (from waitlist).`,
   tags: {
-    destructive: false,
+    destructive: true,
     readOnly: false
   }
 })

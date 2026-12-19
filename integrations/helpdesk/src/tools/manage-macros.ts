@@ -25,7 +25,7 @@ export let manageMacros = SlateTool.create(spec, {
   name: 'Manage Macros',
   key: 'manage_macros',
   description: `Manage HelpDesk macros. Supports listing all macros, getting a specific macro by ID, creating new macros, updating existing macros, and deleting macros. Macros are reusable sets of actions that can be applied to tickets.`,
-  tags: { readOnly: false }
+  tags: { destructive: true, readOnly: false }
 })
   .input(
     z.object({

@@ -7,7 +7,7 @@ export let deleteOffer = SlateTool.create(spec, {
   key: 'delete_offer',
   description:
     'Delete an exact job offer or talent pool, then verify that its detail endpoint reports it absent. This does not guarantee erasure of candidate profiles, retained history, or audit records.',
-  tags: { readOnly: false }
+  tags: { destructive: true, readOnly: false }
 })
   .input(z.object({ offerId: z.number().describe('Exact offer ID to delete') }))
   .output(

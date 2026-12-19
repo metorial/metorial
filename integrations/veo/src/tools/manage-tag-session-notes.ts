@@ -8,7 +8,7 @@ export let manageTagSessionNotes = SlateTool.create(spec, {
   key: 'manage_tag_session_notes',
   description: `List, create, or delete notes on tag sessions in VEO. Notes are attached to specific tags within a tagging session and support threaded replies (max 2 levels deep).`,
   tags: {
-    destructive: false
+    destructive: true
   }
 })
   .input(

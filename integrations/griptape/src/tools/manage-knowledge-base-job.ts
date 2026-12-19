@@ -14,7 +14,7 @@ export let manageKnowledgeBaseJob = SlateTool.create(spec, {
     'Use "list" to view all jobs for a knowledge base.'
   ],
   tags: {
-    destructive: false,
+    destructive: true,
     readOnly: false
   }
 })

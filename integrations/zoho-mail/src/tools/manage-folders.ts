@@ -17,7 +17,7 @@ export let manageFolders = SlateTool.create(spec, {
   key: 'manage_folders',
   description: `List, create, rename, delete, empty, or mark-as-read email folders in a Zoho Mail account. Use the \`action\` parameter to specify the operation.`,
   tags: {
-    destructive: false,
+    destructive: true,
     readOnly: false
   }
 })

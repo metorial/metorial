@@ -130,7 +130,7 @@ export let moderateCommentTool = SlateTool.create(spec, {
   key: 'moderate_comment',
   description: `Moderate a comment by updating its status (approve, hold for moderation, spam, or trash) or editing its content.`,
   tags: {
-    destructive: false,
+    destructive: true,
     readOnly: false
   }
 })

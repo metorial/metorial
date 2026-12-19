@@ -12,7 +12,10 @@ import { spec } from '../spec';
 export let manageGroupMembers = SlateTool.create(spec, {
   name: 'Manage Group Members',
   key: 'manage_group_members',
-  description: `Add or remove users from a permission group. Use "add" to add one or more users, or "remove" to remove the listed users. Removal is sequential; an error can follow a partial change.`
+  description: `Add or remove users from a permission group. Use "add" to add one or more users, or "remove" to remove the listed users. Removal is sequential; an error can follow a partial change.`,
+  tags: {
+    destructive: true
+  }
 })
   .input(
     z.object({

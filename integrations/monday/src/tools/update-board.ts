@@ -8,7 +8,7 @@ export let updateBoardTool = SlateTool.create(spec, {
   key: 'update_board',
   description: `Update a board's properties such as name, description, or communication settings. Can also archive or delete a board.`,
   tags: {
-    destructive: false
+    destructive: true
   }
 })
   .input(

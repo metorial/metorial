@@ -33,7 +33,10 @@ export let manageRunners = SlateTool.create(spec, {
     'Use action "update" to modify runner settings (description, tags, paused, etc.).',
     'Use action "delete" to permanently remove a runner.',
     'Use action "jobs" to list jobs processed by a specific runner.'
-  ]
+  ],
+  tags: {
+    destructive: true
+  }
 })
   .input(
     z.object({

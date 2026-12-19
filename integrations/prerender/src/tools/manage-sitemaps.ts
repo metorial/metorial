@@ -15,7 +15,7 @@ export let manageSitemaps = SlateTool.create(spec, {
     'Use action `crawl` to immediately trigger a sitemap recrawl.'
   ],
   tags: {
-    destructive: false,
+    destructive: true,
     readOnly: false
   }
 })

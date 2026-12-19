@@ -16,7 +16,8 @@ export let manageTeamTool = SlateTool.create(spec, {
     'To invite members, set action to "invite" with teamId and invitations array.',
     'To update a member role, set action to "update_role" with teamId, memberId, and role.',
     'To remove a member, set action to "remove_member" with teamId and memberId.'
-  ]
+  ],
+  tags: { destructive: true }
 })
   .input(
     z.object({

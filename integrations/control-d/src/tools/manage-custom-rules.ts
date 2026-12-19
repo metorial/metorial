@@ -13,7 +13,8 @@ export let manageCustomRules = SlateTool.create(spec, {
     'Use "update" to modify existing rules for given hostnames.',
     'Use "delete" to remove a rule by its hostname.',
     'Action values: 0=Block, 1=Bypass, 2=Spoof, 3=Redirect. Provide "via" for Spoof (IP address) or Redirect (proxy code).'
-  ]
+  ],
+  tags: { destructive: true }
 })
   .input(
     z.object({

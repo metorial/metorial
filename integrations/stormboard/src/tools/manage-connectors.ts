@@ -6,7 +6,8 @@ import { spec } from '../spec';
 export let manageConnectors = SlateTool.create(spec, {
   name: 'Manage Connectors',
   key: 'manage_connectors',
-  description: `Create, update, or delete line connectors between ideas in a Storm. Connectors visualize relationships and dependencies between ideas. Use action "list" to retrieve all connectors, "create" to link two ideas, "update" to modify a connector label, or "delete" to remove a connector.`
+  description: `Create, update, or delete line connectors between ideas in a Storm. Connectors visualize relationships and dependencies between ideas. Use action "list" to retrieve all connectors, "create" to link two ideas, "update" to modify a connector label, or "delete" to remove a connector.`,
+  tags: { destructive: true }
 })
   .input(
     z.object({

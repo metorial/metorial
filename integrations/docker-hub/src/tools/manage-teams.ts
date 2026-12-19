@@ -129,7 +129,10 @@ export let manageTeamMembers = SlateTool.create(spec, {
     'Set action to "list" to list current team members.',
     'Set action to "add" to add a user to the team (requires username).',
     'Set action to "remove" to remove a user from the team (requires username).'
-  ]
+  ],
+  tags: {
+    destructive: true
+  }
 })
   .input(
     z.object({

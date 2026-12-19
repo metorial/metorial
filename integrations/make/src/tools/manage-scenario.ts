@@ -12,7 +12,8 @@ export let manageScenario = SlateTool.create(spec, {
     'Provide a scenarioId and an action to perform.',
     'Use "get" to fetch details, "activate"/"deactivate" to toggle status, "run" for on-demand execution, "clone" to copy to another team, or "delete" to remove.',
     'For "update", supply the fields you want to change (name, scheduling, folderId).'
-  ]
+  ],
+  tags: { destructive: true }
 })
   .input(
     z.object({

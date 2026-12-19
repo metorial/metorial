@@ -10,7 +10,10 @@ export let manageExtension = SlateTool.create(spec, {
   instructions: [
     'Uploading extensions is not supported via this tool (requires file upload).',
     'To use an extension in a session, pass its ID in the extensionIds field when creating a session.'
-  ]
+  ],
+  tags: {
+    destructive: true
+  }
 })
   .input(
     z.object({

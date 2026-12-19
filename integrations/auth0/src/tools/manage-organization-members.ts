@@ -10,7 +10,7 @@ export let manageOrganizationMembersTool = SlateTool.create(spec, {
   key: 'manage_organization_members',
   description: `List, add, or remove members from an organization. Members are Auth0 users associated with an organization for multi-tenant B2B scenarios.`,
   tags: {
-    destructive: false
+    destructive: true
   }
 })
   .input(

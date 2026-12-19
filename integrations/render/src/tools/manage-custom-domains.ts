@@ -6,7 +6,10 @@ import { spec } from '../spec';
 export let manageCustomDomains = SlateTool.create(spec, {
   name: 'Manage Custom Domains',
   key: 'manage_custom_domains',
-  description: `Add, list, verify, or delete custom domains on a Render service. Use **list** to see configured domains, **add** to attach a new domain, **verify** to check DNS configuration, or **delete** to remove a domain.`
+  description: `Add, list, verify, or delete custom domains on a Render service. Use **list** to see configured domains, **add** to attach a new domain, **verify** to check DNS configuration, or **delete** to remove a domain.`,
+  tags: {
+    destructive: true
+  }
 })
   .input(
     z.object({

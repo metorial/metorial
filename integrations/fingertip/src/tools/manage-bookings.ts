@@ -105,7 +105,8 @@ export let manageBooking = SlateTool.create(spec, {
     'For "reschedule", provide newStartTime and newEndTime in ISO 8601 format.',
     'For "decline" or "cancel", optionally provide a cancellationReason.',
     'For "complete", optionally mark as noShow or specify a chargeAmountInCents.'
-  ]
+  ],
+  tags: { destructive: true }
 })
   .input(
     z.object({

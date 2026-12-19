@@ -10,7 +10,10 @@ export let manageSpace = SlateTool.create(spec, {
   constraints: [
     'Requires Spaces to be enabled on the organization.',
     'API calls must be made from the Admin Space domain.'
-  ]
+  ],
+  tags: {
+    destructive: true
+  }
 })
   .input(
     z.object({

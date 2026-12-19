@@ -2,8 +2,10 @@ import { ServiceError } from '@lowerdeck/error';
 import { describe, expect, it } from 'vitest';
 import { z } from 'zod';
 import {
+  assertGooglePeopleResourceName,
   formatContact,
   GooglePeopleClient,
+  getContactInputSchema,
   getContactRecipe,
   googlePeopleApiError,
   listContactsRecipe,
@@ -137,5 +139,44 @@ describe('google people recipes', () => {
     expect(error.data.upstreamStatus).toBe(403);
     expect(error.data.message).toContain('Google People API list contacts failed');
     expect(error.data.message).toContain('insufficient authentication scopes');
+  });
+
+  it('rejects resource names that could redirect the request to another host', async () => {
+    let hostile = [
+      'https://attacker.example/leak',
+      'http://127.0.0.1:9/leak',
+      '//attacker.example/leak',
+      'people/../../evil',
+      'people/c1?x=1',
+      'contactGroups/abc'
+    ];
+    for (let resourceName of hostile) {
+      expect(getContactInputSchema.safeParse({ resourceName }).success).toBe(false);
+    }
+    for (let resourceName of ['people/me', 'people/c12345', 'people/123456789']) {
+      expect(getContactInputSchema.safeParse({ resourceName }).success).toBe(true);
+    }
+
+    let calls: string[] = [];
+    let client = new GooglePeopleClient({
+      token: 'token',
+      api: {
+        get: async (url: string) => {
+          calls.push(url);
+          return { data: {} };
+        }
+      }
+    });
+
+    await expect(client.getContact('https://attacker.example/leak')).rejects.toBeInstanceOf(
+      ServiceError
+    );
+    expect(calls).toEqual([]);
+    expect(() =>
+      assertGooglePeopleResourceName('contactGroups/myContacts', 'contactGroup')
+    ).not.toThrow();
+    expect(() => assertGooglePeopleResourceName('otherContacts/c1', 'person')).toThrow(
+      ServiceError
+    );
   });
 });

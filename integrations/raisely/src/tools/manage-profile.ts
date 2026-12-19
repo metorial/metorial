@@ -12,7 +12,8 @@ export let manageProfile = SlateTool.create(spec, {
     'To update a profile, provide profileUuid and the fields to update.',
     'To delete a profile, set action to "delete" and provide profileUuid.',
     'To add/remove team members, set action to "add_member" or "remove_member".'
-  ]
+  ],
+  tags: { destructive: true }
 })
   .input(
     z.object({

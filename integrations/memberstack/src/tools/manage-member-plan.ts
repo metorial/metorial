@@ -11,7 +11,10 @@ export let manageMemberPlan = SlateTool.create(spec, {
   constraints: [
     'Only free plans can be added or removed via the Admin API. Paid plan subscriptions must be managed through Stripe checkout flows.',
     'After an acknowledgement, the tool reads the member separately. A failed read does not roll back the plan change; retrieve the member before repeating it.'
-  ]
+  ],
+  tags: {
+    destructive: true
+  }
 })
   .input(
     z.object({

@@ -13,7 +13,7 @@ Sub-accounts have their own return address, branding fields, and can be associat
     'For "get", "update", or "delete", provide the subAccountId.'
   ],
   tags: {
-    destructive: false,
+    destructive: true,
     readOnly: false
   }
 })

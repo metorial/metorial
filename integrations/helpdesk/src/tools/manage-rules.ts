@@ -29,7 +29,7 @@ export let manageRules = SlateTool.create(spec, {
   name: 'Manage Rules',
   key: 'manage_rules',
   description: `Manage HelpDesk automation rules. Supports listing all rules, getting a specific rule by ID, creating new rules, updating existing rules, and deleting rules. Rules define automated triggers and actions for ticket processing.`,
-  tags: { readOnly: false }
+  tags: { destructive: true, readOnly: false }
 })
   .input(
     z.object({

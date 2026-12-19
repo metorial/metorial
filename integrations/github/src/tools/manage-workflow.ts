@@ -301,7 +301,8 @@ export let manageWorkflow = SlateTool.create(spec, {
     'To get one job log, omit action and method and provide job_id. To get every failed job log for a run, provide run_id with failed_only true.',
     'Use return_content true to receive tailed job-log files; otherwise the tool returns authenticated download endpoints.',
     'Existing action values list_workflows, list_runs, get_run, trigger, cancel, rerun, and list_jobs remain supported.'
-  ]
+  ],
+  tags: { destructive: true }
 })
   .scopes(anyOf('repo', 'public_repo'))
   .input(

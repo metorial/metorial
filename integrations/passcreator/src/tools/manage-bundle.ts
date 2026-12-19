@@ -16,7 +16,7 @@ export let manageBundle = SlateTool.create(spec, {
   ],
   constraints: ['A bundle can contain a maximum of 10 passes.'],
   tags: {
-    destructive: false
+    destructive: true
   }
 })
   .input(

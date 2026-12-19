@@ -38,7 +38,7 @@ export let manageCommerceCharges = SlateTool.create(spec, {
     'Use the hostedUrl in the response to redirect customers to the payment page.'
   ],
   tags: {
-    destructive: false,
+    destructive: true,
     readOnly: false
   }
 })

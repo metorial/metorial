@@ -12,7 +12,10 @@ export let manageCollectionItem = SlateTool.create(spec, {
     'To **update** an existing item, provide collectionId, itemId, and fieldData with the fields to update.',
     'To **delete** an item, set action to "delete" and provide collectionId and itemId.',
     'Use the Get Collection tool first to discover the field slugs for the collection.'
-  ]
+  ],
+  tags: {
+    destructive: true
+  }
 })
   .input(
     z.object({

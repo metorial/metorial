@@ -8,7 +8,7 @@ export let manageSchema = SlateTool.create(spec, {
   key: 'manage_schema',
   description: `Create, retrieve, list, or delete schemas within a Snowflake database. Schemas organize tables and other objects within a database. Provide the parent database name and the desired action.`,
   tags: {
-    destructive: false,
+    destructive: true,
     readOnly: false
   }
 })

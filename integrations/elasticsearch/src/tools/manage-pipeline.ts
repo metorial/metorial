@@ -13,7 +13,7 @@ export let managePipelineTool = SlateTool.create(spec, {
     'When creating/updating, provide "processors" as an array of processor definitions'
   ],
   tags: {
-    destructive: false,
+    destructive: true,
     readOnly: false
   }
 })

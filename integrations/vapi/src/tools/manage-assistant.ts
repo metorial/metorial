@@ -79,7 +79,7 @@ export let manageAssistant = SlateTool.create(spec, {
   key: 'manage_assistant',
   description: `Create, update, retrieve, or delete a Vapi voice AI assistant. Assistants combine a transcriber, LLM, and voice to handle voice conversations. Use this to configure assistant behavior including first message, system prompt, voice settings, model, and turn-taking behavior.`,
   tags: {
-    destructive: false,
+    destructive: true,
     readOnly: false
   }
 })

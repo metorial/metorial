@@ -14,7 +14,7 @@ export let manageLicenses = SlateTool.create(spec, {
   ],
   tags: {
     readOnly: false,
-    destructive: false
+    destructive: true
   }
 })
   .scopes(googleAdminActionScopes.manageLicenses)

@@ -24,7 +24,8 @@ export let managePermissionsTool = SlateTool.create(spec, {
   instructions: [
     'Use action "list" to view all permissions on an item.',
     'Use action "remove" with a permissionId to revoke a specific permission.'
-  ]
+  ],
+  tags: { destructive: true }
 })
   .input(
     z.object({

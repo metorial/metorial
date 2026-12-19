@@ -22,7 +22,8 @@ export let manageBeneficiaries = SlateTool.create(spec, {
     'Use action "list" to see all saved beneficiaries.',
     'Use action "get" to retrieve a specific beneficiary.',
     'Use action "delete" to remove a saved beneficiary.'
-  ]
+  ],
+  tags: { destructive: true }
 })
   .input(
     z.object({

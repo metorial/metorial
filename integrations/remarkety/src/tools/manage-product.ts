@@ -13,7 +13,7 @@ export let manageProductTool = SlateTool.create(spec, {
     'Product IDs in the catalog should match those referenced in order and cart line items.'
   ],
   tags: {
-    destructive: false,
+    destructive: true,
     readOnly: false
   }
 })

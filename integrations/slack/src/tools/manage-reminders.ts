@@ -91,7 +91,7 @@ export let manageReminders = SlateTool.create(spec, {
   key: 'manage_reminders',
   description: `Create, complete, delete, or list Slack reminders. Reminders notify a user at a specified time with a custom message.`,
   tags: {
-    destructive: false,
+    destructive: true,
     readOnly: false
   }
 })

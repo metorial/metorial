@@ -6,7 +6,8 @@ import { spec } from '../spec';
 export let manageNote = SlateTool.create(spec, {
   name: 'Manage Note',
   key: 'manage_note',
-  description: `Add, list, or delete internal notes on a conversation. Notes are used for team collaboration and are not visible to customers. Use this to document context, follow-up actions, or share information with teammates.`
+  description: `Add, list, or delete internal notes on a conversation. Notes are used for team collaboration and are not visible to customers. Use this to document context, follow-up actions, or share information with teammates.`,
+  tags: { destructive: true }
 })
   .input(
     z.object({

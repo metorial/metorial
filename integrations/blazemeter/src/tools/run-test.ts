@@ -11,7 +11,10 @@ export let runTest = SlateTool.create(spec, {
     'Use "start" to begin a test execution.',
     'Use "stop" to terminate a running test. Provide either **testId** or **masterId** to stop.',
     'Use "terminate" to force-stop a running master immediately.'
-  ]
+  ],
+  tags: {
+    destructive: true
+  }
 })
   .input(
     z.object({

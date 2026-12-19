@@ -13,7 +13,7 @@ export let manageLeadQuote = SlateTool.create(spec, {
     'For "delete": provide both leadId and quoteId.'
   ],
   tags: {
-    destructive: false,
+    destructive: true,
     readOnly: false
   }
 })

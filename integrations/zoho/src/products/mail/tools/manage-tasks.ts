@@ -21,7 +21,7 @@ export let manageTasks = SlateTool.create(spec, {
   key: 'mail_manage_tasks',
   description: `Create, list, update, or delete tasks in Zoho Mail. Supports both personal tasks and group tasks. Tasks can have titles, descriptions, priorities, statuses, due dates, and assignees.`,
   tags: {
-    destructive: false,
+    destructive: true,
     readOnly: false
   }
 })

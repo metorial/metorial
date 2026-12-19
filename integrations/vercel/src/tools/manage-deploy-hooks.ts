@@ -22,7 +22,10 @@ export let manageDeployHooksTool = SlateTool.create(spec, {
     'Use action "create" to create a deploy hook for a project branch.',
     'Use action "delete" to revoke a deploy hook by ID.',
     'Treat returned hookUrl values as secrets because anyone with the URL can trigger deployments.'
-  ]
+  ],
+  tags: {
+    destructive: true
+  }
 })
   .input(
     z.object({

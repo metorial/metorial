@@ -16,7 +16,7 @@ export let manageQueue = SlateTool.create(spec, {
     'Changes typically propagate within 60 seconds.'
   ],
   tags: {
-    destructive: false,
+    destructive: true,
     readOnly: false
   }
 })

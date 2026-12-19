@@ -199,6 +199,7 @@ export let deleteMonitorTool = SlateTool.create(spec, {
   description: `Delete a Firecrawl monitor.`,
   instructions: ['Provide the monitorId to delete.'],
   tags: {
+    destructive: true,
     readOnly: false
   }
 })

@@ -16,7 +16,7 @@ export let manageWebhook = SlateTool.create(spec, {
     'Enable **partialResponses** to receive webhooks for incomplete form submissions.'
   ],
   tags: {
-    destructive: false
+    destructive: true
   }
 })
   .input(

@@ -18,7 +18,7 @@ export let manageSavedQueries = SlateTool.create(spec, {
     'Creating, updating, listing, and deleting saved queries require a Master Key. Running results supports a Read Key or a suitably permitted Access Key.'
   ],
   tags: {
-    destructive: false,
+    destructive: true,
     readOnly: false
   }
 })

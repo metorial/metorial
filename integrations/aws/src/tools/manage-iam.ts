@@ -101,7 +101,7 @@ export let manageIamTool = SlateTool.create(spec, {
     'Deleting a role requires removing attached policies and instance profile associations first.'
   ],
   tags: {
-    destructive: false
+    destructive: true
   }
 })
   .input(

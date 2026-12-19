@@ -9,7 +9,7 @@ export let manageCmpAsset = SlateTool.create(spec, {
   description: `Retrieve, update, delete, or list assets in the Optimizely Content Marketing Platform library.
 Assets include images, videos, articles, raw files, and structured content. Use this to browse, search, and manage assets and folders.`,
   tags: {
-    destructive: false,
+    destructive: true,
     readOnly: false
   }
 })

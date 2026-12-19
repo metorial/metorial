@@ -43,7 +43,7 @@ export let manageAsyncSearchTool = SlateTool.create(spec, {
     'Use action "delete" with searchId to cancel a running async search or delete stored results.'
   ],
   tags: {
-    destructive: false,
+    destructive: true,
     readOnly: false
   }
 })

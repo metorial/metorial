@@ -14,7 +14,8 @@ Keywords determine when ads are shown based on user search queries. Each keyword
     'Match types: EXACT (most restrictive), PHRASE (moderate), BROAD (widest reach).',
     'Use negative keywords to prevent ads from showing for irrelevant searches.',
     'Set isNegative to true and provide campaignId (for campaign-level) or adGroupId (for ad group-level) negative keywords.'
-  ]
+  ],
+  tags: { destructive: true }
 })
   .scopes(googleAdsActionScopes.manageKeywords)
   .input(

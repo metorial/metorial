@@ -14,7 +14,7 @@ export let updateConversation = SlateTool.create(spec, {
     'Use addLinkIds/removeLinkIds or addLinkExternalUrls to manage conversation links.'
   ],
   tags: {
-    destructive: false
+    destructive: true
   }
 })
   .input(

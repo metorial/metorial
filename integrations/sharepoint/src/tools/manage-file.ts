@@ -45,7 +45,7 @@ export let manageFile = SlateTool.create(spec, {
     'For **copy**, provide **destinationDriveId** and **destinationFolderId**. Copy is asynchronous: this tool only initiates it and returns **copyMonitorUrl**; optionally set **conflictBehavior** ("fail" by default, "replace", or "rename").'
   ],
   tags: {
-    destructive: false,
+    destructive: true,
     readOnly: false
   }
 })

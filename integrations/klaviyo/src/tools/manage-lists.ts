@@ -10,7 +10,7 @@ export let manageLists = SlateTool.create(spec, {
   description: `Create, update, delete, or retrieve lists in Klaviyo. Also supports adding and removing profiles from lists.
 Lists are static collections of profiles used for campaign targeting.`,
   tags: {
-    destructive: false,
+    destructive: true,
     readOnly: false
   }
 })

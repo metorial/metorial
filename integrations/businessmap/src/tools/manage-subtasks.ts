@@ -6,7 +6,8 @@ import { spec } from '../spec';
 export let manageSubtasksTool = SlateTool.create(spec, {
   name: 'Manage Subtasks',
   key: 'manage_subtasks',
-  description: `Create, update, or delete subtasks on a card. Subtasks break down complex work items into smaller activities that can be assigned and tracked independently.`
+  description: `Create, update, or delete subtasks on a card. Subtasks break down complex work items into smaller activities that can be assigned and tracked independently.`,
+  tags: { destructive: true }
 })
   .input(
     z.object({

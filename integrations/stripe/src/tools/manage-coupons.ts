@@ -13,7 +13,7 @@ export let manageCoupons = SlateTool.create(spec, {
     'Use duration to control how long the discount applies: once, repeating (with durationInMonths), or forever.'
   ],
   tags: {
-    destructive: false,
+    destructive: true,
     readOnly: false
   }
 })

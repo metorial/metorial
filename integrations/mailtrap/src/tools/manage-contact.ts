@@ -8,7 +8,7 @@ export let manageContact = SlateTool.create(spec, {
   key: 'manage_contact',
   description: `Create, retrieve, update, or delete a contact in your Mailtrap account. Contacts can be assigned to lists and have custom fields (e.g., name, location, date of birth) for personalized campaigns.`,
   tags: {
-    destructive: false,
+    destructive: true,
     readOnly: false
   }
 })

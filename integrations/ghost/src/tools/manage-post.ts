@@ -44,7 +44,8 @@ export let managePost = SlateTool.create(spec, {
   ],
   constraints: [
     'When updating, `updatedAt` is required to prevent overwriting concurrent edits.'
-  ]
+  ],
+  tags: { destructive: true }
 })
   .input(
     z.object({

@@ -19,7 +19,7 @@ export let retryEvents = SlateTool.create(spec, {
     'Bulk retry speed is throttled based on project throughput.'
   ],
   tags: {
-    destructive: false,
+    destructive: true,
     readOnly: false
   }
 })

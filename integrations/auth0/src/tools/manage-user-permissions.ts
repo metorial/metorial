@@ -25,7 +25,7 @@ export let manageUserPermissionsTool = SlateTool.create(spec, {
   description:
     'List, assign, or remove direct Auth0 permissions for a user. Permissions reference API resource-server identifiers and scope names.',
   tags: {
-    destructive: false
+    destructive: true
   }
 })
   .input(

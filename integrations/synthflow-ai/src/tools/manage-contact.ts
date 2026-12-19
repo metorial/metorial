@@ -6,7 +6,10 @@ import { spec } from '../spec';
 export let manageContact = SlateTool.create(spec, {
   name: 'Manage Contact',
   key: 'manage_contact',
-  description: `Create, retrieve, update, or delete a contact in Synthflow. Contacts are used for phonebook management and call targeting. Use the **operation** field to choose the action.`
+  description: `Create, retrieve, update, or delete a contact in Synthflow. Contacts are used for phonebook management and call targeting. Use the **operation** field to choose the action.`,
+  tags: {
+    destructive: true
+  }
 })
   .input(
     z.object({

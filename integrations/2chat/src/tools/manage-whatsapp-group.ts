@@ -14,7 +14,7 @@ export let manageWhatsAppGroup = SlateTool.create(spec, {
     'Use action "set_description" to update the group description.'
   ],
   tags: {
-    destructive: false,
+    destructive: true,
     readOnly: false
   }
 })

@@ -17,7 +17,7 @@
     "@slates/test": "1.0.0-rc.23",
     "vitest": "^3.1.2"
   },
-  "version": "0.2.3",
+  "version": "0.2.4",
   "peerDependencies": {
     "@slates/public-download": "1.0.0"
   },

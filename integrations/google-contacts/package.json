@@ -9,7 +9,7 @@
   },
   "dependencies": {
     "@lowerdeck/error": "^1.1.0",
-    "@slates/google-people-recipes": "1.0.0-rc.14",
+    "@slates/google-people-recipes": "1.0.0-rc.15",
     "@slates/tool-recipes": "1.0.0-rc.13",
     "@types/node": "^20",
     "slates": "1.0.0-rc.36",
@@ -20,7 +20,7 @@
     "typescript": "^5",
     "vitest": "^3.1.2"
   },
-  "version": "0.2.9",
+  "version": "0.2.10",
   "peerDependencies": {
     "@slates/oauth-google": "1.0.9"
   },

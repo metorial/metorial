@@ -36,7 +36,8 @@ When creating a campaign, a campaign budget is automatically created if \`dailyB
     'When removing a campaign, only the campaignId is required.',
     'Campaign resource names follow the format: customers/{customerId}/campaigns/{campaignId}'
   ],
-  constraints: ['Campaign type cannot be changed after creation.']
+  constraints: ['Campaign type cannot be changed after creation.'],
+  tags: { destructive: true }
 })
   .scopes(googleAdsActionScopes.manageCampaigns)
   .input(

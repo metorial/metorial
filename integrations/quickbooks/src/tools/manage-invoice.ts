@@ -12,7 +12,7 @@ export let getInvoice = SlateTool.create(spec, {
     'To send an invoice via email, provide the invoiceId and set action to "send".'
   ],
   tags: {
-    destructive: false,
+    destructive: true,
     readOnly: false
   }
 })

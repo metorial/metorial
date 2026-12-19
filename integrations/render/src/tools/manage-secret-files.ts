@@ -10,7 +10,10 @@ let secretFileSummarySchema = z.object({
 export let manageSecretFiles = SlateTool.create(spec, {
   name: 'Manage Secret Files',
   key: 'manage_secret_files',
-  description: `Manage secret files on a Render service. Supports **list**, **get**, **set**, **delete**, and **replace_all**. Retrieved secret-file content is returned as a Slate text attachment, not inline output.`
+  description: `Manage secret files on a Render service. Supports **list**, **get**, **set**, **delete**, and **replace_all**. Retrieved secret-file content is returned as a Slate text attachment, not inline output.`,
+  tags: {
+    destructive: true
+  }
 })
   .input(
     z.object({

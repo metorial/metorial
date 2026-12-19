@@ -13,7 +13,7 @@ export let manageLeadOpportunity = SlateTool.create(spec, {
     'For "delete": provide both leadId and opportunityId.'
   ],
   tags: {
-    destructive: false,
+    destructive: true,
     readOnly: false
   }
 })

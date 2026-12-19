@@ -12,7 +12,7 @@ Management endpoints are free (no API unit cost).`,
     'Use "action" to specify the management operation: list-projects, create-project, delete-project, list-keywords, add-keywords, or remove-keywords.'
   ],
   tags: {
-    destructive: false
+    destructive: true
   }
 })
   .input(

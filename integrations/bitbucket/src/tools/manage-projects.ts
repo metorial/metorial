@@ -8,7 +8,10 @@ export let manageProjectsTool = SlateTool.create(spec, {
   name: 'Manage Projects',
   key: 'manage_projects',
   description: `List, create, update, or delete projects in the workspace.
-Projects organize repositories into logical groups. Use action "list" to browse, "create"/"update" to manage, or "delete" to remove.`
+Projects organize repositories into logical groups. Use action "list" to browse, "create"/"update" to manage, or "delete" to remove.`,
+  tags: {
+    destructive: true
+  }
 })
   .input(
     z.object({

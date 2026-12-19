@@ -40,7 +40,10 @@ export let manageWebhook = SlateTool.create(spec, {
     'Maximum of 5 webhooks per database.',
     'Webhook URLs must use HTTPS.',
     'Test webhook rate limit: 1 per 20 seconds.'
-  ]
+  ],
+  tags: {
+    destructive: true
+  }
 })
   .input(
     z.object({

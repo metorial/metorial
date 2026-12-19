@@ -14,7 +14,7 @@ Use this for advanced operations not covered by other tools. ProcFu handles the 
   ],
   tags: {
     readOnly: false,
-    destructive: false
+    destructive: true
   }
 })
   .input(

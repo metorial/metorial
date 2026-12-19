@@ -12,7 +12,8 @@ export let listCaptions = SlateTool.create(spec, {
   instructions: [
     'For listing: set action to "list" with videoId.',
     'For deleting: set action to "delete" with captionId. Requires the youtube.force-ssl scope.'
-  ]
+  ],
+  tags: { destructive: true }
 })
   .scopes(youtubeActionScopes.listCaptions)
   .input(

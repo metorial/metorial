@@ -14,7 +14,7 @@ ${organizationScopeGuidance}`,
     'For automatic SSL, set sslType to "automatic". For custom SSL, provide the certificate and private key.'
   ],
   tags: {
-    destructive: false,
+    destructive: true,
     readOnly: false
   }
 })

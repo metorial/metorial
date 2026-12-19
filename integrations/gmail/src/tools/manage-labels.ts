@@ -49,6 +49,7 @@ export let manageLabels = SlateTool.create(spec, {
     'Use **action** "delete" to permanently remove a user-created label.'
   ],
   tags: {
+    destructive: true,
     readOnly: false
   }
 })

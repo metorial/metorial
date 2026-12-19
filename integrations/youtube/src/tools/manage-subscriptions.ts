@@ -13,7 +13,8 @@ export let manageSubscriptions = SlateTool.create(spec, {
     'For listing: set action to "list" with optional channelId or mine=true.',
     'For subscribing: set action to "subscribe" with targetChannelId.',
     'For unsubscribing: set action to "unsubscribe" with subscriptionId.'
-  ]
+  ],
+  tags: { destructive: true }
 })
   .scopes(youtubeActionScopes.manageSubscriptions)
   .input(

@@ -10,7 +10,8 @@ export let updateInvoiceTool = SlateTool.create(spec, {
   instructions: [
     'Use statusAction to change the invoice lifecycle state (e.g. mark as sent, void, write off).',
     'To update line items, provide the full set of line items — partial updates are not supported by the API.'
-  ]
+  ],
+  tags: { destructive: true }
 })
   .input(
     z.object({

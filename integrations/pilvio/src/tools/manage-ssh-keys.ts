@@ -14,7 +14,8 @@ let sshKeySchema = z.object({
 export let manageSshKeys = SlateTool.create(spec, {
   name: 'Manage SSH Keys',
   key: 'manage_ssh_keys',
-  description: `List, create, rename, or delete SSH public keys associated with your Pilvio account. Keys can be referenced when creating virtual machines.`
+  description: `List, create, rename, or delete SSH public keys associated with your Pilvio account. Keys can be referenced when creating virtual machines.`,
+  tags: { destructive: true }
 })
   .input(
     z.object({

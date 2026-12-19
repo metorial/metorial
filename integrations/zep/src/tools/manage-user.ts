@@ -12,7 +12,7 @@ export let manageUser = SlateTool.create(spec, {
     'Provide at least a first name when creating a user; last name and email improve identification.'
   ],
   tags: {
-    destructive: false,
+    destructive: true,
     readOnly: false
   }
 })

@@ -10,7 +10,10 @@ export let manageField = SlateTool.create(spec, {
   instructions: [
     'When creating a field, modelId, label, apiKey, and fieldType are required.',
     'Validators and appearance settings depend on the field type.'
-  ]
+  ],
+  tags: {
+    destructive: true
+  }
 })
   .input(
     z.object({

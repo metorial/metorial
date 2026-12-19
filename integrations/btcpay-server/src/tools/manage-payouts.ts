@@ -22,7 +22,7 @@ export let managePayouts = SlateTool.create(spec, {
   ],
   tags: {
     deprecated: true,
-    destructive: false,
+    destructive: true,
     readOnly: false
   }
 })

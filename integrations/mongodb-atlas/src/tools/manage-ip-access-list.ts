@@ -17,7 +17,8 @@ export let manageIpAccessListTool = SlateTool.create(spec, {
     'Use "0.0.0.0/0" to allow access from anywhere (not recommended for production).',
     'Use CIDR notation for IP ranges (e.g., "192.168.1.0/24").',
     'AWS security group IDs can be used for VPC peered connections.'
-  ]
+  ],
+  tags: { destructive: true }
 })
   .input(
     z.object({

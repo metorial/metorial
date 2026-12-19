@@ -10,7 +10,7 @@ export let manageCommentTool = SlateTool.create(spec, {
   key: 'manage_comment',
   description: `List, create, update, or delete comments on a record in the specified Airtable base. Use this to read the conversation thread on a record or add new comments.`,
   tags: {
-    destructive: false
+    destructive: true
   }
 })
   .input(

@@ -42,7 +42,7 @@ export let manageUserPermission = SlateTool.create(spec, {
     'The permissionId is derived from the user permission path — use "list" to find it.'
   ],
   tags: {
-    destructive: false,
+    destructive: true,
     readOnly: false
   }
 })

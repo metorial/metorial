@@ -14,7 +14,10 @@ export let managePriceList = SlateTool.create(spec, {
     'Use action "create" to create a new price list.',
     'Use action "update" to modify an existing price list.',
     'Use action "delete" to remove a price list.'
-  ]
+  ],
+  tags: {
+    destructive: true
+  }
 })
   .input(
     z.object({

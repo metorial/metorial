@@ -19,7 +19,8 @@ export let manageCommentsTool = SlateTool.create(spec, {
     'To resolve/unresolve a thread, use action "resolve" with threadId and isResolved.',
     'To delete a comment, use action "delete_comment" with commentId.',
     'To delete a thread, use action "delete_thread" with threadId.'
-  ]
+  ],
+  tags: { destructive: true }
 })
   .input(
     z.object({

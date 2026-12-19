@@ -35,7 +35,7 @@ export let manageTilesetsTool = SlateTool.create(spec, {
   ],
   constraints: ['Delete operations are permanent and cannot be undone.'],
   tags: {
-    destructive: false
+    destructive: true
   }
 })
   .input(

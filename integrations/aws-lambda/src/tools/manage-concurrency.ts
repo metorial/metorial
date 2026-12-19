@@ -12,7 +12,8 @@ export let manageConcurrency = SlateTool.create(spec, {
     'Use concurrencyType "reserved" to manage reserved concurrency, or "provisioned" for provisioned concurrency.',
     'For provisioned concurrency, a qualifier (version number or alias) is required.',
     'Use action "get" to check current settings, "set" to configure, or "delete" to remove.'
-  ]
+  ],
+  tags: { destructive: true }
 })
   .input(
     z.object({

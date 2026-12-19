@@ -6,7 +6,8 @@ import { spec } from '../spec';
 export let manageUpload = SlateTool.create(spec, {
   name: 'Manage Upload',
   key: 'manage_upload',
-  description: `Get, update, or delete a media asset (upload). Use this to inspect upload details, update metadata (tags, copyright, alt text), or remove an asset.`
+  description: `Get, update, or delete a media asset (upload). Use this to inspect upload details, update metadata (tags, copyright, alt text), or remove an asset.`,
+  tags: { destructive: true }
 })
   .input(
     z.object({

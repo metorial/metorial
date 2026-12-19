@@ -35,7 +35,7 @@ export let manageRoster = SlateTool.create(spec, {
     'When adding a student, you can optionally provide an enrollmentCode instead of the userId.'
   ],
   tags: {
-    destructive: false
+    destructive: true
   }
 })
   .scopes(googleClassroomActionScopes.manageRoster)

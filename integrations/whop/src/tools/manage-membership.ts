@@ -49,7 +49,10 @@ Use **action** to specify: \`get\`, \`update_metadata\`, \`cancel\`, \`uncancel\
     'For "update_metadata": provide metadata as key-value pairs. This replaces existing metadata.',
     'For "cancel": cancellationMode defaults to "at_period_end". Use "immediate" for instant cancellation.',
     'For "pause": optionally set voidPayments to void outstanding past-due payments.'
-  ]
+  ],
+  tags: {
+    destructive: true
+  }
 })
   .input(
     z.object({

@@ -11,6 +11,7 @@ export let checkQueueStatus = SlateTool.create(spec, {
 Use after submitting a request with the Submit Queue Request tool.
 Use action="result" after completion to retrieve model output and downloadable files. action="cancel" requests cancellation; running inference may still finish.`,
   tags: {
+    destructive: true,
     readOnly: false
   }
 })

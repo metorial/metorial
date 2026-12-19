@@ -109,7 +109,7 @@ export let updateWorkspaceTool = SlateTool.create(spec, {
   name: 'Update Workspace',
   key: 'update_workspace',
   description: `Update a workspace's name or description, or delete the workspace entirely.`,
-  tags: { destructive: false }
+  tags: { destructive: true }
 })
   .input(
     z.object({

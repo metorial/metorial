@@ -51,7 +51,10 @@ export let manageDashboard = SlateTool.create(spec, {
     'To create: set action to "create" with title and folderId.',
     'To update: set action to "update" with dashboardId and any fields to change.',
     'To delete permanently: set action to "delete" with the dashboardId. This cannot be undone.'
-  ]
+  ],
+  tags: {
+    destructive: true
+  }
 })
   .input(
     z.object({

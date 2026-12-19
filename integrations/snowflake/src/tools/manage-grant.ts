@@ -12,7 +12,7 @@ export let manageGrant = SlateTool.create(spec, {
     'Use the Execute SQL tool for complex grant scenarios like GRANT ROLE or future grants.'
   ],
   tags: {
-    destructive: false,
+    destructive: true,
     readOnly: false
   }
 })

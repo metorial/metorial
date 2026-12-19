@@ -17,7 +17,7 @@ Use the **list** action to view existing groups, **create** to make a new group,
     'For "list", no additional parameters are required (lists all groups for the authenticated user).'
   ],
   tags: {
-    destructive: false
+    destructive: true
   }
 })
   .scopes(youtubeAnalyticsActionScopes.manageGroups)

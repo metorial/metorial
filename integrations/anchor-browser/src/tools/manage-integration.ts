@@ -6,7 +6,10 @@ import { spec } from '../spec';
 export let manageIntegration = SlateTool.create(spec, {
   name: 'Manage Integrations',
   key: 'manage_integration',
-  description: `List, create, or delete third-party integrations configured on your Anchor Browser account (e.g. 1Password service accounts).`
+  description: `List, create, or delete third-party integrations configured on your Anchor Browser account (e.g. 1Password service accounts).`,
+  tags: {
+    destructive: true
+  }
 })
   .input(
     z.object({

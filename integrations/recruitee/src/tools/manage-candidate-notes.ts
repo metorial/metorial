@@ -8,7 +8,7 @@ export let manageCandidateNotes = SlateTool.create(spec, {
   key: 'manage_candidate_notes',
   description:
     'List, create a team-visible note, or delete an exact note from a candidate. Deletion verifies the note belongs to that candidate and is absent from the subsequent list.',
-  tags: { readOnly: false }
+  tags: { destructive: true, readOnly: false }
 })
   .input(
     z.object({

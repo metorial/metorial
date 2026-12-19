@@ -12,7 +12,10 @@ export let manageHelpdeskArticle = SlateTool.create(spec, {
     'To create a new article, provide localeId and title. Omit articleId.',
     'To update an existing article, provide both localeId and articleId along with the fields to update.',
     'To delete an article, provide localeId, articleId, and set delete to true.'
-  ]
+  ],
+  tags: {
+    destructive: true
+  }
 })
   .input(
     z.object({

@@ -15,7 +15,7 @@ export let manageMoveInTool = SlateTool.create(spec, {
     'Set action to "get" to retrieve details of an existing move-in job.'
   ],
   tags: {
-    destructive: false
+    destructive: true
   }
 })
   .input(

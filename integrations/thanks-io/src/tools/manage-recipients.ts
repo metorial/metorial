@@ -17,7 +17,7 @@ If no valid address is provided but an email is, Thanks.io can attempt to look u
   ],
   constraints: ['Recipient addresses must be supported by Thanks.io.'],
   tags: {
-    destructive: false,
+    destructive: true,
     readOnly: false
   }
 })

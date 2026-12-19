@@ -18,7 +18,7 @@ export let manageChannelPoints = SlateTool.create(spec, {
     'Canceled and fulfilled redemption history is returned only for a few days; an empty list does not prove the reward has never been redeemed.'
   ],
   tags: {
-    destructive: false
+    destructive: true
   }
 })
   .input(

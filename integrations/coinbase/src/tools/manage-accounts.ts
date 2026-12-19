@@ -10,7 +10,7 @@ export let manageAccounts = SlateTool.create(spec, {
   key: 'manage_accounts',
   description: `List, get, create, update, or delete Coinbase cryptocurrency wallets. Each account represents a different currency wallet with its balance. Use **action** to specify the operation.`,
   tags: {
-    destructive: false,
+    destructive: true,
     readOnly: false
   }
 })

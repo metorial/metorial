@@ -39,7 +39,7 @@ Supports:
 - **create_code**: Create a discount code for a price rule
 - **delete_code**: Delete a discount code
 - **lookup_code**: Look up a discount code by its code string`,
-  tags: { destructive: false }
+  tags: { destructive: true }
 })
   .input(
     z.object({

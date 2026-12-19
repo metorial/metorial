@@ -8,7 +8,7 @@ export let managePhoneNumber = SlateTool.create(spec, {
   key: 'manage_phone_number',
   description: `Create, update, retrieve, or delete phone numbers for inbound and outbound calling. Supports Vapi-managed numbers, Twilio, Vonage, Telnyx, and BYO (bring your own) phone numbers. Assign assistants or squads to handle inbound calls.`,
   tags: {
-    destructive: false,
+    destructive: true,
     readOnly: false
   }
 })

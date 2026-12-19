@@ -17,7 +17,7 @@ export let manageTranslation = SlateTool.create(spec, {
     'To **delete**, provide **formId**, **language**, and set **delete** to true.'
   ],
   tags: {
-    destructive: false
+    destructive: true
   }
 })
   .input(

@@ -44,7 +44,7 @@ export let manageCallAnalyticsCategory = SlateTool.create(spec, {
     'For get and delete, only categoryName is required. For list, all parameters are optional.'
   ],
   tags: {
-    destructive: false
+    destructive: true
   }
 })
   .input(

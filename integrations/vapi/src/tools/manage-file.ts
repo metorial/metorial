@@ -8,7 +8,7 @@ export const manageFile = SlateTool.create(spec, {
   key: 'manage_file',
   description:
     'Upload a text knowledge-source file, retrieve file metadata, rename a file, or delete it. Use list_files to discover existing file IDs.',
-  tags: { readOnly: false, destructive: false }
+  tags: { readOnly: false, destructive: true }
 })
   .input(
     z.object({

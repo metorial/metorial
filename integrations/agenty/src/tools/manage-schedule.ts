@@ -10,7 +10,10 @@ export let manageSchedule = SlateTool.create(spec, {
   instructions: [
     'Current Agenty AI accounts use UNIX CRON: "minutes hours dayOfMonth month dayOfWeek". Example: "0 9 * * 1-5" runs at 9 AM on weekdays. Legacy accounts may use Quartz CRON; use the format supported by your account.',
     'Use action "create" to set a schedule, "get" to view the current schedule, or "delete" to remove it.'
-  ]
+  ],
+  tags: {
+    destructive: true
+  }
 })
   .input(
     z.object({

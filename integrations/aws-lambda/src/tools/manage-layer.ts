@@ -11,7 +11,8 @@ export let manageLayer = SlateTool.create(spec, {
   instructions: [
     'Use **action** to specify the operation: "publish", "get", "delete", "list_layers", or "list_versions".',
     'When publishing, provide the layer content via an S3 location or base64-encoded ZIP.'
-  ]
+  ],
+  tags: { destructive: true }
 })
   .input(
     z.object({

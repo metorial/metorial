@@ -61,7 +61,7 @@ export let managePickupOrder = SlateTool.create(spec, {
     'Set action to "delete" and provide orderId to delete a pickup order.'
   ],
   tags: {
-    destructive: false,
+    destructive: true,
     readOnly: false
   }
 })

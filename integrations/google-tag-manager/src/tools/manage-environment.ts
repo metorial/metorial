@@ -32,7 +32,7 @@ export let manageEnvironment = SlateTool.create(spec, {
     'Each environment can be linked to a specific container version for testing.'
   ],
   tags: {
-    destructive: false,
+    destructive: true,
     readOnly: false
   }
 })

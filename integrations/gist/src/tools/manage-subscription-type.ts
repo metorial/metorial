@@ -7,7 +7,10 @@ import { spec } from '../spec';
 export let manageSubscriptionType = SlateTool.create(spec, {
   name: 'Manage Subscription Type',
   key: 'manage_subscription_type',
-  description: `List subscription types, or attach/detach a contact to control which communication categories they receive.`
+  description: `List subscription types, or attach/detach a contact to control which communication categories they receive.`,
+  tags: {
+    destructive: true
+  }
 })
   .input(
     z.object({

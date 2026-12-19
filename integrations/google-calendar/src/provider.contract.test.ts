@@ -39,7 +39,7 @@ describe('google-calendar provider contract', () => {
         { id: 'list_events', readOnly: true, destructive: false },
         { id: 'get_event', readOnly: true, destructive: false },
         { id: 'respond_to_event', readOnly: false, destructive: false },
-        { id: 'update_event', readOnly: false, destructive: false },
+        { id: 'update_event', readOnly: false, destructive: true },
         { id: 'batch_modify_events', readOnly: false, destructive: true },
         { id: 'delete_event', readOnly: false, destructive: true },
         { id: 'quick_add_event', readOnly: false, destructive: false },

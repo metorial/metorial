@@ -15,7 +15,7 @@ export let manageDocuments = SlateTool.create(spec, {
     'Use action "set_labels" to assign labels to a document for access control.'
   ],
   tags: {
-    destructive: false
+    destructive: true
   }
 })
   .input(

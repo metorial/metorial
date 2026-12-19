@@ -10,7 +10,10 @@ export let manageEmailAccount = SlateTool.create(spec, {
   instructions: [
     'Use action "pause" to stop sending from this account, "resume" to re-enable sending, "delete" to remove the account.',
     'Settings updates (dailyLimit, sendingGap) are applied before the action.'
-  ]
+  ],
+  tags: {
+    destructive: true
+  }
 })
   .input(
     z.object({

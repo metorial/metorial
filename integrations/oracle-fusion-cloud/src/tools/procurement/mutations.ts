@@ -717,7 +717,8 @@ export const deletePurchaseRequisition = SlateTool.create(spec, {
     'Delete an original incomplete purchase requisition that has never been submitted or approved, after checking the current change indicator.',
   instructions: [
     'Read get_purchase_requisition to confirm the current state and provide its latest changeIndicator. Deletes the header and its draft lines. Submitted, approved, or unknown states are rejected. If the response is interrupted, get the same resource key to confirm whether deletion completed before retrying.'
-  ]
+  ],
+  tags: { destructive: true }
 })
   .input(
     z.object({
@@ -767,7 +768,8 @@ export const deleteDraftPurchaseOrder = SlateTool.create(spec, {
     'Delete an original incomplete purchase order after verifying it is uncanceled, is not a change order, and still has the expected Oracle change indicator.',
   instructions: [
     'Read get_draft_purchase_order immediately before deletion. Deletes the original incomplete order and its draft children. Unknown state or any change order is rejected. If the response is interrupted, read the same resource key to confirm whether deletion completed before retrying.'
-  ]
+  ],
+  tags: { destructive: true }
 })
   .input(
     z.object({

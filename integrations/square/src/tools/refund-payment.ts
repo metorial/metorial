@@ -9,7 +9,7 @@ export let refundPayment = SlateTool.create(spec, {
   key: 'refund_payment',
   description:
     'Issue a full or partial refund of a completed Square payment. A payment can have no more than 20 refunds.',
-  tags: { destructive: false }
+  tags: { destructive: true }
 })
   .scopes(allOf('PAYMENTS_WRITE'))
   .input(

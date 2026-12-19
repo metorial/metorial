@@ -10,7 +10,7 @@ export let manageOrgUnits = SlateTool.create(spec, {
   description: `List, create, update, or delete organizational units (OUs) in the Google Workspace hierarchy. OUs are used to apply policies and configurations to subsets of users and devices.`,
   tags: {
     readOnly: false,
-    destructive: false
+    destructive: true
   }
 })
   .scopes(googleAdminActionScopes.manageOrgUnits)

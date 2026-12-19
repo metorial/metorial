@@ -18,7 +18,8 @@ export let manageReport = SlateTool.create(spec, {
     'Use "clone" to duplicate a report, optionally to another workspace.',
     'Use "rebind" to change the underlying dataset of a report.',
     'Use "delete" to permanently remove a report.'
-  ]
+  ],
+  tags: { destructive: true }
 })
   .input(
     z.object({

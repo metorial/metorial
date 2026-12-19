@@ -97,7 +97,7 @@ Contacts include name, emails, phones, addresses, company info, and custom label
     'For "update", you must include the contact revision number (from get or list) to prevent overwriting concurrent changes.',
     "You cannot update a member's primary email via Contacts API; use the Members API instead."
   ],
-  tags: { destructive: false, readOnly: false }
+  tags: { destructive: true, readOnly: false }
 })
   .input(
     z.object({

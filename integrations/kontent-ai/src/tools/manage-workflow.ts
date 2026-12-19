@@ -14,7 +14,10 @@ export let manageWorkflow = SlateTool.create(spec, {
     'Use action "create_new_version" to create a new draft from a published variant.',
     'Use action "change_step" with workflowStepId from list_workflows. Optional workflowId selects the workflow; otherwise the current workflow is retrieved from the variant.',
     'Use action "cancel_scheduled_publish" or "cancel_scheduled_unpublish" to cancel scheduled operations.'
-  ]
+  ],
+  tags: {
+    destructive: true
+  }
 })
   .input(
     z.object({

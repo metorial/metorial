@@ -40,7 +40,7 @@ export let scheduleMessage = SlateTool.create(spec, {
     'The scheduled time and list end time must be ISO 8601 timestamps.'
   ],
   tags: {
-    destructive: false,
+    destructive: true,
     readOnly: false
   }
 })

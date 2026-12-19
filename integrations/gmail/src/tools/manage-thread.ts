@@ -18,6 +18,7 @@ export let manageThread = SlateTool.create(spec, {
     'Use **action** "trash" or "untrash" to manage thread trash state.'
   ],
   tags: {
+    destructive: true,
     readOnly: false
   }
 })

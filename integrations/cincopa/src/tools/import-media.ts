@@ -11,7 +11,10 @@ export let importMedia = SlateTool.create(spec, {
     'Start a media import using Cincopa’s documented URL-upload API, or abort an existing import.',
   instructions: [
     'Use upload_media with check_status and the returned statusId to track an import.'
-  ]
+  ],
+  tags: {
+    destructive: true
+  }
 })
   .input(
     z.object({

@@ -53,7 +53,8 @@ export let manageDiscountTool = SlateTool.create(spec, {
   key: 'manage_discount',
   description:
     'Retrieve or delete a Lemon Squeezy discount. Use action "get" to inspect discount status and rules, or action "delete" to permanently remove a discount code.',
-  constraints: ['Deleting a discount is permanent.']
+  constraints: ['Deleting a discount is permanent.'],
+  tags: { destructive: true }
 })
   .input(
     z.object({

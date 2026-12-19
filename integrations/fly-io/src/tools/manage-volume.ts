@@ -15,7 +15,8 @@ export let manageVolume = SlateTool.create(spec, {
     'Use "delete" to permanently destroy the volume.',
     'Use "list_snapshots" to see available snapshots.',
     'Use "create_snapshot" to trigger an on-demand snapshot.'
-  ]
+  ],
+  tags: { destructive: true }
 })
   .input(
     z.object({

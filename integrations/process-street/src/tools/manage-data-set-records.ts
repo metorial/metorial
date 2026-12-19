@@ -24,7 +24,7 @@ export let manageDataSetRecords = SlateTool.create(spec, {
     'Each cell in a record requires a fieldId (the column ID) and a value.'
   ],
   tags: {
-    destructive: false
+    destructive: true
   }
 })
   .input(

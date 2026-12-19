@@ -14,7 +14,7 @@ export let manageProductsPrices = SlateTool.create(spec, {
     'A product can have multiple prices (e.g., monthly and yearly billing).'
   ],
   tags: {
-    destructive: false,
+    destructive: true,
     readOnly: false
   }
 })

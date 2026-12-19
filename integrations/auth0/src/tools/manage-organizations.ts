@@ -9,7 +9,7 @@ export let manageOrganizationsTool = SlateTool.create(spec, {
   key: 'manage_organizations',
   description: `Create, update, delete, or list organizations for multi-tenant B2B scenarios. Organizations group users and can have their own connections, branding, and member roles.`,
   tags: {
-    destructive: false
+    destructive: true
   }
 })
   .input(

@@ -13,7 +13,7 @@ export let manageMetadata = SlateTool.create(spec, {
     'When updating metadata, use JSON Patch operations: "add", "replace", "remove", "test", "move", "copy".'
   ],
   tags: {
-    destructive: false,
+    destructive: true,
     readOnly: false
   }
 })

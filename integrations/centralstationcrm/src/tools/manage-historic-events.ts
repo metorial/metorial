@@ -8,7 +8,7 @@ export let manageHistoricEvents = SlateTool.create(spec, {
   key: 'manage_milestones',
   description: `Add, update, or remove milestones and life events (birthdays, anniversaries, etc.) for a person in CentralStationCRM. These events support personalized outreach and relationship building.`,
   tags: {
-    destructive: false,
+    destructive: true,
     readOnly: false
   }
 })

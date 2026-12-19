@@ -27,7 +27,7 @@ export let manageSources = SlateTool.create(spec, {
     'Use action "enable" or "disable" to toggle a source without deleting it.'
   ],
   tags: {
-    destructive: false,
+    destructive: true,
     readOnly: false
   }
 })

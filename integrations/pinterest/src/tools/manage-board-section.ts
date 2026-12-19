@@ -15,7 +15,7 @@ export let manageBoardSection = SlateTool.create(spec, {
     'To delete a section, set action to "delete" and provide boardId and sectionId.'
   ],
   tags: {
-    destructive: false,
+    destructive: true,
     readOnly: false
   }
 })

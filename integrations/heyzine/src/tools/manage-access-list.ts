@@ -15,7 +15,10 @@ Supports multiple access types including username/password pairs, Google account
     'For pass_only or otp, the password is required. For email_code, the user email is required. For webhook_code additions, provide the user email and webhook URL as password.',
     'Entries are sent individually. If an entry fails, earlier successful entries remain applied; inspect access before retrying.',
     'Email link, email code, send code, and webhook code require a Premium plan.'
-  ]
+  ],
+  tags: {
+    destructive: true
+  }
 })
   .input(
     z.object({

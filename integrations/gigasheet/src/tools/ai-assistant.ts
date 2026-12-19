@@ -6,7 +6,8 @@ import { spec } from '../spec';
 export let aiAssistant = SlateTool.create(spec, {
   name: 'AI Assistant',
   key: 'ai_assistant',
-  description: `Chat with Gigasheet's AI assistant about a sheet's data. The assistant can answer questions about the data, provide insights, and help with analysis. Also supports retrieving and clearing chat history.`
+  description: `Chat with Gigasheet's AI assistant about a sheet's data. The assistant can answer questions about the data, provide insights, and help with analysis. Also supports retrieving and clearing chat history.`,
+  tags: { destructive: true }
 })
   .input(
     z.object({

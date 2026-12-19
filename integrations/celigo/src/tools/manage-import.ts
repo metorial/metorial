@@ -19,7 +19,10 @@ Use **action** to specify the operation. For "create" and "update", provide the 
   instructions: [
     'The import data structure varies by type and connected application. Refer to the Celigo API docs for type-specific fields.',
     'Common fields include: name, _connectionId, mapping, and application-specific settings.'
-  ]
+  ],
+  tags: {
+    destructive: true
+  }
 })
   .input(
     z.object({

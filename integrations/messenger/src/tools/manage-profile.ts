@@ -80,7 +80,7 @@ Provide only the fields you want to update — unspecified fields remain unchang
     'Some features may be unavailable for EEA users.'
   ],
   tags: {
-    destructive: false,
+    destructive: true,
     readOnly: false
   }
 })

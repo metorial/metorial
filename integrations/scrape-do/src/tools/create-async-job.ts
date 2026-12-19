@@ -17,6 +17,7 @@ export let createAsyncJob = SlateTool.create(spec, {
     'Use the Get Async Job tool to check job status and retrieve results.'
   ],
   tags: {
+    destructive: true,
     readOnly: false
   }
 })

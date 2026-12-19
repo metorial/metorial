@@ -30,7 +30,8 @@ export let manageAttachments = SlateTool.create(spec, {
     'Use action "list" with cardId to retrieve attachments.',
     'Use action "add_url" with cardId and url to attach a link.',
     'Use action "delete" with cardId and attachmentId to remove an attachment.'
-  ]
+  ],
+  tags: { destructive: true }
 })
   .input(
     z.object({

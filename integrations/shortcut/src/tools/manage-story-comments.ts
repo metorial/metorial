@@ -8,7 +8,7 @@ export let manageStoryComments = SlateTool.create(spec, {
   key: 'manage_story_comments',
   description: `Create, update, or delete comments on a story. Use the \`action\` field to specify the operation. When creating, provide the comment text. When updating, provide the comment ID and new text. When deleting, provide the comment ID.`,
   tags: {
-    destructive: false,
+    destructive: true,
     readOnly: false
   }
 })

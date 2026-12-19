@@ -9,7 +9,8 @@ import { googleContactsActionScopes } from '../scopes';
 import { spec } from '../spec';
 
 let peopleAxios = createAxios({
-  baseURL: GOOGLE_PEOPLE_API_BASE_URL
+  baseURL: GOOGLE_PEOPLE_API_BASE_URL,
+  allowAbsoluteUrls: false
 });
 
 export let searchContacts = includeTool({

@@ -12,7 +12,8 @@ export let manageCustomTags = SlateTool.create(spec, {
     'Use action "create" to create a new tag.',
     'Use action "delete" to remove a tag by its ID.',
     'Use action "assign" or "unassign" to link/unlink a tag to/from campaigns or accounts by providing the tag ID and resource IDs.'
-  ]
+  ],
+  tags: { destructive: true }
 })
   .input(
     z.object({

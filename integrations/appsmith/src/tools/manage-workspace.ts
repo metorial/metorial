@@ -13,7 +13,10 @@ export let manageWorkspace = SlateTool.create(spec, {
     'To delete: provide workspaceId and set action to "delete".',
     'To get details: provide workspaceId and set action to "get".',
     'To list members: provide workspaceId and set action to "get_members".'
-  ]
+  ],
+  tags: {
+    destructive: true
+  }
 })
   .input(
     z.object({

@@ -10,7 +10,10 @@ export let manageAccessTokens = SlateTool.create(spec, {
   instructions: [
     'The conference room must have access_type=3 (token-protected) for tokens to work.',
     'Use action "generate" to create new tokens, "list" to retrieve existing tokens, or "delete" to deactivate access tokens.'
-  ]
+  ],
+  tags: {
+    destructive: true
+  }
 })
   .input(
     z.object({

@@ -15,7 +15,7 @@ export let manageMaintenanceWindow = SlateTool.create(spec, {
     'Once a maintenance window has started, it can only be ended, not deleted.'
   ],
   tags: {
-    destructive: false,
+    destructive: true,
     readOnly: false
   }
 })

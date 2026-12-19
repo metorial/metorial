@@ -29,7 +29,10 @@ export let manageAliasesTool = SlateTool.create(spec, {
     'Use action "list_deployment" to list aliases assigned to a deployment.',
     'Use action "assign" to assign an alias to a deployment.',
     'Use action "delete" to remove an alias by hostname or alias ID.'
-  ]
+  ],
+  tags: {
+    destructive: true
+  }
 })
   .input(
     z.object({

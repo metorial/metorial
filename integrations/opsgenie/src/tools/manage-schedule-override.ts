@@ -114,7 +114,10 @@ export let manageScheduleOverride = SlateTool.create(spec, {
     'For create/update, provide scheduleIdentifier, startDate, endDate, and either userType "none", userId, or userUsername.',
     'For get/update/delete, provide alias.',
     'Use rotations to restrict the override to specific rotations; each rotation must include id or name.'
-  ]
+  ],
+  tags: {
+    destructive: true
+  }
 })
   .input(
     z.object({

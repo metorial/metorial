@@ -15,7 +15,7 @@ export let manageMedicalVocabulary = SlateTool.create(spec, {
     'For get and delete, only vocabularyName is required. For list, all parameters are optional.'
   ],
   tags: {
-    destructive: false
+    destructive: true
   }
 })
   .input(

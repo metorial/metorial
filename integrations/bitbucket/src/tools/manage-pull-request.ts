@@ -11,7 +11,10 @@ Use "merge" with optional merge strategy and close-source-branch settings.`,
   instructions: [
     'Choose exactly one action to perform on the pull request.',
     'For "merge", you may optionally specify a mergeStrategy.'
-  ]
+  ],
+  tags: {
+    destructive: true
+  }
 })
   .input(
     z.object({

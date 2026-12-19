@@ -28,7 +28,7 @@ export let manageTask = SlateTool.create(spec, {
   key: 'manage_task',
   description: `Create, retrieve, list, execute, or delete Snowflake tasks. Tasks schedule SQL statements or stored procedure calls on a recurring basis. Use the **execute** action to manually trigger a task run.`,
   tags: {
-    destructive: false,
+    destructive: true,
     readOnly: false
   }
 })

@@ -13,7 +13,7 @@ export let manageReleaseTool = SlateTool.create(spec, {
     'To deploy: provide version, environment, and optionally dateStarted/dateFinished'
   ],
   tags: {
-    destructive: false
+    destructive: true
   }
 })
   .input(

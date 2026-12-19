@@ -223,7 +223,7 @@ export let manageTemplateVersion = SlateTool.create(spec, {
     'For action "update", provide templateId, versionId, and at least one editable field.'
   ],
   tags: {
-    destructive: false,
+    destructive: true,
     readOnly: false
   }
 })

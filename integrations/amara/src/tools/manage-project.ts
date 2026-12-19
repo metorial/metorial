@@ -11,7 +11,10 @@ export let manageProject = SlateTool.create(spec, {
     'To create: provide teamSlug, name, and slug.',
     'To update: provide teamSlug, projectSlug, and the fields to change.',
     'To delete: provide teamSlug, projectSlug, and set "remove" to true.'
-  ]
+  ],
+  tags: {
+    destructive: true
+  }
 })
   .input(
     z.object({

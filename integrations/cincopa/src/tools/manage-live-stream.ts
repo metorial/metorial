@@ -12,7 +12,10 @@ export let manageLiveStream = SlateTool.create(spec, {
     'Use action "list" to get all live streams.',
     'Use action "create" with an optional name and description.',
     'Use action "start", "stop", "reset", or "delete" with a streamId.'
-  ]
+  ],
+  tags: {
+    destructive: true
+  }
 })
   .input(
     z.object({

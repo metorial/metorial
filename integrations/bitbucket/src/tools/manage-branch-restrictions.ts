@@ -71,7 +71,10 @@ let buildRestrictionBody = (input: {
 export let manageBranchRestrictionsTool = SlateTool.create(spec, {
   name: 'Manage Branch Restrictions',
   key: 'manage_branch_restrictions',
-  description: `List, get, create, update, or delete branch restriction rules. These rules enforce push restrictions and merge checks for matching branches.`
+  description: `List, get, create, update, or delete branch restriction rules. These rules enforce push restrictions and merge checks for matching branches.`,
+  tags: {
+    destructive: true
+  }
 })
   .input(
     z.object({

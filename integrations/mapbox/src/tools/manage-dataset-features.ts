@@ -25,7 +25,7 @@ export let manageDatasetFeaturesTool = SlateTool.create(spec, {
     'Feature IDs must be unique within a dataset.'
   ],
   tags: {
-    destructive: false
+    destructive: true
   }
 })
   .input(

@@ -10,7 +10,10 @@ export let manageEnvironment = SlateTool.create(spec, {
   instructions: [
     'Promoting a sandbox environment replaces the current primary environment.',
     'The primary environment cannot be deleted.'
-  ]
+  ],
+  tags: {
+    destructive: true
+  }
 })
   .input(
     z.object({

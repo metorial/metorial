@@ -11,7 +11,8 @@ export let manageCallerId = SlateTool.create(spec, {
 - **create_unverified**: Initiate a phone verification process (you'll receive a call with a PIN).
 - **verify**: Submit the PIN to complete verification of an unverified caller ID.
 - **update**: Rename an existing caller ID.
-- **delete**: Remove a caller ID.`
+- **delete**: Remove a caller ID.`,
+  tags: { destructive: true }
 })
   .input(
     z.object({

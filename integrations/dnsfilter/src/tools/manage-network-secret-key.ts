@@ -9,7 +9,8 @@ export let manageNetworkSecretKey = SlateTool.create(spec, {
   description: `Generate, rotate, or revoke a network's secret key used for agent authentication.
 - **generate**: Creates a new secret key for the network.
 - **rotate**: Replaces the existing secret key with a new one.
-- **revoke**: Removes the secret key entirely.`
+- **revoke**: Removes the secret key entirely.`,
+  tags: { destructive: true }
 })
   .input(
     z.object({

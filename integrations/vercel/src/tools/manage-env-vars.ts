@@ -13,7 +13,10 @@ export let manageEnvVarsTool = SlateTool.create(spec, {
     'Use action "create" to add a new environment variable (use upsert to update if it already exists).',
     'Use action "update" to modify an existing environment variable by its ID.',
     'Use action "delete" to remove an environment variable by its ID.'
-  ]
+  ],
+  tags: {
+    destructive: true
+  }
 })
   .input(
     z.object({

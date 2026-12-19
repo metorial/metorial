@@ -41,7 +41,8 @@ export let manageBulkJob = SlateTool.create(spec, {
     'Use "status" to check progress of a running job.',
     'Use "results" to download extracted data from a completed job.'
   ],
-  constraints: ['Bulk job names must be unique within your account.']
+  constraints: ['Bulk job names must be unique within your account.'],
+  tags: { destructive: true }
 })
   .input(
     z.object({

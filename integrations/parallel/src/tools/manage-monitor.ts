@@ -16,7 +16,7 @@ Use the monitor ID from the **Create Monitor** tool.`,
     'Use action "get_events" to retrieve detected events for a monitor.'
   ],
   tags: {
-    destructive: false
+    destructive: true
   }
 })
   .input(

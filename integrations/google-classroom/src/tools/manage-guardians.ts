@@ -45,7 +45,7 @@ export let manageGuardians = SlateTool.create(spec, {
     'Use action "remove" to remove an existing guardian.'
   ],
   tags: {
-    destructive: false
+    destructive: true
   }
 })
   .scopes(googleClassroomActionScopes.manageGuardians)

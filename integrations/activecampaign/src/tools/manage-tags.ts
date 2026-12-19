@@ -9,7 +9,7 @@ export let manageTags = SlateTool.create(spec, {
   key: 'manage_tags',
   description: `Creates, updates, deletes, or lists tags. Tags can be of type "contact" or "template". Use this to manage tag definitions — to add/remove tags from contacts, use the Manage Contact Tags tool instead.`,
   tags: {
-    destructive: false,
+    destructive: true,
     readOnly: false
   }
 })

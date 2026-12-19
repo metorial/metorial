@@ -58,7 +58,7 @@ export let managePermissions = SlateTool.create(spec, {
     'Set **action** to "delete" to revoke a specific permission by its ID.'
   ],
   tags: {
-    destructive: false,
+    destructive: true,
     readOnly: false
   }
 })

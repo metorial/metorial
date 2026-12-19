@@ -21,7 +21,7 @@ Fulfillments track delivery of specific line items and optional tracking informa
     'fulfillmentData should match the Wix Order Fulfillments API fulfillment object, including lineItems and optional trackingInfo.',
     'Use list first when you need existing fulfillment IDs for update or delete.'
   ],
-  tags: { destructive: false, readOnly: false }
+  tags: { destructive: true, readOnly: false }
 })
   .input(
     z.object({

@@ -14,6 +14,7 @@ export let manageFunction = SlateTool.create(spec, {
     'To delete, provide functionId and set action to "delete".'
   ],
   tags: {
+    destructive: true,
     readOnly: false
   }
 })

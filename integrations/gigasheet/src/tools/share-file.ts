@@ -6,7 +6,8 @@ import { spec } from '../spec';
 export let shareFile = SlateTool.create(spec, {
   name: 'Share File',
   key: 'share_file',
-  description: `Share a Gigasheet file with other users via email, or create a live share link that produces CSV data. Supports setting permissions and managing live shares.`
+  description: `Share a Gigasheet file with other users via email, or create a live share link that produces CSV data. Supports setting permissions and managing live shares.`,
+  tags: { destructive: true }
 })
   .input(
     z.object({

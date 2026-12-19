@@ -11,7 +11,7 @@ export let managePipeline = SlateTool.create(spec, {
   instructions: [
     'Use Get Candidate to discover placement IDs. Use Get Job Offer to discover pipeline stage IDs and List Disqualify Reasons for a required reason. Hiring stages may require workLocationId or openingId. These changes can run configured recruiting automations; use an appropriate account and permissions.'
   ],
-  tags: { readOnly: false }
+  tags: { destructive: true, readOnly: false }
 })
   .input(
     z.object({

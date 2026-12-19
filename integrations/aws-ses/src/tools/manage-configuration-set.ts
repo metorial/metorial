@@ -9,7 +9,7 @@ export let manageConfigurationSet = SlateTool.create(spec, {
   key: 'manage_configuration_set',
   description: `Create, retrieve, delete, or list SES configuration sets. Configuration sets control delivery options, reputation monitoring, click/open tracking, and suppression behavior for emails. You can also update individual options (sending, reputation, tracking, suppression) on an existing set.`,
   tags: {
-    destructive: false,
+    destructive: true,
     readOnly: false
   }
 })

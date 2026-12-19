@@ -18,7 +18,7 @@ export let manageTable = SlateTool.create(spec, {
   key: 'manage_table',
   description: `Create, retrieve, list, or delete tables within a Snowflake database and schema. When creating, define columns with their data types. For complex table alterations, use the Execute SQL tool with ALTER TABLE statements.`,
   tags: {
-    destructive: false,
+    destructive: true,
     readOnly: false
   }
 })

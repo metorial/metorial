@@ -14,7 +14,7 @@ Use **action "create"** to define a new geofence with coordinates and radius, **
     'For "delete", only geofenceId is needed.'
   ],
   tags: {
-    destructive: false,
+    destructive: true,
     readOnly: false
   }
 })

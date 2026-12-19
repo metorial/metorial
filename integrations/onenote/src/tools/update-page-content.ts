@@ -11,7 +11,8 @@ export let updatePageContent = SlateTool.create(spec, {
     'Use the Get Page tool with includeContent=true to retrieve the page HTML with element IDs first.',
     'The target field should reference a page element by its data-id attribute, e.g. "#my-div" or "body" or "title".',
     'The content field contains HTML to insert/replace/append.'
-  ]
+  ],
+  tags: { destructive: true }
 })
   .input(
     z.object({

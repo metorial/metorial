@@ -8,7 +8,7 @@ export let manageLabels = SlateTool.create(spec, {
   key: 'manage_labels',
   description: `Create, update, or delete labels. Labels are used to organize and filter stories and epics.`,
   tags: {
-    destructive: false,
+    destructive: true,
     readOnly: false
   }
 })

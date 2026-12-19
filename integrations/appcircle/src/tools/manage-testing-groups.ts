@@ -14,7 +14,10 @@ export let manageTestingGroups = SlateTool.create(spec, {
     'Use action "delete" to delete a testing group.',
     'Use action "add_testers" to add tester emails to a group.',
     'Use action "remove_testers" to remove testers from a group.'
-  ]
+  ],
+  tags: {
+    destructive: true
+  }
 })
   .input(
     z.object({

@@ -9,7 +9,7 @@ export let manageRolesTool = SlateTool.create(spec, {
   key: 'manage_roles',
   description: `Create, update, delete, or list roles. Roles define sets of permissions that can be assigned to users for role-based access control (RBAC).`,
   tags: {
-    destructive: false
+    destructive: true
   }
 })
   .input(

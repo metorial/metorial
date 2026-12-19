@@ -19,7 +19,7 @@ Retrievals can be scoped to a specific partition. Deleting a partition **irrever
     'Deleting a partition is irreversible and removes all associated data.'
   ],
   tags: {
-    destructive: false,
+    destructive: true,
     readOnly: false
   }
 })

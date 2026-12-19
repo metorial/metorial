@@ -15,7 +15,10 @@ export let manageBackup = SlateTool.create(spec, {
     'Use action "update" to protect or unprotect a backup.',
     'Use action "delete" to permanently remove a backup.',
     'To restore a backup, use the Create Branch tool with the backupId parameter.'
-  ]
+  ],
+  tags: {
+    destructive: true
+  }
 })
   .input(
     z.object({

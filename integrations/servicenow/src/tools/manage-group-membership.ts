@@ -7,7 +7,8 @@ import { spec } from '../spec';
 export let manageGroupMembership = SlateTool.create(spec, {
   name: 'Manage Group Membership',
   key: 'manage_group_membership',
-  description: `Add or remove users from ServiceNow groups. List current group members, add a user to a group, or remove a user from a group.`
+  description: `Add or remove users from ServiceNow groups. List current group members, add a user to a group, or remove a user from a group.`,
+  tags: { destructive: true }
 })
   .input(
     z.object({

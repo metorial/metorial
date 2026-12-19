@@ -6,7 +6,10 @@ import { spec } from '../spec';
 export let manageApplication = SlateTool.create(spec, {
   name: 'Manage Applications',
   key: 'manage_application',
-  description: `Create, list, retrieve, update, or delete application definitions. Applications represent target websites/services that can have authentication flows and identities configured for automated login.`
+  description: `Create, list, retrieve, update, or delete application definitions. Applications represent target websites/services that can have authentication flows and identities configured for automated login.`,
+  tags: {
+    destructive: true
+  }
 })
   .input(
     z.object({

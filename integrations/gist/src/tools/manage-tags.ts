@@ -7,7 +7,8 @@ import { spec } from '../spec';
 export let manageTags = SlateTool.create(spec, {
   name: 'Manage Tags',
   key: 'manage_tags',
-  description: `Create, delete, or list tags. Also apply or remove tags from contacts in bulk. Tag names are case-insensitive and automatically de-duplicated.`
+  description: `Create, delete, or list tags. Also apply or remove tags from contacts in bulk. Tag names are case-insensitive and automatically de-duplicated.`,
+  tags: { destructive: true }
 })
   .input(
     z.object({

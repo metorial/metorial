@@ -13,7 +13,7 @@ export let manageTopic = SlateTool.create(spec, {
     'To delete, provide topicId and set action to "delete".'
   ],
   tags: {
-    destructive: false
+    destructive: true
   }
 })
   .input(

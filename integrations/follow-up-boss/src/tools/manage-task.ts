@@ -14,7 +14,7 @@ export let manageTask = SlateTool.create(spec, {
     'To delete, set "delete" to true with a taskId.'
   ],
   tags: {
-    destructive: false
+    destructive: true
   }
 })
   .input(

@@ -14,7 +14,7 @@ export let manageScheduler = SlateTool.create(spec, {
     'startTime and endTime must be Unix timestamps in seconds'
   ],
   tags: {
-    destructive: false
+    destructive: true
   }
 })
   .input(

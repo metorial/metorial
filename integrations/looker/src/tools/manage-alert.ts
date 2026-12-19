@@ -312,7 +312,10 @@ export let manageAlert = SlateTool.create(spec, {
     'To create: set action to "create" with either dashboardElementId or both lookmlDashboardId and lookmlLinkId, plus comparisonType, threshold, cron, fieldTitle, fieldName, and destinations.',
     'To update: set action to "update" with alertId and at least one field to change. Looker applies owner, disabled, public, threshold, and enhancement-only updates selectively; other changes replace the complete alert definition while preserving omitted values.',
     'To permanently delete: set action to "delete" with alertId.'
-  ]
+  ],
+  tags: {
+    destructive: true
+  }
 })
   .input(
     z.object({

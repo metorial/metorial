@@ -30,7 +30,7 @@ export let manageFiles = SlateTool.create(spec, {
     'To **delete**, provide the fileId.'
   ],
   tags: {
-    destructive: false,
+    destructive: true,
     readOnly: false
   }
 })

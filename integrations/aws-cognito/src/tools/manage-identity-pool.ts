@@ -21,7 +21,8 @@ export let manageIdentityPool = SlateTool.create(spec, {
   instructions: [
     'Identity pool IDs follow the format "region:uuid" (e.g., us-east-1:12345678-1234-1234-1234-123456789012).',
     'When updating, identityPoolId, identityPoolName, and allowUnauthenticatedIdentities are all required.'
-  ]
+  ],
+  tags: { destructive: true }
 })
   .input(
     z.object({

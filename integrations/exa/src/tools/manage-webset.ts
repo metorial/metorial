@@ -298,7 +298,7 @@ export let cancelWebsetTool = SlateTool.create(spec, {
   key: 'cancel_webset',
   description: `Cancel all running operations on a Webset, including active searches and enrichments.`,
   tags: {
-    destructive: false
+    destructive: true
   }
 })
   .input(

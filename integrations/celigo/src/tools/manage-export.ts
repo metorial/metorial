@@ -19,7 +19,10 @@ export let manageExport = SlateTool.create(spec, {
 Use **action** to specify the operation. For "create" and "update", provide the export configuration in **exportData**.`,
   instructions: [
     'The export data structure varies by type and connected application. Refer to the Celigo API docs for type-specific fields.'
-  ]
+  ],
+  tags: {
+    destructive: true
+  }
 })
   .input(
     z.object({

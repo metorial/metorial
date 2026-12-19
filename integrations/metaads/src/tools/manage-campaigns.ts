@@ -235,7 +235,7 @@ export let updateCampaign = SlateTool.create(spec, {
   key: 'update_campaign',
   description: `Update an existing campaign's settings including name, status, budget, and bid strategy. Only provided fields will be updated.`,
   tags: {
-    destructive: false
+    destructive: true
   }
 })
   .input(

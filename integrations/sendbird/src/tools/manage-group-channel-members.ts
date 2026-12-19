@@ -8,7 +8,7 @@ export let manageGroupChannelMembers = SlateTool.create(spec, {
   key: 'manage_group_channel_members',
   description: `Invite users to or remove users from a group channel. Also supports listing current members with read/delivery receipt information.`,
   tags: {
-    destructive: false,
+    destructive: true,
     readOnly: false
   }
 })

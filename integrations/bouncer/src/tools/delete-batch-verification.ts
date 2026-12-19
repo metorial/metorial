@@ -11,7 +11,7 @@ export let deleteBatchVerification = SlateTool.create(spec, {
   instructions: [
     'Download any results you need with get_batch_results before deleting the batch.'
   ],
-  tags: { readOnly: false }
+  tags: { readOnly: false, destructive: true }
 })
   .input(
     z.object({

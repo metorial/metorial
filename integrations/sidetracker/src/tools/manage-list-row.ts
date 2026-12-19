@@ -11,7 +11,10 @@ export let manageListRow = SlateTool.create(spec, {
     'To add a row, provide listId and rowData.',
     'To update a row, provide listId, rowId, and rowData.',
     'To delete a row, provide listId and either rowId or sessionId.'
-  ]
+  ],
+  tags: {
+    destructive: true
+  }
 })
   .input(
     z.object({

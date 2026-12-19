@@ -10,7 +10,7 @@ export let manageNotes = SlateTool.create(spec, {
   description: `List, create, update, or delete notes associated with a CRM record.
 Set **action** to "list" to get notes, "create" to add a new note, "update" to edit a note, or "delete" to remove a note.`,
   tags: {
-    destructive: false
+    destructive: true
   }
 })
   .input(

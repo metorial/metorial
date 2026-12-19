@@ -24,7 +24,8 @@ export let manageIntegrations = SlateTool.create(spec, {
     'To list integrations, set action to "list".',
     'To create, provide the full integration configuration object.',
     'To execute, provide the integrationId of an existing integration.'
-  ]
+  ],
+  tags: { destructive: true }
 })
   .input(
     z.object({

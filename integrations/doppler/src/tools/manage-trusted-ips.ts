@@ -18,7 +18,7 @@ export let manageTrustedIps = SlateTool.create(spec, {
     'IP ranges must be in CIDR notation.'
   ],
   tags: {
-    destructive: false,
+    destructive: true,
     readOnly: false
   }
 })

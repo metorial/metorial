@@ -75,7 +75,7 @@ export let manageColumns = SlateTool.create(spec, {
     'Use manage_list_items instead when the user wants to set or change the value of a column on a specific list item.'
   ],
   tags: {
-    destructive: false,
+    destructive: true,
     readOnly: false
   }
 })

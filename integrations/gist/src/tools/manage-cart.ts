@@ -7,7 +7,10 @@ import { spec } from '../spec';
 export let manageCart = SlateTool.create(spec, {
   name: 'Manage E-Commerce Cart',
   key: 'manage_cart',
-  description: `Create, update, or delete an e-commerce shopping cart in Gist. Carts track line items and checkout URLs to power abandoned cart automations.`
+  description: `Create, update, or delete an e-commerce shopping cart in Gist. Carts track line items and checkout URLs to power abandoned cart automations.`,
+  tags: {
+    destructive: true
+  }
 })
   .input(
     z.object({

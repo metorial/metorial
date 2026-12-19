@@ -15,7 +15,10 @@ export let manageEdgeConfigTool = SlateTool.create(spec, {
     'Use action "delete" to delete an Edge Config store.',
     'Use action "get_items" to read all items from an Edge Config store.',
     'Use action "update_items" to create, update, or delete items in an Edge Config store.'
-  ]
+  ],
+  tags: {
+    destructive: true
+  }
 })
   .input(
     z.object({

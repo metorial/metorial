@@ -52,7 +52,7 @@ export let manageTrigger = SlateTool.create(spec, {
     'The "revert" action undoes workspace changes to a specific trigger.'
   ],
   tags: {
-    destructive: false,
+    destructive: true,
     readOnly: false
   }
 })

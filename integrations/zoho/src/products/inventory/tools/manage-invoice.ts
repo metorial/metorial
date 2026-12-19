@@ -23,7 +23,7 @@ Use without an **invoiceId** to create, or with one to update. Use **action** to
     'Use the action field to transition invoice status (mark_sent, void) or email it.'
   ],
   tags: {
-    destructive: false,
+    destructive: true,
     readOnly: false
   }
 })

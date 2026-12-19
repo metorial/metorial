@@ -12,7 +12,8 @@ export let manageBuildpacks = SlateTool.create(spec, {
     'Use "list" before "update" if you need to preserve existing buildpack order.',
     'The "update" action replaces the full buildpack installation list with the provided buildpacks.',
     'Buildpacks can be registry names, URLs, or Heroku buildpack URNs accepted by Heroku.'
-  ]
+  ],
+  tags: { destructive: true }
 })
   .input(
     z.object({

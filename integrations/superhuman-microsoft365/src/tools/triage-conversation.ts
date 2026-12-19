@@ -15,7 +15,7 @@ export let triageConversation = SlateTool.create(spec, {
     'Large threads trigger many Graph calls; consider scope before running destructive actions.'
   ],
   tags: {
-    destructive: false,
+    destructive: true,
     readOnly: false
   }
 })

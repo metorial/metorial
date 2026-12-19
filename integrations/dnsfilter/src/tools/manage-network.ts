@@ -9,7 +9,8 @@ export let manageNetwork = SlateTool.create(spec, {
   description: `Create, update, or delete a network (site) in DNSFilter. Networks represent physical or logical sites whose DNS traffic is filtered.
 - **Create**: provide a name and optional settings (policy, IP addresses).
 - **Update**: provide networkId and fields to change.
-- **Delete**: provide networkId and set action to "delete".`
+- **Delete**: provide networkId and set action to "delete".`,
+  tags: { destructive: true }
 })
   .input(
     z.object({

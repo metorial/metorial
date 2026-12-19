@@ -8,7 +8,7 @@ export let manageTeams = SlateTool.create(spec, {
   key: 'manage_teams',
   description: `List, create, update, or delete teams. Also supports adding or removing team members. Use the "action" field to specify the operation.`,
   tags: {
-    destructive: false,
+    destructive: true,
     readOnly: false
   }
 })

@@ -6,7 +6,10 @@ import { spec } from '../spec';
 export let manageEnvGroups = SlateTool.create(spec, {
   name: 'Manage Environment Groups',
   key: 'manage_env_groups',
-  description: `Manage Render environment groups — shared sets of environment variables that can be linked to multiple services. Supports **list**, **get**, **create**, **update**, **delete**, **link_service**, **unlink_service**, **set_var**, and **delete_var** actions.`
+  description: `Manage Render environment groups — shared sets of environment variables that can be linked to multiple services. Supports **list**, **get**, **create**, **update**, **delete**, **link_service**, **unlink_service**, **set_var**, and **delete_var** actions.`,
+  tags: {
+    destructive: true
+  }
 })
   .input(
     z.object({

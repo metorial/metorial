@@ -14,7 +14,7 @@ export let manageLabels = SlateTool.create(spec, {
   key: 'mail_manage_labels',
   description: `List, create, update, or delete email labels in a Zoho Mail account. Labels are used to categorize and filter emails. To apply or remove labels from emails, use the **Update Email** tool.`,
   tags: {
-    destructive: false,
+    destructive: true,
     readOnly: false
   }
 })

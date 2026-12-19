@@ -41,7 +41,7 @@ export let manageMessages = SlateTool.create(spec, {
     'Use action "bulk_delete" to delete multiple messages at once (2-100 messages, must be less than 14 days old).'
   ],
   tags: {
-    destructive: false,
+    destructive: true,
     readOnly: false
   }
 })

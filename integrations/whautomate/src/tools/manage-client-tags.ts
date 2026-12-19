@@ -8,7 +8,7 @@ export let manageClientTags = SlateTool.create(spec, {
   key: 'manage_client_tags',
   description: `Add or remove tags on a client. Tags enable segmentation and can trigger automation workflows. You can also create, list, and delete tag definitions.`,
   tags: {
-    destructive: false,
+    destructive: true,
     readOnly: false
   }
 })

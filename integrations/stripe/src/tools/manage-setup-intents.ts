@@ -25,7 +25,7 @@ export let manageSetupIntents = SlateTool.create(spec, {
     'Use confirm with a paymentMethodId when the customer has selected a payment method.'
   ],
   tags: {
-    destructive: false,
+    destructive: true,
     readOnly: false
   }
 })

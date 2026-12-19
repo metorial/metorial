@@ -10,7 +10,10 @@ export let manageMeetingRequest = SlateTool.create(spec, {
   instructions: [
     'To list requests, set action to list. Optionally filter by state or meeting type.',
     'To delete or remind, provide the requestId and set the corresponding action.'
-  ]
+  ],
+  tags: {
+    destructive: true
+  }
 })
   .input(
     z.object({

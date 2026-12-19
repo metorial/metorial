@@ -23,7 +23,8 @@ Use this to populate dictionaries with domain-specific entities for enhanced ent
   ],
   constraints: [
     'Free accounts: max 50 entries total. Paid plans: up to 10,000 total entries across all dictionaries.'
-  ]
+  ],
+  tags: { destructive: true }
 })
   .input(
     z.object({

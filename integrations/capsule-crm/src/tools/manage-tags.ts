@@ -10,7 +10,8 @@ export let manageTags = SlateTool.create(spec, {
   instructions: [
     'Set the action to "list" to retrieve tags, "create" to add a new tag, "update" to rename a tag, or "delete" to remove a tag.',
     'The entityType determines which record type the tag applies to: "parties", "opportunities", or "kases" (projects).'
-  ]
+  ],
+  tags: { destructive: true }
 })
   .input(
     z.object({

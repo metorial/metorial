@@ -18,6 +18,7 @@ export let cancelCrawlTool = SlateTool.create(spec, {
   description: `Cancel a running Firecrawl crawl job.`,
   instructions: ['Provide the crawlId returned by Crawl Website.'],
   tags: {
+    destructive: true,
     readOnly: false
   }
 })

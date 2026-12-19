@@ -28,7 +28,7 @@ export let manageWebhooks = SlateTool.create(spec, {
     'Use action "delete" to permanently remove a webhook.'
   ],
   tags: {
-    destructive: false,
+    destructive: true,
     readOnly: false
   }
 })

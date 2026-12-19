@@ -8,7 +8,7 @@ export let manageContactTags = SlateTool.create(spec, {
   key: 'manage_contact_tags',
   description: `Add or remove tags on a contact. Tags enable segmentation and can trigger automation workflows. You can also create, list, and delete tag definitions.`,
   tags: {
-    destructive: false,
+    destructive: true,
     readOnly: false
   }
 })

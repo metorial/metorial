@@ -8,7 +8,7 @@ export let manageSendingDomain = SlateTool.create(spec, {
   key: 'manage_sending_domain',
   description: `List, create, retrieve, or delete sending domains. Domains must be verified via DNS before you can send emails. Each domain requires a compliance check after DNS verification.`,
   tags: {
-    destructive: false,
+    destructive: true,
     readOnly: false
   }
 })

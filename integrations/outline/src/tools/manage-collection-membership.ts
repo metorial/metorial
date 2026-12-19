@@ -8,7 +8,10 @@ export const manageCollectionMembership = SlateTool.create(spec, {
   name: 'Manage Collection Membership',
   key: 'manage_collection_membership',
   description:
-    'Grant or remove collection access for a user or group, or list native user/group membership records for exact permission readback.'
+    'Grant or remove collection access for a user or group, or list native user/group membership records for exact permission readback.',
+  tags: {
+    destructive: true
+  }
 })
   .input(
     z.object({

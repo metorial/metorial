@@ -18,7 +18,10 @@ export const manageIntegration = SlateTool.create(spec, {
   instructions: [
     'Use native snake_case keys such as client_id and client_secret in credentials. Never request sensitive includes.',
     'Update only changes supplied fields. After a timeout read the exact integration before retrying a write.'
-  ]
+  ],
+  tags: {
+    destructive: true
+  }
 })
   .input(
     z.object({

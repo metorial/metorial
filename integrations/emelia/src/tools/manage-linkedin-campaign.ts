@@ -12,7 +12,10 @@ export let manageLinkedInCampaign = SlateTool.create(spec, {
 - **get**: Get details of a specific LinkedIn campaign.
 - **start**: Start a LinkedIn campaign.
 - **pause**: Pause a running LinkedIn campaign.
-- **delete**: Delete a LinkedIn campaign.`
+- **delete**: Delete a LinkedIn campaign.`,
+  tags: {
+    destructive: true
+  }
 })
   .input(
     z.object({

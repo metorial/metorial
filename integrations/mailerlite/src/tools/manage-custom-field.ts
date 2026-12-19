@@ -9,7 +9,7 @@ export let manageCustomField = SlateTool.create(spec, {
   key: 'manage_custom_field',
   description: `Creates, updates, lists, or deletes custom subscriber fields. Custom fields store additional data on subscribers (e.g., name, company, phone). Supported field types are **text**, **number**, and **date**.`,
   tags: {
-    destructive: false,
+    destructive: true,
     readOnly: false
   }
 })

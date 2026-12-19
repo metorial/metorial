@@ -19,7 +19,10 @@ export let manageCollections = SlateTool.create(spec, {
     'Collections list endpoint: 60 requests per minute.',
     'Maximum 15,000 requests per collection (100 if include_html=true).',
     'Maximum 10,000 active collections per account.'
-  ]
+  ],
+  tags: {
+    destructive: true
+  }
 })
   .input(
     z.object({

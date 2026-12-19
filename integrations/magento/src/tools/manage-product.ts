@@ -61,7 +61,7 @@ export let manageProduct = SlateTool.create(spec, {
     'To **delete** a product, set action to "delete" and provide the sku.'
   ],
   tags: {
-    destructive: false,
+    destructive: true,
     readOnly: false
   }
 })

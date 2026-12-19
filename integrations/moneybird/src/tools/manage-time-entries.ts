@@ -41,7 +41,8 @@ export let manageTimeEntries = SlateTool.create(spec, {
   instructions: [
     'For "list", use filter to narrow results (e.g., "state:open", "period:this_month", "contact_id:123", "project_id:456").',
     'For "create", provide startedAt and endedAt in ISO 8601 format.'
-  ]
+  ],
+  tags: { destructive: true }
 })
   .input(
     z.object({

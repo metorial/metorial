@@ -12,7 +12,10 @@ export let manageEventCategories = SlateTool.create(spec, {
     'Use action "create" to create a new category (requires "name").',
     'Use action "update" to rename or toggle a category (requires "eventCategoryId" and "name").',
     'Use action "delete" to remove a category (requires "eventCategoryId").'
-  ]
+  ],
+  tags: {
+    destructive: true
+  }
 })
   .input(
     z.object({

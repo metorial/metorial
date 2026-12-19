@@ -20,7 +20,7 @@ export let controlSearchJob = SlateTool.create(spec, {
     'Use "finalize" to stop a running search and keep available results.',
     'Use "touch" to extend the job artifact lifetime.'
   ],
-  tags: { destructive: false }
+  tags: { destructive: true }
 })
   .input(
     z.object({

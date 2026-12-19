@@ -20,7 +20,7 @@ Use **list** to view existing jobs, **get** to fetch a specific job, **create** 
     'Reports are only available for 60 days after generation.'
   ],
   tags: {
-    destructive: false
+    destructive: true
   }
 })
   .scopes(youtubeAnalyticsActionScopes.manageReportingJobs)

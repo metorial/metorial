@@ -18,7 +18,7 @@
     "typescript": "^5",
     "vitest": "^3.1.2"
   },
-  "version": "0.3.2",
+  "version": "0.3.3",
   "peerDependencies": {
     "@slates/google-push-channels": "1.0.2",
     "@slates/oauth-google": "1.0.9"

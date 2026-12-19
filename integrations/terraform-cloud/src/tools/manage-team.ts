@@ -147,7 +147,8 @@ export let deleteTeamTool = SlateTool.create(spec, {
 export let manageTeamMembersTool = SlateTool.create(spec, {
   name: 'Manage Team Members',
   key: 'manage_team_members',
-  description: `Call list_organizations to select an organization or use the optional configured default. Add or remove users from a team. Users are specified by their Terraform Cloud usernames.`
+  description: `Call list_organizations to select an organization or use the optional configured default. Add or remove users from a team. Users are specified by their Terraform Cloud usernames.`,
+  tags: { destructive: true }
 })
   .input(
     z.object({

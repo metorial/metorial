@@ -21,7 +21,7 @@ export let manageTask = SlateTool.create(spec, {
   description: `Create, update, or delete a task under a project in Toggl Track. Tasks provide granular categorization within projects. Requires a paid plan.
 To **create**: provide a projectId and name. To **update**: provide a projectId, taskId, and fields to change. To **delete**: provide both IDs and set \`delete\` to true.`,
   tags: {
-    destructive: false
+    destructive: true
   }
 })
   .input(

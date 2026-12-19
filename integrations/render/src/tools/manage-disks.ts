@@ -6,7 +6,10 @@ import { spec } from '../spec';
 export let manageDisks = SlateTool.create(spec, {
   name: 'Manage Persistent Disks',
   key: 'manage_disks',
-  description: `Manage persistent disks on Render services. Supports **list** (disks for a service), **add**, **get**, **update**, **delete**, **list_snapshots**, and **restore_snapshot** actions.`
+  description: `Manage persistent disks on Render services. Supports **list** (disks for a service), **add**, **get**, **update**, **delete**, **list_snapshots**, and **restore_snapshot** actions.`,
+  tags: {
+    destructive: true
+  }
 })
   .input(
     z.object({

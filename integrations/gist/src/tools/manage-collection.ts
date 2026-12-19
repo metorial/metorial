@@ -13,7 +13,10 @@ import { spec } from '../spec';
 export let manageCollection = SlateTool.create(spec, {
   name: 'Manage Collection',
   key: 'manage_collection',
-  description: `Create, update, delete, or list knowledge base collections. Collections organize articles into groups with support for nested parent/child hierarchies and multi-language translations.`
+  description: `Create, update, delete, or list knowledge base collections. Collections organize articles into groups with support for nested parent/child hierarchies and multi-language translations.`,
+  tags: {
+    destructive: true
+  }
 })
   .input(
     z.object({

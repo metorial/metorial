@@ -10,7 +10,7 @@ export let manageUserAliases = SlateTool.create(spec, {
   description: `List, add, or remove email aliases for a user. Aliases allow users to send and receive email from additional addresses within the domain.`,
   tags: {
     readOnly: false,
-    destructive: false
+    destructive: true
   }
 })
   .scopes(googleAdminActionScopes.manageUserAliases)

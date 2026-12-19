@@ -11,7 +11,7 @@ export let deleteToxicityJob = SlateTool.create(spec, {
   instructions: [
     'Download any results you need with get_toxicity_results before deleting the job.'
   ],
-  tags: { readOnly: false }
+  tags: { readOnly: false, destructive: true }
 })
   .input(
     z.object({

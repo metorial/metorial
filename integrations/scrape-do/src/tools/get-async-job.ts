@@ -14,6 +14,7 @@ export let getAsyncJob = SlateTool.create(spec, {
     'Set action to "cancel" to cancel a running job.'
   ],
   tags: {
+    destructive: true,
     readOnly: false
   }
 })

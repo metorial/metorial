@@ -11,7 +11,8 @@ export let manageConnection = SlateTool.create(spec, {
   instructions: [
     'Provide a connectionId and the action to perform.',
     '"verify" tests if the connection credentials are valid with the external service.'
-  ]
+  ],
+  tags: { destructive: true }
 })
   .input(
     z.object({

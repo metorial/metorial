@@ -14,7 +14,7 @@ Only orders in "Reviewing" status can be cancelled for a full refund.`,
     'For "track" and "cancel", provide the orderId.'
   ],
   tags: {
-    destructive: false,
+    destructive: true,
     readOnly: false
   }
 })

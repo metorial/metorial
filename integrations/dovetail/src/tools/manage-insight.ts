@@ -14,7 +14,7 @@ export let manageInsight = SlateTool.create(spec, {
     'To delete, provide the insightId and set action to "delete".'
   ],
   tags: {
-    destructive: false
+    destructive: true
   }
 })
   .input(

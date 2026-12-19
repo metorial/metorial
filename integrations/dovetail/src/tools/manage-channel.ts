@@ -14,7 +14,7 @@ export let manageChannel = SlateTool.create(spec, {
     'To manage topics or add data points, use the dedicated topic/data point tools.'
   ],
   tags: {
-    destructive: false
+    destructive: true
   }
 })
   .input(

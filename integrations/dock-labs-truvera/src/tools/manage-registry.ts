@@ -15,7 +15,7 @@ Also supports revoking and unrevoking credentials within a registry.`,
     'It is recommended to create one registry per credential type.'
   ],
   tags: {
-    destructive: false,
+    destructive: true,
     readOnly: false
   }
 })

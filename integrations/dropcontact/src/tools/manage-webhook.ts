@@ -15,7 +15,7 @@ Only one default webhook URL is allowed per account.`,
     'Use action "delete" to remove the current default webhook URL.'
   ],
   tags: {
-    destructive: false,
+    destructive: true,
     readOnly: false
   }
 })

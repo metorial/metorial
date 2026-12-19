@@ -9,7 +9,7 @@ export let manageAliasTool = SlateTool.create(spec, {
   key: 'manage_alias',
   description: `Create, delete, or list index aliases. Aliases provide alternative names for indices or groups of indices, enabling seamless index switching and multi-index queries.`,
   tags: {
-    destructive: false,
+    destructive: true,
     readOnly: false
   }
 })

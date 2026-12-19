@@ -34,7 +34,10 @@ export let manageSchedule = SlateTool.create(spec, {
     'To create: omit scheduleIdentifier and provide at least a name.',
     'To update: provide scheduleIdentifier and the fields to change.',
     'To delete: provide scheduleIdentifier and set action to "delete".'
-  ]
+  ],
+  tags: {
+    destructive: true
+  }
 })
   .input(
     z.object({

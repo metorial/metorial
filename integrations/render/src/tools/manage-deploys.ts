@@ -6,7 +6,10 @@ import { spec } from '../spec';
 export let manageDeploys = SlateTool.create(spec, {
   name: 'Manage Deployments',
   key: 'manage_deploys',
-  description: `Trigger, cancel, or rollback deployments for a Render service. Trigger deploys optionally for a specific commit or Docker image. Cancel an in-progress deploy or rollback to a previous successful deploy.`
+  description: `Trigger, cancel, or rollback deployments for a Render service. Trigger deploys optionally for a specific commit or Docker image. Cancel an in-progress deploy or rollback to a previous successful deploy.`,
+  tags: {
+    destructive: true
+  }
 })
   .input(
     z.object({

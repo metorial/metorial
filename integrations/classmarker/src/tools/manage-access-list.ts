@@ -18,7 +18,7 @@ export let manageAccessList = SlateTool.create(spec, {
     'Access list operations are exempt from the 30 requests/hour rate limit.'
   ],
   tags: {
-    destructive: false,
+    destructive: true,
     readOnly: false
   }
 })

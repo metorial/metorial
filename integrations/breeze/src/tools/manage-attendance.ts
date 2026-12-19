@@ -6,7 +6,8 @@ import { spec } from '../spec';
 export let manageAttendance = SlateTool.create(spec, {
   name: 'Manage Attendance',
   key: 'manage_attendance',
-  description: `Check a person in or out of an event instance, or remove their attendance record. Supports recording arrival (check-in) and departure (check-out) timestamps.`
+  description: `Check a person in or out of an event instance, or remove their attendance record. Supports recording arrival (check-in) and departure (check-out) timestamps.`,
+  tags: { destructive: true }
 })
   .input(
     z.object({

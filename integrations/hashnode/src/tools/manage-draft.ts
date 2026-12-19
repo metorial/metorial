@@ -14,7 +14,10 @@ export let manageDraft = SlateTool.create(spec, {
 - **publish**: Publish an existing draft as a live blog post.`,
   instructions: [
     'Draft access depends on the authenticated author or publication role and Pro entitlement. Removal is soft deletion and does not erase associated history.'
-  ]
+  ],
+  tags: {
+    destructive: true
+  }
 })
   .input(
     z.object({

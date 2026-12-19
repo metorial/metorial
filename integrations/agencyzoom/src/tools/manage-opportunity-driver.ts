@@ -8,7 +8,7 @@ export let manageOpportunityDriver = SlateTool.create(spec, {
   key: 'manage_opportunity_driver',
   description: `Add, update, or remove a driver on an opportunity in AgencyZoom. Manage driver details such as name, birthday, gender, marital status, and license number for auto insurance opportunities.`,
   tags: {
-    destructive: false,
+    destructive: true,
     readOnly: false
   }
 })

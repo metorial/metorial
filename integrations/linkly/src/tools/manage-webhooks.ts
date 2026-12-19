@@ -14,7 +14,7 @@ export let manageWebhooks = SlateTool.create(spec, {
     'When deleting, provide the webhookId to remove.'
   ],
   tags: {
-    destructive: false,
+    destructive: true,
     readOnly: false
   }
 })

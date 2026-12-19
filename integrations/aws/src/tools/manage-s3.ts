@@ -84,7 +84,7 @@ export let manageS3Tool = SlateTool.create(spec, {
     'Use operation "copy_object" to copy an object. Provide "sourceBucket", "sourceKey", "destinationBucket", and "destinationKey".'
   ],
   tags: {
-    destructive: false,
+    destructive: true,
     readOnly: false
   }
 })

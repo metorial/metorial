@@ -15,7 +15,7 @@ export let managePredictions = SlateTool.create(spec, {
     'To **cancel** (refund all points), set endStatus to "CANCELED".'
   ],
   tags: {
-    destructive: false
+    destructive: true
   }
 })
   .input(

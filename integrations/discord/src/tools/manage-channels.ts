@@ -119,7 +119,7 @@ export let manageChannels = SlateTool.create(spec, {
     'Use action **"delete"** with a channelId to permanently delete a channel. This cannot be undone.'
   ],
   tags: {
-    destructive: false,
+    destructive: true,
     readOnly: false
   }
 })

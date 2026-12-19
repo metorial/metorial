@@ -14,7 +14,7 @@ export let manageConversation = SlateTool.create(spec, {
     'To export, provide projectId, sessionId, and set action to "export".'
   ],
   tags: {
-    destructive: false
+    destructive: true
   }
 })
   .input(

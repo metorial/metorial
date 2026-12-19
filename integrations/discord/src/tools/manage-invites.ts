@@ -42,7 +42,7 @@ export let manageInvites = SlateTool.create(spec, {
   key: 'manage_invites',
   description: `List, create, or delete Discord invites. Invites allow users to join a guild via a shareable link. You can list invites for a specific channel or an entire guild, create new invites for a channel, or delete existing invites by code.`,
   tags: {
-    destructive: false,
+    destructive: true,
     readOnly: false
   }
 })

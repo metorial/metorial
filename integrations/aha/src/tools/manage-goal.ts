@@ -26,7 +26,7 @@ export let manageGoal = SlateTool.create(spec, {
     'To **delete** a goal, set action to "delete" and provide the goalId.'
   ],
   tags: {
-    destructive: false
+    destructive: true
   }
 })
   .input(

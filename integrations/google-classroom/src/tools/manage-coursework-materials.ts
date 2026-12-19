@@ -55,7 +55,7 @@ export let manageCourseworkMaterials = SlateTool.create(spec, {
   key: 'manage_coursework_materials',
   description: `Create, list, update, or delete coursework materials in a Google Classroom course. Materials are educational resources (links, Drive files, videos) shared with students without requiring submission.`,
   tags: {
-    destructive: false
+    destructive: true
   }
 })
   .scopes(googleClassroomActionScopes.manageCourseworkMaterials)

@@ -39,7 +39,10 @@ export let manageOnlineMeeting = SlateTool.create(spec, {
     'For getting or deleting, provide meetingId.',
     'For updating, provide meetingId and the fields to update.',
     'Microsoft Teams cannot list every meeting. Use action "list" with joinWebUrl or joinMeetingId to look a meeting up.'
-  ]
+  ],
+  tags: {
+    destructive: true
+  }
 })
   .scopes(microsoftTeamsActionScopes.manageOnlineMeeting)
   .authMethods(graphAuthMethodKeys)

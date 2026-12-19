@@ -14,7 +14,7 @@ export let manageNote = SlateTool.create(spec, {
     'To delete a note, provide the noteId and set action to "delete".'
   ],
   tags: {
-    destructive: false
+    destructive: true
   }
 })
   .input(

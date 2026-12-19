@@ -12,7 +12,10 @@ export let manageKnowledgeBase = SlateTool.create(spec, {
     'Use operation "get" to retrieve a knowledge base by ID.',
     'Use operation "update" to modify an existing knowledge base.',
     'Use operation "delete" to remove a knowledge base.'
-  ]
+  ],
+  tags: {
+    destructive: true
+  }
 })
   .input(
     z.object({

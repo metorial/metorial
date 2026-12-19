@@ -11,7 +11,10 @@ export let manageTeamMember = SlateTool.create(spec, {
     'For "add": provide username and optionally role (defaults to contributor).',
     'For "update": provide username and the new role.',
     'For "remove": only username is needed.'
-  ]
+  ],
+  tags: {
+    destructive: true
+  }
 })
   .input(
     z.object({

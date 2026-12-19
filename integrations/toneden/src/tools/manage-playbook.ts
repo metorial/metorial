@@ -21,7 +21,10 @@ Each playbook campaign can contain subcampaigns of type ad, attachment, link, or
   instructions: [
     'A templateId is required when creating a playbook campaign to specify which playbook template to use.',
     'Subcampaigns define the individual components (ads, links, attachments) within the playbook.'
-  ]
+  ],
+  tags: {
+    destructive: true
+  }
 })
   .input(
     z.object({

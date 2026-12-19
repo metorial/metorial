@@ -9,7 +9,10 @@ export let manageIdentity = SlateTool.create(spec, {
   description: `Create, list, retrieve, update, or delete identities. Identities store user credentials (username/password, authenticator secrets, custom fields) for automated login flows on target applications.`,
   constraints: [
     'Credentials are stored securely and not returned in standard get/list responses. Use the getCredentials option to retrieve them explicitly.'
-  ]
+  ],
+  tags: {
+    destructive: true
+  }
 })
   .input(
     z.object({

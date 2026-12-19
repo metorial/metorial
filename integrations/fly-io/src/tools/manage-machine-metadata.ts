@@ -12,7 +12,8 @@ export let manageMachineMetadata = SlateTool.create(spec, {
     'Use "get" to retrieve all metadata for a machine.',
     'Use "set" to add or update a metadata key-value pair.',
     'Use "delete" to remove a specific metadata key.'
-  ]
+  ],
+  tags: { destructive: true }
 })
   .input(
     z.object({

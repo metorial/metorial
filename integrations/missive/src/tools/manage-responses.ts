@@ -25,7 +25,7 @@ export let manageResponses = SlateTool.create(spec, {
     'When updating attachments, include ALL attachments — the array replaces existing data.'
   ],
   tags: {
-    destructive: false
+    destructive: true
   }
 })
   .input(

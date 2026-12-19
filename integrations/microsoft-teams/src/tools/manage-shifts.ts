@@ -13,7 +13,10 @@ export let manageShifts = SlateTool.create(spec, {
     'Use action "get_schedule" to view the team\'s overall schedule configuration.',
     'Use action "list" to see all shifts.',
     'Use action "create" to add a new shift with start/end times and assigned user.'
-  ]
+  ],
+  tags: {
+    destructive: true
+  }
 })
   .scopes(microsoftTeamsActionScopes.manageShifts)
   .authMethods(graphAuthMethodKeys)

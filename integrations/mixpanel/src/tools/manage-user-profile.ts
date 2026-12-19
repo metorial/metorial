@@ -20,7 +20,7 @@ Provide the desired operation and the corresponding data.`,
     'Use "deleteProfile" to permanently remove the user profile.'
   ],
   tags: {
-    destructive: false,
+    destructive: true,
     readOnly: false
   }
 })

@@ -14,7 +14,7 @@ export let manageTemplates = SlateTool.create(spec, {
   ],
   constraints: ['Maximum 100 templates per server.'],
   tags: {
-    destructive: false,
+    destructive: true,
     readOnly: false
   }
 })

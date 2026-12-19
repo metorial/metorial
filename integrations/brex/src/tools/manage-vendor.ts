@@ -14,7 +14,8 @@ Use this to sync vendor records from other systems into Brex, or manage vendor c
     'To create a vendor, omit vendorId and provide at least the vendor name.',
     'To update a vendor, provide vendorId and the fields to change.',
     'To delete a vendor, provide vendorId and set the delete flag to true.'
-  ]
+  ],
+  tags: { destructive: true }
 })
   .input(
     z.object({

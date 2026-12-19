@@ -1,4 +1,5 @@
 import { createPublicHealthCheck, Slate } from 'slates';
+import { toolCategories } from './categories';
 import { spec } from './spec';
 import {
   adjustInventory,
@@ -140,6 +141,7 @@ export let provider = Slate.create({
     subscriptionEvents,
     loyaltyEvents
   ],
+  toolCategories,
   health: {
     publicCheck: createPublicHealthCheck({
       probes: [

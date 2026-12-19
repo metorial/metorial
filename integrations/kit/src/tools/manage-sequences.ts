@@ -45,7 +45,8 @@ export let manageSequences = SlateTool.create(spec, {
     'Use action=create to create an empty sequence, then use manage_sequence_emails to add email steps.',
     'Use active=false when creating or updating draft/test sequences to prevent accidental delivery.',
     'Use senderEmailAddress for the sequence sending address; emailAddress is reserved for add_subscriber.'
-  ]
+  ],
+  tags: { destructive: true }
 })
   .input(
     z.object({

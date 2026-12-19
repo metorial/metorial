@@ -15,7 +15,10 @@ export let managePassword = SlateTool.create(spec, {
     'Use action "update" to update the name or CIDR restrictions of a password.',
     'Use action "renew" to renew an expiring password.',
     'Use action "delete" to permanently delete a password.'
-  ]
+  ],
+  tags: {
+    destructive: true
+  }
 })
   .input(
     z.object({

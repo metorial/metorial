@@ -10,7 +10,8 @@ export let configureAsyncInvocation = SlateTool.create(spec, {
   instructions: [
     'Use **action** "set" to replace the full config, "update" to patch only supplied fields, "get" to view one qualifier, "list" to view all configs, or "delete" to remove.',
     'Destinations route invocation results to other AWS services for further processing.'
-  ]
+  ],
+  tags: { destructive: true }
 })
   .input(
     z.object({

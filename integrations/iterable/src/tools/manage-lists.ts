@@ -26,7 +26,7 @@ export let manageLists = SlateTool.create(spec, {
   key: 'manage_lists',
   description: `Create, delete, or retrieve lists in Iterable. Lists are used to organize users into segments for campaign targeting and journey entry. Also supports subscribing and unsubscribing users to/from lists.`,
   tags: {
-    destructive: false,
+    destructive: true,
     readOnly: false
   }
 })

@@ -13,7 +13,7 @@ export let managePaymentIntents = SlateTool.create(spec, {
     'Use "manual" capture_method for auth-then-capture flows; use capture action to finalize.'
   ],
   tags: {
-    destructive: false,
+    destructive: true,
     readOnly: false
   }
 })

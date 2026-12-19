@@ -14,7 +14,7 @@ export let manageSnapshotTool = SlateTool.create(spec, {
     'For "create", provide repositoryName and snapshotName, optionally limit to specific indices'
   ],
   tags: {
-    destructive: false,
+    destructive: true,
     readOnly: false
   }
 })

@@ -13,7 +13,8 @@ export let manageSchedules = SlateTool.create(spec, {
     'To create, set operation to "create" and provide templateId, assigneeIds, frequency, startTime, startHour, startMinute, and duration. Occurrence times use the token owner profile timezone.',
     'Creation defaults to description "Scheduled inspection", one assignee completing each occurrence, and no late starts. Override with description, mustComplete, and canLateSubmit.',
     'To delete, set operation to "delete" and provide scheduleId.'
-  ]
+  ],
+  tags: { destructive: true }
 })
   .input(
     z.object({

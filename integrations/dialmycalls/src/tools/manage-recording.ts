@@ -17,7 +17,8 @@ Supports three creation methods:
     'For tts: provide text, gender (M/F), and language (en/es).',
     'For url: provide the fileUrl pointing to an MP3 or WAV file.',
     'For phone: provide the phone number to call for recording.'
-  ]
+  ],
+  tags: { destructive: true }
 })
   .input(
     z.object({

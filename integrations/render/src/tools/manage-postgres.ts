@@ -11,7 +11,10 @@ export let managePostgres = SlateTool.create(spec, {
     'Use action "get" to retrieve database details.',
     'Use "connection_info" to get the connection string and credentials.',
     'Use "export" to trigger a manual backup/export of the database.'
-  ]
+  ],
+  tags: {
+    destructive: true
+  }
 })
   .input(
     z.object({

@@ -17,7 +17,7 @@ A namespace applies to all channels whose name starts with the namespace ID foll
     'The namespace ID is the prefix used in channel names.'
   ],
   tags: {
-    destructive: false,
+    destructive: true,
     readOnly: false
   }
 })

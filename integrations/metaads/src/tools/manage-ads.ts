@@ -172,7 +172,7 @@ export let updateAd = SlateTool.create(spec, {
   key: 'update_ad',
   description: `Update an existing ad's name, status, or creative. Only provided fields will be updated.`,
   tags: {
-    destructive: false
+    destructive: true
   }
 })
   .input(

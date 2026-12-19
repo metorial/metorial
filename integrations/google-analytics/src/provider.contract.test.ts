@@ -39,10 +39,10 @@ describe('google-analytics provider contract', () => {
         { id: 'validate_events', readOnly: true, destructive: false },
         { id: 'get_metadata', readOnly: true, destructive: false },
         { id: 'list_accounts_and_properties', readOnly: true, destructive: false },
-        { id: 'manage_data_streams', readOnly: false, destructive: false },
+        { id: 'manage_data_streams', readOnly: false, destructive: true },
         { id: 'manage_custom_dimensions', readOnly: false, destructive: false },
         { id: 'manage_custom_metrics', readOnly: false, destructive: false },
-        { id: 'manage_key_events', readOnly: false, destructive: false },
+        { id: 'manage_key_events', readOnly: false, destructive: true },
         { id: 'manage_audiences', readOnly: false, destructive: false },
         { id: 'audit_data_access', readOnly: true, destructive: false }
       ],

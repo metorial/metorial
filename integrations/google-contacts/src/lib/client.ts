@@ -1,4 +1,5 @@
 import {
+  assertGooglePeopleResourceName,
   type ContactInput,
   DEFAULT_PERSON_FIELDS,
   googlePeopleApiError,
@@ -7,7 +8,8 @@ import {
 import axios from 'axios';
 
 let api = axios.create({
-  baseURL: 'https://people.googleapis.com/v1/'
+  baseURL: 'https://people.googleapis.com/v1/',
+  allowAbsoluteUrls: false
 });
 
 // Pause between the empty-query warmup and the real search; Google's search cache is lazy.
@@ -40,6 +42,7 @@ export class Client {
     etag: string,
     updatePersonFields: string
   ) {
+    assertGooglePeopleResourceName(resourceName, 'person');
     let body = {
       ...contactData,
       etag
@@ -55,6 +58,7 @@ export class Client {
   }
 
   async deleteContact(resourceName: string) {
+    assertGooglePeopleResourceName(resourceName, 'person');
     await api.delete(`${resourceName}:deleteContact`, {
       headers: this.headers
     });
@@ -93,6 +97,7 @@ export class Client {
   }
 
   async updateContactPhoto(resourceName: string, photoBytes: string) {
+    assertGooglePeopleResourceName(resourceName, 'person');
     try {
       let response = await api.patch(
         `${resourceName}:updateContactPhoto`,
@@ -109,6 +114,7 @@ export class Client {
   }
 
   async deleteContactPhoto(resourceName: string) {
+    assertGooglePeopleResourceName(resourceName, 'person');
     try {
       let response = await api.delete(`${resourceName}:deleteContactPhoto`, {
         params: { personFields: 'names,emailAddresses,photos' },
@@ -183,6 +189,7 @@ export class Client {
   }
 
   async getContactGroup(resourceName: string, maxMembers?: number) {
+    assertGooglePeopleResourceName(resourceName, 'contactGroup');
     let response = await api.get(resourceName, {
       params: {
         maxMembers: maxMembers || 100,
@@ -215,6 +222,7 @@ export class Client {
     etag?: string,
     clientData?: Array<{ key: string; value: string }>
   ) {
+    assertGooglePeopleResourceName(resourceName, 'contactGroup');
     let response = await api.put(
       resourceName,
       {
@@ -235,6 +243,7 @@ export class Client {
   }
 
   async deleteContactGroup(resourceName: string, deleteContacts?: boolean) {
+    assertGooglePeopleResourceName(resourceName, 'contactGroup');
     await api.delete(resourceName, {
       params: { deleteContacts: deleteContacts || false },
       headers: this.headers
@@ -246,6 +255,7 @@ export class Client {
     addResourceNames?: string[],
     removeResourceNames?: string[]
   ) {
+    assertGooglePeopleResourceName(resourceName, 'contactGroup');
     let response = await api.post(
       `${resourceName}/members:modify`,
       {
@@ -314,6 +324,7 @@ export class Client {
   }
 
   async copyOtherContactToMyContacts(resourceName: string) {
+    assertGooglePeopleResourceName(resourceName, 'otherContact');
     try {
       let response = await api.post(
         `${resourceName}:copyOtherContactToMyContactsGroup`,

@@ -9,7 +9,7 @@ export let manageCmpTask = SlateTool.create(spec, {
   description: `Create, update, retrieve, delete, or list tasks in Optimizely Content Marketing Platform.
 Tasks represent content work items that move through workflow stages. Use this to manage the full lifecycle of content tasks including commenting.`,
   tags: {
-    destructive: false,
+    destructive: true,
     readOnly: false
   }
 })

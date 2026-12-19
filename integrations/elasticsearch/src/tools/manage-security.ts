@@ -9,7 +9,7 @@ export let manageSecurityTool = SlateTool.create(spec, {
   key: 'manage_security',
   description: `Manage Elasticsearch security resources including users, roles, and API keys. Create, update, delete, and list users and roles for role-based access control. Create and invalidate API keys.`,
   tags: {
-    destructive: false,
+    destructive: true,
     readOnly: false
   }
 })

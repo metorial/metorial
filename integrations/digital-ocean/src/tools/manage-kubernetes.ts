@@ -221,7 +221,10 @@ export let getKubeconfig = SlateTool.create(spec, {
 export let manageNodePools = SlateTool.create(spec, {
   name: 'Manage Node Pools',
   key: 'manage_node_pools',
-  description: `List, add, or remove node pools in a Kubernetes cluster. Node pools define groups of worker nodes with specific sizes and scaling configurations.`
+  description: `List, add, or remove node pools in a Kubernetes cluster. Node pools define groups of worker nodes with specific sizes and scaling configurations.`,
+  tags: {
+    destructive: true
+  }
 })
   .input(
     z.object({

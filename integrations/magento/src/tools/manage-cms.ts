@@ -42,7 +42,7 @@ export let manageCms = SlateTool.create(spec, {
     'To **delete**, provide resourceId.'
   ],
   tags: {
-    destructive: false,
+    destructive: true,
     readOnly: false
   }
 })

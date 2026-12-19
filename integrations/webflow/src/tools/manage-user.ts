@@ -12,7 +12,10 @@ export let manageUser = SlateTool.create(spec, {
     'To **update** a user, set action to "update" and provide userId with new accessGroups.',
     'To **delete** a user, set action to "delete" and provide userId.',
     'To **get** a user, set action to "get" and provide userId.'
-  ]
+  ],
+  tags: {
+    destructive: true
+  }
 })
   .input(
     z.object({

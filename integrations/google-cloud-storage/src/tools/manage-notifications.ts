@@ -12,7 +12,10 @@ export let manageNotifications = SlateTool.create(spec, {
     'The Pub/Sub topic must already exist and the Cloud Storage service agent must have the roles/pubsub.publisher role on it.',
     'Topic format: "projects/{project}/topics/{topic}".'
   ],
-  constraints: ['Maximum 100 notification configurations per bucket.']
+  constraints: ['Maximum 100 notification configurations per bucket.'],
+  tags: {
+    destructive: true
+  }
 })
   .scopes(googleCloudStorageActionScopes.manageNotifications)
   .input(

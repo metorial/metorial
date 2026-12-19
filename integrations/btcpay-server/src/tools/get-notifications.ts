@@ -9,7 +9,7 @@ export let getNotifications = SlateTool.create(spec, {
   key: 'get_notifications',
   description: `Retrieve in-app notifications for the authenticated user. Covers events like invoice status changes, payouts, and version updates. Can filter by read/unread status and mark notifications as read.`,
   tags: {
-    destructive: false,
+    destructive: true,
     readOnly: false
   }
 })

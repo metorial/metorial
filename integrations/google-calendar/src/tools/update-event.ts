@@ -33,7 +33,7 @@ Can also be used to **move an event** to a different calendar by specifying dest
     'To move an event to another calendar, provide destinationCalendarId.'
   ],
   tags: {
-    destructive: false,
+    destructive: true,
     readOnly: false
   }
 })

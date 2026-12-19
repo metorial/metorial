@@ -27,7 +27,7 @@ export let manageVariants = SlateTool.create(spec, {
 - **update**: Modify an existing variant's price, SKU, weight, etc.
 - **delete**: Remove a variant from a product
 - **list**: List all variants for a product`,
-  tags: { destructive: false }
+  tags: { destructive: true }
 })
   .input(
     z.object({

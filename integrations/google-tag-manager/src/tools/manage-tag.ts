@@ -50,7 +50,7 @@ export let manageTag = SlateTool.create(spec, {
     'Parameters are type-specific. Use "template" type for most string values.'
   ],
   tags: {
-    destructive: false,
+    destructive: true,
     readOnly: false
   }
 })

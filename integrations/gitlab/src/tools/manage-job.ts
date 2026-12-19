@@ -14,7 +14,10 @@ export let manageJob = SlateTool.create(spec, {
     'Use action "cancel" to cancel a running/pending job.',
     'Use action "play" to start a manual job, optionally with variables.',
     'Use action "erase" to delete job log and artifacts.'
-  ]
+  ],
+  tags: {
+    destructive: true
+  }
 })
   .input(
     z.object({

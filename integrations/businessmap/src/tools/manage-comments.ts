@@ -6,7 +6,8 @@ import { spec } from '../spec';
 export let manageCommentsTool = SlateTool.create(spec, {
   name: 'Manage Card Comments',
   key: 'manage_comments',
-  description: `Create, update, or delete comments on a card. Use action "create" to add a new comment, "update" to modify an existing one, or "delete" to remove a comment.`
+  description: `Create, update, or delete comments on a card. Use action "create" to add a new comment, "update" to modify an existing one, or "delete" to remove a comment.`,
+  tags: { destructive: true }
 })
   .input(
     z.object({

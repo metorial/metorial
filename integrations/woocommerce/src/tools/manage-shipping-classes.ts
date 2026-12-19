@@ -17,7 +17,7 @@ export let manageShippingClasses = SlateTool.create(spec, {
   key: 'manage_shipping_classes',
   description: `List, get, create, update, or delete product shipping classes used to group products with similar shipping costs.`,
   tags: {
-    destructive: false
+    destructive: true
   }
 })
   .input(

@@ -9,7 +9,7 @@ export let shareFolder = SlateTool.create(spec, {
   key: 'share_folder',
   description: `Share a folder with other users or manage shared folder membership. Use action "share" to make a folder shared, "add_member" to invite someone, "remove_member" to remove access, or "list_members" to see current members.`,
   tags: {
-    destructive: false
+    destructive: true
   }
 })
   .input(

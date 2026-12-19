@@ -13,7 +13,8 @@ export let manageDocs = SlateTool.create(spec, {
     'This tool requires a Docs API key to be set during authentication.',
     'The Docs API is separate from the Inbox API and uses different authentication.'
   ],
-  constraints: ['Only available when a Docs API key has been configured.']
+  constraints: ['Only available when a Docs API key has been configured.'],
+  tags: { destructive: true }
 })
   .input(
     z.object({

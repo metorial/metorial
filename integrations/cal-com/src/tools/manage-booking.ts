@@ -12,7 +12,8 @@ export let manageBooking = SlateTool.create(spec, {
     'For rescheduling, provide a new start time in ISO 8601 UTC format.',
     'For reassigning, optionally specify a target userId; otherwise the system auto-assigns.',
     'Adding guests supports up to 10 guests per request.'
-  ]
+  ],
+  tags: { destructive: true }
 })
   .input(
     z.object({

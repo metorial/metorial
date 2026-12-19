@@ -32,7 +32,10 @@ export let manageCart = SlateTool.create(spec, {
     'Use action "remove_item" to remove a specific line item.',
     'Use action "create_redirect_url" to create one-time redirect URLs for a cart.',
     'Use action "delete" to delete the entire cart.'
-  ]
+  ],
+  tags: {
+    destructive: true
+  }
 })
   .input(
     z.object({

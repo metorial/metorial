@@ -45,7 +45,7 @@ Also supports listing and creating Measurement Protocol secrets for a specific d
     'If measurementId is not supplied or configured, use action "list" or "get" on this tool to discover webStreamData.measurementId for a web stream before calling send_events or validate_events.'
   ],
   tags: {
-    destructive: false
+    destructive: true
   }
 })
   .scopes(googleAnalyticsActionScopes.manageDataStreams)

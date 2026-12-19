@@ -10,7 +10,10 @@ export let manageTemplates = SlateTool.create(spec, {
   instructions: [
     'Choose exactly one action: **enable**, **disable**, or **delete**.',
     'The **delete** action is permanent and cannot be undone.'
-  ]
+  ],
+  tags: {
+    destructive: true
+  }
 })
   .input(
     z.object({

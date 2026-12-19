@@ -8,7 +8,7 @@ export let manageWarehouse = SlateTool.create(spec, {
   key: 'manage_warehouse',
   description: `Create, retrieve, list, delete, resume, suspend, or abort queries on Snowflake virtual warehouses. Warehouses provide the compute resources for executing queries. Use the **action** field to control the operation.`,
   tags: {
-    destructive: false,
+    destructive: true,
     readOnly: false
   }
 })

@@ -14,7 +14,7 @@ export let manageCustomContent = SlateTool.create(spec, {
     'Use action "delete" to remove previously indexed content.'
   ],
   tags: {
-    destructive: false,
+    destructive: true,
     readOnly: false
   }
 })

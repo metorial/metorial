@@ -29,7 +29,10 @@ For "create" and "update", provide the flow configuration in **flowData**. For "
   instructions: [
     'Running a flow via API places it in the invocation queue — it does not guarantee immediate execution.',
     'Cloning creates a resource manifest and can share connections. Provide cloneOptions._integrationId and connectionMap; copied dependencies and past external effects require separate reconciliation.'
-  ]
+  ],
+  tags: {
+    destructive: true
+  }
 })
   .input(
     z.object({

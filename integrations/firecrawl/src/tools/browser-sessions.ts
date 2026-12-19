@@ -167,6 +167,7 @@ export let deleteBrowserSessionTool = SlateTool.create(spec, {
   description: `Delete a Firecrawl browser sandbox session and release its resources.`,
   instructions: ['Provide the sessionId to delete.'],
   tags: {
+    destructive: true,
     readOnly: false
   }
 })

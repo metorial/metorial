@@ -14,7 +14,7 @@ export let createPayment = SlateTool.create(spec, {
     'Use get_payment to check the actual payment status after creation; creation alone does not prove funds were collected.'
   ],
   tags: {
-    destructive: false
+    destructive: true
   }
 })
   .input(

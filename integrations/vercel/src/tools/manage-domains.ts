@@ -16,7 +16,10 @@ export let manageDomainsTool = SlateTool.create(spec, {
     'Use action "verify" to trigger domain verification for a project domain.',
     'Use action "add" to add a domain to your Vercel account.',
     'Use action "remove" to remove a domain from your Vercel account.'
-  ]
+  ],
+  tags: {
+    destructive: true
+  }
 })
   .input(
     z.object({

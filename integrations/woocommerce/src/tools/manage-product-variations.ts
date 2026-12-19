@@ -37,7 +37,7 @@ export let manageProductVariations = SlateTool.create(spec, {
     'When creating a variation, specify the attribute values that define this variation.'
   ],
   tags: {
-    destructive: false
+    destructive: true
   }
 })
   .input(

@@ -16,7 +16,7 @@ export let runStructure = SlateTool.create(spec, {
     'Use "cancel" to stop an active run.'
   ],
   tags: {
-    destructive: false,
+    destructive: true,
     readOnly: false
   }
 })

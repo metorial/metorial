@@ -69,7 +69,10 @@ export let manageDnsRecords = SlateTool.create(spec, {
     'Use action "list" to view all records in a zone.',
     'Use action "create" to add a new DNS record.',
     'Use action "delete" to remove a DNS record by its ID.'
-  ]
+  ],
+  tags: {
+    destructive: true
+  }
 })
   .input(
     z.object({
@@ -217,7 +220,10 @@ export let manageDnsRecords = SlateTool.create(spec, {
 export let manageDnsZone = SlateTool.create(spec, {
   name: 'Manage DNS Zone',
   key: 'manage_dns_zone',
-  description: `Create or delete a Netlify DNS zone. Use this to set up DNS management for a domain.`
+  description: `Create or delete a Netlify DNS zone. Use this to set up DNS management for a domain.`,
+  tags: {
+    destructive: true
+  }
 })
   .input(
     z.object({

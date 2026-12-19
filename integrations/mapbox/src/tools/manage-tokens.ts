@@ -29,7 +29,7 @@ export let manageTokensTool = SlateTool.create(spec, {
     'Requires a secret token (sk.*) with tokens:write scope for create/update/delete operations.'
   ],
   tags: {
-    destructive: false
+    destructive: true
   }
 })
   .input(

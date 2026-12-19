@@ -15,7 +15,7 @@ Campaigns target lists and/or segments with marketing messages. Use this to mana
     'Use the filter parameter with Klaviyo syntax to search campaigns, e.g. `equals(messages.channel,"email")`.'
   ],
   tags: {
-    destructive: false,
+    destructive: true,
     readOnly: false
   }
 })

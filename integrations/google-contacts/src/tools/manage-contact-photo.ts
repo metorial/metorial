@@ -1,4 +1,7 @@
-import { googlePeopleServiceError } from '@slates/google-people-recipes';
+import {
+  googlePeopleResourceNameSchema,
+  googlePeopleServiceError
+} from '@slates/google-people-recipes';
 import { SlateTool } from 'slates';
 import { z } from 'zod';
 import { Client } from '../lib/client';
@@ -23,9 +26,9 @@ export let manageContactPhoto = SlateTool.create(spec, {
   .input(
     z.object({
       action: z.enum(['update', 'delete']).describe('Photo operation to perform'),
-      resourceName: z
-        .string()
-        .describe('Resource name of the contact (for example, "people/c12345")'),
+      resourceName: googlePeopleResourceNameSchema('person').describe(
+        'Resource name of the contact (for example, "people/c12345")'
+      ),
       photoBase64: z
         .string()
         .optional()

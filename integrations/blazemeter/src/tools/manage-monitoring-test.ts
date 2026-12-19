@@ -12,7 +12,10 @@ export let manageMonitoringTest = SlateTool.create(spec, {
     'Use "create" with **bucketKey** and **name** to create a new monitoring test.',
     'Use "update" to modify an existing test.',
     'Use "delete" to remove a test.'
-  ]
+  ],
+  tags: {
+    destructive: true
+  }
 })
   .input(
     z.object({

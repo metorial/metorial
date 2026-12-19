@@ -10,7 +10,8 @@ export let updateTicketStatus = SlateTool.create(spec, {
   instructions: [
     'Only one action can be performed per invocation. Choose the appropriate action for the desired state change.',
     'Permanently deleting a ticket requires admin privileges and the ticket must already be in the trash.'
-  ]
+  ],
+  tags: { destructive: true }
 })
   .input(
     z.object({

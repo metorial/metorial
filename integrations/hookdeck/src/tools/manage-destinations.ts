@@ -29,7 +29,7 @@ export let manageDestinations = SlateTool.create(spec, {
     'Auth types: HOOKDECK_SIGNATURE, BASIC_AUTH, API_KEY, BEARER_TOKEN, CUSTOM_SIGNATURE.'
   ],
   tags: {
-    destructive: false,
+    destructive: true,
     readOnly: false
   }
 })

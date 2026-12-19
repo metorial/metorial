@@ -25,7 +25,10 @@ let mapBuildHook = (hook: any) => ({
 export let manageBuildHooks = SlateTool.create(spec, {
   name: 'Manage Build Hooks',
   key: 'manage_build_hooks',
-  description: `List, get, create, update, or delete Netlify build hooks for a site. Build hooks provide trigger URLs for starting site builds.`
+  description: `List, get, create, update, or delete Netlify build hooks for a site. Build hooks provide trigger URLs for starting site builds.`,
+  tags: {
+    destructive: true
+  }
 })
   .input(
     z.object({

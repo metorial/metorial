@@ -14,7 +14,10 @@ export let manageOutOfOffice = SlateTool.create(spec, {
     'Use start and end ISO 8601 timestamps for create.',
     'Use oooId for update and delete.',
     'reason should be one of unspecified, vacation, travel, sick, or public_holiday.'
-  ]
+  ],
+  tags: {
+    destructive: true
+  }
 })
   .input(
     z.object({

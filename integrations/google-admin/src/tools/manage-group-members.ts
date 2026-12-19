@@ -10,7 +10,7 @@ export let manageGroupMembers = SlateTool.create(spec, {
   description: `List, add, update, or remove members from a Google Workspace group. Supports managing member roles (OWNER, MANAGER, MEMBER) and filtering by role.`,
   tags: {
     readOnly: false,
-    destructive: false
+    destructive: true
   }
 })
   .scopes(googleAdminActionScopes.manageGroupMembers)

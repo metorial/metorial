@@ -32,15 +32,15 @@ describe('google-tag-manager provider contract', () => {
       tools: [
         { id: 'list_accounts', readOnly: true, destructive: false },
         { id: 'update_account', readOnly: false, destructive: false },
-        { id: 'manage_container', readOnly: false, destructive: false },
-        { id: 'manage_workspace', readOnly: false, destructive: false },
-        { id: 'manage_tag', readOnly: false, destructive: false },
-        { id: 'manage_trigger', readOnly: false, destructive: false },
-        { id: 'manage_variable', readOnly: false, destructive: false },
-        { id: 'manage_version', readOnly: false, destructive: false },
-        { id: 'manage_environment', readOnly: false, destructive: false },
-        { id: 'manage_folder', readOnly: false, destructive: false },
-        { id: 'manage_user_permission', readOnly: false, destructive: false }
+        { id: 'manage_container', readOnly: false, destructive: true },
+        { id: 'manage_workspace', readOnly: false, destructive: true },
+        { id: 'manage_tag', readOnly: false, destructive: true },
+        { id: 'manage_trigger', readOnly: false, destructive: true },
+        { id: 'manage_variable', readOnly: false, destructive: true },
+        { id: 'manage_version', readOnly: false, destructive: true },
+        { id: 'manage_environment', readOnly: false, destructive: true },
+        { id: 'manage_folder', readOnly: false, destructive: true },
+        { id: 'manage_user_permission', readOnly: false, destructive: true }
       ],
       triggers: []
     });

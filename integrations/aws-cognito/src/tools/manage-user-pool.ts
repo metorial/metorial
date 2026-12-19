@@ -27,7 +27,8 @@ export let manageUserPool = SlateTool.create(spec, {
     'To update, set action to "update" and provide userPoolId plus the fields to modify. Note: omitting optional fields may reset them to defaults.',
     'To get details, set action to "get" and provide userPoolId.',
     'To delete, set action to "delete" and provide userPoolId.'
-  ]
+  ],
+  tags: { destructive: true }
 })
   .input(
     z.object({

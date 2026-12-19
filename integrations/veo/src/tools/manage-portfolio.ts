@@ -8,7 +8,7 @@ export let managePortfolio = SlateTool.create(spec, {
   key: 'manage_portfolio',
   description: `Create, retrieve, update, or delete portfolios in VEO. Portfolios organise and group content for structured presentation.`,
   tags: {
-    destructive: false
+    destructive: true
   }
 })
   .input(

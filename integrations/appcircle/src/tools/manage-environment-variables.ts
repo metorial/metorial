@@ -15,7 +15,10 @@ export let manageEnvironmentVariables = SlateTool.create(spec, {
     'Use action "add_variable" to add a variable (provide variableGroupId, key, value, and optionally isSecret).',
     'Use action "update_variable" to update a non-secret variable (provide variableGroupId, key, value).',
     'Use action "delete_variables" to remove variables by key (provide variableGroupId and keys).'
-  ]
+  ],
+  tags: {
+    destructive: true
+  }
 })
   .input(
     z.object({

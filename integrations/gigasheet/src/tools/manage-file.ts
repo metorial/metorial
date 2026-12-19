@@ -6,7 +6,8 @@ import { spec } from '../spec';
 export let manageFile = SlateTool.create(spec, {
   name: 'Manage File',
   key: 'manage_file',
-  description: `Perform file management operations on a Gigasheet file or folder. Supports renaming, copying, moving, deleting, and combining files.`
+  description: `Perform file management operations on a Gigasheet file or folder. Supports renaming, copying, moving, deleting, and combining files.`,
+  tags: { destructive: true }
 })
   .input(
     z.object({

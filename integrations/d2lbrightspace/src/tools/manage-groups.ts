@@ -123,7 +123,7 @@ export let manageGroupEnrollment = SlateTool.create(spec, {
   name: 'Manage Group Enrollment',
   key: 'manage_group_enrollment',
   description: `Add or remove a user from a group within a course. Specify the action as "enroll" or "unenroll".`,
-  tags: { destructive: false }
+  tags: { destructive: true }
 })
   .input(
     z.object({

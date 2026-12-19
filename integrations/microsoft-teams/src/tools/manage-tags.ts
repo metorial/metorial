@@ -13,7 +13,10 @@ export let manageTags = SlateTool.create(spec, {
     'To list all tags, set action to "list".',
     'To create a tag, provide displayName and optionally memberUserIds to add initial members.',
     'To add/remove tag members, use action "add_member" or "remove_member".'
-  ]
+  ],
+  tags: {
+    destructive: true
+  }
 })
   .scopes(microsoftTeamsActionScopes.manageTags)
   .authMethods(graphAuthMethodKeys)

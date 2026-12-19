@@ -10,7 +10,8 @@ export let manageScheduledPolicy = SlateTool.create(spec, {
 - **list**: Get all scheduled policies.
 - **create**: Create a new time-based schedule.
 - **update**: Modify an existing schedule.
-- **delete**: Remove a scheduled policy.`
+- **delete**: Remove a scheduled policy.`,
+  tags: { destructive: true }
 })
   .input(
     z.object({

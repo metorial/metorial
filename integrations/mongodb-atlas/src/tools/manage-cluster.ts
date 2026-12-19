@@ -73,7 +73,8 @@ export let manageClusterTool = SlateTool.create(spec, {
     'To update a cluster, provide clusterName and any fields you want to change.',
     'To get cluster info, provide clusterName with action "get".',
     'To list all clusters, use action "list".'
-  ]
+  ],
+  tags: { destructive: true }
 })
   .input(
     z.object({

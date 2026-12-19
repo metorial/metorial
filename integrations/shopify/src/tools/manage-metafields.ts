@@ -34,7 +34,7 @@ export let manageMetafields = SlateTool.create(spec, {
   name: 'Manage Metafields',
   key: 'manage_metafields',
   description: `List, retrieve, create, update, or delete metafields attached to Shopify resources. Use metafields for custom structured data such as specifications, internal IDs, operational notes, and storefront metadata.`,
-  tags: { destructive: false }
+  tags: { destructive: true }
 })
   .input(
     z.object({

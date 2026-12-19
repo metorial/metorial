@@ -7,7 +7,10 @@ export let manageGroupMembers = SlateTool.create(spec, {
   name: 'Manage Group Members',
   key: 'manage_group_members',
   description: `Add or remove a user from a Splitwise group. Use this to manage group membership.`,
-  constraints: ['Removing a user will fail if they have a non-zero balance in the group.']
+  constraints: ['Removing a user will fail if they have a non-zero balance in the group.'],
+  tags: {
+    destructive: true
+  }
 })
   .input(
     z.object({

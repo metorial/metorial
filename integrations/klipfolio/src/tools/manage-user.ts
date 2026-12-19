@@ -15,7 +15,10 @@ export let manageUser = SlateTool.create(spec, {
   constraints: [
     'Cannot delete your own account, the super admin, or technical/business contacts.',
     'Adding users can consume seats. sendEmail sends a real welcome email. Group and dashboard changes affect access immediately; earlier changes remain if a later request fails.'
-  ]
+  ],
+  tags: {
+    destructive: true
+  }
 })
   .input(
     z.object({

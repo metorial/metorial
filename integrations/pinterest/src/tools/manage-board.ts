@@ -15,7 +15,7 @@ export let manageBoard = SlateTool.create(spec, {
     'To delete a board, provide the boardId and set action to "delete".'
   ],
   tags: {
-    destructive: false,
+    destructive: true,
     readOnly: false
   }
 })

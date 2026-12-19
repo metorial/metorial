@@ -23,7 +23,7 @@ export let manageTemplates = SlateTool.create(spec, {
     'To delete: set action to "delete" and provide templateId.'
   ],
   tags: {
-    destructive: false,
+    destructive: true,
     readOnly: false
   }
 })

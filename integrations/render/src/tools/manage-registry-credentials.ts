@@ -25,7 +25,10 @@ let mapCredential = (value: any) => {
 export let manageRegistryCredentials = SlateTool.create(spec, {
   name: 'Manage Registry Credentials',
   key: 'manage_registry_credentials',
-  description: `List, retrieve, create, update, or delete Render registry credentials for private image deployments. Create/update require the registry auth token but never return it in output.`
+  description: `List, retrieve, create, update, or delete Render registry credentials for private image deployments. Create/update require the registry auth token but never return it in output.`,
+  tags: {
+    destructive: true
+  }
 })
   .input(
     z.object({

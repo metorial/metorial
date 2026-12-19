@@ -12,7 +12,8 @@ export let manageHook = SlateTool.create(spec, {
     'For "create", provide teamId, name, and typeName (e.g. "gateway-webhook").',
     'For "rename", provide hookId and name.',
     '"ping" does not prove network reachability. Enabled hooks accept payloads; dependent executions and retention can continue.'
-  ]
+  ],
+  tags: { destructive: true }
 })
   .input(
     z.object({

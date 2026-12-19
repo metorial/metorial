@@ -14,7 +14,7 @@ export let manageDeal = SlateTool.create(spec, {
     'To delete, set "delete" to true with a dealId.'
   ],
   tags: {
-    destructive: false
+    destructive: true
   }
 })
   .input(

@@ -35,7 +35,8 @@ export let manageMember = SlateTool.create(spec, {
   ],
   constraints: [
     'The `comped` field grants free access to paid content without a Stripe subscription.'
-  ]
+  ],
+  tags: { destructive: true }
 })
   .input(
     z.object({

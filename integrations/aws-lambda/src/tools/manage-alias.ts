@@ -22,7 +22,8 @@ export let manageAlias = SlateTool.create(spec, {
   instructions: [
     'Use **action** to specify the operation: "create", "update", "get", "delete", or "list".',
     'For traffic shifting, use routingConfig to split traffic between the primary version and one additional version.'
-  ]
+  ],
+  tags: { destructive: true }
 })
   .input(
     z.object({

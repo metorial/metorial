@@ -51,7 +51,7 @@ export let manageListItems = SlateTool.create(spec, {
   ],
   constraints: ['Maximum of 5000 items can be returned in a single list request.'],
   tags: {
-    destructive: false,
+    destructive: true,
     readOnly: false
   }
 })

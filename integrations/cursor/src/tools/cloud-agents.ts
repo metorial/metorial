@@ -288,7 +288,7 @@ export const cancelAgentRun = SlateTool.create(spec, {
   description:
     'Cancel an active cloud agent run. Cancellation is terminal for that run; create_agent_run starts a new prompt on the same conversation.',
   constraints: ['Terminal runs cannot be cancelled; Cursor returns a conflict.'],
-  tags: { readOnly: false }
+  tags: { readOnly: false, destructive: true }
 })
   .input(z.object({ agentId, runId }))
   .output(z.object({ runId: z.string() }))

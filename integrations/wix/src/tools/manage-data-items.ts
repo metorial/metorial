@@ -14,7 +14,7 @@ Works with any Wix content management database collection by specifying the coll
     'By default "update" merges itemData into the existing item fields. Set replace to true to overwrite the whole item.',
     'Item data is a flexible key-value object that matches the collection schema.'
   ],
-  tags: { destructive: false, readOnly: false }
+  tags: { destructive: true, readOnly: false }
 })
   .input(
     z.object({

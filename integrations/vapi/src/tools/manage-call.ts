@@ -8,7 +8,7 @@ export let manageCall = SlateTool.create(spec, {
   key: 'manage_call',
   description: `Create, retrieve, or delete Vapi voice calls. Create outbound phone calls or web calls using a specific assistant. Retrieve call details including status, transcript, recording URLs, and cost breakdown.`,
   tags: {
-    destructive: false,
+    destructive: true,
     readOnly: false
   }
 })

@@ -14,7 +14,10 @@ export let manageRole = SlateTool.create(spec, {
   instructions: [
     'Use action "create" to define a new role, "update" to modify, "delete" to remove, or "get" to retrieve details.',
     'Permissions follow the format "category.action" (e.g., "dashboard.library", "klip.build", "user.manage").'
-  ]
+  ],
+  tags: {
+    destructive: true
+  }
 })
   .input(
     z.object({

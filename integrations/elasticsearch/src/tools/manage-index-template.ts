@@ -14,7 +14,7 @@ export let manageIndexTemplateTool = SlateTool.create(spec, {
     'Use action "delete" with templateName to remove a template.'
   ],
   tags: {
-    destructive: false,
+    destructive: true,
     readOnly: false
   }
 })

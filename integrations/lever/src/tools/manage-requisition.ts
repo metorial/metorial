@@ -16,7 +16,10 @@ export let manageRequisitionTool = SlateTool.create(spec, {
   constraints: [
     'Requires API-management of requisitions to be enabled by a Super Admin.',
     'Replacement updates preserve current writable fields and merge nested custom fields. Concurrent changes after the final read remain possible.'
-  ]
+  ],
+  tags: {
+    destructive: true
+  }
 })
   .input(
     z.object({

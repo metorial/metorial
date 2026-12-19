@@ -26,7 +26,7 @@ export let manageInitiative = SlateTool.create(spec, {
     'To **delete** an initiative, set action to "delete" and provide the initiativeId.'
   ],
   tags: {
-    destructive: false
+    destructive: true
   }
 })
   .input(

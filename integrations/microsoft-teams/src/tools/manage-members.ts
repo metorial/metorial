@@ -14,7 +14,10 @@ export let manageMembers = SlateTool.create(spec, {
     'To add a member, provide userId and set action to "add". Optionally set role to "owner".',
     'To remove a member, provide membershipId and set action to "remove".',
     'Set channelId to manage channel-level membership instead of team-level.'
-  ]
+  ],
+  tags: {
+    destructive: true
+  }
 })
   .scopes(microsoftTeamsActionScopes.manageMembers)
   .authMethods(graphAuthMethodKeys)

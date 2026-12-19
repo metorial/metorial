@@ -40,7 +40,8 @@ export let manageLedgerAccounts = SlateTool.create(spec, {
   instructions: [
     'Valid accountType values: non_current_assets, current_assets, equity, provisions, non_current_liabilities, current_liabilities, revenue, direct_costs, expenses, other_income_expenses.',
     'Parent and child ledger accounts must share the same accountType.'
-  ]
+  ],
+  tags: { destructive: true }
 })
   .input(
     z.object({

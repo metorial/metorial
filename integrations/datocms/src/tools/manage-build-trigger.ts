@@ -6,7 +6,10 @@ import { spec } from '../spec';
 export let manageBuildTrigger = SlateTool.create(spec, {
   name: 'Manage Build Trigger',
   key: 'manage_build_trigger',
-  description: `List, create, update, delete, or fire build triggers. Build triggers connect to hosting providers (Vercel, Netlify, etc.) to automatically deploy when content changes. Use the "trigger" action to manually start a deployment.`
+  description: `List, create, update, delete, or fire build triggers. Build triggers connect to hosting providers (Vercel, Netlify, etc.) to automatically deploy when content changes. Use the "trigger" action to manually start a deployment.`,
+  tags: {
+    destructive: true
+  }
 })
   .input(
     z.object({

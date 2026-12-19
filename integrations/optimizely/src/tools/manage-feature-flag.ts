@@ -13,7 +13,7 @@ Use this to manage feature flag lifecycle including toggling flags on/off per en
     'Call list_environments to discover environment keys, then use "get_ruleset" to inspect the ruleset.'
   ],
   tags: {
-    destructive: false,
+    destructive: true,
     readOnly: false
   }
 })

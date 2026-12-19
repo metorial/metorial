@@ -7,7 +7,10 @@ import { spec } from '../spec';
 export let manageUsers = SlateTool.create(spec, {
   name: 'Manage Users',
   key: 'manage_users',
-  description: `Invite, list, get, update, or delete users in the Split organization. Supports inviting new users by email, listing all users with filtering, retrieving user details, updating user status, and removing pending users.`
+  description: `Invite, list, get, update, or delete users in the Split organization. Supports inviting new users by email, listing all users with filtering, retrieving user details, updating user status, and removing pending users.`,
+  tags: {
+    destructive: true
+  }
 })
   .input(
     z.object({

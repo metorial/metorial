@@ -17,7 +17,7 @@ Orders contain purchase details, line items, pricing, shipping/billing info, pay
     'For "create", orderData is the Wix order object (lineItems, channelInfo, priceSummary, billingInfo, and so on).',
     'For "update", only specific fields can be updated (contact info, addresses, metadata). To modify line items use Draft Orders.'
   ],
-  tags: { destructive: false, readOnly: false }
+  tags: { destructive: true, readOnly: false }
 })
   .input(
     z.object({

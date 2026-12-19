@@ -54,7 +54,7 @@ export let manageVariants = SlateTool.create(spec, {
     'Provide variantCategoryId when working with individual variants.'
   ],
   tags: {
-    destructive: false
+    destructive: true
   }
 })
   .scopes(gumroadActionScopes.editProducts)

@@ -11,7 +11,10 @@ export let manageCampaignContacts = SlateTool.create(spec, {
 - **list**: Read one page of contacts in a campaign.
 - **remove**: Remove a contact from a campaign by contact ID.
 - **add_to_list**: Bulk-add contacts to a campaign contact list.
-- **set_custom_field**: Set a custom field value on a contact.`
+- **set_custom_field**: Set a custom field value on a contact.`,
+  tags: {
+    destructive: true
+  }
 })
   .input(
     z.object({

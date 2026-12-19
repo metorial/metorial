@@ -8,7 +8,7 @@ export let manageOpportunityVehicle = SlateTool.create(spec, {
   key: 'manage_opportunity_vehicle',
   description: `Add, update, or remove a vehicle on an opportunity in AgencyZoom. Manage vehicle details such as VIN, make, model, year, and ownership type for auto insurance opportunities.`,
   tags: {
-    destructive: false,
+    destructive: true,
     readOnly: false
   }
 })

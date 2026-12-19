@@ -133,7 +133,8 @@ export let deleteRole = SlateTool.create(spec, {
 export let resetRolePassword = SlateTool.create(spec, {
   name: 'Reset Role Password',
   key: 'reset_role_password',
-  description: `Resets the password for a database role. Returns the new generated password. Use this when credentials need to be rotated or if the current password has been lost.`
+  description: `Resets the password for a database role. Returns the new generated password. Use this when credentials need to be rotated or if the current password has been lost.`,
+  tags: { destructive: true }
 })
   .input(
     z.object({

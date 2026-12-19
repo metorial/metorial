@@ -24,7 +24,10 @@ export let manageCollectionRequests = SlateTool.create(spec, {
   constraints: [
     'Up to 1,000 requests may be added per call.',
     'A collection supports up to 15,000 requests, or 100 when include_html is enabled.'
-  ]
+  ],
+  tags: {
+    destructive: true
+  }
 })
   .input(
     z.object({

@@ -9,7 +9,7 @@ export let manageAnnotations = SlateTool.create(spec, {
   key: 'manage_annotations',
   description: `Create, list, or delete annotations in a Mixpanel project. Annotations mark significant events on the project timeline (e.g., product launches, incidents, campaigns) to provide context in reports.`,
   tags: {
-    destructive: false,
+    destructive: true,
     readOnly: false
   }
 })

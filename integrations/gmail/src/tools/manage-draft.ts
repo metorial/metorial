@@ -25,6 +25,7 @@ export let manageDraft = SlateTool.create(spec, {
     'Use **action** "delete" to permanently delete a draft.'
   ],
   tags: {
+    destructive: true,
     readOnly: false
   }
 })

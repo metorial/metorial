@@ -9,7 +9,7 @@ export let manageDedicatedIpPool = SlateTool.create(spec, {
   key: 'manage_dedicated_ip_pool',
   description: `Create, retrieve, delete, or list dedicated IP pools in SES. Dedicated IP pools group IPs for isolated sender reputation management. Pools can operate in **Standard** (manually managed) or **Managed** (AWS handles warmup and optimization) mode.`,
   tags: {
-    destructive: false,
+    destructive: true,
     readOnly: false
   }
 })

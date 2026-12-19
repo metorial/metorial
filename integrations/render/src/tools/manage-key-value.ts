@@ -6,7 +6,10 @@ import { spec } from '../spec';
 export let manageKeyValue = SlateTool.create(spec, {
   name: 'Manage Key Value Store',
   key: 'manage_key_value',
-  description: `Manage Render Key Value (Redis-compatible) instances. Perform actions such as **list**, **get**, **create**, **update**, **delete**, **suspend**, **resume**, or retrieve **connection_info**.`
+  description: `Manage Render Key Value (Redis-compatible) instances. Perform actions such as **list**, **get**, **create**, **update**, **delete**, **suspend**, **resume**, or retrieve **connection_info**.`,
+  tags: {
+    destructive: true
+  }
 })
   .input(
     z.object({

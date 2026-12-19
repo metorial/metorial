@@ -45,7 +45,7 @@ export let manageVersion = SlateTool.create(spec, {
     'Publishing is irreversible in the sense that the version immediately goes live.'
   ],
   tags: {
-    destructive: false,
+    destructive: true,
     readOnly: false
   }
 })

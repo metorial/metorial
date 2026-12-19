@@ -29,7 +29,8 @@ export let manageChecklist = SlateTool.create(spec, {
     'Use action "add_item" with checklistId and itemName to add a check item.',
     'Use action "update_item" with cardId and checkItemId to update an item (name, state).',
     'Use action "delete_item" with checklistId and checkItemId to remove an item.'
-  ]
+  ],
+  tags: { destructive: true }
 })
   .input(
     z.object({

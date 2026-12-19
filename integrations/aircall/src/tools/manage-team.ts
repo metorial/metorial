@@ -8,7 +8,10 @@ export let manageTeam = SlateTool.create(spec, {
   name: 'Manage Team',
   key: 'manage_team',
   description: `Create or delete teams, and add or remove users from teams. Teams are used in call distribution for numbers. Retrieve team details with user membership.`,
-  constraints: ['Team names must be unique and max 64 characters.']
+  constraints: ['Team names must be unique and max 64 characters.'],
+  tags: {
+    destructive: true
+  }
 })
   .input(
     z.object({

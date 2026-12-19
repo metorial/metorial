@@ -146,7 +146,7 @@ export let updateCreditNote = SlateTool.create(spec, {
   name: 'Update Credit Note',
   key: 'update_credit_note',
   description: `Updates a credit note in Xero. Can change the status to authorise or void the credit note, or modify line items on draft credit notes.`,
-  tags: { destructive: false, readOnly: false }
+  tags: { destructive: true, readOnly: false }
 })
   .input(
     z.object({

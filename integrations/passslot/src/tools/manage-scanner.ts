@@ -12,7 +12,10 @@ export let manageScanner = SlateTool.create(spec, {
     'Scanner type can be "PassVerifier" (for the mobile app) or "Browser" (for browser-based scanning). Type can only be set during creation.',
     'If fullAccess is false, you must provide allowedTemplates to restrict which templates the scanner can access.',
     'Scanner management requires an App Key with full access.'
-  ]
+  ],
+  tags: {
+    destructive: true
+  }
 })
   .input(
     z.object({

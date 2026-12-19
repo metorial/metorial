@@ -14,7 +14,7 @@ export let manageIndexTool = SlateTool.create(spec, {
     'Use "open" or "close" actions to control index availability'
   ],
   tags: {
-    destructive: false,
+    destructive: true,
     readOnly: false
   }
 })

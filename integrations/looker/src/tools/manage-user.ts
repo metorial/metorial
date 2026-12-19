@@ -226,7 +226,10 @@ export let manageUser = SlateTool.create(spec, {
     'To update: set action to "update" with userId and fields or email credentials to change.',
     'To permanently delete a regular user: set action to "delete" with userId. Looker does not allow deleting the current user or last administrator, and this endpoint is deprecated for service accounts.',
     'To replace direct role assignments: set action to "set_roles" with userId and the complete roleIds list; pass [] to clear direct roles.'
-  ]
+  ],
+  tags: {
+    destructive: true
+  }
 })
   .input(manageUserInputSchema)
   .output(

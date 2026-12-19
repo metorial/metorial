@@ -11,7 +11,10 @@ export let manageSchedule = SlateTool.create(spec, {
     'Use "list" with **testId** to see existing schedules.',
     'Use "create" with **testId** and a **cronExpression**. BlazeMeter calculates the next run time.',
     'Use "delete" with **testId** and the **scheduleKey** returned by list/create to remove a schedule.'
-  ]
+  ],
+  tags: {
+    destructive: true
+  }
 })
   .input(
     z.object({

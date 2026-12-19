@@ -35,7 +35,7 @@ export let manageMeeting = SlateTool.create(spec, {
     'To **list** all meetings, set action to "list".'
   ],
   tags: {
-    destructive: false,
+    destructive: true,
     readOnly: false
   }
 })

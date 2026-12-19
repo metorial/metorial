@@ -10,7 +10,7 @@ export let manageMobileDevices = SlateTool.create(spec, {
   description: `List, get, perform actions on, or delete mobile devices. Supports searching and remote actions like approve, block, wipe, and account wipe.`,
   tags: {
     readOnly: false,
-    destructive: false
+    destructive: true
   }
 })
   .scopes(googleAdminActionScopes.manageMobileDevices)

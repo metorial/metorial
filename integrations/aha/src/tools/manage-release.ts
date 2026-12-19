@@ -30,7 +30,7 @@ export let manageRelease = SlateTool.create(spec, {
     'A **parking lot** release is used for unscheduled work.'
   ],
   tags: {
-    destructive: false
+    destructive: true
   }
 })
   .input(

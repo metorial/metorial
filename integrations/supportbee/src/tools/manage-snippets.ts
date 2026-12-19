@@ -13,7 +13,8 @@ export let manageSnippets = SlateTool.create(spec, {
     'Set action to "create" to create a new snippet (name required).',
     'Set action to "update" to modify an existing snippet (snippetId required).',
     'Set action to "delete" to remove a snippet (snippetId required).'
-  ]
+  ],
+  tags: { destructive: true }
 })
   .input(
     z.object({

@@ -12,7 +12,7 @@ export let managePodioComment = SlateTool.create(spec, {
 - **delete**: Remove a comment by its ID with optional hook and silent flags.`,
   tags: {
     readOnly: false,
-    destructive: false
+    destructive: true
   }
 })
   .input(

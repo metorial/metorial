@@ -176,7 +176,8 @@ export let createBillTool = SlateTool.create(spec, {
 export let updateBillStatusTool = SlateTool.create(spec, {
   name: 'Update Bill Status',
   key: 'update_bill_status',
-  description: `Change the status of a bill — mark it as open or void.`
+  description: `Change the status of a bill — mark it as open or void.`,
+  tags: { destructive: true }
 })
   .input(
     z.object({

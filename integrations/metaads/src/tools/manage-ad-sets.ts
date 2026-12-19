@@ -261,7 +261,7 @@ export let updateAdSet = SlateTool.create(spec, {
   key: 'update_ad_set',
   description: `Update an existing ad set's settings including targeting, budget, schedule, and status. Only provided fields will be updated.`,
   tags: {
-    destructive: false
+    destructive: true
   }
 })
   .input(

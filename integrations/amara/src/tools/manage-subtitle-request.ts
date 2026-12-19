@@ -13,7 +13,10 @@ export let manageSubtitleRequest = SlateTool.create(spec, {
     'To delete: provide teamSlug, jobId, and set "remove" to true.',
     'To assign/unassign: set subtitler, reviewer, or approver to a username or null.',
     'For updates, use workStage to move between subtitling, review, approval, and completion; due dates accept ISO 8601 strings. workStatus is retained for the legacy complete transition.'
-  ]
+  ],
+  tags: {
+    destructive: true
+  }
 })
   .input(
     z.object({

@@ -47,7 +47,7 @@ Use **action** to specify the operation: "create", "get", "list", or "cancel".`,
     'For "list": optionally provide limit and afterId for pagination.'
   ],
   tags: {
-    destructive: false,
+    destructive: true,
     readOnly: false
   }
 })

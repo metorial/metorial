@@ -8,7 +8,10 @@ export let manageBranchesTool = SlateTool.create(spec, {
   name: 'Manage Branches',
   key: 'manage_branches',
   description: `List, create, or delete branches in a repository.
-Use action "list" to browse branches, "create" to create a new branch from a target commit/branch, or "delete" to remove a branch.`
+Use action "list" to browse branches, "create" to create a new branch from a target commit/branch, or "delete" to remove a branch.`,
+  tags: {
+    destructive: true
+  }
 })
   .input(
     z.object({

@@ -23,7 +23,7 @@ export let manageComment = SlateTool.create(spec, {
     'Valid **recordType** values: features, epics, ideas, releases, goals, initiatives, requirements, to_dos.'
   ],
   tags: {
-    destructive: false
+    destructive: true
   }
 })
   .input(

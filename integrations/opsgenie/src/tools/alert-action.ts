@@ -21,7 +21,8 @@ export let alertAction = SlateTool.create(spec, {
     'For "execute_custom_action", provide customActionName matching one of the alert\'s actions.',
     'For "delete", use identifierType "id" or "tiny".',
     'Use get_alert_request_status with the returned requestId to confirm processing.'
-  ]
+  ],
+  tags: { destructive: true }
 })
   .input(
     z.object({

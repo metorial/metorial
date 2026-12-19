@@ -12,7 +12,7 @@ export let manageWatchTool = SlateTool.create(spec, {
     'Use "execute" to test a watch immediately without waiting for its schedule.'
   ],
   tags: {
-    destructive: false,
+    destructive: true,
     readOnly: false
   }
 })

@@ -52,7 +52,7 @@ export let manageScheduledEventsTool = SlateTool.create(spec, {
     'Use action "delete" to remove a scheduled event from the guild.'
   ],
   tags: {
-    destructive: false,
+    destructive: true,
     readOnly: false
   }
 })

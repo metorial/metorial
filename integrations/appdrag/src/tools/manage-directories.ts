@@ -8,7 +8,7 @@ export let manageDirectories = SlateTool.create(spec, {
   key: 'manage_directories',
   description: `Manage directories in the AppDrag Cloud Backend file storage. Supports creating, listing, renaming, and deleting directories.`,
   tags: {
-    destructive: false,
+    destructive: true,
     readOnly: false
   }
 })

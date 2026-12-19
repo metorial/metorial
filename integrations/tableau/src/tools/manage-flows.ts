@@ -7,7 +7,8 @@ import { spec } from '../spec';
 export let manageFlows = SlateTool.create(spec, {
   name: 'Manage Flows',
   key: 'manage_flows',
-  description: `List, get, update, delete, or run Tableau Prep flows. Use the **action** field to select the operation.`
+  description: `List, get, update, delete, or run Tableau Prep flows. Use the **action** field to select the operation.`,
+  tags: { destructive: true }
 })
   .input(
     z.object({

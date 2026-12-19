@@ -27,7 +27,7 @@ export let manageTheme = SlateTool.create(spec, {
     'To **delete**, set **delete** to true and provide **themeId**.'
   ],
   tags: {
-    destructive: false
+    destructive: true
   }
 })
   .input(

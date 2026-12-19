@@ -250,7 +250,7 @@ export let updateInvoice = SlateTool.create(spec, {
     'To email the invoice, set sendEmail to true',
     'Line items replace existing line items when provided'
   ],
-  tags: { destructive: false, readOnly: false }
+  tags: { destructive: true, readOnly: false }
 })
   .input(
     z.object({

@@ -31,7 +31,8 @@ Use this to build domain-specific classifiers that categorize documents into cus
   ],
   constraints: [
     'Free accounts: 1 classifier with 50 categories max. Paid plans: up to 10 classifiers with 1,000 total categories.'
-  ]
+  ],
+  tags: { destructive: true }
 })
   .input(
     z.object({

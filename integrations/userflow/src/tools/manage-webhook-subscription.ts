@@ -12,7 +12,7 @@ export let manageWebhookSubscription = SlateTool.create(spec, {
     'To create a subscription, provide url and topics. To get or delete, provide subscriptionId.'
   ],
   tags: {
-    destructive: false,
+    destructive: true,
     readOnly: false
   }
 })

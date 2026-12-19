@@ -17,7 +17,7 @@ export let executeTransaction = SlateTool.create(spec, {
   ],
   tags: {
     deprecated: true,
-    destructive: false
+    destructive: true
   }
 })
   .input(

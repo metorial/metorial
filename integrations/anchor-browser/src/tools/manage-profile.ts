@@ -12,7 +12,10 @@ export let manageProfile = SlateTool.create(spec, {
     'To list all profiles, set action to "list".',
     'To get a specific profile, provide the profile name and set action to "get".',
     'To delete a profile, provide the profile name and set action to "delete".'
-  ]
+  ],
+  tags: {
+    destructive: true
+  }
 })
   .input(
     z.object({

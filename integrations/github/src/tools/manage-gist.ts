@@ -11,7 +11,8 @@ export let manageGist = SlateTool.create(spec, {
 - **get**: Retrieve a gist by ID.
 - **update**: Update a gist's description or files.
 - **delete**: Delete a gist.
-- **list**: List gists for the authenticated user.`
+- **list**: List gists for the authenticated user.`,
+  tags: { destructive: true }
 })
   .input(
     z.object({

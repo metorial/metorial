@@ -8,7 +8,7 @@ export let manageContactList = SlateTool.create(spec, {
   key: 'manage_contact_list',
   description: `Create, list, update, or delete contact lists. Contact lists organize contacts into targeted groups for sending campaigns. Use this to manage your email list segmentation.`,
   tags: {
-    destructive: false,
+    destructive: true,
     readOnly: false
   }
 })

@@ -11,7 +11,10 @@ export let manageCategory = SlateTool.create(spec, {
     'To create a category, provide a name and set action to "create".',
     'To update a category, provide the categoryId and any fields to change with action "update".',
     'To delete a category, provide the categoryId with action "delete".'
-  ]
+  ],
+  tags: {
+    destructive: true
+  }
 })
   .input(
     z.object({

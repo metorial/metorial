@@ -19,7 +19,7 @@ export let manageClient = SlateTool.create(spec, {
   description: `Create, update, or delete a client in Toggl Track. Clients serve as a grouping mechanism for projects and are useful for billing and reporting.
 To **create**: provide a name. To **update**: provide a clientId and fields to change. To **delete**: provide a clientId and set \`delete\` to true.`,
   tags: {
-    destructive: false
+    destructive: true
   }
 })
   .input(

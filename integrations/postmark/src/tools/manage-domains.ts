@@ -54,7 +54,7 @@ export let manageDomains = SlateTool.create(spec, {
     'SPF verification is intentionally omitted because Postmark marks that endpoint deprecated.'
   ],
   tags: {
-    destructive: false,
+    destructive: true,
     readOnly: false
   }
 })

@@ -77,7 +77,7 @@ export let manageCustomer = SlateTool.create(spec, {
     'To **delete**, set action to "delete" with the customerId.'
   ],
   tags: {
-    destructive: false,
+    destructive: true,
     readOnly: false
   }
 })

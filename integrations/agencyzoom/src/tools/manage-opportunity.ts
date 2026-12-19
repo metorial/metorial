@@ -8,7 +8,7 @@ export let manageOpportunity = SlateTool.create(spec, {
   key: 'manage_opportunity',
   description: `Create, update, or delete a standalone opportunity in AgencyZoom. Set carrier, product line, premium, items, and property address details for an insurance opportunity.`,
   tags: {
-    destructive: false,
+    destructive: true,
     readOnly: false
   }
 })

@@ -15,7 +15,7 @@ export let manageSubscriptions = SlateTool.create(spec, {
     'Use cancelAtPeriodEnd=true to cancel at end of current period instead of immediately.'
   ],
   tags: {
-    destructive: false,
+    destructive: true,
     readOnly: false
   }
 })

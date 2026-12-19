@@ -14,7 +14,7 @@ export let manageFolders = SlateTool.create(spec, {
   key: 'manage_folders',
   description: `Create, list, update, or delete folders. Folders can be created at the home level, inside a workspace, or as subfolders within other folders. Use the **action** field to specify the operation.`,
   tags: {
-    destructive: false
+    destructive: true
   }
 })
   .input(

@@ -6,7 +6,8 @@ import { spec } from '../spec';
 export let manageProjectTool = SlateTool.create(spec, {
   name: 'Manage Project',
   key: 'manage_project',
-  description: `Create, rename, delete, or pin/unpin a project within a team. Use **action** to specify the operation.`
+  description: `Create, rename, delete, or pin/unpin a project within a team. Use **action** to specify the operation.`,
+  tags: { destructive: true }
 })
   .input(
     z.object({

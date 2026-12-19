@@ -6,7 +6,8 @@ import { spec } from '../spec';
 export let manageCollaborators = SlateTool.create(spec, {
   name: 'Manage Collaborators',
   key: 'manage_collaborators',
-  description: `List, add, or remove collaborators on a GitHub repository. Control access permissions for individual users.`
+  description: `List, add, or remove collaborators on a GitHub repository. Control access permissions for individual users.`,
+  tags: { destructive: true }
 })
   .input(
     z.object({

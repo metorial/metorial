@@ -18,7 +18,7 @@ Use this to manage the lifecycle of your data source integrations.`,
     'Use action "delete" to remove a connection. Set keepFiles to true to retain documents.'
   ],
   tags: {
-    destructive: false,
+    destructive: true,
     readOnly: false
   }
 })

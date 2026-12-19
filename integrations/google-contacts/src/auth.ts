@@ -9,7 +9,8 @@ let googleAxios = createAxios({
 });
 
 let peopleAxios = createAxios({
-  baseURL: 'https://people.googleapis.com/v1/'
+  baseURL: 'https://people.googleapis.com/v1/',
+  allowAbsoluteUrls: false
 });
 
 let googleContactsServiceError = (message: string) =>

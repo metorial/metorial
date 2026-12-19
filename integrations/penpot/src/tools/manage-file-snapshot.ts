@@ -11,7 +11,8 @@ export let manageFileSnapshotTool = SlateTool.create(spec, {
     'Save a named version of a design file, restore a saved version, or delete a user-created version. Restoring replaces the current file contents; retrieve get_file again before making further edits.',
   instructions: [
     'Call list_file_snapshots to discover snapshot IDs for restore or delete. Penpot applies file editing permissions, version quotas, and version locking rules.'
-  ]
+  ],
+  tags: { destructive: true }
 })
   .input(
     z.object({

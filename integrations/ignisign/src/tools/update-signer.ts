@@ -8,7 +8,7 @@ export let updateSigner = SlateTool.create(spec, {
   key: 'update_signer',
   description: `Update an existing signer's inputs (claims) such as name, email, phone number, or other identity attributes. Can also be used to revoke a signer.`,
   tags: {
-    destructive: false
+    destructive: true
   }
 })
   .input(

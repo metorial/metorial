@@ -177,7 +177,7 @@ export let manageGroupMembers = SlateTool.create(spec, {
   name: 'Manage Group Members',
   key: 'manage_group_members',
   description: `Add or remove members from a course group. Use action "add" to add a user or "remove" to remove one. Use action "list" to see current members.`,
-  tags: { readOnly: false }
+  tags: { destructive: true, readOnly: false }
 })
   .input(
     z.object({

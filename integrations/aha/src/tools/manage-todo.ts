@@ -25,7 +25,7 @@ export let manageTodo = SlateTool.create(spec, {
     'Valid **recordType** values: features, releases, requirements, epics, ideas.'
   ],
   tags: {
-    destructive: false
+    destructive: true
   }
 })
   .input(

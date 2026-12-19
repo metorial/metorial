@@ -20,7 +20,8 @@ export let manageSlots = SlateTool.create(spec, {
     'Use action "create" to create a new deployment slot.',
     'Use action "delete" to remove a deployment slot.',
     'Use action "swap" to swap a slot with production or another slot.'
-  ]
+  ],
+  tags: { destructive: true }
 })
   .input(
     z.object({

@@ -10,7 +10,7 @@ export let manageAlerts = SlateTool.create(spec, {
   description: `List, get, delete, undelete, or provide feedback on security alerts from the Google Workspace Alert Center. Alerts cover threats like phishing, malware, suspicious logins, and policy violations.`,
   tags: {
     readOnly: false,
-    destructive: false
+    destructive: true
   }
 })
   .scopes(googleAdminActionScopes.manageAlerts)

@@ -13,7 +13,7 @@ export let scheduleAction = SlateTool.create(spec, {
     'The timezone defaults to UTC if not specified.'
   ],
   tags: {
-    destructive: false
+    destructive: true
   }
 })
   .input(

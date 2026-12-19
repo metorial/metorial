@@ -142,7 +142,7 @@ Accepts plain JSON objects for items and keys -- automatic conversion to/from Dy
     'For "delete_item", provide "tableName" and "key" as a plain JSON object with the primary key attributes.'
   ],
   tags: {
-    destructive: false
+    destructive: true
   }
 })
   .input(

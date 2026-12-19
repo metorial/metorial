@@ -124,7 +124,7 @@ export let manageEc2InstancesTool = SlateTool.create(spec, {
     'You can list up to 1000 instances per request.'
   ],
   tags: {
-    destructive: false,
+    destructive: true,
     readOnly: false
   }
 })

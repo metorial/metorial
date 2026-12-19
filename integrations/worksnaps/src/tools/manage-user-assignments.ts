@@ -14,7 +14,7 @@ export let manageUserAssignments = SlateTool.create(spec, {
     'Use action "remove" to unassign a user from a project. Requires userAssignmentId.'
   ],
   tags: {
-    destructive: false,
+    destructive: true,
     readOnly: false
   }
 })

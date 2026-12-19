@@ -57,7 +57,10 @@ export let listProjects = SlateTool.create(spec, {
 export let manageProject = SlateTool.create(spec, {
   name: 'Manage Project',
   key: 'manage_project',
-  description: `Create, update, or delete a project. Projects organize related DigitalOcean resources together for better management.`
+  description: `Create, update, or delete a project. Projects organize related DigitalOcean resources together for better management.`,
+  tags: {
+    destructive: true
+  }
 })
   .input(
     z.object({

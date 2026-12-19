@@ -15,7 +15,7 @@ Supports text-independent speaker recognition profiles.`,
     'Speaker Recognition is a Limited Access service — ensure your subscription has access.'
   ],
   tags: {
-    destructive: false,
+    destructive: true,
     readOnly: false
   }
 })

@@ -13,7 +13,8 @@ export let managePipelines = SlateTool.create(spec, {
     'Use "add_app" to couple an app to a pipeline stage.',
     'Use "remove_app" to decouple an app from a pipeline.',
     'Use "promote" with source app, source release, and target app IDs to promote code between pipeline stages.'
-  ]
+  ],
+  tags: { destructive: true }
 })
   .input(
     z.object({

@@ -8,7 +8,7 @@ export let manageLists = SlateTool.create(spec, {
   key: 'manage_lists',
   description: `Create, delete, or retrieve contact lists in Spoki. Lists are used to organize contacts into groups for campaigns and targeted automations.`,
   tags: {
-    destructive: false,
+    destructive: true,
     readOnly: false
   }
 })

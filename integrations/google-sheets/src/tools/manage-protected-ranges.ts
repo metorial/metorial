@@ -9,7 +9,7 @@ export let manageProtectedRanges = SlateTool.create(spec, {
   key: 'manage_protected_ranges',
   description: `Add or remove protection on cell ranges to prevent modifications. Optionally specify which users can still edit the protected range. Can protect an entire sheet or a specific range within a sheet.`,
   tags: {
-    destructive: false,
+    destructive: true,
     readOnly: false
   }
 })

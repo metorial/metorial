@@ -32,7 +32,7 @@ export let manageTransformations = SlateTool.create(spec, {
     'No IO, network, or filesystem access in the sandbox.'
   ],
   tags: {
-    destructive: false,
+    destructive: true,
     readOnly: false
   }
 })

@@ -15,7 +15,7 @@ export let manageImage = SlateTool.create(spec, {
     'To **list** all images, leave all fields empty.'
   ],
   tags: {
-    destructive: false
+    destructive: true
   }
 })
   .input(

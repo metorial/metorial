@@ -7,7 +7,8 @@ import { spec } from '../spec';
 export let manageDomains = SlateTool.create(spec, {
   name: 'Manage Domains',
   key: 'manage_domains',
-  description: `List, add, or remove custom domains for a Heroku app. Custom domains allow users to access apps via their own domain names instead of the default \`.herokuapp.com\` domain.`
+  description: `List, add, or remove custom domains for a Heroku app. Custom domains allow users to access apps via their own domain names instead of the default \`.herokuapp.com\` domain.`,
+  tags: { destructive: true }
 })
   .input(
     z.object({

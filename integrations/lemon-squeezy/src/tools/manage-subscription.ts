@@ -13,7 +13,10 @@ export let manageSubscriptionTool = SlateTool.create(spec, {
     'To pause payment collection: set action to "pause" with an optional pauseMode ("void" or "free") and optional resumesAt date.',
     'To unpause: set action to "unpause".',
     'To change plan: set action to "update" and provide the new variantId.'
-  ]
+  ],
+  tags: {
+    destructive: true
+  }
 })
   .input(
     z.object({

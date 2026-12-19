@@ -8,7 +8,7 @@ export let manageThread = SlateTool.create(spec, {
   key: 'manage_thread',
   description: `Create, retrieve, list, or delete conversation threads. Retrieving a thread includes its message history and owner information. Threads contain chat messages that feed into the user's knowledge graph.`,
   tags: {
-    destructive: false,
+    destructive: true,
     readOnly: false
   }
 })

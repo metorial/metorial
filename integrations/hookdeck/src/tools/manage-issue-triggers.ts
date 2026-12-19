@@ -40,7 +40,7 @@ export let manageIssueTriggers = SlateTool.create(spec, {
     'Request configs use rejection_causes and sources. Channels can include email, Slack, Discord, Microsoft Teams, PagerDuty, Opsgenie, or Better Uptime.'
   ],
   tags: {
-    destructive: false,
+    destructive: true,
     readOnly: false
   }
 })

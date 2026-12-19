@@ -22,7 +22,7 @@ export let manageCustomFields = SlateTool.create(spec, {
     'Only the required flag can be changed with "update".'
   ],
   tags: {
-    destructive: false
+    destructive: true
   }
 })
   .scopes(gumroadActionScopes.editProducts)

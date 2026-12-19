@@ -14,7 +14,7 @@ The function is called at \`https://{appId}.appdrag.site/api/{path}\` with the s
     'APIKey and appID are supplied by the connection and cannot be overridden by function parameters.'
   ],
   tags: {
-    destructive: false,
+    destructive: true,
     readOnly: false
   }
 })

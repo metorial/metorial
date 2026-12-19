@@ -14,7 +14,8 @@ For responsive search ads, provide headlines and descriptions. Google will autom
     'Responsive search ads require at least 3 headlines and 2 descriptions.',
     'You can provide up to 15 headlines and 4 descriptions for responsive search ads.',
     'Use pinnedField to pin a headline/description to a specific position (HEADLINE_1, HEADLINE_2, HEADLINE_3, DESCRIPTION_1, DESCRIPTION_2).'
-  ]
+  ],
+  tags: { destructive: true }
 })
   .scopes(googleAdsActionScopes.manageAds)
   .input(

@@ -17,7 +17,7 @@ export let manageSheets = SlateTool.create(spec, {
     'This tool performs one sheet-tab operation per call. For multiple raw Google Sheets API requests, use batch_update with a requests array.'
   ],
   tags: {
-    destructive: false,
+    destructive: true,
     readOnly: false
   }
 })

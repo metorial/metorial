@@ -10,7 +10,7 @@ export let sendOauthApiRequest = SlateTool.create(spec, {
 The service must be previously configured in your ProcFu account settings.`,
   tags: {
     readOnly: false,
-    destructive: false
+    destructive: true
   }
 })
   .input(

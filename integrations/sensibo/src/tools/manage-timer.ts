@@ -26,7 +26,7 @@ export let manageTimerTool = SlateTool.create(spec, {
   key: 'manage_timer',
   description: `Get, set, or delete a timer for a Sensibo device. Timers automatically change the AC state after a specified duration (in minutes). Use action "get" to check the current timer, "set" to create/update a timer, or "delete" to remove it.`,
   tags: {
-    destructive: false
+    destructive: true
   }
 })
   .input(

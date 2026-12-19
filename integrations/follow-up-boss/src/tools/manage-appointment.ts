@@ -14,7 +14,7 @@ export let manageAppointment = SlateTool.create(spec, {
     'To delete, set "delete" to true with an appointmentId.'
   ],
   tags: {
-    destructive: false
+    destructive: true
   }
 })
   .input(

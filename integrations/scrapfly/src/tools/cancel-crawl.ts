@@ -8,7 +8,7 @@ export let cancelCrawl = SlateTool.create(spec, {
   key: 'cancel_crawl',
   description:
     'Stop a pending or running website crawl. Already collected pages remain available. Cancelling a finished crawl succeeds without changing its outcome.',
-  tags: { readOnly: false, destructive: false }
+  tags: { readOnly: false, destructive: true }
 })
   .input(z.object({ crawlUuid: z.string().describe('UUID returned by start_crawl.') }))
   .output(

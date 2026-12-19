@@ -8,6 +8,7 @@ export let manageTags = SlateTool.create(spec, {
   key: 'manage_tags',
   description: `Create, update, delete, or list tags used to categorize and organize links. Tags have a name and a color. Use the \`action\` field to specify what operation to perform.`,
   tags: {
+    destructive: true,
     readOnly: false
   }
 })

@@ -22,7 +22,7 @@ export let manageMessage = SlateTool.create(spec, {
     'For **update**, provide the fields to update (isRead, importance, categories, flag).'
   ],
   tags: {
-    destructive: false,
+    destructive: true,
     readOnly: false
   }
 })

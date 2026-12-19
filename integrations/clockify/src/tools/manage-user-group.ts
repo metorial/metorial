@@ -95,7 +95,7 @@ export let updateUserGroup = SlateTool.create(spec, {
   name: 'Update User Group',
   key: 'update_user_group',
   description: `Update a user group name, or add/remove users from the group. Call get_workspaces to discover the workspace ID.`,
-  tags: { readOnly: false }
+  tags: { destructive: true, readOnly: false }
 })
   .input(
     z.object({

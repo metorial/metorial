@@ -18,7 +18,7 @@ export let manageBill = SlateTool.create(spec, {
   description: `Create, update, or change the status of a vendor bill. Supports line items, due dates, and status transitions.
 Use without a **billId** to create, or with one to update. Use **action** to mark as open or void.`,
   tags: {
-    destructive: false,
+    destructive: true,
     readOnly: false
   }
 })

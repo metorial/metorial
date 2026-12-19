@@ -8,7 +8,7 @@ export let manageCampaign = SlateTool.create(spec, {
   key: 'manage_campaign',
   description: `Create, update, retrieve, cancel, or delete outbound call campaigns. Campaigns use an assistant or squad and a list of customer numbers. Use list_campaigns to discover existing campaigns.`,
   tags: {
-    destructive: false,
+    destructive: true,
     readOnly: false
   }
 })

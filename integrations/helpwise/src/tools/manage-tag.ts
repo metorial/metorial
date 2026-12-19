@@ -6,7 +6,8 @@ import { spec } from '../spec';
 export let manageTag = SlateTool.create(spec, {
   name: 'Manage Tag',
   key: 'manage_tag',
-  description: `List, retrieve, update, or delete tags used to categorize and organize conversations. Tags help teams filter and prioritize their workload.`
+  description: `List, retrieve, update, or delete tags used to categorize and organize conversations. Tags help teams filter and prioritize their workload.`,
+  tags: { destructive: true }
 })
   .input(
     z.object({

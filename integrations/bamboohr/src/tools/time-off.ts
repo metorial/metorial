@@ -122,7 +122,7 @@ export let updateTimeOffRequestStatus = SlateTool.create(spec, {
   description: `Change the status of an existing time off request. Can approve, deny, or cancel a request. Optionally include a note explaining the status change.`,
   tags: {
     readOnly: false,
-    destructive: false
+    destructive: true
   }
 })
   .input(

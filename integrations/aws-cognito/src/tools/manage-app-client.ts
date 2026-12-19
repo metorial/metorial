@@ -31,7 +31,8 @@ export let manageAppClient = SlateTool.create(spec, {
   instructions: [
     'When listing, only basic client info (ID, name) is returned. Use get for full details.',
     'When updating, omitted fields are reset to defaults. Fetch current config first if you want to preserve values.'
-  ]
+  ],
+  tags: { destructive: true }
 })
   .input(
     z.object({

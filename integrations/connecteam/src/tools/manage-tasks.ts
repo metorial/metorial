@@ -8,7 +8,7 @@ export let manageTasks = SlateTool.create(spec, {
   key: 'manage_tasks',
   description: `Manage Quick Tasks in Connecteam: list task boards, create/update/delete tasks, manage sub-tasks, and view labels. Tasks can be assigned to users with due dates and organized on boards.`,
   tags: {
-    destructive: false
+    destructive: true
   }
 })
   .input(

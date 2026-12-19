@@ -23,7 +23,8 @@ export let manageLabels = SlateTool.create(spec, {
     'Use action "assign" with cardId and labelId to add a label to a card.',
     'Use action "unassign" with cardId and labelId to remove a label from a card.',
     'Valid colors: green, yellow, orange, red, purple, blue, sky, lime, pink, black, null (no color).'
-  ]
+  ],
+  tags: { destructive: true }
 })
   .input(
     z.object({

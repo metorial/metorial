@@ -7,7 +7,8 @@ export let manageContact = SlateTool.create(spec, {
   key: 'manage_contact',
   name: 'Manage Contact',
   description:
-    'Get, update, or delete an exact global contact discovered with list_contacts. Deletion affects the address book and can affect multiple lists; previously sent invitations and responses can retain personal data. This does not prove complete erasure.'
+    'Get, update, or delete an exact global contact discovered with list_contacts. Deletion affects the address book and can affect multiple lists; previously sent invitations and responses can retain personal data. This does not prove complete erasure.',
+  tags: { destructive: true }
 })
   .input(
     z.object({

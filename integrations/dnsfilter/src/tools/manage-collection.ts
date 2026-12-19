@@ -10,7 +10,8 @@ export let manageCollection = SlateTool.create(spec, {
 - **list**: Get all collections.
 - **create**: Create a new collection.
 - **update**: Modify collection settings.
-- **delete**: Remove a collection.`
+- **delete**: Remove a collection.`,
+  tags: { destructive: true }
 })
   .input(
     z.object({

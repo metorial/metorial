@@ -12,7 +12,10 @@ export let manageSlotReservation = SlateTool.create(spec, {
     'Use action "reserve" with eventTypeId and slotStart.',
     'Use reservationUid for get, update, and delete actions.',
     'slotDuration is only needed for event types with variable lengths.'
-  ]
+  ],
+  tags: {
+    destructive: true
+  }
 })
   .input(
     z.object({

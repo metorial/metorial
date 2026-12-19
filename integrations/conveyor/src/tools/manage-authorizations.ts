@@ -140,7 +140,10 @@ export let updateAuthorization = SlateTool.create(spec, {
   instructions: [
     'Set status to "revoked" to revoke access.',
     'When updating access groups, pass the complete list of groups that should remain. Omitted groups will be removed. Pass an empty array to remove all access groups.'
-  ]
+  ],
+  tags: {
+    destructive: true
+  }
 })
   .input(
     z.object({

@@ -43,7 +43,8 @@ export let manageProducts = SlateTool.create(spec, {
     'For "list", optionally filter by query or currency.',
     'For "get", provide productId or identifier.',
     'For "create" or "update", provide the product fields.'
-  ]
+  ],
+  tags: { destructive: true }
 })
   .input(
     z.object({

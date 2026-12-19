@@ -98,7 +98,10 @@ export let manageLambdaTool = SlateTool.create(spec, {
     'For "invoke": provide "functionName" and optionally "payload", "invocationType", and "logType".',
     'For "updateConfiguration": provide "functionName" and the configuration fields to change. Environment variables replace the entire set.',
     'For "delete": provide "functionName" and optionally "qualifier" to delete a specific version.'
-  ]
+  ],
+  tags: {
+    destructive: true
+  }
 })
   .input(
     z.object({

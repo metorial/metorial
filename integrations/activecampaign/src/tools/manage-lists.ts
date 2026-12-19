@@ -9,7 +9,7 @@ export let manageLists = SlateTool.create(spec, {
   key: 'manage_lists',
   description: `Creates, updates, deletes, or retrieves mailing lists. Lists are used for organizing contacts and sending campaigns. To subscribe/unsubscribe contacts from lists, use the Manage List Subscription tool.`,
   tags: {
-    destructive: false,
+    destructive: true,
     readOnly: false
   }
 })

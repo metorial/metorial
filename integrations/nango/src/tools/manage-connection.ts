@@ -15,7 +15,10 @@ export const manageConnection = SlateTool.create(spec, {
   name: 'Manage Connection',
   key: 'manage_connection',
   description:
-    'Import existing credentials, retrieve metadata, or delete one exact connection/integration pair from list_connections. Credentials are never delivered. A full-access key may refresh credentials during a read; prefer read permissions without credential scopes. Import can replace existing authorization or cause connection hooks. Deletion does not guarantee upstream revocation or retained-history erasure.'
+    'Import existing credentials, retrieve metadata, or delete one exact connection/integration pair from list_connections. Credentials are never delivered. A full-access key may refresh credentials during a read; prefer read permissions without credential scopes. Import can replace existing authorization or cause connection hooks. Deletion does not guarantee upstream revocation or retained-history erasure.',
+  tags: {
+    destructive: true
+  }
 })
   .input(
     z.object({

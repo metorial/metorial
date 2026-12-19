@@ -26,7 +26,7 @@ export let manageList = SlateTool.create(spec, {
     'For "create", provide **displayName** and optionally **template** (defaults to "genericList").'
   ],
   tags: {
-    destructive: false,
+    destructive: true,
     readOnly: false
   }
 })

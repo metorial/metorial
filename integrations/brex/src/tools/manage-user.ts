@@ -16,7 +16,8 @@ To update an existing user, provide a **userId** along with the fields to update
     'To invite a new user, omit userId and provide firstName, lastName, and email.',
     'To update an existing user, provide userId along with only the fields you want to change.',
     'createInactive creates an INACTIVE user without invitation; omit it to retain invitation behavior. Lifecycle transitions are validated against current status before updating.'
-  ]
+  ],
+  tags: { destructive: true }
 })
   .input(
     z.object({

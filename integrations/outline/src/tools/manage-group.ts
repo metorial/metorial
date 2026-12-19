@@ -8,7 +8,10 @@ export const manageGroup = SlateTool.create(spec, {
   name: 'Manage Group',
   key: 'manage_group',
   description:
-    'Create, read, list, update or delete groups, and add/remove users or list exact memberships. Externally managed groups may reject mutations.'
+    'Create, read, list, update or delete groups, and add/remove users or list exact memberships. Externally managed groups may reject mutations.',
+  tags: {
+    destructive: true
+  }
 })
   .input(
     z.object({

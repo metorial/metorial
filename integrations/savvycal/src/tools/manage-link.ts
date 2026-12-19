@@ -12,7 +12,7 @@ export let manageLinkTool = SlateTool.create(spec, {
 - **delete**: Delete a scheduling link
 - **duplicate**: Duplicate an existing link`,
   tags: {
-    destructive: false
+    destructive: true
   }
 })
   .input(

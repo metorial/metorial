@@ -28,7 +28,10 @@ export let managePaymentPlans = SlateTool.create(spec, {
     'To get a specific plan, provide only the planId.',
     'To update a plan, provide planId with updateName or updateStatus.',
     'To cancel a plan, set updateStatus to "cancelled".'
-  ]
+  ],
+  tags: {
+    destructive: true
+  }
 })
   .input(
     z.object({

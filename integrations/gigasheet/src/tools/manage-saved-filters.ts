@@ -6,7 +6,8 @@ import { spec } from '../spec';
 export let manageSavedFilters = SlateTool.create(spec, {
   name: 'Manage Saved Filters',
   key: 'manage_saved_filters',
-  description: `List, create, update, or delete saved filters in Gigasheet. Saved filters store reusable filter logic that can be applied to any sheet.`
+  description: `List, create, update, or delete saved filters in Gigasheet. Saved filters store reusable filter logic that can be applied to any sheet.`,
+  tags: { destructive: true }
 })
   .input(
     z.object({

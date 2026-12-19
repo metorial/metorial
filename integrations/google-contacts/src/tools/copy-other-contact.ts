@@ -1,3 +1,4 @@
+import { googlePeopleResourceNameSchema } from '@slates/google-people-recipes';
 import { SlateTool } from 'slates';
 import { z } from 'zod';
 import { Client } from '../lib/client';
@@ -17,9 +18,9 @@ export let copyOtherContact = SlateTool.create(spec, {
   .scopes(googleContactsActionScopes.copyOtherContact)
   .input(
     z.object({
-      resourceName: z
-        .string()
-        .describe('Resource name of the other contact to copy (e.g., "otherContacts/c12345")')
+      resourceName: googlePeopleResourceNameSchema('otherContact').describe(
+        'Resource name of the other contact to copy (e.g., "otherContacts/c12345")'
+      )
     })
   )
   .output(contactOutputSchema)

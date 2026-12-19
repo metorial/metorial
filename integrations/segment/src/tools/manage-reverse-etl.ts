@@ -14,6 +14,7 @@ export let manageReverseEtl = SlateTool.create(spec, {
     'To update, provide modelId and fields to change.'
   ],
   tags: {
+    destructive: true,
     readOnly: false
   }
 })

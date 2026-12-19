@@ -9,7 +9,7 @@ export let manageBuild = SlateTool.create(spec, {
   key: 'manage_build',
   description: `Request cancellation of a scheduled, running or failing Buildkite build, or rebuild it with its original commit, branch and settings. Cancellation can return an intermediate canceling state; call get_build to check completion. Rebuild creates a new build without fetching a newer branch commit.`,
   tags: {
-    destructive: false
+    destructive: true
   }
 })
   .input(

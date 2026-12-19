@@ -30,7 +30,7 @@ export let manageDiscussions = SlateTool.create(spec, {
   key: 'manage_discussions',
   description: `List, create, or reply to discussions on sheets and rows. Discussions are threaded comment collections attached to a sheet or a specific row. Use **action** to specify the operation.`,
   tags: {
-    destructive: false
+    destructive: true
   }
 })
   .input(

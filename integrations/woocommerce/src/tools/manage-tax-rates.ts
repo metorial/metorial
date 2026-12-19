@@ -24,7 +24,7 @@ export let manageTaxRates = SlateTool.create(spec, {
   key: 'manage_tax_rates',
   description: `List, create, update, or delete tax rates. Configure rates by country, state, postcode, and city with options for compound taxes and shipping applicability.`,
   tags: {
-    destructive: false
+    destructive: true
   }
 })
   .input(

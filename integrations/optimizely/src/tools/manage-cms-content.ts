@@ -13,7 +13,7 @@ Content items are managed as structured data with typed properties. Use this to 
     'Use the "publish" action to make content publicly available.'
   ],
   tags: {
-    destructive: false,
+    destructive: true,
     readOnly: false
   }
 })

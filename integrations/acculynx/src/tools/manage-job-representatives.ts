@@ -8,7 +8,7 @@ export let manageJobRepresentativesTool = SlateTool.create(spec, {
   key: 'manage_job_representatives',
   description: `View or update the representatives assigned to a job. Assign or change the company representative, sales owner, or A/R owner. You can also remove the sales owner or A/R owner.`,
   tags: {
-    destructive: false
+    destructive: true
   }
 })
   .input(

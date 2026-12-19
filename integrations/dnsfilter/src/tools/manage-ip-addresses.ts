@@ -12,7 +12,8 @@ export let manageIpAddresses = SlateTool.create(spec, {
 - **update**: Modify an existing IP address entry.
 - **delete**: Remove an IP address.
 - **verify**: Check if an IP is already in the system.
-- **my_ip**: Get the requester's current public IP.`
+- **my_ip**: Get the requester's current public IP.`,
+  tags: { destructive: true }
 })
   .input(
     z.object({

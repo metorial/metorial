@@ -10,7 +10,10 @@ export let manageModel = SlateTool.create(spec, {
   instructions: [
     'When creating a model, "name" and "apiKey" are required.',
     'To inspect a model and its fields, use action "get" with includeFields set to true.'
-  ]
+  ],
+  tags: {
+    destructive: true
+  }
 })
   .input(
     z.object({

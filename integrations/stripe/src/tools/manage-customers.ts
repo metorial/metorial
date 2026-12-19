@@ -30,7 +30,7 @@ export let manageCustomers = SlateTool.create(spec, {
   key: 'manage_customers',
   description: `Create, retrieve, update, or delete Stripe customers. Use **action** to specify the operation. Customers are the core entity for tracking payments, subscriptions, and invoices.`,
   tags: {
-    destructive: false,
+    destructive: true,
     readOnly: false
   }
 })

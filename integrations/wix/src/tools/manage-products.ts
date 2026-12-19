@@ -149,7 +149,7 @@ Supports Wix Stores Catalog V1 and Catalog V3. When \`catalogVersion\` is omitte
     'On Catalog V3, simplified fields cover name, description (HTML), visible, ribbon, and for create also priceData, sku, weight, and brand. Use productData for other Catalog V3 fields such as options and variantsInfo.',
     'Catalog V1 creation supports physical products only.'
   ],
-  tags: { destructive: false, readOnly: false }
+  tags: { destructive: true, readOnly: false }
 })
   .input(
     z.object({

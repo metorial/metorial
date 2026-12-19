@@ -1,4 +1,5 @@
 import { createPublicHealthCheck, Slate } from 'slates';
+import { toolCategories } from './categories';
 import { spec } from './spec';
 import {
   aliasUser,
@@ -56,6 +57,7 @@ export let provider = Slate.create({
     getUsage,
     listAuditEvents
   ],
+  toolCategories,
   triggers: [],
   health: {
     publicCheck: createPublicHealthCheck({

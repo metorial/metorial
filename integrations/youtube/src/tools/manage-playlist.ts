@@ -13,7 +13,10 @@ export let managePlaylist = SlateTool.create(spec, {
     'For creating: set action to "create" and provide title.',
     'For updating: set action to "update" and provide playlistId plus fields to change.',
     'For deleting: set action to "delete" and provide playlistId.'
-  ]
+  ],
+  tags: {
+    destructive: true
+  }
 })
   .scopes(youtubeActionScopes.managePlaylist)
   .input(

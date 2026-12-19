@@ -58,7 +58,8 @@ export let manageWebhookTool = SlateTool.create(spec, {
     'Use action "update" with webhookId and at least one of url, events, or secret.',
     'Use action "get" or "delete" with webhookId.'
   ],
-  constraints: ['Deleting a webhook is permanent and stops event delivery to that endpoint.']
+  constraints: ['Deleting a webhook is permanent and stops event delivery to that endpoint.'],
+  tags: { destructive: true }
 })
   .input(
     z.object({

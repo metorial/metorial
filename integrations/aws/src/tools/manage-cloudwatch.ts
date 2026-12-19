@@ -178,7 +178,7 @@ export let manageCloudWatchTool = SlateTool.create(spec, {
     'Use operation "list_metrics" to discover available metrics. Optionally filter by "namespace", "metricName", or "dimensions". Supports pagination with "nextToken".'
   ],
   tags: {
-    destructive: false,
+    destructive: true,
     readOnly: false
   }
 })

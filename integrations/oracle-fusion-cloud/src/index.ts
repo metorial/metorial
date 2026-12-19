@@ -1,4 +1,5 @@
 import { Slate } from 'slates';
+import { toolCategories } from './categories';
 import { spec } from './spec';
 import {
   financeTools,
@@ -19,5 +20,6 @@ export let provider = Slate.create({
     ...Object.values(hcmTools),
     ...Object.values(scmTools)
   ],
-  triggers: []
+  triggers: [],
+  toolCategories
 });

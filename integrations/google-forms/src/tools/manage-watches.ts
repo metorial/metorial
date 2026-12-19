@@ -32,7 +32,7 @@ Supports two event types: **SCHEMA** (form structure/settings changes) and **RES
     'The Cloud Pub/Sub topic must grant publish permissions to the Google Forms service account.'
   ],
   tags: {
-    destructive: false,
+    destructive: true,
     readOnly: false
   }
 })

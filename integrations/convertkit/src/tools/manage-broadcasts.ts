@@ -16,7 +16,8 @@ export let manageBroadcasts = SlateTool.create(spec, {
     'Use action "delete" to remove a draft broadcast. Broadcasts already sending cannot be deleted.',
     'Use action "get_stats" to retrieve delivery and engagement stats for a broadcast.',
     'Use action "list_clicks" to retrieve tracked link click stats for a broadcast.'
-  ]
+  ],
+  tags: { destructive: true }
 })
   .input(
     z.object({

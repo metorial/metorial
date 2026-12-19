@@ -7,7 +7,10 @@ export let manageEnvironment = SlateTool.create(spec, {
   name: 'Manage Environment',
   key: 'manage_environment',
   description: `Create or delete an environment in a Split workspace. Use action "create" to add a new deployment environment, or "delete" to remove one.`,
-  instructions: ['Deleting an environment removes all flag definitions in that environment.']
+  instructions: ['Deleting an environment removes all flag definitions in that environment.'],
+  tags: {
+    destructive: true
+  }
 })
   .input(
     z.object({

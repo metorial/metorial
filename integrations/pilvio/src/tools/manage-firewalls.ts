@@ -61,7 +61,8 @@ export let manageFirewalls = SlateTool.create(spec, {
     'Port range: 1-65535.',
     'Supported protocols: TCP, UDP, ICMP.',
     'Endpoint filter: "any" or specific CIDR IP prefixes.'
-  ]
+  ],
+  tags: { destructive: true }
 })
   .input(
     z.object({

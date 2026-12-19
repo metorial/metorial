@@ -1,4 +1,5 @@
 import { createPublicHealthCheck, Slate } from 'slates';
+import { toolCategories } from './categories';
 import { spec } from './spec';
 import {
   commentOnIssue,
@@ -156,6 +157,7 @@ export let provider = Slate.create({
     projectsWrite,
     subIssueWrite
   ],
+  toolCategories,
   triggerGroups: [repositoryEvents],
   triggers: githubTriggers,
   health: {

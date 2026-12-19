@@ -17,5 +17,5 @@
     "@vercel/ncc": "^0.38.4",
     "typescript": "^5"
   },
-  "version": "0.2.3"
+  "version": "0.2.4"
 }

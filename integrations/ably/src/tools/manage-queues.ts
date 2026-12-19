@@ -18,7 +18,7 @@ Queues allow worker servers to consume realtime messages via AMQP or STOMP proto
     'The legacy ttl field retains its historical unchanged numeric request value; its seconds label is inaccurate for the provider. Use ttlMinutes to set an unambiguous duration.'
   ],
   tags: {
-    destructive: false,
+    destructive: true,
     readOnly: false
   }
 })

@@ -23,7 +23,7 @@ Use without a **purchaseOrderId** to create, or with one to update. Use **action
     'Use action to mark an existing PO as issued or cancelled.'
   ],
   tags: {
-    destructive: false,
+    destructive: true,
     readOnly: false
   }
 })

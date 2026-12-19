@@ -45,7 +45,7 @@ export let manageSenderSignatures = SlateTool.create(spec, {
     'DKIM/SPF sender-signature endpoints are intentionally omitted because Postmark directs DKIM work to the Domains API and marks legacy SPF verification deprecated.'
   ],
   tags: {
-    destructive: false,
+    destructive: true,
     readOnly: false
   }
 })

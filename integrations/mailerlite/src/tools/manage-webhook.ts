@@ -70,7 +70,7 @@ export let manageWebhook = SlateTool.create(spec, {
   key: 'manage_webhook',
   description: `Lists, gets, creates, updates, or deletes MailerLite webhooks for subscriber and campaign events. For campaign.open, campaign.click, and subscriber.deleted events, MailerLite requires batchable to be true.`,
   tags: {
-    destructive: false,
+    destructive: true,
     readOnly: false
   }
 })

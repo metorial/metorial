@@ -15,7 +15,7 @@ export let manageOrganizationTool = SlateTool.create(spec, {
     'Set action to "add_users" or "remove_users" to manage membership (requires organizationId and userAccountIds).'
   ],
   tags: {
-    destructive: false
+    destructive: true
   }
 })
   .input(

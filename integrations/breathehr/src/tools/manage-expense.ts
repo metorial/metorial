@@ -24,7 +24,8 @@ export let manageExpense = SlateTool.create(spec, {
   instructions: [
     'When creating, employeeId, expenseDate, description, amount, companyExpenseTypeId and explicit payableToEmployee are required. A returned expense can affect claims and retained financial history.',
     'When getting or deleting, only expenseId is required.'
-  ]
+  ],
+  tags: { destructive: true }
 })
   .input(
     z.object({

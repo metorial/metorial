@@ -15,7 +15,7 @@ export let runAssistant = SlateTool.create(spec, {
     'Use "cancel" to stop a running execution.'
   ],
   tags: {
-    destructive: false,
+    destructive: true,
     readOnly: false
   }
 })

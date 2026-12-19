@@ -10,7 +10,10 @@ export let manageFlagSet = SlateTool.create(spec, {
   description: `Create, list, get, or delete flag sets. Flag sets are logical groupings of feature flags within a workspace. Use action "create" to create a new flag set, "list" to list all flag sets, "get" to retrieve details, or "delete" to remove one.`,
   instructions: [
     'Flag set names must be 1-50 characters, start with a lowercase letter or digit, and only contain lowercase letters, digits, and underscores.'
-  ]
+  ],
+  tags: {
+    destructive: true
+  }
 })
   .input(
     z.object({

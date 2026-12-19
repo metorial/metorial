@@ -1,0 +1,192 @@
+import { toolCategory } from 'slates';
+import {
+  commentOnIssue,
+  createBranch,
+  createCommitStatus,
+  createRelease,
+  createRepository,
+  deleteBranch,
+  discussionCommentWrite,
+  dismissNotification,
+  forkRepository,
+  getCodeQualityFinding,
+  getCodeScanningAlert,
+  getCommit,
+  getDependabotAlert,
+  getDiscussion,
+  getDiscussionComments,
+  getFileContents,
+  getGlobalSecurityAdvisory,
+  getIssue,
+  getLabel,
+  getLatestRelease,
+  getNotificationDetails,
+  getReleaseByTag,
+  getRepository,
+  getRepositoryTree,
+  getSecretScanningAlert,
+  getTag,
+  issueRead,
+  listBranches,
+  listCodeScanningAlerts,
+  listCommits,
+  listDependabotAlerts,
+  listDiscussionCategories,
+  listDiscussions,
+  listGlobalSecurityAdvisories,
+  listIssueFields,
+  listIssues,
+  listIssueTypes,
+  listMilestones,
+  listNotifications,
+  listOrgRepositorySecurityAdvisories,
+  listPullRequests,
+  listReleases,
+  listRepositories,
+  listRepositorySecurityAdvisories,
+  listSecretScanningAlerts,
+  listStarredRepositories,
+  listTags,
+  manageCollaborators,
+  manageFileContent,
+  manageIssue,
+  manageLabels,
+  manageNotificationSubscription,
+  managePullRequest,
+  manageRepositoryNotificationSubscription,
+  manageWorkflow,
+  markAllNotificationsRead,
+  mergePullRequest,
+  projectsGet,
+  projectsList,
+  projectsWrite,
+  pullRequestRead,
+  pushFiles,
+  reviewPullRequest,
+  runSecretScanning,
+  searchCommits,
+  starRepository,
+  subIssueWrite,
+  updatePullRequestBranch,
+  updateRepository
+} from './tools';
+
+export let toolCategories = [
+  toolCategory({
+    key: 'repositories',
+    name: 'Repositories',
+    description:
+      'Repositories, branches, files, commits, commit statuses, tags, releases, collaborators, stars, and GitHub Actions workflows.',
+    tools: [
+      getRepository,
+      listRepositories,
+      createRepository,
+      updateRepository,
+      forkRepository,
+      starRepository,
+      listStarredRepositories,
+      createBranch,
+      deleteBranch,
+      listBranches,
+      manageFileContent,
+      pushFiles,
+      getFileContents,
+      getRepositoryTree,
+      listCommits,
+      getCommit,
+      searchCommits,
+      createCommitStatus,
+      listTags,
+      getTag,
+      createRelease,
+      listReleases,
+      getReleaseByTag,
+      getLatestRelease,
+      manageCollaborators,
+      manageWorkflow
+    ]
+  }),
+  toolCategory({
+    key: 'issues',
+    name: 'Issues',
+    description:
+      'Issues, comments, sub-issues, labels, milestones, issue types, and issue fields.',
+    tools: [
+      manageIssue,
+      listIssues,
+      getIssue,
+      issueRead,
+      commentOnIssue,
+      subIssueWrite,
+      manageLabels,
+      getLabel,
+      listMilestones,
+      listIssueTypes,
+      listIssueFields
+    ]
+  }),
+  toolCategory({
+    key: 'pull_requests',
+    name: 'Pull Requests',
+    description: 'Pull requests, reviews, merges, and branch updates.',
+    tools: [
+      managePullRequest,
+      listPullRequests,
+      pullRequestRead,
+      updatePullRequestBranch,
+      mergePullRequest,
+      reviewPullRequest
+    ]
+  }),
+  toolCategory({
+    key: 'code_security',
+    name: 'Code Security',
+    description:
+      'Code scanning, Dependabot, and secret scanning alerts, code quality findings, secret scans, and security advisories.',
+    tools: [
+      listCodeScanningAlerts,
+      getCodeScanningAlert,
+      listDependabotAlerts,
+      getDependabotAlert,
+      listSecretScanningAlerts,
+      getSecretScanningAlert,
+      runSecretScanning,
+      getCodeQualityFinding,
+      listRepositorySecurityAdvisories,
+      listOrgRepositorySecurityAdvisories,
+      listGlobalSecurityAdvisories,
+      getGlobalSecurityAdvisory
+    ]
+  }),
+  toolCategory({
+    key: 'notifications',
+    name: 'Notifications',
+    description: 'Notification inbox, read state, and thread and repository subscriptions.',
+    tools: [
+      listNotifications,
+      getNotificationDetails,
+      dismissNotification,
+      markAllNotificationsRead,
+      manageNotificationSubscription,
+      manageRepositoryNotificationSubscription
+    ]
+  }),
+  toolCategory({
+    key: 'discussions',
+    name: 'Discussions',
+    description: 'Discussion categories, discussions, and discussion comments.',
+    tools: [
+      listDiscussionCategories,
+      listDiscussions,
+      getDiscussion,
+      getDiscussionComments,
+      discussionCommentWrite
+    ]
+  }),
+  toolCategory({
+    key: 'projects',
+    name: 'Projects',
+    description: 'GitHub Projects, their fields, items, and status updates.',
+    tools: [projectsList, projectsGet, projectsWrite]
+  })
+];

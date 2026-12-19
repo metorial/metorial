@@ -16,7 +16,10 @@ export let manageSegment = SlateTool.create(spec, {
     'Use action "upload_keys" to add keys to a segment in an environment (max 10,000 per call).',
     'Use action "remove_keys" to remove keys from a segment in an environment.',
     'Use action "get_keys" to list current keys in a segment for a given environment.'
-  ]
+  ],
+  tags: {
+    destructive: true
+  }
 })
   .input(
     z.object({

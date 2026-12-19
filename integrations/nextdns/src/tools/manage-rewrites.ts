@@ -16,7 +16,8 @@ export let manageRewrites = SlateTool.create(spec, {
   instructions: [
     'To list current rewrites, omit the add/remove fields.',
     'Rewrites cannot be updated in-place; remove and re-add to modify.'
-  ]
+  ],
+  tags: { destructive: true }
 })
   .input(
     z.object({

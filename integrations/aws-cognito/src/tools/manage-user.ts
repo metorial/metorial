@@ -12,7 +12,8 @@ export let manageUser = SlateTool.create(spec, {
     'Custom attributes must be prefixed with "custom:" in the attributes object.',
     'When creating a user, if temporaryPassword is omitted, Cognito auto-generates one.',
     'The "set_password" action sets a user password directly without requiring the old password.'
-  ]
+  ],
+  tags: { destructive: true }
 })
   .input(
     z.object({

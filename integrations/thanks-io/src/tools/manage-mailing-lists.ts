@@ -14,7 +14,7 @@ Mailing lists organize recipients for targeted mail campaigns and can be associa
     'For "get", "delete", or "list_recipients", provide the mailingListId.'
   ],
   tags: {
-    destructive: false,
+    destructive: true,
     readOnly: false
   }
 })

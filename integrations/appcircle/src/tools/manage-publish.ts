@@ -16,7 +16,8 @@ export let managePublish = SlateTool.create(spec, {
     'Use action "cancel_publish" to stop an active publish.',
     'Use action "restart_publish" to restart publishing with latest flow changes.',
     'Use platformType ios or android to choose the target operating system. Legacy values 0 (App Store), 1 (Google Play), and 2 (Huawei AppGallery) remain supported. For Microsoft Intune, choose ios or android.'
-  ]
+  ],
+  tags: { destructive: true }
 })
   .input(
     z.object({

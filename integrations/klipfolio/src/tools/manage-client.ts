@@ -14,7 +14,10 @@ export let manageClient = SlateTool.create(spec, {
   instructions: [
     'Use action "create" to add a new client, "update" to modify, or "delete" to remove.',
     'Client statuses include: active, trial, setup, disabled.'
-  ]
+  ],
+  tags: {
+    destructive: true
+  }
 })
   .input(
     z.object({

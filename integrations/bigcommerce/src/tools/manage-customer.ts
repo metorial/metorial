@@ -12,7 +12,10 @@ export let manageCustomer = SlateTool.create(spec, {
     'Use action "create" to create a new customer.',
     'Use action "update" to modify an existing customer by customerId.',
     'Use action "delete" to remove a customer by customerId.'
-  ]
+  ],
+  tags: {
+    destructive: true
+  }
 })
   .input(
     z.object({

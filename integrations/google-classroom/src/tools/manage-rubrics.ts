@@ -39,7 +39,7 @@ export let manageRubrics = SlateTool.create(spec, {
     'Criteria have levels that define the grading scale (e.g., Excellent=4, Good=3, Fair=2, Poor=1).'
   ],
   tags: {
-    destructive: false
+    destructive: true
   }
 })
   .scopes(googleClassroomActionScopes.manageRubrics)

@@ -49,7 +49,10 @@ export let manageCard = SlateTool.create(spec, {
     'Current physical creation supports shippingAddress, userId, fundId and routing; omit displayName, spendingRestrictions, spendProgramId and idempotencyKey.',
     'Legacy route availability and task lookup are not verified in the current public reference. Choose current for documented physical-card operations.',
     "Spending restriction amounts use the currency's minor units. No currency conversion is performed."
-  ]
+  ],
+  tags: {
+    destructive: true
+  }
 })
   .input(
     z.object({

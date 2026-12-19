@@ -19,7 +19,10 @@ Supports both **global** state (account-level) and **resource-specific** state (
   instructions: [
     'For global state, omit resourceType and resourceId.',
     'For resource-specific state, provide both resourceType (e.g., "exports", "imports", "integrations") and resourceId.'
-  ]
+  ],
+  tags: {
+    destructive: true
+  }
 })
   .input(
     z.object({

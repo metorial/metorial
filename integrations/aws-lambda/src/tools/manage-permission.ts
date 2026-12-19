@@ -11,7 +11,8 @@ export let managePermission = SlateTool.create(spec, {
   instructions: [
     'Use **action** "add" to grant access, "remove" to revoke, or "get" to view the current policy.',
     'For "add", provide a unique statementId, the allowed action (e.g., lambda:InvokeFunction), and the principal.'
-  ]
+  ],
+  tags: { destructive: true }
 })
   .input(
     z.object({

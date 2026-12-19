@@ -60,7 +60,7 @@ export let manageProductMedia = SlateTool.create(spec, {
     'To **delete** an image, provide sku and entryId.'
   ],
   tags: {
-    destructive: false,
+    destructive: true,
     readOnly: false
   }
 })

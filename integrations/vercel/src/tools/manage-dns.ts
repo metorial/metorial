@@ -13,7 +13,10 @@ export let manageDnsTool = SlateTool.create(spec, {
     'Use action "create" to add a new DNS record.',
     'Use action "update" to modify an existing record by its ID.',
     'Use action "delete" to remove a DNS record.'
-  ]
+  ],
+  tags: {
+    destructive: true
+  }
 })
   .input(
     z.object({

@@ -32,7 +32,7 @@ export let manageCarriers = SlateTool.create(spec, {
     'Set action to "delete" with carrierId to remove a carrier.'
   ],
   tags: {
-    destructive: false,
+    destructive: true,
     readOnly: false
   }
 })

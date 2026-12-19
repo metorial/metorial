@@ -13,7 +13,8 @@ Supports setting the ad group name, status, type, CPC bid, and targeting URL.`,
   instructions: [
     'CPC bid values use micros (1 currency unit = 1,000,000 micros).',
     'Ad group resource names follow: customers/{customerId}/adGroups/{adGroupId}'
-  ]
+  ],
+  tags: { destructive: true }
 })
   .scopes(googleAdsActionScopes.manageAdGroups)
   .input(

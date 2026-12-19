@@ -29,7 +29,8 @@ export let manageComments = SlateTool.create(spec, {
     'Use action "add" with cardId and text to add a comment.',
     'Use action "update" with cardId, commentId, and text to edit a comment.',
     'Use action "delete" with cardId and commentId to delete a comment.'
-  ]
+  ],
+  tags: { destructive: true }
 })
   .input(
     z.object({

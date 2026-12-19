@@ -18,7 +18,7 @@ export let retryRequests = SlateTool.create(spec, {
     'Requests rejected for unsupported method/content type, unparsable JSON, payload too large, or unknown fatal errors cannot be retried successfully.'
   ],
   tags: {
-    destructive: false,
+    destructive: true,
     readOnly: false
   }
 })

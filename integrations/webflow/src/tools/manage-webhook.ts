@@ -40,7 +40,10 @@ export let manageWebhook = SlateTool.create(spec, {
     'Set action to "get" with webhookId to retrieve one webhook.',
     'Set action to "create" with siteId, triggerType, url, and optional filter.',
     'Set action to "delete" with webhookId to remove a webhook.'
-  ]
+  ],
+  tags: {
+    destructive: true
+  }
 })
   .input(
     z.object({

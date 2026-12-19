@@ -8,7 +8,7 @@ export let updateProject = SlateTool.create(spec, {
   key: 'update_project',
   description: `Updates an existing project in Rocketlane. Supports updating the project name, dates, description, visibility, owner, custom fields, and managing project members (add/remove).`,
   tags: {
-    destructive: false,
+    destructive: true,
     readOnly: false
   }
 })

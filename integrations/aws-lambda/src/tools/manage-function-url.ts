@@ -22,7 +22,8 @@ export let manageFunctionUrl = SlateTool.create(spec, {
   instructions: [
     'Use **action** to specify: "create", "update", "get", or "delete".',
     'Set authType to "NONE" for public access or "AWS_IAM" to require SigV4 signatures.'
-  ]
+  ],
+  tags: { destructive: true }
 })
   .input(
     z.object({

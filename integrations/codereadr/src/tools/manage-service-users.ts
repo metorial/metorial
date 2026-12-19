@@ -6,7 +6,10 @@ import { spec } from '../spec';
 export let manageServiceUsers = SlateTool.create(spec, {
   name: 'Manage Service Users',
   key: 'manage_service_users',
-  description: `Authorize or revoke app user access to a scanning service. Controls which users can use a specific service on the mobile app.`
+  description: `Authorize or revoke app user access to a scanning service. Controls which users can use a specific service on the mobile app.`,
+  tags: {
+    destructive: true
+  }
 })
   .input(
     z.object({

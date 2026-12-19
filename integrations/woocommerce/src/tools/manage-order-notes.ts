@@ -17,7 +17,7 @@ export let manageOrderNotes = SlateTool.create(spec, {
   key: 'manage_order_notes',
   description: `List, create, or delete notes on an order. Notes can be private (admin-only) or customer-visible. Useful for tracking order communication and internal notes.`,
   tags: {
-    destructive: false
+    destructive: true
   }
 })
   .input(

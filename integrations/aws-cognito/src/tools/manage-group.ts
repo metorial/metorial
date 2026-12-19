@@ -11,7 +11,8 @@ export let manageGroup = SlateTool.create(spec, {
   instructions: [
     'Precedence is a non-negative integer where lower values indicate higher priority.',
     'When multiple groups are assigned to a user, the group with the lowest precedence takes priority for IAM role selection.'
-  ]
+  ],
+  tags: { destructive: true }
 })
   .input(
     z.object({

@@ -17,7 +17,8 @@ export let manageOnlineArchiveTool = SlateTool.create(spec, {
     'Online Archive requires dedicated clusters (M10+).',
     'Define criteria to determine which data to archive based on a date field or custom criteria.',
     'Archived data is accessible through Atlas Data Federation.'
-  ]
+  ],
+  tags: { destructive: true }
 })
   .input(
     z.object({

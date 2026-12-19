@@ -9,7 +9,7 @@ export let manageTasks = SlateTool.create(spec, {
   key: 'manage_tasks',
   description: `Create, list, update, or delete tasks on Box files. Tasks can be assigned to specific users with due dates and completion tracking. Supports review and approval task types.`,
   tags: {
-    destructive: false,
+    destructive: true,
     readOnly: false
   }
 })

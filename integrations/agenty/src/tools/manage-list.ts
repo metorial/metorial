@@ -9,7 +9,10 @@ export let manageList = SlateTool.create(spec, {
   description: `Create, retrieve, update, or delete reusable URL/data lists that can be attached to agents as input sources. Lists are useful for managing large sets of URLs across multiple agents. You can also add rows to existing lists.`,
   instructions: [
     'Use action "list" to see all lists, "get" to retrieve a specific list, "create" to make a new one, "update" to modify, "delete" to remove, or "add_rows" to add data rows.'
-  ]
+  ],
+  tags: {
+    destructive: true
+  }
 })
   .input(
     z.object({

@@ -13,7 +13,8 @@ User lists can be applied to campaigns or ad groups for audience targeting, bid 
   instructions: [
     'For CRM-based lists, the membershipLifeSpan is in days (set to 10000 for no expiration).',
     'Membership status can be OPEN (accepting new members) or CLOSED (not accepting).'
-  ]
+  ],
+  tags: { destructive: true }
 })
   .scopes(googleAdsActionScopes.manageAudienceLists)
   .input(

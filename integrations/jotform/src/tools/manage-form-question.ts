@@ -31,7 +31,8 @@ export let manageFormQuestionTool = SlateTool.create(spec, {
     'Use action "create" with formId and question to add a question.',
     'Use action "update" with formId, questionId, and question to change question properties.',
     'Use action "delete" with formId and questionId to remove a question.'
-  ]
+  ],
+  tags: { destructive: true }
 })
   .input(
     z.object({

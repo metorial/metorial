@@ -13,7 +13,10 @@ export let manageSubscriber = SlateTool.create(spec, {
     'Use action "create" to add a new subscriber.',
     'Use action "update" to modify an existing subscriber.',
     'Use action "delete" to remove a subscriber.'
-  ]
+  ],
+  tags: {
+    destructive: true
+  }
 })
   .input(
     z.object({

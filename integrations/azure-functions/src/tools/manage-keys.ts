@@ -12,7 +12,8 @@ export let manageKeys = SlateTool.create(spec, {
     'Use scope "function" to manage keys for a specific function (requires functionName).',
     'Use scope "host" to manage host-level keys that apply to all functions in the app.',
     'When creating a key without specifying a value, Azure generates one automatically.'
-  ]
+  ],
+  tags: { destructive: true }
 })
   .input(
     z.object({

@@ -8,7 +8,7 @@ export let manageTool = SlateTool.create(spec, {
   key: 'manage_tool',
   description: `Create, update, retrieve, or delete tools that assistants can invoke during conversations. Configure function and direct API request tools with the typed fields, or use configuration for other current Vapi tool types such as endCall, handoff, and transferCall. Use list_tools to discover reusable tool IDs.`,
   tags: {
-    destructive: false,
+    destructive: true,
     readOnly: false
   }
 })

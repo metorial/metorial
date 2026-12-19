@@ -9,7 +9,7 @@ export let manageSnippets = SlateTool.create(spec, {
   key: 'manage_snippets',
   description: `Create, update, list, or delete snippets in Iterable. Snippets are reusable content blocks that can be embedded in templates using Handlebars syntax.`,
   tags: {
-    destructive: false,
+    destructive: true,
     readOnly: false
   }
 })

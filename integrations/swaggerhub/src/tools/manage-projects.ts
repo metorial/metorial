@@ -21,7 +21,8 @@ export let manageProjects = SlateTool.create(spec, {
     'To list all projects for an owner, set action to "list".',
     'To add an API or domain to a project, set action to "add_resource" and provide specType and resourceName.',
     'Project IDs are project names. Use list to discover them. When updating, supplied apis or domains replace their entire lists; omitted fields are preserved.'
-  ]
+  ],
+  tags: { destructive: true }
 })
   .input(
     z.object({

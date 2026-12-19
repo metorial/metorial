@@ -9,7 +9,7 @@ export let manageConnectionsTool = SlateTool.create(spec, {
   key: 'manage_connections',
   description: `Create, update, delete, or list identity provider connections. Connections define how users authenticate — database, social (Google, Facebook), enterprise (SAML, OIDC), or passwordless (SMS, email).`,
   tags: {
-    destructive: false
+    destructive: true
   }
 })
   .input(

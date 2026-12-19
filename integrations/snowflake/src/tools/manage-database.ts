@@ -8,7 +8,7 @@ export let manageDatabase = SlateTool.create(spec, {
   key: 'manage_database',
   description: `Create, retrieve, list, or delete Snowflake databases. Use the **action** field to specify the operation. When listing, optionally filter by pattern. When creating, provide the database name and optional settings like comment, data retention, etc.`,
   tags: {
-    destructive: false,
+    destructive: true,
     readOnly: false
   }
 })

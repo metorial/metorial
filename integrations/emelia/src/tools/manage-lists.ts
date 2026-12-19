@@ -10,7 +10,10 @@ export let manageLists = SlateTool.create(spec, {
     'Discover contact lists and their IDs, create, retrieve, rename or delete a list, or read one page of list contacts. Deleting a list permanently deletes its contacts and linked lists and resynchronizes campaigns that use it.',
   instructions: [
     'Use action list to discover list IDs before configuring campaign recipients.'
-  ]
+  ],
+  tags: {
+    destructive: true
+  }
 })
   .input(
     z.object({

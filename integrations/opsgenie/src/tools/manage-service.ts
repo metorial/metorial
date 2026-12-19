@@ -13,7 +13,8 @@ export let manageService = SlateTool.create(spec, {
     'To update: set action to "update" and provide serviceId and name (required for update).',
     'To delete: set action to "delete" and provide serviceId.'
   ],
-  constraints: ['Requires Standard or Enterprise plan.']
+  constraints: ['Requires Standard or Enterprise plan.'],
+  tags: { destructive: true }
 })
   .input(
     z.object({

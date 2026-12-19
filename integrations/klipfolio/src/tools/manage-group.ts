@@ -14,7 +14,10 @@ export let manageGroup = SlateTool.create(spec, {
   instructions: [
     'Provide a groupId and use the available fields to add/remove users and manage default tabs.',
     'Default tab visibility options: "library" (visible in library), "dashboard" (visible on dashboard), "permanent" (always visible).'
-  ]
+  ],
+  tags: {
+    destructive: true
+  }
 })
   .input(
     z.object({

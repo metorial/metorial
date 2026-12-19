@@ -8,7 +8,7 @@ export let manageRole = SlateTool.create(spec, {
   key: 'manage_role',
   description: `Create, retrieve, list, or delete Snowflake roles. Roles control access privileges to objects and operations. Use roles in conjunction with grants to manage fine-grained permissions.`,
   tags: {
-    destructive: false,
+    destructive: true,
     readOnly: false
   }
 })

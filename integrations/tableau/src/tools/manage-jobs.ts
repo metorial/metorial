@@ -7,7 +7,8 @@ import { spec } from '../spec';
 export let manageJobs = SlateTool.create(spec, {
   name: 'Manage Jobs',
   key: 'manage_jobs',
-  description: `List, get details, or cancel background jobs (extract refreshes, flow runs, subscriptions). Use the **action** field to select the operation.`
+  description: `List, get details, or cancel background jobs (extract refreshes, flow runs, subscriptions). Use the **action** field to select the operation.`,
+  tags: { destructive: true }
 })
   .input(
     z.object({

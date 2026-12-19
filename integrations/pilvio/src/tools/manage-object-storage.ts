@@ -26,7 +26,8 @@ export let manageObjectStorage = SlateTool.create(spec, {
   constraints: [
     'Bucket names must be globally unique.',
     'Only empty buckets can be deleted via this API.'
-  ]
+  ],
+  tags: { destructive: true }
 })
   .input(
     z.object({

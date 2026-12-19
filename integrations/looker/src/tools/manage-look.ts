@@ -71,7 +71,10 @@ export let manageLook = SlateTool.create(spec, {
     'To update: set action to "update" with lookId and fields to change.',
     'To delete permanently (there is no undo): set action to "delete" with lookId.',
     'To run a Look: set action to "run" with lookId and optional resultFormat, limit, applyFormatting, and applyVis.'
-  ]
+  ],
+  tags: {
+    destructive: true
+  }
 })
   .input(
     z.object({

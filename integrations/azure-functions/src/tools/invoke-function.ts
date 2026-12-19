@@ -11,7 +11,8 @@ export let invokeFunction = SlateTool.create(spec, {
     'For anonymous functions, you can pass an empty string as the functionKey.',
     'The function must be HTTP-triggered for this tool to work.',
     'The response includes the HTTP status code, response body, and response headers.'
-  ]
+  ],
+  tags: { destructive: true }
 })
   .input(
     z.object({

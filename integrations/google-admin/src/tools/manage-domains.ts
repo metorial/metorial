@@ -10,7 +10,7 @@ export let manageDomains = SlateTool.create(spec, {
   description: `List, get, add, or delete domains associated with the Google Workspace account. Allows viewing domain verification status and managing secondary domains.`,
   tags: {
     readOnly: false,
-    destructive: false
+    destructive: true
   }
 })
   .scopes(googleAdminActionScopes.manageDomains)

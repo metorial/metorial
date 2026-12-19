@@ -24,7 +24,7 @@ export let manageFolder = SlateTool.create(spec, {
     'Use "list_entities" to see which tags, triggers, and variables are in a folder.'
   ],
   tags: {
-    destructive: false,
+    destructive: true,
     readOnly: false
   }
 })

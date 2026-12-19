@@ -75,7 +75,7 @@ export let manageEventDestination = SlateTool.create(spec, {
     'Valid event types: SEND, DELIVERY, BOUNCE, COMPLAINT, REJECT, DELIVERY_DELAY, OPEN, CLICK, RENDERING_FAILURE, SUBSCRIPTION.'
   ],
   tags: {
-    destructive: false,
+    destructive: true,
     readOnly: false
   }
 })

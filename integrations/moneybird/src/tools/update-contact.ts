@@ -22,7 +22,8 @@ export let updateContact = SlateTool.create(spec, {
   instructions: [
     'To clear an optional field, pass an empty string.',
     'Set "archive" to true to archive the contact, or "remove" to true to permanently delete it.'
-  ]
+  ],
+  tags: { destructive: true }
 })
   .input(
     z.object({

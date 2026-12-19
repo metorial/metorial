@@ -22,7 +22,7 @@ export let manageCollections = SlateTool.create(spec, {
     'Use action "delete" to permanently remove a collection.'
   ],
   tags: {
-    destructive: false,
+    destructive: true,
     readOnly: false
   }
 })

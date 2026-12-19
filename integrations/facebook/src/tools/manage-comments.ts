@@ -10,7 +10,7 @@ export let manageComments = SlateTool.create(spec, {
   description: `Read, create, update, delete, or hide comments on a Facebook post or object.
 Use \`action\` to specify the operation: **list** to retrieve comments, **create** to post a new comment, **update** to edit an existing comment, **delete** to remove a comment, or **hide** to toggle comment visibility.`,
   tags: {
-    destructive: false
+    destructive: true
   }
 })
   .input(

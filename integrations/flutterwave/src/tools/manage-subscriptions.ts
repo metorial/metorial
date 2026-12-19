@@ -26,7 +26,10 @@ export let manageSubscriptions = SlateTool.create(spec, {
   constraints: [
     'Subscriptions are tied to a customer email and cannot be changed.',
     'If a charge fails 3 consecutive times, the subscription is automatically cancelled.'
-  ]
+  ],
+  tags: {
+    destructive: true
+  }
 })
   .input(
     z.object({

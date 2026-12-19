@@ -74,7 +74,7 @@ export let manageAccessKeys = SlateTool.create(spec, {
   ],
   constraints: ['This tool requires Master Key authentication.'],
   tags: {
-    destructive: false,
+    destructive: true,
     readOnly: false
   }
 })

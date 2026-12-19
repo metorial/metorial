@@ -121,7 +121,7 @@ export let updateContactGroup = SlateTool.create(spec, {
   key: 'update_contact_group',
   description: `Updates a Xero contact group name or status. Set status to DELETED to delete a group.`,
   instructions: ['Only active contact groups are returned by Xero list/get responses'],
-  tags: { destructive: false, readOnly: false }
+  tags: { destructive: true, readOnly: false }
 })
   .input(
     z.object({

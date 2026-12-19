@@ -75,6 +75,7 @@ export let manageInterviewScheduleTool = SlateTool.create(spec, {
     'To **list** schedules, set action to "list" with optional pagination parameters.'
   ],
   tags: {
+    destructive: true,
     readOnly: false
   }
 })

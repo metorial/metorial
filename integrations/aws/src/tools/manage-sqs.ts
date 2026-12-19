@@ -78,7 +78,7 @@ export let manageSqsTool = SlateTool.create(spec, {
     'Use operation "purge_queue" to delete all messages from a queue. Provide "queueUrl". This cannot be undone.'
   ],
   tags: {
-    destructive: false,
+    destructive: true,
     readOnly: false
   }
 })

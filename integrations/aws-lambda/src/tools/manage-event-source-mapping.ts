@@ -12,7 +12,8 @@ export let manageEventSourceMapping = SlateTool.create(spec, {
     'Use **action** to specify: "create", "update", "get", "delete", or "list".',
     'For create, provide the eventSourceArn and functionName at minimum.',
     'For Kinesis/DynamoDB Streams, a startingPosition is required (TRIM_HORIZON, LATEST, or AT_TIMESTAMP).'
-  ]
+  ],
+  tags: { destructive: true }
 })
   .input(
     z.object({

@@ -11,7 +11,8 @@ export let manageDevice = SlateTool.create(spec, {
     'To create: provide name, profileId, and icon (e.g., "desktop-windows", "mobile-ios", "router-asus").',
     'To update: provide deviceId and any fields you want to change.',
     'To delete: provide deviceId. Warning: this will break DNS on any physical device using this resolver.'
-  ]
+  ],
+  tags: { destructive: true }
 })
   .input(
     z.object({

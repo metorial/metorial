@@ -139,7 +139,7 @@ export let manageSpaceSecretsTool = SlateTool.create(spec, {
   key: 'manage_space_secrets',
   description: `List, add, or delete secrets on a Space. Secrets are encrypted environment variables available at runtime.`,
   tags: {
-    destructive: false
+    destructive: true
   }
 })
   .input(
@@ -224,7 +224,7 @@ export let manageSpaceVariablesTool = SlateTool.create(spec, {
   key: 'manage_space_variables',
   description: `List, add, or delete environment variables on a Space. Variables are public configuration values available at runtime.`,
   tags: {
-    destructive: false
+    destructive: true
   }
 })
   .input(

@@ -11,7 +11,10 @@ export let manageMockTransaction = SlateTool.create(spec, {
     'Use "list" with **serviceId** to see existing transactions.',
     'Use "create" to add a new request-response pair to a virtual service.',
     'Use "delete" to remove a transaction by its ID.'
-  ]
+  ],
+  tags: {
+    destructive: true
+  }
 })
   .input(
     z.object({

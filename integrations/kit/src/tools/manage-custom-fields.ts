@@ -11,7 +11,8 @@ export let manageCustomFields = SlateTool.create(spec, {
   constraints: [
     'Maximum of 140 custom fields per account.',
     'Custom field values are stored as plain text.'
-  ]
+  ],
+  tags: { destructive: true }
 })
   .input(
     z.object({

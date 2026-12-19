@@ -15,7 +15,7 @@ Keys can be created with channel-specific capabilities, allowing fine-grained ac
     'Capabilities map channel names/patterns to arrays of operations: publish, subscribe, presence, history, push-subscribe, push-admin, channel-metadata, stats. Grant stats on the wildcard resource "*", for example {"*":["stats"]}.'
   ],
   tags: {
-    destructive: false,
+    destructive: true,
     readOnly: false
   }
 })

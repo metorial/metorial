@@ -9,7 +9,7 @@ export let manageSharedLink = SlateTool.create(spec, {
   key: 'manage_shared_link',
   description: `Create, list, or revoke shared links for files and folders. Use action "create" to generate a new shared link, "list" to find existing links, or "revoke" to remove a link.`,
   tags: {
-    destructive: false
+    destructive: true
   }
 })
   .input(

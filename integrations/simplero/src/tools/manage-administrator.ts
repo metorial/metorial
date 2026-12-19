@@ -12,7 +12,7 @@ export let manageAdministrator = SlateTool.create(spec, {
     'System role IDs: Co-Owner=1, Admin=2, Basic admin=3, Assistant=8, Support specialist=9, Affiliate manager=10.'
   ],
   tags: {
-    destructive: false,
+    destructive: true,
     readOnly: false
   }
 })

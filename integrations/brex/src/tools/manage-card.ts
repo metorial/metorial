@@ -24,7 +24,8 @@ Use **action** to lock, unlock, or terminate a card. Omit **action** to create o
     'To lock, unlock, or terminate a card, provide cardId and the desired action.',
     'Terminating a card is permanent and cannot be undone.'
   ],
-  constraints: ['Physical cards require a mailing address for shipping.']
+  constraints: ['Physical cards require a mailing address for shipping.'],
+  tags: { destructive: true }
 })
   .input(
     z.object({

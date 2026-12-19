@@ -9,7 +9,7 @@ export let unsubscribe = SlateTool.create(spec, {
   key: 'unsubscribe',
   description: `Unsubscribe a subscriber from all mailings or remove them from a specific email series campaign. Use this to manage email opt-outs.`,
   tags: {
-    destructive: false
+    destructive: true
   }
 })
   .input(

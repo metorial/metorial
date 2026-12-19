@@ -14,7 +14,7 @@ export let manageDoc = SlateTool.create(spec, {
     'To delete, provide the docId and set action to "delete".'
   ],
   tags: {
-    destructive: false
+    destructive: true
   }
 })
   .input(

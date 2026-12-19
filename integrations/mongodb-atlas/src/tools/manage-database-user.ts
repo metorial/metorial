@@ -25,7 +25,8 @@ export let manageDatabaseUserTool = SlateTool.create(spec, {
   instructions: [
     'For SCRAM auth, provide username and password.',
     'The databaseName in roles determines scope: use "admin" for built-in roles like readWriteAnyDatabase.'
-  ]
+  ],
+  tags: { destructive: true }
 })
   .input(
     z.object({

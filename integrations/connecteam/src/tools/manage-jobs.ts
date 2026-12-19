@@ -14,7 +14,7 @@ export let manageJobs = SlateTool.create(spec, {
     'Cannot delete parent jobs that have sub-jobs'
   ],
   tags: {
-    destructive: false
+    destructive: true
   }
 })
   .input(

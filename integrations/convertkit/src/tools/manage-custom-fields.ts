@@ -17,7 +17,8 @@ export let manageCustomFields = SlateTool.create(spec, {
   constraints: [
     'Renaming a custom field changes its key, which may break existing Liquid personalization tags.',
     'Deleting a custom field removes all data in that field from all subscribers.'
-  ]
+  ],
+  tags: { destructive: true }
 })
   .input(
     z.object({

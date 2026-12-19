@@ -32,7 +32,7 @@ describe('google-forms provider contract', () => {
         { id: 'set_publish_settings', readOnly: false, destructive: false },
         { id: 'get_response', readOnly: true, destructive: false },
         { id: 'list_responses', readOnly: true, destructive: false },
-        { id: 'manage_watches', readOnly: false, destructive: false }
+        { id: 'manage_watches', readOnly: false, destructive: true }
       ],
       triggers: []
     });

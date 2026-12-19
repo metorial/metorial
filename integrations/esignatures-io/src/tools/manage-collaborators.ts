@@ -24,7 +24,7 @@ export let manageCollaborators = SlateTool.create(spec, {
     'For "remove", provide the collaboratorId.'
   ],
   tags: {
-    destructive: false,
+    destructive: true,
     readOnly: false
   }
 })

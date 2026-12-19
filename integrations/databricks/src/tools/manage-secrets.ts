@@ -11,7 +11,10 @@ export let manageSecrets = SlateTool.create(spec, {
   instructions: [
     'Secret values are write-only and cannot be retrieved after being set.',
     'Listing secrets returns only the key names, not the values.'
-  ]
+  ],
+  tags: {
+    destructive: true
+  }
 })
   .input(
     z.object({

@@ -14,7 +14,10 @@ export let managePage = SlateTool.create(spec, {
     'Use action "create" to create a new page.',
     'Use action "update" to modify an existing page.',
     'Use action "delete" to remove a page.'
-  ]
+  ],
+  tags: {
+    destructive: true
+  }
 })
   .input(
     z.object({

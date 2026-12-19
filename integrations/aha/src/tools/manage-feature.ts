@@ -29,7 +29,7 @@ export let manageFeature = SlateTool.create(spec, {
     'To **delete** a feature, set action to "delete" and provide the featureId.'
   ],
   tags: {
-    destructive: false
+    destructive: true
   }
 })
   .input(

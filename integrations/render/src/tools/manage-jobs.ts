@@ -6,7 +6,10 @@ import { spec } from '../spec';
 export let manageJobs = SlateTool.create(spec, {
   name: 'Manage Jobs',
   key: 'manage_jobs',
-  description: `Manage Render cron job runs and one-off jobs. **trigger_cron** runs a cron job immediately, **cancel_cron** cancels the currently running cron job run, **create_job** creates a one-off job for a service, **list_jobs** lists one-off jobs for a service, and **cancel_job** cancels a one-off job.`
+  description: `Manage Render cron job runs and one-off jobs. **trigger_cron** runs a cron job immediately, **cancel_cron** cancels the currently running cron job run, **create_job** creates a one-off job for a service, **list_jobs** lists one-off jobs for a service, and **cancel_job** cancels a one-off job.`,
+  tags: {
+    destructive: true
+  }
 })
   .input(
     z.object({

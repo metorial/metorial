@@ -8,7 +8,7 @@ export let manageGroup = SlateTool.create(spec, {
   key: 'manage_group',
   description: `Creates, retrieves, or deletes a subscriber group. Groups function as mailing lists in Sender. You can create a new group, get details of an existing one, or delete a group by ID.`,
   tags: {
-    destructive: false,
+    destructive: true,
     readOnly: false
   }
 })

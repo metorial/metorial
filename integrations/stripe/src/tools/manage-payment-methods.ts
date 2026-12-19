@@ -25,7 +25,7 @@ export let managePaymentMethods = SlateTool.create(spec, {
     'Stripe recommends SetupIntents or PaymentIntents with setup_future_usage before attaching payment methods for future use.'
   ],
   tags: {
-    destructive: false,
+    destructive: true,
     readOnly: false
   }
 })

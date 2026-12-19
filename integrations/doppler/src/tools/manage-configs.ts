@@ -31,7 +31,7 @@ export let manageConfigs = SlateTool.create(spec, {
     'Use action "delete" to permanently remove a config.'
   ],
   tags: {
-    destructive: false,
+    destructive: true,
     readOnly: false
   }
 })

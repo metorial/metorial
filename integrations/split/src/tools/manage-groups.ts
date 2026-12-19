@@ -7,7 +7,10 @@ import { spec } from '../spec';
 export let manageGroups = SlateTool.create(spec, {
   name: 'Manage Groups',
   key: 'manage_groups',
-  description: `Create, list, update, or delete groups in the Split organization. Groups are used to organize users and assign permissions collectively.`
+  description: `Create, list, update, or delete groups in the Split organization. Groups are used to organize users and assign permissions collectively.`,
+  tags: {
+    destructive: true
+  }
 })
   .input(
     z.object({

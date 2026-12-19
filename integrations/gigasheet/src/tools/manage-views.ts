@@ -6,7 +6,8 @@ import { spec } from '../spec';
 export let manageViews = SlateTool.create(spec, {
   name: 'Manage Views',
   key: 'manage_views',
-  description: `Create, list, update, delete, or convert named views on a Gigasheet sheet. Views save specific filter, sort, grouping, and aggregation configurations that can be reapplied. Views can also be converted to linked sheets.`
+  description: `Create, list, update, delete, or convert named views on a Gigasheet sheet. Views save specific filter, sort, grouping, and aggregation configurations that can be reapplied. Views can also be converted to linked sheets.`,
+  tags: { destructive: true }
 })
   .input(
     z.object({

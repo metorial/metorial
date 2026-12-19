@@ -15,7 +15,7 @@ export let manageManualSegment = SlateTool.create(spec, {
     'Add/remove only works with manual segments, not data-driven segments.'
   ],
   tags: {
-    destructive: false,
+    destructive: true,
     readOnly: false
   }
 })

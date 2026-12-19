@@ -39,7 +39,7 @@ export let manageAttachments = SlateTool.create(spec, {
     'Use action "download" only for file attachments; Zoho CRM does not allow downloading link attachments.'
   ],
   tags: {
-    destructive: false
+    destructive: true
   }
 })
   .input(

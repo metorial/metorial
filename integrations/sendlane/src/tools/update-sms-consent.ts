@@ -6,7 +6,8 @@ import { spec } from '../spec';
 export let updateSmsConsent = SlateTool.create(spec, {
   name: 'Update SMS Consent',
   key: 'update_sms_consent',
-  description: `Update the SMS consent status for a contact. SMS consent is required before Sendlane can send SMS messages to a contact.`
+  description: `Update the SMS consent status for a contact. SMS consent is required before Sendlane can send SMS messages to a contact.`,
+  tags: { destructive: true }
 })
   .input(
     z.object({

@@ -15,7 +15,10 @@ export let manageDatabaseValues = SlateTool.create(spec, {
   constraints: [
     'Maximum 100 values per bulk upsert request.',
     'Individual barcode values must be 500 characters or less.'
-  ]
+  ],
+  tags: {
+    destructive: true
+  }
 })
   .input(
     z.object({

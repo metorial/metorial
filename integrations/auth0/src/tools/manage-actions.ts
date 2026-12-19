@@ -13,7 +13,7 @@ export let manageActionsTool = SlateTool.create(spec, {
     'The trigger ID determines when the action runs (e.g., "post-login", "pre-user-registration").'
   ],
   tags: {
-    destructive: false
+    destructive: true
   }
 })
   .input(

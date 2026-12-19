@@ -8,7 +8,7 @@ export let manageGroupMembership = SlateTool.create(spec, {
   name: 'Manage Group Membership',
   key: 'manage_group_membership',
   description: `Add or remove users from groups, list users in a group, or list groups for a user. Provides complete group membership management for role-based access control.`,
-  tags: {}
+  tags: { destructive: true }
 })
   .input(
     z.object({

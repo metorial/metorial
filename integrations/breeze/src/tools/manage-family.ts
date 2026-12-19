@@ -10,7 +10,8 @@ export let manageFamily = SlateTool.create(spec, {
   instructions: [
     'A person can only belong to one family at a time. Adding them to a new family removes them from their previous one.',
     'Destroying a family does not delete the people — it only unlinks their family associations.'
-  ]
+  ],
+  tags: { destructive: true }
 })
   .input(
     z.object({

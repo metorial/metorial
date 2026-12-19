@@ -8,7 +8,7 @@ export let manageContactDetails = SlateTool.create(spec, {
   key: 'manage_contact_details',
   description: `Add, update, or remove contact details (phone numbers, emails, websites, social media) for a person in CentralStationCRM. Use this to enrich a person's profile with communication channels.`,
   tags: {
-    destructive: false,
+    destructive: true,
     readOnly: false
   }
 })

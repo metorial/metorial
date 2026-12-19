@@ -22,7 +22,7 @@ export let manageColumns = SlateTool.create(spec, {
     'The primary column cannot be deleted. Only one primary column is allowed per sheet.'
   ],
   tags: {
-    destructive: false
+    destructive: true
   }
 })
   .input(

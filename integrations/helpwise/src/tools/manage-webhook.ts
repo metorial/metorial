@@ -9,7 +9,8 @@ export let manageWebhook = SlateTool.create(spec, {
   description: `Create, list, retrieve, or delete webhooks for receiving real-time event notifications. Webhooks deliver event payloads to your callback URL when events occur in Helpwise.`,
   instructions: [
     'Available event types: conversation_created, conversation_closed, conversation_reopened, conversation_deleted, conversation_assigned, note_added, tag_applied, agent_reply, customer_reply.'
-  ]
+  ],
+  tags: { destructive: true }
 })
   .input(
     z.object({

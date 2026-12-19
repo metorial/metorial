@@ -8,7 +8,7 @@ export let manageSavedQueries = SlateTool.create(spec, {
   key: 'manage_saved_queries',
   description: `Create, list, execute, update, or delete saved database queries. Saved queries let you store and reuse frequently needed SQL statements.`,
   tags: {
-    destructive: false
+    destructive: true
   }
 })
   .input(

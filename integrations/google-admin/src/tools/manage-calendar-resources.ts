@@ -10,7 +10,7 @@ export let manageCalendarResources = SlateTool.create(spec, {
   description: `List, create, update, or delete calendar resources like meeting rooms and equipment. These resources appear in Google Calendar for booking.`,
   tags: {
     readOnly: false,
-    destructive: false
+    destructive: true
   }
 })
   .scopes(googleAdminActionScopes.manageCalendarResources)

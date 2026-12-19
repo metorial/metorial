@@ -27,7 +27,7 @@ export let manageMembers = SlateTool.create(spec, {
     'Set timeoutUntil to an ISO 8601 time up to 28 days ahead to time a member out, or null to remove the timeout (requires Moderate Members).'
   ],
   tags: {
-    destructive: false,
+    destructive: true,
     readOnly: false
   }
 })

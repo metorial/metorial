@@ -8,7 +8,10 @@ export const manageComment = SlateTool.create(spec, {
   name: 'Manage Comment',
   key: 'manage_comment',
   description:
-    'Create, read, update or delete a comment. Provide rich-text ProseMirror JSON content or Markdown text; comments may notify workspace members.'
+    'Create, read, update or delete a comment. Provide rich-text ProseMirror JSON content or Markdown text; comments may notify workspace members.',
+  tags: {
+    destructive: true
+  }
 })
   .input(
     z.object({

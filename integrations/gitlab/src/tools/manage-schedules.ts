@@ -36,7 +36,10 @@ export let manageSchedules = SlateTool.create(spec, {
     'Use action "update" to modify schedule settings.',
     'Use action "delete" to remove a schedule.',
     'Cron format: "minute hour day_of_month month day_of_week" (e.g. "0 1 * * *" for daily at 1 AM).'
-  ]
+  ],
+  tags: {
+    destructive: true
+  }
 })
   .input(
     z.object({

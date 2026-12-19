@@ -9,7 +9,8 @@ export let manageRoamingClient = SlateTool.create(spec, {
   description: `Get, update, or delete a roaming client (agent). Use this to view agent details, reassign policies/sites, update tags, configure auto-update settings, or remove a deployed agent.
 - **get**: Retrieve full details for an agent.
 - **update**: Modify agent settings (policy, site, tags, auto-update, release channel).
-- **delete**: Remove an agent deployment.`
+- **delete**: Remove an agent deployment.`,
+  tags: { destructive: true }
 })
   .input(
     z.object({

@@ -1,4 +1,5 @@
 import { createPublicHealthCheck, Slate } from 'slates';
+import { toolCategories } from './categories';
 import { spec } from './spec';
 import {
   captureEventTool,
@@ -118,6 +119,7 @@ export let provider = Slate.create({
     getCurrentUserTool,
     listProjectsTool
   ],
+  toolCategories,
   triggers: [],
   health: {
     publicCheck: createPublicHealthCheck({

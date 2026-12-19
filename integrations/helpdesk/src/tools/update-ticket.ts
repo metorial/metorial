@@ -72,7 +72,7 @@ export let updateTicket = SlateTool.create(spec, {
     'The returned ticket reflects all changes after all operations have been applied.'
   ],
   tags: {
-    destructive: false,
+    destructive: true,
     readOnly: false
   }
 })

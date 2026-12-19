@@ -27,7 +27,7 @@ export let manageBasket = SlateTool.create(spec, {
     'You can specify recipients by addressId (from address book) or inline addresses.'
   ],
   tags: {
-    destructive: false,
+    destructive: true,
     readOnly: false
   }
 })

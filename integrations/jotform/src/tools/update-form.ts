@@ -13,7 +13,8 @@ export let updateFormTool = SlateTool.create(spec, {
     'To add a new question, use "newQuestion" with at least "type" and "text".',
     'To update an existing question, provide updateQuestionId and updateQuestion.',
     'To delete a question, provide "deleteQuestionId".'
-  ]
+  ],
+  tags: { destructive: true }
 })
   .input(
     z.object({

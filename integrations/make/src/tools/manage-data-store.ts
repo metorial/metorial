@@ -12,7 +12,8 @@ export let manageDataStore = SlateTool.create(spec, {
     'For "create", provide teamId, name, dataStructureId, and maxSizeMB.',
     'For "update", provide dataStoreId and the fields to change.',
     'For "delete", provide dataStoreId and teamId.'
-  ]
+  ],
+  tags: { destructive: true }
 })
   .input(
     z.object({

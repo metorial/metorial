@@ -11,7 +11,10 @@ export let runPipeline = SlateTool.create(spec, {
     'Use action "create" to trigger a new pipeline on a branch/tag.',
     'Use action "retry" to retry all failed jobs in an existing pipeline.',
     'Use action "cancel" to cancel a running pipeline.'
-  ]
+  ],
+  tags: {
+    destructive: true
+  }
 })
   .input(
     z.object({

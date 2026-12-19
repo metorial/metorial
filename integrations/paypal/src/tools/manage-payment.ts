@@ -14,7 +14,7 @@ export let managePayment = SlateTool.create(spec, {
     'Use action **getAuthorization**, **getCapture**, or **getRefund** to view details.'
   ],
   tags: {
-    destructive: false,
+    destructive: true,
     readOnly: false
   }
 })

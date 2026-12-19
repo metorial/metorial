@@ -9,7 +9,7 @@ export let scheduleOrSendCampaign = SlateTool.create(spec, {
   key: 'schedule_or_send_campaign',
   description: `Schedules a campaign for delivery or sends it immediately. Supports instant delivery, scheduled delivery at a specific date/time, and timezone-based delivery. Can also cancel a scheduled (ready) campaign, reverting it to draft.`,
   tags: {
-    destructive: false,
+    destructive: true,
     readOnly: false
   }
 })

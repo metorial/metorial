@@ -14,7 +14,7 @@ export let manageEmailList = SlateTool.create(spec, {
     'Use "blocklist" to add addresses to the blocklist, or "set_status" to change one email subscription status.'
   ],
   tags: {
-    destructive: false,
+    destructive: true,
     readOnly: false
   }
 })

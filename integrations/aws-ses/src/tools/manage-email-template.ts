@@ -15,7 +15,7 @@ Use the **testRender** action to preview how a template renders with sample data
     'For "testRender", pass templateData as a JSON string with values for all template variables.'
   ],
   tags: {
-    destructive: false,
+    destructive: true,
     readOnly: false
   }
 })

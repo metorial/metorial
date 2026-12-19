@@ -15,7 +15,8 @@ export let manageField = SlateTool.create(spec, {
   instructions: [
     'Supported uidt values: SingleLineText, LongText, Number, Decimal, Currency, Percent, Email, URL, Checkbox, SingleSelect, MultiSelect, Date, DateTime, Attachment, LinkToAnotherRecord, Lookup, Rollup, Formula, Rating, Duration, JSON, User, and more.',
     'For SingleSelect/MultiSelect, provide choices in the dtxp option as comma-separated values.'
-  ]
+  ],
+  tags: { destructive: true }
 })
   .input(
     z.object({

@@ -25,7 +25,10 @@ export let manageEnvironments = SlateTool.create(spec, {
     'Use action "update" to modify environment name, URL, or tier.',
     'Use action "stop" to stop an active environment.',
     'Use action "delete" to permanently remove a stopped environment.'
-  ]
+  ],
+  tags: {
+    destructive: true
+  }
 })
   .input(
     z.object({

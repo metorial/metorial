@@ -150,7 +150,7 @@ export let updateInvoice = SlateTool.create(spec, {
   name: 'Update Invoice',
   key: 'update_invoice',
   description: `Update an existing invoice in Clockify. Modify status, dates, or notes, and optionally replace all line items. Use this to send, mark as paid, or void invoices. Line-item replacement uses multiple requests and may be partially applied if a request fails. Call get_workspaces to discover the workspace ID.`,
-  tags: { readOnly: false }
+  tags: { destructive: true, readOnly: false }
 })
   .input(
     z.object({

@@ -27,7 +27,8 @@ Use the **action** field to specify the operation. When creating, configure matc
   ],
   constraints: [
     'Free accounts: 1 dictionary with 50 entries max. Paid plans: up to 10 dictionaries with 10,000 total entries.'
-  ]
+  ],
+  tags: { destructive: true }
 })
   .input(
     z.object({

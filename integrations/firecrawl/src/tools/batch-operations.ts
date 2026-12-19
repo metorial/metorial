@@ -16,6 +16,7 @@ export let cancelBatchScrapeTool = SlateTool.create(spec, {
   description: `Cancel a running Firecrawl batch scrape job.`,
   instructions: ['Provide the batchId returned by Batch Scrape.'],
   tags: {
+    destructive: true,
     readOnly: false
   }
 })

@@ -32,7 +32,10 @@ let mapWebhook = (value: any) => {
 export let manageWebhooks = SlateTool.create(spec, {
   name: 'Manage Webhooks',
   key: 'manage_webhooks',
-  description: `List, retrieve, create, update, delete, or inspect delivery events for Render webhooks. Uses Render's current eventFilter field; an empty eventFilter subscribes to all event types.`
+  description: `List, retrieve, create, update, delete, or inspect delivery events for Render webhooks. Uses Render's current eventFilter field; an empty eventFilter subscribes to all event types.`,
+  tags: {
+    destructive: true
+  }
 })
   .input(
     z.object({

@@ -8,7 +8,7 @@ export let getPipelineJobs = SlateTool.create(spec, {
   key: 'get_pipeline_jobs',
   description: `List all jobs in a CI/CD pipeline, or get details and logs for a specific job. Use this to inspect job statuses, view build logs, retry failed jobs, or cancel running jobs.`,
   tags: {
-    destructive: false,
+    destructive: true,
     readOnly: false
   }
 })

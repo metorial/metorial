@@ -9,7 +9,7 @@ export let manageClientGrantsTool = SlateTool.create(spec, {
   key: 'manage_client_grants',
   description: `Create, update, delete, or list client grants. Client grants authorize applications to request access tokens for specific APIs with defined scopes.`,
   tags: {
-    destructive: false
+    destructive: true
   }
 })
   .input(

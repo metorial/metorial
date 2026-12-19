@@ -20,7 +20,7 @@ export let manageCollection = SlateTool.create(spec, {
     'Available on Premium and Enterprise plans only.'
   ],
   tags: {
-    destructive: false,
+    destructive: true,
     readOnly: false
   }
 })

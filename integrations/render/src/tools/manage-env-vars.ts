@@ -6,7 +6,10 @@ import { spec } from '../spec';
 export let manageEnvVars = SlateTool.create(spec, {
   name: 'Manage Environment Variables',
   key: 'manage_env_vars',
-  description: `List, set, or delete environment variables on a Render service. Use **list** to view all env vars, **set** to add/update one or more variables, or **delete** to remove a variable by key name.`
+  description: `List, set, or delete environment variables on a Render service. Use **list** to view all env vars, **set** to add/update one or more variables, or **delete** to remove a variable by key name.`,
+  tags: {
+    destructive: true
+  }
 })
   .input(
     z.object({

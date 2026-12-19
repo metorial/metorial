@@ -12,7 +12,10 @@ export let galleryItems = SlateTool.create(spec, {
     'Use action "list" to retrieve items in a gallery with pagination.',
     'Use action "add" to add an existing asset (by rid) to a gallery.',
     'Use action "remove" to remove an asset from a gallery. Optionally set deleteAsset to permanently delete it.'
-  ]
+  ],
+  tags: {
+    destructive: true
+  }
 })
   .input(
     z.object({

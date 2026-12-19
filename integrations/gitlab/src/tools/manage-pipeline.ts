@@ -8,7 +8,7 @@ export let managePipeline = SlateTool.create(spec, {
   key: 'manage_pipeline',
   description: `Trigger, retry, or cancel a CI/CD pipeline. Use "create" to trigger a new pipeline on a given ref (branch/tag). Use "retry" or "cancel" to manage an existing pipeline by its ID. Optionally pass CI/CD variables when triggering.`,
   tags: {
-    destructive: false,
+    destructive: true,
     readOnly: false
   }
 })

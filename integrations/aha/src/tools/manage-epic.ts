@@ -28,7 +28,7 @@ export let manageEpic = SlateTool.create(spec, {
     'To **delete** an epic, set action to "delete" and provide the epicId.'
   ],
   tags: {
-    destructive: false
+    destructive: true
   }
 })
   .input(

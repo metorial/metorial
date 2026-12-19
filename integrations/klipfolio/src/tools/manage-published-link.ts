@@ -14,7 +14,10 @@ export let managePublishedLink = SlateTool.create(spec, {
   instructions: [
     'Use action "create" to generate a new shareable link for a dashboard, "update" to modify, or "delete" to remove.',
     'Set a password to restrict access. Use theme "light" or "dark" for display preferences.'
-  ]
+  ],
+  tags: {
+    destructive: true
+  }
 })
   .input(
     z.object({

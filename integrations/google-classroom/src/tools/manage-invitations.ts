@@ -16,7 +16,7 @@ export let manageInvitations = SlateTool.create(spec, {
   key: 'manage_invitations',
   description: `Create, list, accept, or delete course invitations in Google Classroom. Invitations allow inviting users to join a course as a student or teacher.`,
   tags: {
-    destructive: false
+    destructive: true
   }
 })
   .scopes(googleClassroomActionScopes.manageInvitations)

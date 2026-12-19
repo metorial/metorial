@@ -34,7 +34,7 @@ export let manageTrustedPublishers = SlateTool.create(spec, {
     'Only users with write permission to the package can manage trusted publishers.'
   ],
   tags: {
-    destructive: false
+    destructive: true
   }
 })
   .input(

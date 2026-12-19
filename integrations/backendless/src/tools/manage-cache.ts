@@ -12,7 +12,7 @@ export let manageCache = SlateTool.create(spec, {
     'Maximum cached value size is 10,240 bytes.'
   ],
   tags: {
-    destructive: false,
+    destructive: true,
     readOnly: false
   }
 })

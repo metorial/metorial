@@ -31,7 +31,7 @@ export let manageUploadsTool = SlateTool.create(spec, {
     'Requires uploads:read and uploads:write token scopes.'
   ],
   tags: {
-    destructive: false
+    destructive: true
   }
 })
   .input(

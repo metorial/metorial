@@ -9,7 +9,10 @@ export let manageFolder = SlateTool.create(spec, {
   description: `Create, update, or delete a folder in the Retool organization. Folders organize apps and resources into a hierarchy.`,
   instructions: [
     'Use action "create" to create a new folder, "update" to rename or move it, or "delete" to remove it.'
-  ]
+  ],
+  tags: {
+    destructive: true
+  }
 })
   .input(
     z.object({

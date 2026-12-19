@@ -18,7 +18,7 @@ export let manageBookmarks = SlateTool.create(spec, {
   key: 'manage_bookmarks',
   description: `Create, list, or delete bookmarks (saved web links) in Zoho Mail. Supports both personal and group bookmarks. Bookmarks can be organized into collections.`,
   tags: {
-    destructive: false,
+    destructive: true,
     readOnly: false
   }
 })

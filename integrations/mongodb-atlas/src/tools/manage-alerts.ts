@@ -65,7 +65,8 @@ Also allows viewing and acknowledging active alerts.`,
     'Common event types: HOST, CLUSTER, REPLICATION, CPS_BACKUP, OUTSIDE_METRIC_THRESHOLD.',
     'For metric alerts, use eventTypeName "OUTSIDE_METRIC_THRESHOLD" with a metricThreshold.',
     'To acknowledge an alert, use action "acknowledge" with alertId.'
-  ]
+  ],
+  tags: { destructive: true }
 })
   .input(
     z.object({

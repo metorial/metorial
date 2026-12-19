@@ -13,7 +13,10 @@ export let manageBrand = SlateTool.create(spec, {
     'Use action "create" to create a new brand.',
     'Use action "update" to modify an existing brand.',
     'Use action "delete" to remove a brand.'
-  ]
+  ],
+  tags: {
+    destructive: true
+  }
 })
   .input(
     z.object({

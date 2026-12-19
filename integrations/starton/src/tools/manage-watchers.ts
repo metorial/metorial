@@ -28,7 +28,7 @@ export let manageWatchers = SlateTool.create(spec, {
     'Use confirmationsBlocks to control how many block confirmations are required before triggering.'
   ],
   tags: {
-    destructive: false,
+    destructive: true,
     readOnly: false
   }
 })

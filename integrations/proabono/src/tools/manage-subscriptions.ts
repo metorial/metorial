@@ -49,7 +49,7 @@ Supports overriding trial periods, pricing, features, and scheduling future or b
     'Use "upgrade" to move a customer to a higher-tier offer.'
   ],
   tags: {
-    destructive: false,
+    destructive: true,
     readOnly: false
   }
 })

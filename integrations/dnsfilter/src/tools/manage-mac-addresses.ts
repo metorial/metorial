@@ -10,7 +10,8 @@ export let manageMacAddresses = SlateTool.create(spec, {
 - **list**: Get all registered MAC addresses.
 - **create**: Register a new MAC address.
 - **update**: Modify an existing MAC address entry.
-- **delete**: Remove a MAC address.`
+- **delete**: Remove a MAC address.`,
+  tags: { destructive: true }
 })
   .input(
     z.object({

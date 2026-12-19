@@ -17,7 +17,7 @@ export let manageOrganizationMemberRolesTool = SlateTool.create(spec, {
   description:
     'List, assign, or remove roles for a user inside a specific Auth0 Organization membership.',
   tags: {
-    destructive: false
+    destructive: true
   }
 })
   .input(

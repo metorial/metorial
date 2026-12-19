@@ -34,7 +34,8 @@ Available topics include: tour.started, tour.completed, tour.exited, tour.snooze
   constraints: [
     'Maximum 5 webhook subscriptions per account.',
     'Microsurvey submitted webhook is available on all plans. Other topics require the Growth Plan.'
-  ]
+  ],
+  tags: { destructive: true }
 })
   .input(
     z.object({

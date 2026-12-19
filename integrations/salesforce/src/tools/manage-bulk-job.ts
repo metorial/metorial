@@ -15,7 +15,10 @@ export let manageBulkJob = SlateTool.create(spec, {
   constraints: [
     'Individual CSV uploads are limited to 150 MB.',
     'Bulk API has a limit on concurrent jobs per org.'
-  ]
+  ],
+  tags: {
+    destructive: true
+  }
 })
   .input(
     z.object({

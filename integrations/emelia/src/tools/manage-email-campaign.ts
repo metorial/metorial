@@ -16,7 +16,10 @@ export let manageEmailCampaign = SlateTool.create(spec, {
   instructions: [
     'To start a campaign, ensure it has at least one email provider and contacts configured.',
     'Only running campaigns can be paused.'
-  ]
+  ],
+  tags: {
+    destructive: true
+  }
 })
   .input(
     z.object({

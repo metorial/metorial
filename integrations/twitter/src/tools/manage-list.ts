@@ -20,7 +20,7 @@ export let manageList = SlateTool.create(spec, {
     '**list_posts**: Get recent posts from list members.'
   ],
   tags: {
-    destructive: false,
+    destructive: true,
     readOnly: false
   }
 })

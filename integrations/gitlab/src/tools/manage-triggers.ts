@@ -23,7 +23,10 @@ export let manageTriggers = SlateTool.create(spec, {
     'Use action "update" to change the trigger description.',
     'Use action "delete" to remove a trigger token.',
     'Use action "fire" to trigger a pipeline run using a trigger token on a branch/tag.'
-  ]
+  ],
+  tags: {
+    destructive: true
+  }
 })
   .input(
     z.object({

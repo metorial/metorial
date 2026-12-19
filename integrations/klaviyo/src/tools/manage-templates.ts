@@ -10,7 +10,7 @@ export let manageTemplates = SlateTool.create(spec, {
   description: `Create, retrieve, update, delete, clone, or render email templates in Klaviyo.
 Templates are used in campaigns and flows for composing email content. Supports HTML and drag-and-drop editor types.`,
   tags: {
-    destructive: false,
+    destructive: true,
     readOnly: false
   }
 })

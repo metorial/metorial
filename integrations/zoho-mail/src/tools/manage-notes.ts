@@ -19,7 +19,7 @@ export let manageNotes = SlateTool.create(spec, {
   key: 'manage_notes',
   description: `Create, list, update, or delete notes in Zoho Mail. Supports both personal and group notes. Notes can be organized into books/notebooks.`,
   tags: {
-    destructive: false,
+    destructive: true,
     readOnly: false
   }
 })

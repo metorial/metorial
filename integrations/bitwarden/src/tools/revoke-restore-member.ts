@@ -8,7 +8,7 @@ export let revokeRestoreMember = SlateTool.create(spec, {
   key: 'revoke_restore_member',
   description: `Revoke or restore organization access for a member. Revoking suspends the member's access without removing them; restoring re-enables their access.`,
   tags: {
-    destructive: false,
+    destructive: true,
     readOnly: false
   }
 })

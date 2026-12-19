@@ -76,7 +76,7 @@ export let updateGroupTool = SlateTool.create(spec, {
   name: 'Update Group',
   key: 'update_group',
   description: `Update a group's properties (title or color), archive it, or delete it from a board.`,
-  tags: { destructive: false }
+  tags: { destructive: true }
 })
   .input(
     z.object({

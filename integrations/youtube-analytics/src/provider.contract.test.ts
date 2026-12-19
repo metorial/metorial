@@ -25,9 +25,9 @@ describe('youtube-analytics provider contract', () => {
       authMethodIds: ['google_oauth'],
       tools: [
         { id: 'query_analytics', readOnly: true, destructive: false },
-        { id: 'manage_groups', destructive: false },
+        { id: 'manage_groups', destructive: true },
         { id: 'manage_group_items', destructive: false },
-        { id: 'manage_reporting_jobs', destructive: false },
+        { id: 'manage_reporting_jobs', destructive: true },
         { id: 'list_bulk_reports', readOnly: true, destructive: false },
         { id: 'list_report_types', readOnly: true, destructive: false },
         { id: 'download_bulk_report', readOnly: true, destructive: false }

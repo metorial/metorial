@@ -7,7 +7,10 @@ import { spec } from '../spec';
 export let manageTags = SlateTool.create(spec, {
   name: 'Manage Tags',
   key: 'manage_tags',
-  description: `List, create, delete tags, or tag/untag resources. Tags are labels you can apply to DigitalOcean resources for organization and bulk operations.`
+  description: `List, create, delete tags, or tag/untag resources. Tags are labels you can apply to DigitalOcean resources for organization and bulk operations.`,
+  tags: {
+    destructive: true
+  }
 })
   .input(
     z.object({

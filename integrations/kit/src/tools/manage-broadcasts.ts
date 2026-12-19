@@ -22,7 +22,8 @@ export let manageBroadcasts = SlateTool.create(spec, {
   instructions: [
     'Use sendAt (ISO 8601 format) to schedule a broadcast for future delivery.',
     'Use subscriberFilter to target specific subscriber segments.'
-  ]
+  ],
+  tags: { destructive: true }
 })
   .input(
     z.object({

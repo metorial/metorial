@@ -133,7 +133,7 @@ export let manageCatalogItems = SlateTool.create(spec, {
   ],
   constraints: ['Synchronous item operations are rate limited to 50 requests per minute.'],
   tags: {
-    destructive: false,
+    destructive: true,
     readOnly: false
   }
 })

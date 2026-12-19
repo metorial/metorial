@@ -10,7 +10,10 @@ export let manageUsers = SlateTool.create(spec, {
   constraints: [
     'Requires System Administrator or Developer role in Adobe Admin Console.',
     'Organization ID is required for all operations.'
-  ]
+  ],
+  tags: {
+    destructive: true
+  }
 })
   .input(
     z.object({

@@ -12,7 +12,7 @@ export let revokeCredential = SlateTool.create(spec, {
     'Unrevoking is only possible if the registry was not created with addOnly mode.'
   ],
   tags: {
-    destructive: false,
+    destructive: true,
     readOnly: false
   }
 })

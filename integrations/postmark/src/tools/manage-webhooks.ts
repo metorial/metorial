@@ -55,7 +55,7 @@ export let manageWebhooks = SlateTool.create(spec, {
     'Up to 10 webhooks can be configured per server.'
   ],
   tags: {
-    destructive: false,
+    destructive: true,
     readOnly: false
   }
 })

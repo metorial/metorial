@@ -38,7 +38,10 @@ export let manageFolder = SlateTool.create(spec, {
     'To create: set action to "create" with name and parentId.',
     'To update: set action to "update" with folderId and at least one of name or parentId.',
     'To delete permanently: set action to "delete" with folderId. This recursively deletes child folders and all contained Looks and dashboards and cannot be undone.'
-  ]
+  ],
+  tags: {
+    destructive: true
+  }
 })
   .input(
     z.object({

@@ -9,7 +9,7 @@ export let manageNamedRanges = SlateTool.create(spec, {
   key: 'manage_named_ranges',
   description: `Add, update, or delete named ranges in a spreadsheet. Named ranges assign a custom name to a cell range, making it easier to reference in formulas and API calls.`,
   tags: {
-    destructive: false,
+    destructive: true,
     readOnly: false
   }
 })

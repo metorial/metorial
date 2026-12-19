@@ -8,7 +8,8 @@ export let manageTagsTool = SlateTool.create(spec, {
   name: 'Manage Tags',
   key: 'manage_tags',
   description: `List, create, or delete tags in a repository.
-Use action "list" to browse tags, "create" to create a new tag at a specific commit, or "delete" to remove a tag.`
+Use action "list" to browse tags, "create" to create a new tag at a specific commit, or "delete" to remove a tag.`,
+  tags: { destructive: true }
 })
   .input(
     z.object({

@@ -9,7 +9,7 @@ export let manageSubscription = SlateTool.create(spec, {
   key: 'manage_subscription',
   description: `Manage PayPal subscriptions. List subscriptions, retrieve details, suspend, cancel, reactivate, or list transactions for a subscription.`,
   tags: {
-    destructive: false,
+    destructive: true,
     readOnly: false
   }
 })

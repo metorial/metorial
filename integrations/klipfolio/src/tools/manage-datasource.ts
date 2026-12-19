@@ -15,7 +15,10 @@ export let manageDatasource = SlateTool.create(spec, {
     'Use action "create" to create a new data source, "update" to modify, or "delete" to remove.',
     'Common connectors: simple_rest, facebook, google_analytics, google_spreadsheets, salesforce, hubspot, shopify, db, ftp.',
     'Properties vary by connector type. For simple_rest, typical properties include endpoint_url, method, parameters.'
-  ]
+  ],
+  tags: {
+    destructive: true
+  }
 })
   .input(
     z.object({
