@@ -98,12 +98,23 @@ async function main() {
   const options = parseArgs(process.argv.slice(2));
   const integrations = await getIntegrationPackages(rootDir);
   const { mergeBase, changedFiles, baseSha, headSha } = await getGitContext(rootDir, options);
-  const affectedIntegrations = detectAffectedIntegrations(changedFiles, integrations);
+  const { affectedIntegrations, skippedDevDepOnlyCount } = await detectAffectedIntegrations({
+    rootDir,
+    mergeBase,
+    headSha,
+    changedFiles,
+    integrations
+  });
 
   console.log(`Base SHA: ${baseSha}`);
   console.log(`Head SHA: ${headSha}`);
   console.log(`Merge base: ${mergeBase}`);
   console.log(`Changed files: ${changedFiles.length}`);
+  if (skippedDevDepOnlyCount > 0) {
+    console.log(
+      `Skipped ${skippedDevDepOnlyCount} integration(s) with devDependencies-only package.json changes.`
+    );
+  }
 
   if (changedFiles.length > 0) {
     for (const file of changedFiles) {
@@ -303,16 +314,53 @@ async function getGitContext(rootDir: string, options: CliOptions) {
   };
 }
 
-function detectAffectedIntegrations(
-  changedFiles: string[],
-  integrations: IntegrationPackage[]
-): IntegrationPackage[] {
-  const integrationsByDirectory = new Map(
-    integrations.map(integration => [integration.directory, integration])
-  );
-  const affected = new Set<IntegrationPackage>();
+async function readGitJsonObject(
+  rootDir: string,
+  ref: string,
+  relativePath: string
+): Promise<Record<string, unknown> | null> {
+  try {
+    const text = await $`git show ${`${ref}:${relativePath}`}`.cwd(rootDir).quiet().text();
+    const parsed = JSON.parse(text);
+    return isPlainObject(parsed) ? parsed : null;
+  } catch {
+    return null;
+  }
+}
 
-  for (const file of changedFiles) {
+async function isDevDependenciesOnlyManifestChange(
+  rootDir: string,
+  mergeBase: string,
+  headSha: string,
+  manifestPath: string
+): Promise<boolean> {
+  const [baseManifest, headManifest] = await Promise.all([
+    readGitJsonObject(rootDir, mergeBase, manifestPath),
+    readGitJsonObject(rootDir, headSha, manifestPath)
+  ]);
+
+  if (!baseManifest || !headManifest) {
+    return false;
+  }
+
+  const { devDependencies: _baseDevDeps, ...baseRest } = baseManifest;
+  const { devDependencies: _headDevDeps, ...headRest } = headManifest;
+  return stableStringify(baseRest) === stableStringify(headRest);
+}
+
+async function detectAffectedIntegrations(d: {
+  rootDir: string;
+  mergeBase: string;
+  headSha: string;
+  changedFiles: string[];
+  integrations: IntegrationPackage[];
+}): Promise<{ affectedIntegrations: IntegrationPackage[]; skippedDevDepOnlyCount: number }> {
+  const integrationsByDirectory = new Map(
+    d.integrations.map(integration => [integration.directory, integration])
+  );
+  const filesByIntegration = new Map<IntegrationPackage, string[]>();
+
+  for (const file of d.changedFiles) {
     const parts = file.split('/');
     if (parts.length < 2) {
       continue;
@@ -326,20 +374,54 @@ function detectAffectedIntegrations(
 
     const integration = integrationsByDirectory.get(`${root}/${name}`);
     if (integration) {
-      affected.add(integration);
+      const existing = filesByIntegration.get(integration);
+      if (existing) {
+        existing.push(file);
+      } else {
+        filesByIntegration.set(integration, [file]);
+      }
     }
   }
 
-  return [...affected].sort((left, right) => left.directory.localeCompare(right.directory));
+  const affected: IntegrationPackage[] = [];
+  let skippedDevDepOnlyCount = 0;
+
+  for (const [integration, files] of filesByIntegration.entries()) {
+    const manifestPath = `${integration.directory}/package.json`;
+    if (
+      files.length === 1 &&
+      files[0] === manifestPath &&
+      (await isDevDependenciesOnlyManifestChange(
+        d.rootDir,
+        d.mergeBase,
+        d.headSha,
+        manifestPath
+      ))
+    ) {
+      skippedDevDepOnlyCount += 1;
+      continue;
+    }
+
+    affected.push(integration);
+  }
+
+  return {
+    affectedIntegrations: affected.sort((left, right) =>
+      left.directory.localeCompare(right.directory)
+    ),
+    skippedDevDepOnlyCount
+  };
 }
 
 async function buildAffectedIntegrations(rootDir: string, integrations: IntegrationPackage[]) {
+  const concurrency = process.env.TURBO_CONCURRENCY?.trim() || '2';
   const command = [
     'bunx',
     'turbo',
     'run',
     'build',
     '--ui=stream',
+    `--concurrency=${concurrency}`,
     ...integrations.map(integration => `--filter=./${integration.directory}`)
   ];
 

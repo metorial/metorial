@@ -13252,7 +13252,7 @@
         "vitest": "^4.1.12",
       },
       "peerDependencies": {
-        "@slates/oauth-google": "1.0.7",
+        "@slates/oauth-google": "1.0.9",
       },
       "optionalPeers": [
         "@slates/oauth-google",

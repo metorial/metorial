@@ -19,7 +19,7 @@
   },
   "version": "0.3.2",
   "peerDependencies": {
-    "@slates/oauth-google": "1.0.7"
+    "@slates/oauth-google": "1.0.9"
   },
   "peerDependenciesMeta": {
     "@slates/oauth-google": {
