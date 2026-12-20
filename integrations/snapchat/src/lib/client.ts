@@ -2,20 +2,37 @@ import { createAxios } from '@slates/provider';
 import { snapchatApiError, snapchatServiceError } from './errors';
 
 let adsApi = createAxios({
-  baseURL: 'https://adsapi.snapchat.com/v1'
+  baseURL: 'https://adsapi.snapchat.com/v1',
+  allowAbsoluteUrls: false
 });
 
 let conversionsApi = createAxios({
-  baseURL: 'https://tr.snapchat.com/v3'
+  baseURL: 'https://tr.snapchat.com/v3',
+  allowAbsoluteUrls: false
 });
 
 let profileApi = createAxios({
-  baseURL: 'https://businessapi.snapchat.com/v1'
+  baseURL: 'https://businessapi.snapchat.com/v1',
+  allowAbsoluteUrls: false
 });
 
 type ListResult<T> = {
   items: T[];
   nextLink?: string;
+};
+
+let safeSegment = (value: string) => {
+  if (
+    typeof value !== 'string' ||
+    value === '' ||
+    value === '.' ||
+    value === '..' ||
+    /[/\\?#]/.test(value)
+  ) {
+    throw snapchatServiceError('Invalid identifier supplied for Snapchat request path.');
+  }
+
+  return encodeURIComponent(value);
 };
 
 let isRecord = (value: unknown): value is Record<string, any> =>
@@ -139,7 +156,7 @@ export class SnapchatClient {
 
   async getOrganization(organizationId: string) {
     let data = await this.request<any>('get organization', () =>
-      adsApi.get(`/organizations/${organizationId}`, {
+      adsApi.get(`/organizations/${safeSegment(organizationId)}`, {
         headers: this.headers
       })
     );
@@ -148,7 +165,7 @@ export class SnapchatClient {
 
   async listAdAccounts(organizationId: string, limit?: number, cursor?: string) {
     let data = await this.request<any>('list ad accounts', () =>
-      adsApi.get(`/organizations/${organizationId}/adaccounts`, {
+      adsApi.get(`/organizations/${safeSegment(organizationId)}/adaccounts`, {
         headers: this.headers,
         params: requestParams(limit, cursor)
       })
@@ -158,14 +175,14 @@ export class SnapchatClient {
 
   async getAdAccount(adAccountId: string) {
     let data = await this.request<any>('get ad account', () =>
-      adsApi.get(`/adaccounts/${adAccountId}`, { headers: this.headers })
+      adsApi.get(`/adaccounts/${safeSegment(adAccountId)}`, { headers: this.headers })
     );
     return unwrapFirstEntity(data, 'adaccounts', 'adaccount', 'get ad account');
   }
 
   async listCampaigns(adAccountId: string, limit?: number, cursor?: string) {
     let data = await this.request<any>('list campaigns', () =>
-      adsApi.get(`/adaccounts/${adAccountId}/campaigns`, {
+      adsApi.get(`/adaccounts/${safeSegment(adAccountId)}/campaigns`, {
         headers: this.headers,
         params: requestParams(limit, cursor)
       })
@@ -175,7 +192,7 @@ export class SnapchatClient {
 
   async getCampaign(campaignId: string) {
     let data = await this.request<any>('get campaign', () =>
-      adsApi.get(`/campaigns/${campaignId}`, { headers: this.headers })
+      adsApi.get(`/campaigns/${safeSegment(campaignId)}`, { headers: this.headers })
     );
     return unwrapFirstEntity(data, 'campaigns', 'campaign', 'get campaign');
   }
@@ -183,7 +200,7 @@ export class SnapchatClient {
   async createCampaign(adAccountId: string, campaignData: Record<string, any>) {
     let data = await this.request<any>('create campaign', () =>
       adsApi.post(
-        `/adaccounts/${adAccountId}/campaigns`,
+        `/adaccounts/${safeSegment(adAccountId)}/campaigns`,
         {
           campaigns: [{ ...campaignData, ad_account_id: adAccountId }]
         },
@@ -196,7 +213,7 @@ export class SnapchatClient {
   async updateCampaign(adAccountId: string, campaignData: Record<string, any>) {
     let data = await this.request<any>('update campaign', () =>
       adsApi.put(
-        `/adaccounts/${adAccountId}/campaigns`,
+        `/adaccounts/${safeSegment(adAccountId)}/campaigns`,
         {
           campaigns: [campaignData]
         },
@@ -208,13 +225,13 @@ export class SnapchatClient {
 
   async deleteCampaign(campaignId: string) {
     return await this.request<any>('delete campaign', () =>
-      adsApi.delete(`/campaigns/${campaignId}`, { headers: this.headers })
+      adsApi.delete(`/campaigns/${safeSegment(campaignId)}`, { headers: this.headers })
     );
   }
 
   async listAdSquads(campaignId: string, limit?: number, cursor?: string) {
     let data = await this.request<any>('list ad squads', () =>
-      adsApi.get(`/campaigns/${campaignId}/adsquads`, {
+      adsApi.get(`/campaigns/${safeSegment(campaignId)}/adsquads`, {
         headers: this.headers,
         params: requestParams(limit, cursor)
       })
@@ -224,7 +241,7 @@ export class SnapchatClient {
 
   async getAdSquad(adSquadId: string) {
     let data = await this.request<any>('get ad squad', () =>
-      adsApi.get(`/adsquads/${adSquadId}`, { headers: this.headers })
+      adsApi.get(`/adsquads/${safeSegment(adSquadId)}`, { headers: this.headers })
     );
     return unwrapFirstEntity(data, 'adsquads', 'adsquad', 'get ad squad');
   }
@@ -232,7 +249,7 @@ export class SnapchatClient {
   async createAdSquad(campaignId: string, adSquadData: Record<string, any>) {
     let data = await this.request<any>('create ad squad', () =>
       adsApi.post(
-        `/campaigns/${campaignId}/adsquads`,
+        `/campaigns/${safeSegment(campaignId)}/adsquads`,
         {
           adsquads: [{ ...adSquadData, campaign_id: campaignId }]
         },
@@ -245,7 +262,7 @@ export class SnapchatClient {
   async updateAdSquad(campaignId: string, adSquadData: Record<string, any>) {
     let data = await this.request<any>('update ad squad', () =>
       adsApi.put(
-        `/campaigns/${campaignId}/adsquads`,
+        `/campaigns/${safeSegment(campaignId)}/adsquads`,
         {
           adsquads: [adSquadData]
         },
@@ -257,13 +274,13 @@ export class SnapchatClient {
 
   async deleteAdSquad(adSquadId: string) {
     return await this.request<any>('delete ad squad', () =>
-      adsApi.delete(`/adsquads/${adSquadId}`, { headers: this.headers })
+      adsApi.delete(`/adsquads/${safeSegment(adSquadId)}`, { headers: this.headers })
     );
   }
 
   async listAds(adSquadId: string, limit?: number, cursor?: string) {
     let data = await this.request<any>('list ads', () =>
-      adsApi.get(`/adsquads/${adSquadId}/ads`, {
+      adsApi.get(`/adsquads/${safeSegment(adSquadId)}/ads`, {
         headers: this.headers,
         params: requestParams(limit, cursor)
       })
@@ -273,7 +290,7 @@ export class SnapchatClient {
 
   async getAd(adId: string) {
     let data = await this.request<any>('get ad', () =>
-      adsApi.get(`/ads/${adId}`, { headers: this.headers })
+      adsApi.get(`/ads/${safeSegment(adId)}`, { headers: this.headers })
     );
     return unwrapFirstEntity(data, 'ads', 'ad', 'get ad');
   }
@@ -281,7 +298,7 @@ export class SnapchatClient {
   async createAd(adSquadId: string, adData: Record<string, any>) {
     let data = await this.request<any>('create ad', () =>
       adsApi.post(
-        `/adsquads/${adSquadId}/ads`,
+        `/adsquads/${safeSegment(adSquadId)}/ads`,
         {
           ads: [{ ...adData, ad_squad_id: adSquadId }]
         },
@@ -294,7 +311,7 @@ export class SnapchatClient {
   async updateAd(adSquadId: string, adData: Record<string, any>) {
     let data = await this.request<any>('update ad', () =>
       adsApi.put(
-        `/adsquads/${adSquadId}/ads`,
+        `/adsquads/${safeSegment(adSquadId)}/ads`,
         {
           ads: [adData]
         },
@@ -306,13 +323,13 @@ export class SnapchatClient {
 
   async deleteAd(adId: string) {
     return await this.request<any>('delete ad', () =>
-      adsApi.delete(`/ads/${adId}`, { headers: this.headers })
+      adsApi.delete(`/ads/${safeSegment(adId)}`, { headers: this.headers })
     );
   }
 
   async listCreatives(adAccountId: string, limit?: number, cursor?: string) {
     let data = await this.request<any>('list creatives', () =>
-      adsApi.get(`/adaccounts/${adAccountId}/creatives`, {
+      adsApi.get(`/adaccounts/${safeSegment(adAccountId)}/creatives`, {
         headers: this.headers,
         params: requestParams(limit, cursor)
       })
@@ -322,7 +339,7 @@ export class SnapchatClient {
 
   async getCreative(creativeId: string) {
     let data = await this.request<any>('get creative', () =>
-      adsApi.get(`/creatives/${creativeId}`, { headers: this.headers })
+      adsApi.get(`/creatives/${safeSegment(creativeId)}`, { headers: this.headers })
     );
     return unwrapFirstEntity(data, 'creatives', 'creative', 'get creative');
   }
@@ -330,7 +347,7 @@ export class SnapchatClient {
   async createCreative(adAccountId: string, creativeData: Record<string, any>) {
     let data = await this.request<any>('create creative', () =>
       adsApi.post(
-        `/adaccounts/${adAccountId}/creatives`,
+        `/adaccounts/${safeSegment(adAccountId)}/creatives`,
         {
           creatives: [{ ...creativeData, ad_account_id: adAccountId }]
         },
@@ -343,7 +360,7 @@ export class SnapchatClient {
   async updateCreative(adAccountId: string, creativeData: Record<string, any>) {
     let data = await this.request<any>('update creative', () =>
       adsApi.put(
-        `/adaccounts/${adAccountId}/creatives`,
+        `/adaccounts/${safeSegment(adAccountId)}/creatives`,
         {
           creatives: [creativeData]
         },
@@ -355,7 +372,7 @@ export class SnapchatClient {
 
   async listMedia(adAccountId: string, limit?: number, cursor?: string) {
     let data = await this.request<any>('list media', () =>
-      adsApi.get(`/adaccounts/${adAccountId}/media`, {
+      adsApi.get(`/adaccounts/${safeSegment(adAccountId)}/media`, {
         headers: this.headers,
         params: requestParams(limit, cursor)
       })
@@ -365,7 +382,7 @@ export class SnapchatClient {
 
   async getMedia(mediaId: string) {
     let data = await this.request<any>('get media', () =>
-      adsApi.get(`/media/${mediaId}`, { headers: this.headers })
+      adsApi.get(`/media/${safeSegment(mediaId)}`, { headers: this.headers })
     );
     return unwrapFirstEntity(data, 'media', 'media', 'get media');
   }
@@ -373,7 +390,7 @@ export class SnapchatClient {
   async createMedia(adAccountId: string, mediaData: Record<string, any>) {
     let data = await this.request<any>('create media', () =>
       adsApi.post(
-        `/adaccounts/${adAccountId}/media`,
+        `/adaccounts/${safeSegment(adAccountId)}/media`,
         {
           media: [{ ...mediaData, ad_account_id: adAccountId }]
         },
@@ -385,7 +402,7 @@ export class SnapchatClient {
 
   async listSegments(adAccountId: string, limit?: number, cursor?: string) {
     let data = await this.request<any>('list audience segments', () =>
-      adsApi.get(`/adaccounts/${adAccountId}/segments`, {
+      adsApi.get(`/adaccounts/${safeSegment(adAccountId)}/segments`, {
         headers: this.headers,
         params: requestParams(limit, cursor)
       })
@@ -395,7 +412,7 @@ export class SnapchatClient {
 
   async getSegment(segmentId: string) {
     let data = await this.request<any>('get audience segment', () =>
-      adsApi.get(`/segments/${segmentId}`, { headers: this.headers })
+      adsApi.get(`/segments/${safeSegment(segmentId)}`, { headers: this.headers })
     );
     return unwrapFirstEntity(data, 'segments', 'segment', 'get audience segment');
   }
@@ -403,7 +420,7 @@ export class SnapchatClient {
   async createSegment(adAccountId: string, segmentData: Record<string, any>) {
     let data = await this.request<any>('create audience segment', () =>
       adsApi.post(
-        `/adaccounts/${adAccountId}/segments`,
+        `/adaccounts/${safeSegment(adAccountId)}/segments`,
         {
           segments: [{ ...segmentData, ad_account_id: adAccountId }]
         },
@@ -416,7 +433,7 @@ export class SnapchatClient {
   async updateSegment(adAccountId: string, segmentData: Record<string, any>) {
     let data = await this.request<any>('update audience segment', () =>
       adsApi.put(
-        `/adaccounts/${adAccountId}/segments`,
+        `/adaccounts/${safeSegment(adAccountId)}/segments`,
         {
           segments: [segmentData]
         },
@@ -428,13 +445,13 @@ export class SnapchatClient {
 
   async deleteSegment(segmentId: string) {
     return await this.request<any>('delete audience segment', () =>
-      adsApi.delete(`/segments/${segmentId}`, { headers: this.headers })
+      adsApi.delete(`/segments/${safeSegment(segmentId)}`, { headers: this.headers })
     );
   }
 
   async addUsersToSegment(segmentId: string, userData: Record<string, any>) {
     return await this.request<any>('add users to audience segment', () =>
-      adsApi.post(`/segments/${segmentId}/users`, userData, {
+      adsApi.post(`/segments/${safeSegment(segmentId)}/users`, userData, {
         headers: this.headers
       })
     );
@@ -446,7 +463,7 @@ export class SnapchatClient {
     params: Record<string, string>
   ) {
     return await this.request<any>('get stats', () =>
-      adsApi.get(`/${entityType}/${entityId}/stats`, {
+      adsApi.get(`/${safeSegment(entityType)}/${safeSegment(entityId)}/stats`, {
         headers: this.headers,
         params
       })
@@ -456,7 +473,7 @@ export class SnapchatClient {
   async sendConversionEvents(pixelOrAppId: string, events: any[]) {
     return await this.request<any>('send conversion events', () =>
       conversionsApi.post(
-        `/${pixelOrAppId}/events`,
+        `/${safeSegment(pixelOrAppId)}/events`,
         {
           data: events
         },
@@ -471,7 +488,7 @@ export class SnapchatClient {
   async validateConversionEvents(pixelOrAppId: string, events: any[]) {
     return await this.request<any>('validate conversion events', () =>
       conversionsApi.post(
-        `/${pixelOrAppId}/events/validate`,
+        `/${safeSegment(pixelOrAppId)}/events/validate`,
         {
           data: events
         },
@@ -485,7 +502,7 @@ export class SnapchatClient {
 
   async listPixels(adAccountId: string) {
     let data = await this.request<any>('list pixels', () =>
-      adsApi.get(`/adaccounts/${adAccountId}/pixels`, {
+      adsApi.get(`/adaccounts/${safeSegment(adAccountId)}/pixels`, {
         headers: this.headers
       })
     );
@@ -494,7 +511,7 @@ export class SnapchatClient {
 
   async getPixel(pixelId: string) {
     let data = await this.request<any>('get pixel', () =>
-      adsApi.get(`/pixels/${pixelId}`, { headers: this.headers })
+      adsApi.get(`/pixels/${safeSegment(pixelId)}`, { headers: this.headers })
     );
     return unwrapFirstEntity(data, 'pixels', 'pixel', 'get pixel');
   }
@@ -502,7 +519,7 @@ export class SnapchatClient {
   async updatePixel(adAccountId: string, pixelData: Record<string, any>) {
     let data = await this.request<any>('update pixel', () =>
       adsApi.put(
-        `/adaccounts/${adAccountId}/pixels`,
+        `/adaccounts/${safeSegment(adAccountId)}/pixels`,
         {
           pixels: [{ ...pixelData, ad_account_id: adAccountId }]
         },
@@ -514,7 +531,7 @@ export class SnapchatClient {
 
   async listFundingSources(organizationId: string, limit?: number, cursor?: string) {
     let data = await this.request<any>('list funding sources', () =>
-      adsApi.get(`/organizations/${organizationId}/fundingsources`, {
+      adsApi.get(`/organizations/${safeSegment(organizationId)}/fundingsources`, {
         headers: this.headers,
         params: requestParams(limit, cursor)
       })
@@ -524,7 +541,7 @@ export class SnapchatClient {
 
   async getAudienceSizeForSpec(adAccountId: string, adSquadSpec: Record<string, any>) {
     let data = await this.request<any>('get audience size for ad squad spec', () =>
-      adsApi.post(`/adaccounts/${adAccountId}/audience_size_v2`, adSquadSpec, {
+      adsApi.post(`/adaccounts/${safeSegment(adAccountId)}/audience_size_v2`, adSquadSpec, {
         headers: this.headers
       })
     );
@@ -534,7 +551,7 @@ export class SnapchatClient {
 
   async getAudienceSizeForAdSquad(adSquadId: string) {
     let data = await this.request<any>('get audience size for ad squad', () =>
-      adsApi.get(`/adsquads/${adSquadId}/audience_size_v2`, {
+      adsApi.get(`/adsquads/${safeSegment(adSquadId)}/audience_size_v2`, {
         headers: this.headers
       })
     );
@@ -549,7 +566,7 @@ export class SnapchatClient {
   ) {
     let data = await this.request<any>('get bid estimate for targeting spec', () =>
       adsApi.post(
-        `/adaccounts/${adAccountId}/bid_estimate`,
+        `/adaccounts/${safeSegment(adAccountId)}/bid_estimate`,
         {
           optimization_goal: optimizationGoal,
           targeting
@@ -563,7 +580,7 @@ export class SnapchatClient {
 
   async getBidEstimateForAdSquad(adSquadId: string) {
     let data = await this.request<any>('get bid estimate for ad squad', () =>
-      adsApi.get(`/adsquads/${adSquadId}/bid_estimate`, {
+      adsApi.get(`/adsquads/${safeSegment(adSquadId)}/bid_estimate`, {
         headers: this.headers
       })
     );
@@ -581,7 +598,7 @@ export class SnapchatClient {
 
   async listPublicProfiles(organizationId: string) {
     return await this.request<any>('list public profiles', () =>
-      profileApi.get(`/organizations/${organizationId}/public_profiles`, {
+      profileApi.get(`/organizations/${safeSegment(organizationId)}/public_profiles`, {
         headers: this.headers
       })
     );

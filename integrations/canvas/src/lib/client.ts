@@ -114,6 +114,7 @@ export class CanvasClient {
       }
       visited.add(absolute.href);
       let response = await this.http.get(absolute.href, {
+        allowAbsoluteUrls: true,
         params: visited.size === 1 ? { per_page: 100, ...params } : undefined
       });
       if (!Array.isArray(response.data)) {

@@ -365,7 +365,9 @@ export class Client {
 
   async listIps(): Promise<string[]> {
     let http = this.getAxios(false);
-    let response = await http.get<unknown>('https://docraptor.com/ips.json');
+    let response = await http.get<unknown>('https://docraptor.com/ips.json', {
+      allowAbsoluteUrls: true
+    });
     if (!Array.isArray(response.data) || !response.data.every(ip => typeof ip === 'string')) {
       throw createApiServiceError(
         'DocRaptor returned an invalid IP address list. Please retry the request.'

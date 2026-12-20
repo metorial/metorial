@@ -1,5 +1,5 @@
 import { createAxios } from 'slates';
-import { servicenowApiError } from './errors';
+import { servicenowApiError, servicenowServiceError } from './errors';
 
 export interface ClientConfig {
   token: string;
@@ -55,6 +55,15 @@ export class Client {
   private baseUrl: string;
 
   constructor(config: ClientConfig) {
+    if (
+      typeof config.instanceName !== 'string' ||
+      !/^[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?$/i.test(config.instanceName)
+    ) {
+      throw servicenowServiceError(
+        'ServiceNow instance name must be a single valid DNS label.'
+      );
+    }
+
     this.baseUrl = `https://${config.instanceName}.service-now.com`;
 
     let authHeader =

@@ -1,8 +1,31 @@
 import { createAxios } from '@slates/provider';
 import { withFirebaseApiError } from './errors';
 
+let hasControlChars = (value: string): boolean => {
+  for (let i = 0; i < value.length; i++) {
+    let code = value.charCodeAt(i);
+    if (code <= 0x1f || code === 0x7f) return true;
+  }
+  return false;
+};
+
+let safeSegment = (value: string, label: string): string => {
+  let text = String(value ?? '');
+  if (
+    !text ||
+    text === '.' ||
+    text === '..' ||
+    /[/\\?#]/.test(text) ||
+    hasControlChars(text)
+  ) {
+    throw new Error(`Invalid ${label}: must be a single valid path segment.`);
+  }
+  return encodeURIComponent(text);
+};
+
 let remoteConfigAxios = createAxios({
-  baseURL: 'https://firebaseremoteconfig.googleapis.com/v1'
+  baseURL: 'https://firebaseremoteconfig.googleapis.com/v1',
+  allowAbsoluteUrls: false
 });
 
 export interface RemoteConfigParameter {
@@ -59,9 +82,12 @@ export class RemoteConfigClient {
 
   async getTemplate(): Promise<RemoteConfigTemplate> {
     let response = await withFirebaseApiError('Remote Config get template', () =>
-      remoteConfigAxios.get(`/projects/${this.projectId}/remoteConfig`, {
-        headers: this.headers
-      })
+      remoteConfigAxios.get(
+        `/projects/${safeSegment(this.projectId, 'projectId')}/remoteConfig`,
+        {
+          headers: this.headers
+        }
+      )
     );
 
     return {
@@ -82,12 +108,16 @@ export class RemoteConfigClient {
     etag: string
   ): Promise<RemoteConfigTemplate> {
     let response = await withFirebaseApiError('Remote Config publish template', () =>
-      remoteConfigAxios.put(`/projects/${this.projectId}/remoteConfig`, template, {
-        headers: {
-          ...this.headers,
-          'If-Match': etag
+      remoteConfigAxios.put(
+        `/projects/${safeSegment(this.projectId, 'projectId')}/remoteConfig`,
+        template,
+        {
+          headers: {
+            ...this.headers,
+            'If-Match': etag
+          }
         }
-      })
+      )
     );
 
     return {
@@ -108,13 +138,16 @@ export class RemoteConfigClient {
     nextPageToken?: string;
   }> {
     let response = await withFirebaseApiError('Remote Config list versions', () =>
-      remoteConfigAxios.get(`/projects/${this.projectId}/remoteConfig:listVersions`, {
-        headers: this.headers,
-        params: {
-          pageSize: params?.pageSize || 10,
-          pageToken: params?.pageToken
+      remoteConfigAxios.get(
+        `/projects/${safeSegment(this.projectId, 'projectId')}/remoteConfig:listVersions`,
+        {
+          headers: this.headers,
+          params: {
+            pageSize: params?.pageSize || 10,
+            pageToken: params?.pageToken
+          }
         }
-      })
+      )
     );
 
     return {
@@ -126,7 +159,7 @@ export class RemoteConfigClient {
   async rollback(versionNumber: string): Promise<RemoteConfigTemplate> {
     let response = await withFirebaseApiError('Remote Config rollback', () =>
       remoteConfigAxios.post(
-        `/projects/${this.projectId}/remoteConfig:rollback`,
+        `/projects/${safeSegment(this.projectId, 'projectId')}/remoteConfig:rollback`,
         {
           versionNumber
         },

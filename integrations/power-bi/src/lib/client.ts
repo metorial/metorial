@@ -4,12 +4,26 @@ export interface PowerBIClientConfig {
   token: string;
 }
 
+let safeSegment = (value: string) => {
+  if (
+    typeof value !== 'string' ||
+    value === '' ||
+    value === '.' ||
+    value === '..' ||
+    /[/\\?#]/.test(value)
+  ) {
+    throw new Error('Invalid path segment.');
+  }
+  return encodeURIComponent(value);
+};
+
 export class PowerBIClient {
   private http: ReturnType<typeof createAxios>;
 
   constructor(config: PowerBIClientConfig) {
     this.http = createAxios({
-      baseURL: 'https://api.powerbi.com/v1.0/myorg'
+      baseURL: 'https://api.powerbi.com/v1.0/myorg',
+      allowAbsoluteUrls: false
     });
     this.http.defaults.headers.common.Authorization = `Bearer ${config.token}`;
   }
@@ -24,7 +38,7 @@ export class PowerBIClient {
   }
 
   async getWorkspace(workspaceId: string): Promise<any> {
-    let response = await this.http.get(`/groups/${workspaceId}`);
+    let response = await this.http.get(`/groups/${safeSegment(workspaceId)}`);
     return response.data;
   }
 
@@ -34,11 +48,11 @@ export class PowerBIClient {
   }
 
   async deleteWorkspace(workspaceId: string): Promise<void> {
-    await this.http.delete(`/groups/${workspaceId}`);
+    await this.http.delete(`/groups/${safeSegment(workspaceId)}`);
   }
 
   async listWorkspaceUsers(workspaceId: string): Promise<any[]> {
-    let response = await this.http.get(`/groups/${workspaceId}/users`);
+    let response = await this.http.get(`/groups/${safeSegment(workspaceId)}/users`);
     return response.data.value || [];
   }
 
@@ -47,7 +61,7 @@ export class PowerBIClient {
     emailAddress: string,
     groupUserAccessRight: string
   ): Promise<void> {
-    await this.http.post(`/groups/${workspaceId}/users`, {
+    await this.http.post(`/groups/${safeSegment(workspaceId)}/users`, {
       emailAddress,
       groupUserAccessRight
     });
@@ -58,43 +72,43 @@ export class PowerBIClient {
     emailAddress: string,
     groupUserAccessRight: string
   ): Promise<void> {
-    await this.http.put(`/groups/${workspaceId}/users`, {
+    await this.http.put(`/groups/${safeSegment(workspaceId)}/users`, {
       emailAddress,
       groupUserAccessRight
     });
   }
 
   async deleteWorkspaceUser(workspaceId: string, userId: string): Promise<void> {
-    await this.http.delete(`/groups/${workspaceId}/users/${userId}`);
+    await this.http.delete(`/groups/${safeSegment(workspaceId)}/users/${safeSegment(userId)}`);
   }
 
   // ─── Datasets ──────────────────────────────────────────────────
 
   async listDatasets(workspaceId?: string): Promise<any[]> {
-    let path = workspaceId ? `/groups/${workspaceId}/datasets` : '/datasets';
+    let path = workspaceId ? `/groups/${safeSegment(workspaceId)}/datasets` : '/datasets';
     let response = await this.http.get(path);
     return response.data.value || [];
   }
 
   async getDataset(datasetId: string, workspaceId?: string): Promise<any> {
     let path = workspaceId
-      ? `/groups/${workspaceId}/datasets/${datasetId}`
-      : `/datasets/${datasetId}`;
+      ? `/groups/${safeSegment(workspaceId)}/datasets/${safeSegment(datasetId)}`
+      : `/datasets/${safeSegment(datasetId)}`;
     let response = await this.http.get(path);
     return response.data;
   }
 
   async deleteDataset(datasetId: string, workspaceId?: string): Promise<void> {
     let path = workspaceId
-      ? `/groups/${workspaceId}/datasets/${datasetId}`
-      : `/datasets/${datasetId}`;
+      ? `/groups/${safeSegment(workspaceId)}/datasets/${safeSegment(datasetId)}`
+      : `/datasets/${safeSegment(datasetId)}`;
     await this.http.delete(path);
   }
 
   async refreshDataset(datasetId: string, workspaceId?: string): Promise<void> {
     let path = workspaceId
-      ? `/groups/${workspaceId}/datasets/${datasetId}/refreshes`
-      : `/datasets/${datasetId}/refreshes`;
+      ? `/groups/${safeSegment(workspaceId)}/datasets/${safeSegment(datasetId)}/refreshes`
+      : `/datasets/${safeSegment(datasetId)}/refreshes`;
     await this.http.post(path, {});
   }
 
@@ -104,8 +118,8 @@ export class PowerBIClient {
     top?: number
   ): Promise<any[]> {
     let path = workspaceId
-      ? `/groups/${workspaceId}/datasets/${datasetId}/refreshes`
-      : `/datasets/${datasetId}/refreshes`;
+      ? `/groups/${safeSegment(workspaceId)}/datasets/${safeSegment(datasetId)}/refreshes`
+      : `/datasets/${safeSegment(datasetId)}/refreshes`;
     let response = await this.http.get(path, {
       params: top ? { $top: top } : undefined
     });
@@ -114,8 +128,8 @@ export class PowerBIClient {
 
   async getDatasetParameters(datasetId: string, workspaceId?: string): Promise<any[]> {
     let path = workspaceId
-      ? `/groups/${workspaceId}/datasets/${datasetId}/parameters`
-      : `/datasets/${datasetId}/parameters`;
+      ? `/groups/${safeSegment(workspaceId)}/datasets/${safeSegment(datasetId)}/parameters`
+      : `/datasets/${safeSegment(datasetId)}/parameters`;
     let response = await this.http.get(path);
     return response.data.value || [];
   }
@@ -126,8 +140,8 @@ export class PowerBIClient {
     workspaceId?: string
   ): Promise<void> {
     let path = workspaceId
-      ? `/groups/${workspaceId}/datasets/${datasetId}/Default.UpdateParameters`
-      : `/datasets/${datasetId}/Default.UpdateParameters`;
+      ? `/groups/${safeSegment(workspaceId)}/datasets/${safeSegment(datasetId)}/Default.UpdateParameters`
+      : `/datasets/${safeSegment(datasetId)}/Default.UpdateParameters`;
     await this.http.post(path, {
       updateDetails: parameters
     });
@@ -135,23 +149,23 @@ export class PowerBIClient {
 
   async getDatasources(datasetId: string, workspaceId?: string): Promise<any[]> {
     let path = workspaceId
-      ? `/groups/${workspaceId}/datasets/${datasetId}/datasources`
-      : `/datasets/${datasetId}/datasources`;
+      ? `/groups/${safeSegment(workspaceId)}/datasets/${safeSegment(datasetId)}/datasources`
+      : `/datasets/${safeSegment(datasetId)}/datasources`;
     let response = await this.http.get(path);
     return response.data.value || [];
   }
 
   async takeOverDataset(datasetId: string, workspaceId?: string): Promise<void> {
     let path = workspaceId
-      ? `/groups/${workspaceId}/datasets/${datasetId}/Default.TakeOver`
-      : `/datasets/${datasetId}/Default.TakeOver`;
+      ? `/groups/${safeSegment(workspaceId)}/datasets/${safeSegment(datasetId)}/Default.TakeOver`
+      : `/datasets/${safeSegment(datasetId)}/Default.TakeOver`;
     await this.http.post(path, {});
   }
 
   async getRefreshSchedule(datasetId: string, workspaceId?: string): Promise<any> {
     let path = workspaceId
-      ? `/groups/${workspaceId}/datasets/${datasetId}/refreshSchedule`
-      : `/datasets/${datasetId}/refreshSchedule`;
+      ? `/groups/${safeSegment(workspaceId)}/datasets/${safeSegment(datasetId)}/refreshSchedule`
+      : `/datasets/${safeSegment(datasetId)}/refreshSchedule`;
     let response = await this.http.get(path);
     return response.data;
   }
@@ -162,15 +176,15 @@ export class PowerBIClient {
     workspaceId?: string
   ): Promise<void> {
     let path = workspaceId
-      ? `/groups/${workspaceId}/datasets/${datasetId}/refreshSchedule`
-      : `/datasets/${datasetId}/refreshSchedule`;
+      ? `/groups/${safeSegment(workspaceId)}/datasets/${safeSegment(datasetId)}/refreshSchedule`
+      : `/datasets/${safeSegment(datasetId)}/refreshSchedule`;
     await this.http.patch(path, { value: schedule });
   }
 
   // ─── Push Datasets ────────────────────────────────────────────
 
   async createPushDataset(dataset: any, workspaceId?: string): Promise<any> {
-    let path = workspaceId ? `/groups/${workspaceId}/datasets` : '/datasets';
+    let path = workspaceId ? `/groups/${safeSegment(workspaceId)}/datasets` : '/datasets';
     let response = await this.http.post(path, dataset, {
       params: { defaultRetentionPolicy: 'basicFIFO' }
     });
@@ -184,22 +198,22 @@ export class PowerBIClient {
     workspaceId?: string
   ): Promise<void> {
     let path = workspaceId
-      ? `/groups/${workspaceId}/datasets/${datasetId}/tables/${tableName}/rows`
-      : `/datasets/${datasetId}/tables/${tableName}/rows`;
+      ? `/groups/${safeSegment(workspaceId)}/datasets/${safeSegment(datasetId)}/tables/${safeSegment(tableName)}/rows`
+      : `/datasets/${safeSegment(datasetId)}/tables/${safeSegment(tableName)}/rows`;
     await this.http.post(path, { rows });
   }
 
   async deleteRows(datasetId: string, tableName: string, workspaceId?: string): Promise<void> {
     let path = workspaceId
-      ? `/groups/${workspaceId}/datasets/${datasetId}/tables/${tableName}/rows`
-      : `/datasets/${datasetId}/tables/${tableName}/rows`;
+      ? `/groups/${safeSegment(workspaceId)}/datasets/${safeSegment(datasetId)}/tables/${safeSegment(tableName)}/rows`
+      : `/datasets/${safeSegment(datasetId)}/tables/${safeSegment(tableName)}/rows`;
     await this.http.delete(path);
   }
 
   async getDatasetTables(datasetId: string, workspaceId?: string): Promise<any[]> {
     let path = workspaceId
-      ? `/groups/${workspaceId}/datasets/${datasetId}/tables`
-      : `/datasets/${datasetId}/tables`;
+      ? `/groups/${safeSegment(workspaceId)}/datasets/${safeSegment(datasetId)}/tables`
+      : `/datasets/${safeSegment(datasetId)}/tables`;
     let response = await this.http.get(path);
     return response.data.value || [];
   }
@@ -207,23 +221,23 @@ export class PowerBIClient {
   // ─── Reports ───────────────────────────────────────────────────
 
   async listReports(workspaceId?: string): Promise<any[]> {
-    let path = workspaceId ? `/groups/${workspaceId}/reports` : '/reports';
+    let path = workspaceId ? `/groups/${safeSegment(workspaceId)}/reports` : '/reports';
     let response = await this.http.get(path);
     return response.data.value || [];
   }
 
   async getReport(reportId: string, workspaceId?: string): Promise<any> {
     let path = workspaceId
-      ? `/groups/${workspaceId}/reports/${reportId}`
-      : `/reports/${reportId}`;
+      ? `/groups/${safeSegment(workspaceId)}/reports/${safeSegment(reportId)}`
+      : `/reports/${safeSegment(reportId)}`;
     let response = await this.http.get(path);
     return response.data;
   }
 
   async deleteReport(reportId: string, workspaceId?: string): Promise<void> {
     let path = workspaceId
-      ? `/groups/${workspaceId}/reports/${reportId}`
-      : `/reports/${reportId}`;
+      ? `/groups/${safeSegment(workspaceId)}/reports/${safeSegment(reportId)}`
+      : `/reports/${safeSegment(reportId)}`;
     await this.http.delete(path);
   }
 
@@ -233,8 +247,8 @@ export class PowerBIClient {
     workspaceId?: string
   ): Promise<any> {
     let path = workspaceId
-      ? `/groups/${workspaceId}/reports/${reportId}/Clone`
-      : `/reports/${reportId}/Clone`;
+      ? `/groups/${safeSegment(workspaceId)}/reports/${safeSegment(reportId)}/Clone`
+      : `/reports/${safeSegment(reportId)}/Clone`;
     let response = await this.http.post(path, cloneBody);
     return response.data;
   }
@@ -245,23 +259,23 @@ export class PowerBIClient {
     workspaceId?: string
   ): Promise<void> {
     let path = workspaceId
-      ? `/groups/${workspaceId}/reports/${reportId}/Rebind`
-      : `/reports/${reportId}/Rebind`;
+      ? `/groups/${safeSegment(workspaceId)}/reports/${safeSegment(reportId)}/Rebind`
+      : `/reports/${safeSegment(reportId)}/Rebind`;
     await this.http.post(path, { datasetId });
   }
 
   async getReportPages(reportId: string, workspaceId?: string): Promise<any[]> {
     let path = workspaceId
-      ? `/groups/${workspaceId}/reports/${reportId}/pages`
-      : `/reports/${reportId}/pages`;
+      ? `/groups/${safeSegment(workspaceId)}/reports/${safeSegment(reportId)}/pages`
+      : `/reports/${safeSegment(reportId)}/pages`;
     let response = await this.http.get(path);
     return response.data.value || [];
   }
 
   async exportReport(reportId: string, exportConfig: any, workspaceId?: string): Promise<any> {
     let path = workspaceId
-      ? `/groups/${workspaceId}/reports/${reportId}/ExportTo`
-      : `/reports/${reportId}/ExportTo`;
+      ? `/groups/${safeSegment(workspaceId)}/reports/${safeSegment(reportId)}/ExportTo`
+      : `/reports/${safeSegment(reportId)}/ExportTo`;
     let response = await this.http.post(path, exportConfig);
     return response.data;
   }
@@ -272,8 +286,8 @@ export class PowerBIClient {
     workspaceId?: string
   ): Promise<any> {
     let path = workspaceId
-      ? `/groups/${workspaceId}/reports/${reportId}/exports/${exportId}`
-      : `/reports/${reportId}/exports/${exportId}`;
+      ? `/groups/${safeSegment(workspaceId)}/reports/${safeSegment(reportId)}/exports/${safeSegment(exportId)}`
+      : `/reports/${safeSegment(reportId)}/exports/${safeSegment(exportId)}`;
     let response = await this.http.get(path);
     return response.data;
   }
@@ -281,23 +295,23 @@ export class PowerBIClient {
   // ─── Dashboards ────────────────────────────────────────────────
 
   async listDashboards(workspaceId?: string): Promise<any[]> {
-    let path = workspaceId ? `/groups/${workspaceId}/dashboards` : '/dashboards';
+    let path = workspaceId ? `/groups/${safeSegment(workspaceId)}/dashboards` : '/dashboards';
     let response = await this.http.get(path);
     return response.data.value || [];
   }
 
   async getDashboard(dashboardId: string, workspaceId?: string): Promise<any> {
     let path = workspaceId
-      ? `/groups/${workspaceId}/dashboards/${dashboardId}`
-      : `/dashboards/${dashboardId}`;
+      ? `/groups/${safeSegment(workspaceId)}/dashboards/${safeSegment(dashboardId)}`
+      : `/dashboards/${safeSegment(dashboardId)}`;
     let response = await this.http.get(path);
     return response.data;
   }
 
   async getDashboardTiles(dashboardId: string, workspaceId?: string): Promise<any[]> {
     let path = workspaceId
-      ? `/groups/${workspaceId}/dashboards/${dashboardId}/tiles`
-      : `/dashboards/${dashboardId}/tiles`;
+      ? `/groups/${safeSegment(workspaceId)}/dashboards/${safeSegment(dashboardId)}/tiles`
+      : `/dashboards/${safeSegment(dashboardId)}/tiles`;
     let response = await this.http.get(path);
     return response.data.value || [];
   }
@@ -311,7 +325,7 @@ export class PowerBIClient {
     if (targetWorkspaceId) {
       body.targetWorkspaceId = targetWorkspaceId;
     }
-    let response = await this.http.post(`/dashboards/${dashboardId}/Clone`, body);
+    let response = await this.http.post(`/dashboards/${safeSegment(dashboardId)}/Clone`, body);
     return response.data;
   }
 
@@ -319,8 +333,8 @@ export class PowerBIClient {
 
   async executeDaxQuery(datasetId: string, query: string, workspaceId?: string): Promise<any> {
     let path = workspaceId
-      ? `/groups/${workspaceId}/datasets/${datasetId}/executeQueries`
-      : `/datasets/${datasetId}/executeQueries`;
+      ? `/groups/${safeSegment(workspaceId)}/datasets/${safeSegment(datasetId)}/executeQueries`
+      : `/datasets/${safeSegment(datasetId)}/executeQueries`;
     let response = await this.http.post(path, {
       queries: [{ query }],
       serializerSettings: { includeNulls: true }
@@ -341,8 +355,8 @@ export class PowerBIClient {
     workspaceId?: string
   ): Promise<any> {
     let path = workspaceId
-      ? `/groups/${workspaceId}/reports/${reportId}/GenerateToken`
-      : `/reports/${reportId}/GenerateToken`;
+      ? `/groups/${safeSegment(workspaceId)}/reports/${safeSegment(reportId)}/GenerateToken`
+      : `/reports/${safeSegment(reportId)}/GenerateToken`;
     let response = await this.http.post(path, body);
     return response.data;
   }
@@ -353,8 +367,8 @@ export class PowerBIClient {
     workspaceId?: string
   ): Promise<any> {
     let path = workspaceId
-      ? `/groups/${workspaceId}/dashboards/${dashboardId}/GenerateToken`
-      : `/dashboards/${dashboardId}/GenerateToken`;
+      ? `/groups/${safeSegment(workspaceId)}/dashboards/${safeSegment(dashboardId)}/GenerateToken`
+      : `/dashboards/${safeSegment(dashboardId)}/GenerateToken`;
     let response = await this.http.post(path, body);
     return response.data;
   }
@@ -362,15 +376,15 @@ export class PowerBIClient {
   // ─── Imports ───────────────────────────────────────────────────
 
   async getImports(workspaceId?: string): Promise<any[]> {
-    let path = workspaceId ? `/groups/${workspaceId}/imports` : '/imports';
+    let path = workspaceId ? `/groups/${safeSegment(workspaceId)}/imports` : '/imports';
     let response = await this.http.get(path);
     return response.data.value || [];
   }
 
   async getImport(importId: string, workspaceId?: string): Promise<any> {
     let path = workspaceId
-      ? `/groups/${workspaceId}/imports/${importId}`
-      : `/imports/${importId}`;
+      ? `/groups/${safeSegment(workspaceId)}/imports/${safeSegment(importId)}`
+      : `/imports/${safeSegment(importId)}`;
     let response = await this.http.get(path);
     return response.data;
   }
@@ -378,24 +392,29 @@ export class PowerBIClient {
   // ─── Dataflows ─────────────────────────────────────────────────
 
   async listDataflows(workspaceId: string): Promise<any[]> {
-    let response = await this.http.get(`/groups/${workspaceId}/dataflows`);
+    let response = await this.http.get(`/groups/${safeSegment(workspaceId)}/dataflows`);
     return response.data.value || [];
   }
 
   async getDataflow(workspaceId: string, dataflowId: string): Promise<any> {
-    let response = await this.http.get(`/groups/${workspaceId}/dataflows/${dataflowId}`);
+    let response = await this.http.get(
+      `/groups/${safeSegment(workspaceId)}/dataflows/${safeSegment(dataflowId)}`
+    );
     return response.data;
   }
 
   async refreshDataflow(workspaceId: string, dataflowId: string): Promise<void> {
-    await this.http.post(`/groups/${workspaceId}/dataflows/${dataflowId}/refreshes`, {
-      notifyOption: 'NoNotification'
-    });
+    await this.http.post(
+      `/groups/${safeSegment(workspaceId)}/dataflows/${safeSegment(dataflowId)}/refreshes`,
+      {
+        notifyOption: 'NoNotification'
+      }
+    );
   }
 
   async getDataflowDatasources(workspaceId: string, dataflowId: string): Promise<any[]> {
     let response = await this.http.get(
-      `/groups/${workspaceId}/dataflows/${dataflowId}/datasources`
+      `/groups/${safeSegment(workspaceId)}/dataflows/${safeSegment(dataflowId)}/datasources`
     );
     return response.data.value || [];
   }
@@ -408,26 +427,32 @@ export class PowerBIClient {
   }
 
   async getPipeline(pipelineId: string): Promise<any> {
-    let response = await this.http.get(`/pipelines/${pipelineId}`, {
+    let response = await this.http.get(`/pipelines/${safeSegment(pipelineId)}`, {
       params: { $expand: 'stages' }
     });
     return response.data;
   }
 
   async getPipelineStages(pipelineId: string): Promise<any[]> {
-    let response = await this.http.get(`/pipelines/${pipelineId}/stages`);
+    let response = await this.http.get(`/pipelines/${safeSegment(pipelineId)}/stages`);
     return response.data.value || [];
   }
 
   async getPipelineStageArtifacts(pipelineId: string, stageOrder: number): Promise<any> {
+    if (!Number.isSafeInteger(stageOrder) || stageOrder < 0) {
+      throw new Error('Invalid pipeline stage order.');
+    }
     let response = await this.http.get(
-      `/pipelines/${pipelineId}/stages/${stageOrder}/artifacts`
+      `/pipelines/${safeSegment(pipelineId)}/stages/${stageOrder}/artifacts`
     );
     return response.data;
   }
 
   async deployPipelineStage(pipelineId: string, body: any): Promise<any> {
-    let response = await this.http.post(`/pipelines/${pipelineId}/deployAll`, body);
+    let response = await this.http.post(
+      `/pipelines/${safeSegment(pipelineId)}/deployAll`,
+      body
+    );
     let data = response.data;
     if (Array.isArray(data?.value)) {
       return data.value[0] || {};
@@ -436,7 +461,7 @@ export class PowerBIClient {
   }
 
   async getPipelineOperations(pipelineId: string): Promise<any[]> {
-    let response = await this.http.get(`/pipelines/${pipelineId}/operations`);
+    let response = await this.http.get(`/pipelines/${safeSegment(pipelineId)}/operations`);
     return response.data.value || [];
   }
 
@@ -448,12 +473,12 @@ export class PowerBIClient {
   }
 
   async getGateway(gatewayId: string): Promise<any> {
-    let response = await this.http.get(`/gateways/${gatewayId}`);
+    let response = await this.http.get(`/gateways/${safeSegment(gatewayId)}`);
     return response.data;
   }
 
   async getGatewayDatasources(gatewayId: string): Promise<any[]> {
-    let response = await this.http.get(`/gateways/${gatewayId}/datasources`);
+    let response = await this.http.get(`/gateways/${safeSegment(gatewayId)}/datasources`);
     return response.data.value || [];
   }
 
@@ -465,17 +490,17 @@ export class PowerBIClient {
   }
 
   async getApp(appId: string): Promise<any> {
-    let response = await this.http.get(`/apps/${appId}`);
+    let response = await this.http.get(`/apps/${safeSegment(appId)}`);
     return response.data;
   }
 
   async getAppReports(appId: string): Promise<any[]> {
-    let response = await this.http.get(`/apps/${appId}/reports`);
+    let response = await this.http.get(`/apps/${safeSegment(appId)}/reports`);
     return response.data.value || [];
   }
 
   async getAppDashboards(appId: string): Promise<any[]> {
-    let response = await this.http.get(`/apps/${appId}/dashboards`);
+    let response = await this.http.get(`/apps/${safeSegment(appId)}/dashboards`);
     return response.data.value || [];
   }
 
@@ -487,13 +512,13 @@ export class PowerBIClient {
   }
 
   async assignWorkspaceToCapacity(workspaceId: string, capacityId: string): Promise<void> {
-    await this.http.post(`/groups/${workspaceId}/AssignToCapacity`, {
+    await this.http.post(`/groups/${safeSegment(workspaceId)}/AssignToCapacity`, {
       capacityId
     });
   }
 
   async unassignWorkspaceFromCapacity(workspaceId: string): Promise<void> {
-    await this.http.post(`/groups/${workspaceId}/AssignToCapacity`, {
+    await this.http.post(`/groups/${safeSegment(workspaceId)}/AssignToCapacity`, {
       capacityId: '00000000-0000-0000-0000-000000000000'
     });
   }
@@ -542,12 +567,12 @@ export class PowerBIClient {
   }
 
   async adminGetScanStatus(scanId: string): Promise<any> {
-    let response = await this.http.get(`/admin/workspaces/scanStatus/${scanId}`);
+    let response = await this.http.get(`/admin/workspaces/scanStatus/${safeSegment(scanId)}`);
     return response.data;
   }
 
   async adminGetScanResult(scanId: string): Promise<any> {
-    let response = await this.http.get(`/admin/workspaces/scanResult/${scanId}`);
+    let response = await this.http.get(`/admin/workspaces/scanResult/${safeSegment(scanId)}`);
     return response.data;
   }
 }

@@ -29,7 +29,8 @@ export class CmpClient {
 
   async getCurrentUser() {
     let response = await this.axios.get(
-      'https://accounts.cmp.optimizely.com/o/oauth2/v1/userinfo'
+      'https://accounts.cmp.optimizely.com/o/oauth2/v1/userinfo',
+      { allowAbsoluteUrls: true }
     );
     return response.data;
   }

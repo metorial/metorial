@@ -1,5 +1,32 @@
-import { createAxios, SlateAuth } from 'slates';
+import { createApiServiceError, createAxios, SlateAuth } from 'slates';
 import { z } from 'zod';
+
+let buildSnowflakeBaseUrl = (raw: string) => {
+  let account = String(raw ?? '')
+    .trim()
+    .replace(/\.snowflakecomputing\.com$/i, '');
+  if (
+    !/^[a-z0-9](?:[a-z0-9_-]{0,61}[a-z0-9])?(?:\.[a-z0-9](?:[a-z0-9_-]{0,61}[a-z0-9])?)*$/i.test(
+      account
+    )
+  ) {
+    throw createApiServiceError(
+      'Snowflake account identifier must contain only letters, numbers, hyphens, underscores, and dots (e.g. myorg-myaccount).'
+    );
+  }
+
+  let baseUrl = `https://${account}.snowflakecomputing.com`;
+  let hostname: string;
+  try {
+    hostname = new URL(baseUrl).hostname;
+  } catch {
+    throw createApiServiceError('Snowflake account identifier is invalid.');
+  }
+  if (!hostname.toLowerCase().endsWith('.snowflakecomputing.com')) {
+    throw createApiServiceError('Snowflake account identifier is invalid.');
+  }
+  return baseUrl;
+};
 
 export let auth = SlateAuth.create()
   .output(
@@ -66,7 +93,7 @@ export let auth = SlateAuth.create()
     }),
 
     getAuthorizationUrl: async ctx => {
-      let baseUrl = `https://${ctx.input.accountIdentifier}.snowflakecomputing.com`;
+      let baseUrl = buildSnowflakeBaseUrl(ctx.input.accountIdentifier);
       let params = new URLSearchParams({
         response_type: 'code',
         client_id: ctx.clientId,
@@ -85,7 +112,7 @@ export let auth = SlateAuth.create()
     },
 
     handleCallback: async ctx => {
-      let baseUrl = `https://${ctx.input.accountIdentifier}.snowflakecomputing.com`;
+      let baseUrl = buildSnowflakeBaseUrl(ctx.input.accountIdentifier);
       let credentials = btoa(`${ctx.clientId}:${ctx.clientSecret}`);
 
       let http = createAxios({ baseURL: baseUrl });
@@ -130,7 +157,7 @@ export let auth = SlateAuth.create()
         );
       }
 
-      let baseUrl = `https://${ctx.input.accountIdentifier}.snowflakecomputing.com`;
+      let baseUrl = buildSnowflakeBaseUrl(ctx.input.accountIdentifier);
       let credentials = btoa(`${ctx.clientId}:${ctx.clientSecret}`);
 
       let http = createAxios({ baseURL: baseUrl });

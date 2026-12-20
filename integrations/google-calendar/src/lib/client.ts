@@ -452,7 +452,9 @@ export class GoogleCalendarClient {
   // Watch (Push Notifications)
 
   async getCurrentUser(): Promise<{ id?: string }> {
-    let response = await this.api.get('https://www.googleapis.com/oauth2/v2/userinfo');
+    let response = await this.api.get('https://www.googleapis.com/oauth2/v2/userinfo', {
+      allowAbsoluteUrls: true
+    });
     return response.data;
   }
 

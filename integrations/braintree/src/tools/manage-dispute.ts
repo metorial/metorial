@@ -1,6 +1,6 @@
 import { SlateTool } from 'slates';
 import { z } from 'zod';
-import { BraintreeRestClient } from '../lib/client';
+import { BraintreeRestClient, safeSegment } from '../lib/client';
 import { buildXml, parseXml } from '../lib/xml';
 import { spec } from '../spec';
 
@@ -44,7 +44,7 @@ export let findDispute = SlateTool.create(spec, {
       environment: ctx.config.environment
     });
 
-    let xml = await rest.get(`/disputes/${ctx.input.disputeId}`);
+    let xml = await rest.get(`/disputes/${safeSegment(ctx.input.disputeId)}`);
     let parsed = parseXml(xml);
     let dispute = parsed.dispute || parsed;
 
@@ -78,7 +78,7 @@ export let acceptDispute = SlateTool.create(spec, {
       environment: ctx.config.environment
     });
 
-    let xml = await rest.put(`/disputes/${ctx.input.disputeId}/accept`, '');
+    let xml = await rest.put(`/disputes/${safeSegment(ctx.input.disputeId)}/accept`, '');
     let parsed = parseXml(xml);
     let dispute = parsed.dispute || parsed;
 
@@ -154,7 +154,7 @@ export let addDisputeEvidence = SlateTool.create(spec, {
     if (ctx.input.sequenceNumber !== undefined) data.sequenceNumber = ctx.input.sequenceNumber;
 
     let body = buildXml('text-evidence', data);
-    let xml = await rest.post(`/disputes/${ctx.input.disputeId}/evidence`, body);
+    let xml = await rest.post(`/disputes/${safeSegment(ctx.input.disputeId)}/evidence`, body);
     let parsed = parseXml(xml);
     let evidence = parsed.evidence || parsed;
 
@@ -195,7 +195,7 @@ export let finalizeDispute = SlateTool.create(spec, {
       environment: ctx.config.environment
     });
 
-    await rest.put(`/disputes/${ctx.input.disputeId}/finalize`, '');
+    await rest.put(`/disputes/${safeSegment(ctx.input.disputeId)}/finalize`, '');
 
     return {
       output: {

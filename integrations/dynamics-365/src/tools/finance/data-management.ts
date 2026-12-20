@@ -10,12 +10,7 @@ import { z } from 'zod';
 import { spec } from '../../spec';
 import type { FinOpsToolContext } from './shared';
 
-let connectionInputFields = {
-  finOpsBaseUrl: z
-    .string()
-    .optional()
-    .describe('Override Finance and Operations environment URL for this request.')
-};
+let connectionInputFields = {};
 
 let financeDataManagementActionSchema = z
   .enum([
@@ -42,7 +37,7 @@ export let financeDataManagementPackageOperationInputSchema =
   });
 
 let resolveBaseUrl = (ctx: FinOpsToolContext) => {
-  let baseUrl = ctx.input.finOpsBaseUrl ?? ctx.config?.finOpsBaseUrl ?? ctx.auth.finOpsBaseUrl;
+  let baseUrl = ctx.config?.finOpsBaseUrl ?? ctx.auth.finOpsBaseUrl;
 
   if (!baseUrl) {
     throw dynamicsFinOpsServiceError('Finance and Operations finOpsBaseUrl is required.');

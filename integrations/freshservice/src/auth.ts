@@ -3,11 +3,18 @@ import { z } from 'zod';
 import { freshserviceApiError, freshserviceServiceError } from './lib/errors';
 
 let normalizeFreshworksDomain = (domain: string) => {
-  let normalized = domain
+  let normalized = String(domain ?? '')
     .trim()
-    .replace(/^https?:\/\//, '')
+    .replace(/^https?:\/\//i, '')
     .replace(/\/$/, '');
-  if (!normalized || !/^[a-z0-9][a-z0-9.-]*$/i.test(normalized)) {
+  let lower = normalized.toLowerCase();
+  if (
+    !normalized ||
+    !/^[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?(?:\.[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?)+$/i.test(
+      normalized
+    ) ||
+    !(lower.endsWith('.freshservice.com') || lower.endsWith('.myfreshworks.com'))
+  ) {
     throw freshserviceServiceError(
       'Freshworks organization domain must be a host such as "mycompany.myfreshworks.com".'
     );
@@ -314,9 +321,9 @@ export let auth = SlateAuth.create()
       };
     },
     handleTokenRefresh: async (ctx: any) => {
-      let domain =
-        ctx.output.organizationDomain ||
-        normalizeFreshworksDomain(ctx.input.organizationDomain);
+      let domain = normalizeFreshworksDomain(
+        ctx.output.organizationDomain || ctx.input.organizationDomain
+      );
       if (!ctx.output.refreshToken) {
         throw freshserviceServiceError(
           'Freshservice OAuth refresh token is missing. Reconnect the Freshservice authentication profile.'

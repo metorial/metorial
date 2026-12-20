@@ -1,6 +1,6 @@
 import { SlateTool } from 'slates';
 import { z } from 'zod';
-import { PineconeDataPlaneClient } from '../lib/client';
+import { isValidPineconeHost, PineconeDataPlaneClient } from '../lib/client';
 import { pineconeServiceError } from '../lib/errors';
 import { spec } from '../spec';
 
@@ -14,7 +14,10 @@ export let updateVectorTool = SlateTool.create(spec, {
 })
   .input(
     z.object({
-      indexHost: z.string().describe('Host URL of the index'),
+      indexHost: z
+        .string()
+        .refine(isValidPineconeHost, 'indexHost must be an https *.pinecone.io host')
+        .describe('Host URL of the index'),
       vectorId: z.string().describe('ID of the vector to update'),
       namespace: z.string().optional().describe('Namespace of the vector'),
       values: z.array(z.number()).optional().describe('New dense vector values'),

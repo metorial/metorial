@@ -185,6 +185,7 @@ export class Client {
 
   async getCurrentUser(): Promise<{ id: string; email: string }> {
     const response = await gmailAxios.get('https://www.googleapis.com/oauth2/v2/userinfo', {
+      allowAbsoluteUrls: true,
       headers: this.headers()
     });
     return response.data;

@@ -190,6 +190,7 @@ export class Client {
           status: { privacyStatus: params.privacyStatus }
         },
         {
+          allowAbsoluteUrls: true,
           params: {
             uploadType: 'resumable',
             part: 'snippet,status',
@@ -264,6 +265,7 @@ export class Client {
 
   private async queryUploadStatus(sessionUrl: string, totalBytes: number) {
     let response: AxiosResponse<YouTubeVideo> = await this.axios.put(sessionUrl, null, {
+      allowAbsoluteUrls: true,
       headers: {
         'Content-Length': '0',
         'Content-Range': `bytes */${totalBytes}`
@@ -329,6 +331,7 @@ export class Client {
 
       try {
         let response: AxiosResponse<YouTubeVideo> = await this.axios.put(sessionUrl, chunk, {
+          allowAbsoluteUrls: true,
           headers: {
             'Content-Length': String(chunk.length),
             'Content-Range': `bytes ${offset}-${end}/${totalBytes}`,
@@ -487,6 +490,7 @@ export class Client {
         'https://www.googleapis.com/upload/youtube/v3/thumbnails/set',
         params.content,
         {
+          allowAbsoluteUrls: true,
           params: { videoId: params.videoId, uploadType: 'media' },
           headers: {
             'Content-Length': String(params.content.length),

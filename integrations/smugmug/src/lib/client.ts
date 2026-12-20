@@ -4,6 +4,14 @@ import { createApiServiceError, createAxios } from 'slates';
 import { redactCredentials, requireRecord, requireString, smugMugError } from './errors';
 import { buildOAuth1Header, type OAuth1Credentials } from './oauth1';
 
+let safeSegment = (value: string | number) => {
+  let segment = String(value);
+  if (!segment || segment === '.' || segment === '..' || /[/\\?#!]/.test(segment)) {
+    throw createApiServiceError('Invalid path segment.', { reason: 'invalid_path_segment' });
+  }
+  return encodeURIComponent(segment);
+};
+
 export interface SmugMugClientConfig {
   token: string;
   tokenSecret: string;
@@ -210,27 +218,24 @@ export class Client {
   }
 
   async getUser(nickname: string): Promise<any> {
-    let data = await this.get(`/api/v2/user/${encodeURIComponent(nickname)}`);
+    let data = await this.get(`/api/v2/user/${safeSegment(nickname)}`);
     return this.object(data, 'User', ['NickName', 'Name']);
   }
 
   async getUserProfile(nickname: string): Promise<any> {
-    let data = await this.get(`/api/v2/user/${encodeURIComponent(nickname)}!profile`);
+    let data = await this.get(`/api/v2/user/${safeSegment(nickname)}!profile`);
     return this.object(data, 'UserProfile', []);
   }
 
   async updateUserProfile(nickname: string, profileData: Record<string, any>): Promise<any> {
-    let data = await this.patch(
-      `/api/v2/user/${encodeURIComponent(nickname)}!profile`,
-      profileData
-    );
+    let data = await this.patch(`/api/v2/user/${safeSegment(nickname)}!profile`, profileData);
     return this.object(data, 'UserProfile', []);
   }
 
   // ===== Nodes =====
 
   async getNode(nodeId: string): Promise<any> {
-    let data = await this.get(`/api/v2/node/${encodeURIComponent(nodeId)}`);
+    let data = await this.get(`/api/v2/node/${safeSegment(nodeId)}`);
     return this.object(data, 'Node', ['NodeID', 'Name']);
   }
 
@@ -242,25 +247,22 @@ export class Client {
     if (pagination?.start !== undefined) params.start = pagination.start;
     if (pagination?.count !== undefined) params.count = pagination.count;
 
-    let data = await this.get(`/api/v2/node/${encodeURIComponent(nodeId)}!children`, params);
+    let data = await this.get(`/api/v2/node/${safeSegment(nodeId)}!children`, params);
     return this.page(data, 'Node', ['NodeID', 'Name']);
   }
 
   async createNode(parentNodeId: string, nodeData: Record<string, any>): Promise<any> {
-    let data = await this.post(
-      `/api/v2/node/${encodeURIComponent(parentNodeId)}!children`,
-      nodeData
-    );
+    let data = await this.post(`/api/v2/node/${safeSegment(parentNodeId)}!children`, nodeData);
     return this.object(data, 'Node', ['NodeID', 'Name']);
   }
 
   async updateNode(nodeId: string, nodeData: Record<string, any>): Promise<any> {
-    let data = await this.patch(`/api/v2/node/${encodeURIComponent(nodeId)}`, nodeData);
+    let data = await this.patch(`/api/v2/node/${safeSegment(nodeId)}`, nodeData);
     return this.object(data, 'Node', ['NodeID', 'Name']);
   }
 
   async deleteNode(nodeId: string): Promise<void> {
-    await this.delete(`/api/v2/node/${encodeURIComponent(nodeId)}`);
+    await this.delete(`/api/v2/node/${safeSegment(nodeId)}`);
   }
 
   async searchNodes(
@@ -280,7 +282,7 @@ export class Client {
   // ===== Albums =====
 
   async getAlbum(albumKey: string): Promise<any> {
-    let data = await this.get(`/api/v2/album/${encodeURIComponent(albumKey)}`);
+    let data = await this.get(`/api/v2/album/${safeSegment(albumKey)}`);
     return this.object(data, 'Album', ['AlbumKey', 'Uri', 'Name']);
   }
 
@@ -290,19 +292,19 @@ export class Client {
     albumData: Record<string, any>
   ): Promise<any> {
     let path = folderPath
-      ? `/api/v2/folder/user/${encodeURIComponent(nickname)}/${this.folderPath(folderPath)}!albums`
-      : `/api/v2/folder/user/${encodeURIComponent(nickname)}!albums`;
+      ? `/api/v2/folder/user/${safeSegment(nickname)}/${this.folderPath(folderPath)}!albums`
+      : `/api/v2/folder/user/${safeSegment(nickname)}!albums`;
     let data = await this.post(path, albumData);
     return this.object(data, 'Album', ['AlbumKey', 'Uri', 'Name']);
   }
 
   async updateAlbum(albumKey: string, albumData: Record<string, any>): Promise<any> {
-    let data = await this.patch(`/api/v2/album/${encodeURIComponent(albumKey)}`, albumData);
+    let data = await this.patch(`/api/v2/album/${safeSegment(albumKey)}`, albumData);
     return this.object(data, 'Album', ['AlbumKey', 'Uri', 'Name']);
   }
 
   async deleteAlbum(albumKey: string): Promise<void> {
-    await this.delete(`/api/v2/album/${encodeURIComponent(albumKey)}`);
+    await this.delete(`/api/v2/album/${safeSegment(albumKey)}`);
   }
 
   async getAlbumImages(
@@ -313,7 +315,7 @@ export class Client {
     if (pagination?.start !== undefined) params.start = pagination.start;
     if (pagination?.count !== undefined) params.count = pagination.count;
 
-    let data = await this.get(`/api/v2/album/${encodeURIComponent(albumKey)}!images`, params);
+    let data = await this.get(`/api/v2/album/${safeSegment(albumKey)}!images`, params);
     return this.page(data, 'AlbumImage', ['ImageKey']);
   }
 
@@ -332,33 +334,33 @@ export class Client {
   }
 
   async getAlbumShareUris(albumKey: string): Promise<any> {
-    let data = await this.get(`/api/v2/album/${encodeURIComponent(albumKey)}!shareuris`);
+    let data = await this.get(`/api/v2/album/${safeSegment(albumKey)}!shareuris`);
     return this.object(data, 'ShareUris', []);
   }
 
   // ===== Images =====
 
   async getImage(imageKey: string): Promise<any> {
-    let data = await this.get(`/api/v2/image/${encodeURIComponent(imageKey)}-0`);
+    let data = await this.get(`/api/v2/image/${safeSegment(imageKey)}-0`);
     return this.object(data, 'Image', ['ImageKey']);
   }
 
   async updateImage(imageKey: string, imageData: Record<string, any>): Promise<any> {
-    let data = await this.patch(`/api/v2/image/${encodeURIComponent(imageKey)}-0`, imageData);
+    let data = await this.patch(`/api/v2/image/${safeSegment(imageKey)}-0`, imageData);
     return this.object(data, 'Image', ['ImageKey']);
   }
 
   async deleteImage(imageKey: string): Promise<void> {
-    await this.delete(`/api/v2/image/${encodeURIComponent(imageKey)}-0`);
+    await this.delete(`/api/v2/image/${safeSegment(imageKey)}-0`);
   }
 
   async getImageMetadata(imageKey: string): Promise<any> {
-    let data = await this.get(`/api/v2/image/${encodeURIComponent(imageKey)}-0!metadata`);
+    let data = await this.get(`/api/v2/image/${safeSegment(imageKey)}-0!metadata`);
     return this.object(data, 'ImageMetadata', []);
   }
 
   async getImageSizes(imageKey: string): Promise<any> {
-    let data = await this.get(`/api/v2/image/${encodeURIComponent(imageKey)}-0!sizedetails`);
+    let data = await this.get(`/api/v2/image/${safeSegment(imageKey)}-0!sizedetails`);
     return this.object(data, 'ImageSizeDetails', []);
   }
 
@@ -377,16 +379,18 @@ export class Client {
   }
 
   async collectImage(targetAlbumKey: string, imageUri: string): Promise<any> {
-    let data = await this.post(
-      `/api/v2/album/${encodeURIComponent(targetAlbumKey)}!collectimages`,
-      {
-        ImageUris: imageUri
-      }
-    );
+    let data = await this.post(`/api/v2/album/${safeSegment(targetAlbumKey)}!collectimages`, {
+      ImageUris: imageUri
+    });
     return data;
   }
 
   async moveImages(targetAlbumUri: string, imageUris: string[]): Promise<any> {
+    if (!/^\/api\/v2\/album\/[A-Za-z0-9]+$/.test(targetAlbumUri)) {
+      throw createApiServiceError('Use an album API URI such as /api/v2/album/ABC123.', {
+        reason: 'invalid_album_uri'
+      });
+    }
     let data = await this.post(`${targetAlbumUri}!moveimages`, {
       MoveUris: imageUris.join(',')
     });
@@ -485,13 +489,13 @@ export class Client {
   // ===== Folders =====
 
   async getRootFolder(nickname: string): Promise<any> {
-    let data = await this.get(`/api/v2/folder/user/${encodeURIComponent(nickname)}`);
+    let data = await this.get(`/api/v2/folder/user/${safeSegment(nickname)}`);
     return this.object(data, 'Folder', []);
   }
 
   async getFolder(nickname: string, folderPath: string): Promise<any> {
     let data = await this.get(
-      `/api/v2/folder/user/${encodeURIComponent(nickname)}/${this.folderPath(folderPath)}`
+      `/api/v2/folder/user/${safeSegment(nickname)}/${this.folderPath(folderPath)}`
     );
     return this.object(data, 'Folder', []);
   }
@@ -506,10 +510,7 @@ export class Client {
     if (pagination?.start !== undefined) params.start = pagination.start;
     if (pagination?.count !== undefined) params.count = pagination.count;
 
-    let data = await this.get(
-      `/api/v2/album/${encodeURIComponent(albumKey)}!comments`,
-      params
-    );
+    let data = await this.get(`/api/v2/album/${safeSegment(albumKey)}!comments`, params);
     return this.page(data, 'Comment', ['Text']);
   }
 
@@ -521,10 +522,7 @@ export class Client {
     if (pagination?.start !== undefined) params.start = pagination.start;
     if (pagination?.count !== undefined) params.count = pagination.count;
 
-    let data = await this.get(
-      `/api/v2/image/${encodeURIComponent(imageKey)}-0!comments`,
-      params
-    );
+    let data = await this.get(`/api/v2/image/${safeSegment(imageKey)}-0!comments`, params);
     return this.page(data, 'Comment', ['Text']);
   }
 
@@ -534,7 +532,7 @@ export class Client {
     let items: any[] = [];
     let start = 1;
     while (true) {
-      let data = await this.get(`/api/v2/user/${encodeURIComponent(nickname)}!watermarks`, {
+      let data = await this.get(`/api/v2/user/${safeSegment(nickname)}!watermarks`, {
         start
       });
       let page = this.page(data, 'Watermark');
@@ -554,7 +552,7 @@ export class Client {
   // ===== Featured Albums & Popular Media =====
 
   async getFeaturedAlbums(nickname: string): Promise<any[]> {
-    let data = await this.get(`/api/v2/user/${encodeURIComponent(nickname)}!features`);
+    let data = await this.get(`/api/v2/user/${safeSegment(nickname)}!features`);
     return this.page(data, 'Feature').items;
   }
 
@@ -566,10 +564,7 @@ export class Client {
     if (pagination?.start !== undefined) params.start = pagination.start;
     if (pagination?.count !== undefined) params.count = pagination.count;
 
-    let data = await this.get(
-      `/api/v2/user/${encodeURIComponent(nickname)}!recentimages`,
-      params
-    );
+    let data = await this.get(`/api/v2/user/${safeSegment(nickname)}!recentimages`, params);
     return this.page(data, 'Image', ['ImageKey']);
   }
 
@@ -581,15 +576,12 @@ export class Client {
     if (pagination?.start !== undefined) params.start = pagination.start;
     if (pagination?.count !== undefined) params.count = pagination.count;
 
-    let data = await this.get(
-      `/api/v2/user/${encodeURIComponent(nickname)}!popularmedia`,
-      params
-    );
+    let data = await this.get(`/api/v2/user/${safeSegment(nickname)}!popularmedia`, params);
     return this.page(data, 'Image', ['ImageKey']);
   }
 
   async getTopKeywords(nickname: string): Promise<any> {
-    let data = await this.get(`/api/v2/user/${encodeURIComponent(nickname)}!topkeywords`);
+    let data = await this.get(`/api/v2/user/${safeSegment(nickname)}!topkeywords`);
     return this.object(data, 'TopKeywords', []);
   }
 }

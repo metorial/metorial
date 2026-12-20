@@ -252,6 +252,7 @@ export class Client {
     const download = this.getTranscriptDownload(audiofileId, format);
     const result = await this.request('retrieve transcript', () =>
       this.axios.get(download.url, {
+        allowAbsoluteUrls: true,
         params: download.query,
         responseType: 'text',
         transformResponse: [(data: unknown) => data]

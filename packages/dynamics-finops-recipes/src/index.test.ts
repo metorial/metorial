@@ -6,6 +6,7 @@ import {
   buildDataManagementExportToPackageRequest,
   buildDataManagementGetAzureWriteUrlRequest,
   buildDataManagementImportFromPackageRequest,
+  buildFinOpsDataPath,
   buildFinOpsDataUrl,
   buildFinOpsEntityPath,
   buildFinOpsODataParams,
@@ -30,6 +31,7 @@ import {
   parseFinOpsMetadata,
   recurringIntegrationOperationInputSchema,
   resolveFinOpsLegalEntity,
+  resolveFinOpsNextLink,
   validateDataManagementPackageOperationInput,
   validateFinOpsODataOperationInput,
   validateRecurringIntegrationOperationInput
@@ -82,6 +84,15 @@ describe('dynamics finance and operations recipes', () => {
       expect(jsonSchema).not.toHaveProperty('anyOf');
       expect(jsonSchema).not.toHaveProperty('allOf');
     }
+  });
+
+  it('rejects non-HTTPS and credentialed base URLs', () => {
+    expect(() => normalizeFinOpsBaseUrl('http://contoso.operations.dynamics.com')).toThrow(
+      ServiceError
+    );
+    expect(() =>
+      normalizeFinOpsBaseUrl('https://user:pw@contoso.operations.dynamics.com')
+    ).toThrow(ServiceError);
   });
 
   it('normalizes base URLs and auth headers', () => {
@@ -262,6 +273,38 @@ describe('dynamics finance and operations recipes', () => {
     await expect(
       client.listDataEntityAll('CustomersV3', {}, { maxPages: 101 })
     ).rejects.toThrow(ServiceError);
+  });
+
+  it('pins nextLinks to the configured origin and returns relative paths', () => {
+    let base = 'https://contoso.operations.dynamics.com';
+
+    expect(resolveFinOpsNextLink(`${base}/data/CustomersV3?$skiptoken=3`, base)).toBe(
+      'data/CustomersV3?$skiptoken=3'
+    );
+    for (let link of [
+      'https://evil.example/data/CustomersV3',
+      '//evil.example/data/CustomersV3',
+      'http://contoso.operations.dynamics.com/data/CustomersV3',
+      'https://user:pw@contoso.operations.dynamics.com/data/CustomersV3',
+      `${base}/data/CustomersV3#frag`
+    ]) {
+      expect(() => resolveFinOpsNextLink(link, base)).toThrow(ServiceError);
+    }
+  });
+
+  it('rejects unsafe data paths', () => {
+    expect(buildFinOpsDataPath('/CustomersV3')).toBe('data/CustomersV3');
+    for (let path of [
+      '../x',
+      'a/../x',
+      'a?b=1',
+      'a#b',
+      'a\\b',
+      'https://evil.example/x',
+      '//evil.example/x'
+    ]) {
+      expect(() => buildFinOpsDataPath(path)).toThrow(ServiceError);
+    }
   });
 
   it('builds Data Management package payloads and normalizes execution status', () => {

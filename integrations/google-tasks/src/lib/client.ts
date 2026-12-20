@@ -10,6 +10,22 @@ import type {
   TasksResponse
 } from './types';
 
+// Keeps the literal "@default" alias readable by Google; everything else is fully encoded.
+let safeSegment = (value: string) => {
+  if (
+    typeof value !== 'string' ||
+    !value ||
+    value === '.' ||
+    value === '..' ||
+    /[/\\?#]/.test(value)
+  ) {
+    throw createApiServiceError('Invalid path identifier.', {
+      reason: 'google_tasks_invalid_identifier'
+    });
+  }
+  return encodeURIComponent(value).replace(/%40/g, '@');
+};
+
 export class GoogleTasksClient {
   private api;
 
@@ -25,7 +41,9 @@ export class GoogleTasksClient {
 
   async getAccountId(): Promise<string> {
     try {
-      let response = await this.api.get('https://www.googleapis.com/oauth2/v2/userinfo');
+      let response = await this.api.get('https://www.googleapis.com/oauth2/v2/userinfo', {
+        allowAbsoluteUrls: true
+      });
       let profile = z.object({ id: z.string().trim().min(1) }).safeParse(response.data);
       if (!profile.success) {
         throw createApiServiceError('Google did not return a valid account identity.', {
@@ -71,7 +89,7 @@ export class GoogleTasksClient {
   }
 
   async getTaskList(taskListId: string): Promise<TaskList> {
-    let response = await this.api.get(`/users/@me/lists/${taskListId}`);
+    let response = await this.api.get(`/users/@me/lists/${safeSegment(taskListId)}`);
     return response.data;
   }
 
@@ -81,18 +99,20 @@ export class GoogleTasksClient {
   }
 
   async updateTaskList(taskListId: string, title: string): Promise<TaskList> {
-    let response = await this.api.patch(`/users/@me/lists/${taskListId}`, { title });
+    let response = await this.api.patch(`/users/@me/lists/${safeSegment(taskListId)}`, {
+      title
+    });
     return response.data;
   }
 
   async deleteTaskList(taskListId: string): Promise<void> {
-    await this.api.delete(`/users/@me/lists/${taskListId}`);
+    await this.api.delete(`/users/@me/lists/${safeSegment(taskListId)}`);
   }
 
   // ---- Tasks ----
 
   async listTasks(taskListId: string, params?: ListTasksParams): Promise<TasksResponse> {
-    let response = await this.api.get(`/lists/${taskListId}/tasks`, { params });
+    let response = await this.api.get(`/lists/${safeSegment(taskListId)}/tasks`, { params });
     return response.data;
   }
 
@@ -119,7 +139,9 @@ export class GoogleTasksClient {
   }
 
   async getTask(taskListId: string, taskId: string): Promise<Task> {
-    let response = await this.api.get(`/lists/${taskListId}/tasks/${taskId}`);
+    let response = await this.api.get(
+      `/lists/${safeSegment(taskListId)}/tasks/${safeSegment(taskId)}`
+    );
     return response.data;
   }
 
@@ -128,7 +150,7 @@ export class GoogleTasksClient {
     task: Pick<Task, 'title' | 'notes' | 'due' | 'status'>,
     positioning?: InsertTaskParams
   ): Promise<Task> {
-    let response = await this.api.post(`/lists/${taskListId}/tasks`, task, {
+    let response = await this.api.post(`/lists/${safeSegment(taskListId)}/tasks`, task, {
       params: positioning
     });
     return response.data;
@@ -139,17 +161,20 @@ export class GoogleTasksClient {
     taskId: string,
     task: Pick<Task, 'title' | 'notes' | 'due' | 'status'>
   ): Promise<Task> {
-    let response = await this.api.patch(`/lists/${taskListId}/tasks/${taskId}`, task);
+    let response = await this.api.patch(
+      `/lists/${safeSegment(taskListId)}/tasks/${safeSegment(taskId)}`,
+      task
+    );
     return response.data;
   }
 
   async deleteTask(taskListId: string, taskId: string): Promise<void> {
-    await this.api.delete(`/lists/${taskListId}/tasks/${taskId}`);
+    await this.api.delete(`/lists/${safeSegment(taskListId)}/tasks/${safeSegment(taskId)}`);
   }
 
   async moveTask(taskListId: string, taskId: string, params?: MoveTaskParams): Promise<Task> {
     let response = await this.api.post(
-      `/lists/${taskListId}/tasks/${taskId}/move`,
+      `/lists/${safeSegment(taskListId)}/tasks/${safeSegment(taskId)}/move`,
       {},
       {
         params
@@ -159,6 +184,6 @@ export class GoogleTasksClient {
   }
 
   async clearCompletedTasks(taskListId: string): Promise<void> {
-    await this.api.post(`/lists/${taskListId}/clear`, {});
+    await this.api.post(`/lists/${safeSegment(taskListId)}/clear`, {});
   }
 }

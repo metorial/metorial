@@ -1,5 +1,5 @@
 import { createAxios } from '@slates/provider';
-import { pipedriveApiError } from './errors';
+import { pipedriveApiError, pipedriveServiceError } from './errors';
 import { type ListOptions, readRecords } from './read-records';
 
 export interface PipedriveClientConfig {
@@ -14,6 +14,15 @@ export class PipedriveClient {
   private isApiToken: boolean;
 
   constructor(config: PipedriveClientConfig) {
+    if (
+      typeof config.companyDomain !== 'string' ||
+      !/^[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?$/i.test(config.companyDomain)
+    ) {
+      throw pipedriveServiceError(
+        'Pipedrive company domain must be a single valid DNS label.'
+      );
+    }
+
     this.token = config.token;
     this.companyDomain = config.companyDomain;
     this.isApiToken = config.isApiToken ?? false;

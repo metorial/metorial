@@ -476,7 +476,8 @@ export class GooglePhotosLibraryClient {
         'X-Goog-Upload-Content-Type': mimeType,
         'X-Goog-Upload-Protocol': 'raw'
       },
-      baseURL: ''
+      baseURL: '',
+      allowAbsoluteUrls: true
     });
     if (typeof response.data === 'string') {
       return response.data.trim();

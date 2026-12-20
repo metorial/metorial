@@ -18,6 +18,10 @@ export class MailchimpClient {
       throw mailchimpServiceError('Mailchimp data center prefix is required.');
     }
 
+    if (!/^[a-z0-9](?:[a-z0-9-]{0,30}[a-z0-9])?$/i.test(this.serverPrefix)) {
+      throw mailchimpServiceError('Mailchimp data center prefix is invalid.');
+    }
+
     this.axios = createAxios({
       baseURL: `https://${this.serverPrefix}.api.mailchimp.com/3.0`
     });

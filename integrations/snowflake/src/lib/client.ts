@@ -1,4 +1,4 @@
-import { createAxios } from 'slates';
+import { createApiServiceError, createAxios } from 'slates';
 
 export interface SnowflakeClientConfig {
   accountIdentifier: string;
@@ -72,9 +72,40 @@ export class SnowflakeClient {
   private tokenType: string;
 
   constructor(config: SnowflakeClientConfig) {
+    let accountIdentifier =
+      typeof config.accountIdentifier === 'string'
+        ? config.accountIdentifier.trim().replace(/\.snowflakecomputing\.com$/i, '')
+        : '';
+    if (
+      !/^[a-z0-9](?:[a-z0-9_-]{0,61}[a-z0-9])?(?:\.[a-z0-9](?:[a-z0-9_-]{0,61}[a-z0-9])?)*$/i.test(
+        accountIdentifier
+      )
+    ) {
+      throw createApiServiceError('Snowflake account identifier is invalid.');
+    }
+    let baseURL = `https://${accountIdentifier}.snowflakecomputing.com`;
+    let parsedUrl: URL | undefined;
+    try {
+      parsedUrl = new URL(baseURL);
+    } catch {
+      parsedUrl = undefined;
+    }
+    if (
+      !parsedUrl ||
+      parsedUrl.protocol !== 'https:' ||
+      parsedUrl.username ||
+      parsedUrl.password ||
+      parsedUrl.port ||
+      !parsedUrl.hostname.toLowerCase().endsWith('.snowflakecomputing.com')
+    ) {
+      throw createApiServiceError(
+        'Snowflake account identifier resolves to an unexpected host.'
+      );
+    }
+
     this.tokenType = config.tokenType || 'OAUTH';
     this.http = createAxios({
-      baseURL: `https://${config.accountIdentifier}.snowflakecomputing.com`,
+      baseURL,
       headers: {
         Authorization: `Bearer ${config.token}`,
         'Content-Type': 'application/json',

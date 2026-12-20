@@ -51,11 +51,15 @@ export let auth = SlateAuth.create()
     },
 
     handleCallback: async ctx => {
-      let response = await axios.post('https://api.clickup.com/api/v2/oauth/token', {
-        client_id: ctx.clientId,
-        client_secret: ctx.clientSecret,
-        code: ctx.code
-      });
+      let response = await axios.post(
+        'https://api.clickup.com/api/v2/oauth/token',
+        {
+          client_id: ctx.clientId,
+          client_secret: ctx.clientSecret,
+          code: ctx.code
+        },
+        { allowAbsoluteUrls: true }
+      );
 
       return {
         output: {

@@ -68,6 +68,7 @@ export let auth = SlateAuth.create()
           redirect_uri: ctx.redirectUri
         }).toString(),
         {
+          allowAbsoluteUrls: true,
           headers: {
             Authorization: `Basic ${credentials}`,
             'Content-Type': 'application/x-www-form-urlencoded'
@@ -103,6 +104,7 @@ export let auth = SlateAuth.create()
           refresh_token: ctx.output.refreshToken
         }).toString(),
         {
+          allowAbsoluteUrls: true,
           headers: {
             Authorization: `Basic ${credentials}`,
             'Content-Type': 'application/x-www-form-urlencoded'

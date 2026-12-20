@@ -1,11 +1,9 @@
+import { downloadPublicFile } from '@slates/public-download';
 import {
   buildApiServiceError,
   createApiServiceError,
   createAuthenticatedAxios,
-  createAxios,
-  getResponseHeaderValue,
-  pickDefined,
-  requestAxios
+  pickDefined
 } from 'slates';
 
 let BASE_URL = 'https://api.extracta.ai/api/v1';
@@ -66,8 +64,6 @@ export interface ClassificationFileResult {
 export class Client {
   private axios;
 
-  private fileAxios = createAxios({ timeout: 60000 });
-
   constructor(token: string) {
     if (!token.trim()) {
       throw createApiServiceError(
@@ -76,6 +72,7 @@ export class Client {
     }
     this.axios = createAuthenticatedAxios({
       baseURL: BASE_URL,
+      allowAbsoluteUrls: false,
       timeout: 60000,
       contentType: false,
       authHeader: { value: `Bearer ${token}` },
@@ -132,13 +129,9 @@ export class Client {
     let urls = fileUrls.map(url => {
       try {
         let parsed = new URL(url);
-        if (
-          !['https:', 'http:'].includes(parsed.protocol) ||
-          parsed.username ||
-          parsed.password
-        ) {
+        if (parsed.protocol !== 'https:' || parsed.username || parsed.password) {
           throw createApiServiceError(
-            'File URLs must use HTTP or HTTPS without embedded credentials.'
+            'File URLs must use HTTPS without embedded credentials.'
           );
         }
         return parsed;
@@ -155,20 +148,18 @@ export class Client {
       if (value !== undefined) formData.append(key, value);
     }
     for (let url of urls) {
-      let response = await requestAxios(
-        'download source file',
-        () => this.fileAxios.get<ArrayBuffer>(url.href, { responseType: 'arraybuffer' }),
-        (error, operation) =>
-          buildApiServiceError(error, {
-            providerLabel: 'Source file',
-            reason: 'source_file_download_failed',
-            operation
-          })
-      );
+      let file: Awaited<ReturnType<typeof downloadPublicFile>>;
+      try {
+        file = await downloadPublicFile(url.href, { timeoutMs: 60000 });
+      } catch {
+        throw createApiServiceError(
+          'Source file download failed. Provide a direct public HTTPS file URL without credentials, custom ports, or redirects (maximum 100 MiB).',
+          { reason: 'source_file_download_failed' }
+        );
+      }
       let fileName = url.pathname.split('/').pop() || 'file';
-      let contentType = getResponseHeaderValue(response.headers, 'content-type');
-      let blob = new Blob([response.data], {
-        type: contentType ?? 'application/octet-stream'
+      let blob = new Blob([new Uint8Array(file.buffer)], {
+        type: file.contentType ?? 'application/octet-stream'
       });
       formData.append('files', blob, fileName);
     }

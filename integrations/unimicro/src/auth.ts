@@ -5,7 +5,8 @@ import {
   discoverUnimicroEndpoints,
   extractJwtStringClaim,
   trimTrailingSlash,
-  type UnimicroAuthOutput
+  type UnimicroAuthOutput,
+  validateUnimicroUrl
 } from './lib/client';
 import { unimicroApiError, unimicroValidationError } from './lib/errors';
 
@@ -42,7 +43,15 @@ let resolveIdentityEndpoints = async (
   previousOutput?: Partial<UnimicroAuthOutput>
 ) => {
   let endpoints = await discoverUnimicroEndpoints(config);
-  let identityUrl = endpoints.identityUrl ?? previousOutput?.identityUrl;
+  let identityUrl =
+    endpoints.identityUrl ??
+    (previousOutput?.identityUrl
+      ? validateUnimicroUrl(
+          previousOutput.identityUrl,
+          'identityUrl',
+          config.environment === 'custom'
+        )
+      : undefined);
 
   if (!identityUrl) {
     throw unimicroValidationError(
@@ -73,7 +82,14 @@ let buildTokenOutput = async (params: {
     accessTokenMessage: 'UniMicro OAuth token response did not include an access token.'
   });
   let endpoints = params.endpoints ?? (await discoverUnimicroEndpoints(params.config));
-  let appFrameworkClaim = extractJwtStringClaim(token.token, 'AppFramework');
+  let appFrameworkClaimRaw = extractJwtStringClaim(token.token, 'AppFramework');
+  let appFrameworkClaim = appFrameworkClaimRaw
+    ? validateUnimicroUrl(
+        appFrameworkClaimRaw,
+        'AppFramework token claim',
+        params.config.environment === 'custom'
+      )
+    : undefined;
 
   return {
     token: token.token,
@@ -100,8 +116,13 @@ let getProfileFromUserInfo = async (output: UnimicroAuthOutput) => {
     };
   }
 
+  let identityUrl = validateUnimicroUrl(
+    output.identityUrl,
+    'identityUrl',
+    output.environment === 'custom'
+  );
   let response = await requestUnimicroAuth('profile lookup', () =>
-    authHttp.get(`${trimTrailingSlash(output.identityUrl!)}/connect/userinfo`, {
+    authHttp.get(`${trimTrailingSlash(identityUrl)}/connect/userinfo`, {
       headers: {
         Authorization: `Bearer ${output.token}`
       }

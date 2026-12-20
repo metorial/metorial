@@ -32,12 +32,27 @@ let validateProjectStatus = (project: ProjectSettings | undefined) => {
   }
 };
 
+export let validateWrikeHost = (raw: string) => {
+  let host = typeof raw === 'string' ? raw.trim().toLowerCase() : '';
+  let labels = host.split('.');
+  let validLabels = labels.every(label => /^[a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?$/.test(label));
+
+  if (!host || !validLabels || !(host === 'wrike.com' || host.endsWith('.wrike.com'))) {
+    throw createApiServiceError(
+      'Wrike host must be a wrike.com hostname such as www.wrike.com or app-eu.wrike.com.',
+      { reason: 'invalid_wrike_host' }
+    );
+  }
+
+  return host;
+};
+
 export class WrikeClient {
   private axios: ReturnType<typeof createAuthenticatedAxios>;
 
   constructor(config: { token: string; host: string }) {
     this.axios = createAuthenticatedAxios({
-      baseURL: `https://${config.host}/api/v4`,
+      baseURL: `https://${validateWrikeHost(config.host)}/api/v4`,
       authHeader: { value: `bearer ${config.token}` },
       contentType: false,
       errorAdapter: error =>

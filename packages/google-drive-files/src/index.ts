@@ -101,6 +101,7 @@ export let listDriveFileOptions = async (
 
   let response = await createAxios({
     baseURL: 'https://www.googleapis.com/drive/v3',
+    allowAbsoluteUrls: false,
     headers: { Authorization: `Bearer ${ctx.auth.token}` }
   }).get('/files', {
     params: {

@@ -14,6 +14,14 @@ export interface PaginationParams {
   pageLimit?: number;
 }
 
+let safeSegment = (value: string | number) => {
+  let segment = String(value);
+  if (!segment || segment === '.' || segment === '..' || /[/\\?#]/.test(segment)) {
+    throw new Error(`Invalid path segment: ${JSON.stringify(segment)}`);
+  }
+  return encodeURIComponent(segment);
+};
+
 export class Client {
   private api: ReturnType<typeof createAuthenticatedAxios>;
   private currentApi: ReturnType<typeof createAuthenticatedAxios>;
@@ -24,6 +32,7 @@ export class Client {
     this.token = config.token;
     this.api = createAuthenticatedAxios({
       baseURL: 'https://api.productboard.com',
+      allowAbsoluteUrls: false,
       headers: {
         Authorization: `Bearer ${config.token}`,
         'X-Version': '1',
@@ -37,6 +46,7 @@ export class Client {
     });
     this.currentApi = createAuthenticatedAxios({
       baseURL: 'https://api.productboard.com/v2',
+      allowAbsoluteUrls: false,
       authHeader: { value: `Bearer ${config.token}` },
       errorAdapter: error =>
         buildApiServiceError(error, {
@@ -46,6 +56,7 @@ export class Client {
     });
     this.oauthApi = createAuthenticatedAxios({
       baseURL: 'https://app.productboard.com',
+      allowAbsoluteUrls: false,
       contentType: false,
       errorAdapter: error =>
         buildApiServiceError(error, {
@@ -152,7 +163,7 @@ export class Client {
   }
 
   async getFeature(featureId: string): Promise<any> {
-    let response = await this.api.get(`/features/${featureId}`);
+    let response = await this.api.get(`/features/${safeSegment(featureId)}`);
     return response.data.data;
   }
 
@@ -187,12 +198,12 @@ export class Client {
       assignee?: { email: string };
     }
   ): Promise<any> {
-    let response = await this.api.put(`/features/${featureId}`, { data });
+    let response = await this.api.put(`/features/${safeSegment(featureId)}`, { data });
     return response.data.data;
   }
 
   async deleteFeature(featureId: string): Promise<void> {
-    await this.api.delete(`/features/${featureId}`);
+    await this.api.delete(`/features/${safeSegment(featureId)}`);
   }
 
   async listFeatureStatuses(): Promise<any[]> {
@@ -217,7 +228,7 @@ export class Client {
   }
 
   async getNote(noteId: string): Promise<any> {
-    let response = await this.api.get(`/notes/${noteId}`);
+    let response = await this.api.get(`/notes/${safeSegment(noteId)}`);
     return response.data.data;
   }
 
@@ -243,12 +254,12 @@ export class Client {
       tags?: string[];
     }
   ): Promise<any> {
-    let response = await this.api.put(`/notes/${noteId}`, data);
+    let response = await this.api.put(`/notes/${safeSegment(noteId)}`, data);
     return response.data.data;
   }
 
   async deleteNote(noteId: string): Promise<void> {
-    await this.api.delete(`/notes/${noteId}`);
+    await this.api.delete(`/notes/${safeSegment(noteId)}`);
   }
 
   // ---- Products ----
@@ -301,7 +312,7 @@ export class Client {
       customFields?: Record<string, any>;
     }
   ): Promise<any> {
-    let response = await this.api.put(`/companies/${companyId}`, { data });
+    let response = await this.api.put(`/companies/${safeSegment(companyId)}`, { data });
     return response.data.data;
   }
 
@@ -334,12 +345,12 @@ export class Client {
       company?: { id: string };
     }
   ): Promise<any> {
-    let response = await this.api.put(`/users/${userId}`, { data });
+    let response = await this.api.put(`/users/${safeSegment(userId)}`, { data });
     return response.data.data;
   }
 
   async deleteUser(userId: string): Promise<void> {
-    await this.api.delete(`/users/${userId}`);
+    await this.api.delete(`/users/${safeSegment(userId)}`);
   }
 
   // ---- Custom Fields ----
@@ -354,7 +365,9 @@ export class Client {
   }
 
   async getCustomFieldValues(entityType: string, entityId: string): Promise<any[]> {
-    let response = await this.api.get(`/${entityType}/${entityId}/custom-fields`);
+    let response = await this.api.get(
+      `/${safeSegment(entityType)}/${safeSegment(entityId)}/custom-fields`
+    );
     return response.data.data;
   }
 
@@ -365,7 +378,7 @@ export class Client {
     value: any
   ): Promise<any> {
     let response = await this.api.put(
-      `/${entityType}/${entityId}/custom-fields/${customFieldId}`,
+      `/${safeSegment(entityType)}/${safeSegment(entityId)}/custom-fields/${safeSegment(customFieldId)}`,
       { value }
     );
     return response.data;
@@ -376,7 +389,9 @@ export class Client {
     entityId: string,
     customFieldId: string
   ): Promise<void> {
-    await this.api.delete(`/${entityType}/${entityId}/custom-fields/${customFieldId}`);
+    await this.api.delete(
+      `/${safeSegment(entityType)}/${safeSegment(entityId)}/custom-fields/${safeSegment(customFieldId)}`
+    );
   }
 
   // ---- Releases ----
@@ -391,7 +406,7 @@ export class Client {
   }
 
   async getRelease(releaseId: string): Promise<any> {
-    let response = await this.api.get(`/releases/${releaseId}`);
+    let response = await this.api.get(`/releases/${safeSegment(releaseId)}`);
     return response.data.data;
   }
 
@@ -415,12 +430,12 @@ export class Client {
       endDate?: string;
     }
   ): Promise<any> {
-    let response = await this.api.put(`/releases/${releaseId}`, { data });
+    let response = await this.api.put(`/releases/${safeSegment(releaseId)}`, { data });
     return response.data.data;
   }
 
   async deleteRelease(releaseId: string): Promise<void> {
-    await this.api.delete(`/releases/${releaseId}`);
+    await this.api.delete(`/releases/${safeSegment(releaseId)}`);
   }
 
   // ---- Release Groups ----
@@ -469,7 +484,7 @@ export class Client {
   }
 
   async getObjective(objectiveId: string): Promise<any> {
-    let response = await this.api.get(`/objectives/${objectiveId}`);
+    let response = await this.api.get(`/objectives/${safeSegment(objectiveId)}`);
     return response.data.data;
   }
 
@@ -492,12 +507,12 @@ export class Client {
       timeframe?: { startDate?: string; endDate?: string };
     }
   ): Promise<any> {
-    let response = await this.api.put(`/objectives/${objectiveId}`, { data });
+    let response = await this.api.put(`/objectives/${safeSegment(objectiveId)}`, { data });
     return response.data.data;
   }
 
   async deleteObjective(objectiveId: string): Promise<void> {
-    await this.api.delete(`/objectives/${objectiveId}`);
+    await this.api.delete(`/objectives/${safeSegment(objectiveId)}`);
   }
 
   // ---- Key Results ----
@@ -517,7 +532,7 @@ export class Client {
   }
 
   async getKeyResult(keyResultId: string): Promise<any> {
-    let response = await this.api.get(`/key-results/${keyResultId}`);
+    let response = await this.api.get(`/key-results/${safeSegment(keyResultId)}`);
     return response.data.data;
   }
 
@@ -541,12 +556,12 @@ export class Client {
       currentValue?: number;
     }
   ): Promise<any> {
-    let response = await this.api.put(`/key-results/${keyResultId}`, { data });
+    let response = await this.api.put(`/key-results/${safeSegment(keyResultId)}`, { data });
     return response.data.data;
   }
 
   async deleteKeyResult(keyResultId: string): Promise<void> {
-    await this.api.delete(`/key-results/${keyResultId}`);
+    await this.api.delete(`/key-results/${safeSegment(keyResultId)}`);
   }
 
   // ---- Initiatives ----
@@ -561,7 +576,7 @@ export class Client {
   }
 
   async getInitiative(initiativeId: string): Promise<any> {
-    let response = await this.api.get(`/initiatives/${initiativeId}`);
+    let response = await this.api.get(`/initiatives/${safeSegment(initiativeId)}`);
     return response.data.data;
   }
 
@@ -584,12 +599,12 @@ export class Client {
       timeframe?: { startDate?: string; endDate?: string };
     }
   ): Promise<any> {
-    let response = await this.api.put(`/initiatives/${initiativeId}`, { data });
+    let response = await this.api.put(`/initiatives/${safeSegment(initiativeId)}`, { data });
     return response.data.data;
   }
 
   async deleteInitiative(initiativeId: string): Promise<void> {
-    await this.api.delete(`/initiatives/${initiativeId}`);
+    await this.api.delete(`/initiatives/${safeSegment(initiativeId)}`);
   }
 
   // ---- Webhooks ----
@@ -609,11 +624,11 @@ export class Client {
   }
 
   async getWebhook(webhookId: string): Promise<any> {
-    let response = await this.api.get(`/webhooks/${webhookId}`);
+    let response = await this.api.get(`/webhooks/${safeSegment(webhookId)}`);
     return response.data.data;
   }
 
   async deleteWebhook(webhookId: string): Promise<void> {
-    await this.api.delete(`/webhooks/${webhookId}`);
+    await this.api.delete(`/webhooks/${safeSegment(webhookId)}`);
   }
 }

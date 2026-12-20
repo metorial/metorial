@@ -380,6 +380,7 @@ export class Client {
     let response: { status: number; data: ArrayBuffer; headers: Record<string, unknown> };
     try {
       response = await this.axios.get(this.getExportUrl(sheet, recordId, format, params), {
+        allowAbsoluteUrls: true,
         params: this.getDownloadAuth().query,
         responseType: 'arraybuffer'
       });

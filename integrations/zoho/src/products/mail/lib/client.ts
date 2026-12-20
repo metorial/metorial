@@ -1,4 +1,5 @@
 import { createApiServiceError, createAxios } from 'slates';
+import { safeSegment } from '../../../lib/safe-segment';
 
 export let ZOHO_MAIL_API_ORIGINS = {
   us: 'https://mail.zoho.com',
@@ -49,6 +50,7 @@ export class Client {
     let auth = requireZohoMailClientConfig(config);
     this.axios = createAxios({
       baseURL: `${ZOHO_MAIL_API_ORIGINS[auth.region as ZohoMailRegion]}/api`,
+      allowAbsoluteUrls: false,
       headers: {
         Authorization: `Zoho-oauthtoken ${auth.token}`,
         'Content-Type': 'application/json',
@@ -65,14 +67,14 @@ export class Client {
   }
 
   async getAccount(accountId: string): Promise<any> {
-    let response = await this.axios.get(`/accounts/${accountId}`);
+    let response = await this.axios.get(`/accounts/${safeSegment(accountId)}`);
     return response.data?.data;
   }
 
   // === Folders ===
 
   async listFolders(accountId: string): Promise<any[]> {
-    let response = await this.axios.get(`/accounts/${accountId}/folders`);
+    let response = await this.axios.get(`/accounts/${safeSegment(accountId)}/folders`);
     return response.data?.data || [];
   }
 
@@ -85,41 +87,52 @@ export class Client {
     if (parentFolderId) {
       body.parentFolderId = parentFolderId;
     }
-    let response = await this.axios.post(`/accounts/${accountId}/folders`, body);
+    let response = await this.axios.post(`/accounts/${safeSegment(accountId)}/folders`, body);
     return response.data?.data;
   }
 
   async renameFolder(accountId: string, folderId: string, folderName: string): Promise<any> {
-    let response = await this.axios.put(`/accounts/${accountId}/folders/${folderId}`, {
-      mode: 'rename',
-      folderName
-    });
+    let response = await this.axios.put(
+      `/accounts/${safeSegment(accountId)}/folders/${safeSegment(folderId)}`,
+      {
+        mode: 'rename',
+        folderName
+      }
+    );
     return response.data?.data;
   }
 
   async deleteFolder(accountId: string, folderId: string): Promise<any> {
-    let response = await this.axios.delete(`/accounts/${accountId}/folders/${folderId}`);
+    let response = await this.axios.delete(
+      `/accounts/${safeSegment(accountId)}/folders/${safeSegment(folderId)}`
+    );
     return response.data;
   }
 
   async emptyFolder(accountId: string, folderId: string): Promise<any> {
-    let response = await this.axios.put(`/accounts/${accountId}/folders/${folderId}`, {
-      mode: 'emptyFolder'
-    });
+    let response = await this.axios.put(
+      `/accounts/${safeSegment(accountId)}/folders/${safeSegment(folderId)}`,
+      {
+        mode: 'emptyFolder'
+      }
+    );
     return response.data;
   }
 
   async markFolderAsRead(accountId: string, folderId: string): Promise<any> {
-    let response = await this.axios.put(`/accounts/${accountId}/folders/${folderId}`, {
-      mode: 'markAsRead'
-    });
+    let response = await this.axios.put(
+      `/accounts/${safeSegment(accountId)}/folders/${safeSegment(folderId)}`,
+      {
+        mode: 'markAsRead'
+      }
+    );
     return response.data;
   }
 
   // === Labels ===
 
   async listLabels(accountId: string): Promise<any[]> {
-    let response = await this.axios.get(`/accounts/${accountId}/labels`);
+    let response = await this.axios.get(`/accounts/${safeSegment(accountId)}/labels`);
     return response.data?.data || [];
   }
 
@@ -128,7 +141,7 @@ export class Client {
     if (color) {
       body.color = color;
     }
-    let response = await this.axios.post(`/accounts/${accountId}/labels`, body);
+    let response = await this.axios.post(`/accounts/${safeSegment(accountId)}/labels`, body);
     return response.data?.data;
   }
 
@@ -142,12 +155,17 @@ export class Client {
     if (color) {
       body.color = color;
     }
-    let response = await this.axios.put(`/accounts/${accountId}/labels/${labelId}`, body);
+    let response = await this.axios.put(
+      `/accounts/${safeSegment(accountId)}/labels/${safeSegment(labelId)}`,
+      body
+    );
     return response.data?.data;
   }
 
   async deleteLabel(accountId: string, labelId: string): Promise<any> {
-    let response = await this.axios.delete(`/accounts/${accountId}/labels/${labelId}`);
+    let response = await this.axios.delete(
+      `/accounts/${safeSegment(accountId)}/labels/${safeSegment(labelId)}`
+    );
     return response.data;
   }
 
@@ -172,7 +190,7 @@ export class Client {
     if (params.includeto !== undefined) queryParams.includeto = params.includeto;
     if (params.flagid !== undefined) queryParams.flagid = params.flagid;
 
-    let response = await this.axios.get(`/accounts/${accountId}/messages/view`, {
+    let response = await this.axios.get(`/accounts/${safeSegment(accountId)}/messages/view`, {
       params: queryParams
     });
     return response.data?.data || [];
@@ -194,9 +212,12 @@ export class Client {
     if (params.receivedTime !== undefined) queryParams.receivedTime = params.receivedTime;
     if (params.includeto !== undefined) queryParams.includeto = params.includeto;
 
-    let response = await this.axios.get(`/accounts/${accountId}/messages/search`, {
-      params: queryParams
-    });
+    let response = await this.axios.get(
+      `/accounts/${safeSegment(accountId)}/messages/search`,
+      {
+        params: queryParams
+      }
+    );
     return response.data?.data || [];
   }
 
@@ -211,7 +232,7 @@ export class Client {
       params.includeBlockContent = includeBlockContent;
     }
     let response = await this.axios.get(
-      `/accounts/${accountId}/folders/${folderId}/messages/${messageId}/content`,
+      `/accounts/${safeSegment(accountId)}/folders/${safeSegment(folderId)}/messages/${safeSegment(messageId)}/content`,
       { params }
     );
     return response.data?.data;
@@ -223,7 +244,7 @@ export class Client {
     messageId: string
   ): Promise<any> {
     let response = await this.axios.get(
-      `/accounts/${accountId}/folders/${folderId}/messages/${messageId}/details`
+      `/accounts/${safeSegment(accountId)}/folders/${safeSegment(folderId)}/messages/${safeSegment(messageId)}/details`
     );
     return response.data?.data;
   }
@@ -245,7 +266,10 @@ export class Client {
       scheduleTime?: string;
     }
   ): Promise<any> {
-    let response = await this.axios.post(`/accounts/${accountId}/messages`, email);
+    let response = await this.axios.post(
+      `/accounts/${safeSegment(accountId)}/messages`,
+      email
+    );
     return response.data?.data;
   }
 
@@ -262,10 +286,13 @@ export class Client {
       mailFormat?: string;
     }
   ): Promise<any> {
-    let response = await this.axios.post(`/accounts/${accountId}/messages/${messageId}`, {
-      ...reply,
-      action: 'reply'
-    });
+    let response = await this.axios.post(
+      `/accounts/${safeSegment(accountId)}/messages/${safeSegment(messageId)}`,
+      {
+        ...reply,
+        action: 'reply'
+      }
+    );
     return response.data?.data;
   }
 
@@ -277,13 +304,16 @@ export class Client {
       [key: string]: any;
     }
   ): Promise<any> {
-    let response = await this.axios.put(`/accounts/${accountId}/updatemessage`, params);
+    let response = await this.axios.put(
+      `/accounts/${safeSegment(accountId)}/updatemessage`,
+      params
+    );
     return response.data;
   }
 
   async deleteMessage(accountId: string, folderId: string, messageId: string): Promise<any> {
     let response = await this.axios.delete(
-      `/accounts/${accountId}/folders/${folderId}/messages/${messageId}`
+      `/accounts/${safeSegment(accountId)}/folders/${safeSegment(folderId)}/messages/${safeSegment(messageId)}`
     );
     return response.data;
   }
@@ -298,7 +328,10 @@ export class Client {
       [key: string]: any;
     }
   ): Promise<any> {
-    let response = await this.axios.put(`/accounts/${accountId}/updatethread`, params);
+    let response = await this.axios.put(
+      `/accounts/${safeSegment(accountId)}/updatethread`,
+      params
+    );
     return response.data;
   }
 
@@ -314,7 +347,7 @@ export class Client {
   }
 
   async getPersonalTask(taskId: string): Promise<any> {
-    let response = await this.axios.get(`/tasks/me/${taskId}`);
+    let response = await this.axios.get(`/tasks/me/${safeSegment(taskId)}`);
     return response.data?.data;
   }
 
@@ -342,12 +375,12 @@ export class Client {
       [key: string]: any;
     }
   ): Promise<any> {
-    let response = await this.axios.put(`/tasks/me/${taskId}`, task);
+    let response = await this.axios.put(`/tasks/me/${safeSegment(taskId)}`, task);
     return response.data?.data;
   }
 
   async deletePersonalTask(taskId: string): Promise<any> {
-    let response = await this.axios.delete(`/tasks/me/${taskId}`);
+    let response = await this.axios.delete(`/tasks/me/${safeSegment(taskId)}`);
     return response.data;
   }
 
@@ -360,14 +393,16 @@ export class Client {
       limit?: number;
     } = {}
   ): Promise<any[]> {
-    let response = await this.axios.get(`/tasks/groups/${groupId}`, {
+    let response = await this.axios.get(`/tasks/groups/${safeSegment(groupId)}`, {
       params: { from: params.start, limit: params.limit }
     });
     return response.data?.data?.tasks || [];
   }
 
   async getGroupTask(groupId: string, taskId: string): Promise<any> {
-    return (await this.axios.get(`/tasks/groups/${groupId}/${taskId}`)).data?.data;
+    return (
+      await this.axios.get(`/tasks/groups/${safeSegment(groupId)}/${safeSegment(taskId)}`)
+    ).data?.data;
   }
 
   async createGroupTask(
@@ -381,7 +416,7 @@ export class Client {
       [key: string]: any;
     }
   ): Promise<any> {
-    let response = await this.axios.post(`/tasks/groups/${groupId}`, task);
+    let response = await this.axios.post(`/tasks/groups/${safeSegment(groupId)}`, task);
     return response.data?.data;
   }
 
@@ -397,12 +432,17 @@ export class Client {
       [key: string]: any;
     }
   ): Promise<any> {
-    let response = await this.axios.put(`/tasks/groups/${groupId}/${taskId}`, task);
+    let response = await this.axios.put(
+      `/tasks/groups/${safeSegment(groupId)}/${safeSegment(taskId)}`,
+      task
+    );
     return response.data?.data;
   }
 
   async deleteGroupTask(groupId: string, taskId: string): Promise<any> {
-    let response = await this.axios.delete(`/tasks/groups/${groupId}/${taskId}`);
+    let response = await this.axios.delete(
+      `/tasks/groups/${safeSegment(groupId)}/${safeSegment(taskId)}`
+    );
     return response.data;
   }
 
@@ -416,13 +456,24 @@ export class Client {
     return (await this.axios.get('/links/groups')).data?.data || [];
   }
   async updateGroupNote(groupId: string, noteId: string, note: Record<string, any>) {
-    return (await this.axios.put(`/notes/groups/${groupId}/${noteId}`, note)).data?.data;
+    return (
+      await this.axios.put(
+        `/notes/groups/${safeSegment(groupId)}/${safeSegment(noteId)}`,
+        note
+      )
+    ).data?.data;
   }
   async deleteGroupNote(groupId: string, noteId: string) {
-    return (await this.axios.delete(`/notes/groups/${groupId}/${noteId}`)).data;
+    return (
+      await this.axios.delete(`/notes/groups/${safeSegment(groupId)}/${safeSegment(noteId)}`)
+    ).data;
   }
   async deleteGroupBookmark(groupId: string, bookmarkId: string) {
-    return (await this.axios.delete(`/links/groups/${groupId}/${bookmarkId}`)).data;
+    return (
+      await this.axios.delete(
+        `/links/groups/${safeSegment(groupId)}/${safeSegment(bookmarkId)}`
+      )
+    ).data;
   }
 
   // === Notes ===
@@ -452,12 +503,12 @@ export class Client {
       [key: string]: any;
     }
   ): Promise<any> {
-    let response = await this.axios.put(`/notes/me/${noteId}`, note);
+    let response = await this.axios.put(`/notes/me/${safeSegment(noteId)}`, note);
     return response.data?.data;
   }
 
   async deletePersonalNote(noteId: string): Promise<any> {
-    let response = await this.axios.delete(`/notes/me/${noteId}`);
+    let response = await this.axios.delete(`/notes/me/${safeSegment(noteId)}`);
     return response.data;
   }
 
@@ -468,7 +519,7 @@ export class Client {
       limit?: number;
     } = {}
   ): Promise<any[]> {
-    let response = await this.axios.get(`/notes/groups/${groupId}`, {
+    let response = await this.axios.get(`/notes/groups/${safeSegment(groupId)}`, {
       params: { after: params.start, limit: params.limit }
     });
     return response.data?.data?.list || [];
@@ -483,7 +534,7 @@ export class Client {
       [key: string]: any;
     }
   ): Promise<any> {
-    let response = await this.axios.post(`/notes/groups/${groupId}`, note);
+    let response = await this.axios.post(`/notes/groups/${safeSegment(groupId)}`, note);
     return response.data?.data;
   }
 
@@ -510,7 +561,7 @@ export class Client {
   }
 
   async deletePersonalBookmark(bookmarkId: string): Promise<any> {
-    let response = await this.axios.delete(`/links/me/${bookmarkId}`);
+    let response = await this.axios.delete(`/links/me/${safeSegment(bookmarkId)}`);
     return response.data;
   }
 
@@ -521,7 +572,7 @@ export class Client {
       limit?: number;
     } = {}
   ): Promise<any[]> {
-    let response = await this.axios.get(`/links/groups/${groupId}`, {
+    let response = await this.axios.get(`/links/groups/${safeSegment(groupId)}`, {
       params: { after: params.start, limit: params.limit }
     });
     return response.data?.data?.list || [];
@@ -537,19 +588,21 @@ export class Client {
       [key: string]: any;
     }
   ): Promise<any> {
-    let response = await this.axios.post(`/links/groups/${groupId}`, bookmark);
+    let response = await this.axios.post(`/links/groups/${safeSegment(groupId)}`, bookmark);
     return response.data?.data;
   }
 
   // === Organization (Admin) ===
 
   async getOrganizationDetails(organizationId: string): Promise<any> {
-    let response = await this.axios.get(`/organization/${organizationId}`);
+    let response = await this.axios.get(`/organization/${safeSegment(organizationId)}`);
     return response.data?.data;
   }
 
   async getOrganizationStorage(organizationId: string): Promise<any> {
-    let response = await this.axios.get(`/organization/${organizationId}/storage`);
+    let response = await this.axios.get(
+      `/organization/${safeSegment(organizationId)}/storage`
+    );
     return response.data?.data;
   }
 
@@ -560,14 +613,19 @@ export class Client {
       limit?: number;
     } = {}
   ): Promise<any[]> {
-    let response = await this.axios.get(`/organization/${organizationId}/accounts`, {
-      params
-    });
+    let response = await this.axios.get(
+      `/organization/${safeSegment(organizationId)}/accounts`,
+      {
+        params
+      }
+    );
     return response.data?.data || [];
   }
 
   async getOrganizationUser(organizationId: string, userId: string): Promise<any> {
-    let response = await this.axios.get(`/organization/${organizationId}/accounts/${userId}`);
+    let response = await this.axios.get(
+      `/organization/${safeSegment(organizationId)}/accounts/${safeSegment(userId)}`
+    );
     return response.data?.data;
   }
 
@@ -582,17 +640,22 @@ export class Client {
       [key: string]: any;
     }
   ): Promise<any> {
-    let response = await this.axios.post(`/organization/${organizationId}/accounts`, user);
+    let response = await this.axios.post(
+      `/organization/${safeSegment(organizationId)}/accounts`,
+      user
+    );
     return response.data?.data;
   }
 
   async listOrganizationDomains(organizationId: string): Promise<any[]> {
-    let response = await this.axios.get(`/organization/${organizationId}/domains`);
+    let response = await this.axios.get(
+      `/organization/${safeSegment(organizationId)}/domains`
+    );
     return response.data?.data || [];
   }
 
   async listOrganizationGroups(organizationId: string): Promise<any[]> {
-    let response = await this.axios.get(`/organization/${organizationId}/groups`);
+    let response = await this.axios.get(`/organization/${safeSegment(organizationId)}/groups`);
     return response.data?.data || [];
   }
 
@@ -605,7 +668,10 @@ export class Client {
       [key: string]: any;
     }
   ): Promise<any> {
-    let response = await this.axios.post(`/organization/${organizationId}/groups`, group);
+    let response = await this.axios.post(
+      `/organization/${safeSegment(organizationId)}/groups`,
+      group
+    );
     return response.data?.data;
   }
 
@@ -633,12 +699,15 @@ export class Client {
       [key: string]: any;
     }
   ): Promise<any> {
-    let response = await this.axios.put(`/accounts/signature/${signatureId}`, signature);
+    let response = await this.axios.put(
+      `/accounts/signature/${safeSegment(signatureId)}`,
+      signature
+    );
     return response.data?.data;
   }
 
   async deleteSignature(signatureId: string): Promise<any> {
-    let response = await this.axios.delete(`/accounts/signature/${signatureId}`);
+    let response = await this.axios.delete(`/accounts/signature/${safeSegment(signatureId)}`);
     return response.data;
   }
 
@@ -652,7 +721,7 @@ export class Client {
     } = {}
   ): Promise<any[]> {
     let response = await this.axios.get(
-      `/organization/${organizationId}/accounts/reports/loginHistory`,
+      `/organization/${safeSegment(organizationId)}/accounts/reports/loginHistory`,
       { params }
     );
     return response.data?.data || [];
@@ -665,9 +734,12 @@ export class Client {
       limit?: number;
     } = {}
   ): Promise<any[]> {
-    let response = await this.axios.get(`/organization/${organizationId}/activity`, {
-      params
-    });
+    let response = await this.axios.get(
+      `/organization/${safeSegment(organizationId)}/activity`,
+      {
+        params
+      }
+    );
     return response.data?.data || [];
   }
 }

@@ -1,15 +1,27 @@
 import { createAxios } from '@slates/provider';
 import { shopifyApiError, shopifyServiceError } from './errors';
 
+let dnsLabel = /^[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?$/i;
+
 export class ShopifyClient {
   private http: ReturnType<typeof createAxios>;
   private shopDomain: string;
   private apiVersion: string;
 
   constructor(config: { token: string; shopDomain: string; apiVersion: string }) {
-    this.shopDomain = config.shopDomain.replace('.myshopify.com', '').trim();
+    this.shopDomain =
+      typeof config.shopDomain === 'string'
+        ? config.shopDomain
+            .trim()
+            .replace(/^https?:\/\//i, '')
+            .replace(/\/+$/, '')
+            .replace(/\.myshopify\.com$/i, '')
+        : '';
     if (!this.shopDomain) {
       throw shopifyServiceError('shopDomain is required.');
+    }
+    if (!dnsLabel.test(this.shopDomain)) {
+      throw shopifyServiceError('shopDomain must be a valid myshopify.com store subdomain.');
     }
 
     this.apiVersion = config.apiVersion;

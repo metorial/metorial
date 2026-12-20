@@ -329,7 +329,10 @@ describe('GitHub read request mapping', () => {
           issueFieldValues: []
         }
       }),
-      { headers: { 'GraphQL-Features': 'issue_fields,repo_issue_fields' } }
+      {
+        allowAbsoluteUrls: true,
+        headers: { 'GraphQL-Features': 'issue_fields,repo_issue_fields' }
+      }
     );
     const query = (post.mock.calls[0]?.[1] as { query?: string } | undefined)?.query;
     expect(query).toContain('... on IssueFieldText');

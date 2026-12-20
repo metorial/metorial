@@ -26,6 +26,14 @@ export interface MgmtClientConfig {
 
 // --- Content Fetch API Client ---
 
+let safeSegment = (value: string | number) => {
+  let segment = String(value);
+  if (!segment || segment === '.' || segment === '..' || /[/\\?#]/.test(segment)) {
+    throw new Error(`Invalid path segment: ${JSON.stringify(segment)}`);
+  }
+  return encodeURIComponent(segment);
+};
+
 export class FetchClient {
   private axios;
   private guid: string;
@@ -38,6 +46,7 @@ export class FetchClient {
     this.apiType = config.apiType || 'fetch';
     this.axios = createAuthenticatedAxios({
       baseURL: getFetchBaseUrl(config.region),
+      allowAbsoluteUrls: false,
       errorAdapter: error =>
         buildApiServiceError(error, {
           providerLabel: 'Agility CMS',
@@ -50,6 +59,7 @@ export class FetchClient {
     if (config.authMethod === 'oauth') {
       let management = createAuthenticatedAxios({
         baseURL: getMgmtBaseUrl(config.region),
+        allowAbsoluteUrls: false,
         authHeader: { value: `Bearer ${config.token}` },
         errorAdapter: error =>
           buildApiServiceError(error, {
@@ -81,11 +91,11 @@ export class FetchClient {
   }
 
   private basePath(): string {
-    return `/${encodeURIComponent(this.guid)}/${this.apiType}/${encodeURIComponent(this.locale)}`;
+    return `/${safeSegment(this.guid)}/${safeSegment(this.apiType)}/${safeSegment(this.locale)}`;
   }
 
   async getContentItem(contentId: number): Promise<any> {
-    let response = await this.axios.get(`${this.basePath()}/item/${contentId}`);
+    let response = await this.axios.get(`${this.basePath()}/item/${safeSegment(contentId)}`);
     return response.data;
   }
 
@@ -102,24 +112,31 @@ export class FetchClient {
       expandAllContentLinks?: boolean;
     }
   ): Promise<any> {
-    let response = await this.axios.get(`${this.basePath()}/list/${referenceName}`, {
-      params
-    });
+    let response = await this.axios.get(
+      `${this.basePath()}/list/${safeSegment(referenceName)}`,
+      {
+        params
+      }
+    );
     return response.data;
   }
 
   async getPage(pageId: number): Promise<any> {
-    let response = await this.axios.get(`${this.basePath()}/page/${pageId}`);
+    let response = await this.axios.get(`${this.basePath()}/page/${safeSegment(pageId)}`);
     return response.data;
   }
 
   async getSitemapFlat(channelName: string): Promise<any> {
-    let response = await this.axios.get(`${this.basePath()}/sitemap/flat/${channelName}`);
+    let response = await this.axios.get(
+      `${this.basePath()}/sitemap/flat/${safeSegment(channelName)}`
+    );
     return response.data;
   }
 
   async getSitemapNested(channelName: string): Promise<any> {
-    let response = await this.axios.get(`${this.basePath()}/sitemap/nested/${channelName}`);
+    let response = await this.axios.get(
+      `${this.basePath()}/sitemap/nested/${safeSegment(channelName)}`
+    );
     return response.data;
   }
 
@@ -174,6 +191,7 @@ export class MgmtClient {
     this.locale = config.locale;
     this.axios = createAuthenticatedAxios({
       baseURL: getMgmtBaseUrl(config.region),
+      allowAbsoluteUrls: false,
       errorAdapter: error =>
         buildApiServiceError(error, {
           providerLabel: 'Agility CMS',
@@ -187,11 +205,11 @@ export class MgmtClient {
   }
 
   private basePath(): string {
-    return `/api/v1/instance/${encodeURIComponent(this.guid)}`;
+    return `/api/v1/instance/${safeSegment(this.guid)}`;
   }
 
   private localePath(): string {
-    return `${this.basePath()}/${encodeURIComponent(this.locale)}`;
+    return `${this.basePath()}/${safeSegment(this.locale)}`;
   }
 
   async getCurrentUser(): Promise<Record<string, any>> {
@@ -200,7 +218,7 @@ export class MgmtClient {
   }
 
   async getBatch(batchId: number): Promise<Record<string, any>> {
-    let response = await this.axios.get(`${this.basePath()}/batch/${batchId}`, {
+    let response = await this.axios.get(`${this.basePath()}/batch/${safeSegment(batchId)}`, {
       params: { expandItems: true }
     });
     return response.data;
@@ -251,7 +269,7 @@ export class MgmtClient {
   // -- Content Items --
 
   async getContentItem(contentId: number): Promise<any> {
-    let response = await this.axios.get(`${this.localePath()}/item/${contentId}`);
+    let response = await this.axios.get(`${this.localePath()}/item/${safeSegment(contentId)}`);
     return response.data;
   }
 
@@ -266,29 +284,38 @@ export class MgmtClient {
   }
 
   async deleteContentItem(contentId: number, comments?: string): Promise<BatchResult> {
-    let response = await this.axios.delete(`${this.localePath()}/item/${contentId}`, {
-      params: { comments }
-    });
+    let response = await this.axios.delete(
+      `${this.localePath()}/item/${safeSegment(contentId)}`,
+      {
+        params: { comments }
+      }
+    );
     return this.waitForBatch(response.data);
   }
 
   async publishContentItem(contentId: number, comments?: string): Promise<BatchResult> {
-    let response = await this.axios.get(`${this.localePath()}/item/${contentId}/publish`, {
-      params: { comments }
-    });
+    let response = await this.axios.get(
+      `${this.localePath()}/item/${safeSegment(contentId)}/publish`,
+      {
+        params: { comments }
+      }
+    );
     return this.waitForBatch(response.data);
   }
 
   async unpublishContentItem(contentId: number, comments?: string): Promise<BatchResult> {
-    let response = await this.axios.get(`${this.localePath()}/item/${contentId}/unpublish`, {
-      params: { comments }
-    });
+    let response = await this.axios.get(
+      `${this.localePath()}/item/${safeSegment(contentId)}/unpublish`,
+      {
+        params: { comments }
+      }
+    );
     return this.waitForBatch(response.data);
   }
 
   async requestApproval(contentId: number, comments?: string): Promise<BatchResult> {
     let response = await this.axios.get(
-      `${this.localePath()}/item/${contentId}/request-approval`,
+      `${this.localePath()}/item/${safeSegment(contentId)}/request-approval`,
       {
         params: { comments }
       }
@@ -297,16 +324,22 @@ export class MgmtClient {
   }
 
   async approveContentItem(contentId: number, comments?: string): Promise<BatchResult> {
-    let response = await this.axios.get(`${this.localePath()}/item/${contentId}/approve`, {
-      params: { comments }
-    });
+    let response = await this.axios.get(
+      `${this.localePath()}/item/${safeSegment(contentId)}/approve`,
+      {
+        params: { comments }
+      }
+    );
     return this.waitForBatch(response.data);
   }
 
   async declineContentItem(contentId: number, comments?: string): Promise<BatchResult> {
-    let response = await this.axios.get(`${this.localePath()}/item/${contentId}/decline`, {
-      params: { comments }
-    });
+    let response = await this.axios.get(
+      `${this.localePath()}/item/${safeSegment(contentId)}/decline`,
+      {
+        params: { comments }
+      }
+    );
     return this.waitForBatch(response.data);
   }
 
@@ -339,9 +372,12 @@ export class MgmtClient {
       filter?: string;
     }
   ): Promise<any> {
-    let response = await this.axios.get(`${this.localePath()}/list/${referenceName}`, {
-      params
-    });
+    let response = await this.axios.get(
+      `${this.localePath()}/list/${safeSegment(referenceName)}`,
+      {
+        params
+      }
+    );
     return response.data;
   }
 
@@ -349,9 +385,12 @@ export class MgmtClient {
     contentId: number,
     params?: { take?: number; skip?: number }
   ): Promise<any> {
-    let response = await this.axios.get(`${this.localePath()}/item/${contentId}/history`, {
-      params
-    });
+    let response = await this.axios.get(
+      `${this.localePath()}/item/${safeSegment(contentId)}/history`,
+      {
+        params
+      }
+    );
     return response.data;
   }
 
@@ -359,16 +398,19 @@ export class MgmtClient {
     contentId: number,
     params?: { take?: number; skip?: number }
   ): Promise<any> {
-    let response = await this.axios.get(`${this.localePath()}/item/${contentId}/comments`, {
-      params
-    });
+    let response = await this.axios.get(
+      `${this.localePath()}/item/${safeSegment(contentId)}/comments`,
+      {
+        params
+      }
+    );
     return response.data;
   }
 
   // -- Pages --
 
   async getPage(pageId: number): Promise<any> {
-    let response = await this.axios.get(`${this.localePath()}/page/${pageId}`);
+    let response = await this.axios.get(`${this.localePath()}/page/${safeSegment(pageId)}`);
     return response.data;
   }
 
@@ -380,17 +422,21 @@ export class MgmtClient {
   }
 
   async deletePage(pageId: number): Promise<BatchResult> {
-    let response = await this.axios.delete(`${this.localePath()}/page/${pageId}`);
+    let response = await this.axios.delete(`${this.localePath()}/page/${safeSegment(pageId)}`);
     return this.waitForBatch(response.data);
   }
 
   async publishPage(pageId: number): Promise<BatchResult> {
-    let response = await this.axios.get(`${this.localePath()}/page/${pageId}/publish`);
+    let response = await this.axios.get(
+      `${this.localePath()}/page/${safeSegment(pageId)}/publish`
+    );
     return this.waitForBatch(response.data);
   }
 
   async unpublishPage(pageId: number): Promise<BatchResult> {
-    let response = await this.axios.get(`${this.localePath()}/page/${pageId}/unpublish`);
+    let response = await this.axios.get(
+      `${this.localePath()}/page/${safeSegment(pageId)}/unpublish`
+    );
     return this.waitForBatch(response.data);
   }
 
@@ -405,7 +451,9 @@ export class MgmtClient {
   }
 
   async getPageTemplate(templateId: number): Promise<any> {
-    let response = await this.axios.get(`${this.localePath()}/page/template/${templateId}`);
+    let response = await this.axios.get(
+      `${this.localePath()}/page/template/${safeSegment(templateId)}`
+    );
     return response.data;
   }
 
@@ -415,7 +463,9 @@ export class MgmtClient {
   }
 
   async deletePageTemplate(templateId: number): Promise<any> {
-    let response = await this.axios.delete(`${this.localePath()}/page/template/${templateId}`);
+    let response = await this.axios.delete(
+      `${this.localePath()}/page/template/${safeSegment(templateId)}`
+    );
     return response.data;
   }
 
@@ -438,7 +488,7 @@ export class MgmtClient {
   }
 
   async getAsset(mediaId: number): Promise<any> {
-    let response = await this.axios.get(`${this.basePath()}/asset/${mediaId}`);
+    let response = await this.axios.get(`${this.basePath()}/asset/${safeSegment(mediaId)}`);
     return response.data;
   }
 
@@ -448,14 +498,20 @@ export class MgmtClient {
   }
 
   async deleteAsset(mediaId: number): Promise<any> {
-    let response = await this.axios.delete(`${this.basePath()}/asset/delete/${mediaId}`);
+    let response = await this.axios.delete(
+      `${this.basePath()}/asset/delete/${safeSegment(mediaId)}`
+    );
     return response.data;
   }
 
   async moveAsset(mediaId: number, destinationFolder: string): Promise<any> {
-    let response = await this.axios.post(`${this.basePath()}/asset/move/${mediaId}`, null, {
-      params: { newFolder: destinationFolder }
-    });
+    let response = await this.axios.post(
+      `${this.basePath()}/asset/move/${safeSegment(mediaId)}`,
+      null,
+      {
+        params: { newFolder: destinationFolder }
+      }
+    );
     return response.data;
   }
 
@@ -489,7 +545,9 @@ export class MgmtClient {
   }
 
   async getGallery(galleryId: number): Promise<any> {
-    let response = await this.axios.get(`${this.basePath()}/asset/gallery/${galleryId}`);
+    let response = await this.axios.get(
+      `${this.basePath()}/asset/gallery/${safeSegment(galleryId)}`
+    );
     return response.data;
   }
 
@@ -499,7 +557,9 @@ export class MgmtClient {
   }
 
   async deleteGallery(galleryId: number): Promise<any> {
-    let response = await this.axios.delete(`${this.basePath()}/asset/gallery/${galleryId}`);
+    let response = await this.axios.delete(
+      `${this.basePath()}/asset/gallery/${safeSegment(galleryId)}`
+    );
     return response.data;
   }
 
@@ -521,7 +581,7 @@ export class MgmtClient {
 
   async getModel(idOrReferenceName: string | number): Promise<any> {
     let response = await this.axios.get(
-      `${this.basePath()}/model/${encodeURIComponent(String(idOrReferenceName))}`
+      `${this.basePath()}/model/${safeSegment(String(idOrReferenceName))}`
     );
     return response.data;
   }
@@ -532,7 +592,7 @@ export class MgmtClient {
   }
 
   async deleteModel(modelId: number): Promise<any> {
-    let response = await this.axios.delete(`${this.basePath()}/model/${modelId}`);
+    let response = await this.axios.delete(`${this.basePath()}/model/${safeSegment(modelId)}`);
     return response.data;
   }
 
@@ -544,7 +604,9 @@ export class MgmtClient {
   }
 
   async getContainer(idOrReferenceName: string | number): Promise<any> {
-    let response = await this.axios.get(`${this.basePath()}/container/${idOrReferenceName}`);
+    let response = await this.axios.get(
+      `${this.basePath()}/container/${safeSegment(idOrReferenceName)}`
+    );
     return response.data;
   }
 
@@ -554,7 +616,9 @@ export class MgmtClient {
   }
 
   async deleteContainer(containerId: number): Promise<any> {
-    let response = await this.axios.delete(`${this.basePath()}/container/${containerId}`);
+    let response = await this.axios.delete(
+      `${this.basePath()}/container/${safeSegment(containerId)}`
+    );
     return response.data;
   }
 
@@ -566,7 +630,9 @@ export class MgmtClient {
   }
 
   async getWebhook(webhookId: number): Promise<any> {
-    let response = await this.axios.get(`${this.basePath()}/webhook/${webhookId}`);
+    let response = await this.axios.get(
+      `${this.basePath()}/webhook/${safeSegment(webhookId)}`
+    );
     return response.data;
   }
 
@@ -576,7 +642,9 @@ export class MgmtClient {
   }
 
   async deleteWebhook(webhookId: number): Promise<any> {
-    let response = await this.axios.delete(`${this.basePath()}/webhook/${webhookId}`);
+    let response = await this.axios.delete(
+      `${this.basePath()}/webhook/${safeSegment(webhookId)}`
+    );
     return response.data;
   }
 
@@ -593,7 +661,9 @@ export class MgmtClient {
   }
 
   async deleteUser(userId: number): Promise<any> {
-    let response = await this.axios.delete(`${this.basePath()}/user/delete/${userId}`);
+    let response = await this.axios.delete(
+      `${this.basePath()}/user/delete/${safeSegment(userId)}`
+    );
     return response.data;
   }
 
@@ -607,12 +677,16 @@ export class MgmtClient {
   // -- Batches --
 
   async publishBatch(batchId: number): Promise<any> {
-    let response = await this.axios.post(`${this.basePath()}/batch/${batchId}/publish`);
+    let response = await this.axios.post(
+      `${this.basePath()}/batch/${safeSegment(batchId)}/publish`
+    );
     return response.data;
   }
 
   async unpublishBatch(batchId: number): Promise<any> {
-    let response = await this.axios.post(`${this.basePath()}/batch/${batchId}/unpublish`);
+    let response = await this.axios.post(
+      `${this.basePath()}/batch/${safeSegment(batchId)}/unpublish`
+    );
     return response.data;
   }
 }

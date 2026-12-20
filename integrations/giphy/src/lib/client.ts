@@ -536,7 +536,10 @@ export class Client {
     url.searchParams.set('ts', String(options.timestamp));
     try {
       // Analytics URLs are public and must never receive the API key or follow redirects.
-      let response = await api.get(url.toString(), { maxRedirects: 0 });
+      let response = await api.get(url.toString(), {
+        maxRedirects: 0,
+        allowAbsoluteUrls: true
+      });
       if (response.status !== 200) {
         throw createApiServiceError('GIPHY did not confirm the analytics event.', {
           upstreamStatus: response.status

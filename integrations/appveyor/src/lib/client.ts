@@ -1,4 +1,4 @@
-import { buildApiServiceError, createAuthenticatedAxios } from 'slates';
+import { buildApiServiceError, createApiServiceError, createAuthenticatedAxios } from 'slates';
 
 export class AppVeyorClient {
   private axios: ReturnType<typeof createAuthenticatedAxios>;
@@ -20,7 +20,11 @@ export class AppVeyorClient {
   }
 
   async downloadFile(url: string): Promise<{ bytes: Buffer; text: string }> {
+    if (new URL(url, this.baseUrl).origin !== new URL(this.baseUrl).origin) {
+      throw createApiServiceError('AppVeyor downloads must use the AppVeyor API origin.');
+    }
     let response = await this.axios.get<ArrayBuffer>(url, {
+      allowAbsoluteUrls: true,
       responseType: 'arraybuffer',
       headers: { 'Content-Type': undefined }
     });

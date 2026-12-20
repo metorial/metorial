@@ -69,6 +69,64 @@ let mapDriveItem = (item: any): DriveItem => ({
   downloadUrl: item['@microsoft.graph.downloadUrl']
 });
 
+let GRAPH_ORIGIN = 'https://graph.microsoft.com';
+let GRAPH_BASE_PATH = '/v1.0';
+
+let safeSegment = (value: string) => {
+  if (
+    typeof value !== 'string' ||
+    value === '' ||
+    value === '.' ||
+    value === '..' ||
+    /[/\\?#]/.test(value)
+  ) {
+    throw new Error('Invalid path segment.');
+  }
+  return encodeURIComponent(value);
+};
+
+// SharePoint site IDs look like "host,siteCollectionGuid,webGuid" (commas are valid).
+let safeSiteId = (value: string) => {
+  if (typeof value !== 'string' || value === '.' || value === '..') {
+    throw new Error('Invalid site ID.');
+  }
+  if (!/^[A-Za-z0-9._!,-]+$/.test(value)) {
+    throw new Error('Invalid site ID.');
+  }
+  return value;
+};
+
+// Encodes a drive item path segment by segment, preserving "/" separators.
+let encodeItemPath = (path: string) => {
+  let segments = path.split('/').filter(segment => segment !== '');
+  for (let segment of segments) {
+    if (segment === '.' || segment === '..' || /[\\?#]/.test(segment)) {
+      throw new Error('Invalid item path.');
+    }
+  }
+  return segments.map(segment => `/${encodeURIComponent(segment)}`).join('');
+};
+
+// Only follow pagination/delta links on Microsoft Graph; returns a path relative to the base URL.
+let toRelativeGraphPath = (link: string) => {
+  let parsed: URL;
+  try {
+    parsed = new URL(link, `${GRAPH_ORIGIN}${GRAPH_BASE_PATH}/`);
+  } catch {
+    throw new Error('Invalid link.');
+  }
+  if (
+    parsed.origin !== GRAPH_ORIGIN ||
+    parsed.username ||
+    parsed.password ||
+    parsed.hash ||
+    !parsed.pathname.startsWith(`${GRAPH_BASE_PATH}/`)
+  ) {
+    throw new Error('Refusing to follow a link outside of Microsoft Graph.');
+  }
+  return parsed.pathname.slice(GRAPH_BASE_PATH.length) + parsed.search;
+};
+
 export class Client {
   private axios;
   private driveId?: string;
@@ -79,6 +137,7 @@ export class Client {
     this.siteId = config.siteId;
     this.axios = createAxios({
       baseURL: 'https://graph.microsoft.com/v1.0',
+      allowAbsoluteUrls: false,
       headers: {
         Authorization: `Bearer ${config.token}`
       }
@@ -87,10 +146,10 @@ export class Client {
 
   private get drivePath(): string {
     if (this.driveId) {
-      return `/drives/${this.driveId}`;
+      return `/drives/${safeSegment(this.driveId)}`;
     }
     if (this.siteId) {
-      return `/sites/${this.siteId}/drive`;
+      return `/sites/${safeSiteId(this.siteId)}/drive`;
     }
     return '/me/drive';
   }
@@ -98,19 +157,21 @@ export class Client {
   // === File/Item Operations ===
 
   async getItem(itemId: string): Promise<DriveItem> {
-    let response = await this.axios.get(`${this.drivePath}/items/${itemId}`);
+    let response = await this.axios.get(`${this.drivePath}/items/${safeSegment(itemId)}`);
     return mapDriveItem(response.data);
   }
 
   async getItemByPath(path: string): Promise<DriveItem> {
-    let encodedPath = path.startsWith('/') ? path : `/${path}`;
-    let response = await this.axios.get(`${this.drivePath}/root:${encodedPath}`);
+    let encodedPath = encodeItemPath(path);
+    let response = await this.axios.get(
+      encodedPath ? `${this.drivePath}/root:${encodedPath}` : `${this.drivePath}/root`
+    );
     return mapDriveItem(response.data);
   }
 
   async listChildren(folderId?: string): Promise<DriveItem[]> {
     let endpoint = folderId
-      ? `${this.drivePath}/items/${folderId}/children`
+      ? `${this.drivePath}/items/${safeSegment(folderId)}/children`
       : `${this.drivePath}/root/children`;
     let items: DriveItem[] = [];
     let url: string | null = endpoint;
@@ -119,7 +180,7 @@ export class Client {
       let response: any = await this.axios.get(url);
       let data: any = response.data;
       items.push(...(data.value || []).map(mapDriveItem));
-      url = data['@odata.nextLink'] || null;
+      url = data['@odata.nextLink'] ? toRelativeGraphPath(data['@odata.nextLink']) : null;
     }
 
     return items;
@@ -127,7 +188,7 @@ export class Client {
 
   async searchFiles(query: string): Promise<DriveItem[]> {
     let response = await this.axios.get(
-      `${this.drivePath}/root/search(q='${encodeURIComponent(query)}')`
+      `${this.drivePath}/root/search(q='${encodeURIComponent(query.replace(/'/g, "''"))}')`
     );
     return (response.data.value || []).map(mapDriveItem);
   }
@@ -139,7 +200,7 @@ export class Client {
     contentType: string = 'application/vnd.openxmlformats-officedocument.wordprocessingml.document'
   ): Promise<DriveItem> {
     let response = await this.axios.put(
-      `${this.drivePath}/items/${parentId}:/${fileName}:/content`,
+      `${this.drivePath}/items/${safeSegment(parentId)}:/${safeSegment(fileName)}:/content`,
       buildMicrosoftGraphUploadBody(fileName, content, contentType),
       {
         headers: { 'Content-Type': contentType }
@@ -154,9 +215,7 @@ export class Client {
     content: string,
     contentType: string = 'application/vnd.openxmlformats-officedocument.wordprocessingml.document'
   ): Promise<DriveItem> {
-    let path = folderPath.endsWith('/') ? folderPath : `${folderPath}/`;
-    let fullPath = `${path}${fileName}`;
-    let encodedPath = fullPath.startsWith('/') ? fullPath : `/${fullPath}`;
+    let encodedPath = `${encodeItemPath(folderPath)}/${safeSegment(fileName)}`;
     let response = await this.axios.put(
       `${this.drivePath}/root:${encodedPath}:/content`,
       buildMicrosoftGraphUploadBody(fileName, content, contentType),
@@ -172,7 +231,7 @@ export class Client {
     fileName: string
   ): Promise<{ uploadUrl: string }> {
     let response = await this.axios.post(
-      `${this.drivePath}/items/${parentId}:/${fileName}:/createUploadSession`,
+      `${this.drivePath}/items/${safeSegment(parentId)}:/${safeSegment(fileName)}:/createUploadSession`,
       {
         item: {
           '@microsoft.graph.conflictBehavior': 'rename',
@@ -184,7 +243,7 @@ export class Client {
   }
 
   async getDownloadUrl(itemId: string): Promise<string> {
-    let response = await this.axios.get(`${this.drivePath}/items/${itemId}`, {
+    let response = await this.axios.get(`${this.drivePath}/items/${safeSegment(itemId)}`, {
       headers: { Accept: 'application/json' }
     });
     return response.data['@microsoft.graph.downloadUrl'];
@@ -192,7 +251,7 @@ export class Client {
 
   async convertToPdf(itemId: string): Promise<string> {
     let response = await this.axios.get(
-      `${this.drivePath}/items/${itemId}/content?format=pdf`,
+      `${this.drivePath}/items/${safeSegment(itemId)}/content?format=pdf`,
       { maxRedirects: 0, validateStatus: (status: number) => status >= 200 && status < 400 }
     );
     // The API returns a 302 redirect to the download URL
@@ -206,11 +265,11 @@ export class Client {
   // === File Management ===
 
   async deleteItem(itemId: string): Promise<void> {
-    await this.axios.delete(`${this.drivePath}/items/${itemId}`);
+    await this.axios.delete(`${this.drivePath}/items/${safeSegment(itemId)}`);
   }
 
   async renameItem(itemId: string, newName: string): Promise<DriveItem> {
-    let response = await this.axios.patch(`${this.drivePath}/items/${itemId}`, {
+    let response = await this.axios.patch(`${this.drivePath}/items/${safeSegment(itemId)}`, {
       name: newName
     });
     return mapDriveItem(response.data);
@@ -223,7 +282,10 @@ export class Client {
     if (newName) {
       body.name = newName;
     }
-    let response = await this.axios.patch(`${this.drivePath}/items/${itemId}`, body);
+    let response = await this.axios.patch(
+      `${this.drivePath}/items/${safeSegment(itemId)}`,
+      body
+    );
     return mapDriveItem(response.data);
   }
 
@@ -234,14 +296,17 @@ export class Client {
     if (newName) {
       body.name = newName;
     }
-    let response = await this.axios.post(`${this.drivePath}/items/${itemId}/copy`, body);
+    let response = await this.axios.post(
+      `${this.drivePath}/items/${safeSegment(itemId)}/copy`,
+      body
+    );
     // Copy returns a Location header with the monitor URL
     return response.headers.location || response.data?.id || '';
   }
 
   async createFolder(parentId: string, folderName: string): Promise<DriveItem> {
     let endpoint = parentId
-      ? `${this.drivePath}/items/${parentId}/children`
+      ? `${this.drivePath}/items/${safeSegment(parentId)}/children`
       : `${this.drivePath}/root/children`;
     let response = await this.axios.post(endpoint, {
       name: folderName,
@@ -258,10 +323,13 @@ export class Client {
     linkType: 'view' | 'edit',
     scope: 'anonymous' | 'organization' = 'anonymous'
   ): Promise<Permission> {
-    let response = await this.axios.post(`${this.drivePath}/items/${itemId}/createLink`, {
-      type: linkType,
-      scope
-    });
+    let response = await this.axios.post(
+      `${this.drivePath}/items/${safeSegment(itemId)}/createLink`,
+      {
+        type: linkType,
+        scope
+      }
+    );
     let perm = response.data;
     return {
       permissionId: perm.id,
@@ -282,13 +350,16 @@ export class Client {
     roles: string[],
     message?: string
   ): Promise<Permission[]> {
-    let response = await this.axios.post(`${this.drivePath}/items/${itemId}/invite`, {
-      recipients: [{ email }],
-      roles,
-      requireSignIn: true,
-      sendInvitation: true,
-      message: message || undefined
-    });
+    let response = await this.axios.post(
+      `${this.drivePath}/items/${safeSegment(itemId)}/invite`,
+      {
+        recipients: [{ email }],
+        roles,
+        requireSignIn: true,
+        sendInvitation: true,
+        message: message || undefined
+      }
+    );
     return (response.data.value || []).map((perm: any) => ({
       permissionId: perm.id,
       roles: perm.roles || [],
@@ -302,7 +373,9 @@ export class Client {
   }
 
   async listPermissions(itemId: string): Promise<Permission[]> {
-    let response = await this.axios.get(`${this.drivePath}/items/${itemId}/permissions`);
+    let response = await this.axios.get(
+      `${this.drivePath}/items/${safeSegment(itemId)}/permissions`
+    );
     return (response.data.value || []).map((perm: any) => ({
       permissionId: perm.id,
       roles: perm.roles || [],
@@ -323,13 +396,17 @@ export class Client {
   }
 
   async deletePermission(itemId: string, permissionId: string): Promise<void> {
-    await this.axios.delete(`${this.drivePath}/items/${itemId}/permissions/${permissionId}`);
+    await this.axios.delete(
+      `${this.drivePath}/items/${safeSegment(itemId)}/permissions/${safeSegment(permissionId)}`
+    );
   }
 
   // === Version History ===
 
   async listVersions(itemId: string): Promise<DriveItemVersion[]> {
-    let response = await this.axios.get(`${this.drivePath}/items/${itemId}/versions`);
+    let response = await this.axios.get(
+      `${this.drivePath}/items/${safeSegment(itemId)}/versions`
+    );
     return (response.data.value || []).map((v: any) => ({
       versionId: v.id,
       modifiedAt: v.lastModifiedDateTime,
@@ -340,14 +417,17 @@ export class Client {
 
   async restoreVersion(itemId: string, versionId: string): Promise<void> {
     await this.axios.post(
-      `${this.drivePath}/items/${itemId}/versions/${versionId}/restoreVersion`
+      `${this.drivePath}/items/${safeSegment(itemId)}/versions/${safeSegment(versionId)}/restoreVersion`
     );
   }
 
   // === Preview ===
 
   async getPreviewUrl(itemId: string): Promise<{ getUrl: string; postUrl: string }> {
-    let response = await this.axios.post(`${this.drivePath}/items/${itemId}/preview`, {});
+    let response = await this.axios.post(
+      `${this.drivePath}/items/${safeSegment(itemId)}/preview`,
+      {}
+    );
     return {
       getUrl: response.data.getUrl || '',
       postUrl: response.data.postUrl || ''
@@ -357,11 +437,11 @@ export class Client {
   // === Check-In / Check-Out ===
 
   async checkOut(itemId: string): Promise<void> {
-    await this.axios.post(`${this.drivePath}/items/${itemId}/checkout`);
+    await this.axios.post(`${this.drivePath}/items/${safeSegment(itemId)}/checkout`);
   }
 
   async checkIn(itemId: string, comment?: string): Promise<void> {
-    await this.axios.post(`${this.drivePath}/items/${itemId}/checkin`, {
+    await this.axios.post(`${this.drivePath}/items/${safeSegment(itemId)}/checkin`, {
       comment: comment || ''
     });
   }
@@ -369,14 +449,16 @@ export class Client {
   // === Thumbnails ===
 
   async getThumbnails(itemId: string): Promise<any[]> {
-    let response = await this.axios.get(`${this.drivePath}/items/${itemId}/thumbnails`);
+    let response = await this.axios.get(
+      `${this.drivePath}/items/${safeSegment(itemId)}/thumbnails`
+    );
     return response.data.value || [];
   }
 
   // === Delta Query ===
 
   async getDelta(deltaLink?: string): Promise<{ items: DriveItem[]; deltaLink: string }> {
-    let url = deltaLink || `${this.drivePath}/root/delta`;
+    let url = deltaLink ? toRelativeGraphPath(deltaLink) : `${this.drivePath}/root/delta`;
     let items: DriveItem[] = [];
     let nextDeltaLink = '';
 
@@ -386,7 +468,7 @@ export class Client {
       items.push(...(data.value || []).map(mapDriveItem));
 
       if (data['@odata.nextLink']) {
-        url = data['@odata.nextLink'];
+        url = toRelativeGraphPath(data['@odata.nextLink']);
       } else {
         nextDeltaLink = data['@odata.deltaLink'] || '';
         url = '';
@@ -427,7 +509,7 @@ export class Client {
   }
 
   async deleteSubscription(subscriptionId: string): Promise<void> {
-    await this.axios.delete(`/subscriptions/${subscriptionId}`);
+    await this.axios.delete(`/subscriptions/${safeSegment(subscriptionId)}`);
   }
 
   async renewSubscription(
@@ -437,7 +519,7 @@ export class Client {
     let expirationDateTime = new Date(
       Date.now() + expirationMinutes * 60 * 1000
     ).toISOString();
-    let response = await this.axios.patch(`/subscriptions/${subscriptionId}`, {
+    let response = await this.axios.patch(`/subscriptions/${safeSegment(subscriptionId)}`, {
       expirationDateTime
     });
     let sub = response.data;

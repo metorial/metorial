@@ -1,4 +1,4 @@
-import { type AuthType, createServiceClient } from './client';
+import { type AuthType, createServiceClient, safeSegment } from './client';
 
 let BASE_URL = 'https://vpc.api.cloud.yandex.net';
 
@@ -18,7 +18,7 @@ export let listNetworks = async (
 
 export let getNetwork = async (auth: AuthType, networkId: string) => {
   let client = createServiceClient(BASE_URL, auth);
-  let response = await client.get(`/vpc/v1/networks/${networkId}`);
+  let response = await client.get(`/vpc/v1/networks/${safeSegment(networkId)}`);
   return response.data;
 };
 
@@ -38,7 +38,7 @@ export let createNetwork = async (
 
 export let deleteNetwork = async (auth: AuthType, networkId: string) => {
   let client = createServiceClient(BASE_URL, auth);
-  let response = await client.delete(`/vpc/v1/networks/${networkId}`);
+  let response = await client.delete(`/vpc/v1/networks/${safeSegment(networkId)}`);
   return response.data;
 };
 
@@ -58,7 +58,7 @@ export let listSubnets = async (
 
 export let getSubnet = async (auth: AuthType, subnetId: string) => {
   let client = createServiceClient(BASE_URL, auth);
-  let response = await client.get(`/vpc/v1/subnets/${subnetId}`);
+  let response = await client.get(`/vpc/v1/subnets/${safeSegment(subnetId)}`);
   return response.data;
 };
 
@@ -82,7 +82,7 @@ export let createSubnet = async (
 
 export let deleteSubnet = async (auth: AuthType, subnetId: string) => {
   let client = createServiceClient(BASE_URL, auth);
-  let response = await client.delete(`/vpc/v1/subnets/${subnetId}`);
+  let response = await client.delete(`/vpc/v1/subnets/${safeSegment(subnetId)}`);
   return response.data;
 };
 

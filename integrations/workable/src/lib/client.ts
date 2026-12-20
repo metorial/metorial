@@ -1,4 +1,9 @@
-import { createAuthenticatedAxios, pickDefined, requestAxiosData } from 'slates';
+import {
+  createApiServiceError,
+  createAuthenticatedAxios,
+  pickDefined,
+  requestAxiosData
+} from 'slates';
 import { workableApiError } from './errors';
 
 export class WorkableClient {
@@ -6,6 +11,13 @@ export class WorkableClient {
   private subdomain: string;
 
   constructor(config: { token: string; subdomain: string }) {
+    if (
+      typeof config.subdomain !== 'string' ||
+      !/^[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?$/i.test(config.subdomain)
+    ) {
+      throw createApiServiceError('Workable subdomain must be a single valid DNS label.');
+    }
+
     this.subdomain = config.subdomain;
     this.axios = createAuthenticatedAxios({
       baseURL: `https://${config.subdomain}.workable.com/spi/v3`,

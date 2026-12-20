@@ -15,7 +15,17 @@ export class AlgoliaClient {
   private monitoringClient: ReturnType<typeof createAuthenticatedAxios>;
 
   constructor(config: AlgoliaClientConfig) {
+    if (
+      typeof config.applicationId !== 'string' ||
+      !/^[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?$/i.test(config.applicationId)
+    ) {
+      throw createApiServiceError('Algolia application ID is invalid.');
+    }
+
     let region = config.analyticsRegion || 'us';
+    if (region !== 'us' && region !== 'de') {
+      throw createApiServiceError('Algolia analytics region must be "us" or "de".');
+    }
 
     let headers = {
       'x-algolia-application-id': config.applicationId,

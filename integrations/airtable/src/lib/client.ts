@@ -11,6 +11,28 @@ import type {
   WebhookPayloadsResponse
 } from './types';
 
+let safeSegment = (value: string) => {
+  if (
+    typeof value !== 'string' ||
+    value === '' ||
+    value === '.' ||
+    value === '..' ||
+    /[/\\?#]/.test(value)
+  ) {
+    throw airtableServiceError('Invalid identifier supplied for Airtable request path.');
+  }
+
+  return encodeURIComponent(value);
+};
+
+let safeEncodedName = (value: string) => {
+  if (typeof value !== 'string' || value === '' || value === '.' || value === '..') {
+    throw airtableServiceError('Invalid identifier supplied for Airtable request path.');
+  }
+
+  return encodeURIComponent(value);
+};
+
 export class Client {
   private api: ReturnType<typeof createAxios>;
   private contentApi: ReturnType<typeof createAxios>;
@@ -20,6 +42,7 @@ export class Client {
     this.baseId = config.baseId;
     this.api = createAxios({
       baseURL: 'https://api.airtable.com/v0',
+      allowAbsoluteUrls: false,
       headers: {
         Authorization: `Bearer ${config.token}`,
         'Content-Type': 'application/json'
@@ -27,6 +50,7 @@ export class Client {
     });
     this.contentApi = createAxios({
       baseURL: 'https://content.airtable.com/v0',
+      allowAbsoluteUrls: false,
       headers: {
         Authorization: `Bearer ${config.token}`,
         'Content-Type': 'application/json'
@@ -39,7 +63,7 @@ export class Client {
       throw airtableServiceError('baseId is required for Airtable base-specific operations.');
     }
 
-    return this.baseId;
+    return safeSegment(this.baseId);
   }
 
   private async request<T>(operation: string, run: () => Promise<{ data: T }>): Promise<T> {
@@ -95,7 +119,7 @@ export class Client {
       params.returnFieldsByFieldId = options.returnFieldsByFieldId;
 
     return await this.request('list records', () =>
-      this.api.get(`/${baseId}/${encodeURIComponent(tableIdOrName)}`, {
+      this.api.get(`/${baseId}/${safeEncodedName(tableIdOrName)}`, {
         params
       })
     );
@@ -112,7 +136,7 @@ export class Client {
       params.returnFieldsByFieldId = options.returnFieldsByFieldId;
 
     return await this.request('get record', () =>
-      this.api.get(`/${baseId}/${encodeURIComponent(tableIdOrName)}/${recordId}`, {
+      this.api.get(`/${baseId}/${safeEncodedName(tableIdOrName)}/${safeSegment(recordId)}`, {
         params
       })
     );
@@ -131,7 +155,7 @@ export class Client {
     if (options?.returnFieldsByFieldId) body.returnFieldsByFieldId = true;
 
     return await this.request('create records', () =>
-      this.api.post(`/${baseId}/${encodeURIComponent(tableIdOrName)}`, body)
+      this.api.post(`/${baseId}/${safeEncodedName(tableIdOrName)}`, body)
     );
   }
 
@@ -150,8 +174,8 @@ export class Client {
     let method = options?.method || 'PATCH';
     return await this.request('update records', () =>
       method === 'PUT'
-        ? this.api.put(`/${baseId}/${encodeURIComponent(tableIdOrName)}`, body)
-        : this.api.patch(`/${baseId}/${encodeURIComponent(tableIdOrName)}`, body)
+        ? this.api.put(`/${baseId}/${safeEncodedName(tableIdOrName)}`, body)
+        : this.api.patch(`/${baseId}/${safeEncodedName(tableIdOrName)}`, body)
     );
   }
 
@@ -176,7 +200,7 @@ export class Client {
     if (options?.returnFieldsByFieldId) body.returnFieldsByFieldId = true;
 
     return await this.request('upsert records', () =>
-      this.api.patch(`/${baseId}/${encodeURIComponent(tableIdOrName)}`, body)
+      this.api.patch(`/${baseId}/${safeEncodedName(tableIdOrName)}`, body)
     );
   }
 
@@ -189,7 +213,7 @@ export class Client {
     recordIds.forEach(id => params.append('records[]', id));
 
     return await this.request('delete records', () =>
-      this.api.delete(`/${baseId}/${encodeURIComponent(tableIdOrName)}`, { params })
+      this.api.delete(`/${baseId}/${safeEncodedName(tableIdOrName)}`, { params })
     );
   }
 
@@ -203,7 +227,7 @@ export class Client {
     let baseId = this.requireBaseId();
     return await this.request('upload attachment', () =>
       this.contentApi.post(
-        `/${baseId}/${encodeURIComponent(recordId)}/${encodeURIComponent(attachmentFieldIdOrName)}/uploadAttachment`,
+        `/${baseId}/${safeSegment(recordId)}/${safeEncodedName(attachmentFieldIdOrName)}/uploadAttachment`,
         {
           file,
           filename,
@@ -247,10 +271,7 @@ export class Client {
   ): Promise<any> {
     let baseId = this.requireBaseId();
     return await this.request('update table', () =>
-      this.api.patch(
-        `/meta/bases/${baseId}/tables/${encodeURIComponent(tableIdOrName)}`,
-        updates
-      )
+      this.api.patch(`/meta/bases/${baseId}/tables/${safeEncodedName(tableIdOrName)}`, updates)
     );
   }
 
@@ -260,10 +281,7 @@ export class Client {
   ): Promise<any> {
     let baseId = this.requireBaseId();
     return await this.request('create field', () =>
-      this.api.post(
-        `/meta/bases/${baseId}/tables/${encodeURIComponent(tableId)}/fields`,
-        field
-      )
+      this.api.post(`/meta/bases/${baseId}/tables/${safeEncodedName(tableId)}/fields`, field)
     );
   }
 
@@ -275,7 +293,7 @@ export class Client {
     let baseId = this.requireBaseId();
     return await this.request('update field', () =>
       this.api.patch(
-        `/meta/bases/${baseId}/tables/${encodeURIComponent(tableId)}/fields/${encodeURIComponent(fieldId)}`,
+        `/meta/bases/${baseId}/tables/${safeEncodedName(tableId)}/fields/${safeSegment(fieldId)}`,
         updates
       )
     );
@@ -294,9 +312,12 @@ export class Client {
     if (options?.pageSize) params.pageSize = options.pageSize;
 
     return await this.request('list comments', () =>
-      this.api.get(`/${baseId}/${encodeURIComponent(tableIdOrName)}/${recordId}/comments`, {
-        params
-      })
+      this.api.get(
+        `/${baseId}/${safeEncodedName(tableIdOrName)}/${safeSegment(recordId)}/comments`,
+        {
+          params
+        }
+      )
     );
   }
 
@@ -307,9 +328,12 @@ export class Client {
   ): Promise<AirtableComment> {
     let baseId = this.requireBaseId();
     return await this.request('create comment', () =>
-      this.api.post(`/${baseId}/${encodeURIComponent(tableIdOrName)}/${recordId}/comments`, {
-        text
-      })
+      this.api.post(
+        `/${baseId}/${safeEncodedName(tableIdOrName)}/${safeSegment(recordId)}/comments`,
+        {
+          text
+        }
+      )
     );
   }
 
@@ -322,7 +346,7 @@ export class Client {
     let baseId = this.requireBaseId();
     return await this.request('update comment', () =>
       this.api.patch(
-        `/${baseId}/${encodeURIComponent(tableIdOrName)}/${recordId}/comments/${commentId}`,
+        `/${baseId}/${safeEncodedName(tableIdOrName)}/${safeSegment(recordId)}/comments/${safeSegment(commentId)}`,
         { text }
       )
     );
@@ -336,7 +360,7 @@ export class Client {
     let baseId = this.requireBaseId();
     await this.request('delete comment', () =>
       this.api.delete(
-        `/${baseId}/${encodeURIComponent(tableIdOrName)}/${recordId}/comments/${commentId}`
+        `/${baseId}/${safeEncodedName(tableIdOrName)}/${safeSegment(recordId)}/comments/${safeSegment(commentId)}`
       )
     );
   }
@@ -373,14 +397,14 @@ export class Client {
   async deleteWebhook(webhookId: string): Promise<void> {
     let baseId = this.requireBaseId();
     await this.request('delete webhook', () =>
-      this.api.delete(`/bases/${baseId}/webhooks/${webhookId}`)
+      this.api.delete(`/bases/${baseId}/webhooks/${safeSegment(webhookId)}`)
     );
   }
 
   async refreshWebhook(webhookId: string): Promise<{ expirationTime: string }> {
     let baseId = this.requireBaseId();
     return await this.request('refresh webhook', () =>
-      this.api.post(`/bases/${baseId}/webhooks/${webhookId}/refresh`)
+      this.api.post(`/bases/${baseId}/webhooks/${safeSegment(webhookId)}/refresh`)
     );
   }
 
@@ -393,7 +417,7 @@ export class Client {
     if (cursor !== undefined) params.cursor = cursor;
 
     return await this.request('get webhook payloads', () =>
-      this.api.get(`/bases/${baseId}/webhooks/${webhookId}/payloads`, {
+      this.api.get(`/bases/${baseId}/webhooks/${safeSegment(webhookId)}/payloads`, {
         params
       })
     );
@@ -413,7 +437,7 @@ export class Client {
   async updateBaseCollaborator(userId: string, permissionLevel: string): Promise<any> {
     let baseId = this.requireBaseId();
     return await this.request('update base collaborator', () =>
-      this.api.patch(`/meta/bases/${baseId}/collaborators/${userId}`, {
+      this.api.patch(`/meta/bases/${baseId}/collaborators/${safeSegment(userId)}`, {
         permissionLevel
       })
     );
@@ -422,7 +446,7 @@ export class Client {
   async deleteBaseCollaborator(userId: string): Promise<void> {
     let baseId = this.requireBaseId();
     await this.request('delete base collaborator', () =>
-      this.api.delete(`/meta/bases/${baseId}/collaborators/${userId}`)
+      this.api.delete(`/meta/bases/${baseId}/collaborators/${safeSegment(userId)}`)
     );
   }
 

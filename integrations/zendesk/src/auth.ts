@@ -2,6 +2,16 @@ import { createAxios, SlateAuth } from '@slates/provider';
 import { z } from 'zod';
 import { zendeskApiError, zendeskServiceError } from './lib/errors';
 
+let normalizeZendeskSubdomain = (raw: string) => {
+  let subdomain = String(raw ?? '').trim();
+  if (!/^[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?$/i.test(subdomain)) {
+    throw zendeskServiceError(
+      'Zendesk subdomain must contain only letters, numbers, and hyphens (e.g. "mycompany").'
+    );
+  }
+  return subdomain;
+};
+
 export let auth = SlateAuth.create()
   .output(
     z.object({
@@ -58,7 +68,7 @@ export let auth = SlateAuth.create()
       });
 
       return {
-        url: `https://${ctx.input.subdomain}.zendesk.com/oauth/authorizations/new?${params.toString()}`,
+        url: `https://${normalizeZendeskSubdomain(ctx.input.subdomain)}.zendesk.com/oauth/authorizations/new?${params.toString()}`,
         input: ctx.input
       };
     },
@@ -70,7 +80,7 @@ export let auth = SlateAuth.create()
         let http = createAxios();
 
         let response = await http.post(
-          `https://${ctx.input.subdomain}.zendesk.com/oauth/tokens`,
+          `https://${normalizeZendeskSubdomain(ctx.input.subdomain)}.zendesk.com/oauth/tokens`,
           {
             grant_type: 'authorization_code',
             code: ctx.code,
@@ -119,7 +129,7 @@ export let auth = SlateAuth.create()
         let http = createAxios();
 
         let response = await http.post(
-          `https://${ctx.input.subdomain}.zendesk.com/oauth/tokens`,
+          `https://${normalizeZendeskSubdomain(ctx.input.subdomain)}.zendesk.com/oauth/tokens`,
           {
             grant_type: 'refresh_token',
             refresh_token: ctx.output.refreshToken,
@@ -161,7 +171,7 @@ export let auth = SlateAuth.create()
 
       try {
         let http = createAxios({
-          baseURL: `https://${ctx.input.subdomain}.zendesk.com/api/v2`,
+          baseURL: `https://${normalizeZendeskSubdomain(ctx.input.subdomain)}.zendesk.com/api/v2`,
           headers: {
             Authorization: `Bearer ${ctx.output.token}`
           }
@@ -200,6 +210,7 @@ export let auth = SlateAuth.create()
     }),
 
     getOutput: async ctx => {
+      normalizeZendeskSubdomain(ctx.input.subdomain);
       let credentials = `${ctx.input.email}/token:${ctx.input.token}`;
       let encodedToken = btoa(credentials);
 
@@ -216,7 +227,7 @@ export let auth = SlateAuth.create()
 
       try {
         let http = createAxios({
-          baseURL: `https://${ctx.input.subdomain}.zendesk.com/api/v2`,
+          baseURL: `https://${normalizeZendeskSubdomain(ctx.input.subdomain)}.zendesk.com/api/v2`,
           headers: {
             Authorization: `Basic ${ctx.output.token}`
           }

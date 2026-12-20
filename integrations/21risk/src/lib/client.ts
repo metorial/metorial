@@ -88,7 +88,10 @@ export class Client {
     }
 
     try {
-      let response = await this.axios.get<unknown>(requestUrl.toString(), { params });
+      let response = await this.axios.get<unknown>(requestUrl.toString(), {
+        allowAbsoluteUrls: true,
+        params
+      });
       if (
         isApiErrorRecord(response.data) &&
         response.data.error !== undefined &&

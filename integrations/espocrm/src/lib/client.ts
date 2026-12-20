@@ -41,6 +41,20 @@ export interface ListResponse {
   total: number;
 }
 
+let safeSegment = (value: string) => {
+  if (
+    typeof value !== 'string' ||
+    value === '' ||
+    value === '.' ||
+    value === '..' ||
+    /[/\\?#]/.test(value)
+  ) {
+    throw createApiServiceError('Invalid identifier supplied for EspoCRM request path.');
+  }
+
+  return encodeURIComponent(value);
+};
+
 export class Client {
   private http: ReturnType<typeof createAxios>;
   private authConfig: AuthConfig;
@@ -59,6 +73,7 @@ export class Client {
 
     this.http = createAxios({
       baseURL: `${siteUrl}/api/v1`,
+      allowAbsoluteUrls: false,
       headers: {
         'Content-Type': 'application/json'
       }
@@ -100,7 +115,7 @@ export class Client {
     entityType: string,
     data: Record<string, any>
   ): Promise<Record<string, any>> {
-    let response = await this.http.post(`/${entityType}`, data);
+    let response = await this.http.post(`/${safeSegment(entityType)}`, data);
     return response.data;
   }
 
@@ -113,7 +128,10 @@ export class Client {
     if (select && select.length > 0) {
       params.select = select.join(',');
     }
-    let response = await this.http.get(`/${entityType}/${recordId}`, { params });
+    let response = await this.http.get(
+      `/${safeSegment(entityType)}/${safeSegment(recordId)}`,
+      { params }
+    );
     return response.data;
   }
 
@@ -122,16 +140,19 @@ export class Client {
     recordId: string,
     data: Record<string, any>
   ): Promise<Record<string, any>> {
-    let response = await this.http.put(`/${entityType}/${recordId}`, data);
+    let response = await this.http.put(
+      `/${safeSegment(entityType)}/${safeSegment(recordId)}`,
+      data
+    );
     return response.data;
   }
 
   async deleteRecord(entityType: string, recordId: string): Promise<void> {
-    await this.http.delete(`/${entityType}/${recordId}`);
+    await this.http.delete(`/${safeSegment(entityType)}/${safeSegment(recordId)}`);
   }
 
   async listRecords(entityType: string, params: ListParams = {}): Promise<ListResponse> {
-    let response = await this.http.get(`/${entityType}`, {
+    let response = await this.http.get(`/${safeSegment(entityType)}`, {
       params: { searchParams: JSON.stringify(pickDefined(params)) }
     });
     return {
@@ -146,9 +167,12 @@ export class Client {
     linkName: string,
     params: ListParams = {}
   ): Promise<ListResponse> {
-    let response = await this.http.get(`/${entityType}/${recordId}/${linkName}`, {
-      params: { searchParams: JSON.stringify(pickDefined(params)) }
-    });
+    let response = await this.http.get(
+      `/${safeSegment(entityType)}/${safeSegment(recordId)}/${safeSegment(linkName)}`,
+      {
+        params: { searchParams: JSON.stringify(pickDefined(params)) }
+      }
+    );
     return {
       list: response.data.list || [],
       total: response.data.total ?? 0
@@ -161,7 +185,10 @@ export class Client {
     linkName: string,
     relatedRecordId: string
   ): Promise<void> {
-    await this.http.post(`/${entityType}/${recordId}/${linkName}`, { id: relatedRecordId });
+    await this.http.post(
+      `/${safeSegment(entityType)}/${safeSegment(recordId)}/${safeSegment(linkName)}`,
+      { id: relatedRecordId }
+    );
   }
 
   async unlinkRecord(
@@ -170,9 +197,12 @@ export class Client {
     linkName: string,
     relatedRecordId: string
   ): Promise<void> {
-    await this.http.delete(`/${entityType}/${recordId}/${linkName}`, {
-      data: { id: relatedRecordId }
-    });
+    await this.http.delete(
+      `/${safeSegment(entityType)}/${safeSegment(recordId)}/${safeSegment(linkName)}`,
+      {
+        data: { id: relatedRecordId }
+      }
+    );
   }
 
   async convertLead(
@@ -210,7 +240,7 @@ export class Client {
   }): Promise<ListResponse> {
     let path =
       params.entityType && params.recordId
-        ? `/${params.entityType}/${params.recordId}/stream`
+        ? `/${safeSegment(params.entityType)}/${safeSegment(params.recordId)}/stream`
         : '/Stream';
     let response = await this.http.get(path, {
       params: pickDefined({ offset: params.offset, maxSize: params.maxSize })
@@ -241,12 +271,12 @@ export class Client {
   }
 
   async getAttachment(attachmentId: string): Promise<Record<string, any>> {
-    let response = await this.http.get(`/Attachment/${attachmentId}`);
+    let response = await this.http.get(`/Attachment/${safeSegment(attachmentId)}`);
     return response.data;
   }
 
   async deleteAttachment(attachmentId: string): Promise<void> {
-    await this.http.delete(`/Attachment/${attachmentId}`);
+    await this.http.delete(`/Attachment/${safeSegment(attachmentId)}`);
   }
 
   getAttachmentDownload(attachmentId: string): {
@@ -258,7 +288,7 @@ export class Client {
         ? { 'Espo-Authorization': this.authConfig.token }
         : { 'X-Api-Key': this.authConfig.token };
     return {
-      url: `${this.siteUrl}/api/v1/Attachment/file/${encodeURIComponent(attachmentId)}`,
+      url: `${this.siteUrl}/api/v1/Attachment/file/${safeSegment(attachmentId)}`,
       headers
     };
   }
@@ -267,7 +297,7 @@ export class Client {
     attachmentId: string
   ): Promise<{ content: ArrayBuffer; mimeType?: string }> {
     let response = await this.http.get<ArrayBuffer>(
-      `/Attachment/file/${encodeURIComponent(attachmentId)}`,
+      `/Attachment/file/${safeSegment(attachmentId)}`,
       {
         responseType: 'arraybuffer'
       }
@@ -311,6 +341,6 @@ export class Client {
   }
 
   async deleteWebhook(webhookId: string): Promise<void> {
-    await this.http.delete(`/Webhook/${webhookId}`);
+    await this.http.delete(`/Webhook/${safeSegment(webhookId)}`);
   }
 }

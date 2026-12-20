@@ -702,6 +702,7 @@ export class SimpleroClient {
     }
     if (params?.query !== undefined) query.q = params.query;
     let response = await this.axios.get('https://simplero.com/api/v2/segments', {
+      allowAbsoluteUrls: true,
       params: query
     });
     return response.data;

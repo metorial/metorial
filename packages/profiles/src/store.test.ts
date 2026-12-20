@@ -6,6 +6,8 @@ import { createSlatesClientFromProfile } from './client';
 import { SlatesCliStore } from './store';
 
 let tempDirs: string[] = [];
+let providerModuleUrl = JSON.stringify(import.meta.resolve('@slates/provider'));
+let zodModuleUrl = JSON.stringify(import.meta.resolve('zod'));
 
 let createTempDir = async () => {
   let dir = await mkdtemp(path.join(tmpdir(), 'slates-profiles-'));
@@ -182,8 +184,8 @@ describe('@slates/profiles store', () => {
     await writeFile(
       entry,
       `
-import { Slate, SlateAuth, SlateConfig, SlateSpecification } from '@slates/provider';
-import { z } from 'zod';
+import { Slate, SlateAuth, SlateConfig, SlateSpecification } from ${providerModuleUrl};
+import { z } from ${zodModuleUrl};
 
 let config = SlateConfig.create(
   z.object({
@@ -239,8 +241,8 @@ export let provider = Slate.create({
     await writeFile(
       entry,
       `
-import { Slate, SlateAuth, SlateConfig, SlateSpecification } from '@slates/provider';
-import { z } from 'zod';
+import { Slate, SlateAuth, SlateConfig, SlateSpecification } from ${providerModuleUrl};
+import { z } from ${zodModuleUrl};
 
 let config = SlateConfig.create(z.object({})).getDefaultConfig(() => ({}));
 let auth = SlateAuth.create();
@@ -318,8 +320,8 @@ export let provider = Slate.create({
     await writeFile(
       entry,
       `
-import { Slate, SlateAuth, SlateConfig, SlateSpecification, SlateTool } from '@slates/provider';
-import { z } from 'zod';
+import { Slate, SlateAuth, SlateConfig, SlateSpecification, SlateTool } from ${providerModuleUrl};
+import { z } from ${zodModuleUrl};
 
 let config = SlateConfig.create(z.object({})).getDefaultConfig(() => ({}));
 let auth = SlateAuth.create()
@@ -426,8 +428,8 @@ export let provider = Slate.create({
     await writeFile(
       entry,
       `
-import { Slate, SlateAuth, SlateConfig, SlateSpecification, SlateTool } from '@slates/provider';
-import { z } from 'zod';
+import { Slate, SlateAuth, SlateConfig, SlateSpecification, SlateTool } from ${providerModuleUrl};
+import { z } from ${zodModuleUrl};
 
 let config = SlateConfig.create(z.object({})).getDefaultConfig(() => ({}));
 let auth = SlateAuth.create()

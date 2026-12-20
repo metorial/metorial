@@ -1,6 +1,11 @@
 import type { AxiosResponse } from 'axios';
 import { describe, expect, it } from 'vitest';
-import { createAuthenticatedAxios, requestAxios, requestAxiosData } from './index';
+import {
+  createAuthenticatedAxios,
+  createAxios,
+  requestAxios,
+  requestAxiosData
+} from './index';
 
 describe('createAuthenticatedAxios', () => {
   it('sets auth and JSON headers while preserving caller headers', () => {
@@ -31,6 +36,39 @@ describe('createAuthenticatedAxios', () => {
 
     expect(client.defaults.headers['X-API-Key']).toBe('secret');
     expect(client.defaults.headers['Content-Type']).toBeUndefined();
+  });
+});
+
+describe('allowAbsoluteUrls defaults', () => {
+  it('disables absolute URLs when baseURL is set', () => {
+    let client = createAxios({ baseURL: 'https://example.test' });
+    expect(client.defaults.allowAbsoluteUrls).toBe(false);
+  });
+
+  it('disables absolute URLs for authenticated clients with baseURL', () => {
+    let client = createAuthenticatedAxios({
+      baseURL: 'https://example.test',
+      authHeader: { value: 'Bearer token' }
+    });
+    expect(client.defaults.allowAbsoluteUrls).toBe(false);
+  });
+
+  it('defaults to false when allowAbsoluteUrls is explicitly undefined', () => {
+    let client = createAxios({
+      baseURL: 'https://example.test',
+      allowAbsoluteUrls: undefined
+    });
+    expect(client.defaults.allowAbsoluteUrls).toBe(false);
+  });
+
+  it('preserves explicit allowAbsoluteUrls: true', () => {
+    let client = createAxios({ baseURL: 'https://example.test', allowAbsoluteUrls: true });
+    expect(client.defaults.allowAbsoluteUrls).toBe(true);
+  });
+
+  it('leaves allowAbsoluteUrls undefined without baseURL', () => {
+    let client = createAxios();
+    expect(client.defaults.allowAbsoluteUrls).toBeUndefined();
   });
 });
 

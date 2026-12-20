@@ -181,14 +181,20 @@ export class AppDragClient {
     if (opts.method.toUpperCase() === 'GET') {
       return requestAxiosData(
         'execute API function',
-        () => this.axios.get(url, { params: authData }),
+        () => this.axios.get(url, { allowAbsoluteUrls: true, params: authData }),
         this.mapError
       );
     } else {
       let body = new URLSearchParams(authData).toString();
       return requestAxiosData(
         'execute API function',
-        () => this.axios({ method: opts.method.toUpperCase(), url, data: body }),
+        () =>
+          this.axios({
+            method: opts.method.toUpperCase(),
+            url,
+            data: body,
+            allowAbsoluteUrls: true
+          }),
         this.mapError
       );
     }

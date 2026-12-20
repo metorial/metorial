@@ -13,16 +13,39 @@ let REST_URLS: Record<string, string> = {
 
 let BRAINTREE_VERSION = '2024-09-01';
 
+export let safeSegment = (value: string | number) => {
+  let segment = String(value);
+  if (!segment || segment === '.' || segment === '..' || /[/\\?#]/.test(segment)) {
+    throw new Error(`Invalid path segment: ${JSON.stringify(segment)}`);
+  }
+  return encodeURIComponent(segment);
+};
+
+let safePath = (path: string) => {
+  if (!path.startsWith('/')) throw new Error('Invalid request path');
+  for (let segment of path.slice(1).split('/')) {
+    let decoded = segment.toLowerCase().replace(/%2e/g, '.');
+    if (
+      !segment ||
+      decoded === '.' ||
+      decoded === '..' ||
+      /[\\?#]/.test(segment) ||
+      /%2f|%5c|%3f|%23/i.test(segment)
+    ) {
+      throw new Error(`Invalid request path: ${JSON.stringify(path)}`);
+    }
+  }
+  return path;
+};
+
 export class BraintreeGraphQLClient {
   private http: ReturnType<typeof createAxios>;
 
-  constructor(params: {
-    token: string;
-    environment: string;
-  }) {
+  constructor(params: { token: string; environment: string }) {
     let baseURL = GRAPHQL_URLS[params.environment] || GRAPHQL_URLS.production;
     this.http = createAxios({
       baseURL,
+      allowAbsoluteUrls: false,
       headers: {
         Authorization: `Basic ${params.token}`,
         'Braintree-Version': BRAINTREE_VERSION,
@@ -59,15 +82,12 @@ export class BraintreeRestClient {
   private http: ReturnType<typeof createAxios>;
   private merchantPath: string;
 
-  constructor(params: {
-    token: string;
-    merchantId: string;
-    environment: string;
-  }) {
+  constructor(params: { token: string; merchantId: string; environment: string }) {
     let baseURL = REST_URLS[params.environment] || REST_URLS.production;
-    this.merchantPath = `/merchants/${params.merchantId}`;
+    this.merchantPath = `/merchants/${safeSegment(params.merchantId)}`;
     this.http = createAxios({
       baseURL,
+      allowAbsoluteUrls: false,
       headers: {
         Authorization: `Basic ${params.token}`,
         'Content-Type': 'application/xml',
@@ -79,7 +99,7 @@ export class BraintreeRestClient {
 
   async get(path: string): Promise<string> {
     try {
-      let response = await this.http.get(`${this.merchantPath}${path}`, {
+      let response = await this.http.get(`${this.merchantPath}${safePath(path)}`, {
         responseType: 'text'
       });
       return response.data;
@@ -90,7 +110,7 @@ export class BraintreeRestClient {
 
   async post(path: string, body: string): Promise<string> {
     try {
-      let response = await this.http.post(`${this.merchantPath}${path}`, body, {
+      let response = await this.http.post(`${this.merchantPath}${safePath(path)}`, body, {
         responseType: 'text'
       });
       return response.data;
@@ -101,7 +121,7 @@ export class BraintreeRestClient {
 
   async put(path: string, body: string): Promise<string> {
     try {
-      let response = await this.http.put(`${this.merchantPath}${path}`, body, {
+      let response = await this.http.put(`${this.merchantPath}${safePath(path)}`, body, {
         responseType: 'text'
       });
       return response.data;
@@ -112,7 +132,7 @@ export class BraintreeRestClient {
 
   async delete(path: string): Promise<string> {
     try {
-      let response = await this.http.delete(`${this.merchantPath}${path}`, {
+      let response = await this.http.delete(`${this.merchantPath}${safePath(path)}`, {
         responseType: 'text'
       });
       return response.data;

@@ -59,7 +59,7 @@ export class Client {
           'Invalid search page URL. Use nextCursor from search_stories for the Shortcut API.'
         );
       }
-      let response = await this.http.get(nextUrl.toString());
+      let response = await this.http.get(nextUrl.toString(), { allowAbsoluteUrls: true });
       return response.data;
     }
     if (next) params.next = next;

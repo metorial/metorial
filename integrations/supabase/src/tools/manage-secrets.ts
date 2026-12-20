@@ -16,6 +16,10 @@ export let manageSecrets = SlateTool.create(spec, {
     z.object({
       projectRef: z
         .string()
+        .regex(
+          /^[a-z0-9]{20}$/,
+          'projectRef must be a 20-character lowercase alphanumeric project reference'
+        )
         .optional()
         .describe('Project reference ID (uses config.projectRef if not provided)'),
       action: z.enum(['list', 'create', 'delete']).describe('Action to perform'),

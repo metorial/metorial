@@ -49,6 +49,7 @@ export class GoogleIdentityClient {
   constructor(config: { token: string }) {
     this.http = createAuthenticatedAxios({
       baseURL: 'https://www.googleapis.com/oauth2/v2',
+      allowAbsoluteUrls: false,
       authHeader: { value: `Bearer ${config.token}` }
     });
   }

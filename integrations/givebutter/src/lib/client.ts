@@ -351,6 +351,7 @@ export class Client {
 
   async getAccount(): Promise<any> {
     let response = await this.ax.get('https://api.givebutter.com/sso/v1/account', {
+      allowAbsoluteUrls: true,
       headers: this.headers
     });
     return response.data;

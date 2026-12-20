@@ -1,12 +1,26 @@
 import axios, { type AxiosInstance } from 'axios';
 import { buildApiServiceError } from 'slates';
 
+let safeSegment = (value: string) => {
+  if (
+    typeof value !== 'string' ||
+    value === '' ||
+    value === '.' ||
+    value === '..' ||
+    /[/\\?#]/.test(value)
+  ) {
+    throw new Error('Invalid path segment.');
+  }
+  return encodeURIComponent(value);
+};
+
 export class ClassroomClient {
   private http: AxiosInstance;
 
   constructor(config: { token: string }) {
     this.http = axios.create({
       baseURL: 'https://classroom.googleapis.com/v1',
+      allowAbsoluteUrls: false,
       headers: {
         Authorization: `Bearer ${config.token}`,
         'Content-Type': 'application/json'
@@ -43,7 +57,7 @@ export class ClassroomClient {
   }
 
   async getCourse(courseId: string) {
-    let response = await this.http.get(`/courses/${courseId}`);
+    let response = await this.http.get(`/courses/${safeSegment(courseId)}`);
     return response.data;
   }
 
@@ -61,34 +75,36 @@ export class ClassroomClient {
   }
 
   async updateCourse(courseId: string, course: Record<string, any>, updateMask: string) {
-    let response = await this.http.patch(`/courses/${courseId}`, course, {
+    let response = await this.http.patch(`/courses/${safeSegment(courseId)}`, course, {
       params: { updateMask }
     });
     return response.data;
   }
 
   async deleteCourse(courseId: string) {
-    let response = await this.http.delete(`/courses/${courseId}`);
+    let response = await this.http.delete(`/courses/${safeSegment(courseId)}`);
     return response.data;
   }
 
   // ── Course Aliases ──
 
   async listCourseAliases(courseId: string, pageSize?: number, pageToken?: string) {
-    let response = await this.http.get(`/courses/${courseId}/aliases`, {
+    let response = await this.http.get(`/courses/${safeSegment(courseId)}/aliases`, {
       params: { pageSize, pageToken }
     });
     return response.data;
   }
 
   async createCourseAlias(courseId: string, alias: string) {
-    let response = await this.http.post(`/courses/${courseId}/aliases`, { alias });
+    let response = await this.http.post(`/courses/${safeSegment(courseId)}/aliases`, {
+      alias
+    });
     return response.data;
   }
 
   async deleteCourseAlias(courseId: string, alias: string) {
     let response = await this.http.delete(
-      `/courses/${courseId}/aliases/${encodeURIComponent(alias)}`
+      `/courses/${safeSegment(courseId)}/aliases/${safeSegment(alias)}`
     );
     return response.data;
   }
@@ -96,38 +112,46 @@ export class ClassroomClient {
   // ── Teachers ──
 
   async listTeachers(courseId: string, pageSize?: number, pageToken?: string) {
-    let response = await this.http.get(`/courses/${courseId}/teachers`, {
+    let response = await this.http.get(`/courses/${safeSegment(courseId)}/teachers`, {
       params: { pageSize, pageToken }
     });
     return response.data;
   }
 
   async getTeacher(courseId: string, userId: string) {
-    let response = await this.http.get(`/courses/${courseId}/teachers/${userId}`);
+    let response = await this.http.get(
+      `/courses/${safeSegment(courseId)}/teachers/${safeSegment(userId)}`
+    );
     return response.data;
   }
 
   async addTeacher(courseId: string, userId: string) {
-    let response = await this.http.post(`/courses/${courseId}/teachers`, { userId });
+    let response = await this.http.post(`/courses/${safeSegment(courseId)}/teachers`, {
+      userId
+    });
     return response.data;
   }
 
   async removeTeacher(courseId: string, userId: string) {
-    let response = await this.http.delete(`/courses/${courseId}/teachers/${userId}`);
+    let response = await this.http.delete(
+      `/courses/${safeSegment(courseId)}/teachers/${safeSegment(userId)}`
+    );
     return response.data;
   }
 
   // ── Students ──
 
   async listStudents(courseId: string, pageSize?: number, pageToken?: string) {
-    let response = await this.http.get(`/courses/${courseId}/students`, {
+    let response = await this.http.get(`/courses/${safeSegment(courseId)}/students`, {
       params: { pageSize, pageToken }
     });
     return response.data;
   }
 
   async getStudent(courseId: string, userId: string) {
-    let response = await this.http.get(`/courses/${courseId}/students/${userId}`);
+    let response = await this.http.get(
+      `/courses/${safeSegment(courseId)}/students/${safeSegment(userId)}`
+    );
     return response.data;
   }
 
@@ -136,12 +160,16 @@ export class ClassroomClient {
     if (userId) body.userId = userId;
     let params: Record<string, any> = {};
     if (enrollmentCode) params.enrollmentCode = enrollmentCode;
-    let response = await this.http.post(`/courses/${courseId}/students`, body, { params });
+    let response = await this.http.post(`/courses/${safeSegment(courseId)}/students`, body, {
+      params
+    });
     return response.data;
   }
 
   async removeStudent(courseId: string, userId: string) {
-    let response = await this.http.delete(`/courses/${courseId}/students/${userId}`);
+    let response = await this.http.delete(
+      `/courses/${safeSegment(courseId)}/students/${safeSegment(userId)}`
+    );
     return response.data;
   }
 
@@ -163,12 +191,12 @@ export class ClassroomClient {
   }
 
   async deleteInvitation(invitationId: string) {
-    let response = await this.http.delete(`/invitations/${invitationId}`);
+    let response = await this.http.delete(`/invitations/${safeSegment(invitationId)}`);
     return response.data;
   }
 
   async acceptInvitation(invitationId: string) {
-    let response = await this.http.post(`/invitations/${invitationId}:accept`);
+    let response = await this.http.post(`/invitations/${safeSegment(invitationId)}:accept`);
     return response.data;
   }
 
@@ -183,17 +211,24 @@ export class ClassroomClient {
       pageToken?: string;
     }
   ) {
-    let response = await this.http.get(`/courses/${courseId}/courseWork`, { params });
+    let response = await this.http.get(`/courses/${safeSegment(courseId)}/courseWork`, {
+      params
+    });
     return response.data;
   }
 
   async getCourseWork(courseId: string, courseWorkId: string) {
-    let response = await this.http.get(`/courses/${courseId}/courseWork/${courseWorkId}`);
+    let response = await this.http.get(
+      `/courses/${safeSegment(courseId)}/courseWork/${safeSegment(courseWorkId)}`
+    );
     return response.data;
   }
 
   async createCourseWork(courseId: string, courseWork: Record<string, any>) {
-    let response = await this.http.post(`/courses/${courseId}/courseWork`, courseWork);
+    let response = await this.http.post(
+      `/courses/${safeSegment(courseId)}/courseWork`,
+      courseWork
+    );
     return response.data;
   }
 
@@ -204,7 +239,7 @@ export class ClassroomClient {
     updateMask: string
   ) {
     let response = await this.http.patch(
-      `/courses/${courseId}/courseWork/${courseWorkId}`,
+      `/courses/${safeSegment(courseId)}/courseWork/${safeSegment(courseWorkId)}`,
       courseWork,
       {
         params: { updateMask }
@@ -214,7 +249,9 @@ export class ClassroomClient {
   }
 
   async deleteCourseWork(courseId: string, courseWorkId: string) {
-    let response = await this.http.delete(`/courses/${courseId}/courseWork/${courseWorkId}`);
+    let response = await this.http.delete(
+      `/courses/${safeSegment(courseId)}/courseWork/${safeSegment(courseWorkId)}`
+    );
     return response.data;
   }
 
@@ -232,7 +269,7 @@ export class ClassroomClient {
     }
   ) {
     let response = await this.http.get(
-      `/courses/${courseId}/courseWork/${courseWorkId}/studentSubmissions`,
+      `/courses/${safeSegment(courseId)}/courseWork/${safeSegment(courseWorkId)}/studentSubmissions`,
       { params }
     );
     return response.data;
@@ -240,7 +277,7 @@ export class ClassroomClient {
 
   async getStudentSubmission(courseId: string, courseWorkId: string, submissionId: string) {
     let response = await this.http.get(
-      `/courses/${courseId}/courseWork/${courseWorkId}/studentSubmissions/${submissionId}`
+      `/courses/${safeSegment(courseId)}/courseWork/${safeSegment(courseWorkId)}/studentSubmissions/${safeSegment(submissionId)}`
     );
     return response.data;
   }
@@ -253,7 +290,7 @@ export class ClassroomClient {
     updateMask: string
   ) {
     let response = await this.http.patch(
-      `/courses/${courseId}/courseWork/${courseWorkId}/studentSubmissions/${submissionId}`,
+      `/courses/${safeSegment(courseId)}/courseWork/${safeSegment(courseWorkId)}/studentSubmissions/${safeSegment(submissionId)}`,
       submission,
       { params: { updateMask } }
     );
@@ -262,14 +299,14 @@ export class ClassroomClient {
 
   async turnInStudentSubmission(courseId: string, courseWorkId: string, submissionId: string) {
     let response = await this.http.post(
-      `/courses/${courseId}/courseWork/${courseWorkId}/studentSubmissions/${submissionId}:turnIn`
+      `/courses/${safeSegment(courseId)}/courseWork/${safeSegment(courseWorkId)}/studentSubmissions/${safeSegment(submissionId)}:turnIn`
     );
     return response.data;
   }
 
   async returnStudentSubmission(courseId: string, courseWorkId: string, submissionId: string) {
     let response = await this.http.post(
-      `/courses/${courseId}/courseWork/${courseWorkId}/studentSubmissions/${submissionId}:return`
+      `/courses/${safeSegment(courseId)}/courseWork/${safeSegment(courseWorkId)}/studentSubmissions/${safeSegment(submissionId)}:return`
     );
     return response.data;
   }
@@ -280,7 +317,7 @@ export class ClassroomClient {
     submissionId: string
   ) {
     let response = await this.http.post(
-      `/courses/${courseId}/courseWork/${courseWorkId}/studentSubmissions/${submissionId}:reclaim`
+      `/courses/${safeSegment(courseId)}/courseWork/${safeSegment(courseWorkId)}/studentSubmissions/${safeSegment(submissionId)}:reclaim`
     );
     return response.data;
   }
@@ -296,19 +333,25 @@ export class ClassroomClient {
       pageToken?: string;
     }
   ) {
-    let response = await this.http.get(`/courses/${courseId}/courseWorkMaterials`, { params });
+    let response = await this.http.get(
+      `/courses/${safeSegment(courseId)}/courseWorkMaterials`,
+      { params }
+    );
     return response.data;
   }
 
   async getCourseWorkMaterial(courseId: string, materialId: string) {
     let response = await this.http.get(
-      `/courses/${courseId}/courseWorkMaterials/${materialId}`
+      `/courses/${safeSegment(courseId)}/courseWorkMaterials/${safeSegment(materialId)}`
     );
     return response.data;
   }
 
   async createCourseWorkMaterial(courseId: string, material: Record<string, any>) {
-    let response = await this.http.post(`/courses/${courseId}/courseWorkMaterials`, material);
+    let response = await this.http.post(
+      `/courses/${safeSegment(courseId)}/courseWorkMaterials`,
+      material
+    );
     return response.data;
   }
 
@@ -319,7 +362,7 @@ export class ClassroomClient {
     updateMask: string
   ) {
     let response = await this.http.patch(
-      `/courses/${courseId}/courseWorkMaterials/${materialId}`,
+      `/courses/${safeSegment(courseId)}/courseWorkMaterials/${safeSegment(materialId)}`,
       material,
       { params: { updateMask } }
     );
@@ -328,7 +371,7 @@ export class ClassroomClient {
 
   async deleteCourseWorkMaterial(courseId: string, materialId: string) {
     let response = await this.http.delete(
-      `/courses/${courseId}/courseWorkMaterials/${materialId}`
+      `/courses/${safeSegment(courseId)}/courseWorkMaterials/${safeSegment(materialId)}`
     );
     return response.data;
   }
@@ -344,17 +387,24 @@ export class ClassroomClient {
       pageToken?: string;
     }
   ) {
-    let response = await this.http.get(`/courses/${courseId}/announcements`, { params });
+    let response = await this.http.get(`/courses/${safeSegment(courseId)}/announcements`, {
+      params
+    });
     return response.data;
   }
 
   async getAnnouncement(courseId: string, announcementId: string) {
-    let response = await this.http.get(`/courses/${courseId}/announcements/${announcementId}`);
+    let response = await this.http.get(
+      `/courses/${safeSegment(courseId)}/announcements/${safeSegment(announcementId)}`
+    );
     return response.data;
   }
 
   async createAnnouncement(courseId: string, announcement: Record<string, any>) {
-    let response = await this.http.post(`/courses/${courseId}/announcements`, announcement);
+    let response = await this.http.post(
+      `/courses/${safeSegment(courseId)}/announcements`,
+      announcement
+    );
     return response.data;
   }
 
@@ -365,7 +415,7 @@ export class ClassroomClient {
     updateMask: string
   ) {
     let response = await this.http.patch(
-      `/courses/${courseId}/announcements/${announcementId}`,
+      `/courses/${safeSegment(courseId)}/announcements/${safeSegment(announcementId)}`,
       announcement,
       { params: { updateMask } }
     );
@@ -374,7 +424,7 @@ export class ClassroomClient {
 
   async deleteAnnouncement(courseId: string, announcementId: string) {
     let response = await this.http.delete(
-      `/courses/${courseId}/announcements/${announcementId}`
+      `/courses/${safeSegment(courseId)}/announcements/${safeSegment(announcementId)}`
     );
     return response.data;
   }
@@ -382,25 +432,27 @@ export class ClassroomClient {
   // ── Topics ──
 
   async listTopics(courseId: string, pageSize?: number, pageToken?: string) {
-    let response = await this.http.get(`/courses/${courseId}/topics`, {
+    let response = await this.http.get(`/courses/${safeSegment(courseId)}/topics`, {
       params: { pageSize, pageToken }
     });
     return response.data;
   }
 
   async getTopic(courseId: string, topicId: string) {
-    let response = await this.http.get(`/courses/${courseId}/topics/${topicId}`);
+    let response = await this.http.get(
+      `/courses/${safeSegment(courseId)}/topics/${safeSegment(topicId)}`
+    );
     return response.data;
   }
 
   async createTopic(courseId: string, name: string) {
-    let response = await this.http.post(`/courses/${courseId}/topics`, { name });
+    let response = await this.http.post(`/courses/${safeSegment(courseId)}/topics`, { name });
     return response.data;
   }
 
   async updateTopic(courseId: string, topicId: string, name: string) {
     let response = await this.http.patch(
-      `/courses/${courseId}/topics/${topicId}`,
+      `/courses/${safeSegment(courseId)}/topics/${safeSegment(topicId)}`,
       { name },
       { params: { updateMask: 'name' } }
     );
@@ -408,7 +460,9 @@ export class ClassroomClient {
   }
 
   async deleteTopic(courseId: string, topicId: string) {
-    let response = await this.http.delete(`/courses/${courseId}/topics/${topicId}`);
+    let response = await this.http.delete(
+      `/courses/${safeSegment(courseId)}/topics/${safeSegment(topicId)}`
+    );
     return response.data;
   }
 
@@ -421,7 +475,7 @@ export class ClassroomClient {
     pageToken?: string
   ) {
     let response = await this.http.get(
-      `/courses/${courseId}/courseWork/${courseWorkId}/rubrics`,
+      `/courses/${safeSegment(courseId)}/courseWork/${safeSegment(courseWorkId)}/rubrics`,
       { params: { pageSize, pageToken } }
     );
     return response.data;
@@ -429,14 +483,14 @@ export class ClassroomClient {
 
   async getRubric(courseId: string, courseWorkId: string, rubricId: string) {
     let response = await this.http.get(
-      `/courses/${courseId}/courseWork/${courseWorkId}/rubrics/${rubricId}`
+      `/courses/${safeSegment(courseId)}/courseWork/${safeSegment(courseWorkId)}/rubrics/${safeSegment(rubricId)}`
     );
     return response.data;
   }
 
   async createRubric(courseId: string, courseWorkId: string, rubric: Record<string, any>) {
     let response = await this.http.post(
-      `/courses/${courseId}/courseWork/${courseWorkId}/rubrics`,
+      `/courses/${safeSegment(courseId)}/courseWork/${safeSegment(courseWorkId)}/rubrics`,
       rubric
     );
     return response.data;
@@ -450,7 +504,7 @@ export class ClassroomClient {
     updateMask: string
   ) {
     let response = await this.http.patch(
-      `/courses/${courseId}/courseWork/${courseWorkId}/rubrics/${rubricId}`,
+      `/courses/${safeSegment(courseId)}/courseWork/${safeSegment(courseWorkId)}/rubrics/${safeSegment(rubricId)}`,
       rubric,
       { params: { updateMask } }
     );
@@ -459,7 +513,7 @@ export class ClassroomClient {
 
   async deleteRubric(courseId: string, courseWorkId: string, rubricId: string) {
     let response = await this.http.delete(
-      `/courses/${courseId}/courseWork/${courseWorkId}/rubrics/${rubricId}`
+      `/courses/${safeSegment(courseId)}/courseWork/${safeSegment(courseWorkId)}/rubrics/${safeSegment(rubricId)}`
     );
     return response.data;
   }
@@ -467,20 +521,22 @@ export class ClassroomClient {
   // ── Guardians ──
 
   async listGuardians(studentId: string, pageSize?: number, pageToken?: string) {
-    let response = await this.http.get(`/userProfiles/${studentId}/guardians`, {
+    let response = await this.http.get(`/userProfiles/${safeSegment(studentId)}/guardians`, {
       params: { pageSize, pageToken }
     });
     return response.data;
   }
 
   async getGuardian(studentId: string, guardianId: string) {
-    let response = await this.http.get(`/userProfiles/${studentId}/guardians/${guardianId}`);
+    let response = await this.http.get(
+      `/userProfiles/${safeSegment(studentId)}/guardians/${safeSegment(guardianId)}`
+    );
     return response.data;
   }
 
   async deleteGuardian(studentId: string, guardianId: string) {
     let response = await this.http.delete(
-      `/userProfiles/${studentId}/guardians/${guardianId}`
+      `/userProfiles/${safeSegment(studentId)}/guardians/${safeSegment(guardianId)}`
     );
     return response.data;
   }
@@ -494,22 +550,28 @@ export class ClassroomClient {
       pageToken?: string;
     }
   ) {
-    let response = await this.http.get(`/userProfiles/${studentId}/guardianInvitations`, {
-      params
-    });
+    let response = await this.http.get(
+      `/userProfiles/${safeSegment(studentId)}/guardianInvitations`,
+      {
+        params
+      }
+    );
     return response.data;
   }
 
   async createGuardianInvitation(studentId: string, invitedEmailAddress: string) {
-    let response = await this.http.post(`/userProfiles/${studentId}/guardianInvitations`, {
-      invitedEmailAddress
-    });
+    let response = await this.http.post(
+      `/userProfiles/${safeSegment(studentId)}/guardianInvitations`,
+      {
+        invitedEmailAddress
+      }
+    );
     return response.data;
   }
 
   async patchGuardianInvitation(studentId: string, invitationId: string, state: string) {
     let response = await this.http.patch(
-      `/userProfiles/${studentId}/guardianInvitations/${invitationId}`,
+      `/userProfiles/${safeSegment(studentId)}/guardianInvitations/${safeSegment(invitationId)}`,
       { state },
       { params: { updateMask: 'state' } }
     );
@@ -519,7 +581,7 @@ export class ClassroomClient {
   // ── User Profiles ──
 
   async getUserProfile(userId: string) {
-    let response = await this.http.get(`/userProfiles/${userId}`);
+    let response = await this.http.get(`/userProfiles/${safeSegment(userId)}`);
     return response.data;
   }
 

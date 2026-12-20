@@ -1,6 +1,16 @@
 import { createAxios } from 'slates';
 import { metaAdsApiError } from './errors';
 
+let safeSegment = (value: string, label: string = 'id'): string => {
+  let text = String(value);
+  if (!text || text === '.' || text === '..' || /[\\/?#]/.test(text)) {
+    throw new Error(
+      `Invalid ${label}: must be a non-empty identifier without path or query characters.`
+    );
+  }
+  return encodeURIComponent(text);
+};
+
 export class MetaAdsClient {
   private token: string;
   private adAccountId: string;
@@ -17,6 +27,7 @@ export class MetaAdsClient {
   private get axios() {
     let axios = createAxios({
       baseURL: this.baseUrl,
+      allowAbsoluteUrls: false,
       params: {
         access_token: this.token
       }
@@ -31,7 +42,7 @@ export class MetaAdsClient {
   }
 
   private get accountPath() {
-    return `/${this.adAccountId}`;
+    return `/${safeSegment(this.adAccountId, 'adAccountId')}`;
   }
 
   // ---- Campaigns ----
@@ -56,7 +67,7 @@ export class MetaAdsClient {
   }
 
   async getCampaign(campaignId: string, fields?: string) {
-    let response = await this.axios.get(`/${campaignId}`, {
+    let response = await this.axios.get(`/${safeSegment(campaignId)}`, {
       params: {
         fields:
           fields ||
@@ -72,12 +83,12 @@ export class MetaAdsClient {
   }
 
   async updateCampaign(campaignId: string, params: Record<string, any>) {
-    let response = await this.axios.post(`/${campaignId}`, params);
+    let response = await this.axios.post(`/${safeSegment(campaignId)}`, params);
     return response.data;
   }
 
   async deleteCampaign(campaignId: string) {
-    let response = await this.axios.delete(`/${campaignId}`);
+    let response = await this.axios.delete(`/${safeSegment(campaignId)}`);
     return response.data;
   }
 
@@ -91,7 +102,7 @@ export class MetaAdsClient {
     filtering?: Array<{ field: string; operator: string; value: string }>;
   }) {
     let path = params?.campaignId
-      ? `/${params.campaignId}/adsets`
+      ? `/${safeSegment(params.campaignId)}/adsets`
       : `${this.accountPath}/adsets`;
 
     let response = await this.axios.get(path, {
@@ -108,7 +119,7 @@ export class MetaAdsClient {
   }
 
   async getAdSet(adSetId: string, fields?: string) {
-    let response = await this.axios.get(`/${adSetId}`, {
+    let response = await this.axios.get(`/${safeSegment(adSetId)}`, {
       params: {
         fields:
           fields ||
@@ -124,12 +135,12 @@ export class MetaAdsClient {
   }
 
   async updateAdSet(adSetId: string, params: Record<string, any>) {
-    let response = await this.axios.post(`/${adSetId}`, params);
+    let response = await this.axios.post(`/${safeSegment(adSetId)}`, params);
     return response.data;
   }
 
   async deleteAdSet(adSetId: string) {
-    let response = await this.axios.delete(`/${adSetId}`);
+    let response = await this.axios.delete(`/${safeSegment(adSetId)}`);
     return response.data;
   }
 
@@ -142,7 +153,9 @@ export class MetaAdsClient {
     after?: string;
     filtering?: Array<{ field: string; operator: string; value: string }>;
   }) {
-    let path = params?.adSetId ? `/${params.adSetId}/ads` : `${this.accountPath}/ads`;
+    let path = params?.adSetId
+      ? `/${safeSegment(params.adSetId)}/ads`
+      : `${this.accountPath}/ads`;
 
     let response = await this.axios.get(path, {
       params: {
@@ -158,7 +171,7 @@ export class MetaAdsClient {
   }
 
   async getAd(adId: string, fields?: string) {
-    let response = await this.axios.get(`/${adId}`, {
+    let response = await this.axios.get(`/${safeSegment(adId)}`, {
       params: {
         fields:
           fields || 'id,name,adset_id,campaign_id,status,creative,created_time,updated_time'
@@ -173,12 +186,12 @@ export class MetaAdsClient {
   }
 
   async updateAd(adId: string, params: Record<string, any>) {
-    let response = await this.axios.post(`/${adId}`, params);
+    let response = await this.axios.post(`/${safeSegment(adId)}`, params);
     return response.data;
   }
 
   async deleteAd(adId: string) {
-    let response = await this.axios.delete(`/${adId}`);
+    let response = await this.axios.delete(`/${safeSegment(adId)}`);
     return response.data;
   }
 
@@ -198,7 +211,7 @@ export class MetaAdsClient {
   }
 
   async getAdCreative(creativeId: string, fields?: string) {
-    let response = await this.axios.get(`/${creativeId}`, {
+    let response = await this.axios.get(`/${safeSegment(creativeId)}`, {
       params: {
         fields:
           fields ||
@@ -244,7 +257,9 @@ export class MetaAdsClient {
     if (params.timeIncrement) requestParams.time_increment = params.timeIncrement;
     if (params.filtering) requestParams.filtering = JSON.stringify(params.filtering);
 
-    let response = await this.axios.get(`/${objectId}/insights`, { params: requestParams });
+    let response = await this.axios.get(`/${safeSegment(objectId)}/insights`, {
+      params: requestParams
+    });
     return response.data;
   }
 
@@ -264,7 +279,7 @@ export class MetaAdsClient {
   }
 
   async getCustomAudience(audienceId: string, fields?: string) {
-    let response = await this.axios.get(`/${audienceId}`, {
+    let response = await this.axios.get(`/${safeSegment(audienceId)}`, {
       params: {
         fields:
           fields ||
@@ -280,22 +295,24 @@ export class MetaAdsClient {
   }
 
   async updateCustomAudience(audienceId: string, params: Record<string, any>) {
-    let response = await this.axios.post(`/${audienceId}`, params);
+    let response = await this.axios.post(`/${safeSegment(audienceId)}`, params);
     return response.data;
   }
 
   async deleteCustomAudience(audienceId: string) {
-    let response = await this.axios.delete(`/${audienceId}`);
+    let response = await this.axios.delete(`/${safeSegment(audienceId)}`);
     return response.data;
   }
 
   async addUsersToCustomAudience(audienceId: string, params: Record<string, any>) {
-    let response = await this.axios.post(`/${audienceId}/users`, params);
+    let response = await this.axios.post(`/${safeSegment(audienceId)}/users`, params);
     return response.data;
   }
 
   async removeUsersFromCustomAudience(audienceId: string, params: Record<string, any>) {
-    let response = await this.axios.delete(`/${audienceId}/users`, { data: params });
+    let response = await this.axios.delete(`/${safeSegment(audienceId)}/users`, {
+      data: params
+    });
     return response.data;
   }
 
@@ -313,7 +330,7 @@ export class MetaAdsClient {
       params.test_event_code = testEventCode;
     }
 
-    let response = await this.axios.post(`/${datasetId}/events`, params);
+    let response = await this.axios.post(`/${safeSegment(datasetId)}/events`, params);
     return response.data;
   }
 
@@ -360,7 +377,7 @@ export class MetaAdsClient {
       after?: string;
     }
   ) {
-    let response = await this.axios.get(`/${pageId}/leadgen_forms`, {
+    let response = await this.axios.get(`/${safeSegment(pageId)}/leadgen_forms`, {
       params: {
         fields: params?.fields || 'id,name,status,created_time,leads_count,locale,page',
         limit: params?.limit || 25,
@@ -378,7 +395,7 @@ export class MetaAdsClient {
       after?: string;
     }
   ) {
-    let response = await this.axios.get(`/${formId}/leads`, {
+    let response = await this.axios.get(`/${safeSegment(formId)}/leads`, {
       params: {
         fields:
           params?.fields ||
@@ -391,7 +408,7 @@ export class MetaAdsClient {
   }
 
   async getLead(leadId: string, fields?: string) {
-    let response = await this.axios.get(`/${leadId}`, {
+    let response = await this.axios.get(`/${safeSegment(leadId)}`, {
       params: {
         fields:
           fields ||
@@ -418,7 +435,7 @@ export class MetaAdsClient {
     businessId: string,
     params?: { fields?: string; limit?: number; after?: string }
   ) {
-    let response = await this.axios.get(`/${businessId}/owned_product_catalogs`, {
+    let response = await this.axios.get(`/${safeSegment(businessId)}/owned_product_catalogs`, {
       params: {
         fields: params?.fields || 'id,name,product_count,vertical,is_catalog_segment',
         limit: params?.limit || 25,
@@ -437,7 +454,7 @@ export class MetaAdsClient {
       filter?: Record<string, any>;
     }
   ) {
-    let response = await this.axios.get(`/${catalogId}/products`, {
+    let response = await this.axios.get(`/${safeSegment(catalogId)}/products`, {
       params: {
         fields:
           params?.fields ||
@@ -479,12 +496,13 @@ export class MetaAdsClient {
   async subscribePageApp(pageId: string, pageAccessToken: string, subscribedFields: string[]) {
     let axiosInstance = createAxios({
       baseURL: this.baseUrl,
+      allowAbsoluteUrls: false,
       params: {
         access_token: pageAccessToken
       }
     });
 
-    let response = await axiosInstance.post(`/${pageId}/subscribed_apps`, {
+    let response = await axiosInstance.post(`/${safeSegment(pageId)}/subscribed_apps`, {
       subscribed_fields: subscribedFields.join(',')
     });
     return response.data;

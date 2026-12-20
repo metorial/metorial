@@ -1,5 +1,5 @@
 import { createAxios } from '@slates/provider';
-import { zendeskApiError } from './errors';
+import { zendeskApiError, zendeskServiceError } from './errors';
 
 export interface ZendeskClientConfig {
   subdomain: string;
@@ -7,15 +7,30 @@ export interface ZendeskClientConfig {
   tokenType?: 'bearer' | 'basic';
 }
 
+let safeSegment = (value: string | number) => {
+  let segment = String(value);
+  if (!segment || segment === '.' || segment === '..' || /[/\\?#]/.test(segment)) {
+    throw new Error(`Invalid path segment: ${JSON.stringify(segment)}`);
+  }
+  return encodeURIComponent(segment);
+};
+
+let dnsLabel = /^[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?$/i;
+
 export class ZendeskClient {
   private http: ReturnType<typeof createAxios>;
 
   constructor(config: ZendeskClientConfig) {
+    if (typeof config.subdomain !== 'string' || !dnsLabel.test(config.subdomain)) {
+      throw zendeskServiceError('Zendesk subdomain must be a single valid DNS label.');
+    }
+
     let authHeader =
       config.tokenType === 'basic' ? `Basic ${config.token}` : `Bearer ${config.token}`;
 
     this.http = createAxios({
       baseURL: `https://${config.subdomain}.zendesk.com/api/v2`,
+      allowAbsoluteUrls: false,
       headers: {
         Authorization: authHeader,
         'Content-Type': 'application/json'
@@ -48,7 +63,7 @@ export class ZendeskClient {
   }
 
   async getTicket(ticketId: string) {
-    let response = await this.http.get(`/tickets/${ticketId}.json`);
+    let response = await this.http.get(`/tickets/${safeSegment(ticketId)}.json`);
     return response.data.ticket;
   }
 
@@ -58,12 +73,12 @@ export class ZendeskClient {
   }
 
   async updateTicket(ticketId: string, ticket: Record<string, any>) {
-    let response = await this.http.put(`/tickets/${ticketId}.json`, { ticket });
+    let response = await this.http.put(`/tickets/${safeSegment(ticketId)}.json`, { ticket });
     return response.data.ticket;
   }
 
   async deleteTicket(ticketId: string) {
-    await this.http.delete(`/tickets/${ticketId}.json`);
+    await this.http.delete(`/tickets/${safeSegment(ticketId)}.json`);
   }
 
   async getTicketComments(
@@ -76,7 +91,7 @@ export class ZendeskClient {
       includeInlineImages?: boolean;
     }
   ) {
-    let response = await this.http.get(`/tickets/${ticketId}/comments.json`, {
+    let response = await this.http.get(`/tickets/${safeSegment(ticketId)}/comments.json`, {
       params: {
         page: params?.page,
         per_page: params?.perPage,
@@ -98,7 +113,7 @@ export class ZendeskClient {
   }
 
   async getUser(userId: string) {
-    let response = await this.http.get(`/users/${userId}.json`);
+    let response = await this.http.get(`/users/${safeSegment(userId)}.json`);
     return response.data.user;
   }
 
@@ -108,12 +123,12 @@ export class ZendeskClient {
   }
 
   async updateUser(userId: string, user: Record<string, any>) {
-    let response = await this.http.put(`/users/${userId}.json`, { user });
+    let response = await this.http.put(`/users/${safeSegment(userId)}.json`, { user });
     return response.data.user;
   }
 
   async deleteUser(userId: string) {
-    await this.http.delete(`/users/${userId}.json`);
+    await this.http.delete(`/users/${safeSegment(userId)}.json`);
   }
 
   async getCurrentUser() {
@@ -136,7 +151,7 @@ export class ZendeskClient {
   }
 
   async getOrganization(orgId: string) {
-    let response = await this.http.get(`/organizations/${orgId}.json`);
+    let response = await this.http.get(`/organizations/${safeSegment(orgId)}.json`);
     return response.data.organization;
   }
 
@@ -146,12 +161,14 @@ export class ZendeskClient {
   }
 
   async updateOrganization(orgId: string, organization: Record<string, any>) {
-    let response = await this.http.put(`/organizations/${orgId}.json`, { organization });
+    let response = await this.http.put(`/organizations/${safeSegment(orgId)}.json`, {
+      organization
+    });
     return response.data.organization;
   }
 
   async deleteOrganization(orgId: string) {
-    await this.http.delete(`/organizations/${orgId}.json`);
+    await this.http.delete(`/organizations/${safeSegment(orgId)}.json`);
   }
 
   // ── Search ───────────────────────────────────────────────
@@ -195,26 +212,32 @@ export class ZendeskClient {
 
   async getArticle(articleId: string, locale?: string) {
     let path = locale
-      ? `/help_center/${locale}/articles/${articleId}.json`
-      : `/help_center/articles/${articleId}.json`;
+      ? `/help_center/${safeSegment(locale)}/articles/${safeSegment(articleId)}.json`
+      : `/help_center/articles/${safeSegment(articleId)}.json`;
     let response = await this.http.get(path);
     return response.data.article;
   }
 
   async createArticle(sectionId: string, article: Record<string, any>) {
-    let response = await this.http.post(`/help_center/sections/${sectionId}/articles.json`, {
-      article
-    });
+    let response = await this.http.post(
+      `/help_center/sections/${safeSegment(sectionId)}/articles.json`,
+      {
+        article
+      }
+    );
     return response.data.article;
   }
 
   async updateArticle(articleId: string, article: Record<string, any>) {
-    let response = await this.http.put(`/help_center/articles/${articleId}.json`, { article });
+    let response = await this.http.put(
+      `/help_center/articles/${safeSegment(articleId)}.json`,
+      { article }
+    );
     return response.data.article;
   }
 
   async deleteArticle(articleId: string) {
-    await this.http.delete(`/help_center/articles/${articleId}.json`);
+    await this.http.delete(`/help_center/articles/${safeSegment(articleId)}.json`);
   }
 
   async listSections(params?: { page?: number; perPage?: number }) {
@@ -309,7 +332,7 @@ export class ZendeskClient {
   }
 
   async getViewTickets(viewId: string, params?: { page?: number; perPage?: number }) {
-    let response = await this.http.get(`/views/${viewId}/tickets.json`, {
+    let response = await this.http.get(`/views/${safeSegment(viewId)}/tickets.json`, {
       params: { page: params?.page, per_page: params?.perPage }
     });
     return response.data;
@@ -323,11 +346,11 @@ export class ZendeskClient {
   }
 
   async deleteWebhook(webhookId: string) {
-    await this.http.delete(`/webhooks/${webhookId}`);
+    await this.http.delete(`/webhooks/${safeSegment(webhookId)}`);
   }
 
   async getWebhook(webhookId: string) {
-    let response = await this.http.get(`/webhooks/${webhookId}`);
+    let response = await this.http.get(`/webhooks/${safeSegment(webhookId)}`);
     return response.data.webhook;
   }
 
@@ -377,16 +400,22 @@ export class ZendeskClient {
     customObjectKey: string,
     params?: { page?: number; perPage?: number }
   ) {
-    let response = await this.http.get(`/custom_objects/${customObjectKey}/records`, {
-      params: { 'page[size]': params?.perPage }
-    });
+    let response = await this.http.get(
+      `/custom_objects/${safeSegment(customObjectKey)}/records`,
+      {
+        params: { 'page[size]': params?.perPage }
+      }
+    );
     return response.data;
   }
 
   async createCustomObjectRecord(customObjectKey: string, record: Record<string, any>) {
-    let response = await this.http.post(`/custom_objects/${customObjectKey}/records`, {
-      custom_object_record: record
-    });
+    let response = await this.http.post(
+      `/custom_objects/${safeSegment(customObjectKey)}/records`,
+      {
+        custom_object_record: record
+      }
+    );
     return response.data.custom_object_record;
   }
 

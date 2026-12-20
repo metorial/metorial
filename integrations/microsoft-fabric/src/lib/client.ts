@@ -158,12 +158,39 @@ type FabricRunDataPipelineInput = {
   }>;
 };
 
+let fabricHostSuffixes = ['.fabric.microsoft.com', '.fabric.microsoft.us', '.fabric.azure.cn'];
+
+let validateFabricBaseUrl = (raw: string, label: string) => {
+  let url: URL;
+  try {
+    url = new URL(raw);
+  } catch {
+    throw fabricValidationError(`${label} must be a valid URL.`);
+  }
+  let hostname = url.hostname.toLowerCase();
+
+  if (url.protocol !== 'https:') {
+    throw fabricValidationError(`${label} must use https.`);
+  }
+  if (url.username || url.password) {
+    throw fabricValidationError(`${label} must not include credentials.`);
+  }
+  if (url.search || url.hash) {
+    throw fabricValidationError(`${label} must not include a query string or fragment.`);
+  }
+  if (!fabricHostSuffixes.some(suffix => hostname.endsWith(suffix))) {
+    throw fabricValidationError(`${label} must point to an official Microsoft Fabric host.`);
+  }
+
+  return raw;
+};
+
 export class FabricClient {
   private http: HttpClient;
 
   constructor(input: { token: string; config: FabricRuntimeConfig }) {
     this.http = createAxios({
-      baseURL: input.config.fabricApiBaseUrl,
+      baseURL: validateFabricBaseUrl(input.config.fabricApiBaseUrl, 'fabricApiBaseUrl'),
       headers: {
         Authorization: `Bearer ${input.token}`,
         'Content-Type': 'application/json'
@@ -473,10 +500,22 @@ export class OneLakeClient {
       'x-ms-version': '2023-11-03'
     };
 
-    this.api = createAxios({ baseURL: input.config.oneLakeApiBaseUrl, headers });
-    this.dfs = createAxios({ baseURL: input.config.oneLakeDfsBaseUrl, headers });
-    this.blob = createAxios({ baseURL: input.config.oneLakeBlobBaseUrl, headers });
-    this.table = createAxios({ baseURL: input.config.oneLakeTableBaseUrl, headers });
+    this.api = createAxios({
+      baseURL: validateFabricBaseUrl(input.config.oneLakeApiBaseUrl, 'oneLakeApiBaseUrl'),
+      headers
+    });
+    this.dfs = createAxios({
+      baseURL: validateFabricBaseUrl(input.config.oneLakeDfsBaseUrl, 'oneLakeDfsBaseUrl'),
+      headers
+    });
+    this.blob = createAxios({
+      baseURL: validateFabricBaseUrl(input.config.oneLakeBlobBaseUrl, 'oneLakeBlobBaseUrl'),
+      headers
+    });
+    this.table = createAxios({
+      baseURL: validateFabricBaseUrl(input.config.oneLakeTableBaseUrl, 'oneLakeTableBaseUrl'),
+      headers
+    });
   }
 
   private async request<T>(

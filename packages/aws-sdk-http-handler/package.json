@@ -42,6 +42,6 @@
     "@slates/tsconfig": "1.0.0-rc.1",
     "@types/node": "^20",
     "typescript": "5.8.2",
-    "vitest": "^3.1.2"
+    "vitest": "^4.1.12"
   }
 }

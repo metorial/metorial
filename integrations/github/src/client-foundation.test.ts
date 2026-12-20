@@ -90,7 +90,7 @@ describe('GitHub client shared request foundation', () => {
     expect(post).toHaveBeenCalledWith(
       'https://api.github.com/graphql',
       { query: mutation, variables },
-      { headers: { 'GraphQL-Features': 'discussions_api' } }
+      { allowAbsoluteUrls: true, headers: { 'GraphQL-Features': 'discussions_api' } }
     );
     expect(result.addDiscussionComment.comment.id).toBe('DC_kwDO123');
   });

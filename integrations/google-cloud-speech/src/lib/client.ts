@@ -1,5 +1,34 @@
 import { createAxios } from 'slates';
 
+let safeSegment = (value: string) => {
+  if (
+    typeof value !== 'string' ||
+    value === '' ||
+    value === '.' ||
+    value === '..' ||
+    /[/\\?#]/.test(value)
+  ) {
+    throw new Error('Invalid path segment.');
+  }
+  return encodeURIComponent(value);
+};
+
+let OPERATION_NAME_PATTERN =
+  /^projects\/[A-Za-z0-9_.:-]+\/locations\/[A-Za-z0-9_.-]+\/operations\/[A-Za-z0-9_.-]+$/;
+
+let validateOperationName = (operationName: string) => {
+  if (
+    typeof operationName !== 'string' ||
+    !OPERATION_NAME_PATTERN.test(operationName) ||
+    operationName.split('/').some(part => part === '.' || part === '..')
+  ) {
+    throw new Error(
+      'operationName must look like "projects/{project}/locations/{location}/operations/{operation}".'
+    );
+  }
+  return operationName;
+};
+
 export interface SpeechClientConfig {
   token: string;
   projectId: string;
@@ -16,6 +45,7 @@ export class SpeechToTextClient {
     this.region = config.region;
     this.http = createAxios({
       baseURL: 'https://speech.googleapis.com',
+      allowAbsoluteUrls: false,
       headers: {
         Authorization: `Bearer ${config.token}`,
         'Content-Type': 'application/json'
@@ -24,7 +54,7 @@ export class SpeechToTextClient {
   }
 
   private recognizerBase(region: string) {
-    return `/v2/projects/${this.projectId}/locations/${region}`;
+    return `/v2/projects/${safeSegment(this.projectId)}/locations/${safeSegment(region)}`;
   }
 
   private shouldRetryInGlobal(error: unknown) {
@@ -66,7 +96,7 @@ export class SpeechToTextClient {
   }): Promise<RecognizeResponse> {
     let recognizerId = params.recognizerId || '_';
     return await this.withLocationFallback(async region => {
-      let url = `${this.recognizerBase(region)}/recognizers/${recognizerId}:recognize`;
+      let url = `${this.recognizerBase(region)}/recognizers/${safeSegment(recognizerId)}:recognize`;
 
       let features: Record<string, unknown> = {};
       if (params.enableAutomaticPunctuation !== undefined) {
@@ -146,7 +176,7 @@ export class SpeechToTextClient {
   }): Promise<OperationResponse> {
     let recognizerId = params.recognizerId || '_';
     return await this.withLocationFallback(async region => {
-      let url = `${this.recognizerBase(region)}/recognizers/${recognizerId}:batchRecognize`;
+      let url = `${this.recognizerBase(region)}/recognizers/${safeSegment(recognizerId)}:batchRecognize`;
 
       let features: Record<string, unknown> = {};
       if (params.enableAutomaticPunctuation !== undefined) {
@@ -195,7 +225,7 @@ export class SpeechToTextClient {
   }
 
   async getOperation(operationName: string): Promise<OperationResponse> {
-    let response = await this.http.get(`/v2/${operationName}`);
+    let response = await this.http.get(`/v2/${validateOperationName(operationName)}`);
     return response.data as OperationResponse;
   }
 
@@ -267,7 +297,7 @@ export class SpeechToTextClient {
 
   async getRecognizer(recognizerId: string): Promise<RecognizerResource> {
     return await this.withLocationFallback(async region => {
-      let url = `${this.recognizerBase(region)}/recognizers/${recognizerId}`;
+      let url = `${this.recognizerBase(region)}/recognizers/${safeSegment(recognizerId)}`;
       let response = await this.http.get(url);
       return response.data as RecognizerResource;
     });
@@ -297,10 +327,10 @@ export class SpeechToTextClient {
   }): Promise<OperationResponse> {
     return await this.withLocationFallback(async region => {
       let base = this.recognizerBase(region);
-      let url = `${base}/recognizers/${params.recognizerId}`;
+      let url = `${base}/recognizers/${safeSegment(params.recognizerId)}`;
 
       let body: Record<string, unknown> = {
-        name: `${base}/recognizers/${params.recognizerId}`
+        name: `${base}/recognizers/${safeSegment(params.recognizerId)}`
       };
       let updateMaskFields: string[] = [];
 
@@ -326,7 +356,7 @@ export class SpeechToTextClient {
 
   async deleteRecognizer(recognizerId: string): Promise<OperationResponse> {
     return await this.withLocationFallback(async region => {
-      let url = `${this.recognizerBase(region)}/recognizers/${recognizerId}`;
+      let url = `${this.recognizerBase(region)}/recognizers/${safeSegment(recognizerId)}`;
       let response = await this.http.delete(url);
       return response.data as OperationResponse;
     });
@@ -339,6 +369,7 @@ export class TextToSpeechClient {
   constructor(config: { token: string }) {
     this.http = createAxios({
       baseURL: 'https://texttospeech.googleapis.com',
+      allowAbsoluteUrls: false,
       headers: {
         Authorization: `Bearer ${config.token}`,
         'Content-Type': 'application/json'

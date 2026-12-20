@@ -3,20 +3,31 @@ import { z } from 'zod';
 import { instagramApiError, instagramServiceError } from './lib/errors';
 
 let graphApi = createAxios({
-  baseURL: 'https://graph.facebook.com'
+  baseURL: 'https://graph.facebook.com',
+  allowAbsoluteUrls: false
 });
 
 let instagramApi = createAxios({
-  baseURL: 'https://api.instagram.com'
+  baseURL: 'https://api.instagram.com',
+  allowAbsoluteUrls: false
 });
 
 let instagramGraphApi = createAxios({
-  baseURL: 'https://graph.instagram.com'
+  baseURL: 'https://graph.instagram.com',
+  allowAbsoluteUrls: false
 });
 
 let facebookGraphBaseUrl = 'https://graph.facebook.com';
 let instagramGraphBaseUrl = 'https://graph.instagram.com';
 let authApiVersion = 'v21.0';
+
+let encodeGraphId = (value: unknown) => {
+  let id = typeof value === 'string' ? value.trim() : '';
+  if (!id || id === '.' || id === '..' || /[/\\?#]/.test(id)) {
+    throw instagramServiceError('Instagram user ID is invalid.');
+  }
+  return encodeURIComponent(id);
+};
 
 export let auth = SlateAuth.create()
   .output(
@@ -340,12 +351,15 @@ export let auth = SlateAuth.create()
       }
 
       try {
-        let response = await graphApi.get(`/${authApiVersion}/${ctx.output.userId}`, {
-          params: {
-            fields: 'id,username,name,profile_picture_url,followers_count,media_count',
-            access_token: ctx.output.token
+        let response = await graphApi.get(
+          `/${authApiVersion}/${encodeGraphId(ctx.output.userId)}`,
+          {
+            params: {
+              fields: 'id,username,name,profile_picture_url,followers_count,media_count',
+              access_token: ctx.output.token
+            }
           }
-        });
+        );
 
         return {
           profile: {

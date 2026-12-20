@@ -66,10 +66,16 @@ export class GoogleChatClient {
   async request<T>(url: string, options: GoogleChatRequestOptions = {}): Promise<T> {
     let { operation = 'request', ...requestOptions } = options;
     let safeUrl = resolveGoogleChatRequestUrl(url);
+    let isAbsolute = absoluteUrlPattern.test(safeUrl);
 
     return requestAxiosData<T>(
       operation,
-      () => this.http.request<T>({ url: safeUrl, ...requestOptions }),
+      () =>
+        this.http.request<T>({
+          url: safeUrl,
+          ...(isAbsolute ? { allowAbsoluteUrls: true } : {}),
+          ...requestOptions
+        }),
       googleChatApiError
     );
   }

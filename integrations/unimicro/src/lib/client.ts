@@ -48,8 +48,50 @@ let ensureTrailingSlash = (value: string) => `${trimTrailingSlash(value)}/`;
 let isRecord = (value: unknown): value is Record<string, unknown> =>
   typeof value === 'object' && value !== null && !Array.isArray(value);
 
-let endpointValue = (value: unknown) =>
-  typeof value === 'string' && value.trim() ? ensureTrailingSlash(value.trim()) : undefined;
+let officialUnimicroDomains = ['unimicro.no', 'softrig.com'];
+
+// Custom environments (partner/bank white-label hosts) may use their own domain,
+// so they only get the https/no-credentials checks. Built-in environments must
+// resolve to official Unimicro/SoftRig hosts.
+export let validateUnimicroUrl = (raw: string, label: string, allowCustomHost = false) => {
+  let url: URL;
+  try {
+    url = new URL(raw.trim());
+  } catch {
+    throw unimicroValidationError(`UniMicro ${label} must be a valid URL.`);
+  }
+  let hostname = url.hostname.toLowerCase();
+
+  if (url.protocol !== 'https:') {
+    throw unimicroValidationError(`UniMicro ${label} must use https.`);
+  }
+  if (url.username || url.password) {
+    throw unimicroValidationError(`UniMicro ${label} must not include credentials.`);
+  }
+  if (url.search || url.hash) {
+    throw unimicroValidationError(`UniMicro ${label} must not include a query or fragment.`);
+  }
+  if (!hostname || hostname.includes('..') || hostname.startsWith('.')) {
+    throw unimicroValidationError(`UniMicro ${label} must have a valid hostname.`);
+  }
+  if (
+    !allowCustomHost &&
+    !officialUnimicroDomains.some(
+      domain => hostname === domain || hostname.endsWith(`.${domain}`)
+    )
+  ) {
+    throw unimicroValidationError(
+      `UniMicro ${label} must point to an official Unimicro or SoftRig domain.`
+    );
+  }
+
+  return raw.trim();
+};
+
+let endpointValue = (value: unknown, label: string, allowCustomHost = false) =>
+  typeof value === 'string' && value.trim()
+    ? ensureTrailingSlash(validateUnimicroUrl(value, label, allowCustomHost))
+    : undefined;
 
 let baseEndpointDefaults = (config: Partial<UnimicroConfig>): UnimicroEndpoints => {
   if (config.environment === 'test' || config.environment === 'unimicro') {
@@ -57,9 +99,13 @@ let baseEndpointDefaults = (config: Partial<UnimicroConfig>): UnimicroEndpoints 
   }
 
   return {
-    appFrameworkUrl: endpointValue(config.customAppFrameworkUrl),
-    identityUrl: endpointValue(config.customIdentityUrl),
-    filesUrl: endpointValue(config.customFilesUrl)
+    appFrameworkUrl: endpointValue(
+      config.customAppFrameworkUrl,
+      'customAppFrameworkUrl',
+      true
+    ),
+    identityUrl: endpointValue(config.customIdentityUrl, 'customIdentityUrl', true),
+    filesUrl: endpointValue(config.customFilesUrl, 'customFilesUrl', true)
   };
 };
 
@@ -78,23 +124,31 @@ export let discoverUnimicroEndpoints = async (
     return defaults;
   }
 
+  let allowCustomHost = config.environment === 'custom';
+  let data: Record<string, unknown>;
+
   try {
     let response = await requestAxios<Record<string, unknown>>(
       'discover UniMicro endpoints',
       () => endpointHttp.get(`${trimTrailingSlash(defaults.appFrameworkUrl!)}/api/endpoints`),
       unimicroApiError
     );
-    let data = isRecord(response.data) ? response.data : {};
-
-    return {
-      appFrameworkUrl: endpointValue(data.AppFramework) ?? defaults.appFrameworkUrl,
-      identityUrl: endpointValue(data.Identity) ?? defaults.identityUrl,
-      filesUrl: endpointValue(data.Files) ?? defaults.filesUrl
-    };
+    data = isRecord(response.data) ? response.data : {};
   } catch (error) {
     if (defaults.identityUrl || defaults.filesUrl) return defaults;
     throw error;
   }
+
+  return {
+    appFrameworkUrl:
+      endpointValue(data.AppFramework, 'discovered AppFramework URL', allowCustomHost) ??
+      defaults.appFrameworkUrl,
+    identityUrl:
+      endpointValue(data.Identity, 'discovered Identity URL', allowCustomHost) ??
+      defaults.identityUrl,
+    filesUrl:
+      endpointValue(data.Files, 'discovered Files URL', allowCustomHost) ?? defaults.filesUrl
+  };
 };
 
 export let resolveAuthEndpoints = async (config: Partial<UnimicroConfig>) => {
@@ -121,12 +175,19 @@ export let resolveToolEndpoints = (
   auth: Partial<UnimicroAuthOutput>
 ) => {
   let defaults = baseEndpointDefaults(config);
+  let allowCustomHost = (config.environment ?? auth.environment) === 'custom';
   let appFrameworkUrl =
-    endpointValue(config.customAppFrameworkUrl) ??
-    endpointValue(auth.appFrameworkUrl) ??
+    (allowCustomHost
+      ? endpointValue(config.customAppFrameworkUrl, 'customAppFrameworkUrl', true)
+      : undefined) ??
+    endpointValue(auth.appFrameworkUrl, 'appFrameworkUrl', allowCustomHost) ??
     defaults.appFrameworkUrl;
   let filesUrl =
-    endpointValue(config.customFilesUrl) ?? endpointValue(auth.filesUrl) ?? defaults.filesUrl;
+    (allowCustomHost
+      ? endpointValue(config.customFilesUrl, 'customFilesUrl', true)
+      : undefined) ??
+    endpointValue(auth.filesUrl, 'filesUrl', allowCustomHost) ??
+    defaults.filesUrl;
 
   if (!appFrameworkUrl) {
     throw unimicroValidationError(

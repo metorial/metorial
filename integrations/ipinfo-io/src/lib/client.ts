@@ -268,7 +268,8 @@ export class Client {
     let response =
       api === 'legacy'
         ? await this.axios.get(
-            `https://ipinfo.io/${segment === 'me' ? '' : `${segment}/`}json`
+            `https://ipinfo.io/${segment === 'me' ? '' : `${segment}/`}json`,
+            { allowAbsoluteUrls: true }
           )
         : await this.axios.get(`/lookup/${segment}`);
     return this.parseResponse(ipSchema, response.data);
@@ -284,12 +285,16 @@ export class Client {
     if (!number || BigInt(number) > 4_294_967_295n) {
       throw createApiServiceError('Provide an ASN such as AS15169 or 15169.');
     }
-    let response = await this.axios.get(`https://ipinfo.io/AS${number}/json`);
+    let response = await this.axios.get(`https://ipinfo.io/AS${number}/json`, {
+      allowAbsoluteUrls: true
+    });
     return this.parseResponse(asnSchema, response.data);
   }
 
   async getAbuseContact(ip: string): Promise<AbuseContact> {
-    let response = await this.axios.get(`https://ipinfo.io/${this.ipSegment(ip)}/abuse`);
+    let response = await this.axios.get(`https://ipinfo.io/${this.ipSegment(ip)}/abuse`, {
+      allowAbsoluteUrls: true
+    });
     return this.parseResponse(abuseSchema, response.data);
   }
 
@@ -301,7 +306,8 @@ export class Client {
       );
     }
     let response = await this.axios.get(
-      `https://ipinfo.io/ranges/${encodeURIComponent(value)}`
+      `https://ipinfo.io/ranges/${encodeURIComponent(value)}`,
+      { allowAbsoluteUrls: true }
     );
     return this.parseResponse(rangesSchema, response.data);
   }
@@ -320,6 +326,7 @@ export class Client {
       throw createApiServiceError('Limit must be an integer from 1 through 1000.');
     }
     let response = await this.axios.get(`https://ipinfo.io/domains/${this.ipSegment(ip)}`, {
+      allowAbsoluteUrls: true,
       params: { page: options?.page, limit: options?.limit }
     });
     return this.parseResponse(domainsSchema, response.data);

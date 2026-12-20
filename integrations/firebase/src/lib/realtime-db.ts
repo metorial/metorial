@@ -1,6 +1,28 @@
 import { createAxios } from '@slates/provider';
 import { withFirebaseApiError } from './errors';
 
+let hasControlChars = (value: string): boolean => {
+  for (let i = 0; i < value.length; i++) {
+    let code = value.charCodeAt(i);
+    if (code <= 0x1f || code === 0x7f) return true;
+  }
+  return false;
+};
+
+let normalizeDatabasePath = (path: string): string => {
+  let trimmed = String(path ?? '').replace(/^\/+/, '');
+  if (/[?#\\]/.test(trimmed) || hasControlChars(trimmed) || trimmed.includes('://')) {
+    throw new Error(
+      'Invalid database path: must not contain ?, #, \\, control characters, or ://.'
+    );
+  }
+  let segments = trimmed.split('/').filter(segment => segment.length > 0);
+  if (segments.some(segment => segment === '.' || segment === '..')) {
+    throw new Error('Invalid database path: segments must not be "." or "..".');
+  }
+  return segments.length ? `/${segments.map(encodeURIComponent).join('/')}` : '/';
+};
+
 export class RealtimeDbClient {
   private token: string;
   private databaseUrl: string;
@@ -10,7 +32,8 @@ export class RealtimeDbClient {
     this.token = params.token;
     this.databaseUrl = params.databaseUrl.replace(/\/$/, '');
     this.axiosInstance = createAxios({
-      baseURL: this.databaseUrl
+      baseURL: this.databaseUrl,
+      allowAbsoluteUrls: false
     });
   }
 
@@ -45,7 +68,7 @@ export class RealtimeDbClient {
         typeof query.equalTo === 'string' ? `"${query.equalTo}"` : query.equalTo;
     if (query?.shallow) params.shallow = true;
 
-    let normalizedPath = path.startsWith('/') ? path : `/${path}`;
+    let normalizedPath = normalizeDatabasePath(path);
 
     let response = await withFirebaseApiError('Realtime Database get data', () =>
       this.axiosInstance.get(`${normalizedPath}.json`, {
@@ -57,7 +80,7 @@ export class RealtimeDbClient {
   }
 
   async setData(path: string, data: any): Promise<any> {
-    let normalizedPath = path.startsWith('/') ? path : `/${path}`;
+    let normalizedPath = normalizeDatabasePath(path);
 
     let response = await withFirebaseApiError('Realtime Database set data', () =>
       this.axiosInstance.put(`${normalizedPath}.json`, data, {
@@ -69,7 +92,7 @@ export class RealtimeDbClient {
   }
 
   async pushData(path: string, data: any): Promise<{ generatedKey: string }> {
-    let normalizedPath = path.startsWith('/') ? path : `/${path}`;
+    let normalizedPath = normalizeDatabasePath(path);
 
     let response = await withFirebaseApiError('Realtime Database push data', () =>
       this.axiosInstance.post(`${normalizedPath}.json`, data, {
@@ -83,7 +106,7 @@ export class RealtimeDbClient {
   }
 
   async updateData(path: string, data: Record<string, any>): Promise<any> {
-    let normalizedPath = path.startsWith('/') ? path : `/${path}`;
+    let normalizedPath = normalizeDatabasePath(path);
 
     let response = await withFirebaseApiError('Realtime Database update data', () =>
       this.axiosInstance.patch(`${normalizedPath}.json`, data, {
@@ -95,7 +118,7 @@ export class RealtimeDbClient {
   }
 
   async deleteData(path: string): Promise<void> {
-    let normalizedPath = path.startsWith('/') ? path : `/${path}`;
+    let normalizedPath = normalizeDatabasePath(path);
 
     await withFirebaseApiError('Realtime Database delete data', () =>
       this.axiosInstance.delete(`${normalizedPath}.json`, {

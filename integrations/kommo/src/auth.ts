@@ -7,6 +7,16 @@ import {
 } from 'slates';
 import { z } from 'zod';
 
+let normalizeKommoSubdomain = (raw: string | undefined) => {
+  let subdomain = String(raw ?? '').trim();
+  if (!/^[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?$/i.test(subdomain)) {
+    throw createApiServiceError(
+      'Kommo subdomain must contain only letters, numbers, and hyphens (e.g. "mycompany").'
+    );
+  }
+  return subdomain;
+};
+
 export let auth = SlateAuth.create()
   .output(
     z.object({
@@ -52,7 +62,7 @@ export let auth = SlateAuth.create()
 
     handleCallback: async ctx => {
       let http = createAuthenticatedAxios({
-        baseURL: `https://${ctx.input.subdomain}.kommo.com`,
+        baseURL: `https://${normalizeKommoSubdomain(ctx.input.subdomain)}.kommo.com`,
         errorAdapter: error =>
           buildApiServiceError(error, { providerLabel: 'Kommo', reason: 'kommo_api_error' })
       });
@@ -68,7 +78,7 @@ export let auth = SlateAuth.create()
       return {
         output: {
           ...normalizeOAuthTokenResponse(response.data, { providerLabel: 'Kommo' }),
-          subdomain: ctx.input.subdomain,
+          subdomain: normalizeKommoSubdomain(ctx.input.subdomain),
           redirectUri: ctx.redirectUri
         }
       };
@@ -94,7 +104,7 @@ export let auth = SlateAuth.create()
           'Kommo redirect URI is missing. Reconnect your account to enable token refresh.'
         );
       }
-      let subdomain = ctx.output.subdomain || ctx.input.subdomain;
+      let subdomain = normalizeKommoSubdomain(ctx.output.subdomain || ctx.input.subdomain);
       let http = createAuthenticatedAxios({
         baseURL: `https://${subdomain}.kommo.com`,
         errorAdapter: error =>
@@ -126,7 +136,7 @@ export let auth = SlateAuth.create()
       input: { subdomain: string };
       scopes: string[];
     }) => {
-      let subdomain = ctx.output.subdomain || ctx.input.subdomain;
+      let subdomain = normalizeKommoSubdomain(ctx.output.subdomain || ctx.input.subdomain);
       let http = createAuthenticatedAxios({
         baseURL: `https://${subdomain}.kommo.com/api/v4`,
         authHeader: { value: `Bearer ${ctx.output.token}` },
@@ -162,7 +172,7 @@ export let auth = SlateAuth.create()
       return {
         output: {
           token: ctx.input.token,
-          subdomain: ctx.input.subdomain
+          subdomain: normalizeKommoSubdomain(ctx.input.subdomain)
         }
       };
     },
@@ -171,8 +181,9 @@ export let auth = SlateAuth.create()
       output: { token: string; refreshToken?: string; expiresAt?: string; subdomain?: string };
       input: { token: string; subdomain: string };
     }) => {
+      let subdomain = normalizeKommoSubdomain(ctx.input.subdomain);
       let http = createAuthenticatedAxios({
-        baseURL: `https://${ctx.input.subdomain}.kommo.com/api/v4`,
+        baseURL: `https://${subdomain}.kommo.com/api/v4`,
         authHeader: { value: `Bearer ${ctx.output.token}` },
         errorAdapter: error =>
           buildApiServiceError(error, { providerLabel: 'Kommo', reason: 'kommo_api_error' })
@@ -185,7 +196,7 @@ export let auth = SlateAuth.create()
         profile: {
           id: String(account.current_user_id),
           name: `${account.name} (user ${account.current_user_id})`,
-          subdomain: ctx.input.subdomain
+          subdomain
         }
       };
     }

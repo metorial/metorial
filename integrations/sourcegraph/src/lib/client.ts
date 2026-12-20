@@ -125,12 +125,12 @@ export class Client {
       'request',
       () =>
         body === undefined
-          ? client.get(`${this.instanceUrl}${path}`, {
+          ? client.get(path, {
               params,
               headers: { Accept: 'text/event-stream' },
               responseType: 'text'
             })
-          : client.post(`${this.instanceUrl}${path}`, body),
+          : client.post(path, body),
       error => {
         if (error instanceof ServiceError) return error;
         let status: number | undefined;

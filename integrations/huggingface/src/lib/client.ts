@@ -4,11 +4,13 @@ import { huggingFaceApiError, huggingFaceServiceError } from './errors';
 export const HUB_URL = 'https://huggingface.co';
 
 let hubAxios = createAxios({
-  baseURL: HUB_URL
+  baseURL: HUB_URL,
+  allowAbsoluteUrls: false
 });
 
 let routerAxios = createAxios({
-  baseURL: 'https://router.huggingface.co'
+  baseURL: 'https://router.huggingface.co',
+  allowAbsoluteUrls: false
 });
 
 export type RepoType = 'model' | 'dataset' | 'space';
@@ -40,17 +42,26 @@ let toBuffer = (data: unknown) => {
   return Buffer.from(typeof data === 'string' ? data : JSON.stringify(data ?? ''), 'utf8');
 };
 
-let encodePath = (path: string) =>
-  path
+let assertNoDotSegments = (value: string, label: string) => {
+  if (value.split('/').some(segment => segment === '.' || segment === '..')) {
+    throw huggingFaceServiceError(`${label} must not contain "." or ".." path segments.`);
+  }
+};
+
+let encodePath = (path: string) => {
+  assertNoDotSegments(path, 'Path');
+  return path
     .split('/')
     .filter(segment => segment.length > 0)
     .map(segment => encodeURIComponent(segment))
     .join('/');
+};
 
 export let splitRepoId = (repoId: string) => {
   let parts = repoId.split('/').filter(Boolean);
   let namespace = parts[0];
   let repo = parts[1];
+  assertNoDotSegments(repoId, 'repoId');
   if (parts.length !== 2 || !namespace || !repo) {
     throw huggingFaceServiceError(
       'repoId must be a full Hugging Face repository ID in "namespace/name" format.'
@@ -82,7 +93,11 @@ let repoRoute = (prefix: string, repoId: string, ...segments: string[]) => {
 };
 
 // Revisions such as "refs/pr/1" must be sent as a single encoded path segment.
-let revisionSegment = (revision?: string) => encodeURIComponent(revision || 'main');
+let revisionSegment = (revision?: string) => {
+  let value = revision || 'main';
+  assertNoDotSegments(value, 'Revision');
+  return encodeURIComponent(value);
+};
 
 let discussionRoute = (repoType: RepoType, repoId: string, ...segments: string[]) =>
   repoRoute(repoTypePrefix(repoType), repoId, 'discussions', ...segments);
@@ -102,6 +117,7 @@ export let repoFileDownloadUrl = (
   `${repoWebUrl(repoType, repoId)}/resolve/${revisionSegment(revision)}/${encodePath(filePath)}`;
 
 let splitCollectionSlug = (slug: string) => {
+  assertNoDotSegments(slug, 'Collection slug');
   let [namespace, collectionSlug, ...rest] = slug.split('/');
   if (!namespace || !collectionSlug || rest.length > 0) {
     throw huggingFaceServiceError(
@@ -114,6 +130,11 @@ let splitCollectionSlug = (slug: string) => {
 
 let collectionRoute = (slug: string, ...segments: string[]) => {
   let { namespace, collectionSlug } = splitCollectionSlug(slug);
+  segments.forEach(segment => {
+    if (segment === '.' || segment === '..') {
+      throw huggingFaceServiceError('Collection route segments must not be "." or "..".');
+    }
+  });
   let suffix = segments
     .filter(segment => segment.length > 0)
     .map(segment => encodeURIComponent(segment))
@@ -336,7 +357,7 @@ export class HubClient {
   }): Promise<any> {
     let prefix = repoTypePrefix(params.repoType);
     let url = repoRoute(prefix, params.repoId);
-    if (params.revision) url += `/revision/${encodeURIComponent(params.revision)}`;
+    if (params.revision) url += `/revision/${revisionSegment(params.revision)}`;
 
     return await this.request('get repository info', async () =>
       hubAxios.get(url, {
@@ -479,7 +500,7 @@ export class HubClient {
       let headers = { ...this.headers(), 'Accept-Encoding': 'identity' };
       // Do not follow redirects to external CDN URLs: LFS/Xet files report their size
       // in `x-linked-size` on the Hub's own redirect response.
-      let response = await hubAxios.head(downloadUrl, {
+      let response = await hubAxios.head(downloadUrl.slice(HUB_URL.length), {
         headers,
         maxRedirects: 0,
         validateStatus: status => status >= 200 && status < 400
@@ -491,12 +512,18 @@ export class HubClient {
         let linkedSize = toSize(getResponseHeaderValue(response.headers, 'x-linked-size'));
         let location = getResponseHeaderValue(response.headers, 'location');
 
-        if (linkedSize !== undefined || !location || /^https?:\/\//i.test(location)) {
+        let isHubRelativeLocation =
+          !!location &&
+          location.startsWith('/') &&
+          !location.startsWith('//') &&
+          !location.includes('\\');
+
+        if (linkedSize !== undefined || !isHubRelativeLocation) {
           return { data: { downloadUrl, commitSha, size: linkedSize } };
         }
 
         // Regular files redirect to a Hub-hosted cache path that serves the file headers.
-        response = await hubAxios.head(location, { headers });
+        response = await hubAxios.head(location!, { headers });
         commitSha = commitSha || getResponseHeaderValue(response.headers, 'x-repo-commit');
       }
 

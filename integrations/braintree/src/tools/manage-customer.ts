@@ -1,6 +1,6 @@
 import { SlateTool } from 'slates';
 import { z } from 'zod';
-import { BraintreeRestClient } from '../lib/client';
+import { BraintreeRestClient, safeSegment } from '../lib/client';
 import { buildXml, parseXml } from '../lib/xml';
 import { spec } from '../spec';
 
@@ -113,7 +113,7 @@ export let updateCustomer = SlateTool.create(spec, {
     if (ctx.input.website !== undefined) data.website = ctx.input.website;
 
     let body = buildXml('customer', data);
-    let xml = await rest.put(`/customers/${ctx.input.customerId}`, body);
+    let xml = await rest.put(`/customers/${safeSegment(ctx.input.customerId)}`, body);
     let parsed = parseXml(xml);
     let customer = parsed.customer || parsed;
 
@@ -181,7 +181,7 @@ export let findCustomer = SlateTool.create(spec, {
       environment: ctx.config.environment
     });
 
-    let xml = await rest.get(`/customers/${ctx.input.customerId}`);
+    let xml = await rest.get(`/customers/${safeSegment(ctx.input.customerId)}`);
     let parsed = parseXml(xml);
     let customer = parsed.customer || parsed;
 
@@ -258,7 +258,7 @@ This action is irreversible.`,
       environment: ctx.config.environment
     });
 
-    await rest.delete(`/customers/${ctx.input.customerId}`);
+    await rest.delete(`/customers/${safeSegment(ctx.input.customerId)}`);
 
     return {
       output: {

@@ -128,9 +128,12 @@ export let normalizeFinOpsBaseUrl = (baseUrl: string) => {
   try {
     let url = new URL(trimmed);
 
-    if (url.protocol !== 'https:' && url.protocol !== 'http:') {
+    if (url.protocol !== 'https:') {
+      throw dynamicsFinOpsServiceError('Finance and Operations base URL must use https.');
+    }
+    if (url.username || url.password) {
       throw dynamicsFinOpsServiceError(
-        'Finance and Operations base URL must use http or https.'
+        'Finance and Operations base URL must not include credentials.'
       );
     }
 
@@ -183,10 +186,41 @@ export let createDynamicsFinOpsHttpClient = ({
 }): FinOpsHttpClient =>
   createAuthenticatedAxios({
     baseURL: `${normalizeFinOpsBaseUrl(baseUrl)}/`,
+    allowAbsoluteUrls: false,
     authHeader: {
       value: `Bearer ${assertNonEmptyString(token, 'Finance and Operations access token')}`
     }
   }) as unknown as FinOpsHttpClient;
+
+export let resolveFinOpsNextLink = (nextLink: string, baseUrl: string) => {
+  let link = assertNonEmptyString(nextLink, 'nextLink');
+  let base: URL;
+  let target: URL;
+
+  try {
+    base = new URL(`${normalizeFinOpsBaseUrl(baseUrl)}/`);
+    target = new URL(link, base);
+  } catch (error) {
+    if (error instanceof ServiceError) {
+      throw error;
+    }
+    throw dynamicsFinOpsServiceError('Finance and Operations nextLink must be a valid URL.');
+  }
+
+  if (
+    target.origin !== base.origin ||
+    !target.pathname.startsWith(base.pathname) ||
+    target.username ||
+    target.password ||
+    target.hash
+  ) {
+    throw dynamicsFinOpsServiceError(
+      'Finance and Operations nextLink must point to the configured environment.'
+    );
+  }
+
+  return target.pathname.slice(base.pathname.length) + target.search;
+};
 
 export let normalizeFinOpsLegalEntity = (legalEntity: string) =>
   assertNonEmptyString(legalEntity, 'legalEntity').toUpperCase();
@@ -689,7 +723,21 @@ export let buildFinOpsEntityPath = (
 };
 
 export let buildFinOpsDataPath = (path: string) => {
-  let cleanPath = assertNonEmptyString(path, 'path').replace(/^\/+/, '');
+  let rawPath = assertNonEmptyString(path, 'path');
+  if (
+    rawPath.startsWith('//') ||
+    rawPath.includes('://') ||
+    rawPath.includes('\\') ||
+    rawPath.includes('?') ||
+    rawPath.includes('#') ||
+    rawPath.split('/').some(segment => segment === '..')
+  ) {
+    throw dynamicsFinOpsServiceError(
+      'Finance and Operations data path must be a relative path without "..", "?", "#", "\\", or "://".'
+    );
+  }
+
+  let cleanPath = rawPath.replace(/^\/+/, '');
   return cleanPath.startsWith('data/') ? cleanPath : `data/${cleanPath}`;
 };
 
@@ -924,8 +972,14 @@ export type RecurringIntegrationMessageStatusInput = {
   messageId: string;
 };
 
-let encodePathPart = (value: string, field: string) =>
-  encodeURIComponent(assertNonEmptyString(value, field));
+let encodePathPart = (value: string, field: string) => {
+  let text = assertNonEmptyString(value, field);
+  if (text === '' || text === '.' || text === '..') {
+    throw dynamicsFinOpsServiceError(`${field} must not be empty, ".", or "..".`);
+  }
+
+  return encodeURIComponent(text);
+};
 
 export let buildRecurringIntegrationEnqueueRequest = (
   input: RecurringIntegrationEnqueueInput
@@ -1214,7 +1268,7 @@ export class DynamicsFinOpsClient {
             )
           : normalizeODataPage<T>(
               await this.request<unknown>('list next data entity records page', () =>
-                this.api.get(nextLink as string)
+                this.api.get(resolveFinOpsNextLink(nextLink as string, this.baseUrl))
               )
             );
 

@@ -184,7 +184,10 @@ export class AblyRestClient {
   ): Promise<AblyPage> {
     if (!page) validateQuery(params ?? {});
     let url = this.pageUrl(path, page ?? path);
-    let response = await this.axios.get(url, { params: page ? undefined : params });
+    let response = await this.axios.get(url, {
+      allowAbsoluteUrls: true,
+      params: page ? undefined : params
+    });
     if (!Array.isArray(response.data)) {
       throw createApiServiceError('Ably returned an invalid paginated response.');
     }

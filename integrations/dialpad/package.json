@@ -17,7 +17,7 @@
   "devDependencies": {
     "typescript": "^5",
     "@slates/test": "1.0.0-rc.31",
-    "vitest": "^3.2.4"
+    "vitest": "^4.1.12"
   },
   "version": "0.3.3"
 }

@@ -305,6 +305,14 @@ export let encodeJobPath = (fullName: string) => {
     throw jenkinsValidationError('Jenkins job full name cannot be empty.');
   }
 
+  for (let part of parts) {
+    if (part === '.' || part === '..' || /[\\?#]/.test(part)) {
+      throw jenkinsValidationError(
+        'Jenkins job full name cannot contain ".", "..", "\\", "?" or "#" path segments.'
+      );
+    }
+  }
+
   return parts.map(part => `/job/${encodeURIComponent(part)}`).join('');
 };
 
@@ -1267,6 +1275,7 @@ export class JenkinsClient {
 
     this.axios = createAxios({
       baseURL: this.baseUrl,
+      allowAbsoluteUrls: false,
       headers: {
         Accept: 'application/json',
         Authorization: `Basic ${credentials}`

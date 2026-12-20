@@ -210,6 +210,7 @@ export class Client {
       params.download = statusFilter;
     }
     let response = await this.http.get<EmailRecord[]>(this.getBatchDownloadUrl(batchId), {
+      allowAbsoluteUrls: true,
       params
     });
     return response.data;
@@ -252,7 +253,8 @@ export class Client {
 
   async getToxicityResults(jobId: string): Promise<ToxicityResultItem[]> {
     let response = await this.http.get<ToxicityResultItem[]>(
-      this.getToxicityDownloadUrl(jobId)
+      this.getToxicityDownloadUrl(jobId),
+      { allowAbsoluteUrls: true }
     );
     return response.data;
   }

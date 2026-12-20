@@ -535,6 +535,7 @@ export class GitHubClient {
         url,
         { query, variables },
         {
+          allowAbsoluteUrls: true,
           headers: features.length > 0 ? { 'GraphQL-Features': features.join(',') } : undefined
         }
       )) as typeof response;

@@ -22,7 +22,6 @@ type FinOpsConfigContext = {
 };
 
 type FinOpsInputContext = {
-  finOpsBaseUrl?: string;
   entitySetName?: string;
   legalEntity?: string;
   dataAreaId?: string;
@@ -61,12 +60,7 @@ export type FinOpsResourceDefinition = {
   currencyFields?: string[];
 };
 
-let connectionInputFields = {
-  finOpsBaseUrl: z
-    .string()
-    .optional()
-    .describe('Override Finance and Operations environment URL for this request.')
-};
+let connectionInputFields = {};
 
 let queryInputFields = {
   ...connectionInputFields,
@@ -148,7 +142,7 @@ let isRecord = (value: unknown): value is Record<string, unknown> =>
   typeof value === 'object' && value !== null && !Array.isArray(value);
 
 let resolveBaseUrl = (ctx: FinOpsToolContext) => {
-  let baseUrl = ctx.input.finOpsBaseUrl ?? ctx.config?.finOpsBaseUrl ?? ctx.auth.finOpsBaseUrl;
+  let baseUrl = ctx.config?.finOpsBaseUrl ?? ctx.auth.finOpsBaseUrl;
 
   if (!baseUrl) {
     throw dynamicsFinOpsServiceError('Finance and Operations finOpsBaseUrl is required.');

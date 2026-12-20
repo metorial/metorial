@@ -1,4 +1,5 @@
 import { createApiServiceError, createAxios } from 'slates';
+import { safeSegment } from '../../../lib/safe-segment';
 
 export let ZOHO_DESK_API_ORIGINS = {
   us: 'https://desk.zoho.com',
@@ -47,6 +48,7 @@ export class Client {
 
     this.http = createAxios({
       baseURL: `${auth.apiDomain}/api/v1`,
+      allowAbsoluteUrls: false,
       headers: {
         Authorization: `Zoho-oauthtoken ${auth.token}`,
         orgId: auth.orgId
@@ -85,7 +87,7 @@ export class Client {
   }
 
   async getTicket(ticketId: string, params?: { include?: string }) {
-    let response = await this.http.get(`/tickets/${ticketId}`, { params });
+    let response = await this.http.get(`/tickets/${safeSegment(ticketId)}`, { params });
     return response.data;
   }
 
@@ -95,7 +97,7 @@ export class Client {
   }
 
   async updateTicket(ticketId: string, data: Record<string, any>) {
-    let response = await this.http.patch(`/tickets/${ticketId}`, data);
+    let response = await this.http.patch(`/tickets/${safeSegment(ticketId)}`, data);
     return response.data;
   }
 
@@ -104,12 +106,14 @@ export class Client {
   }
 
   async moveTicket(ticketId: string, departmentId: string) {
-    let response = await this.http.post(`/tickets/${ticketId}/move`, { departmentId });
+    let response = await this.http.post(`/tickets/${safeSegment(ticketId)}/move`, {
+      departmentId
+    });
     return response.data;
   }
 
   async mergeTickets(ticketId: string, mergeTicketIds: string[]) {
-    let response = await this.http.post(`/tickets/${ticketId}/merge`, {
+    let response = await this.http.post(`/tickets/${safeSegment(ticketId)}/merge`, {
       ids: mergeTicketIds
     });
     return response.data;
@@ -118,41 +122,47 @@ export class Client {
   // ---- Ticket Threads ----
 
   async listTicketThreads(ticketId: string, params?: PaginationParams) {
-    let response = await this.http.get(`/tickets/${ticketId}/threads`, { params });
+    let response = await this.http.get(`/tickets/${safeSegment(ticketId)}/threads`, {
+      params
+    });
     return response.data;
   }
 
   async getTicketThread(ticketId: string, threadId: string) {
-    let response = await this.http.get(`/tickets/${ticketId}/threads/${threadId}`);
+    let response = await this.http.get(
+      `/tickets/${safeSegment(ticketId)}/threads/${safeSegment(threadId)}`
+    );
     return response.data;
   }
 
   async addTicketThread(ticketId: string, data: Record<string, any>) {
-    let response = await this.http.post(`/tickets/${ticketId}/sendReply`, data);
+    let response = await this.http.post(`/tickets/${safeSegment(ticketId)}/sendReply`, data);
     return response.data;
   }
 
   // ---- Ticket Comments ----
 
   async listTicketComments(ticketId: string, params?: PaginationParams) {
-    let response = await this.http.get(`/tickets/${ticketId}/comments`, { params });
+    let response = await this.http.get(`/tickets/${safeSegment(ticketId)}/comments`, {
+      params
+    });
     return response.data;
   }
 
   async addTicketComment(ticketId: string, data: Record<string, any>) {
-    let response = await this.http.post(`/tickets/${ticketId}/comments`, data);
+    let response = await this.http.post(`/tickets/${safeSegment(ticketId)}/comments`, data);
     return response.data;
   }
 
   // ---- Ticket Tags ----
 
   async addTicketTags(ticketId: string, tags: string[]) {
-    let response = await this.http.post(`/tickets/${ticketId}/tags`, { tags });
+    let response = await this.http.post(`/tickets/${safeSegment(ticketId)}/tags`, { tags });
     return response.data;
   }
 
   async removeTicketTag(ticketId: string, tag: string) {
-    await this.http.delete(`/tickets/${ticketId}/tags`, { params: { tag } });
+    await this.http.delete(`/tickets/${safeSegment(ticketId)}/tags`, { params: { tag } });
   }
 
   // ---- Contacts ----
@@ -163,7 +173,7 @@ export class Client {
   }
 
   async getContact(contactId: string) {
-    let response = await this.http.get(`/contacts/${contactId}`);
+    let response = await this.http.get(`/contacts/${safeSegment(contactId)}`);
     return response.data;
   }
 
@@ -173,7 +183,7 @@ export class Client {
   }
 
   async updateContact(contactId: string, data: Record<string, any>) {
-    let response = await this.http.patch(`/contacts/${contactId}`, data);
+    let response = await this.http.patch(`/contacts/${safeSegment(contactId)}`, data);
     return response.data;
   }
 
@@ -189,7 +199,7 @@ export class Client {
   }
 
   async getAccount(accountId: string) {
-    let response = await this.http.get(`/accounts/${accountId}`);
+    let response = await this.http.get(`/accounts/${safeSegment(accountId)}`);
     return response.data;
   }
 
@@ -199,7 +209,7 @@ export class Client {
   }
 
   async updateAccount(accountId: string, data: Record<string, any>) {
-    let response = await this.http.patch(`/accounts/${accountId}`, data);
+    let response = await this.http.patch(`/accounts/${safeSegment(accountId)}`, data);
     return response.data;
   }
 
@@ -215,7 +225,7 @@ export class Client {
   }
 
   async getAgent(agentId: string) {
-    let response = await this.http.get(`/agents/${agentId}`);
+    let response = await this.http.get(`/agents/${safeSegment(agentId)}`);
     return response.data;
   }
 
@@ -227,7 +237,7 @@ export class Client {
   }
 
   async getDepartment(departmentId: string) {
-    let response = await this.http.get(`/departments/${departmentId}`);
+    let response = await this.http.get(`/departments/${safeSegment(departmentId)}`);
     return response.data;
   }
 
@@ -237,7 +247,7 @@ export class Client {
   }
 
   async updateDepartment(departmentId: string, data: Record<string, any>) {
-    let response = await this.http.patch(`/departments/${departmentId}`, data);
+    let response = await this.http.patch(`/departments/${safeSegment(departmentId)}`, data);
     return response.data;
   }
 
@@ -249,7 +259,7 @@ export class Client {
   }
 
   async getTask(taskId: string) {
-    let response = await this.http.get(`/tasks/${taskId}`);
+    let response = await this.http.get(`/tasks/${safeSegment(taskId)}`);
     return response.data;
   }
 
@@ -259,7 +269,7 @@ export class Client {
   }
 
   async updateTask(taskId: string, data: Record<string, any>) {
-    let response = await this.http.patch(`/tasks/${taskId}`, data);
+    let response = await this.http.patch(`/tasks/${safeSegment(taskId)}`, data);
     return response.data;
   }
 
@@ -270,30 +280,36 @@ export class Client {
   // ---- Time Entries ----
 
   async listTimeEntries(ticketId: string, params?: PaginationParams) {
-    let response = await this.http.get(`/tickets/${ticketId}/timeEntry`, { params });
+    let response = await this.http.get(`/tickets/${safeSegment(ticketId)}/timeEntry`, {
+      params
+    });
     return response.data;
   }
 
   async getTimeEntry(ticketId: string, timeEntryId: string) {
-    let response = await this.http.get(`/tickets/${ticketId}/timeEntry/${timeEntryId}`);
+    let response = await this.http.get(
+      `/tickets/${safeSegment(ticketId)}/timeEntry/${safeSegment(timeEntryId)}`
+    );
     return response.data;
   }
 
   async createTimeEntry(ticketId: string, data: Record<string, any>) {
-    let response = await this.http.post(`/tickets/${ticketId}/timeEntry`, data);
+    let response = await this.http.post(`/tickets/${safeSegment(ticketId)}/timeEntry`, data);
     return response.data;
   }
 
   async updateTimeEntry(ticketId: string, timeEntryId: string, data: Record<string, any>) {
     let response = await this.http.patch(
-      `/tickets/${ticketId}/timeEntry/${timeEntryId}`,
+      `/tickets/${safeSegment(ticketId)}/timeEntry/${safeSegment(timeEntryId)}`,
       data
     );
     return response.data;
   }
 
   async deleteTimeEntry(ticketId: string, timeEntryId: string) {
-    await this.http.delete(`/tickets/${ticketId}/timeEntry/${timeEntryId}`);
+    await this.http.delete(
+      `/tickets/${safeSegment(ticketId)}/timeEntry/${safeSegment(timeEntryId)}`
+    );
   }
 
   // ---- Knowledge Base Articles ----
@@ -304,7 +320,7 @@ export class Client {
   }
 
   async getArticle(articleId: string) {
-    let response = await this.http.get(`/articles/${articleId}`);
+    let response = await this.http.get(`/articles/${safeSegment(articleId)}`);
     return response.data;
   }
 
@@ -314,7 +330,7 @@ export class Client {
   }
 
   async updateArticle(articleId: string, data: Record<string, any>) {
-    let response = await this.http.patch(`/articles/${articleId}`, data);
+    let response = await this.http.patch(`/articles/${safeSegment(articleId)}`, data);
     return response.data;
   }
 
@@ -330,12 +346,15 @@ export class Client {
   }
 
   async listKBSections(rootCategoryId: string, params?: PaginationParams) {
-    return (await this.http.get(`/kbRootCategories/${rootCategoryId}/sections`, { params }))
-      .data;
+    return (
+      await this.http.get(`/kbRootCategories/${safeSegment(rootCategoryId)}/sections`, {
+        params
+      })
+    ).data;
   }
 
   async getKBCategory(categoryId: string) {
-    let response = await this.http.get(`/kbRootCategories/${categoryId}`);
+    let response = await this.http.get(`/kbRootCategories/${safeSegment(categoryId)}`);
     return response.data;
   }
 
@@ -384,7 +403,7 @@ export class Client {
   }
 
   async getCall(callId: string) {
-    let response = await this.http.get(`/calls/${callId}`);
+    let response = await this.http.get(`/calls/${safeSegment(callId)}`);
     return response.data;
   }
 
@@ -394,12 +413,12 @@ export class Client {
   }
 
   async updateCall(callId: string, data: Record<string, any>) {
-    let response = await this.http.patch(`/calls/${callId}`, data);
+    let response = await this.http.patch(`/calls/${safeSegment(callId)}`, data);
     return response.data;
   }
 
   async deleteCall(callId: string) {
-    await this.http.delete(`/calls/${callId}`);
+    await this.http.delete(`/calls/${safeSegment(callId)}`);
   }
 
   // ---- Products ----
@@ -410,7 +429,7 @@ export class Client {
   }
 
   async getProduct(productId: string) {
-    let response = await this.http.get(`/products/${productId}`);
+    let response = await this.http.get(`/products/${safeSegment(productId)}`);
     return response.data;
   }
 }

@@ -4,6 +4,35 @@ let api = createAxios({
   baseURL: 'https://cloudfunctions.googleapis.com'
 });
 
+let SEGMENT_PATTERN = /^[A-Za-z0-9._~=-]+$/;
+
+let assertSegment = (value: string, label: string, allowColon = false) => {
+  if (
+    typeof value !== 'string' ||
+    !value ||
+    value === '.' ||
+    value === '..' ||
+    !(allowColon ? /^[A-Za-z0-9._~:=-]+$/ : SEGMENT_PATTERN).test(value)
+  ) {
+    throw new Error(`Invalid ${label}.`);
+  }
+  return value;
+};
+
+// Validates a multi-segment resource name (e.g. projects/p/locations/l/functions/f).
+// Rejects empty segments (leading "//"), "." / "..", and any of ? # \ :// in a segment.
+let resourceName = (name: string, label = 'resource name') => {
+  if (typeof name !== 'string' || !name) throw new Error(`Invalid ${label}.`);
+  let segments = name.split('/');
+  segments.forEach((segment, index) => {
+    // Domain-scoped project IDs (example.com:project) contain a colon.
+    assertSegment(segment, label, segments[index - 1] === 'projects');
+  });
+  return segments
+    .map(segment => encodeURIComponent(segment).replace(/%3A/g, ':').replace(/%3D/g, '='))
+    .join('/');
+};
+
 export interface ClientConfig {
   token: string;
   projectId: string;
@@ -49,8 +78,8 @@ export class Client {
       Authorization: `Bearer ${config.token}`,
       'Content-Type': 'application/json'
     };
-    this.projectId = config.projectId;
-    this.region = config.region;
+    this.projectId = assertSegment(config.projectId, 'projectId', true);
+    this.region = assertSegment(config.region, 'region');
   }
 
   private get parent(): string {
@@ -58,12 +87,12 @@ export class Client {
   }
 
   private parentForLocation(location: string): string {
-    return `projects/${this.projectId}/locations/${location}`;
+    return `projects/${this.projectId}/locations/${assertSegment(location, 'location')}`;
   }
 
   functionName(functionId: string, location?: string): string {
     let parent = location ? this.parentForLocation(location) : this.parent;
-    return `${parent}/functions/${functionId}`;
+    return `${parent}/functions/${assertSegment(functionId, 'functionName')}`;
   }
 
   async listFunctions(params?: ListFunctionsParams): Promise<any> {
@@ -76,7 +105,7 @@ export class Client {
     if (params?.filter) queryParams.filter = params.filter;
     if (params?.orderBy) queryParams.orderBy = params.orderBy;
 
-    let response = await api.get(`/v2/${parent}/functions`, {
+    let response = await api.get(`/v2/${resourceName(parent)}/functions`, {
       headers: this.headers,
       params: queryParams
     });
@@ -85,7 +114,7 @@ export class Client {
   }
 
   async getFunction(name: string): Promise<any> {
-    let response = await api.get(`/v2/${name}`, {
+    let response = await api.get(`/v2/${resourceName(name)}`, {
       headers: this.headers
     });
     return response.data;
@@ -96,7 +125,7 @@ export class Client {
   }
 
   async createFunction(params: CreateFunctionParams): Promise<any> {
-    let response = await api.post(`/v2/${this.parent}/functions`, params.body, {
+    let response = await api.post(`/v2/${resourceName(this.parent)}/functions`, params.body, {
       headers: this.headers,
       params: { functionId: params.functionId }
     });
@@ -104,15 +133,19 @@ export class Client {
   }
 
   async updateFunction(params: UpdateFunctionParams): Promise<any> {
-    let response = await api.patch(`/v2/${params.name}`, params.body, {
-      headers: this.headers,
-      params: { updateMask: params.updateMask }
-    });
+    let response = await api.patch(
+      `/v2/${resourceName(params.name, 'function name')}`,
+      params.body,
+      {
+        headers: this.headers,
+        params: { updateMask: params.updateMask }
+      }
+    );
     return response.data;
   }
 
   async deleteFunction(name: string): Promise<any> {
-    let response = await api.delete(`/v2/${name}`, {
+    let response = await api.delete(`/v2/${resourceName(name)}`, {
       headers: this.headers
     });
     return response.data;
@@ -127,9 +160,13 @@ export class Client {
     if (params?.kmsKeyName) body.kmsKeyName = params.kmsKeyName;
     if (params?.environment) body.environment = params.environment;
 
-    let response = await api.post(`/v2/${this.parent}/functions:generateUploadUrl`, body, {
-      headers: this.headers
-    });
+    let response = await api.post(
+      `/v2/${resourceName(this.parent)}/functions:generateUploadUrl`,
+      body,
+      {
+        headers: this.headers
+      }
+    );
     return response.data;
   }
 
@@ -137,7 +174,7 @@ export class Client {
     let name = this.functionName(functionName, location);
 
     let response = await api.post(
-      `/v2/${name}:generateDownloadUrl`,
+      `/v2/${resourceName(name)}:generateDownloadUrl`,
       {},
       { headers: this.headers }
     );
@@ -147,7 +184,9 @@ export class Client {
   async getIamPolicy(functionName: string, location?: string): Promise<any> {
     let name = this.functionName(functionName, location);
 
-    let response = await api.get(`/v2/${name}:getIamPolicy`, { headers: this.headers });
+    let response = await api.get(`/v2/${resourceName(name)}:getIamPolicy`, {
+      headers: this.headers
+    });
     return response.data;
   }
 
@@ -159,7 +198,7 @@ export class Client {
     let name = this.functionName(functionName, location);
 
     let response = await api.post(
-      `/v2/${name}:setIamPolicy`,
+      `/v2/${resourceName(name)}:setIamPolicy`,
       { policy },
       { headers: this.headers }
     );
@@ -174,7 +213,7 @@ export class Client {
     let name = this.functionName(functionName, location);
 
     let response = await api.post(
-      `/v2/${name}:testIamPermissions`,
+      `/v2/${resourceName(name)}:testIamPermissions`,
       { permissions },
       { headers: this.headers }
     );
@@ -184,12 +223,14 @@ export class Client {
   async listRuntimes(location?: string): Promise<any> {
     let parent = location ? this.parentForLocation(location) : this.parent;
 
-    let response = await api.get(`/v2/${parent}/runtimes`, { headers: this.headers });
+    let response = await api.get(`/v2/${resourceName(parent)}/runtimes`, {
+      headers: this.headers
+    });
     return response.data;
   }
 
   async getOperation(operationName: string): Promise<any> {
-    let response = await api.get(`/v2/${operationName}`, {
+    let response = await api.get(`/v2/${resourceName(operationName, 'operation name')}`, {
       headers: this.headers
     });
     return response.data;
@@ -201,7 +242,7 @@ export class Client {
     if (pageSize) queryParams.pageSize = String(pageSize);
     if (pageToken) queryParams.pageToken = pageToken;
 
-    let response = await api.get(`/v2/${this.parent}/operations`, {
+    let response = await api.get(`/v2/${resourceName(this.parent)}/operations`, {
       headers: this.headers,
       params: queryParams
     });

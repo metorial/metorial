@@ -80,6 +80,9 @@ export let createAxios = (config?: SlateAxiosDefaults) => {
   let { errorMapping, ...axiosConfig } = config ?? {};
   let instance = baseAxios.create({
     ...axiosConfig,
+    ...(axiosConfig.baseURL !== undefined && axiosConfig.allowAbsoluteUrls === undefined
+      ? { allowAbsoluteUrls: false }
+      : {}),
     headers: {
       ...axiosConfig.headers
     }

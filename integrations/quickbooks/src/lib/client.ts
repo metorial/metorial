@@ -14,6 +14,14 @@ export interface QuickBooksQueryResult {
   maxResults?: number;
 }
 
+let safeSegment = (value: string | number) => {
+  let segment = String(value);
+  if (!segment || segment === '.' || segment === '..' || /[/\\?#]/.test(segment)) {
+    throw new Error(`Invalid path segment: ${JSON.stringify(segment)}`);
+  }
+  return encodeURIComponent(segment);
+};
+
 export class QuickBooksClient {
   private axios: ReturnType<typeof createAxios>;
   private companyId: string;
@@ -27,6 +35,7 @@ export class QuickBooksClient {
     this.companyId = config.companyId;
     this.axios = createAxios({
       baseURL,
+      allowAbsoluteUrls: false,
       headers: {
         Authorization: `Bearer ${config.token}`,
         Accept: 'application/json',
@@ -43,14 +52,14 @@ export class QuickBooksClient {
   }
 
   private get basePath(): string {
-    return `/v3/company/${this.companyId}`;
+    return `/v3/company/${safeSegment(this.companyId)}`;
   }
 
   // ── Read Operations ──────────────────────────────────────────────
 
   async getEntity(entityType: string, entityId: string): Promise<any> {
     let response = await this.axios.get(
-      `${this.basePath}/${entityType.toLowerCase()}/${entityId}`
+      `${this.basePath}/${safeSegment(entityType.toLowerCase())}/${safeSegment(entityId)}`
     );
     return response.data;
   }
@@ -65,12 +74,18 @@ export class QuickBooksClient {
   // ── Create / Update Operations ───────────────────────────────────
 
   async createEntity(entityType: string, data: any): Promise<any> {
-    let response = await this.axios.post(`${this.basePath}/${entityType.toLowerCase()}`, data);
+    let response = await this.axios.post(
+      `${this.basePath}/${safeSegment(entityType.toLowerCase())}`,
+      data
+    );
     return response.data;
   }
 
   async updateEntity(entityType: string, data: any): Promise<any> {
-    let response = await this.axios.post(`${this.basePath}/${entityType.toLowerCase()}`, data);
+    let response = await this.axios.post(
+      `${this.basePath}/${safeSegment(entityType.toLowerCase())}`,
+      data
+    );
     return response.data;
   }
 
@@ -79,7 +94,7 @@ export class QuickBooksClient {
     data: { Id: string; SyncToken: string }
   ): Promise<any> {
     let response = await this.axios.post(
-      `${this.basePath}/${entityType.toLowerCase()}?operation=delete`,
+      `${this.basePath}/${safeSegment(entityType.toLowerCase())}?operation=delete`,
       data
     );
     return response.data;
@@ -93,7 +108,7 @@ export class QuickBooksClient {
   }
 
   async getInvoice(invoiceId: string): Promise<any> {
-    let response = await this.axios.get(`${this.basePath}/invoice/${invoiceId}`);
+    let response = await this.axios.get(`${this.basePath}/invoice/${safeSegment(invoiceId)}`);
     return response.data?.Invoice ?? response.data;
   }
 
@@ -103,7 +118,7 @@ export class QuickBooksClient {
   }
 
   async sendInvoice(invoiceId: string, emailAddress?: string): Promise<any> {
-    let url = `${this.basePath}/invoice/${invoiceId}/send`;
+    let url = `${this.basePath}/invoice/${safeSegment(invoiceId)}/send`;
     if (emailAddress) {
       url += `?sendTo=${encodeURIComponent(emailAddress)}`;
     }
@@ -142,7 +157,9 @@ export class QuickBooksClient {
   }
 
   async getCustomer(customerId: string): Promise<any> {
-    let response = await this.axios.get(`${this.basePath}/customer/${customerId}`);
+    let response = await this.axios.get(
+      `${this.basePath}/customer/${safeSegment(customerId)}`
+    );
     return response.data?.Customer ?? response.data;
   }
 
@@ -174,7 +191,7 @@ export class QuickBooksClient {
   }
 
   async getVendor(vendorId: string): Promise<any> {
-    let response = await this.axios.get(`${this.basePath}/vendor/${vendorId}`);
+    let response = await this.axios.get(`${this.basePath}/vendor/${safeSegment(vendorId)}`);
     return response.data?.Vendor ?? response.data;
   }
 
@@ -206,7 +223,7 @@ export class QuickBooksClient {
   }
 
   async getPayment(paymentId: string): Promise<any> {
-    let response = await this.axios.get(`${this.basePath}/payment/${paymentId}`);
+    let response = await this.axios.get(`${this.basePath}/payment/${safeSegment(paymentId)}`);
     return response.data?.Payment ?? response.data;
   }
 
@@ -227,7 +244,7 @@ export class QuickBooksClient {
   }
 
   async getBill(billId: string): Promise<any> {
-    let response = await this.axios.get(`${this.basePath}/bill/${billId}`);
+    let response = await this.axios.get(`${this.basePath}/bill/${safeSegment(billId)}`);
     return response.data?.Bill ?? response.data;
   }
 
@@ -249,7 +266,9 @@ export class QuickBooksClient {
   }
 
   async getEstimate(estimateId: string): Promise<any> {
-    let response = await this.axios.get(`${this.basePath}/estimate/${estimateId}`);
+    let response = await this.axios.get(
+      `${this.basePath}/estimate/${safeSegment(estimateId)}`
+    );
     return response.data?.Estimate ?? response.data;
   }
 
@@ -266,7 +285,9 @@ export class QuickBooksClient {
   }
 
   async getSalesReceipt(salesReceiptId: string): Promise<any> {
-    let response = await this.axios.get(`${this.basePath}/salesreceipt/${salesReceiptId}`);
+    let response = await this.axios.get(
+      `${this.basePath}/salesreceipt/${safeSegment(salesReceiptId)}`
+    );
     return response.data?.SalesReceipt ?? response.data;
   }
 
@@ -286,7 +307,7 @@ export class QuickBooksClient {
   }
 
   async getItem(itemId: string): Promise<any> {
-    let response = await this.axios.get(`${this.basePath}/item/${itemId}`);
+    let response = await this.axios.get(`${this.basePath}/item/${safeSegment(itemId)}`);
     return response.data?.Item ?? response.data;
   }
 
@@ -312,7 +333,7 @@ export class QuickBooksClient {
   }
 
   async getAccount(accountId: string): Promise<any> {
-    let response = await this.axios.get(`${this.basePath}/account/${accountId}`);
+    let response = await this.axios.get(`${this.basePath}/account/${safeSegment(accountId)}`);
     return response.data?.Account ?? response.data;
   }
 
@@ -338,7 +359,9 @@ export class QuickBooksClient {
   }
 
   async getJournalEntry(journalEntryId: string): Promise<any> {
-    let response = await this.axios.get(`${this.basePath}/journalentry/${journalEntryId}`);
+    let response = await this.axios.get(
+      `${this.basePath}/journalentry/${safeSegment(journalEntryId)}`
+    );
     return response.data?.JournalEntry ?? response.data;
   }
 
@@ -350,16 +373,21 @@ export class QuickBooksClient {
   }
 
   async getPurchase(purchaseId: string): Promise<any> {
-    let response = await this.axios.get(`${this.basePath}/purchase/${purchaseId}`);
+    let response = await this.axios.get(
+      `${this.basePath}/purchase/${safeSegment(purchaseId)}`
+    );
     return response.data?.Purchase ?? response.data;
   }
 
   // ── Reports ──────────────────────────────────────────────────────
 
   async getReport(reportName: string, params?: Record<string, string>): Promise<any> {
-    let response = await this.axios.get(`${this.basePath}/reports/${reportName}`, {
-      params
-    });
+    let response = await this.axios.get(
+      `${this.basePath}/reports/${safeSegment(reportName)}`,
+      {
+        params
+      }
+    );
     return response.data;
   }
 
@@ -378,7 +406,9 @@ export class QuickBooksClient {
   // ── Company Info ─────────────────────────────────────────────────
 
   async getCompanyInfo(): Promise<any> {
-    let response = await this.axios.get(`${this.basePath}/companyinfo/${this.companyId}`);
+    let response = await this.axios.get(
+      `${this.basePath}/companyinfo/${safeSegment(this.companyId)}`
+    );
     return response.data?.CompanyInfo ?? response.data;
   }
 

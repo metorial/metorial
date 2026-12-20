@@ -37,32 +37,23 @@ let requireDataverseToken = (ctx: DynamicsDataverseContext) => {
   return token;
 };
 
-let resolveDataverseInstanceUrl = (
-  ctx: DynamicsDataverseContext,
-  options: { dataverseInstanceUrl?: string } = {}
-) => {
-  let instanceUrl =
-    options.dataverseInstanceUrl ??
-    ctx.auth?.dataverseInstanceUrl ??
-    ctx.config?.dataverseInstanceUrl;
+let resolveDataverseInstanceUrl = (ctx: DynamicsDataverseContext) => {
+  let instanceUrl = ctx.auth?.dataverseInstanceUrl ?? ctx.config?.dataverseInstanceUrl;
 
   if (!instanceUrl?.trim()) {
     throw dataverseValidationError(
-      'Dynamics 365 Dataverse tools require dataverseInstanceUrl in auth, config, or tool input.'
+      'Dynamics 365 Dataverse tools require dataverseInstanceUrl in auth or config.'
     );
   }
 
   return instanceUrl;
 };
 
-export let createDynamicsClient = (
-  ctx: DynamicsDataverseContext,
-  options: { dataverseInstanceUrl?: string } = {}
-) =>
+export let createDynamicsClient = (ctx: DynamicsDataverseContext) =>
   createDataverseClientFromContext({
     auth: {
       token: requireDataverseToken(ctx),
-      instanceUrl: resolveDataverseInstanceUrl(ctx, options)
+      instanceUrl: resolveDataverseInstanceUrl(ctx)
     },
     config: {
       instanceUrl: ctx.config?.dataverseInstanceUrl,

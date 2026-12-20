@@ -566,6 +566,7 @@ export class Client {
 
   async getFile(params: { key: string }) {
     let response = await this.api.get(this.getFileUrl(params.key), {
+      allowAbsoluteUrls: true,
       responseType: 'arraybuffer'
     });
     let bytes = Buffer.from(response.data);
@@ -728,7 +729,8 @@ export class Client {
         instruction: params.instruction,
         query: params.query,
         speaker_fingerprint: params.speakerFingerprint
-      })
+      }),
+      { allowAbsoluteUrls: true }
     );
     return parseResponse(response.data, responses.embedding);
   }

@@ -1,15 +1,21 @@
 import { createAxios } from 'slates';
-import { freshdeskApiError } from './errors';
+import { freshdeskApiError, freshdeskServiceError } from './errors';
 
 export interface FreshdeskClientConfig {
   subdomain: string;
   token: string;
 }
 
+let dnsLabel = /^[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?$/i;
+
 export class FreshdeskClient {
   private axios: ReturnType<typeof createAxios>;
 
   constructor(config: FreshdeskClientConfig) {
+    if (typeof config.subdomain !== 'string' || !dnsLabel.test(config.subdomain)) {
+      throw freshdeskServiceError('Freshdesk subdomain must be a single valid DNS label.');
+    }
+
     let encodedAuth = Buffer.from(`${config.token}:X`).toString('base64');
     this.axios = createAxios({
       baseURL: `https://${config.subdomain}.freshdesk.com/api/v2`,

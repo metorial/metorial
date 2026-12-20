@@ -108,6 +108,7 @@ export class Client {
 
   async listTemplates(categoryId?: string): Promise<any> {
     let response = await this.axios.get(`${legacyBaseUrl}/templates/list`, {
+      allowAbsoluteUrls: true,
       params: categoryId ? { category_id: categoryId } : undefined
     });
     return response.data;
@@ -115,16 +116,21 @@ export class Client {
 
   async getTemplate(templateId: string): Promise<any> {
     let response = await this.axios.get(`${legacyBaseUrl}/templates/view`, {
+      allowAbsoluteUrls: true,
       params: { template_id: templateId }
     });
     return response.data;
   }
 
   async createTemplate(name: string, message: string): Promise<any> {
-    let response = await this.axios.post(`${legacyBaseUrl}/templates/create`, {
-      name,
-      message
-    });
+    let response = await this.axios.post(
+      `${legacyBaseUrl}/templates/create`,
+      {
+        name,
+        message
+      },
+      { allowAbsoluteUrls: true }
+    );
     return response.data;
   }
 
@@ -132,22 +138,32 @@ export class Client {
     templateId: string,
     data: { name?: string; message?: string }
   ): Promise<any> {
-    let response = await this.axios.post(`${legacyBaseUrl}/templates/update`, {
-      template_id: templateId,
-      ...data
-    });
+    let response = await this.axios.post(
+      `${legacyBaseUrl}/templates/update`,
+      {
+        template_id: templateId,
+        ...data
+      },
+      { allowAbsoluteUrls: true }
+    );
     return response.data;
   }
 
   async deleteTemplate(templateId: string): Promise<any> {
-    let response = await this.axios.post(`${legacyBaseUrl}/templates/delete`, {
-      template_id: templateId
-    });
+    let response = await this.axios.post(
+      `${legacyBaseUrl}/templates/delete`,
+      {
+        template_id: templateId
+      },
+      { allowAbsoluteUrls: true }
+    );
     return response.data;
   }
 
   async listTemplateCategories(): Promise<any> {
-    let response = await this.axios.get(`${legacyBaseUrl}/templateCategories/list`);
+    let response = await this.axios.get(`${legacyBaseUrl}/templateCategories/list`, {
+      allowAbsoluteUrls: true
+    });
     return response.data;
   }
 
@@ -341,7 +357,9 @@ export class Client {
   }
 
   async listOrders(): Promise<any> {
-    let response = await this.axios.get(`${legacyBaseUrl}/orders/listGrouped`);
+    let response = await this.axios.get(`${legacyBaseUrl}/orders/listGrouped`, {
+      allowAbsoluteUrls: true
+    });
     return response.data;
   }
 
@@ -457,7 +475,9 @@ export class Client {
   }
 
   async getBasket(): Promise<any> {
-    let response = await this.axios.get(`${legacyBaseUrl}/basket/listGrouped`);
+    let response = await this.axios.get(`${legacyBaseUrl}/basket/listGrouped`, {
+      allowAbsoluteUrls: true
+    });
     return response.data;
   }
 
@@ -481,7 +501,9 @@ export class Client {
   // ── Credit Cards ──────────────────────────────────────────────
 
   async listCreditCards(): Promise<any> {
-    let response = await this.axios.get(`${legacyBaseUrl}/creditCards/list`);
+    let response = await this.axios.get(`${legacyBaseUrl}/creditCards/list`, {
+      allowAbsoluteUrls: true
+    });
     return response.data;
   }
 

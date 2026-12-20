@@ -1,4 +1,4 @@
-import { createAxios } from 'slates';
+import { createApiServiceError, createAxios } from 'slates';
 import type { GraphListResponse, ItemBody, Message, Recipient, Subscription } from './types';
 
 function escapeODataString(value: string): string {
@@ -16,6 +16,25 @@ export class Client {
         'Content-Type': 'application/json'
       }
     });
+  }
+
+  private graphRelativePath(nextLink: string): string {
+    let base = 'https://graph.microsoft.com/v1.0/';
+    let url: URL;
+    try {
+      url = new URL(nextLink, base);
+    } catch {
+      throw createApiServiceError('Microsoft Graph returned an invalid nextLink.');
+    }
+    if (
+      url.origin !== 'https://graph.microsoft.com' ||
+      !url.pathname.startsWith('/v1.0/') ||
+      url.username ||
+      url.password
+    ) {
+      throw createApiServiceError('Microsoft Graph returned an unexpected nextLink.');
+    }
+    return url.pathname.slice('/v1.0'.length) + url.search;
   }
 
   async listMessages(params?: {
@@ -128,7 +147,7 @@ export class Client {
               ...(select?.length ? { $select: select.join(',') } : {})
             }
           })
-        : await this.axios.get<GraphListResponse<Message>>(nextLink!);
+        : await this.axios.get<GraphListResponse<Message>>(this.graphRelativePath(nextLink!));
 
       let data = response.data;
       all.push(...data.value);
