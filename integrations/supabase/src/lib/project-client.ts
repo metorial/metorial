@@ -18,17 +18,14 @@ let encodeStoragePath = (path: string) => {
     throw createApiServiceError('Storage path cannot contain control characters.');
   }
 
-  let segments = path.split('/');
-  if (segments.some(segment => segment === '.' || segment === '..')) {
-    throw createApiServiceError('Storage path cannot contain "." or ".." segments.');
+  let segments = path.replace(/^\//, '').split('/');
+  if (segments.some(segment => segment === '' || segment === '.' || segment === '..')) {
+    throw createApiServiceError(
+      'Storage path cannot contain empty, "." or ".." segments (check for doubled or trailing slashes).'
+    );
   }
 
-  let encoded = segments.filter(Boolean).map(segment => encodeURIComponent(segment));
-  if (encoded.length === 0) {
-    throw createApiServiceError('Storage path is invalid.');
-  }
-
-  return encoded.join('/');
+  return segments.map(segment => encodeURIComponent(segment)).join('/');
 };
 
 let storagePath = (bucketId: string, path: string) =>
@@ -132,7 +129,7 @@ export class ProjectClient {
       schema?: string;
     } = {}
   ) {
-    let queryParams: Record<string, string> = { ...filters };
+    let queryParams = new URLSearchParams(filters);
 
     let headers: Record<string, string> = {
       Prefer: params.returning === 'minimal' ? 'return=minimal' : 'return=representation'
@@ -160,7 +157,7 @@ export class ProjectClient {
       schema?: string;
     } = {}
   ) {
-    let queryParams: Record<string, string> = { ...filters };
+    let queryParams = new URLSearchParams(filters);
 
     let headers: Record<string, string> = {
       Prefer: params.returning === 'minimal' ? 'return=minimal' : 'return=representation'

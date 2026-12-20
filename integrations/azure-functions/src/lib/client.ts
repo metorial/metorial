@@ -1,5 +1,5 @@
 import { createAxios } from 'slates';
-import { azureFunctionsApiError } from './errors';
+import { azureFunctionsApiError, azureFunctionsServiceError } from './errors';
 
 let API_VERSION = '2024-04-01';
 let HOST_FUNCTION_KEY_TYPE = 'functionKeys';
@@ -23,17 +23,47 @@ let normalizeAxiosHeaders = (headers: unknown): Record<string, string> => {
 
 let ARM_ORIGIN = 'https://management.azure.com';
 
+let hasControlChars = (value: string) =>
+  [...value].some(char => {
+    let code = char.charCodeAt(0);
+    return code < 0x20 || code === 0x7f;
+  });
+
 let safeSegment = (value: string) => {
   if (
     typeof value !== 'string' ||
     value === '' ||
     value === '.' ||
     value === '..' ||
-    /[/\\?#]/.test(value)
+    /[/\\]/.test(value) ||
+    hasControlChars(value)
   ) {
-    throw new Error('Invalid path segment.');
+    throw azureFunctionsServiceError('Invalid path segment.');
   }
   return encodeURIComponent(value);
+};
+
+let safeRoutePath = (value: string) => {
+  if (typeof value !== 'string' || value === '') {
+    throw azureFunctionsServiceError('Invalid function route.');
+  }
+  return value
+    .split('/')
+    .map(segment => {
+      if (
+        segment === '' ||
+        segment === '.' ||
+        segment === '..' ||
+        segment.includes('\\') ||
+        hasControlChars(segment)
+      ) {
+        throw azureFunctionsServiceError(
+          'Invalid function route: segments must not be empty, ".", "..", or contain backslashes.'
+        );
+      }
+      return encodeURIComponent(segment);
+    })
+    .join('/');
 };
 
 let toRelativeArmPath = (nextLink: string) => {
@@ -41,10 +71,12 @@ let toRelativeArmPath = (nextLink: string) => {
   try {
     parsed = new URL(nextLink, `${ARM_ORIGIN}/`);
   } catch {
-    throw new Error('Invalid nextLink.');
+    throw azureFunctionsServiceError('Invalid nextLink.');
   }
   if (parsed.origin !== ARM_ORIGIN || parsed.username || parsed.password || parsed.hash) {
-    throw new Error('Refusing to follow nextLink outside of management.azure.com.');
+    throw azureFunctionsServiceError(
+      'Refusing to follow nextLink outside of management.azure.com.'
+    );
   }
   return parsed.pathname + parsed.search;
 };
@@ -350,7 +382,7 @@ export class RuntimeClient {
 
   constructor(config: { appName: string; functionKey: string }) {
     if (!/^[A-Za-z0-9](?:[A-Za-z0-9-]{0,58}[A-Za-z0-9])?$/.test(config.appName)) {
-      throw new Error('Invalid function app name.');
+      throw azureFunctionsServiceError('Invalid function app name.');
     }
     this.axios = createAxios({
       baseURL: `https://${config.appName}.azurewebsites.net`,
@@ -369,7 +401,7 @@ export class RuntimeClient {
     headers?: Record<string, string>
   ): Promise<{ status: number; data: any; headers: Record<string, string> }> {
     let response = await this.axios.request({
-      url: `/api/${safeSegment(functionName)}`,
+      url: `/api/${safeRoutePath(functionName)}`,
       method: method as any,
       data: body,
       params: queryParams,

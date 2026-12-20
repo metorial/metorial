@@ -1,5 +1,9 @@
 import { createAxios } from '@slates/provider';
-import { flattenQuickBooksErrorResponse, quickBooksApiError } from './errors';
+import {
+  flattenQuickBooksErrorResponse,
+  quickBooksApiError,
+  quickBooksServiceError
+} from './errors';
 
 export interface QuickBooksClientConfig {
   token: string;
@@ -16,8 +20,14 @@ export interface QuickBooksQueryResult {
 
 let safeSegment = (value: string | number) => {
   let segment = String(value);
-  if (!segment || segment === '.' || segment === '..' || /[/\\?#]/.test(segment)) {
-    throw new Error(`Invalid path segment: ${JSON.stringify(segment)}`);
+  if (
+    !segment ||
+    segment === '.' ||
+    segment === '..' ||
+    /[/\\]/.test(segment) ||
+    /\p{Cc}/u.test(segment)
+  ) {
+    throw quickBooksServiceError(`Invalid path segment: ${JSON.stringify(segment)}`);
   }
   return encodeURIComponent(segment);
 };

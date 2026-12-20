@@ -1,4 +1,4 @@
-import { SlateTool } from 'slates';
+import { createApiServiceError, SlateTool } from 'slates';
 import { z } from 'zod';
 import { createClient } from '../lib/helpers';
 import { googleAdsActionScopes } from '../scopes';
@@ -110,7 +110,8 @@ Supports configuring conversion counting, attribution models, value settings, an
     let cid = customerId.replace(/-/g, '');
 
     if (operation === 'remove') {
-      if (!ctx.input.conversionActionId) throw new Error('conversionActionId required');
+      if (!ctx.input.conversionActionId)
+        throw createApiServiceError('conversionActionId required');
       let result = await client.mutateConversionActions(cid, [
         {
           remove: `customers/${cid}/conversionActions/${ctx.input.conversionActionId}`
@@ -161,7 +162,8 @@ Supports configuring conversion counting, attribution models, value settings, an
     }
 
     // Update
-    if (!ctx.input.conversionActionId) throw new Error('conversionActionId required');
+    if (!ctx.input.conversionActionId)
+      throw createApiServiceError('conversionActionId required');
     let resourceName = `customers/${cid}/conversionActions/${ctx.input.conversionActionId}`;
     let updateData: Record<string, any> = { resourceName };
     let maskFields: string[] = [];

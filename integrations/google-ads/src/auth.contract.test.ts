@@ -140,7 +140,7 @@ describe('google-ads auth contract', () => {
           clientSecret: 'client-secret',
           scopes: [googleAdsScopes.adwords]
         }),
-      { code: 'internal.unexpected', kind: 'internal', status: 500 }
+      { code: 'request.bad', kind: 'request', status: 400 }
     );
   });
 

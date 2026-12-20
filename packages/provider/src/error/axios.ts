@@ -2,6 +2,7 @@ import type { AxiosError } from 'axios';
 import { isAxiosError } from 'axios';
 import type { AuthConfigSecretRedactor } from '../auth/redact';
 import { sanitizeUrl } from '../axios/trace';
+import { buildAxiosRequestUrl } from '../axios/url';
 import { getCurrentContext } from '../context/hook';
 import type { SlateAxiosErrorOptions, SlateErrorResponse } from './types';
 import {
@@ -115,18 +116,11 @@ let sanitizeRequestUrl = (url: string, redactor?: AuthConfigSecretRedactor) => {
 };
 
 let buildRequestUrl = (error: AxiosError, redactor?: AuthConfigSecretRedactor) => {
-  let baseURL = error.config?.baseURL;
-  let url = error.config?.url;
+  let config = error.config;
+  if (!config?.url) return undefined;
+  if (!config.baseURL) return sanitizeRequestUrl(config.url, redactor);
 
-  if (!url) return undefined;
-  if (!baseURL) return sanitizeRequestUrl(url, redactor);
-
-  let absoluteUrl = url;
-  try {
-    absoluteUrl = new URL(url, baseURL).toString();
-  } catch {}
-
-  return sanitizeRequestUrl(absoluteUrl, redactor);
+  return sanitizeRequestUrl(buildAxiosRequestUrl(config), redactor);
 };
 
 let getProviderDefaults = (): Partial<SlateErrorResponse> => {

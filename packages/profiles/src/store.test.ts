@@ -1,3 +1,5 @@
+import { createRequire } from 'node:module';
+import { pathToFileURL } from 'node:url';
 import { access, mkdir, mkdtemp, rm, writeFile } from 'fs/promises';
 import { tmpdir } from 'os';
 import path from 'path';
@@ -6,8 +8,11 @@ import { createSlatesClientFromProfile } from './client';
 import { SlatesCliStore } from './store';
 
 let tempDirs: string[] = [];
-let providerModuleUrl = JSON.stringify(import.meta.resolve('@slates/provider'));
-let zodModuleUrl = JSON.stringify(import.meta.resolve('zod'));
+let requireFromTest = createRequire(import.meta.url);
+let fixtureImport = (name: string) =>
+  JSON.stringify(pathToFileURL(requireFromTest.resolve(name)).href);
+let providerModuleUrl = fixtureImport('@slates/provider');
+let zodModuleUrl = fixtureImport('zod');
 
 let createTempDir = async () => {
   let dir = await mkdtemp(path.join(tmpdir(), 'slates-profiles-'));

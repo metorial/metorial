@@ -1,10 +1,26 @@
 import { Buffer } from 'node:buffer';
-import { createAxios, pickDefined } from 'slates';
+import { createApiServiceError, createAxios, pickDefined } from 'slates';
 import { buildMimeMessage, encodeBase64Url, encodeMimeMessage } from './mime';
 
 let gmailAxios = createAxios({
   baseURL: 'https://gmail.googleapis.com/gmail/v1/'
 });
+
+let safeSegment = (value: string, label: string) => {
+  let segment = String(value ?? '').trim();
+  if (
+    !segment ||
+    segment === '.' ||
+    segment === '..' ||
+    /[/\\]/.test(segment) ||
+    [...segment].some(char => char.charCodeAt(0) < 0x20 || char.charCodeAt(0) === 0x7f)
+  ) {
+    throw createApiServiceError(`Invalid Gmail ${label}.`, {
+      reason: 'gmail_invalid_path_segment'
+    });
+  }
+  return encodeURIComponent(segment);
+};
 
 let GET_MESSAGES_CONCURRENCY = 4;
 
@@ -163,6 +179,10 @@ export class Client {
     this.userId = config.userId;
   }
 
+  private get userPath() {
+    return safeSegment(this.userId, 'user ID');
+  }
+
   private headers() {
     return {
       Authorization: `Bearer ${this.token}`
@@ -177,7 +197,7 @@ export class Client {
     threadsTotal: number;
     historyId: string;
   }> {
-    let response = await gmailAxios.get(`users/${this.userId}/profile`, {
+    let response = await gmailAxios.get(`users/${this.userPath}/profile`, {
       headers: this.headers()
     });
     return response.data;
@@ -193,7 +213,7 @@ export class Client {
 
   async watchMailbox(topicName: string): Promise<{ historyId: string; expiration: string }> {
     const response = await gmailAxios.post(
-      `users/${encodeURIComponent(this.userId)}/watch`,
+      `users/${this.userPath}/watch`,
       { topicName },
       { headers: this.headers() }
     );
@@ -202,7 +222,7 @@ export class Client {
 
   async stopMailboxWatch(): Promise<void> {
     await gmailAxios.post(
-      `users/${encodeURIComponent(this.userId)}/stop`,
+      `users/${this.userPath}/stop`,
       {},
       {
         headers: this.headers()
@@ -211,7 +231,7 @@ export class Client {
   }
 
   async listHistory(startHistoryId: string, pageToken?: string): Promise<GmailHistoryPage> {
-    const response = await gmailAxios.get(`users/${encodeURIComponent(this.userId)}/history`, {
+    const response = await gmailAxios.get(`users/${this.userPath}/history`, {
       headers: this.headers(),
       params: { startHistoryId, pageToken, historyTypes: 'messageAdded', maxResults: 500 }
     });
@@ -231,7 +251,7 @@ export class Client {
     nextPageToken?: string;
     resultSizeEstimate: number;
   }> {
-    let response = await gmailAxios.get(`users/${this.userId}/messages`, {
+    let response = await gmailAxios.get(`users/${this.userPath}/messages`, {
       headers: this.headers(),
       params: {
         q: params.query,
@@ -249,10 +269,13 @@ export class Client {
   }
 
   async getMessage(messageId: string, format?: string): Promise<GmailMessage> {
-    let response = await gmailAxios.get(`users/${this.userId}/messages/${messageId}`, {
-      headers: this.headers(),
-      params: { format: format || 'full' }
-    });
+    let response = await gmailAxios.get(
+      `users/${this.userPath}/messages/${safeSegment(messageId, 'message ID')}`,
+      {
+        headers: this.headers(),
+        params: { format: format || 'full' }
+      }
+    );
     return response.data;
   }
 
@@ -300,7 +323,7 @@ export class Client {
       payload.threadId = params.threadId;
     }
 
-    let response = await gmailAxios.post(`users/${this.userId}/messages/send`, payload, {
+    let response = await gmailAxios.post(`users/${this.userPath}/messages/send`, payload, {
       headers: this.headers()
     });
     return response.data;
@@ -308,7 +331,7 @@ export class Client {
 
   async sendRawMessage(raw: string): Promise<GmailMessage> {
     let response = await gmailAxios.post(
-      `users/${this.userId}/messages/send`,
+      `users/${this.userPath}/messages/send`,
       { raw: encodeBase64Url(raw) },
       { headers: this.headers() }
     );
@@ -322,7 +345,7 @@ export class Client {
     }
   ): Promise<InsertedGmailMessage> {
     let response = await gmailAxios.post(
-      `users/${this.userId}/messages/import`,
+      `users/${this.userPath}/messages/import`,
       pickDefined({ raw: params.raw, labelIds: params.labelIds, threadId: params.threadId }),
       {
         headers: this.headers(),
@@ -339,7 +362,7 @@ export class Client {
 
   async insertMessage(params: MessageInsertionParams): Promise<InsertedGmailMessage> {
     let response = await gmailAxios.post(
-      `users/${this.userId}/messages`,
+      `users/${this.userPath}/messages`,
       pickDefined({ raw: params.raw, labelIds: params.labelIds, threadId: params.threadId }),
       {
         headers: this.headers(),
@@ -358,7 +381,7 @@ export class Client {
     removeLabelIds?: string[]
   ): Promise<GmailMessage> {
     let response = await gmailAxios.post(
-      `users/${this.userId}/messages/${messageId}/modify`,
+      `users/${this.userPath}/messages/${safeSegment(messageId, 'message ID')}/modify`,
       {
         addLabelIds: addLabelIds || [],
         removeLabelIds: removeLabelIds || []
@@ -372,7 +395,7 @@ export class Client {
 
   async trashMessage(messageId: string): Promise<GmailMessage> {
     let response = await gmailAxios.post(
-      `users/${this.userId}/messages/${messageId}/trash`,
+      `users/${this.userPath}/messages/${safeSegment(messageId, 'message ID')}/trash`,
       {},
       {
         headers: this.headers()
@@ -383,7 +406,7 @@ export class Client {
 
   async untrashMessage(messageId: string): Promise<GmailMessage> {
     let response = await gmailAxios.post(
-      `users/${this.userId}/messages/${messageId}/untrash`,
+      `users/${this.userPath}/messages/${safeSegment(messageId, 'message ID')}/untrash`,
       {},
       {
         headers: this.headers()
@@ -393,9 +416,12 @@ export class Client {
   }
 
   async deleteMessage(messageId: string): Promise<void> {
-    await gmailAxios.delete(`users/${this.userId}/messages/${messageId}`, {
-      headers: this.headers()
-    });
+    await gmailAxios.delete(
+      `users/${this.userPath}/messages/${safeSegment(messageId, 'message ID')}`,
+      {
+        headers: this.headers()
+      }
+    );
   }
 
   async batchModifyMessages(
@@ -404,7 +430,7 @@ export class Client {
     removeLabelIds?: string[]
   ): Promise<void> {
     await gmailAxios.post(
-      `users/${this.userId}/messages/batchModify`,
+      `users/${this.userPath}/messages/batchModify`,
       {
         ids: messageIds,
         addLabelIds: addLabelIds || [],
@@ -421,7 +447,7 @@ export class Client {
     attachmentId: string
   ): Promise<{ size: number; data: string }> {
     let response = await gmailAxios.get(
-      `users/${this.userId}/messages/${messageId}/attachments/${attachmentId}`,
+      `users/${this.userPath}/messages/${safeSegment(messageId, 'message ID')}/attachments/${safeSegment(attachmentId, 'attachment ID')}`,
       {
         headers: this.headers()
       }
@@ -442,7 +468,7 @@ export class Client {
     nextPageToken?: string;
     resultSizeEstimate: number;
   }> {
-    let response = await gmailAxios.get(`users/${this.userId}/threads`, {
+    let response = await gmailAxios.get(`users/${this.userPath}/threads`, {
       headers: this.headers(),
       params: {
         q: params.query,
@@ -460,10 +486,13 @@ export class Client {
   }
 
   async getThread(threadId: string, format?: string): Promise<GmailThread> {
-    let response = await gmailAxios.get(`users/${this.userId}/threads/${threadId}`, {
-      headers: this.headers(),
-      params: { format: format || 'full' }
-    });
+    let response = await gmailAxios.get(
+      `users/${this.userPath}/threads/${safeSegment(threadId, 'thread ID')}`,
+      {
+        headers: this.headers(),
+        params: { format: format || 'full' }
+      }
+    );
     return response.data;
   }
 
@@ -473,7 +502,7 @@ export class Client {
     removeLabelIds?: string[]
   ): Promise<GmailThread> {
     let response = await gmailAxios.post(
-      `users/${this.userId}/threads/${threadId}/modify`,
+      `users/${this.userPath}/threads/${safeSegment(threadId, 'thread ID')}/modify`,
       {
         addLabelIds: addLabelIds || [],
         removeLabelIds: removeLabelIds || []
@@ -487,7 +516,7 @@ export class Client {
 
   async trashThread(threadId: string): Promise<GmailThread> {
     let response = await gmailAxios.post(
-      `users/${this.userId}/threads/${threadId}/trash`,
+      `users/${this.userPath}/threads/${safeSegment(threadId, 'thread ID')}/trash`,
       {},
       {
         headers: this.headers()
@@ -498,7 +527,7 @@ export class Client {
 
   async untrashThread(threadId: string): Promise<GmailThread> {
     let response = await gmailAxios.post(
-      `users/${this.userId}/threads/${threadId}/untrash`,
+      `users/${this.userPath}/threads/${safeSegment(threadId, 'thread ID')}/untrash`,
       {},
       {
         headers: this.headers()
@@ -508,24 +537,30 @@ export class Client {
   }
 
   async deleteThread(threadId: string): Promise<void> {
-    await gmailAxios.delete(`users/${this.userId}/threads/${threadId}`, {
-      headers: this.headers()
-    });
+    await gmailAxios.delete(
+      `users/${this.userPath}/threads/${safeSegment(threadId, 'thread ID')}`,
+      {
+        headers: this.headers()
+      }
+    );
   }
 
   // ── Labels ──
 
   async listLabels(): Promise<GmailLabel[]> {
-    let response = await gmailAxios.get(`users/${this.userId}/labels`, {
+    let response = await gmailAxios.get(`users/${this.userPath}/labels`, {
       headers: this.headers()
     });
     return response.data.labels || [];
   }
 
   async getLabel(labelId: string): Promise<GmailLabel> {
-    let response = await gmailAxios.get(`users/${this.userId}/labels/${labelId}`, {
-      headers: this.headers()
-    });
+    let response = await gmailAxios.get(
+      `users/${this.userPath}/labels/${safeSegment(labelId, 'label ID')}`,
+      {
+        headers: this.headers()
+      }
+    );
     return response.data;
   }
 
@@ -547,7 +582,7 @@ export class Client {
         textColor: params.textColor
       };
     }
-    let response = await gmailAxios.post(`users/${this.userId}/labels`, body, {
+    let response = await gmailAxios.post(`users/${this.userPath}/labels`, body, {
       headers: this.headers()
     });
     return response.data;
@@ -577,16 +612,23 @@ export class Client {
         textColor: params.textColor
       };
     }
-    let response = await gmailAxios.patch(`users/${this.userId}/labels/${labelId}`, body, {
-      headers: this.headers()
-    });
+    let response = await gmailAxios.patch(
+      `users/${this.userPath}/labels/${safeSegment(labelId, 'label ID')}`,
+      body,
+      {
+        headers: this.headers()
+      }
+    );
     return response.data;
   }
 
   async deleteLabel(labelId: string): Promise<void> {
-    await gmailAxios.delete(`users/${this.userId}/labels/${labelId}`, {
-      headers: this.headers()
-    });
+    await gmailAxios.delete(
+      `users/${this.userPath}/labels/${safeSegment(labelId, 'label ID')}`,
+      {
+        headers: this.headers()
+      }
+    );
   }
 
   // ── Drafts ──
@@ -600,7 +642,7 @@ export class Client {
     nextPageToken?: string;
     resultSizeEstimate: number;
   }> {
-    let response = await gmailAxios.get(`users/${this.userId}/drafts`, {
+    let response = await gmailAxios.get(`users/${this.userPath}/drafts`, {
       headers: this.headers(),
       params: {
         maxResults: params.maxResults || 20,
@@ -616,10 +658,13 @@ export class Client {
   }
 
   async getDraft(draftId: string, format?: string): Promise<GmailDraft> {
-    let response = await gmailAxios.get(`users/${this.userId}/drafts/${draftId}`, {
-      headers: this.headers(),
-      params: { format: format || 'full' }
-    });
+    let response = await gmailAxios.get(
+      `users/${this.userPath}/drafts/${safeSegment(draftId, 'draft ID')}`,
+      {
+        headers: this.headers(),
+        params: { format: format || 'full' }
+      }
+    );
     return response.data;
   }
 
@@ -641,7 +686,7 @@ export class Client {
       payload.message.threadId = params.threadId;
     }
 
-    let response = await gmailAxios.post(`users/${this.userId}/drafts`, payload, {
+    let response = await gmailAxios.post(`users/${this.userPath}/drafts`, payload, {
       headers: this.headers()
     });
     return response.data;
@@ -668,15 +713,19 @@ export class Client {
       payload.message.threadId = params.threadId;
     }
 
-    let response = await gmailAxios.put(`users/${this.userId}/drafts/${draftId}`, payload, {
-      headers: this.headers()
-    });
+    let response = await gmailAxios.put(
+      `users/${this.userPath}/drafts/${safeSegment(draftId, 'draft ID')}`,
+      payload,
+      {
+        headers: this.headers()
+      }
+    );
     return response.data;
   }
 
   async sendDraft(draftId: string): Promise<GmailMessage> {
     let response = await gmailAxios.post(
-      `users/${this.userId}/drafts/send`,
+      `users/${this.userPath}/drafts/send`,
       {
         id: draftId
       },
@@ -688,80 +737,86 @@ export class Client {
   }
 
   async deleteDraft(draftId: string): Promise<void> {
-    await gmailAxios.delete(`users/${this.userId}/drafts/${draftId}`, {
-      headers: this.headers()
-    });
+    await gmailAxios.delete(
+      `users/${this.userPath}/drafts/${safeSegment(draftId, 'draft ID')}`,
+      {
+        headers: this.headers()
+      }
+    );
   }
 
   // ── Settings ──
 
   async getVacationSettings(): Promise<VacationSettings> {
-    let response = await gmailAxios.get(`users/${this.userId}/settings/vacation`, {
+    let response = await gmailAxios.get(`users/${this.userPath}/settings/vacation`, {
       headers: this.headers()
     });
     return response.data;
   }
 
   async updateVacationSettings(settings: VacationSettings): Promise<VacationSettings> {
-    let response = await gmailAxios.put(`users/${this.userId}/settings/vacation`, settings, {
+    let response = await gmailAxios.put(`users/${this.userPath}/settings/vacation`, settings, {
       headers: this.headers()
     });
     return response.data;
   }
 
   async getImapSettings(): Promise<ImapSettings> {
-    let response = await gmailAxios.get(`users/${this.userId}/settings/imap`, {
+    let response = await gmailAxios.get(`users/${this.userPath}/settings/imap`, {
       headers: this.headers()
     });
     return response.data;
   }
 
   async updateImapSettings(settings: Partial<ImapSettings>): Promise<ImapSettings> {
-    let response = await gmailAxios.put(`users/${this.userId}/settings/imap`, settings, {
+    let response = await gmailAxios.put(`users/${this.userPath}/settings/imap`, settings, {
       headers: this.headers()
     });
     return response.data;
   }
 
   async getPopSettings(): Promise<PopSettings> {
-    let response = await gmailAxios.get(`users/${this.userId}/settings/pop`, {
+    let response = await gmailAxios.get(`users/${this.userPath}/settings/pop`, {
       headers: this.headers()
     });
     return response.data;
   }
 
   async updatePopSettings(settings: Partial<PopSettings>): Promise<PopSettings> {
-    let response = await gmailAxios.put(`users/${this.userId}/settings/pop`, settings, {
+    let response = await gmailAxios.put(`users/${this.userPath}/settings/pop`, settings, {
       headers: this.headers()
     });
     return response.data;
   }
 
   async getLanguageSettings(): Promise<LanguageSettings> {
-    let response = await gmailAxios.get(`users/${this.userId}/settings/language`, {
+    let response = await gmailAxios.get(`users/${this.userPath}/settings/language`, {
       headers: this.headers()
     });
     return response.data;
   }
 
   async updateLanguageSettings(settings: LanguageSettings): Promise<LanguageSettings> {
-    let response = await gmailAxios.put(`users/${this.userId}/settings/language`, settings, {
+    let response = await gmailAxios.put(`users/${this.userPath}/settings/language`, settings, {
       headers: this.headers()
     });
     return response.data;
   }
 
   async listFilters(): Promise<GmailFilter[]> {
-    let response = await gmailAxios.get(`users/${this.userId}/settings/filters`, {
+    let response = await gmailAxios.get(`users/${this.userPath}/settings/filters`, {
       headers: this.headers()
     });
     return response.data.filter || [];
   }
 
   async getFilter(filterId: string): Promise<GmailFilter> {
-    let response = await gmailAxios.get(`users/${this.userId}/settings/filters/${filterId}`, {
-      headers: this.headers()
-    });
+    let response = await gmailAxios.get(
+      `users/${this.userPath}/settings/filters/${safeSegment(filterId, 'filter ID')}`,
+      {
+        headers: this.headers()
+      }
+    );
     return response.data;
   }
 
@@ -781,24 +836,30 @@ export class Client {
       forward?: string;
     };
   }): Promise<GmailFilter> {
-    let response = await gmailAxios.post(`users/${this.userId}/settings/filters`, params, {
+    let response = await gmailAxios.post(`users/${this.userPath}/settings/filters`, params, {
       headers: this.headers()
     });
     return response.data;
   }
 
   async deleteFilter(filterId: string): Promise<void> {
-    await gmailAxios.delete(`users/${this.userId}/settings/filters/${filterId}`, {
-      headers: this.headers()
-    });
+    await gmailAxios.delete(
+      `users/${this.userPath}/settings/filters/${safeSegment(filterId, 'filter ID')}`,
+      {
+        headers: this.headers()
+      }
+    );
   }
 
   async listForwardingAddresses(): Promise<
     Array<{ forwardingEmail: string; verificationStatus: string }>
   > {
-    let response = await gmailAxios.get(`users/${this.userId}/settings/forwardingAddresses`, {
-      headers: this.headers()
-    });
+    let response = await gmailAxios.get(
+      `users/${this.userPath}/settings/forwardingAddresses`,
+      {
+        headers: this.headers()
+      }
+    );
     return response.data.forwardingAddresses || [];
   }
 
@@ -812,7 +873,7 @@ export class Client {
       isDefault?: boolean;
     }>
   > {
-    let response = await gmailAxios.get(`users/${this.userId}/settings/sendAs`, {
+    let response = await gmailAxios.get(`users/${this.userPath}/settings/sendAs`, {
       headers: this.headers()
     });
     return response.data.sendAs || [];
@@ -827,7 +888,7 @@ export class Client {
     }
   ): Promise<any> {
     let response = await gmailAxios.patch(
-      `users/${this.userId}/settings/sendAs/${sendAsEmail}`,
+      `users/${this.userPath}/settings/sendAs/${safeSegment(sendAsEmail, 'send-as email')}`,
       params,
       {
         headers: this.headers()
@@ -837,7 +898,7 @@ export class Client {
   }
 
   async getAutoForwarding(): Promise<AutoForwardingSettings> {
-    let response = await gmailAxios.get(`users/${this.userId}/settings/autoForwarding`, {
+    let response = await gmailAxios.get(`users/${this.userPath}/settings/autoForwarding`, {
       headers: this.headers()
     });
     return response.data;

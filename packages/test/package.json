@@ -44,7 +44,7 @@
     "@slates/profiles": "1.0.0-rc.32"
   },
   "devDependencies": {
-    "@slates/provider": "1.0.0-rc.37",
+    "@slates/provider": "1.0.0-rc.38",
     "@slates/tsconfig": "1.0.0-rc.1",
     "typescript": "5.8.2",
     "vitest": "^4.1.12",

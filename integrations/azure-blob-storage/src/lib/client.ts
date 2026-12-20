@@ -1,12 +1,22 @@
-import { createAxios } from 'slates';
+import { createApiServiceError, createAxios } from 'slates';
 import { extractMetadata, getAllElements, getTagContent } from './xml';
 
 let API_VERSION = '2024-11-04';
 
+let invalidInput = (message: string, reason: string) =>
+  createApiServiceError(message, { reason: `azure_blob_storage_${reason}` });
+
+let hasControlChars = (value: string) =>
+  [...value].some(char => {
+    let code = char.charCodeAt(0);
+    return code < 0x20 || code === 0x7f;
+  });
+
 let assertStorageAccountName = (name: string): void => {
   if (typeof name !== 'string' || !/^[a-z0-9]{3,24}$/.test(name)) {
-    throw new Error(
-      'Invalid storage account name: must be 3-24 characters of lowercase letters and numbers.'
+    throw invalidInput(
+      'Invalid storage account name: must be 3-24 characters of lowercase letters and numbers.',
+      'invalid_account_name'
     );
   }
 };
@@ -16,8 +26,9 @@ let assertContainerName = (name: string): void => {
     typeof name !== 'string' ||
     !/^[a-z0-9][a-z0-9-]{1,61}[a-z0-9]$|^\$root$|^\$logs$|^\$web$/.test(name)
   ) {
-    throw new Error(
-      'Invalid container name: must be 3-63 lowercase letters, numbers, or hyphens (or $root, $logs, $web).'
+    throw invalidInput(
+      'Invalid container name: must be 3-63 lowercase letters, numbers, or hyphens (or $root, $logs, $web).',
+      'invalid_container_name'
     );
   }
 };
@@ -33,22 +44,37 @@ let safeSegment = (value: string): string => {
     value === '' ||
     value === '.' ||
     value === '..' ||
-    /[/\\?#]/.test(value)
+    /[/\\]/.test(value) ||
+    hasControlChars(value)
   ) {
-    throw new Error('Invalid identifier supplied for Azure request path.');
+    throw invalidInput(
+      'Invalid identifier supplied for Azure request path.',
+      'invalid_path_segment'
+    );
   }
 
   return encodeURIComponent(value);
 };
 
 let encodeBlobPath = (blobName: string): string => {
-  let path = String(blobName).replace(/^\/+/, '');
-  if (!path || /[?#\\]/.test(path) || path.includes('://')) {
-    throw new Error('Invalid blob name: must not be empty or contain ?, #, \\, or ://.');
+  // Leading and repeated slashes are part of the blob's name.
+  if (
+    typeof blobName !== 'string' ||
+    !blobName ||
+    blobName.includes('\\') ||
+    hasControlChars(blobName)
+  ) {
+    throw invalidInput(
+      'Invalid blob name: must not be empty or contain backslashes or control characters.',
+      'invalid_blob_name'
+    );
   }
-  let segments = path.split('/');
+  let segments = blobName.split('/');
   if (segments.some(segment => segment === '.' || segment === '..')) {
-    throw new Error('Invalid blob name: path segments must not be "." or "..".');
+    throw invalidInput(
+      'Invalid blob name: path segments must not be "." or "..".',
+      'invalid_blob_name'
+    );
   }
   return segments.map(encodeURIComponent).join('/');
 };

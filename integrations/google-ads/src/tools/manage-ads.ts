@@ -1,4 +1,4 @@
-import { SlateTool } from 'slates';
+import { createApiServiceError, SlateTool } from 'slates';
 import { z } from 'zod';
 import { createClient } from '../lib/helpers';
 import { googleAdsActionScopes } from '../scopes';
@@ -81,7 +81,7 @@ For responsive search ads, provide headlines and descriptions. Google will autom
 
     if (operation === 'remove') {
       if (!ctx.input.adGroupAdResourceName)
-        throw new Error('adGroupAdResourceName is required for remove');
+        throw createApiServiceError('adGroupAdResourceName is required for remove');
       let result = await client.mutateAdGroupAds(cid, [
         { remove: ctx.input.adGroupAdResourceName }
       ]);
@@ -95,7 +95,8 @@ For responsive search ads, provide headlines and descriptions. Google will autom
     }
 
     if (operation === 'create') {
-      if (!ctx.input.adGroupId) throw new Error('adGroupId is required for create');
+      if (!ctx.input.adGroupId)
+        throw createApiServiceError('adGroupId is required for create');
 
       let adData: Record<string, any> = {
         adGroup: `customers/${cid}/adGroups/${ctx.input.adGroupId}`,
@@ -136,7 +137,7 @@ For responsive search ads, provide headlines and descriptions. Google will autom
 
     // Update
     if (!ctx.input.adGroupAdResourceName)
-      throw new Error('adGroupAdResourceName is required for update');
+      throw createApiServiceError('adGroupAdResourceName is required for update');
     let updateData: Record<string, any> = { resourceName: ctx.input.adGroupAdResourceName };
     let maskFields: string[] = [];
 

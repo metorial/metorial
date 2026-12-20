@@ -1,8 +1,16 @@
-import { createAxios } from 'slates';
+import { createApiServiceError, createAxios } from 'slates';
 
 export interface PowerBIClientConfig {
   token: string;
 }
+
+let hasControlChars = (value: string) => {
+  for (let i = 0; i < value.length; i++) {
+    let code = value.charCodeAt(i);
+    if (code <= 0x1f || code === 0x7f) return true;
+  }
+  return false;
+};
 
 let safeSegment = (value: string) => {
   if (
@@ -10,9 +18,12 @@ let safeSegment = (value: string) => {
     value === '' ||
     value === '.' ||
     value === '..' ||
-    /[/\\?#]/.test(value)
+    /[/\\]/.test(value) ||
+    hasControlChars(value)
   ) {
-    throw new Error('Invalid path segment.');
+    throw createApiServiceError('Invalid path segment.', {
+      reason: 'power_bi_invalid_path_segment'
+    });
   }
   return encodeURIComponent(value);
 };
@@ -440,7 +451,9 @@ export class PowerBIClient {
 
   async getPipelineStageArtifacts(pipelineId: string, stageOrder: number): Promise<any> {
     if (!Number.isSafeInteger(stageOrder) || stageOrder < 0) {
-      throw new Error('Invalid pipeline stage order.');
+      throw createApiServiceError('Invalid pipeline stage order.', {
+        reason: 'power_bi_invalid_stage_order'
+      });
     }
     let response = await this.http.get(
       `/pipelines/${safeSegment(pipelineId)}/stages/${stageOrder}/artifacts`

@@ -1,14 +1,22 @@
 import { createAxios } from 'slates';
-import { metaAdsApiError } from './errors';
+import { metaAdsApiError, metaAdsServiceError } from './errors';
 
 let safeSegment = (value: string, label: string = 'id'): string => {
   let text = String(value);
-  if (!text || text === '.' || text === '..' || /[\\/?#]/.test(text)) {
-    throw new Error(
-      `Invalid ${label}: must be a non-empty identifier without path or query characters.`
+  if (!text || text === '.' || text === '..' || /[\\/]/.test(text)) {
+    throw metaAdsServiceError(
+      `Invalid ${label}: must be a non-empty identifier without slashes.`
     );
   }
   return encodeURIComponent(text);
+};
+
+let validateApiVersion = (apiVersion: string): string => {
+  let version = String(apiVersion ?? '').trim();
+  if (!/^v\d+\.\d+$/.test(version)) {
+    throw metaAdsServiceError('Invalid Graph API version: expected a value like "v25.0".');
+  }
+  return version;
 };
 
 export class MetaAdsClient {
@@ -20,7 +28,7 @@ export class MetaAdsClient {
   constructor(config: { token: string; adAccountId: string; apiVersion: string }) {
     this.token = config.token;
     this.adAccountId = config.adAccountId;
-    this.apiVersion = config.apiVersion;
+    this.apiVersion = validateApiVersion(config.apiVersion);
     this.baseUrl = `https://graph.facebook.com/${this.apiVersion}`;
   }
 

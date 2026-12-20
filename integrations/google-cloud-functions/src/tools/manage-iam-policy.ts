@@ -1,4 +1,4 @@
-import { SlateTool } from 'slates';
+import { createApiServiceError, SlateTool } from 'slates';
 import { z } from 'zod';
 import { Client } from '../lib/client';
 import { googleCloudFunctionsActionScopes } from '../scopes';
@@ -76,7 +76,7 @@ export let manageIamPolicy = SlateTool.create(spec, {
       };
     } else {
       if (!ctx.input.bindings) {
-        throw new Error('Bindings are required when action is "set"');
+        throw createApiServiceError('Bindings are required when action is "set"');
       }
 
       let policy = await client.setIamPolicy(

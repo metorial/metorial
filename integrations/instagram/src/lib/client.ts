@@ -1,11 +1,11 @@
 import { createAxios } from '@slates/provider';
-import { instagramApiError } from './errors';
+import { instagramApiError, instagramServiceError } from './errors';
 
 let safeSegment = (value: string, label: string = 'id'): string => {
   let text = String(value);
-  if (!text || text === '.' || text === '..' || /[\\/?#]/.test(text)) {
-    throw new Error(
-      `Invalid ${label}: must be a non-empty identifier without path or query characters.`
+  if (!text || text === '.' || text === '..' || /[\\/]/.test(text)) {
+    throw instagramServiceError(
+      `Invalid ${label}: must be a non-empty identifier without slashes.`
     );
   }
   return encodeURIComponent(text);
@@ -36,7 +36,10 @@ export class InstagramClient {
   private token: string;
 
   constructor(config: ClientConfig) {
-    let version = config.apiVersion || 'v21.0';
+    let version = (config.apiVersion || 'v21.0').trim();
+    if (!/^v\d+\.\d+$/.test(version)) {
+      throw instagramServiceError('Invalid Graph API version: expected a value like "v21.0".');
+    }
     let apiBaseUrl = (config.apiBaseUrl || 'https://graph.facebook.com').replace(/\/$/, '');
 
     this.token = config.token;

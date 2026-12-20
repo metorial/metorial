@@ -141,6 +141,10 @@ export class ShippoClient {
     safeData(url.href, this.token);
     return url.href;
   }
+  private continuationPath(value: string) {
+    const url = new URL(value);
+    return url.pathname + url.search;
+  }
   private async list<T extends z.ZodType>(
     path: string,
     schema: T,
@@ -161,7 +165,12 @@ export class ShippoClient {
           );
     }
     const data = record(
-      await this.request('get', next ?? path, undefined, next ? undefined : pickDefined(query))
+      await this.request(
+        'get',
+        next ? this.continuationPath(next) : path,
+        undefined,
+        next ? undefined : pickDefined(query)
+      )
     );
     if (!Array.isArray(data.results)) throw invalid('Shippo returned an invalid collection.');
     let count: number | undefined;
@@ -558,7 +567,12 @@ export class ShippoClient {
       throw invalid('Use nextPage alone for a batch continuation.');
     const result = parse(
       resourceSchema,
-      await this.request('get', url ?? path, undefined, url ? undefined : pickDefined(query))
+      await this.request(
+        'get',
+        url ? this.continuationPath(url) : path,
+        undefined,
+        url ? undefined : pickDefined(query)
+      )
     );
     if (result.object_id !== id) throw invalid('Shippo returned a different batch ID.');
     if (result.batch_shipments) {

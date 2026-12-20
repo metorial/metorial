@@ -1,4 +1,4 @@
-import { createAxios } from 'slates';
+import { createApiServiceError, createAxios } from 'slates';
 import type {
   GoogleForm,
   GoogleFormResponse,
@@ -17,9 +17,12 @@ let safeSegment = (value: string) => {
     !value ||
     value === '.' ||
     value === '..' ||
-    /[/\\?#]/.test(value)
+    /[/\\]/.test(value) ||
+    [...value].some(char => char.charCodeAt(0) < 0x20 || char.charCodeAt(0) === 0x7f)
   ) {
-    throw new Error('Invalid path identifier.');
+    throw createApiServiceError('Invalid Google Forms path identifier.', {
+      reason: 'google_forms_invalid_path_segment'
+    });
   }
   return encodeURIComponent(value);
 };

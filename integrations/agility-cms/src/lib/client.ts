@@ -28,8 +28,10 @@ export interface MgmtClientConfig {
 
 let safeSegment = (value: string | number) => {
   let segment = String(value);
-  if (!segment || segment === '.' || segment === '..' || /[/\\?#]/.test(segment)) {
-    throw new Error(`Invalid path segment: ${JSON.stringify(segment)}`);
+  if (!segment || segment === '.' || segment === '..' || /[/\\]/.test(segment)) {
+    throw createApiServiceError('Invalid identifier supplied for Agility CMS request path.', {
+      reason: 'agility_cms_invalid_path_segment'
+    });
   }
   return encodeURIComponent(segment);
 };

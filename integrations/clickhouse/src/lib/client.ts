@@ -1,6 +1,12 @@
 import { createAxios } from 'slates';
-import { clickhouseApiError } from './errors';
+import { clickhouseApiError, clickhouseServiceError } from './errors';
 import { parseClickHouseResponse } from './query-results';
+
+let hasControlChars = (value: string) =>
+  [...value].some(char => {
+    let code = char.charCodeAt(0);
+    return code < 0x20 || code === 0x7f;
+  });
 
 let serializeParams = (params: Record<string, any>) => {
   let search = new URLSearchParams();
@@ -31,8 +37,14 @@ let parseMaybeJson = (value: string) => {
 
 let safeSegment = (value: string | number) => {
   let segment = String(value);
-  if (!segment || segment === '.' || segment === '..' || /[/\\?#]/.test(segment)) {
-    throw new Error(`Invalid path segment: ${JSON.stringify(segment)}`);
+  if (
+    !segment ||
+    segment === '.' ||
+    segment === '..' ||
+    /[/\\]/.test(segment) ||
+    hasControlChars(segment)
+  ) {
+    throw clickhouseServiceError(`Invalid path segment: ${JSON.stringify(segment)}`);
   }
   return encodeURIComponent(segment);
 };

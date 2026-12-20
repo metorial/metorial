@@ -32,7 +32,7 @@
   },
   "dependencies": {
     "@slates/proto": "1.0.0-rc.32",
-    "@slates/provider": "1.0.0-rc.37",
+    "@slates/provider": "1.0.0-rc.38",
     "@slates/provider-handler": "1.0.0-rc.48"
   },
   "devDependencies": {

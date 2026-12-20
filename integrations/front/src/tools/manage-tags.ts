@@ -1,6 +1,7 @@
 import { SlateTool } from 'slates';
 import { z } from 'zod';
 import { Client } from '../lib/client';
+import { getFrontNextPageToken } from '../lib/pagination';
 import { spec } from '../spec';
 
 let tagOutputSchema = z.object({
@@ -46,7 +47,7 @@ export let listTags = SlateTool.create(spec, {
     }));
 
     return {
-      output: { tags: resultTags, nextPageToken: result._pagination?.next || undefined },
+      output: { tags: resultTags, nextPageToken: getFrontNextPageToken(result._pagination) },
       message: `Found **${resultTags.length}** tags.`
     };
   });

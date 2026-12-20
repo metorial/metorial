@@ -1,5 +1,5 @@
 import { createAxios } from '@slates/provider';
-import { withFirebaseApiError } from './errors';
+import { firebaseServiceError, withFirebaseApiError } from './errors';
 
 let hasControlChars = (value: string): boolean => {
   for (let i = 0; i < value.length; i++) {
@@ -10,17 +10,54 @@ let hasControlChars = (value: string): boolean => {
 };
 
 let normalizeDatabasePath = (path: string): string => {
-  let trimmed = String(path ?? '').replace(/^\/+/, '');
-  if (/[?#\\]/.test(trimmed) || hasControlChars(trimmed) || trimmed.includes('://')) {
-    throw new Error(
-      'Invalid database path: must not contain ?, #, \\, control characters, or ://.'
+  let trimmed = String(path ?? '')
+    .replace(/^\//, '')
+    .replace(/\/$/, '');
+  if (hasControlChars(trimmed) || trimmed.includes('\\')) {
+    throw firebaseServiceError(
+      'Invalid database path: must not contain backslashes or control characters.'
     );
   }
-  let segments = trimmed.split('/').filter(segment => segment.length > 0);
-  if (segments.some(segment => segment === '.' || segment === '..')) {
-    throw new Error('Invalid database path: segments must not be "." or "..".');
+  if (!trimmed) return '/';
+  let segments = trimmed.split('/');
+  if (segments.some(segment => !segment || segment === '.' || segment === '..')) {
+    throw firebaseServiceError(
+      'Invalid database path: segments must not be empty, "." or "..".'
+    );
   }
-  return segments.length ? `/${segments.map(encodeURIComponent).join('/')}` : '/';
+  return `/${segments.map(encodeURIComponent).join('/')}`;
+};
+
+let allowedDatabaseHostSuffixes = ['.firebaseio.com', '.firebasedatabase.app'];
+
+let normalizeDatabaseUrl = (value: string): string => {
+  let invalid = () =>
+    firebaseServiceError(
+      'Invalid databaseUrl: must be an https Realtime Database URL such as https://<DATABASE_NAME>.firebaseio.com or https://<DATABASE_NAME>.<REGION>.firebasedatabase.app.'
+    );
+
+  let url: URL;
+  try {
+    url = new URL(String(value ?? '').trim());
+  } catch {
+    throw invalid();
+  }
+
+  let host = url.hostname.toLowerCase();
+  if (
+    url.protocol !== 'https:' ||
+    url.username ||
+    url.password ||
+    url.port ||
+    url.search ||
+    url.hash ||
+    (url.pathname !== '' && url.pathname !== '/') ||
+    !allowedDatabaseHostSuffixes.some(suffix => host.endsWith(suffix))
+  ) {
+    throw invalid();
+  }
+
+  return `https://${host}`;
 };
 
 export class RealtimeDbClient {
@@ -30,7 +67,7 @@ export class RealtimeDbClient {
 
   constructor(params: { token: string; databaseUrl: string }) {
     this.token = params.token;
-    this.databaseUrl = params.databaseUrl.replace(/\/$/, '');
+    this.databaseUrl = normalizeDatabaseUrl(params.databaseUrl);
     this.axiosInstance = createAxios({
       baseURL: this.databaseUrl,
       allowAbsoluteUrls: false

@@ -1,5 +1,5 @@
 import { createAxios } from '@slates/provider';
-import { withFirebaseApiError } from './errors';
+import { firebaseServiceError, withFirebaseApiError } from './errors';
 
 let hasControlChars = (value: string): boolean => {
   for (let i = 0; i < value.length; i++) {
@@ -11,14 +11,10 @@ let hasControlChars = (value: string): boolean => {
 
 let assertSafePath = (value: string, label: string): string => {
   let text = String(value ?? '');
-  if (
-    !text ||
-    text.startsWith('//') ||
-    text.includes('://') ||
-    /[?#\\]/.test(text) ||
-    hasControlChars(text)
-  ) {
-    throw new Error(`Invalid ${label}: must not be empty or contain ?, #, \\, or ://.`);
+  if (!text || hasControlChars(text)) {
+    throw firebaseServiceError(
+      `Invalid ${label}: must not be empty or contain control characters.`
+    );
   }
   return text;
 };
@@ -26,20 +22,21 @@ let assertSafePath = (value: string, label: string): string => {
 let safeSegment = (value: string, label: string): string => {
   let text = assertSafePath(value, label);
   if (text === '.' || text === '..' || text.includes('/')) {
-    throw new Error(`Invalid ${label}: must be a single path segment.`);
+    throw firebaseServiceError(`Invalid ${label}: must be a single path segment.`);
   }
   return encodeURIComponent(text);
 };
 
-let encodeResourcePath = (value: string, label: string): string => {
-  let segments = assertSafePath(value, label)
-    .replace(/^\/+|\/+$/g, '')
-    .split('/');
+let splitResourcePath = (value: string, label: string): string[] => {
+  let segments = assertSafePath(value, label).replace(/^\//, '').replace(/\/$/, '').split('/');
   if (segments.some(segment => !segment || segment === '.' || segment === '..')) {
-    throw new Error(`Invalid ${label}: segments must not be empty, "." or "..".`);
+    throw firebaseServiceError(`Invalid ${label}: segments must not be empty, "." or "..".`);
   }
-  return segments.map(encodeURIComponent).join('/');
+  return segments;
 };
+
+let encodeResourcePath = (value: string, label: string): string =>
+  splitResourcePath(value, label).map(encodeURIComponent).join('/');
 
 let firestoreAxios = createAxios({
   baseURL: 'https://firestore.googleapis.com/v1',
@@ -354,12 +351,7 @@ export class FirestoreClient {
       updateTime: string;
     }>
   > {
-    let segments = assertSafePath(collectionPath, 'collectionPath')
-      .replace(/^\/+|\/+$/g, '')
-      .split('/');
-    if (segments.some(segment => !segment || segment === '.' || segment === '..')) {
-      throw new Error('Invalid collectionPath: segments must not be empty, "." or "..".');
-    }
+    let segments = splitResourcePath(collectionPath, 'collectionPath');
     let collectionId = segments[segments.length - 1]!;
     let parentSegments = segments.slice(0, -1);
     let parentPath = parentSegments.length

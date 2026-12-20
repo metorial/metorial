@@ -1,6 +1,7 @@
 import { SlateTool } from 'slates';
 import { z } from 'zod';
 import { Client } from '../lib/client';
+import { getFrontNextPageToken } from '../lib/pagination';
 import { spec } from '../spec';
 
 let accountOutputSchema = z.object({
@@ -56,7 +57,7 @@ export let listAccounts = SlateTool.create(spec, {
     }));
 
     return {
-      output: { accounts, nextPageToken: result._pagination?.next || undefined },
+      output: { accounts, nextPageToken: getFrontNextPageToken(result._pagination) },
       message: `Found **${accounts.length}** accounts.`
     };
   });

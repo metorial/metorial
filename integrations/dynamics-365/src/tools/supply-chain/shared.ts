@@ -60,10 +60,7 @@ export type FinOpsResourceDefinition = {
   currencyFields?: string[];
 };
 
-let connectionInputFields = {};
-
 let queryInputFields = {
-  ...connectionInputFields,
   entitySetName: z
     .string()
     .optional()
@@ -88,7 +85,6 @@ let queryInputFields = {
 };
 
 let keyInputFields = {
-  ...connectionInputFields,
   entitySetName: z
     .string()
     .optional()
@@ -101,7 +97,6 @@ let keyInputFields = {
 };
 
 let createInputFields = {
-  ...connectionInputFields,
   entitySetName: z
     .string()
     .optional()

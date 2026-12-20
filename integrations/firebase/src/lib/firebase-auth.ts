@@ -11,14 +11,8 @@ let hasControlChars = (value: string): boolean => {
 
 let safeSegment = (value: string, label: string): string => {
   let text = String(value ?? '');
-  if (
-    !text ||
-    text === '.' ||
-    text === '..' ||
-    /[/\\?#]/.test(text) ||
-    hasControlChars(text)
-  ) {
-    throw new Error(`Invalid ${label}: must be a single valid path segment.`);
+  if (!text || text === '.' || text === '..' || /[/\\]/.test(text) || hasControlChars(text)) {
+    throw firebaseServiceError(`Invalid ${label}: must be a single valid path segment.`);
   }
   return encodeURIComponent(text);
 };

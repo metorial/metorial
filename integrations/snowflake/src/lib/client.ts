@@ -51,6 +51,18 @@ export interface StatementResult {
   };
 }
 
+let statementHandlePattern = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
+let encodeStatementHandle = (statementHandle: string) => {
+  let value = String(statementHandle ?? '').trim();
+  if (!statementHandlePattern.test(value)) {
+    throw createApiServiceError(
+      'Snowflake statement handle is invalid. Use the UUID-style handle returned by execute_sql, for example 01b2c3d4-0000-1234-0000-000012345678.'
+    );
+  }
+  return encodeURIComponent(value);
+};
+
 export interface ListParams {
   like?: string;
   startsWith?: string;
@@ -245,10 +257,13 @@ export class SnowflakeClient {
       params.partition = partition;
     }
 
-    let response = await this.http.get(`/api/v2/statements/${statementHandle}`, {
-      params,
-      validateStatus: (status: number) => status === 200 || status === 202
-    });
+    let response = await this.http.get(
+      `/api/v2/statements/${encodeStatementHandle(statementHandle)}`,
+      {
+        params,
+        validateStatus: (status: number) => status === 200 || status === 202
+      }
+    );
 
     return {
       ...response.data,
@@ -257,7 +272,9 @@ export class SnowflakeClient {
   }
 
   async cancelStatement(statementHandle: string): Promise<{ code: string; message: string }> {
-    let response = await this.http.post(`/api/v2/statements/${statementHandle}/cancel`);
+    let response = await this.http.post(
+      `/api/v2/statements/${encodeStatementHandle(statementHandle)}/cancel`
+    );
     return response.data;
   }
 

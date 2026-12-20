@@ -1,5 +1,5 @@
 import { createAxios } from 'slates';
-import { braintreeApiError, braintreeGraphQLError } from './errors';
+import { braintreeApiError, braintreeGraphQLError, braintreeServiceError } from './errors';
 
 let GRAPHQL_URLS: Record<string, string> = {
   sandbox: 'https://payments.sandbox.braintree-api.com/graphql',
@@ -15,14 +15,22 @@ let BRAINTREE_VERSION = '2024-09-01';
 
 export let safeSegment = (value: string | number) => {
   let segment = String(value);
-  if (!segment || segment === '.' || segment === '..' || /[/\\?#]/.test(segment)) {
-    throw new Error(`Invalid path segment: ${JSON.stringify(segment)}`);
+  if (
+    !segment ||
+    segment === '.' ||
+    segment === '..' ||
+    /[/\\]/.test(segment) ||
+    /\p{Cc}/u.test(segment)
+  ) {
+    throw braintreeServiceError(`Invalid path segment: ${JSON.stringify(segment)}`);
   }
   return encodeURIComponent(segment);
 };
 
 let safePath = (path: string) => {
-  if (!path.startsWith('/')) throw new Error('Invalid request path');
+  if (!path.startsWith('/')) {
+    throw braintreeServiceError(`Invalid request path: ${JSON.stringify(path)}`);
+  }
   for (let segment of path.slice(1).split('/')) {
     let decoded = segment.toLowerCase().replace(/%2e/g, '.');
     if (
@@ -30,9 +38,9 @@ let safePath = (path: string) => {
       decoded === '.' ||
       decoded === '..' ||
       /[\\?#]/.test(segment) ||
-      /%2f|%5c|%3f|%23/i.test(segment)
+      /%2f|%5c/i.test(segment)
     ) {
-      throw new Error(`Invalid request path: ${JSON.stringify(path)}`);
+      throw braintreeServiceError(`Invalid request path: ${JSON.stringify(path)}`);
     }
   }
   return path;

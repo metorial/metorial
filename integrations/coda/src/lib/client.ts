@@ -1,6 +1,13 @@
+import { createAxios } from 'slates';
+import { codaApiError, codaServiceError } from './errors';
 import { createCodaHttp } from './http';
 
 let http = createCodaHttp();
+let downloadHttp = createAxios();
+downloadHttp.interceptors.response.use(
+  response => response,
+  error => Promise.reject(codaApiError(error, 'export download'))
+);
 
 type CanvasContent = {
   format: 'html';
@@ -267,8 +274,27 @@ export class Client {
   }
 
   async downloadText(url: string) {
-    let response = await http.get<string>(url, {
-      headers: this.headers,
+    let parsed: URL;
+    try {
+      parsed = new URL(url);
+    } catch {
+      throw codaServiceError('Coda returned an invalid export download link.');
+    }
+    let host = parsed.hostname;
+    let isCoda = host === 'coda.io' || host.endsWith('.coda.io');
+    let isCodaHosted = host === 'codahosted.io' || host.endsWith('.codahosted.io');
+    if (
+      parsed.protocol !== 'https:' ||
+      parsed.username ||
+      parsed.password ||
+      parsed.port ||
+      !(isCoda || isCodaHosted)
+    ) {
+      throw codaServiceError('Coda returned an export download link on an unexpected host.');
+    }
+    let response = await (isCoda ? http : downloadHttp).get<string>(parsed.href, {
+      allowAbsoluteUrls: true,
+      ...(isCoda ? { headers: this.headers } : {}),
       responseType: 'text',
       transformResponse: value => value
     });

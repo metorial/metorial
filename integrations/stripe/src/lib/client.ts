@@ -1,5 +1,5 @@
 import { createAxios } from '@slates/provider';
-import { stripeApiError } from './errors';
+import { stripeApiError, stripeServiceError } from './errors';
 
 export const STRIPE_API_VERSION = '2026-08-26.dahlia';
 
@@ -10,8 +10,16 @@ export interface StripeClientConfig {
 
 let safeSegment = (value: string | number) => {
   let segment = String(value);
-  if (!segment || segment === '.' || segment === '..' || /[/\\?#]/.test(segment)) {
-    throw new Error(`Invalid path segment: ${JSON.stringify(segment)}`);
+  if (
+    !segment ||
+    segment === '.' ||
+    segment === '..' ||
+    /[/\\]/.test(segment) ||
+    /\p{Cc}/u.test(segment)
+  ) {
+    throw stripeServiceError(`Invalid path segment: ${JSON.stringify(segment)}`, {
+      reason: 'stripe_invalid_path_segment'
+    });
   }
   return encodeURIComponent(segment);
 };

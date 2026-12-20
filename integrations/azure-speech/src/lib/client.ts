@@ -1,13 +1,13 @@
 import { createAxios } from 'slates';
 import { decodeBase64Content, encodeBase64Content } from './audio';
-import { azureSpeechApiError } from './errors';
+import { azureSpeechApiError, azureSpeechServiceError } from './errors';
 
 const SPEECH_TO_TEXT_API_VERSION = '2025-10-15';
 const SPEAKER_RECOGNITION_API_VERSION = '2021-09-05';
 
 let validateRegion = (region: string) => {
   if (typeof region !== 'string' || !/^[a-z0-9-]{2,40}$/i.test(region)) {
-    throw new Error('Invalid Azure Speech region.');
+    throw azureSpeechServiceError('Invalid Azure Speech region.');
   }
 };
 
@@ -17,9 +17,10 @@ let safeSegment = (value: string) => {
     value === '' ||
     value === '.' ||
     value === '..' ||
-    /[/\\?#]/.test(value)
+    /[/\\]/.test(value) ||
+    [...value].some(char => char.charCodeAt(0) < 0x20 || char.charCodeAt(0) === 0x7f)
   ) {
-    throw new Error('Invalid path segment.');
+    throw azureSpeechServiceError('Invalid path segment.');
   }
   return encodeURIComponent(value);
 };

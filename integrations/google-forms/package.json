@@ -9,7 +9,7 @@
   },
   "dependencies": {
     "@types/node": "^20",
-    "slates": "1.0.0-rc.36",
+    "slates": "1.0.0-rc.37",
     "zod": "^4.2",
     "@slates/google-pubsub": "1.0.2"
   },
@@ -18,7 +18,7 @@
     "typescript": "^5",
     "vitest": "^4.1.12"
   },
-  "version": "0.3.4",
+  "version": "0.3.5",
   "peerDependencies": {
     "@slates/google-drive-files": "1.0.2",
     "@slates/oauth-google": "1.0.9"

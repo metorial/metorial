@@ -11,7 +11,7 @@
     "@lowerdeck/error": "^1.1.0",
     "@slates/google-pubsub": "1.0.2",
     "@types/node": "^20",
-    "slates": "1.0.0-rc.36",
+    "slates": "1.0.0-rc.37",
     "zod": "^4.2"
   },
   "devDependencies": {

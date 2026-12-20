@@ -9,7 +9,7 @@
   },
   "dependencies": {
     "@types/node": "^20",
-    "slates": "1.0.0-rc.36",
+    "slates": "1.0.0-rc.37",
     "zod": "^4.2"
   },
   "devDependencies": {
@@ -17,7 +17,7 @@
     "typescript": "^5",
     "vitest": "^4.1.12"
   },
-  "version": "0.3.2",
+  "version": "0.3.3",
   "peerDependencies": {
     "@slates/oauth-google": "1.0.9"
   },

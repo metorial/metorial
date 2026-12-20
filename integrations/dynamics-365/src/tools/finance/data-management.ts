@@ -10,8 +10,6 @@ import { z } from 'zod';
 import { spec } from '../../spec';
 import type { FinOpsToolContext } from './shared';
 
-let connectionInputFields = {};
-
 let financeDataManagementActionSchema = z
   .enum([
     'export_to_package',
@@ -26,7 +24,6 @@ let financeDataManagementActionSchema = z
 
 export let financeDataManagementPackageOperationInputSchema =
   recipeDataManagementPackageOperationInputSchema.extend({
-    ...connectionInputFields,
     action: financeDataManagementActionSchema,
     confirmImport: z
       .boolean()

@@ -251,13 +251,13 @@ export class TinifyClient {
   async downloadOutput(url: string): Promise<OutputResult> {
     const locator = outputUrl(url);
     guardSecrets(locator, this.secrets);
-    const response = await this.request('get', locator, undefined, true);
+    const response = await this.request('get', new URL(locator).pathname, undefined, true);
     return this.binaryResult(response.data, response.headers);
   }
   async postToOutput(url: string, body: OutputRequestBody): Promise<OutputResult> {
     const locator = outputUrl(url);
     guardSecrets(locator, this.secrets);
-    const response = await this.request('post', locator, body, true);
+    const response = await this.request('post', new URL(locator).pathname, body, true);
     if (body.store) {
       const location = getResponseHeaderValue(response.headers, 'Location');
       if (!location)

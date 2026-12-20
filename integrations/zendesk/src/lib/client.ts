@@ -9,8 +9,14 @@ export interface ZendeskClientConfig {
 
 let safeSegment = (value: string | number) => {
   let segment = String(value);
-  if (!segment || segment === '.' || segment === '..' || /[/\\?#]/.test(segment)) {
-    throw new Error(`Invalid path segment: ${JSON.stringify(segment)}`);
+  if (
+    !segment ||
+    segment === '.' ||
+    segment === '..' ||
+    /[/\\]/.test(segment) ||
+    /\p{Cc}/u.test(segment)
+  ) {
+    throw zendeskServiceError(`Invalid path segment: ${JSON.stringify(segment)}`);
   }
   return encodeURIComponent(segment);
 };

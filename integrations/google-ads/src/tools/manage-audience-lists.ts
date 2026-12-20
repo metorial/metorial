@@ -1,4 +1,4 @@
-import { SlateTool } from 'slates';
+import { createApiServiceError, SlateTool } from 'slates';
 import { z } from 'zod';
 import { createClient } from '../lib/helpers';
 import { googleAdsActionScopes } from '../scopes';
@@ -63,7 +63,7 @@ User lists can be applied to campaigns or ad groups for audience targeting, bid 
     let cid = customerId.replace(/-/g, '');
 
     if (operation === 'remove') {
-      if (!ctx.input.userListId) throw new Error('userListId required');
+      if (!ctx.input.userListId) throw createApiServiceError('userListId required');
       let result = await client.mutateUserLists(cid, [
         {
           remove: `customers/${cid}/userLists/${ctx.input.userListId}`
@@ -98,7 +98,7 @@ User lists can be applied to campaigns or ad groups for audience targeting, bid 
     }
 
     // Update
-    if (!ctx.input.userListId) throw new Error('userListId required');
+    if (!ctx.input.userListId) throw createApiServiceError('userListId required');
     let resourceName = `customers/${cid}/userLists/${ctx.input.userListId}`;
     let updateData: Record<string, any> = { resourceName };
     let maskFields: string[] = [];

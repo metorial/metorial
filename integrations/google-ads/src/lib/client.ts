@@ -1,4 +1,4 @@
-import { createAxios } from 'slates';
+import { createApiServiceError, createAxios } from 'slates';
 import { mapGoogleAdsAxiosError } from './errors';
 
 let API_VERSION = 'v24';
@@ -7,7 +7,12 @@ let BASE_URL = `https://googleads.googleapis.com/${API_VERSION}`;
 let normalizeCustomerId = (customerId: string) => {
   let cid = String(customerId ?? '').replace(/-/g, '');
   if (!/^\d+$/.test(cid)) {
-    throw new Error('Invalid customerId: expected digits only (dashes are allowed).');
+    throw createApiServiceError(
+      'Invalid customerId: expected digits only (dashes are allowed).',
+      {
+        reason: 'google_ads_invalid_customer_id'
+      }
+    );
   }
   return cid;
 };

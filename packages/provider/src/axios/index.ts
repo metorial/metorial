@@ -8,11 +8,15 @@ import baseAxios, { getAdapter, isAxiosError } from 'axios';
 import { getCurrentContext } from '../context/hook';
 import type { SlateAxiosErrorOptions } from '../error';
 import { SlateError } from '../error';
+import { createApiServiceError } from '../error/api';
 import {
   attachHttpTraceDraft,
   recordHttpTraceFromError,
   recordHttpTraceFromResponse
 } from './trace';
+import { type AxiosUrlConfig, isAbsoluteRequestUrl } from './url';
+
+export { buildAxiosRequestUrl, isAbsoluteRequestUrl } from './url';
 
 export interface SlateAxiosDefaults extends CreateAxiosDefaults {
   errorMapping?: SlateAxiosErrorOptions;
@@ -76,6 +80,36 @@ let applySlateInterceptors = (
 
 applySlateInterceptors(baseAxios);
 
+export let pinAbsoluteUrlToBaseOrigin = <T extends AxiosUrlConfig>(config: T): T => {
+  let { baseURL, url } = config;
+  if (config.allowAbsoluteUrls !== false || !baseURL || !url || !isAbsoluteRequestUrl(url)) {
+    return config;
+  }
+
+  let base: URL;
+  let target: URL;
+  try {
+    base = new URL(baseURL);
+    target = new URL(url, base);
+  } catch (error) {
+    throw createApiServiceError('The request URL is invalid.', {
+      reason: 'request_url_invalid',
+      parent: error
+    });
+  }
+
+  if (target.origin !== base.origin || target.username || target.password) {
+    throw createApiServiceError(
+      `Refusing to send a request to ${target.origin}; only same-origin requests to ${base.origin} are allowed.`,
+      { reason: 'request_url_origin_mismatch' }
+    );
+  }
+
+  config.url = target.toString();
+  config.allowAbsoluteUrls = true;
+  return config;
+};
+
 export let createAxios = (config?: SlateAxiosDefaults) => {
   let { errorMapping, ...axiosConfig } = config ?? {};
   let instance = baseAxios.create({
@@ -89,6 +123,7 @@ export let createAxios = (config?: SlateAxiosDefaults) => {
   });
 
   applySlateInterceptors(instance, errorMapping);
+  instance.interceptors.request.use(request => pinAbsoluteUrlToBaseOrigin(request));
   return instance;
 };
 

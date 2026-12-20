@@ -46,6 +46,13 @@ export let resolveGoogleChatRequestUrl = (url: string) => {
   return isAbsolute ? parsed.toString() : resolved;
 };
 
+export let googleChatRequestTarget = (url: string) => {
+  let safeUrl = resolveGoogleChatRequestUrl(url);
+  return absoluteUrlPattern.test(safeUrl)
+    ? { url: safeUrl, allowAbsoluteUrls: true }
+    : { url: safeUrl };
+};
+
 export class GoogleChatClient {
   private http: ReturnType<typeof createAxios>;
 
@@ -65,17 +72,11 @@ export class GoogleChatClient {
 
   async request<T>(url: string, options: GoogleChatRequestOptions = {}): Promise<T> {
     let { operation = 'request', ...requestOptions } = options;
-    let safeUrl = resolveGoogleChatRequestUrl(url);
-    let isAbsolute = absoluteUrlPattern.test(safeUrl);
+    let target = googleChatRequestTarget(url);
 
     return requestAxiosData<T>(
       operation,
-      () =>
-        this.http.request<T>({
-          url: safeUrl,
-          ...(isAbsolute ? { allowAbsoluteUrls: true } : {}),
-          ...requestOptions
-        }),
+      () => this.http.request<T>({ ...target, ...requestOptions }),
       googleChatApiError
     );
   }

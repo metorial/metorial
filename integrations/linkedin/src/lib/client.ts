@@ -1,6 +1,29 @@
-import { createAxios } from 'slates';
+import { createApiServiceError, createAxios } from 'slates';
 
 let LINKEDIN_API_VERSION = '202604';
+
+let assertLinkedInUploadUrl = (uploadUrl: string) => {
+  let url: URL | undefined;
+  try {
+    url = new URL(uploadUrl);
+  } catch {}
+
+  let hostname = url?.hostname.toLowerCase() ?? '';
+  if (
+    !url ||
+    url.protocol !== 'https:' ||
+    url.username ||
+    url.password ||
+    url.port ||
+    !(hostname === 'linkedin.com' || hostname.endsWith('.linkedin.com'))
+  ) {
+    throw createApiServiceError('LinkedIn returned an upload URL outside linkedin.com.', {
+      reason: 'linkedin_invalid_upload_url'
+    });
+  }
+
+  return uploadUrl;
+};
 
 export interface LinkedInClientConfig {
   token: string;
@@ -304,8 +327,9 @@ export class LinkedInClient {
     imageData: ArrayBuffer,
     contentType: string
   ): Promise<void> {
+    let url = assertLinkedInUploadUrl(uploadUrl);
     let client = createAxios();
-    await client.put(uploadUrl, imageData, {
+    await client.put(url, imageData, {
       headers: {
         'Content-Type': contentType,
         Authorization: `Bearer ${this.config.token}`

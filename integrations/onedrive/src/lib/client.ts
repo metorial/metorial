@@ -1,5 +1,5 @@
 import { buildMicrosoftGraphUploadBody } from '@slates/oauth-microsoft';
-import { createAxios } from 'slates';
+import { createApiServiceError, createAxios } from 'slates';
 
 export interface DriveItem {
   id: string;
@@ -84,26 +84,38 @@ export interface SubscriptionResponse {
 let GRAPH_ORIGIN = 'https://graph.microsoft.com';
 let GRAPH_BASE_PATH = '/v1.0';
 
+let hasControlChars = (value: string) => {
+  for (let i = 0; i < value.length; i++) {
+    let code = value.charCodeAt(i);
+    if (code <= 0x1f || code === 0x7f) return true;
+  }
+  return false;
+};
+
+let isUnsafeSegment = (value: string) =>
+  value === '' ||
+  value === '.' ||
+  value === '..' ||
+  value.includes('\\') ||
+  hasControlChars(value);
+
+let invalidPathError = (message: string) =>
+  createApiServiceError(message, { reason: 'onedrive_invalid_path_segment' });
+
 let safeSegment = (value: string) => {
-  if (
-    typeof value !== 'string' ||
-    value === '' ||
-    value === '.' ||
-    value === '..' ||
-    /[/\\?#]/.test(value)
-  ) {
-    throw new Error('Invalid path segment.');
+  if (typeof value !== 'string' || value.includes('/') || isUnsafeSegment(value)) {
+    throw invalidPathError('Invalid path segment.');
   }
   return encodeURIComponent(value);
 };
 
 // Encodes a drive item path segment by segment, preserving "/" separators.
 let encodeItemPath = (path: string) => {
-  let segments = path.split('/').filter(segment => segment !== '');
-  for (let segment of segments) {
-    if (segment === '.' || segment === '..' || /[\\?#]/.test(segment)) {
-      throw new Error('Invalid item path.');
-    }
+  let trimmed = path.replace(/^\/+/, '').replace(/\/+$/, '');
+  if (!trimmed) return '';
+  let segments = trimmed.split('/');
+  if (segments.some(isUnsafeSegment)) {
+    throw invalidPathError('Invalid item path.');
   }
   return segments.map(segment => `/${encodeURIComponent(segment)}`).join('');
 };
@@ -114,7 +126,9 @@ let toRelativeGraphPath = (link: string) => {
   try {
     parsed = new URL(link, `${GRAPH_ORIGIN}${GRAPH_BASE_PATH}/`);
   } catch {
-    throw new Error('Invalid link.');
+    throw createApiServiceError('Microsoft Graph returned an invalid link.', {
+      reason: 'onedrive_invalid_link'
+    });
   }
   if (
     parsed.origin !== GRAPH_ORIGIN ||
@@ -123,7 +137,9 @@ let toRelativeGraphPath = (link: string) => {
     parsed.hash ||
     !parsed.pathname.startsWith(`${GRAPH_BASE_PATH}/`)
   ) {
-    throw new Error('Refusing to follow a link outside of Microsoft Graph.');
+    throw createApiServiceError('Refusing to follow a link outside of Microsoft Graph.', {
+      reason: 'onedrive_invalid_link'
+    });
   }
   return parsed.pathname.slice(GRAPH_BASE_PATH.length) + parsed.search;
 };

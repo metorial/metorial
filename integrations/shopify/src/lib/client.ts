@@ -3,6 +3,20 @@ import { shopifyApiError, shopifyServiceError } from './errors';
 
 let dnsLabel = /^[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?$/i;
 
+let safeSegment = (value: string | number) => {
+  let segment = String(value);
+  if (
+    !segment ||
+    segment === '.' ||
+    segment === '..' ||
+    /[/\\]/.test(segment) ||
+    /\p{Cc}/u.test(segment)
+  ) {
+    throw shopifyServiceError(`Invalid path segment: ${JSON.stringify(segment)}`);
+  }
+  return encodeURIComponent(segment);
+};
+
 export class ShopifyClient {
   private http: ReturnType<typeof createAxios>;
   private shopDomain: string;
@@ -26,7 +40,7 @@ export class ShopifyClient {
 
     this.apiVersion = config.apiVersion;
     this.http = createAxios({
-      baseURL: `https://${this.shopDomain}.myshopify.com/admin/api/${this.apiVersion}`,
+      baseURL: `https://${this.shopDomain}.myshopify.com/admin/api/${safeSegment(this.apiVersion)}`,
       headers: {
         'X-Shopify-Access-Token': config.token,
         'Content-Type': 'application/json'
@@ -41,15 +55,15 @@ export class ShopifyClient {
 
   private metafieldsPath(resource: string, resourceId?: string, metafieldId?: string) {
     if (resource === 'shop') {
-      return metafieldId ? `/metafields/${metafieldId}.json` : '/metafields.json';
+      return metafieldId ? `/metafields/${safeSegment(metafieldId)}.json` : '/metafields.json';
     }
 
     if (!resourceId) {
       throw shopifyServiceError('resourceId is required for resource metafields.');
     }
 
-    let basePath = `/${resource}/${resourceId}/metafields`;
-    return metafieldId ? `${basePath}/${metafieldId}.json` : `${basePath}.json`;
+    let basePath = `/${safeSegment(resource)}/${safeSegment(resourceId)}/metafields`;
+    return metafieldId ? `${basePath}/${safeSegment(metafieldId)}.json` : `${basePath}.json`;
   }
 
   // ---- Products ----
@@ -91,7 +105,7 @@ export class ShopifyClient {
   }
 
   async getProduct(productId: string) {
-    let response = await this.http.get(`/products/${productId}.json`);
+    let response = await this.http.get(`/products/${safeSegment(productId)}.json`);
     return response.data.product;
   }
 
@@ -101,12 +115,14 @@ export class ShopifyClient {
   }
 
   async updateProduct(productId: string, product: Record<string, any>) {
-    let response = await this.http.put(`/products/${productId}.json`, { product });
+    let response = await this.http.put(`/products/${safeSegment(productId)}.json`, {
+      product
+    });
     return response.data.product;
   }
 
   async deleteProduct(productId: string) {
-    await this.http.delete(`/products/${productId}.json`);
+    await this.http.delete(`/products/${safeSegment(productId)}.json`);
   }
 
   async getProductCount(params?: {
@@ -130,24 +146,30 @@ export class ShopifyClient {
     let queryParams: Record<string, any> = {};
     if (params?.limit) queryParams.limit = params.limit;
     if (params?.sinceId) queryParams.since_id = params.sinceId;
-    let response = await this.http.get(`/products/${productId}/variants.json`, {
+    let response = await this.http.get(`/products/${safeSegment(productId)}/variants.json`, {
       params: queryParams
     });
     return response.data.variants;
   }
 
   async createVariant(productId: string, variant: Record<string, any>) {
-    let response = await this.http.post(`/products/${productId}/variants.json`, { variant });
+    let response = await this.http.post(`/products/${safeSegment(productId)}/variants.json`, {
+      variant
+    });
     return response.data.variant;
   }
 
   async updateVariant(variantId: string, variant: Record<string, any>) {
-    let response = await this.http.put(`/variants/${variantId}.json`, { variant });
+    let response = await this.http.put(`/variants/${safeSegment(variantId)}.json`, {
+      variant
+    });
     return response.data.variant;
   }
 
   async deleteVariant(productId: string, variantId: string) {
-    await this.http.delete(`/products/${productId}/variants/${variantId}.json`);
+    await this.http.delete(
+      `/products/${safeSegment(productId)}/variants/${safeSegment(variantId)}.json`
+    );
   }
 
   // ---- Orders ----
@@ -185,7 +207,7 @@ export class ShopifyClient {
   }
 
   async getOrder(orderId: string) {
-    let response = await this.http.get(`/orders/${orderId}.json`);
+    let response = await this.http.get(`/orders/${safeSegment(orderId)}.json`);
     return response.data.order;
   }
 
@@ -203,12 +225,12 @@ export class ShopifyClient {
   }
 
   async closeOrder(orderId: string) {
-    let response = await this.http.post(`/orders/${orderId}/close.json`);
+    let response = await this.http.post(`/orders/${safeSegment(orderId)}/close.json`);
     return response.data.order;
   }
 
   async openOrder(orderId: string) {
-    let response = await this.http.post(`/orders/${orderId}/open.json`);
+    let response = await this.http.post(`/orders/${safeSegment(orderId)}/open.json`);
     return response.data.order;
   }
 
@@ -216,7 +238,10 @@ export class ShopifyClient {
     orderId: string,
     params?: { reason?: string; email?: boolean; restock?: boolean }
   ) {
-    let response = await this.http.post(`/orders/${orderId}/cancel.json`, params || {});
+    let response = await this.http.post(
+      `/orders/${safeSegment(orderId)}/cancel.json`,
+      params || {}
+    );
     return response.data.order;
   }
 
@@ -226,7 +251,7 @@ export class ShopifyClient {
   }
 
   async updateOrder(orderId: string, order: Record<string, any>) {
-    let response = await this.http.put(`/orders/${orderId}.json`, { order });
+    let response = await this.http.put(`/orders/${safeSegment(orderId)}.json`, { order });
     return response.data.order;
   }
 
@@ -273,12 +298,14 @@ export class ShopifyClient {
   }
 
   async updateCustomer(customerId: string, customer: Record<string, any>) {
-    let response = await this.http.put(`/customers/${customerId}.json`, { customer });
+    let response = await this.http.put(`/customers/${safeSegment(customerId)}.json`, {
+      customer
+    });
     return response.data.customer;
   }
 
   async deleteCustomer(customerId: string) {
-    await this.http.delete(`/customers/${customerId}.json`);
+    await this.http.delete(`/customers/${safeSegment(customerId)}.json`);
   }
 
   async searchCustomers(query: string, params?: { limit?: number; fields?: string }) {
@@ -298,7 +325,7 @@ export class ShopifyClient {
     let queryParams: Record<string, any> = {};
     if (params?.status) queryParams.status = params.status;
     if (params?.limit) queryParams.limit = params.limit;
-    let response = await this.http.get(`/customers/${customerId}/orders.json`, {
+    let response = await this.http.get(`/customers/${safeSegment(customerId)}/orders.json`, {
       params: queryParams
     });
     return response.data.orders;
@@ -348,14 +375,19 @@ export class ShopifyClient {
   }
 
   async getInventoryItem(inventoryItemId: string) {
-    let response = await this.http.get(`/inventory_items/${inventoryItemId}.json`);
+    let response = await this.http.get(
+      `/inventory_items/${safeSegment(inventoryItemId)}.json`
+    );
     return response.data.inventory_item;
   }
 
   async updateInventoryItem(inventoryItemId: string, inventoryItem: Record<string, any>) {
-    let response = await this.http.put(`/inventory_items/${inventoryItemId}.json`, {
-      inventory_item: inventoryItem
-    });
+    let response = await this.http.put(
+      `/inventory_items/${safeSegment(inventoryItemId)}.json`,
+      {
+        inventory_item: inventoryItem
+      }
+    );
     return response.data.inventory_item;
   }
 
@@ -367,7 +399,7 @@ export class ShopifyClient {
   }
 
   async getLocation(locationId: string) {
-    let response = await this.http.get(`/locations/${locationId}.json`);
+    let response = await this.http.get(`/locations/${safeSegment(locationId)}.json`);
     return response.data.location;
   }
 
@@ -378,9 +410,12 @@ export class ShopifyClient {
     let queryParams: Record<string, any> = {};
     if (params?.limit) queryParams.limit = params.limit;
     if (params?.pageInfo) queryParams.page_info = params.pageInfo;
-    let response = await this.http.get(`/locations/${locationId}/inventory_levels.json`, {
-      params: queryParams
-    });
+    let response = await this.http.get(
+      `/locations/${safeSegment(locationId)}/inventory_levels.json`,
+      {
+        params: queryParams
+      }
+    );
     return response.data.inventory_levels;
   }
 
@@ -394,7 +429,7 @@ export class ShopifyClient {
     if (params?.limit) queryParams.limit = params.limit;
     if (params?.sinceId) queryParams.since_id = params.sinceId;
     if (params?.pageInfo) queryParams.page_info = params.pageInfo;
-    let response = await this.http.get(`/orders/${orderId}/fulfillments.json`, {
+    let response = await this.http.get(`/orders/${safeSegment(orderId)}/fulfillments.json`, {
       params: queryParams
     });
     return response.data.fulfillments;
@@ -407,7 +442,7 @@ export class ShopifyClient {
 
   async updateFulfillmentTracking(fulfillmentId: string, tracking: Record<string, any>) {
     let response = await this.http.post(
-      `/fulfillments/${fulfillmentId}/update_tracking.json`,
+      `/fulfillments/${safeSegment(fulfillmentId)}/update_tracking.json`,
       {
         fulfillment: tracking
       }
@@ -416,14 +451,18 @@ export class ShopifyClient {
   }
 
   async cancelFulfillment(fulfillmentId: string) {
-    let response = await this.http.post(`/fulfillments/${fulfillmentId}/cancel.json`);
+    let response = await this.http.post(
+      `/fulfillments/${safeSegment(fulfillmentId)}/cancel.json`
+    );
     return response.data.fulfillment;
   }
 
   // ---- Fulfillment Orders ----
 
   async listFulfillmentOrders(orderId: string) {
-    let response = await this.http.get(`/orders/${orderId}/fulfillment_orders.json`);
+    let response = await this.http.get(
+      `/orders/${safeSegment(orderId)}/fulfillment_orders.json`
+    );
     return response.data.fulfillment_orders;
   }
 
@@ -451,7 +490,9 @@ export class ShopifyClient {
   }
 
   async getCustomCollection(collectionId: string) {
-    let response = await this.http.get(`/custom_collections/${collectionId}.json`);
+    let response = await this.http.get(
+      `/custom_collections/${safeSegment(collectionId)}.json`
+    );
     return response.data.custom_collection;
   }
 
@@ -463,14 +504,17 @@ export class ShopifyClient {
   }
 
   async updateCustomCollection(collectionId: string, collection: Record<string, any>) {
-    let response = await this.http.put(`/custom_collections/${collectionId}.json`, {
-      custom_collection: collection
-    });
+    let response = await this.http.put(
+      `/custom_collections/${safeSegment(collectionId)}.json`,
+      {
+        custom_collection: collection
+      }
+    );
     return response.data.custom_collection;
   }
 
   async deleteCustomCollection(collectionId: string) {
-    await this.http.delete(`/custom_collections/${collectionId}.json`);
+    await this.http.delete(`/custom_collections/${safeSegment(collectionId)}.json`);
   }
 
   async listSmartCollections(params?: {
@@ -495,7 +539,7 @@ export class ShopifyClient {
   }
 
   async getSmartCollection(collectionId: string) {
-    let response = await this.http.get(`/smart_collections/${collectionId}.json`);
+    let response = await this.http.get(`/smart_collections/${safeSegment(collectionId)}.json`);
     return response.data.smart_collection;
   }
 
@@ -507,14 +551,17 @@ export class ShopifyClient {
   }
 
   async updateSmartCollection(collectionId: string, collection: Record<string, any>) {
-    let response = await this.http.put(`/smart_collections/${collectionId}.json`, {
-      smart_collection: collection
-    });
+    let response = await this.http.put(
+      `/smart_collections/${safeSegment(collectionId)}.json`,
+      {
+        smart_collection: collection
+      }
+    );
     return response.data.smart_collection;
   }
 
   async deleteSmartCollection(collectionId: string) {
-    await this.http.delete(`/smart_collections/${collectionId}.json`);
+    await this.http.delete(`/smart_collections/${safeSegment(collectionId)}.json`);
   }
 
   async listCollects(params?: {
@@ -540,7 +587,7 @@ export class ShopifyClient {
   }
 
   async removeProductFromCollection(collectId: string) {
-    await this.http.delete(`/collects/${collectId}.json`);
+    await this.http.delete(`/collects/${safeSegment(collectId)}.json`);
   }
 
   // ---- Draft Orders ----
@@ -565,7 +612,7 @@ export class ShopifyClient {
   }
 
   async getDraftOrder(draftOrderId: string) {
-    let response = await this.http.get(`/draft_orders/${draftOrderId}.json`);
+    let response = await this.http.get(`/draft_orders/${safeSegment(draftOrderId)}.json`);
     return response.data.draft_order;
   }
 
@@ -575,27 +622,33 @@ export class ShopifyClient {
   }
 
   async updateDraftOrder(draftOrderId: string, draftOrder: Record<string, any>) {
-    let response = await this.http.put(`/draft_orders/${draftOrderId}.json`, {
+    let response = await this.http.put(`/draft_orders/${safeSegment(draftOrderId)}.json`, {
       draft_order: draftOrder
     });
     return response.data.draft_order;
   }
 
   async deleteDraftOrder(draftOrderId: string) {
-    await this.http.delete(`/draft_orders/${draftOrderId}.json`);
+    await this.http.delete(`/draft_orders/${safeSegment(draftOrderId)}.json`);
   }
 
   async completeDraftOrder(draftOrderId: string, paymentPending?: boolean) {
     let params: Record<string, any> = {};
     if (paymentPending !== undefined) params.payment_pending = paymentPending;
-    let response = await this.http.put(`/draft_orders/${draftOrderId}/complete.json`, params);
+    let response = await this.http.put(
+      `/draft_orders/${safeSegment(draftOrderId)}/complete.json`,
+      params
+    );
     return response.data.draft_order;
   }
 
   async sendDraftOrderInvoice(draftOrderId: string, invoice?: Record<string, any>) {
-    let response = await this.http.post(`/draft_orders/${draftOrderId}/send_invoice.json`, {
-      draft_order_invoice: invoice || {}
-    });
+    let response = await this.http.post(
+      `/draft_orders/${safeSegment(draftOrderId)}/send_invoice.json`,
+      {
+        draft_order_invoice: invoice || {}
+      }
+    );
     return response.data.draft_order_invoice;
   }
 
@@ -611,7 +664,7 @@ export class ShopifyClient {
   }
 
   async getPriceRule(priceRuleId: string) {
-    let response = await this.http.get(`/price_rules/${priceRuleId}.json`);
+    let response = await this.http.get(`/price_rules/${safeSegment(priceRuleId)}.json`);
     return response.data.price_rule;
   }
 
@@ -621,14 +674,14 @@ export class ShopifyClient {
   }
 
   async updatePriceRule(priceRuleId: string, priceRule: Record<string, any>) {
-    let response = await this.http.put(`/price_rules/${priceRuleId}.json`, {
+    let response = await this.http.put(`/price_rules/${safeSegment(priceRuleId)}.json`, {
       price_rule: priceRule
     });
     return response.data.price_rule;
   }
 
   async deletePriceRule(priceRuleId: string) {
-    await this.http.delete(`/price_rules/${priceRuleId}.json`);
+    await this.http.delete(`/price_rules/${safeSegment(priceRuleId)}.json`);
   }
 
   async listDiscountCodes(
@@ -638,16 +691,22 @@ export class ShopifyClient {
     let queryParams: Record<string, any> = {};
     if (params?.limit) queryParams.limit = params.limit;
     if (params?.pageInfo) queryParams.page_info = params.pageInfo;
-    let response = await this.http.get(`/price_rules/${priceRuleId}/discount_codes.json`, {
-      params: queryParams
-    });
+    let response = await this.http.get(
+      `/price_rules/${safeSegment(priceRuleId)}/discount_codes.json`,
+      {
+        params: queryParams
+      }
+    );
     return response.data.discount_codes;
   }
 
   async createDiscountCode(priceRuleId: string, discountCode: Record<string, any>) {
-    let response = await this.http.post(`/price_rules/${priceRuleId}/discount_codes.json`, {
-      discount_code: discountCode
-    });
+    let response = await this.http.post(
+      `/price_rules/${safeSegment(priceRuleId)}/discount_codes.json`,
+      {
+        discount_code: discountCode
+      }
+    );
     return response.data.discount_code;
   }
 
@@ -657,7 +716,7 @@ export class ShopifyClient {
     discountCode: Record<string, any>
   ) {
     let response = await this.http.put(
-      `/price_rules/${priceRuleId}/discount_codes/${discountCodeId}.json`,
+      `/price_rules/${safeSegment(priceRuleId)}/discount_codes/${safeSegment(discountCodeId)}.json`,
       { discount_code: discountCode }
     );
     return response.data.discount_code;
@@ -665,7 +724,7 @@ export class ShopifyClient {
 
   async deleteDiscountCode(priceRuleId: string, discountCodeId: string) {
     await this.http.delete(
-      `/price_rules/${priceRuleId}/discount_codes/${discountCodeId}.json`
+      `/price_rules/${safeSegment(priceRuleId)}/discount_codes/${safeSegment(discountCodeId)}.json`
     );
   }
 
@@ -697,11 +756,11 @@ export class ShopifyClient {
   }
 
   async deleteWebhook(webhookId: string) {
-    await this.http.delete(`/webhooks/${webhookId}.json`);
+    await this.http.delete(`/webhooks/${safeSegment(webhookId)}.json`);
   }
 
   async getWebhook(webhookId: string) {
-    let response = await this.http.get(`/webhooks/${webhookId}.json`);
+    let response = await this.http.get(`/webhooks/${safeSegment(webhookId)}.json`);
     return response.data.webhook;
   }
 
@@ -715,43 +774,52 @@ export class ShopifyClient {
   // ---- Transactions ----
 
   async listTransactions(orderId: string) {
-    let response = await this.http.get(`/orders/${orderId}/transactions.json`);
+    let response = await this.http.get(`/orders/${safeSegment(orderId)}/transactions.json`);
     return response.data.transactions;
   }
 
   // ---- Refunds ----
 
   async listRefunds(orderId: string) {
-    let response = await this.http.get(`/orders/${orderId}/refunds.json`);
+    let response = await this.http.get(`/orders/${safeSegment(orderId)}/refunds.json`);
     return response.data.refunds;
   }
 
   async createRefund(orderId: string, refund: Record<string, any>) {
-    let response = await this.http.post(`/orders/${orderId}/refunds.json`, { refund });
+    let response = await this.http.post(`/orders/${safeSegment(orderId)}/refunds.json`, {
+      refund
+    });
     return response.data.refund;
   }
 
   async calculateRefund(orderId: string, refund: Record<string, any>) {
-    let response = await this.http.post(`/orders/${orderId}/refunds/calculate.json`, {
-      refund
-    });
+    let response = await this.http.post(
+      `/orders/${safeSegment(orderId)}/refunds/calculate.json`,
+      {
+        refund
+      }
+    );
     return response.data.refund;
   }
 
   // ---- Product Images ----
 
   async listProductImages(productId: string) {
-    let response = await this.http.get(`/products/${productId}/images.json`);
+    let response = await this.http.get(`/products/${safeSegment(productId)}/images.json`);
     return response.data.images;
   }
 
   async createProductImage(productId: string, image: Record<string, any>) {
-    let response = await this.http.post(`/products/${productId}/images.json`, { image });
+    let response = await this.http.post(`/products/${safeSegment(productId)}/images.json`, {
+      image
+    });
     return response.data.image;
   }
 
   async deleteProductImage(productId: string, imageId: string) {
-    await this.http.delete(`/products/${productId}/images/${imageId}.json`);
+    await this.http.delete(
+      `/products/${safeSegment(productId)}/images/${safeSegment(imageId)}.json`
+    );
   }
 
   // ---- Metafields ----
@@ -827,7 +895,7 @@ export class ShopifyClient {
   }
 
   async getPage(pageId: string) {
-    let response = await this.http.get(`/pages/${pageId}.json`);
+    let response = await this.http.get(`/pages/${safeSegment(pageId)}.json`);
     return response.data.page;
   }
 
@@ -837,11 +905,11 @@ export class ShopifyClient {
   }
 
   async updatePage(pageId: string, page: Record<string, any>) {
-    let response = await this.http.put(`/pages/${pageId}.json`, { page });
+    let response = await this.http.put(`/pages/${safeSegment(pageId)}.json`, { page });
     return response.data.page;
   }
 
   async deletePage(pageId: string) {
-    await this.http.delete(`/pages/${pageId}.json`);
+    await this.http.delete(`/pages/${safeSegment(pageId)}.json`);
   }
 }

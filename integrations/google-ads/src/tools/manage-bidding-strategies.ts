@@ -1,4 +1,4 @@
-import { SlateTool } from 'slates';
+import { createApiServiceError, SlateTool } from 'slates';
 import { z } from 'zod';
 import { createClient } from '../lib/helpers';
 import { googleAdsActionScopes } from '../scopes';
@@ -76,7 +76,8 @@ For campaign-level bidding, use the Manage Campaigns tool instead. This tool is 
     let cid = customerId.replace(/-/g, '');
 
     if (operation === 'remove') {
-      if (!ctx.input.biddingStrategyId) throw new Error('biddingStrategyId required');
+      if (!ctx.input.biddingStrategyId)
+        throw createApiServiceError('biddingStrategyId required');
       let result = await client.mutateBiddingStrategies(cid, [
         {
           remove: `customers/${cid}/biddingStrategies/${ctx.input.biddingStrategyId}`
@@ -109,7 +110,8 @@ For campaign-level bidding, use the Manage Campaigns tool instead. This tool is 
     }
 
     // Update
-    if (!ctx.input.biddingStrategyId) throw new Error('biddingStrategyId required');
+    if (!ctx.input.biddingStrategyId)
+      throw createApiServiceError('biddingStrategyId required');
     let resourceName = `customers/${cid}/biddingStrategies/${ctx.input.biddingStrategyId}`;
     let updateData: Record<string, any> = { resourceName };
     let maskFields: string[] = [];

@@ -1,3 +1,4 @@
+import { encodeMicrosoftGraphSitePath } from '@slates/oauth-microsoft';
 import {
   buildApiServiceError,
   createApiServiceError,
@@ -261,16 +262,10 @@ let hasControlChars = (value: string): boolean => {
 };
 
 // Single-segment Graph IDs. Commas stay literal because composite site IDs look like
-// "host,siteCollectionGuid,webGuid". Anything that could change the path or query is rejected.
+// "host,siteCollectionGuid,webGuid". Values that could change the path are rejected.
 let encodePathSegment = (value: string, label = 'path segment') => {
   let text = String(value);
-  if (
-    !text ||
-    text === '.' ||
-    text === '..' ||
-    /[/\\?#\s]/.test(text) ||
-    hasControlChars(text)
-  ) {
+  if (!text || text === '.' || text === '..' || /[/\\]/.test(text) || hasControlChars(text)) {
     throw createApiServiceError(`${label} is not a valid Microsoft Graph identifier.`, {
       reason: 'sharepoint_path_segment_invalid'
     });
@@ -371,7 +366,7 @@ export class SharePointClient {
 
   async getSiteByHostnameAndPath(hostname: string, path?: string) {
     let host = encodePathSegment(hostname, 'hostname');
-    let encodedPath = path ? encodeDrivePath(path) : '';
+    let encodedPath = path ? encodeMicrosoftGraphSitePath(path) : '';
     let url = encodedPath ? `/sites/${host}:/${encodedPath}` : `/sites/${host}`;
     let response = await this.http.get(url);
     return response.data as any;

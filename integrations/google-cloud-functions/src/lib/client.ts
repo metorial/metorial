@@ -1,8 +1,13 @@
-import { createAxios } from 'slates';
+import { createApiServiceError, createAxios } from 'slates';
 
 let api = createAxios({
   baseURL: 'https://cloudfunctions.googleapis.com'
 });
+
+let invalidInputError = (label: string) =>
+  createApiServiceError(`Invalid ${label}.`, {
+    reason: 'google_cloud_functions_invalid_input'
+  });
 
 let SEGMENT_PATTERN = /^[A-Za-z0-9._~=-]+$/;
 
@@ -14,7 +19,7 @@ let assertSegment = (value: string, label: string, allowColon = false) => {
     value === '..' ||
     !(allowColon ? /^[A-Za-z0-9._~:=-]+$/ : SEGMENT_PATTERN).test(value)
   ) {
-    throw new Error(`Invalid ${label}.`);
+    throw invalidInputError(label);
   }
   return value;
 };
@@ -22,7 +27,7 @@ let assertSegment = (value: string, label: string, allowColon = false) => {
 // Validates a multi-segment resource name (e.g. projects/p/locations/l/functions/f).
 // Rejects empty segments (leading "//"), "." / "..", and any of ? # \ :// in a segment.
 let resourceName = (name: string, label = 'resource name') => {
-  if (typeof name !== 'string' || !name) throw new Error(`Invalid ${label}.`);
+  if (typeof name !== 'string' || !name) throw invalidInputError(label);
   let segments = name.split('/');
   segments.forEach((segment, index) => {
     // Domain-scoped project IDs (example.com:project) contain a colon.

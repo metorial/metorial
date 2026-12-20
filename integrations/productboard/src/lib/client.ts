@@ -16,8 +16,10 @@ export interface PaginationParams {
 
 let safeSegment = (value: string | number) => {
   let segment = String(value);
-  if (!segment || segment === '.' || segment === '..' || /[/\\?#]/.test(segment)) {
-    throw new Error(`Invalid path segment: ${JSON.stringify(segment)}`);
+  if (!segment || segment === '.' || segment === '..' || /[/\\]/.test(segment)) {
+    throw createApiServiceError('Invalid identifier supplied for Productboard request path.', {
+      reason: 'productboard_invalid_path_segment'
+    });
   }
   return encodeURIComponent(segment);
 };

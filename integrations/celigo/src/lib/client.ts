@@ -197,6 +197,15 @@ export class Client {
         throw fail('The next page URL changed the requested filters.');
     return url.toString();
   }
+  private continuationPath(
+    value: string,
+    path: string,
+    fixed: Record<string, string | number> = {},
+    mode: 'link' | 'errors' = 'link'
+  ) {
+    const url = new URL(this.continuation(value, path, fixed, mode));
+    return url.pathname.slice('/v1'.length) + url.search;
+  }
   async list(
     resource: Resource,
     params: Record<string, string | number> = {},
@@ -205,7 +214,7 @@ export class Client {
     const path = `/${resource}`;
     const response = await this.request(
       'GET',
-      pageUrl ? this.continuation(pageUrl, path, params) : path,
+      pageUrl ? this.continuationPath(pageUrl, path, params) : path,
       undefined,
       pageUrl ? undefined : params,
       [200, 204]
@@ -463,7 +472,7 @@ export class Client {
       (
         await this.request(
           'GET',
-          pageUrl ? this.continuation(pageUrl, path, params, 'errors') : path,
+          pageUrl ? this.continuationPath(pageUrl, path, params, 'errors') : path,
           undefined,
           pageUrl ? undefined : params
         )

@@ -716,3 +716,5 @@ export let createMicrosoftGraphOauth = ({
     }
   };
 };
+
+export { encodeMicrosoftGraphSiteId, encodeMicrosoftGraphSitePath } from './site-address';

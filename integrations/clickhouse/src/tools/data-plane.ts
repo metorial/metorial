@@ -13,7 +13,7 @@ let connectionSchema = z.object({
   endpoint: z
     .string()
     .describe(
-      'ClickHouse HTTP(S) endpoint or host, for example https://example.clickhouse.cloud:8443'
+      'ClickHouse Cloud service HTTPS endpoint or host (must end in .clickhouse.cloud or .clickhouse-byoc.com), for example https://example.clickhouse.cloud:8443'
     ),
   username: z.string().min(1).describe('Database username'),
   password: z.string().min(1).describe('Database password'),

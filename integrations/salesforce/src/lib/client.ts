@@ -1,4 +1,5 @@
 import { createAxios } from 'slates';
+import { normalizeSalesforceInstanceUrl } from '../config';
 import {
   flattenSalesforceErrorResponse,
   salesforceApiError,
@@ -62,7 +63,11 @@ export let resolveNextRecordsUrl = (instanceUrl: string, nextRecordsUrl: string)
   return parsed.pathname + parsed.search;
 };
 
-export let createSalesforceClient = (config: SalesforceClientConfig) => {
+export let createSalesforceClient = (clientConfig: SalesforceClientConfig) => {
+  let config = {
+    ...clientConfig,
+    instanceUrl: normalizeSalesforceInstanceUrl(clientConfig.instanceUrl)
+  };
   let http = createAxios({
     baseURL: `${config.instanceUrl}/services/data/${config.apiVersion}`,
     headers: {

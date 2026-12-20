@@ -1,5 +1,5 @@
 import axios, { type AxiosInstance } from 'axios';
-import { buildApiServiceError } from 'slates';
+import { buildApiServiceError, createApiServiceError } from 'slates';
 
 let safeSegment = (value: string) => {
   if (
@@ -7,9 +7,12 @@ let safeSegment = (value: string) => {
     value === '' ||
     value === '.' ||
     value === '..' ||
-    /[/\\?#]/.test(value)
+    /[/\\]/.test(value) ||
+    [...value].some(char => char.charCodeAt(0) < 0x20 || char.charCodeAt(0) === 0x7f)
   ) {
-    throw new Error('Invalid path segment.');
+    throw createApiServiceError('Invalid Google Classroom path segment.', {
+      reason: 'google_classroom_invalid_path_segment'
+    });
   }
   return encodeURIComponent(value);
 };

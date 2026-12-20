@@ -1,5 +1,8 @@
-import { buildMicrosoftGraphUploadBody } from '@slates/oauth-microsoft';
-import { createAxios } from 'slates';
+import {
+  buildMicrosoftGraphUploadBody,
+  encodeMicrosoftGraphSiteId
+} from '@slates/oauth-microsoft';
+import { createApiServiceError, createAxios } from 'slates';
 
 export interface ClientConfig {
   token: string;
@@ -72,37 +75,39 @@ let mapDriveItem = (item: any): DriveItem => ({
 let GRAPH_ORIGIN = 'https://graph.microsoft.com';
 let GRAPH_BASE_PATH = '/v1.0';
 
+let invalidInput = (message: string, reason: string) =>
+  createApiServiceError(message, { reason: `word_online_${reason}` });
+
+let hasControlChars = (value: string) => {
+  for (let i = 0; i < value.length; i++) {
+    let code = value.charCodeAt(i);
+    if (code <= 0x1f || code === 0x7f) return true;
+  }
+  return false;
+};
+
+let isUnsafeSegment = (value: string) =>
+  typeof value !== 'string' ||
+  value === '' ||
+  value === '.' ||
+  value === '..' ||
+  /[/\\]/.test(value) ||
+  hasControlChars(value);
+
 let safeSegment = (value: string) => {
-  if (
-    typeof value !== 'string' ||
-    value === '' ||
-    value === '.' ||
-    value === '..' ||
-    /[/\\?#]/.test(value)
-  ) {
-    throw new Error('Invalid path segment.');
+  if (isUnsafeSegment(value)) {
+    throw invalidInput('Invalid path segment.', 'invalid_path_segment');
   }
   return encodeURIComponent(value);
 };
 
-// SharePoint site IDs look like "host,siteCollectionGuid,webGuid" (commas are valid).
-let safeSiteId = (value: string) => {
-  if (typeof value !== 'string' || value === '.' || value === '..') {
-    throw new Error('Invalid site ID.');
-  }
-  if (!/^[A-Za-z0-9._!,-]+$/.test(value)) {
-    throw new Error('Invalid site ID.');
-  }
-  return value;
-};
-
 // Encodes a drive item path segment by segment, preserving "/" separators.
 let encodeItemPath = (path: string) => {
-  let segments = path.split('/').filter(segment => segment !== '');
-  for (let segment of segments) {
-    if (segment === '.' || segment === '..' || /[\\?#]/.test(segment)) {
-      throw new Error('Invalid item path.');
-    }
+  let trimmed = path.replace(/^\/+/, '').replace(/\/+$/, '');
+  if (!trimmed) return '';
+  let segments = trimmed.split('/');
+  if (segments.some(isUnsafeSegment)) {
+    throw invalidInput('Invalid item path.', 'invalid_path_segment');
   }
   return segments.map(segment => `/${encodeURIComponent(segment)}`).join('');
 };
@@ -113,7 +118,7 @@ let toRelativeGraphPath = (link: string) => {
   try {
     parsed = new URL(link, `${GRAPH_ORIGIN}${GRAPH_BASE_PATH}/`);
   } catch {
-    throw new Error('Invalid link.');
+    throw invalidInput('Microsoft Graph returned an invalid link.', 'invalid_link');
   }
   if (
     parsed.origin !== GRAPH_ORIGIN ||
@@ -122,7 +127,10 @@ let toRelativeGraphPath = (link: string) => {
     parsed.hash ||
     !parsed.pathname.startsWith(`${GRAPH_BASE_PATH}/`)
   ) {
-    throw new Error('Refusing to follow a link outside of Microsoft Graph.');
+    throw invalidInput(
+      'Refusing to follow a link outside of Microsoft Graph.',
+      'invalid_link'
+    );
   }
   return parsed.pathname.slice(GRAPH_BASE_PATH.length) + parsed.search;
 };
@@ -149,7 +157,7 @@ export class Client {
       return `/drives/${safeSegment(this.driveId)}`;
     }
     if (this.siteId) {
-      return `/sites/${safeSiteId(this.siteId)}/drive`;
+      return `/sites/${encodeMicrosoftGraphSiteId(this.siteId)}/drive`;
     }
     return '/me/drive';
   }

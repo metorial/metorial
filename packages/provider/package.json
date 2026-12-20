@@ -1,6 +1,6 @@
 {
   "name": "@slates/provider",
-  "version": "1.0.0-rc.37",
+  "version": "1.0.0-rc.38",
   "publishConfig": {
     "access": "public"
   },

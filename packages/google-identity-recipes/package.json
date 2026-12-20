@@ -1,6 +1,6 @@
 {
   "name": "@slates/google-identity-recipes",
-  "version": "1.0.2",
+  "version": "1.0.3",
   "publishConfig": {
     "access": "public"
   },
@@ -34,7 +34,7 @@
   "dependencies": {
     "@lowerdeck/error": "^1.1.0",
     "@slates/tool-recipes": "1.0.0-rc.13",
-    "slates": "1.0.0-rc.36",
+    "slates": "1.0.0-rc.37",
     "zod": "^4.2"
   },
   "devDependencies": {

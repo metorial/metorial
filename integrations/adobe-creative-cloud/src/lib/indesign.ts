@@ -63,7 +63,10 @@ export class InDesignClient {
   }
 
   async getJobStatus(jobUrl: string) {
-    let response = await this.http.get(getAdobeJobUrl(jobUrl).toString(), { maxRedirects: 0 });
+    let response = await this.http.get(getAdobeJobUrl(jobUrl).toString(), {
+      allowAbsoluteUrls: true,
+      maxRedirects: 0
+    });
     return response.data;
   }
 }

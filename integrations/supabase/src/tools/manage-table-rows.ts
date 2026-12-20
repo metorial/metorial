@@ -5,6 +5,36 @@ import { requireProjectRef } from '../lib/errors';
 import { ProjectClient } from '../lib/project-client';
 import { spec } from '../spec';
 
+let reservedPostgrestParams = new Set([
+  'select',
+  'order',
+  'limit',
+  'offset',
+  'on_conflict',
+  'columns',
+  'and',
+  'or',
+  'not',
+  // These names may be dropped by object-based parameter serializers.
+  'constructor',
+  'prototype',
+  '__proto__'
+]);
+
+// PostgREST applies dotted filters to an embedded resource. Only a predicate
+// on a column of the mutation target can satisfy this guard.
+let columnPredicate =
+  /^(?:not\.)?(?:(?:eq|neq|gt|gte|lt|lte|like|ilike|match|imatch)(?:\((?:any|all)\))?|in|is|isdistinct|cs|cd|ov|sl|sr|nxl|nxr|adj|(?:pl|ph|w)?fts(?:\([\w.]+\))?)\.\s*\S/;
+
+let hasRowFilter = (filters: Record<string, string>) =>
+  Object.entries(filters).some(
+    ([key, value]) =>
+      /^[\p{L}\p{N}_][\p{L}\p{N}_ -]*$/u.test(key) &&
+      key === key.trim() &&
+      !reservedPostgrestParams.has(key.toLowerCase()) &&
+      columnPredicate.test(value)
+  );
+
 export let manageTableRows = SlateTool.create(spec, {
   name: 'Manage Table Rows',
   key: 'manage_table_rows',
@@ -14,7 +44,7 @@ export let manageTableRows = SlateTool.create(spec, {
     'For **update**: provide updates (column values to set) and filters to match rows.',
     'For **upsert**: provide rows and optionally onConflict to specify the conflict column.',
     'For **delete**: provide filters to match rows to delete. Filters are required to prevent accidental full-table deletes.',
-    'Filters use PostgREST syntax: {"column": "operator.value"}, e.g. {"id": "eq.123"}.'
+    'Filters use PostgREST syntax: {"column": "operator.value"}, e.g. {"id": "eq.123"}. Update and delete require a direct column filter on the target table. Embedded relations, logical groups and query options alone do not qualify.'
   ],
   tags: {
     destructive: true
@@ -61,6 +91,13 @@ export let manageTableRows = SlateTool.create(spec, {
   .handleInvocation(async ctx => {
     let projectRef = requireProjectRef(ctx.input.projectRef ?? ctx.config.projectRef);
 
+    let { action, table, filters = {} } = ctx.input;
+    if ((action === 'update' || action === 'delete') && !hasRowFilter(filters)) {
+      throw createApiServiceError(
+        `For ${action}, filters must include a direct column predicate on the target table, for example {"id": "eq.123"}.`
+      );
+    }
+
     let mgmt = new ManagementClient(ctx.auth.token);
     let keys = await mgmt.getProjectApiKeys(projectRef);
     let serviceKey = (Array.isArray(keys) ? keys : []).find(
@@ -75,7 +112,6 @@ export let manageTableRows = SlateTool.create(spec, {
     }
 
     let projectClient = new ProjectClient(projectRef, apiKey);
-    let { action, table } = ctx.input;
     let result: any;
 
     if (action === 'insert') {
@@ -89,12 +125,7 @@ export let manageTableRows = SlateTool.create(spec, {
       if (!ctx.input.updates) {
         throw createApiServiceError('updates are required for update action');
       }
-      if (!ctx.input.filters || Object.keys(ctx.input.filters).length === 0) {
-        throw createApiServiceError(
-          'filters are required for update action to prevent accidental full-table updates'
-        );
-      }
-      result = await projectClient.updateRows(table, ctx.input.updates, ctx.input.filters, {
+      result = await projectClient.updateRows(table, ctx.input.updates, filters, {
         schema: ctx.input.schema
       });
     } else if (action === 'upsert') {
@@ -107,12 +138,7 @@ export let manageTableRows = SlateTool.create(spec, {
       });
     } else {
       // delete
-      if (!ctx.input.filters || Object.keys(ctx.input.filters).length === 0) {
-        throw createApiServiceError(
-          'filters are required for delete action to prevent accidental full-table deletes'
-        );
-      }
-      result = await projectClient.deleteRows(table, ctx.input.filters, {
+      result = await projectClient.deleteRows(table, filters, {
         schema: ctx.input.schema
       });
     }

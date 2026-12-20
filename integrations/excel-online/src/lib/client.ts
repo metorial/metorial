@@ -1,4 +1,5 @@
-import { createAxios } from 'slates';
+import { encodeMicrosoftGraphSiteId } from '@slates/oauth-microsoft';
+import { createApiServiceError, createAxios } from 'slates';
 
 let XLSX_MIME_TYPE = 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet';
 
@@ -56,35 +57,38 @@ export interface ExcelClientConfig {
 let GRAPH_ORIGIN = 'https://graph.microsoft.com';
 let GRAPH_BASE_PATH = '/v1.0';
 
-let safeSegment = (value: string) => {
-  if (
-    typeof value !== 'string' ||
-    value === '' ||
-    value === '.' ||
-    value === '..' ||
-    /[/\\?#]/.test(value)
-  ) {
-    throw new Error('Invalid path segment.');
+let invalidInput = (message: string, reason: string) =>
+  createApiServiceError(message, { reason: `excel_online_${reason}` });
+
+let hasControlChars = (value: string) => {
+  for (let i = 0; i < value.length; i++) {
+    let code = value.charCodeAt(i);
+    if (code <= 0x1f || code === 0x7f) return true;
+  }
+  return false;
+};
+
+let isUnsafeSegment = (value: string, allowSlash = false) =>
+  typeof value !== 'string' ||
+  value === '' ||
+  value === '.' ||
+  value === '..' ||
+  (!allowSlash && value.includes('/')) ||
+  value.includes('\\') ||
+  hasControlChars(value);
+
+let safeSegment = (value: string, options: { allowSlash?: boolean } = {}) => {
+  if (isUnsafeSegment(value, options.allowSlash)) {
+    throw invalidInput('Invalid path segment.', 'invalid_path_segment');
   }
   return encodeURIComponent(value);
 };
 
 let safeODataParam = (value: string) => {
-  if (typeof value !== 'string' || value === '' || /[/\\?#]/.test(value)) {
-    throw new Error('Invalid parameter value.');
+  if (isUnsafeSegment(value)) {
+    throw invalidInput('Invalid parameter value.', 'invalid_path_segment');
   }
   return encodeURIComponent(value.replace(/'/g, "''"));
-};
-
-// SharePoint site IDs look like "host,siteCollectionGuid,webGuid" (commas are valid).
-let safeSiteId = (value: string) => {
-  if (typeof value !== 'string' || value === '.' || value === '..') {
-    throw new Error('Invalid site ID.');
-  }
-  if (!/^[A-Za-z0-9._!,-]+$/.test(value)) {
-    throw new Error('Invalid site ID.');
-  }
-  return value;
 };
 
 // Only follow pagination/delta links on Microsoft Graph; returns a path relative to the base URL.
@@ -93,7 +97,7 @@ let toRelativeGraphPath = (link: string) => {
   try {
     parsed = new URL(link, `${GRAPH_ORIGIN}${GRAPH_BASE_PATH}/`);
   } catch {
-    throw new Error('Invalid link.');
+    throw invalidInput('Microsoft Graph returned an invalid link.', 'invalid_link');
   }
   if (
     parsed.origin !== GRAPH_ORIGIN ||
@@ -102,7 +106,10 @@ let toRelativeGraphPath = (link: string) => {
     parsed.hash ||
     !parsed.pathname.startsWith(`${GRAPH_BASE_PATH}/`)
   ) {
-    throw new Error('Refusing to follow a link outside of Microsoft Graph.');
+    throw invalidInput(
+      'Refusing to follow a link outside of Microsoft Graph.',
+      'invalid_link'
+    );
   }
   return parsed.pathname.slice(GRAPH_BASE_PATH.length) + parsed.search;
 };
@@ -138,10 +145,10 @@ export class ExcelClient {
 
   private itemPath(workbookItemId: string): string {
     if (this.siteId && this.driveId) {
-      return `/sites/${safeSiteId(this.siteId)}/drives/${safeSegment(this.driveId)}/items/${safeSegment(workbookItemId)}`;
+      return `/sites/${encodeMicrosoftGraphSiteId(this.siteId)}/drives/${safeSegment(this.driveId)}/items/${safeSegment(workbookItemId)}`;
     }
     if (this.siteId) {
-      return `/sites/${safeSiteId(this.siteId)}/drive/items/${safeSegment(workbookItemId)}`;
+      return `/sites/${encodeMicrosoftGraphSiteId(this.siteId)}/drive/items/${safeSegment(workbookItemId)}`;
     }
     if (this.driveId) {
       return `/drives/${safeSegment(this.driveId)}/items/${safeSegment(workbookItemId)}`;
@@ -155,10 +162,10 @@ export class ExcelClient {
 
   private drivePath(): string {
     if (this.siteId && this.driveId) {
-      return `/sites/${safeSiteId(this.siteId)}/drives/${safeSegment(this.driveId)}`;
+      return `/sites/${encodeMicrosoftGraphSiteId(this.siteId)}/drives/${safeSegment(this.driveId)}`;
     }
     if (this.siteId) {
-      return `/sites/${safeSiteId(this.siteId)}/drive`;
+      return `/sites/${encodeMicrosoftGraphSiteId(this.siteId)}/drive`;
     }
     if (this.driveId) {
       return `/drives/${safeSegment(this.driveId)}`;
@@ -455,7 +462,7 @@ export class ExcelClient {
     columnIdOrName: string
   ): Promise<void> {
     await this.axios.delete(
-      `${this.workbookPath(workbookItemId)}/tables/${safeSegment(tableIdOrName)}/columns/${safeSegment(columnIdOrName)}`,
+      `${this.workbookPath(workbookItemId)}/tables/${safeSegment(tableIdOrName)}/columns/${safeSegment(columnIdOrName, { allowSlash: true })}`,
       { headers: this.headers }
     );
   }
@@ -593,17 +600,18 @@ export class ExcelClient {
   ): Promise<string> {
     let params: string[] = [];
     if (width !== undefined) {
-      if (!Number.isFinite(width) || width <= 0) throw new Error('Invalid chart image width.');
+      if (!Number.isFinite(width) || width <= 0)
+        throw invalidInput('Invalid chart image width.', 'invalid_chart_image_size');
       params.push(`width=${width}`);
     }
     if (height !== undefined) {
       if (!Number.isFinite(height) || height <= 0)
-        throw new Error('Invalid chart image height.');
+        throw invalidInput('Invalid chart image height.', 'invalid_chart_image_size');
       params.push(`height=${height}`);
     }
     if (fittingMode) {
       if (!['Fit', 'FitAndCenter', 'Fill'].includes(fittingMode)) {
-        throw new Error('Invalid fitting mode.');
+        throw invalidInput('Invalid fitting mode.', 'invalid_fitting_mode');
       }
       params.push(`fittingMode='${fittingMode}'`);
     }
@@ -818,7 +826,7 @@ export class ExcelClient {
           token.startsWith(`${GRAPH_BASE_PATH}/`) ? token : `${GRAPH_BASE_PATH}${token}`
         );
       } else {
-        throw new Error('Invalid delta link.');
+        throw invalidInput('Invalid delta link.', 'invalid_link');
       }
     } else if (driveId) {
       url = `/drives/${safeSegment(driveId)}/root/delta`;

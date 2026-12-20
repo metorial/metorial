@@ -2,11 +2,16 @@ import { buildApiServiceError, createApiServiceError, createAuthenticatedAxios }
 
 let safeSegment = (value: string | number) => {
   let segment = String(value);
-  if (!segment || segment === '.' || segment === '..' || /[/\\?#]/.test(segment)) {
-    throw new Error(`Invalid path segment: ${JSON.stringify(segment)}`);
+  if (!segment || segment === '.' || segment === '..' || /[/\\]/.test(segment)) {
+    throw createApiServiceError('Invalid identifier supplied for Teamwork request path.', {
+      reason: 'teamwork_invalid_path_segment'
+    });
   }
   return encodeURIComponent(segment);
 };
+
+let TEAMWORK_HOST_PATTERN =
+  /^[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?(?:\.[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?)*\.(?:teamwork\.com|teamworkpm\.net)$/;
 
 export let normalizeTeamworkApiEndpoint = (raw: string) => {
   let parsed: URL;
@@ -23,11 +28,11 @@ export let normalizeTeamworkApiEndpoint = (raw: string) => {
     parsed.search ||
     parsed.hash ||
     (parsed.pathname !== '/' && parsed.pathname !== '') ||
-    !/^[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?(?:\.[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?)*\.teamwork\.com$/.test(
-      parsed.host
-    )
+    !TEAMWORK_HOST_PATTERN.test(parsed.hostname)
   ) {
-    throw createApiServiceError('Teamwork API endpoint must be an https URL on teamwork.com.');
+    throw createApiServiceError(
+      'Teamwork API endpoint must be an https URL on teamwork.com or teamworkpm.net.'
+    );
   }
   return parsed.origin;
 };

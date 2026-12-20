@@ -1,6 +1,7 @@
 import { SlateTool } from 'slates';
 import { z } from 'zod';
 import { Client } from '../lib/client';
+import { getFrontNextPageToken } from '../lib/pagination';
 import { spec } from '../spec';
 
 export let listConversations = SlateTool.create(spec, {
@@ -73,7 +74,7 @@ export let listConversations = SlateTool.create(spec, {
       }))
     }));
 
-    let nextPageToken = result._pagination?.next || undefined;
+    let nextPageToken = getFrontNextPageToken(result._pagination);
 
     return {
       output: { conversations, nextPageToken },

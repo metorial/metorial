@@ -3,12 +3,20 @@ import { facebookApiError, facebookServiceError } from './errors';
 
 let safeSegment = (value: string, label: string = 'id'): string => {
   let text = String(value);
-  if (!text || text === '.' || text === '..' || /[\\/?#]/.test(text)) {
-    throw new Error(
-      `Invalid ${label}: must be a non-empty identifier without path or query characters.`
+  if (!text || text === '.' || text === '..' || /[\\/]/.test(text)) {
+    throw facebookServiceError(
+      `Invalid ${label}: must be a non-empty identifier without slashes.`
     );
   }
   return encodeURIComponent(text);
+};
+
+let validateApiVersion = (apiVersion: string): string => {
+  let version = apiVersion.trim();
+  if (!/^v\d+\.\d+$/.test(version)) {
+    throw facebookServiceError('Invalid Graph API version: expected a value like "v25.0".');
+  }
+  return version;
 };
 
 export interface PaginatedResponse<T> {
@@ -90,7 +98,7 @@ export class Client {
 
   constructor(config: { token: string; apiVersion?: string }) {
     this.token = config.token;
-    this.apiVersion = config.apiVersion || 'v25.0';
+    this.apiVersion = validateApiVersion(config.apiVersion || 'v25.0');
     this.axios = createAxios({
       baseURL: `https://graph.facebook.com/${this.apiVersion}`,
       allowAbsoluteUrls: false

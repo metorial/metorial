@@ -1,5 +1,5 @@
 import { createAxios } from 'slates';
-import { awsSesApiError } from './errors';
+import { awsSesApiError, requireAwsSesRegion } from './errors';
 import { signRequest } from './signing';
 
 export interface SesClientConfig {
@@ -49,8 +49,9 @@ export class SesClient {
   private config: SesClientConfig;
 
   constructor(config: SesClientConfig) {
-    this.config = config;
-    this.baseUrl = `https://email.${config.region}.amazonaws.com`;
+    let region = requireAwsSesRegion(config.region);
+    this.config = { ...config, region };
+    this.baseUrl = `https://email.${region}.amazonaws.com`;
   }
 
   private async request<T = any>(
@@ -59,7 +60,7 @@ export class SesClient {
     body?: any,
     queryParams?: Record<string, string>
   ): Promise<T> {
-    let url = `${this.baseUrl}${path}`;
+    let requestPath = path;
     if (queryParams) {
       let params = new URLSearchParams();
       for (let [k, v] of Object.entries(queryParams)) {
@@ -68,8 +69,9 @@ export class SesClient {
         }
       }
       let qs = params.toString();
-      if (qs) url += `?${qs}`;
+      if (qs) requestPath += `?${qs}`;
     }
+    let url = `${this.baseUrl}${requestPath}`;
 
     let bodyStr = body ? JSON.stringify(body) : undefined;
     let headers: Record<string, string> = {
@@ -92,7 +94,7 @@ export class SesClient {
       let ax = createAxios({ baseURL: this.baseUrl });
       let response = await ax.request({
         method,
-        url,
+        url: requestPath,
         data: bodyStr,
         headers: signedHeaders
       });

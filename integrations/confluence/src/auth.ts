@@ -1,5 +1,10 @@
 import { createAxios, SlateAuth } from '@slates/provider';
 import { z } from 'zod';
+import {
+  normalizeCloudBaseUrl,
+  normalizeCloudId,
+  normalizeDataCenterBaseUrl
+} from './lib/client';
 import { confluenceApiError, confluenceServiceError } from './lib/errors';
 
 let ax = createAxios();
@@ -10,51 +15,6 @@ let authRequest = async <T>(operation: string, run: () => Promise<T>) => {
   } catch (error) {
     throw confluenceApiError(error, operation);
   }
-};
-
-let normalizeCloudBaseUrl = (domain: string) => {
-  let host = String(domain ?? '')
-    .trim()
-    .replace(/^https?:\/\//i, '')
-    .replace(/\/.*$/, '');
-
-  if (!/^[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?(?:\.atlassian\.net)?$/i.test(host)) {
-    throw confluenceServiceError(
-      'Atlassian domain must be a site name (e.g. "mycompany") or "mycompany.atlassian.net".'
-    );
-  }
-
-  if (!host.toLowerCase().endsWith('.atlassian.net')) {
-    host = `${host}.atlassian.net`;
-  }
-
-  return `https://${host}`;
-};
-
-let normalizeDataCenterBaseUrl = (raw: string) => {
-  let baseUrl = String(raw ?? '')
-    .trim()
-    .replace(/\/$/, '');
-  let parsed: URL;
-  try {
-    parsed = new URL(baseUrl);
-  } catch {
-    throw confluenceServiceError('Confluence Data Center base URL must be a valid URL.');
-  }
-  if (parsed.protocol !== 'https:' && parsed.protocol !== 'http:') {
-    throw confluenceServiceError('Confluence Data Center base URL must use http or https.');
-  }
-  if (parsed.username || parsed.password) {
-    throw confluenceServiceError(
-      'Confluence Data Center base URL must not contain embedded credentials.'
-    );
-  }
-  if (parsed.search || parsed.hash) {
-    throw confluenceServiceError(
-      'Confluence Data Center base URL must not contain a query string or fragment.'
-    );
-  }
-  return `${parsed.origin}${parsed.pathname.replace(/\/+$/, '')}`;
 };
 
 export let auth = SlateAuth.create()
@@ -429,27 +389,11 @@ export let auth = SlateAuth.create()
           'No Confluence Cloud site ID is available for this OAuth grant.'
         );
       }
-      let cloudId: unknown = ctx.output.cloudId;
-      let hasControl =
-        typeof cloudId === 'string' &&
-        Array.from(cloudId).some(ch => {
-          let code = ch.charCodeAt(0);
-          return code <= 0x1f || code === 0x7f;
-        });
-      if (
-        typeof cloudId !== 'string' ||
-        cloudId === '' ||
-        cloudId === '.' ||
-        cloudId === '..' ||
-        /[/\\?#\s]/.test(cloudId) ||
-        hasControl
-      ) {
-        throw confluenceServiceError('Confluence Cloud site ID is invalid.');
-      }
+      let cloudId = normalizeCloudId(ctx.output.cloudId);
 
       let response = await authRequest('load Confluence current user', () =>
         ax.get(
-          `https://api.atlassian.com/ex/confluence/${encodeURIComponent(cloudId as string)}/wiki/rest/api/user/current`,
+          `https://api.atlassian.com/ex/confluence/${cloudId}/wiki/rest/api/user/current`,
           {
             headers: { Authorization: `Bearer ${ctx.output.token}` }
           }
@@ -551,7 +495,7 @@ export let auth = SlateAuth.create()
       baseUrl: z
         .string()
         .describe(
-          'Base URL of your Confluence Data Center instance (e.g., https://confluence.example.com)'
+          'HTTPS base URL of your Confluence Data Center instance (e.g., https://confluence.example.com)'
         )
     }),
 

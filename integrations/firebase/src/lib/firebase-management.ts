@@ -1,5 +1,5 @@
 import { createAxios } from '@slates/provider';
-import { withFirebaseApiError } from './errors';
+import { firebaseServiceError, withFirebaseApiError } from './errors';
 
 let hasControlChars = (value: string): boolean => {
   for (let i = 0; i < value.length; i++) {
@@ -11,14 +11,8 @@ let hasControlChars = (value: string): boolean => {
 
 let safeSegment = (value: string, label: string): string => {
   let text = String(value ?? '');
-  if (
-    !text ||
-    text === '.' ||
-    text === '..' ||
-    /[/\\?#]/.test(text) ||
-    hasControlChars(text)
-  ) {
-    throw new Error(`Invalid ${label}: must be a single valid path segment.`);
+  if (!text || text === '.' || text === '..' || /[/\\]/.test(text) || hasControlChars(text)) {
+    throw firebaseServiceError(`Invalid ${label}: must be a single valid path segment.`);
   }
   return encodeURIComponent(text);
 };
@@ -132,7 +126,7 @@ export class FirebaseManagementClient {
         parts[0] !== 'projects' ||
         !Object.values(collectionByPlatform).includes(parts[2]!)
       ) {
-        throw new Error(
+        throw firebaseServiceError(
           'Invalid appResourceName: must be projects/<projectId>/<collection>/<appId>.'
         );
       }

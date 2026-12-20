@@ -10,7 +10,7 @@
   "dependencies": {
     "@slates/oauth-zoho": "1.0.0-rc.13",
     "@types/node": "^20",
-    "slates": "1.0.0-rc.36",
+    "slates": "1.0.0-rc.37",
     "zod": "^4.2"
   },
   "devDependencies": {

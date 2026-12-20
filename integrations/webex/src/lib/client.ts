@@ -403,7 +403,9 @@ export class WebexClient {
       throw createApiServiceError('max must be an integer from 1 to 1000.');
     this.dates(filters);
     const target =
-      next === undefined ? path : pageUrl(required(next, 'next-page URL'), path).toString();
+      next === undefined
+        ? path
+        : `${path}${pageUrl(required(next, 'next-page URL'), path).search}`;
     const response = await requestAxios(
       'list',
       () => this.api.get(target, { params: filters }),

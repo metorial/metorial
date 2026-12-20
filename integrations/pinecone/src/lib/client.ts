@@ -54,16 +54,33 @@ export let isValidPineconeHost = (raw: string) => {
 let cleanUndefined = <T extends Record<string, any>>(value: T) =>
   Object.fromEntries(Object.entries(value).filter(([, entry]) => entry !== undefined));
 
+let hasControlChars = (value: string) =>
+  [...value].some(char => {
+    let code = char.charCodeAt(0);
+    return code < 0x20 || code === 0x7f;
+  });
+
+let isUnsafeSegment = (value: string) =>
+  typeof value !== 'string' ||
+  value === '' ||
+  value === '.' ||
+  value === '..' ||
+  hasControlChars(value);
+
 let encodePath = (value: string) => {
-  if (
-    typeof value !== 'string' ||
-    value === '' ||
-    value === '.' ||
-    value === '..' ||
-    /[/\\?#]/.test(value)
-  ) {
+  if (isUnsafeSegment(value) || /[/\\]/.test(value)) {
     throw pineconeServiceError(
-      'Pinecone path segment must be non-empty and cannot be ".", "..", or contain "/", "\\", "?", or "#".'
+      'Pinecone path segment must be non-empty, cannot be "." or "..", and cannot contain "/", "\\", or control characters.'
+    );
+  }
+
+  return encodeURIComponent(value);
+};
+
+let encodeNamespace = (value: string) => {
+  if (isUnsafeSegment(value)) {
+    throw pineconeServiceError(
+      'Pinecone namespace must be non-empty, cannot be "." or "..", and cannot contain control characters.'
     );
   }
 
@@ -470,7 +487,7 @@ export class PineconeDataPlaneClient {
 
   async describeNamespace(namespace: string): Promise<NamespaceModel> {
     return await this.request('describe namespace', () =>
-      this.axios().get(`/namespaces/${encodePath(namespace)}`, {
+      this.axios().get(`/namespaces/${encodeNamespace(namespace)}`, {
         headers: this.headers()
       })
     );
@@ -478,7 +495,7 @@ export class PineconeDataPlaneClient {
 
   async deleteNamespace(namespace: string): Promise<void> {
     await this.request('delete namespace', () =>
-      this.axios().delete(`/namespaces/${encodePath(namespace)}`, {
+      this.axios().delete(`/namespaces/${encodeNamespace(namespace)}`, {
         headers: this.headers()
       })
     );
@@ -514,9 +531,13 @@ export class PineconeDataPlaneClient {
       .join('\n');
 
     await this.request('upsert text records', () =>
-      this.axios().post(`/records/namespaces/${encodePath(params.namespace)}/upsert`, body, {
-        headers: this.headers('application/x-ndjson')
-      })
+      this.axios().post(
+        `/records/namespaces/${encodeNamespace(params.namespace)}/upsert`,
+        body,
+        {
+          headers: this.headers('application/x-ndjson')
+        }
+      )
     );
   }
 
@@ -563,7 +584,7 @@ export class PineconeDataPlaneClient {
   }> {
     return await this.request('search records', () =>
       this.axios().post(
-        `/records/namespaces/${encodePath(params.namespace)}/search`,
+        `/records/namespaces/${encodeNamespace(params.namespace)}/search`,
         cleanUndefined({
           query: cleanUndefined(params.query),
           fields: params.fields,

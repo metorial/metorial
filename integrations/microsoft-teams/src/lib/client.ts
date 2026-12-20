@@ -47,22 +47,6 @@ let resolvePageToken = (pageToken: string) => {
   return `${url.pathname.slice('/v1.0'.length)}${url.search}`;
 };
 
-// Rejects values that could change the request path, then percent-encodes them.
-export let safeSegment = (value: string, label = 'id') => {
-  if (
-    typeof value !== 'string' ||
-    !value ||
-    value === '.' ||
-    value === '..' ||
-    /[/\\?#]/.test(value)
-  ) {
-    throw createApiServiceError(`Invalid ${label}.`, {
-      reason: 'microsoft_teams_invalid_path_segment'
-    });
-  }
-  return encodeURIComponent(value);
-};
-
 let hasControlChars = (value: string): boolean => {
   for (let i = 0; i < value.length; i++) {
     let code = value.charCodeAt(i);
@@ -71,12 +55,29 @@ let hasControlChars = (value: string): boolean => {
   return false;
 };
 
-// Graph user IDs are GUIDs or UPNs (user@domain.com); anything that could break out of
-// the users('...') OData key is rejected.
+// Rejects values that could change the request path, then percent-encodes them.
+export let safeSegment = (value: string, label = 'id') => {
+  if (
+    typeof value !== 'string' ||
+    !value ||
+    value === '.' ||
+    value === '..' ||
+    /[/\\]/.test(value) ||
+    hasControlChars(value)
+  ) {
+    throw createApiServiceError(`Invalid ${label}.`, {
+      reason: 'microsoft_teams_invalid_path_segment'
+    });
+  }
+  return encodeURIComponent(value);
+};
+
+// Graph user IDs are GUIDs or UPNs (user@domain.com, guest#EXT#@tenant); anything that
+// could break out of the users('...') OData key is rejected.
 export let graphUserBindUrl = (userId: string) => {
   if (
     typeof userId !== 'string' ||
-    !/^[^\s"()/\\?#]+$/.test(userId) ||
+    !/^[^\s"()/\\]+$/.test(userId) ||
     hasControlChars(userId)
   ) {
     throw createApiServiceError('Invalid userId.', {

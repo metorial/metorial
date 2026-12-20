@@ -10,7 +10,7 @@
   "dependencies": {
     "@lowerdeck/error": "^1.1.0",
     "@types/node": "^20",
-    "slates": "1.0.0-rc.36",
+    "slates": "1.0.0-rc.37",
     "zod": "^4.2"
   },
   "devDependencies": {
@@ -18,7 +18,7 @@
     "typescript": "^5",
     "vitest": "^4.1.12"
   },
-  "version": "0.3.3",
+  "version": "0.3.4",
   "peerDependencies": {
     "@slates/google-push-channels": "1.0.2",
     "@slates/oauth-google": "1.0.9"

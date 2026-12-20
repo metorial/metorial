@@ -17,7 +17,14 @@ import type {
   Site,
   Team
 } from './types';
-import { honeybadgerError, hosts, pageUrl, pathId, validateLimit } from './validation';
+import {
+  honeybadgerError,
+  hosts,
+  pagePath,
+  pageUrl,
+  pathId,
+  validateLimit
+} from './validation';
 
 export class HoneybadgerClient {
   private http;
@@ -46,7 +53,7 @@ export class HoneybadgerClient {
 
   async listProjects(params?: { accountId?: string; nextUrl?: string }) {
     let response = await this.http.get<Page<Project>>(
-      pageUrl(this.baseUrl, '/projects', params?.nextUrl) ?? '/projects',
+      pagePath(this.baseUrl, '/projects', params?.nextUrl) ?? '/projects',
       {
         params: params?.nextUrl ? undefined : { account_id: params?.accountId }
       }
@@ -124,7 +131,7 @@ export class HoneybadgerClient {
   ) {
     validateLimit(params?.limit);
     let response = await this.http.get<Page<Fault>>(
-      pageUrl(this.baseUrl, `/projects/${pathId(projectId)}/faults`, params?.nextUrl) ??
+      pagePath(this.baseUrl, `/projects/${pathId(projectId)}/faults`, params?.nextUrl) ??
         `/projects/${pathId(projectId)}/faults`,
       {
         params: params?.nextUrl
@@ -211,7 +218,7 @@ export class HoneybadgerClient {
   ) {
     validateLimit(params?.limit);
     let response = await this.http.get<Page<Notice>>(
-      pageUrl(
+      pagePath(
         this.baseUrl,
         `/projects/${pathId(projectId)}/faults/${pathId(faultId)}/notices`,
         params?.nextUrl
@@ -236,7 +243,7 @@ export class HoneybadgerClient {
 
   async listComments(projectId: string, faultId: string, nextUrl?: string) {
     let response = await this.http.get<Page<Comment>>(
-      pageUrl(
+      pagePath(
         this.baseUrl,
         `/projects/${pathId(projectId)}/faults/${pathId(faultId)}/comments`,
         nextUrl
@@ -268,7 +275,7 @@ export class HoneybadgerClient {
 
   async listSites(projectId: string, nextUrl?: string) {
     let response = await this.http.get<Page<Site>>(
-      pageUrl(this.baseUrl, `/projects/${pathId(projectId)}/sites`, nextUrl) ??
+      pagePath(this.baseUrl, `/projects/${pathId(projectId)}/sites`, nextUrl) ??
         `/projects/${pathId(projectId)}/sites`
     );
     return this.page(response.data, `/projects/${pathId(projectId)}/sites`);
@@ -353,7 +360,7 @@ export class HoneybadgerClient {
   ) {
     validateLimit(params?.limit);
     let response = await this.http.get<Page<Outage>>(
-      pageUrl(
+      pagePath(
         this.baseUrl,
         `/projects/${pathId(projectId)}/sites/${pathId(siteId)}/outages`,
         params?.nextUrl
@@ -378,7 +385,7 @@ export class HoneybadgerClient {
 
   async listCheckIns(projectId: string, nextUrl?: string) {
     let response = await this.http.get<Page<CheckIn>>(
-      pageUrl(this.baseUrl, `/projects/${pathId(projectId)}/check_ins`, nextUrl) ??
+      pagePath(this.baseUrl, `/projects/${pathId(projectId)}/check_ins`, nextUrl) ??
         `/projects/${pathId(projectId)}/check_ins`
     );
     return this.page(response.data, `/projects/${pathId(projectId)}/check_ins`);
@@ -460,7 +467,7 @@ export class HoneybadgerClient {
   ) {
     validateLimit(params?.limit);
     let response = await this.http.get<Page<Deploy>>(
-      pageUrl(this.baseUrl, `/projects/${pathId(projectId)}/deploys`, params?.nextUrl) ??
+      pagePath(this.baseUrl, `/projects/${pathId(projectId)}/deploys`, params?.nextUrl) ??
         `/projects/${pathId(projectId)}/deploys`,
       {
         params: params?.nextUrl
@@ -492,7 +499,7 @@ export class HoneybadgerClient {
 
   async listTeams(params?: { accountId?: string; nextUrl?: string }) {
     let response = await this.http.get<Page<Team>>(
-      pageUrl(this.baseUrl, '/teams', params?.nextUrl) ?? '/teams',
+      pagePath(this.baseUrl, '/teams', params?.nextUrl) ?? '/teams',
       {
         params: params?.nextUrl ? undefined : { account_id: params?.accountId }
       }
@@ -530,7 +537,7 @@ export class HoneybadgerClient {
 
   async listTeamMembers(teamId: string, nextUrl?: string) {
     let response = await this.http.get<Page<Member>>(
-      pageUrl(this.baseUrl, `/teams/${pathId(teamId)}/team_members`, nextUrl) ??
+      pagePath(this.baseUrl, `/teams/${pathId(teamId)}/team_members`, nextUrl) ??
         `/teams/${pathId(teamId)}/team_members`
     );
     return this.page(response.data, `/teams/${pathId(teamId)}/team_members`);
@@ -571,7 +578,7 @@ export class HoneybadgerClient {
 
   async listEnvironments(projectId: string, nextUrl?: string) {
     let response = await this.http.get<Page<Environment>>(
-      pageUrl(this.baseUrl, `/projects/${pathId(projectId)}/environments`, nextUrl) ??
+      pagePath(this.baseUrl, `/projects/${pathId(projectId)}/environments`, nextUrl) ??
         `/projects/${pathId(projectId)}/environments`
     );
     return this.page(response.data, `/projects/${pathId(projectId)}/environments`);
@@ -704,7 +711,7 @@ export class HoneybadgerClient {
   }
   async listAccounts(nextUrl?: string) {
     const response = await this.http.get<Page<Account>>(
-      pageUrl(this.baseUrl, '/accounts', nextUrl) ?? '/accounts'
+      pagePath(this.baseUrl, '/accounts', nextUrl) ?? '/accounts'
     );
     return this.page(response.data, '/accounts');
   }
@@ -717,7 +724,7 @@ export class HoneybadgerClient {
   async listTeamInvitations(teamId: string, nextUrl?: string) {
     const endpoint = `/teams/${pathId(teamId)}/team_invitations`;
     const response = await this.http.get<Page<Invitation>>(
-      pageUrl(this.baseUrl, endpoint, nextUrl) ?? endpoint
+      pagePath(this.baseUrl, endpoint, nextUrl) ?? endpoint
     );
     return this.page(response.data, endpoint);
   }

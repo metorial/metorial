@@ -1,4 +1,4 @@
-import { SlateTool } from 'slates';
+import { createApiServiceError, SlateTool } from 'slates';
 import { z } from 'zod';
 import { Client } from '../lib/client';
 import { googleCloudFunctionsActionScopes } from '../scopes';
@@ -213,7 +213,9 @@ export let updateFunction = SlateTool.create(spec, {
     }
 
     if (updateMaskFields.length === 0) {
-      throw new Error('No fields to update. Provide at least one field to change.');
+      throw createApiServiceError(
+        'No fields to update. Provide at least one field to change.'
+      );
     }
 
     ctx.progress(`Updating function **${ctx.input.functionName}**...`);

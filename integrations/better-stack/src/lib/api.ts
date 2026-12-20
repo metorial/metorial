@@ -233,6 +233,12 @@ export class BetterStackApi {
       );
     return url.toString();
   }
+  private continuationPath(endpoint: string, nextUrl?: string | null) {
+    let next = this.continuation(endpoint, nextUrl);
+    if (!next) return undefined;
+    let url = new URL(next);
+    return url.pathname.slice('/api'.length) + url.search;
+  }
   protected async page(
     endpoint: string,
     params?: PageOptions,
@@ -241,7 +247,7 @@ export class BetterStackApi {
   ): Promise<PaginatedResponse> {
     validatePage(params, max);
     const response = await this.http.get<unknown>(
-      this.continuation(endpoint, params?.nextUrl) ?? endpoint,
+      this.continuationPath(endpoint, params?.nextUrl) ?? endpoint,
       {
         params: params?.nextUrl
           ? undefined

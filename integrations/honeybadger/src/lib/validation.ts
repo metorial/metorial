@@ -81,3 +81,10 @@ export function pageUrl(base: string, endpoint: string, nextUrl?: string | null)
     );
   return url.toString();
 }
+export function pagePath(base: string, endpoint: string, nextUrl?: string | null) {
+  let url = pageUrl(base, endpoint, nextUrl);
+  if (!url) return undefined;
+  let parsed = new URL(url);
+  let basePath = new URL(base).pathname.replace(/\/$/, '');
+  return parsed.pathname.slice(basePath.length) + parsed.search;
+}

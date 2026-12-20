@@ -1,17 +1,25 @@
-import { createAxios } from 'slates';
+import { createApiServiceError, createAxios } from 'slates';
 
-let safeSegment = (value: string) => {
+let invalidInputError = (message: string) =>
+  createApiServiceError(message, { reason: 'google_cloud_speech_invalid_input' });
+
+let safeSegment = (value: string, label: string) => {
   if (
     typeof value !== 'string' ||
     value === '' ||
     value === '.' ||
     value === '..' ||
-    /[/\\?#]/.test(value)
+    /[/\\]/.test(value) ||
+    [...value].some(char => char.charCodeAt(0) < 0x20 || char.charCodeAt(0) === 0x7f)
   ) {
-    throw new Error('Invalid path segment.');
+    throw invalidInputError(`Invalid ${label}.`);
   }
   return encodeURIComponent(value);
 };
+
+// Domain-scoped project IDs (example.com:project) keep their colon.
+let projectSegment = (projectId: string) =>
+  safeSegment(projectId, 'project ID').replace(/%3A/g, ':');
 
 let OPERATION_NAME_PATTERN =
   /^projects\/[A-Za-z0-9_.:-]+\/locations\/[A-Za-z0-9_.-]+\/operations\/[A-Za-z0-9_.-]+$/;
@@ -22,7 +30,7 @@ let validateOperationName = (operationName: string) => {
     !OPERATION_NAME_PATTERN.test(operationName) ||
     operationName.split('/').some(part => part === '.' || part === '..')
   ) {
-    throw new Error(
+    throw invalidInputError(
       'operationName must look like "projects/{project}/locations/{location}/operations/{operation}".'
     );
   }
@@ -54,7 +62,7 @@ export class SpeechToTextClient {
   }
 
   private recognizerBase(region: string) {
-    return `/v2/projects/${safeSegment(this.projectId)}/locations/${safeSegment(region)}`;
+    return `/v2/projects/${projectSegment(this.projectId)}/locations/${safeSegment(region, 'location')}`;
   }
 
   private shouldRetryInGlobal(error: unknown) {
@@ -96,7 +104,7 @@ export class SpeechToTextClient {
   }): Promise<RecognizeResponse> {
     let recognizerId = params.recognizerId || '_';
     return await this.withLocationFallback(async region => {
-      let url = `${this.recognizerBase(region)}/recognizers/${safeSegment(recognizerId)}:recognize`;
+      let url = `${this.recognizerBase(region)}/recognizers/${safeSegment(recognizerId, 'recognizer ID')}:recognize`;
 
       let features: Record<string, unknown> = {};
       if (params.enableAutomaticPunctuation !== undefined) {
@@ -176,7 +184,7 @@ export class SpeechToTextClient {
   }): Promise<OperationResponse> {
     let recognizerId = params.recognizerId || '_';
     return await this.withLocationFallback(async region => {
-      let url = `${this.recognizerBase(region)}/recognizers/${safeSegment(recognizerId)}:batchRecognize`;
+      let url = `${this.recognizerBase(region)}/recognizers/${safeSegment(recognizerId, 'recognizer ID')}:batchRecognize`;
 
       let features: Record<string, unknown> = {};
       if (params.enableAutomaticPunctuation !== undefined) {
@@ -297,7 +305,7 @@ export class SpeechToTextClient {
 
   async getRecognizer(recognizerId: string): Promise<RecognizerResource> {
     return await this.withLocationFallback(async region => {
-      let url = `${this.recognizerBase(region)}/recognizers/${safeSegment(recognizerId)}`;
+      let url = `${this.recognizerBase(region)}/recognizers/${safeSegment(recognizerId, 'recognizer ID')}`;
       let response = await this.http.get(url);
       return response.data as RecognizerResource;
     });
@@ -327,10 +335,10 @@ export class SpeechToTextClient {
   }): Promise<OperationResponse> {
     return await this.withLocationFallback(async region => {
       let base = this.recognizerBase(region);
-      let url = `${base}/recognizers/${safeSegment(params.recognizerId)}`;
+      let url = `${base}/recognizers/${safeSegment(params.recognizerId, 'recognizer ID')}`;
 
       let body: Record<string, unknown> = {
-        name: `${base}/recognizers/${safeSegment(params.recognizerId)}`
+        name: `projects/${this.projectId}/locations/${region}/recognizers/${params.recognizerId}`
       };
       let updateMaskFields: string[] = [];
 
@@ -356,7 +364,7 @@ export class SpeechToTextClient {
 
   async deleteRecognizer(recognizerId: string): Promise<OperationResponse> {
     return await this.withLocationFallback(async region => {
-      let url = `${this.recognizerBase(region)}/recognizers/${safeSegment(recognizerId)}`;
+      let url = `${this.recognizerBase(region)}/recognizers/${safeSegment(recognizerId, 'recognizer ID')}`;
       let response = await this.http.delete(url);
       return response.data as OperationResponse;
     });
