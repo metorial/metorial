@@ -276,14 +276,17 @@ describe('Zoho auth and config contract', () => {
     expect(auth.outputSchema.safeParse(value)).toMatchObject({ success: true, data: value });
   });
 
-  it.each(['token', 'applicationType', 'region', 'accountsUrl', 'apiDomain'])(
-    'rejects canonical auth output missing %s',
-    field => {
-      let value = { ...canonicalAuth } as Record<string, unknown>;
-      delete value[field];
-      expect(auth.outputSchema.safeParse(value).success).toBe(false);
-    }
-  );
+  it.each([
+    'token',
+    'applicationType',
+    'region',
+    'accountsUrl',
+    'apiDomain'
+  ])('rejects canonical auth output missing %s', field => {
+    let value = { ...canonicalAuth } as Record<string, unknown>;
+    delete value[field];
+    expect(auth.outputSchema.safeParse(value).success).toBe(false);
+  });
 
   it('emits a closed top-level config object without regional routing', () => {
     let configSchema = toJsonSchema(config.configSchema);
@@ -298,45 +301,44 @@ describe('Zoho auth and config contract', () => {
     expect(config.configSchema.parse({ datacenter: 'eu' })).toEqual({});
   });
 
-  it.each(regionalOrigins)(
-    'routes %s clients through canonical and explicit service origins',
-    (region, accountsUrl, apiDomain, deskOrigin, peopleOrigin, projectsOrigin) => {
-      let authOutput = {
-        token: 'access-token',
-        applicationType: 'multi_dc' as const,
-        region,
-        accountsUrl,
-        apiDomain
-      };
+  it.each(
+    regionalOrigins
+  )('routes %s clients through canonical and explicit service origins', (region, accountsUrl, apiDomain, deskOrigin, peopleOrigin, projectsOrigin) => {
+    let authOutput = {
+      token: 'access-token',
+      applicationType: 'multi_dc' as const,
+      region,
+      accountsUrl,
+      apiDomain
+    };
 
-      expect(() => {
-        new ZohoCrmClient(authOutput);
-        new ZohoDeskClient({ ...authOutput, orgId: 'org-id' });
-        new ZohoBooksClient({ ...authOutput, organizationId: 'organization-id' });
-        new ZohoPeopleClient(authOutput);
-      }).not.toThrow();
+    expect(() => {
+      new ZohoCrmClient(authOutput);
+      new ZohoDeskClient({ ...authOutput, orgId: 'org-id' });
+      new ZohoBooksClient({ ...authOutput, organizationId: 'organization-id' });
+      new ZohoPeopleClient(authOutput);
+    }).not.toThrow();
 
-      let expectedBaseUrls = [
-        `${apiDomain}/crm/v8`,
-        `${deskOrigin}/api/v1`,
-        `${apiDomain}/books/v3`,
-        `${peopleOrigin}/people/api`
-      ];
+    let expectedBaseUrls = [
+      `${apiDomain}/crm/v8`,
+      `${deskOrigin}/api/v1`,
+      `${apiDomain}/books/v3`,
+      `${peopleOrigin}/people/api`
+    ];
 
-      if (projectsOrigin) {
-        expect(
-          () => new ZohoProjectsClient({ ...authOutput, portalId: 'portal-id' })
-        ).not.toThrow();
-        expectedBaseUrls.push(`${projectsOrigin}/api/v3/portal/portal-id`);
-      } else {
-        expect(() => new ZohoProjectsClient({ ...authOutput, portalId: 'portal-id' })).toThrow(
-          ServiceError
-        );
-      }
-
-      expect(httpCalls.configs.map(value => value.baseURL)).toEqual(expectedBaseUrls);
+    if (projectsOrigin) {
+      expect(
+        () => new ZohoProjectsClient({ ...authOutput, portalId: 'portal-id' })
+      ).not.toThrow();
+      expectedBaseUrls.push(`${projectsOrigin}/api/v3/portal/portal-id`);
+    } else {
+      expect(() => new ZohoProjectsClient({ ...authOutput, portalId: 'portal-id' })).toThrow(
+        ServiceError
+      );
     }
-  );
+
+    expect(httpCalls.configs.map(value => value.baseURL)).toEqual(expectedBaseUrls);
+  });
 
   it('constructs generic and regional clients from canonical auth output', () => {
     expect(() => createClients(canonicalAuth)).not.toThrow();

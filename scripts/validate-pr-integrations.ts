@@ -3,11 +3,10 @@
 import { access, mkdtemp, readdir, readFile, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
-import { pathToFileURL } from 'node:url';
-import { createLocalSlateTransport, createSlatesClient } from '@slates/client';
 import type { SlateAuthenticationMethod, SlatesAction } from '@slates/proto';
 import { $ } from 'bun';
 import { isExcludedIntegrationDirectory } from './lib/excluded-integrations';
+import type { SnapshotWorkerResult } from './lib/integration-snapshot-worker';
 
 type JsonValue =
   | null
@@ -79,6 +78,11 @@ type ValidationReport = {
 
 const COMMENT_MARKER = '<!-- changed-integrations-report -->';
 const INTEGRATION_ROOTS = ['integrations', 'test-integrations'] as const;
+const SNAPSHOT_WORKER_PATH = path.join(
+  import.meta.dir,
+  'lib',
+  'integration-snapshot-worker.ts'
+);
 const HELP_TEXT = `
 Usage:
   bun scripts/validate-pr-integrations.ts --base <git-ref> [--head <git-ref>]
@@ -486,53 +490,45 @@ async function loadIntegrationSnapshot(
 ): Promise<IntegrationSnapshot> {
   console.log(`\nLoading ${integration.directory} from ${rootDir}...`);
 
-  const integrationDir = path.join(rootDir, integration.directory);
-  const builtEntryPath = await resolveBuiltEntryPath(integrationDir);
-  const loaded = await import(`${pathToFileURL(builtEntryPath).href}?ts=${Date.now()}`);
-  const slate = resolveSlateExport(loaded, integration.directory);
-  const client = createSlatesClient({
-    transport: createLocalSlateTransport({ slate }),
-    state: {
-      config: null,
-      auth: null,
-      session: null
-    }
-  });
+  const result = await runSnapshotWorker(path.join(rootDir, integration.directory));
+  if (!result.ok) {
+    throw new Error(result.error);
+  }
+
+  const { provider, configSchema, actions, authMethods } = result.snapshot;
+  const tools = actions.filter(action => action.type === 'action.tool');
+  const providerName = getProviderName(provider, integration);
+
+  console.log(`Provider: ${providerName}`);
+  console.log(`Actions (${actions.length}): ${formatNames(actions.map(action => action.id))}`);
+  console.log(`Tools (${tools.length}): ${formatNames(tools.map(tool => tool.id))}`);
+  console.log(
+    `Auth methods (${authMethods.length}): ${formatNames(authMethods.map(method => method.id))}`
+  );
+
+  return {
+    integration,
+    provider,
+    providerName,
+    configSchema,
+    actions,
+    tools,
+    authMethods
+  };
+}
+
+async function runSnapshotWorker(integrationDir: string): Promise<SnapshotWorkerResult> {
+  const outputDir = await mkdtemp(path.join(tmpdir(), 'integration-snapshot-'));
+  const outputPath = path.join(outputDir, 'snapshot.json');
 
   try {
-    const [providerResult, configSchemaResult, actionsResult, authResult] = await Promise.all([
-      client.identify(),
-      client.getConfigSchema(),
-      client.listActions(),
-      client.listAuthMethods()
-    ]);
-
-    const actions = actionsResult.actions;
-    const tools = actions.filter(action => action.type === 'action.tool');
-    const authMethods = authResult.authenticationMethods;
-    const provider = providerResult.provider;
-    const providerName = getProviderName(provider, integration);
-
-    console.log(`Provider: ${providerName}`);
-    console.log(
-      `Actions (${actions.length}): ${formatNames(actions.map(action => action.id))}`
+    await runCommand(
+      [process.execPath, SNAPSHOT_WORKER_PATH, integrationDir, outputPath],
+      path.resolve(import.meta.dir, '..')
     );
-    console.log(`Tools (${tools.length}): ${formatNames(tools.map(tool => tool.id))}`);
-    console.log(
-      `Auth methods (${authMethods.length}): ${formatNames(authMethods.map(method => method.id))}`
-    );
-
-    return {
-      integration,
-      provider,
-      providerName,
-      configSchema: configSchemaResult.schema,
-      actions,
-      tools,
-      authMethods
-    };
+    return JSON.parse(await readFile(outputPath, 'utf-8')) as SnapshotWorkerResult;
   } finally {
-    await client.close();
+    await rm(outputDir, { recursive: true, force: true });
   }
 }
 
@@ -648,52 +644,6 @@ async function installDependencies(rootDir: string) {
 
 async function buildSharedPackages(rootDir: string) {
   await runCommand(['bun', 'run', 'packages:build'], rootDir);
-}
-
-async function resolveBuiltEntryPath(dirPath: string) {
-  const packageJsonPath = path.join(dirPath, 'package.json');
-  const manifest = (await readJson(packageJsonPath)) as {
-    main?: string;
-  };
-
-  const candidates = [
-    manifest.main?.startsWith('dist/') ? manifest.main : null,
-    'dist/index.js',
-    'dist/index.cjs',
-    'dist/index.mjs'
-  ].filter((candidate): candidate is string => Boolean(candidate));
-
-  for (const candidate of new Set(candidates)) {
-    const absolutePath = path.join(dirPath, candidate);
-    if (await pathExists(absolutePath)) {
-      return absolutePath;
-    }
-  }
-
-  throw new Error(
-    `Could not find a built entrypoint in ${dirPath}. Expected a file under dist/.`
-  );
-}
-
-function resolveSlateExport(loaded: Record<string, any>, integrationDirectory: string) {
-  const candidates = [
-    loaded.provider,
-    loaded.slate,
-    loaded.default?.provider,
-    loaded.default?.slate,
-    loaded.default?.default,
-    loaded.default
-  ];
-
-  for (const candidate of candidates) {
-    if (candidate && (typeof candidate === 'object' || typeof candidate === 'function')) {
-      return candidate;
-    }
-  }
-
-  throw new Error(
-    `Could not find a slate export in the built bundle for ${integrationDirectory}. Tried provider, slate, and default exports.`
-  );
 }
 
 function requireSnapshot(

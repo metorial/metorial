@@ -92,9 +92,9 @@ export interface ResolvedInputSchema<TOutput> {
   safeParse(raw: unknown): z.ZodSafeParseResult<TOutput>;
 }
 
-export class VersionedSchema<TBase extends z.ZodObject<any>> implements ResolvedInputSchema<
-  z.output<TBase>
-> {
+export class VersionedSchema<TBase extends z.ZodObject<any>>
+  implements ResolvedInputSchema<z.output<TBase>>
+{
   readonly [VERSIONED_SCHEMA_BRAND] = true;
   readonly baseSchema: TBase;
   readonly versions: readonly [
@@ -182,7 +182,8 @@ export class VersionedSchema<TBase extends z.ZodObject<any>> implements Resolved
 }
 
 export type VersionedSchemaInput<TOutput = any> =
-  z.ZodType<TOutput, unknown> | ResolvedInputSchema<TOutput>;
+  | z.ZodType<TOutput, unknown>
+  | ResolvedInputSchema<TOutput>;
 
 export type InferVersionedSchemaOutput<TSchema> =
   TSchema extends ResolvedInputSchema<infer TOutput>
