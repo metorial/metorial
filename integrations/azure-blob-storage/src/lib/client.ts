@@ -1,7 +1,83 @@
-import { createAxios } from 'slates';
+import { createApiServiceError, createAxios } from 'slates';
 import { extractMetadata, getAllElements, getTagContent } from './xml';
 
 let API_VERSION = '2024-11-04';
+
+let invalidInput = (message: string, reason: string) =>
+  createApiServiceError(message, { reason: `azure_blob_storage_${reason}` });
+
+let hasControlChars = (value: string) =>
+  [...value].some(char => {
+    let code = char.charCodeAt(0);
+    return code < 0x20 || code === 0x7f;
+  });
+
+let assertStorageAccountName = (name: string): void => {
+  if (typeof name !== 'string' || !/^[a-z0-9]{3,24}$/.test(name)) {
+    throw invalidInput(
+      'Invalid storage account name: must be 3-24 characters of lowercase letters and numbers.',
+      'invalid_account_name'
+    );
+  }
+};
+
+let assertContainerName = (name: string): void => {
+  if (
+    typeof name !== 'string' ||
+    !/^[a-z0-9][a-z0-9-]{1,61}[a-z0-9]$|^\$root$|^\$logs$|^\$web$/.test(name)
+  ) {
+    throw invalidInput(
+      'Invalid container name: must be 3-63 lowercase letters, numbers, or hyphens (or $root, $logs, $web).',
+      'invalid_container_name'
+    );
+  }
+};
+
+let encodeContainerName = (name: string): string => {
+  assertContainerName(name);
+  return name;
+};
+
+let safeSegment = (value: string): string => {
+  if (
+    typeof value !== 'string' ||
+    value === '' ||
+    value === '.' ||
+    value === '..' ||
+    /[/\\]/.test(value) ||
+    hasControlChars(value)
+  ) {
+    throw invalidInput(
+      'Invalid identifier supplied for Azure request path.',
+      'invalid_path_segment'
+    );
+  }
+
+  return encodeURIComponent(value);
+};
+
+let encodeBlobPath = (blobName: string): string => {
+  // Leading and repeated slashes are part of the blob's name.
+  if (
+    typeof blobName !== 'string' ||
+    !blobName ||
+    blobName.includes('\\') ||
+    hasControlChars(blobName)
+  ) {
+    throw invalidInput(
+      'Invalid blob name: must not be empty or contain backslashes or control characters.',
+      'invalid_blob_name'
+    );
+  }
+  let segments = blobName.split('/');
+  if (segments.some(segment => segment === '.' || segment === '..')) {
+    throw invalidInput(
+      'Invalid blob name: path segments must not be "." or "..".',
+      'invalid_blob_name'
+    );
+  }
+  return segments.map(encodeURIComponent).join('/');
+};
 
 export interface ContainerInfo {
   containerName: string;
@@ -67,6 +143,7 @@ export class Client {
   private isSasToken: boolean;
 
   constructor(config: { accountName: string; token: string }) {
+    assertStorageAccountName(config.accountName);
     this.accountName = config.accountName;
     this.token = config.token;
     // SAS tokens start with query parameters like "sv=" or "?"
@@ -101,7 +178,8 @@ export class Client {
 
   private createAxiosInstance() {
     return createAxios({
-      baseURL: this.baseUrl
+      baseURL: this.baseUrl,
+      allowAbsoluteUrls: false
     });
   }
 
@@ -162,13 +240,13 @@ export class Client {
       }
     }
 
-    let url = this.appendSas(`/${containerName}?restype=container`);
+    let url = this.appendSas(`/${encodeContainerName(containerName)}?restype=container`);
     await http.put(url, null, { headers });
   }
 
   async deleteContainer(containerName: string): Promise<void> {
     let http = this.createAxiosInstance();
-    let url = this.appendSas(`/${containerName}?restype=container`);
+    let url = this.appendSas(`/${encodeContainerName(containerName)}?restype=container`);
     await http.delete(url, { headers: this.getHeaders() });
   }
 
@@ -176,7 +254,7 @@ export class Client {
     containerName: string
   ): Promise<{ metadata: Record<string, string>; properties: Record<string, string> }> {
     let http = this.createAxiosInstance();
-    let url = this.appendSas(`/${containerName}?restype=container`);
+    let url = this.appendSas(`/${encodeContainerName(containerName)}?restype=container`);
     let response = await http.get(url, { headers: this.getHeaders() });
 
     let responseHeaders = response.headers as Record<string, string>;
@@ -212,7 +290,9 @@ export class Client {
       headers[`x-ms-meta-${key}`] = value;
     }
 
-    let url = this.appendSas(`/${containerName}?restype=container&comp=metadata`);
+    let url = this.appendSas(
+      `/${encodeContainerName(containerName)}?restype=container&comp=metadata`
+    );
     await http.put(url, null, { headers });
   }
 
@@ -240,7 +320,7 @@ export class Client {
     if (options?.delimiter) params.delimiter = options.delimiter;
     if (options?.include?.length) params.include = options.include.join(',');
 
-    let url = this.appendSas(`/${containerName}`);
+    let url = this.appendSas(`/${encodeContainerName(containerName)}`);
     let response = await http.get(url, { headers: this.getHeaders(), params });
 
     let xml = response.data as string;
@@ -310,8 +390,8 @@ export class Client {
       }
     }
 
-    let encodedBlobName = blobName.split('/').map(encodeURIComponent).join('/');
-    let url = this.appendSas(`/${containerName}/${encodedBlobName}`);
+    let encodedBlobName = encodeBlobPath(blobName);
+    let url = this.appendSas(`/${encodeContainerName(containerName)}/${encodedBlobName}`);
     let response = await http.put(url, content, {
       headers,
       transformRequest: value => value
@@ -342,8 +422,8 @@ export class Client {
       headers['x-ms-range'] = `bytes=${range.offset}-${rangeEnd}`;
     }
 
-    let encodedBlobName = blobName.split('/').map(encodeURIComponent).join('/');
-    let url = this.appendSas(`/${containerName}/${encodedBlobName}`);
+    let encodedBlobName = encodeBlobPath(blobName);
+    let url = this.appendSas(`/${encodeContainerName(containerName)}/${encodedBlobName}`);
     let response = await http.get(url, { headers, responseType: 'text' });
 
     let responseHeaders = response.headers as Record<string, string>;
@@ -374,15 +454,15 @@ export class Client {
       headers['x-ms-delete-snapshots'] = options.deleteSnapshots;
     }
 
-    let encodedBlobName = blobName.split('/').map(encodeURIComponent).join('/');
-    let url = this.appendSas(`/${containerName}/${encodedBlobName}`);
+    let encodedBlobName = encodeBlobPath(blobName);
+    let url = this.appendSas(`/${encodeContainerName(containerName)}/${encodedBlobName}`);
     await http.delete(url, { headers });
   }
 
   async getBlobProperties(containerName: string, blobName: string): Promise<BlobProperties> {
     let http = this.createAxiosInstance();
-    let encodedBlobName = blobName.split('/').map(encodeURIComponent).join('/');
-    let url = this.appendSas(`/${containerName}/${encodedBlobName}`);
+    let encodedBlobName = encodeBlobPath(blobName);
+    let url = this.appendSas(`/${encodeContainerName(containerName)}/${encodedBlobName}`);
     let response = await http.head(url, { headers: this.getHeaders() });
 
     let h = response.headers as Record<string, string>;
@@ -441,8 +521,10 @@ export class Client {
       headers['x-ms-blob-content-disposition'] = properties.contentDisposition;
     if (properties.cacheControl) headers['x-ms-blob-cache-control'] = properties.cacheControl;
 
-    let encodedBlobName = blobName.split('/').map(encodeURIComponent).join('/');
-    let url = this.appendSas(`/${containerName}/${encodedBlobName}?comp=properties`);
+    let encodedBlobName = encodeBlobPath(blobName);
+    let url = this.appendSas(
+      `/${encodeContainerName(containerName)}/${encodedBlobName}?comp=properties`
+    );
     await http.put(url, null, { headers });
   }
 
@@ -458,8 +540,10 @@ export class Client {
       headers[`x-ms-meta-${key}`] = value;
     }
 
-    let encodedBlobName = blobName.split('/').map(encodeURIComponent).join('/');
-    let url = this.appendSas(`/${containerName}/${encodedBlobName}?comp=metadata`);
+    let encodedBlobName = encodeBlobPath(blobName);
+    let url = this.appendSas(
+      `/${encodeContainerName(containerName)}/${encodedBlobName}?comp=metadata`
+    );
     await http.put(url, null, { headers });
   }
 
@@ -470,8 +554,10 @@ export class Client {
     let headers = this.getHeaders();
     headers['x-ms-access-tier'] = tier;
 
-    let encodedBlobName = blobName.split('/').map(encodeURIComponent).join('/');
-    let url = this.appendSas(`/${containerName}/${encodedBlobName}?comp=tier`);
+    let encodedBlobName = encodeBlobPath(blobName);
+    let url = this.appendSas(
+      `/${encodeContainerName(containerName)}/${encodedBlobName}?comp=tier`
+    );
     await http.put(url, null, { headers });
   }
 
@@ -499,8 +585,8 @@ export class Client {
       }
     }
 
-    let encodedBlobName = blobName.split('/').map(encodeURIComponent).join('/');
-    let url = this.appendSas(`/${containerName}/${encodedBlobName}`);
+    let encodedBlobName = encodeBlobPath(blobName);
+    let url = this.appendSas(`/${encodeContainerName(containerName)}/${encodedBlobName}`);
     let response = await http.put(url, null, { headers });
 
     let responseHeaders = response.headers as Record<string, string>;
@@ -511,8 +597,8 @@ export class Client {
   }
 
   getBlobUrl(containerName: string, blobName: string): string {
-    let encodedBlobName = blobName.split('/').map(encodeURIComponent).join('/');
-    return `${this.baseUrl}/${containerName}/${encodedBlobName}`;
+    let encodedBlobName = encodeBlobPath(blobName);
+    return `${this.baseUrl}/${encodeContainerName(containerName)}/${encodedBlobName}`;
   }
 
   // ==================== Snapshot Operations ====================
@@ -531,8 +617,10 @@ export class Client {
       }
     }
 
-    let encodedBlobName = blobName.split('/').map(encodeURIComponent).join('/');
-    let url = this.appendSas(`/${containerName}/${encodedBlobName}?comp=snapshot`);
+    let encodedBlobName = encodeBlobPath(blobName);
+    let url = this.appendSas(
+      `/${encodeContainerName(containerName)}/${encodedBlobName}?comp=snapshot`
+    );
     let response = await http.put(url, null, { headers });
 
     let responseHeaders = response.headers as Record<string, string>;
@@ -560,10 +648,10 @@ export class Client {
 
     let path: string;
     if (blobName) {
-      let encodedBlobName = blobName.split('/').map(encodeURIComponent).join('/');
-      path = `/${containerName}/${encodedBlobName}?comp=lease`;
+      let encodedBlobName = encodeBlobPath(blobName);
+      path = `/${encodeContainerName(containerName)}/${encodedBlobName}?comp=lease`;
     } else {
-      path = `/${containerName}?restype=container&comp=lease`;
+      path = `/${encodeContainerName(containerName)}?restype=container&comp=lease`;
     }
 
     let url = this.appendSas(path);
@@ -587,10 +675,10 @@ export class Client {
 
     let path: string;
     if (blobName) {
-      let encodedBlobName = blobName.split('/').map(encodeURIComponent).join('/');
-      path = `/${containerName}/${encodedBlobName}?comp=lease`;
+      let encodedBlobName = encodeBlobPath(blobName);
+      path = `/${encodeContainerName(containerName)}/${encodedBlobName}?comp=lease`;
     } else {
-      path = `/${containerName}?restype=container&comp=lease`;
+      path = `/${encodeContainerName(containerName)}?restype=container&comp=lease`;
     }
 
     let url = this.appendSas(path);
@@ -614,10 +702,10 @@ export class Client {
 
     let path: string;
     if (blobName) {
-      let encodedBlobName = blobName.split('/').map(encodeURIComponent).join('/');
-      path = `/${containerName}/${encodedBlobName}?comp=lease`;
+      let encodedBlobName = encodeBlobPath(blobName);
+      path = `/${encodeContainerName(containerName)}/${encodedBlobName}?comp=lease`;
     } else {
-      path = `/${containerName}?restype=container&comp=lease`;
+      path = `/${encodeContainerName(containerName)}?restype=container&comp=lease`;
     }
 
     let url = this.appendSas(path);
@@ -639,10 +727,10 @@ export class Client {
 
     let path: string;
     if (blobName) {
-      let encodedBlobName = blobName.split('/').map(encodeURIComponent).join('/');
-      path = `/${containerName}/${encodedBlobName}?comp=lease`;
+      let encodedBlobName = encodeBlobPath(blobName);
+      path = `/${encodeContainerName(containerName)}/${encodedBlobName}?comp=lease`;
     } else {
-      path = `/${containerName}?restype=container&comp=lease`;
+      path = `/${encodeContainerName(containerName)}?restype=container&comp=lease`;
     }
 
     let url = this.appendSas(path);
@@ -665,8 +753,10 @@ export class Client {
     let headers = this.getHeaders();
     headers['Content-Type'] = 'application/octet-stream';
 
-    let encodedBlobName = blobName.split('/').map(encodeURIComponent).join('/');
-    let url = this.appendSas(`/${containerName}/${encodedBlobName}?comp=appendblock`);
+    let encodedBlobName = encodeBlobPath(blobName);
+    let url = this.appendSas(
+      `/${encodeContainerName(containerName)}/${encodedBlobName}?comp=appendblock`
+    );
     let response = await http.put(url, content, { headers });
 
     let responseHeaders = response.headers as Record<string, string>;
@@ -687,12 +777,14 @@ export class Client {
     subscriptionId: string,
     resourceGroupName: string
   ): Promise<any> {
+    assertStorageAccountName(accountName);
     let http = createAxios({
-      baseURL: 'https://management.azure.com'
+      baseURL: 'https://management.azure.com',
+      allowAbsoluteUrls: false
     });
 
     let response = await http.get(
-      `/subscriptions/${subscriptionId}/resourceGroups/${resourceGroupName}/providers/Microsoft.Storage/storageAccounts/${accountName}/managementPolicies/default?api-version=2023-05-01`,
+      `/subscriptions/${safeSegment(subscriptionId)}/resourceGroups/${safeSegment(resourceGroupName)}/providers/Microsoft.Storage/storageAccounts/${encodeURIComponent(accountName)}/managementPolicies/default?api-version=2023-05-01`,
       {
         headers: {
           Authorization: `Bearer ${token}`

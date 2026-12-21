@@ -1,6 +1,12 @@
 import { createAxios } from 'slates';
-import { clickhouseApiError } from './errors';
+import { clickhouseApiError, clickhouseServiceError } from './errors';
 import { parseClickHouseResponse } from './query-results';
+
+let hasControlChars = (value: string) =>
+  [...value].some(char => {
+    let code = char.charCodeAt(0);
+    return code < 0x20 || code === 0x7f;
+  });
 
 let serializeParams = (params: Record<string, any>) => {
   let search = new URLSearchParams();
@@ -29,12 +35,27 @@ let parseMaybeJson = (value: string) => {
   }
 };
 
+let safeSegment = (value: string | number) => {
+  let segment = String(value);
+  if (
+    !segment ||
+    segment === '.' ||
+    segment === '..' ||
+    /[/\\]/.test(segment) ||
+    hasControlChars(segment)
+  ) {
+    throw clickhouseServiceError(`Invalid path segment: ${JSON.stringify(segment)}`);
+  }
+  return encodeURIComponent(segment);
+};
+
 export class ClickHouseClient {
   private axios;
 
   constructor(private params: { token: string; organizationId: string }) {
     this.axios = createAxios({
       baseURL: 'https://api.clickhouse.cloud/v1',
+      allowAbsoluteUrls: false,
       headers: {
         Authorization: `Basic ${params.token}`,
         'Content-Type': 'application/json'
@@ -49,11 +70,11 @@ export class ClickHouseClient {
   }
 
   private get orgPath() {
-    return `/organizations/${this.params.organizationId}`;
+    return `/organizations/${safeSegment(this.params.organizationId)}`;
   }
 
   private servicePath(serviceId: string) {
-    return `${this.orgPath}/services/${serviceId}`;
+    return `${this.orgPath}/services/${safeSegment(serviceId)}`;
   }
 
   // ── Organization ──────────────────────────────────────────
@@ -86,17 +107,17 @@ export class ClickHouseClient {
   }
 
   async getMember(userId: string) {
-    let res = await this.axios.get(`${this.orgPath}/members/${userId}`);
+    let res = await this.axios.get(`${this.orgPath}/members/${safeSegment(userId)}`);
     return res.data.result;
   }
 
   async updateMember(userId: string, body: Record<string, any>) {
-    let res = await this.axios.patch(`${this.orgPath}/members/${userId}`, body);
+    let res = await this.axios.patch(`${this.orgPath}/members/${safeSegment(userId)}`, body);
     return res.data.result;
   }
 
   async removeMember(userId: string) {
-    let res = await this.axios.delete(`${this.orgPath}/members/${userId}`);
+    let res = await this.axios.delete(`${this.orgPath}/members/${safeSegment(userId)}`);
     return res.data;
   }
 
@@ -113,7 +134,9 @@ export class ClickHouseClient {
   }
 
   async deleteInvitation(invitationId: string) {
-    let res = await this.axios.delete(`${this.orgPath}/invitations/${invitationId}`);
+    let res = await this.axios.delete(
+      `${this.orgPath}/invitations/${safeSegment(invitationId)}`
+    );
     return res.data;
   }
 
@@ -125,7 +148,7 @@ export class ClickHouseClient {
   }
 
   async getRole(roleId: string) {
-    let res = await this.axios.get(`${this.orgPath}/roles/${roleId}`);
+    let res = await this.axios.get(`${this.orgPath}/roles/${safeSegment(roleId)}`);
     return res.data.result;
   }
 
@@ -181,7 +204,9 @@ export class ClickHouseClient {
   }
 
   async getBackup(serviceId: string, backupId: string) {
-    let res = await this.axios.get(`${this.servicePath(serviceId)}/backups/${backupId}`);
+    let res = await this.axios.get(
+      `${this.servicePath(serviceId)}/backups/${safeSegment(backupId)}`
+    );
     return res.data.result;
   }
 
@@ -211,17 +236,17 @@ export class ClickHouseClient {
   }
 
   async getApiKey(keyId: string) {
-    let res = await this.axios.get(`${this.orgPath}/keys/${keyId}`);
+    let res = await this.axios.get(`${this.orgPath}/keys/${safeSegment(keyId)}`);
     return res.data.result;
   }
 
   async updateApiKey(keyId: string, body: Record<string, any>) {
-    let res = await this.axios.patch(`${this.orgPath}/keys/${keyId}`, body);
+    let res = await this.axios.patch(`${this.orgPath}/keys/${safeSegment(keyId)}`, body);
     return res.data.result;
   }
 
   async deleteApiKey(keyId: string) {
-    let res = await this.axios.delete(`${this.orgPath}/keys/${keyId}`);
+    let res = await this.axios.delete(`${this.orgPath}/keys/${safeSegment(keyId)}`);
     return res.data;
   }
 
@@ -233,7 +258,9 @@ export class ClickHouseClient {
   }
 
   async getClickPipe(serviceId: string, clickpipeId: string) {
-    let res = await this.axios.get(`${this.servicePath(serviceId)}/clickpipes/${clickpipeId}`);
+    let res = await this.axios.get(
+      `${this.servicePath(serviceId)}/clickpipes/${safeSegment(clickpipeId)}`
+    );
     return res.data.result;
   }
 
@@ -244,7 +271,7 @@ export class ClickHouseClient {
 
   async updateClickPipe(serviceId: string, clickpipeId: string, body: Record<string, any>) {
     let res = await this.axios.patch(
-      `${this.servicePath(serviceId)}/clickpipes/${clickpipeId}`,
+      `${this.servicePath(serviceId)}/clickpipes/${safeSegment(clickpipeId)}`,
       body
     );
     return res.data.result;
@@ -252,14 +279,14 @@ export class ClickHouseClient {
 
   async deleteClickPipe(serviceId: string, clickpipeId: string) {
     let res = await this.axios.delete(
-      `${this.servicePath(serviceId)}/clickpipes/${clickpipeId}`
+      `${this.servicePath(serviceId)}/clickpipes/${safeSegment(clickpipeId)}`
     );
     return res.data;
   }
 
   async updateClickPipeState(serviceId: string, clickpipeId: string, command: string) {
     let res = await this.axios.patch(
-      `${this.servicePath(serviceId)}/clickpipes/${clickpipeId}/state`,
+      `${this.servicePath(serviceId)}/clickpipes/${safeSegment(clickpipeId)}/state`,
       { command }
     );
     return res.data.result;
@@ -271,7 +298,7 @@ export class ClickHouseClient {
     body: Record<string, any>
   ) {
     let res = await this.axios.patch(
-      `${this.servicePath(serviceId)}/clickpipes/${clickpipeId}/scaling`,
+      `${this.servicePath(serviceId)}/clickpipes/${safeSegment(clickpipeId)}/scaling`,
       body
     );
     return res.data.result;
@@ -279,7 +306,7 @@ export class ClickHouseClient {
 
   async getClickPipeSettings(serviceId: string, clickpipeId: string) {
     let res = await this.axios.get(
-      `${this.servicePath(serviceId)}/clickpipes/${clickpipeId}/settings`
+      `${this.servicePath(serviceId)}/clickpipes/${safeSegment(clickpipeId)}/settings`
     );
     return res.data.result;
   }
@@ -290,7 +317,7 @@ export class ClickHouseClient {
     body: Record<string, any>
   ) {
     let res = await this.axios.put(
-      `${this.servicePath(serviceId)}/clickpipes/${clickpipeId}/settings`,
+      `${this.servicePath(serviceId)}/clickpipes/${safeSegment(clickpipeId)}/settings`,
       body
     );
     return res.data.result;
@@ -354,7 +381,7 @@ export class ClickHouseClient {
 
   async deleteReversePrivateEndpoint(serviceId: string, reversePrivateEndpointId: string) {
     let res = await this.axios.delete(
-      `${this.servicePath(serviceId)}/clickpipesReversePrivateEndpoints/${reversePrivateEndpointId}`
+      `${this.servicePath(serviceId)}/clickpipesReversePrivateEndpoints/${safeSegment(reversePrivateEndpointId)}`
     );
     return res.data;
   }
@@ -367,12 +394,17 @@ export class ClickHouseClient {
   }
 
   async updateByocInfrastructure(byocId: string, body: Record<string, any>) {
-    let res = await this.axios.patch(`${this.orgPath}/byocInfrastructure/${byocId}`, body);
+    let res = await this.axios.patch(
+      `${this.orgPath}/byocInfrastructure/${safeSegment(byocId)}`,
+      body
+    );
     return res.data.result;
   }
 
   async deleteByocInfrastructure(byocId: string) {
-    let res = await this.axios.delete(`${this.orgPath}/byocInfrastructure/${byocId}`);
+    let res = await this.axios.delete(
+      `${this.orgPath}/byocInfrastructure/${safeSegment(byocId)}`
+    );
     return res.data;
   }
 
@@ -393,14 +425,14 @@ export class ClickHouseClient {
 
   async getDashboard(serviceId: string, dashboardId: string) {
     let res = await this.axios.get(
-      `${this.servicePath(serviceId)}/clickstack/dashboards/${dashboardId}`
+      `${this.servicePath(serviceId)}/clickstack/dashboards/${safeSegment(dashboardId)}`
     );
     return res.data.result;
   }
 
   async updateDashboard(serviceId: string, dashboardId: string, body: Record<string, any>) {
     let res = await this.axios.put(
-      `${this.servicePath(serviceId)}/clickstack/dashboards/${dashboardId}`,
+      `${this.servicePath(serviceId)}/clickstack/dashboards/${safeSegment(dashboardId)}`,
       body
     );
     return res.data.result;
@@ -408,7 +440,7 @@ export class ClickHouseClient {
 
   async deleteDashboard(serviceId: string, dashboardId: string) {
     let res = await this.axios.delete(
-      `${this.servicePath(serviceId)}/clickstack/dashboards/${dashboardId}`
+      `${this.servicePath(serviceId)}/clickstack/dashboards/${safeSegment(dashboardId)}`
     );
     return res.data;
   }
@@ -425,14 +457,14 @@ export class ClickHouseClient {
 
   async getAlert(serviceId: string, alertId: string) {
     let res = await this.axios.get(
-      `${this.servicePath(serviceId)}/clickstack/alerts/${alertId}`
+      `${this.servicePath(serviceId)}/clickstack/alerts/${safeSegment(alertId)}`
     );
     return res.data.result;
   }
 
   async updateAlert(serviceId: string, alertId: string, body: Record<string, any>) {
     let res = await this.axios.put(
-      `${this.servicePath(serviceId)}/clickstack/alerts/${alertId}`,
+      `${this.servicePath(serviceId)}/clickstack/alerts/${safeSegment(alertId)}`,
       body
     );
     return res.data.result;
@@ -440,7 +472,7 @@ export class ClickHouseClient {
 
   async deleteAlert(serviceId: string, alertId: string) {
     let res = await this.axios.delete(
-      `${this.servicePath(serviceId)}/clickstack/alerts/${alertId}`
+      `${this.servicePath(serviceId)}/clickstack/alerts/${safeSegment(alertId)}`
     );
     return res.data;
   }
@@ -484,9 +516,7 @@ export class ClickHouseClient {
     clickhouseSettings?: Record<string, string | number | boolean>;
   }) {
     let url = new URL(
-      `https://console-api.clickhouse.cloud/.api/query-endpoints/${encodeURIComponent(
-        params.endpointId
-      )}/run`
+      `https://console-api.clickhouse.cloud/.api/query-endpoints/${safeSegment(params.endpointId)}/run`
     );
 
     if (params.endpointVersion === '2' && params.format) {

@@ -3,6 +3,23 @@ import { z } from 'zod';
 import { SHOPIFY_DEFAULT_API_VERSION } from './config';
 import { shopifyApiError, shopifyServiceError } from './lib/errors';
 
+let normalizeShopDomain = (raw: string) => {
+  let shopDomain = String(raw ?? '')
+    .trim()
+    .replace(/^https?:\/\//i, '')
+    .replace(/\/+$/, '')
+    .replace(/\.myshopify\.com$/i, '');
+  if (!shopDomain) {
+    throw shopifyServiceError('shopDomain is required.');
+  }
+  if (!/^[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?$/i.test(shopDomain)) {
+    throw shopifyServiceError(
+      'shopDomain must be a Shopify shop subdomain (e.g. "my-store" from "my-store.myshopify.com").'
+    );
+  }
+  return shopDomain;
+};
+
 export let auth = SlateAuth.create()
   .output(
     z.object({
@@ -127,10 +144,7 @@ export let auth = SlateAuth.create()
     ],
 
     getAuthorizationUrl: async ctx => {
-      let shopDomain = ctx.input.shopDomain.replace('.myshopify.com', '').trim();
-      if (!shopDomain) {
-        throw shopifyServiceError('shopDomain is required.');
-      }
+      let shopDomain = normalizeShopDomain(ctx.input.shopDomain);
       let scopeString = ctx.scopes.join(',');
       let url = `https://${shopDomain}.myshopify.com/admin/oauth/authorize?client_id=${encodeURIComponent(ctx.clientId)}&scope=${encodeURIComponent(scopeString)}&redirect_uri=${encodeURIComponent(ctx.redirectUri)}&state=${encodeURIComponent(ctx.state)}`;
 
@@ -141,10 +155,7 @@ export let auth = SlateAuth.create()
     },
 
     handleCallback: async ctx => {
-      let shopDomain = ctx.input.shopDomain.replace('.myshopify.com', '').trim();
-      if (!shopDomain) {
-        throw shopifyServiceError('shopDomain is required.');
-      }
+      let shopDomain = normalizeShopDomain(ctx.input.shopDomain);
       let http = createAxios({
         baseURL: `https://${shopDomain}.myshopify.com`
       });
@@ -180,10 +191,7 @@ export let auth = SlateAuth.create()
       input: { shopDomain: string };
       scopes: string[];
     }) => {
-      let shopDomain = ctx.output.shopDomain || ctx.input.shopDomain;
-      if (!shopDomain) {
-        throw shopifyServiceError('shopDomain is required.');
-      }
+      let shopDomain = normalizeShopDomain(ctx.output.shopDomain || ctx.input.shopDomain);
       let http = createAxios({
         baseURL: `https://${shopDomain}.myshopify.com`,
         headers: {

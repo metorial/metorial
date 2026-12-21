@@ -1,4 +1,5 @@
-import { createAxios } from 'slates';
+import { encodeMicrosoftGraphSiteId } from '@slates/oauth-microsoft';
+import { createApiServiceError, createAxios } from 'slates';
 import type {
   DriveItem,
   DriveItemVersion,
@@ -7,12 +8,76 @@ import type {
   ThumbnailSet
 } from './types';
 
+let GRAPH_ORIGIN = 'https://graph.microsoft.com';
+let GRAPH_BASE_PATH = '/v1.0';
+
+let invalidInput = (message: string, reason: string) =>
+  createApiServiceError(message, { reason: `powerpoint_online_${reason}` });
+
+let hasControlChars = (value: string) => {
+  for (let i = 0; i < value.length; i++) {
+    let code = value.charCodeAt(i);
+    if (code <= 0x1f || code === 0x7f) return true;
+  }
+  return false;
+};
+
+let isUnsafeSegment = (value: string) =>
+  typeof value !== 'string' ||
+  value === '' ||
+  value === '.' ||
+  value === '..' ||
+  /[/\\]/.test(value) ||
+  hasControlChars(value);
+
+let safeSegment = (value: string) => {
+  if (isUnsafeSegment(value)) {
+    throw invalidInput('Invalid path segment.', 'invalid_path_segment');
+  }
+  return encodeURIComponent(value);
+};
+
+// Encodes a drive item path segment by segment, preserving "/" separators.
+let encodeItemPath = (path: string) => {
+  let trimmed = path.replace(/^\/+/, '').replace(/\/+$/, '');
+  if (!trimmed) return '';
+  let segments = trimmed.split('/');
+  if (segments.some(isUnsafeSegment)) {
+    throw invalidInput('Invalid item path.', 'invalid_path_segment');
+  }
+  return segments.map(segment => `/${encodeURIComponent(segment)}`).join('');
+};
+
+// Only follow pagination/delta links on Microsoft Graph; returns a path relative to the base URL.
+let toRelativeGraphPath = (link: string) => {
+  let parsed: URL;
+  try {
+    parsed = new URL(link, `${GRAPH_ORIGIN}${GRAPH_BASE_PATH}/`);
+  } catch {
+    throw invalidInput('Microsoft Graph returned an invalid link.', 'invalid_link');
+  }
+  if (
+    parsed.origin !== GRAPH_ORIGIN ||
+    parsed.username ||
+    parsed.password ||
+    parsed.hash ||
+    !parsed.pathname.startsWith(`${GRAPH_BASE_PATH}/`)
+  ) {
+    throw invalidInput(
+      'Refusing to follow a link outside of Microsoft Graph.',
+      'invalid_link'
+    );
+  }
+  return parsed.pathname.slice(GRAPH_BASE_PATH.length) + parsed.search;
+};
+
 export class GraphClient {
   private axios;
 
   constructor(private token: string) {
     this.axios = createAxios({
       baseURL: 'https://graph.microsoft.com/v1.0',
+      allowAbsoluteUrls: false,
       headers: {
         Authorization: `Bearer ${token}`
       }
@@ -29,18 +94,18 @@ export class GraphClient {
   ): string {
     let base: string;
     if (siteId) {
-      base = `/sites/${siteId}/drive`;
+      base = `/sites/${encodeMicrosoftGraphSiteId(siteId)}/drive`;
     } else if (driveId) {
-      base = `/drives/${driveId}`;
+      base = `/drives/${safeSegment(driveId)}`;
     } else {
       base = '/me/drive';
     }
 
     if (itemId) {
-      return `${base}/items/${itemId}`;
+      return `${base}/items/${safeSegment(itemId)}`;
     } else if (itemPath) {
-      let normalizedPath = itemPath.startsWith('/') ? itemPath : `/${itemPath}`;
-      return `${base}/root:${normalizedPath}:`;
+      let encodedPath = encodeItemPath(itemPath);
+      return encodedPath ? `${base}/root:${encodedPath}:` : `${base}/root`;
     } else {
       return `${base}/root`;
     }
@@ -101,26 +166,21 @@ export class GraphClient {
   }): Promise<DriveItem> {
     let base: string;
     if (params.siteId) {
-      base = `/sites/${params.siteId}/drive`;
+      base = `/sites/${encodeMicrosoftGraphSiteId(params.siteId)}/drive`;
     } else if (params.driveId) {
-      base = `/drives/${params.driveId}`;
+      base = `/drives/${safeSegment(params.driveId)}`;
     } else {
       base = '/me/drive';
     }
 
     let uploadPath: string;
     if (params.parentId) {
-      uploadPath = `${base}/items/${params.parentId}:/${params.fileName}:/content`;
+      uploadPath = `${base}/items/${safeSegment(params.parentId)}:/${safeSegment(params.fileName)}:/content`;
     } else if (params.parentPath) {
-      let normalizedParent = params.parentPath.startsWith('/')
-        ? params.parentPath
-        : `/${params.parentPath}`;
-      let fullPath = normalizedParent.endsWith('/')
-        ? `${normalizedParent}${params.fileName}`
-        : `${normalizedParent}/${params.fileName}`;
+      let fullPath = `${encodeItemPath(params.parentPath)}/${safeSegment(params.fileName)}`;
       uploadPath = `${base}/root:${fullPath}:/content`;
     } else {
-      uploadPath = `${base}/root:/${params.fileName}:/content`;
+      uploadPath = `${base}/root:/${safeSegment(params.fileName)}:/content`;
     }
 
     let queryParams: Record<string, string> = {};
@@ -158,26 +218,21 @@ export class GraphClient {
   }): Promise<{ uploadUrl: string; expirationDateTime: string }> {
     let base: string;
     if (params.siteId) {
-      base = `/sites/${params.siteId}/drive`;
+      base = `/sites/${encodeMicrosoftGraphSiteId(params.siteId)}/drive`;
     } else if (params.driveId) {
-      base = `/drives/${params.driveId}`;
+      base = `/drives/${safeSegment(params.driveId)}`;
     } else {
       base = '/me/drive';
     }
 
     let uploadPath: string;
     if (params.parentId) {
-      uploadPath = `${base}/items/${params.parentId}:/${params.fileName}:/createUploadSession`;
+      uploadPath = `${base}/items/${safeSegment(params.parentId)}:/${safeSegment(params.fileName)}:/createUploadSession`;
     } else if (params.parentPath) {
-      let normalizedParent = params.parentPath.startsWith('/')
-        ? params.parentPath
-        : `/${params.parentPath}`;
-      let fullPath = normalizedParent.endsWith('/')
-        ? `${normalizedParent}${params.fileName}`
-        : `${normalizedParent}/${params.fileName}`;
+      let fullPath = `${encodeItemPath(params.parentPath)}/${safeSegment(params.fileName)}`;
       uploadPath = `${base}/root:${fullPath}:/createUploadSession`;
     } else {
-      uploadPath = `${base}/root:/${params.fileName}:/createUploadSession`;
+      uploadPath = `${base}/root:/${safeSegment(params.fileName)}:/createUploadSession`;
     }
 
     let body: Record<string, any> = {
@@ -429,7 +484,7 @@ export class GraphClient {
     siteId?: string;
   }): Promise<void> {
     let path = this.buildItemPath(params.itemId, undefined, params.driveId, params.siteId);
-    await this.axios.delete(`${path}/permissions/${params.permissionId}`);
+    await this.axios.delete(`${path}/permissions/${safeSegment(params.permissionId)}`);
   }
 
   // ─── Versions ────────────────────────────────────────────────────
@@ -457,7 +512,7 @@ export class GraphClient {
     siteId?: string;
   }): Promise<void> {
     let path = this.buildItemPath(params.itemId, undefined, params.driveId, params.siteId);
-    await this.axios.post(`${path}/versions/${params.versionId}/restoreVersion`);
+    await this.axios.post(`${path}/versions/${safeSegment(params.versionId)}/restoreVersion`);
   }
 
   // ─── Thumbnails & Previews ──────────────────────────────────────
@@ -508,9 +563,9 @@ export class GraphClient {
   }): Promise<{ items: DriveItem[]; nextLink?: string }> {
     let base: string;
     if (params.siteId) {
-      base = `/sites/${params.siteId}/drive`;
+      base = `/sites/${encodeMicrosoftGraphSiteId(params.siteId)}/drive`;
     } else if (params.driveId) {
-      base = `/drives/${params.driveId}`;
+      base = `/drives/${safeSegment(params.driveId)}`;
     } else {
       base = '/me/drive';
     }
@@ -520,7 +575,7 @@ export class GraphClient {
     if (params.skipToken) queryString.$skiptoken = params.skipToken;
 
     let response = await this.axios.get(
-      `${base}/root/search(q='${encodeURIComponent(params.query)}')`,
+      `${base}/root/search(q='${encodeURIComponent(params.query.replace(/'/g, "''"))}')`,
       {
         params: params.top ? { $top: String(params.top) } : undefined
       }
@@ -557,14 +612,14 @@ export class GraphClient {
   }
 
   async deleteSubscription(subscriptionId: string): Promise<void> {
-    await this.axios.delete(`/subscriptions/${subscriptionId}`);
+    await this.axios.delete(`/subscriptions/${safeSegment(subscriptionId)}`);
   }
 
   async updateSubscription(
     subscriptionId: string,
     expirationDateTime: string
   ): Promise<Subscription> {
-    let response = await this.axios.patch(`/subscriptions/${subscriptionId}`, {
+    let response = await this.axios.patch(`/subscriptions/${safeSegment(subscriptionId)}`, {
       expirationDateTime
     });
     return response.data;
@@ -583,7 +638,7 @@ export class GraphClient {
 
     if (params.deltaLink) {
       // Use the full delta link from a previous response
-      let response = await this.axios.get(params.deltaLink);
+      let response = await this.axios.get(toRelativeGraphPath(params.deltaLink));
       return {
         items: response.data.value,
         deltaLink: response.data['@odata.deltaLink'],
@@ -593,15 +648,15 @@ export class GraphClient {
 
     let base: string;
     if (params.siteId) {
-      base = `/sites/${params.siteId}/drive`;
+      base = `/sites/${encodeMicrosoftGraphSiteId(params.siteId)}/drive`;
     } else if (params.driveId) {
-      base = `/drives/${params.driveId}`;
+      base = `/drives/${safeSegment(params.driveId)}`;
     } else {
       base = '/me/drive';
     }
 
     if (params.itemId) {
-      url = `${base}/items/${params.itemId}/delta`;
+      url = `${base}/items/${safeSegment(params.itemId)}/delta`;
     } else {
       url = `${base}/root/delta`;
     }

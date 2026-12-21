@@ -1,4 +1,4 @@
-import { createAxios } from 'slates';
+import { createApiServiceError, createAxios } from 'slates';
 
 export interface SnowflakeClientConfig {
   accountIdentifier: string;
@@ -51,6 +51,18 @@ export interface StatementResult {
   };
 }
 
+let statementHandlePattern = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
+let encodeStatementHandle = (statementHandle: string) => {
+  let value = String(statementHandle ?? '').trim();
+  if (!statementHandlePattern.test(value)) {
+    throw createApiServiceError(
+      'Snowflake statement handle is invalid. Use the UUID-style handle returned by execute_sql, for example 01b2c3d4-0000-1234-0000-000012345678.'
+    );
+  }
+  return encodeURIComponent(value);
+};
+
 export interface ListParams {
   like?: string;
   startsWith?: string;
@@ -72,9 +84,40 @@ export class SnowflakeClient {
   private tokenType: string;
 
   constructor(config: SnowflakeClientConfig) {
+    let accountIdentifier =
+      typeof config.accountIdentifier === 'string'
+        ? config.accountIdentifier.trim().replace(/\.snowflakecomputing\.com$/i, '')
+        : '';
+    if (
+      !/^[a-z0-9](?:[a-z0-9_-]{0,61}[a-z0-9])?(?:\.[a-z0-9](?:[a-z0-9_-]{0,61}[a-z0-9])?)*$/i.test(
+        accountIdentifier
+      )
+    ) {
+      throw createApiServiceError('Snowflake account identifier is invalid.');
+    }
+    let baseURL = `https://${accountIdentifier}.snowflakecomputing.com`;
+    let parsedUrl: URL | undefined;
+    try {
+      parsedUrl = new URL(baseURL);
+    } catch {
+      parsedUrl = undefined;
+    }
+    if (
+      !parsedUrl ||
+      parsedUrl.protocol !== 'https:' ||
+      parsedUrl.username ||
+      parsedUrl.password ||
+      parsedUrl.port ||
+      !parsedUrl.hostname.toLowerCase().endsWith('.snowflakecomputing.com')
+    ) {
+      throw createApiServiceError(
+        'Snowflake account identifier resolves to an unexpected host.'
+      );
+    }
+
     this.tokenType = config.tokenType || 'OAUTH';
     this.http = createAxios({
-      baseURL: `https://${config.accountIdentifier}.snowflakecomputing.com`,
+      baseURL,
       headers: {
         Authorization: `Bearer ${config.token}`,
         'Content-Type': 'application/json',
@@ -214,10 +257,13 @@ export class SnowflakeClient {
       params.partition = partition;
     }
 
-    let response = await this.http.get(`/api/v2/statements/${statementHandle}`, {
-      params,
-      validateStatus: (status: number) => status === 200 || status === 202
-    });
+    let response = await this.http.get(
+      `/api/v2/statements/${encodeStatementHandle(statementHandle)}`,
+      {
+        params,
+        validateStatus: (status: number) => status === 200 || status === 202
+      }
+    );
 
     return {
       ...response.data,
@@ -226,7 +272,9 @@ export class SnowflakeClient {
   }
 
   async cancelStatement(statementHandle: string): Promise<{ code: string; message: string }> {
-    let response = await this.http.post(`/api/v2/statements/${statementHandle}/cancel`);
+    let response = await this.http.post(
+      `/api/v2/statements/${encodeStatementHandle(statementHandle)}/cancel`
+    );
     return response.data;
   }
 

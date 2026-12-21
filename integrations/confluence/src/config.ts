@@ -13,7 +13,7 @@ export let config = SlateConfig.create(
       .string()
       .optional()
       .describe(
-        'Base URL for Confluence Data Center (e.g., https://confluence.example.com). Not needed for Confluence Cloud OAuth connections.'
+        'HTTPS base URL for Confluence Data Center (e.g., https://confluence.example.com). Not needed for Confluence Cloud OAuth connections.'
       )
   })
 );

@@ -1,13 +1,41 @@
 import { Buffer } from 'node:buffer';
 import { createAxios } from '@slates/provider';
-import { withFirebaseApiError } from './errors';
+import { firebaseServiceError, withFirebaseApiError } from './errors';
+
+let hasControlChars = (value: string): boolean => {
+  for (let i = 0; i < value.length; i++) {
+    let code = value.charCodeAt(i);
+    if (code <= 0x1f || code === 0x7f) return true;
+  }
+  return false;
+};
+
+let safeSegment = (value: string, label: string): string => {
+  let text = String(value ?? '');
+  if (!text || text === '.' || text === '..' || /[/\\]/.test(text) || hasControlChars(text)) {
+    throw firebaseServiceError(`Invalid ${label}: must be a single valid path segment.`);
+  }
+  return encodeURIComponent(text);
+};
+
+let encodeObjectPath = (value: string, label: string): string => {
+  let text = String(value ?? '');
+  if (!text || text === '.' || text === '..' || hasControlChars(text)) {
+    throw firebaseServiceError(
+      `Invalid ${label}: must not be empty, "." or "..", or contain control characters.`
+    );
+  }
+  return encodeURIComponent(text);
+};
 
 let storageAxios = createAxios({
-  baseURL: 'https://storage.googleapis.com'
+  baseURL: 'https://storage.googleapis.com',
+  allowAbsoluteUrls: false
 });
 
 let storageUploadAxios = createAxios({
-  baseURL: 'https://storage.googleapis.com/upload/storage/v1'
+  baseURL: 'https://storage.googleapis.com/upload/storage/v1',
+  allowAbsoluteUrls: false
 });
 
 export interface StorageObject {
@@ -62,7 +90,7 @@ export class StorageClient {
     nextPageToken?: string;
   }> {
     let response = await withFirebaseApiError('Cloud Storage list objects', () =>
-      storageAxios.get(`/storage/v1/b/${this.bucket}/o`, {
+      storageAxios.get(`/storage/v1/b/${safeSegment(this.bucket, 'bucket')}/o`, {
         headers: this.headers,
         params: {
           prefix: params?.prefix,
@@ -81,32 +109,41 @@ export class StorageClient {
   }
 
   async getObjectMetadata(objectPath: string): Promise<StorageObject> {
-    let encodedPath = encodeURIComponent(objectPath);
+    let encodedPath = encodeObjectPath(objectPath, 'objectPath');
     let response = await withFirebaseApiError('Cloud Storage get object metadata', () =>
-      storageAxios.get(`/storage/v1/b/${this.bucket}/o/${encodedPath}`, {
-        headers: this.headers
-      })
+      storageAxios.get(
+        `/storage/v1/b/${safeSegment(this.bucket, 'bucket')}/o/${encodedPath}`,
+        {
+          headers: this.headers
+        }
+      )
     );
 
     return mapStorageObject(response.data);
   }
 
   async deleteObject(objectPath: string): Promise<void> {
-    let encodedPath = encodeURIComponent(objectPath);
+    let encodedPath = encodeObjectPath(objectPath, 'objectPath');
     await withFirebaseApiError('Cloud Storage delete object', () =>
-      storageAxios.delete(`/storage/v1/b/${this.bucket}/o/${encodedPath}`, {
-        headers: this.headers
-      })
+      storageAxios.delete(
+        `/storage/v1/b/${safeSegment(this.bucket, 'bucket')}/o/${encodedPath}`,
+        {
+          headers: this.headers
+        }
+      )
     );
   }
 
   async getDownloadUrl(objectPath: string): Promise<string> {
-    let encodedPath = encodeURIComponent(objectPath);
+    let encodedPath = encodeObjectPath(objectPath, 'objectPath');
     let response = await withFirebaseApiError('Cloud Storage get download URL', () =>
-      storageAxios.get(`/storage/v1/b/${this.bucket}/o/${encodedPath}`, {
-        headers: this.headers,
-        params: { alt: 'json' }
-      })
+      storageAxios.get(
+        `/storage/v1/b/${safeSegment(this.bucket, 'bucket')}/o/${encodedPath}`,
+        {
+          headers: this.headers,
+          params: { alt: 'json' }
+        }
+      )
     );
 
     return response.data.mediaLink || '';
@@ -117,12 +154,12 @@ export class StorageClient {
     destinationBucket: string,
     destinationObjectPath: string
   ): Promise<StorageObject> {
-    let encodedSource = encodeURIComponent(sourceObjectPath);
-    let encodedDest = encodeURIComponent(destinationObjectPath);
+    let encodedSource = encodeObjectPath(sourceObjectPath, 'sourceObjectPath');
+    let encodedDest = encodeObjectPath(destinationObjectPath, 'destinationObjectPath');
 
     let response = await withFirebaseApiError('Cloud Storage copy object', () =>
       storageAxios.post(
-        `/storage/v1/b/${this.bucket}/o/${encodedSource}/copyTo/b/${destinationBucket}/o/${encodedDest}`,
+        `/storage/v1/b/${safeSegment(this.bucket, 'bucket')}/o/${encodedSource}/copyTo/b/${safeSegment(destinationBucket, 'destinationBucket')}/o/${encodedDest}`,
         {},
         {
           headers: this.headers
@@ -137,10 +174,10 @@ export class StorageClient {
     objectPath: string,
     metadata: Record<string, string>
   ): Promise<StorageObject> {
-    let encodedPath = encodeURIComponent(objectPath);
+    let encodedPath = encodeObjectPath(objectPath, 'objectPath');
     let response = await withFirebaseApiError('Cloud Storage update object metadata', () =>
       storageAxios.patch(
-        `/storage/v1/b/${this.bucket}/o/${encodedPath}`,
+        `/storage/v1/b/${safeSegment(this.bucket, 'bucket')}/o/${encodedPath}`,
         {
           metadata
         },
@@ -161,7 +198,7 @@ export class StorageClient {
   }): Promise<StorageObject> {
     let response = await withFirebaseApiError('Cloud Storage upload object', () =>
       storageUploadAxios.post(
-        `/b/${this.bucket}/o`,
+        `/b/${safeSegment(this.bucket, 'bucket')}/o`,
         Buffer.from(params.contentBase64, 'base64'),
         {
           headers: {

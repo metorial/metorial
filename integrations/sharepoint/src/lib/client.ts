@@ -1,3 +1,4 @@
+import { encodeMicrosoftGraphSitePath } from '@slates/oauth-microsoft';
 import {
   buildApiServiceError,
   createApiServiceError,
@@ -219,13 +220,75 @@ let mapSharePointRestField = (field: RawSharePointRestField): SharePointRestFiel
   displayFormat: optionalNumber(field.DisplayFormat)
 });
 
+let GRAPH_ORIGIN_HOST = 'graph.microsoft.com';
+let GRAPH_BASE_PATH = '/v1.0';
+
+// Continuation links (@odata.nextLink / @odata.deltaLink) are only followed on the
+// Graph v1.0 host so the bearer token never leaves Microsoft Graph. Returns a
+// relative path + query that is resolved against the Graph baseURL.
+let resolveGraphNextLink = (rawUrl: string) => {
+  let url: URL;
+  try {
+    url = new URL(rawUrl, `https://${GRAPH_ORIGIN_HOST}${GRAPH_BASE_PATH}/`);
+  } catch {
+    throw createApiServiceError(
+      'The continuation token is not valid. Pass the nextLink or deltaLink value returned by the previous call unchanged.',
+      { reason: 'sharepoint_page_token_invalid' }
+    );
+  }
+  if (
+    url.protocol !== 'https:' ||
+    url.hostname.toLowerCase() !== GRAPH_ORIGIN_HOST ||
+    url.port ||
+    url.username ||
+    url.password ||
+    url.hash ||
+    !url.pathname.startsWith(`${GRAPH_BASE_PATH}/`)
+  ) {
+    throw createApiServiceError(
+      'The continuation token is not a Microsoft Graph v1.0 link. Pass the nextLink or deltaLink value returned by the previous call unchanged.',
+      { reason: 'sharepoint_page_token_invalid' }
+    );
+  }
+  return url.pathname.slice(GRAPH_BASE_PATH.length) + url.search;
+};
+
+let hasControlChars = (value: string): boolean => {
+  for (let i = 0; i < value.length; i++) {
+    let code = value.charCodeAt(i);
+    if (code <= 0x1f || code === 0x7f) return true;
+  }
+  return false;
+};
+
+// Single-segment Graph IDs. Commas stay literal because composite site IDs look like
+// "host,siteCollectionGuid,webGuid". Values that could change the path are rejected.
+let encodePathSegment = (value: string, label = 'path segment') => {
+  let text = String(value);
+  if (!text || text === '.' || text === '..' || /[/\\]/.test(text) || hasControlChars(text)) {
+    throw createApiServiceError(`${label} is not a valid Microsoft Graph identifier.`, {
+      reason: 'sharepoint_path_segment_invalid'
+    });
+  }
+  return encodeURIComponent(text).replace(/%2C/gi, ',');
+};
+
 // Microsoft Graph requires RFC 3986 percent-encoding of drive path segments
 // (for example spaces and "#"). Encode each segment; "/" separators stay as-is.
 // https://learn.microsoft.com/en-us/graph/onedrive-addressing-driveitems#path-encoding
 let encodeDrivePath = (path: string) =>
   trimSlashes(path)
     .split('/')
-    .map(segment => encodeURIComponent(segment))
+    .filter(Boolean)
+    .map(segment => {
+      if (segment === '.' || segment === '..' || hasControlChars(segment)) {
+        throw createApiServiceError(
+          'Drive path cannot contain "." or ".." segments or control characters.'
+        );
+      }
+
+      return encodeURIComponent(segment);
+    })
     .join('/');
 
 let buildRootUploadPath = (driveId: string, parentPath: string, fileName: string) => {
@@ -234,7 +297,7 @@ let buildRootUploadPath = (driveId: string, parentPath: string, fileName: string
   let relativePath = encodedParentPath
     ? `${encodedParentPath}/${encodedFileName}`
     : encodedFileName;
-  return `/drives/${driveId}/root:/${relativePath}:/content`;
+  return `/drives/${encodePathSegment(driveId, 'driveId')}/root:/${relativePath}:/content`;
 };
 
 let getLocationHeader = (headers: any) =>
@@ -253,6 +316,7 @@ export class SharePointClient {
       typeof options === 'string' ? undefined : options.sharepointToken?.trim();
     this.http = createAxios({
       baseURL: 'https://graph.microsoft.com/v1.0',
+      allowAbsoluteUrls: false,
       headers: {
         Authorization: `Bearer ${graphToken}`,
         Accept: 'application/json',
@@ -269,8 +333,22 @@ export class SharePointClient {
       );
     }
 
+    let siteUrl: URL;
+    try {
+      siteUrl = new URL(siteWebUrl);
+    } catch (error) {
+      throw createApiServiceError('SharePoint site webUrl is not a valid URL.', {
+        parent: error
+      });
+    }
+
+    if (siteUrl.protocol !== 'https:') {
+      throw createApiServiceError('SharePoint site webUrl must use HTTPS.');
+    }
+
     return createAuthenticatedAxios({
       baseURL: siteWebUrl.replace(/\/+$/, ''),
+      allowAbsoluteUrls: false,
       authHeader: { value: `Bearer ${this.sharepointToken}` },
       headers: {
         Accept: 'application/json;odata=nometadata'
@@ -282,12 +360,14 @@ export class SharePointClient {
   // ─── Sites ──────────────────────────────────────────────────────
 
   async getSite(siteId: string) {
-    let response = await this.http.get(`/sites/${siteId}`);
+    let response = await this.http.get(`/sites/${encodePathSegment(siteId, 'siteId')}`);
     return response.data as any;
   }
 
   async getSiteByHostnameAndPath(hostname: string, path?: string) {
-    let url = path ? `/sites/${hostname}:/${path}` : `/sites/${hostname}`;
+    let host = encodePathSegment(hostname, 'hostname');
+    let encodedPath = path ? encodeMicrosoftGraphSitePath(path) : '';
+    let url = encodedPath ? `/sites/${host}:/${encodedPath}` : `/sites/${host}`;
     let response = await this.http.get(url);
     return response.data as any;
   }
@@ -305,7 +385,7 @@ export class SharePointClient {
   }
 
   async listSubsites(siteId: string) {
-    let response = await this.http.get(`/sites/${siteId}/sites`);
+    let response = await this.http.get(`/sites/${encodePathSegment(siteId, 'siteId')}/sites`);
     return response.data as any;
   }
 
@@ -327,17 +407,17 @@ export class SharePointClient {
   // ─── Drives (Document Libraries) ───────────────────────────────
 
   async listDrives(siteId: string) {
-    let response = await this.http.get(`/sites/${siteId}/drives`);
+    let response = await this.http.get(`/sites/${encodePathSegment(siteId, 'siteId')}/drives`);
     return response.data as any;
   }
 
   async getDrive(driveId: string) {
-    let response = await this.http.get(`/drives/${driveId}`);
+    let response = await this.http.get(`/drives/${encodePathSegment(driveId, 'driveId')}`);
     return response.data as any;
   }
 
   async getDefaultDrive(siteId: string) {
-    let response = await this.http.get(`/sites/${siteId}/drive`);
+    let response = await this.http.get(`/sites/${encodePathSegment(siteId, 'siteId')}/drive`);
     return response.data as any;
   }
 
@@ -345,21 +425,25 @@ export class SharePointClient {
 
   async listDriveItems(driveId: string, folderId?: string) {
     let path = folderId
-      ? `/drives/${driveId}/items/${folderId}/children`
-      : `/drives/${driveId}/root/children`;
+      ? `/drives/${encodePathSegment(driveId, 'driveId')}/items/${encodePathSegment(folderId, 'folderId')}/children`
+      : `/drives/${encodePathSegment(driveId, 'driveId')}/root/children`;
     let response = await this.http.get(path);
     return response.data as any;
   }
 
   async getDriveItem(driveId: string, itemId: string) {
-    let response = await this.http.get(`/drives/${driveId}/items/${itemId}`);
+    let response = await this.http.get(
+      `/drives/${encodePathSegment(driveId, 'driveId')}/items/${encodePathSegment(itemId, 'itemId')}`
+    );
     return response.data as any;
   }
 
   async getDriveItemByPath(driveId: string, itemPath: string) {
     let encodedPath = encodeDrivePath(itemPath);
     let response = await this.http.get(
-      encodedPath ? `/drives/${driveId}/root:/${encodedPath}` : `/drives/${driveId}/root`
+      encodedPath
+        ? `/drives/${encodePathSegment(driveId, 'driveId')}/root:/${encodedPath}`
+        : `/drives/${encodePathSegment(driveId, 'driveId')}/root`
     );
     return response.data as any;
   }
@@ -367,8 +451,8 @@ export class SharePointClient {
   async createFolder(driveId: string, parentId: string, name: string) {
     let path =
       parentId === 'root'
-        ? `/drives/${driveId}/root/children`
-        : `/drives/${driveId}/items/${parentId}/children`;
+        ? `/drives/${encodePathSegment(driveId, 'driveId')}/root/children`
+        : `/drives/${encodePathSegment(driveId, 'driveId')}/items/${encodePathSegment(parentId, 'parentId')}/children`;
     let response = await this.http.post(path, {
       name,
       folder: {},
@@ -400,7 +484,7 @@ export class SharePointClient {
     content: string
   ) {
     let response = await this.http.put(
-      `/drives/${driveId}/items/${folderId}:/${encodeURIComponent(fileName)}:/content`,
+      `/drives/${encodePathSegment(driveId, 'driveId')}/items/${encodePathSegment(folderId, 'folderId')}:/${encodeURIComponent(fileName)}:/content`,
       content,
       {
         headers: { 'Content-Type': 'application/octet-stream' }
@@ -410,20 +494,27 @@ export class SharePointClient {
   }
 
   async getFileContent(driveId: string, itemId: string) {
-    let response = await this.http.get(`/drives/${driveId}/items/${itemId}/content`, {
-      responseType: 'text'
-    });
+    let response = await this.http.get(
+      `/drives/${encodePathSegment(driveId, 'driveId')}/items/${encodePathSegment(itemId, 'itemId')}/content`,
+      {
+        responseType: 'text'
+      }
+    );
     return response.data as string;
   }
 
   async getFileDownloadUrl(driveId: string, itemId: string) {
-    let response = await this.http.get(`/drives/${driveId}/items/${itemId}`);
+    let response = await this.http.get(
+      `/drives/${encodePathSegment(driveId, 'driveId')}/items/${encodePathSegment(itemId, 'itemId')}`
+    );
     let data = response.data as any;
     return data['@microsoft.graph.downloadUrl'] as string;
   }
 
   async deleteDriveItem(driveId: string, itemId: string) {
-    await this.http.delete(`/drives/${driveId}/items/${itemId}`);
+    await this.http.delete(
+      `/drives/${encodePathSegment(driveId, 'driveId')}/items/${encodePathSegment(itemId, 'itemId')}`
+    );
   }
 
   async moveDriveItem(driveId: string, itemId: string, newParentId: string, newName?: string) {
@@ -433,7 +524,10 @@ export class SharePointClient {
     if (newName) {
       body.name = newName;
     }
-    let response = await this.http.patch(`/drives/${driveId}/items/${itemId}`, body);
+    let response = await this.http.patch(
+      `/drives/${encodePathSegment(driveId, 'driveId')}/items/${encodePathSegment(itemId, 'itemId')}`,
+      body
+    );
     return response.data as any;
   }
 
@@ -460,7 +554,7 @@ export class SharePointClient {
       ? `?@microsoft.graph.conflictBehavior=${conflictBehavior}`
       : '';
     let response = await this.http.post(
-      `/drives/${driveId}/items/${itemId}/copy${query}`,
+      `/drives/${encodePathSegment(driveId, 'driveId')}/items/${encodePathSegment(itemId, 'itemId')}/copy${query}`,
       body
     );
     return {
@@ -469,20 +563,25 @@ export class SharePointClient {
   }
 
   async renameDriveItem(driveId: string, itemId: string, newName: string) {
-    let response = await this.http.patch(`/drives/${driveId}/items/${itemId}`, {
-      name: newName
-    });
+    let response = await this.http.patch(
+      `/drives/${encodePathSegment(driveId, 'driveId')}/items/${encodePathSegment(itemId, 'itemId')}`,
+      {
+        name: newName
+      }
+    );
     return response.data as any;
   }
 
   async listDriveItemVersions(driveId: string, itemId: string) {
-    let response = await this.http.get(`/drives/${driveId}/items/${itemId}/versions`);
+    let response = await this.http.get(
+      `/drives/${encodePathSegment(driveId, 'driveId')}/items/${encodePathSegment(itemId, 'itemId')}/versions`
+    );
     return response.data as any;
   }
 
   async searchDriveItems(driveId: string, query: string) {
     let response = await this.http.get(
-      `/drives/${driveId}/root/search(q='${encodeURIComponent(query)}')`
+      `/drives/${encodePathSegment(driveId, 'driveId')}/root/search(q='${encodeURIComponent(query.replace(/'/g, "''"))}')`
     );
     return response.data as any;
   }
@@ -490,14 +589,17 @@ export class SharePointClient {
   // ─── Lists ──────────────────────────────────────────────────────
 
   async listLists(siteId: string) {
-    let response = await this.http.get(`/sites/${siteId}/lists`);
+    let response = await this.http.get(`/sites/${encodePathSegment(siteId, 'siteId')}/lists`);
     return response.data as any;
   }
 
   async getList(siteId: string, listId: string) {
-    let response = await this.http.get(`/sites/${siteId}/lists/${listId}`, {
-      params: { expand: 'columns' }
-    });
+    let response = await this.http.get(
+      `/sites/${encodePathSegment(siteId, 'siteId')}/lists/${encodePathSegment(listId, 'listId')}`,
+      {
+        params: { expand: 'columns' }
+      }
+    );
     return response.data as any;
   }
 
@@ -542,7 +644,10 @@ export class SharePointClient {
         return colDef;
       });
     }
-    let response = await this.http.post(`/sites/${siteId}/lists`, body);
+    let response = await this.http.post(
+      `/sites/${encodePathSegment(siteId, 'siteId')}/lists`,
+      body
+    );
     return response.data as any;
   }
 
@@ -551,12 +656,17 @@ export class SharePointClient {
     listId: string,
     updates: { displayName?: string; description?: string }
   ) {
-    let response = await this.http.patch(`/sites/${siteId}/lists/${listId}`, updates);
+    let response = await this.http.patch(
+      `/sites/${encodePathSegment(siteId, 'siteId')}/lists/${encodePathSegment(listId, 'listId')}`,
+      updates
+    );
     return response.data as any;
   }
 
   async deleteList(siteId: string, listId: string) {
-    await this.http.delete(`/sites/${siteId}/lists/${listId}`);
+    await this.http.delete(
+      `/sites/${encodePathSegment(siteId, 'siteId')}/lists/${encodePathSegment(listId, 'listId')}`
+    );
   }
 
   // ─── List Items ─────────────────────────────────────────────────
@@ -579,7 +689,7 @@ export class SharePointClient {
     }
 
     if (params?.skipToken) {
-      let response = await this.http.get(params.skipToken, { headers });
+      let response = await this.http.get(resolveGraphNextLink(params.skipToken), { headers });
       return response.data as any;
     }
 
@@ -589,24 +699,33 @@ export class SharePointClient {
     if (params?.filter) queryParams.$filter = params.filter;
     if (params?.orderby) queryParams.$orderby = params.orderby;
 
-    let response = await this.http.get(`/sites/${siteId}/lists/${listId}/items`, {
-      params: queryParams,
-      headers
-    });
+    let response = await this.http.get(
+      `/sites/${encodePathSegment(siteId, 'siteId')}/lists/${encodePathSegment(listId, 'listId')}/items`,
+      {
+        params: queryParams,
+        headers
+      }
+    );
     return response.data as any;
   }
 
   async getListItem(siteId: string, listId: string, itemId: string) {
-    let response = await this.http.get(`/sites/${siteId}/lists/${listId}/items/${itemId}`, {
-      params: { expand: 'fields' }
-    });
+    let response = await this.http.get(
+      `/sites/${encodePathSegment(siteId, 'siteId')}/lists/${encodePathSegment(listId, 'listId')}/items/${encodePathSegment(itemId, 'itemId')}`,
+      {
+        params: { expand: 'fields' }
+      }
+    );
     return response.data as any;
   }
 
   async createListItem(siteId: string, listId: string, fields: Record<string, any>) {
-    let response = await this.http.post(`/sites/${siteId}/lists/${listId}/items`, {
-      fields
-    });
+    let response = await this.http.post(
+      `/sites/${encodePathSegment(siteId, 'siteId')}/lists/${encodePathSegment(listId, 'listId')}/items`,
+      {
+        fields
+      }
+    );
     return response.data as any;
   }
 
@@ -617,14 +736,16 @@ export class SharePointClient {
     fields: Record<string, any>
   ) {
     let response = await this.http.patch(
-      `/sites/${siteId}/lists/${listId}/items/${itemId}/fields`,
+      `/sites/${encodePathSegment(siteId, 'siteId')}/lists/${encodePathSegment(listId, 'listId')}/items/${encodePathSegment(itemId, 'itemId')}/fields`,
       fields
     );
     return response.data as any;
   }
 
   async deleteListItem(siteId: string, listId: string, itemId: string) {
-    await this.http.delete(`/sites/${siteId}/lists/${listId}/items/${itemId}`);
+    await this.http.delete(
+      `/sites/${encodePathSegment(siteId, 'siteId')}/lists/${encodePathSegment(listId, 'listId')}/items/${encodePathSegment(itemId, 'itemId')}`
+    );
   }
 
   async getSharePointRestListItemEntityType(siteWebUrl: string, listId: string) {
@@ -734,7 +855,9 @@ export class SharePointClient {
   // ─── List Columns ───────────────────────────────────────────────
 
   async listColumns(siteId: string, listId: string) {
-    let response = await this.http.get(`/sites/${siteId}/lists/${listId}/columns`);
+    let response = await this.http.get(
+      `/sites/${encodePathSegment(siteId, 'siteId')}/lists/${encodePathSegment(listId, 'listId')}/columns`
+    );
     return response.data as any;
   }
 
@@ -785,12 +908,17 @@ export class SharePointClient {
         body.text = {};
     }
 
-    let response = await this.http.post(`/sites/${siteId}/lists/${listId}/columns`, body);
+    let response = await this.http.post(
+      `/sites/${encodePathSegment(siteId, 'siteId')}/lists/${encodePathSegment(listId, 'listId')}/columns`,
+      body
+    );
     return response.data as any;
   }
 
   async deleteColumn(siteId: string, listId: string, columnId: string) {
-    await this.http.delete(`/sites/${siteId}/lists/${listId}/columns/${columnId}`);
+    await this.http.delete(
+      `/sites/${encodePathSegment(siteId, 'siteId')}/lists/${encodePathSegment(listId, 'listId')}/columns/${encodePathSegment(columnId, 'columnId')}`
+    );
   }
 
   async updateColumn(
@@ -800,7 +928,7 @@ export class SharePointClient {
     updates: { description?: string; required?: boolean }
   ) {
     let response = await this.http.patch(
-      `/sites/${siteId}/lists/${listId}/columns/${columnId}`,
+      `/sites/${encodePathSegment(siteId, 'siteId')}/lists/${encodePathSegment(listId, 'listId')}/columns/${encodePathSegment(columnId, 'columnId')}`,
       updates
     );
     return response.data as any;
@@ -809,12 +937,16 @@ export class SharePointClient {
   // ─── Permissions ────────────────────────────────────────────────
 
   async listSitePermissions(siteId: string) {
-    let response = await this.http.get(`/sites/${siteId}/permissions`);
+    let response = await this.http.get(
+      `/sites/${encodePathSegment(siteId, 'siteId')}/permissions`
+    );
     return response.data as any;
   }
 
   async getDriveItemPermissions(driveId: string, itemId: string) {
-    let response = await this.http.get(`/drives/${driveId}/items/${itemId}/permissions`);
+    let response = await this.http.get(
+      `/drives/${encodePathSegment(driveId, 'driveId')}/items/${encodePathSegment(itemId, 'itemId')}/permissions`
+    );
     return response.data as any;
   }
 
@@ -830,7 +962,10 @@ export class SharePointClient {
     if (expirationDateTime) body.expirationDateTime = expirationDateTime;
     if (password) body.password = password;
 
-    let response = await this.http.post(`/drives/${driveId}/items/${itemId}/createLink`, body);
+    let response = await this.http.post(
+      `/drives/${encodePathSegment(driveId, 'driveId')}/items/${encodePathSegment(itemId, 'itemId')}/createLink`,
+      body
+    );
     return response.data as any;
   }
 
@@ -851,28 +986,39 @@ export class SharePointClient {
     };
     if (message) body.message = message;
 
-    let response = await this.http.post(`/drives/${driveId}/items/${itemId}/invite`, body);
+    let response = await this.http.post(
+      `/drives/${encodePathSegment(driveId, 'driveId')}/items/${encodePathSegment(itemId, 'itemId')}/invite`,
+      body
+    );
     return response.data as any;
   }
 
   async deletePermission(driveId: string, itemId: string, permissionId: string) {
-    await this.http.delete(`/drives/${driveId}/items/${itemId}/permissions/${permissionId}`);
+    await this.http.delete(
+      `/drives/${encodePathSegment(driveId, 'driveId')}/items/${encodePathSegment(itemId, 'itemId')}/permissions/${encodePathSegment(permissionId, 'permissionId')}`
+    );
   }
 
   // ─── Content Types ──────────────────────────────────────────────
 
   async listContentTypes(siteId: string) {
-    let response = await this.http.get(`/sites/${siteId}/contentTypes`);
+    let response = await this.http.get(
+      `/sites/${encodePathSegment(siteId, 'siteId')}/contentTypes`
+    );
     return response.data as any;
   }
 
   async getContentType(siteId: string, contentTypeId: string) {
-    let response = await this.http.get(`/sites/${siteId}/contentTypes/${contentTypeId}`);
+    let response = await this.http.get(
+      `/sites/${encodePathSegment(siteId, 'siteId')}/contentTypes/${encodePathSegment(contentTypeId, 'contentTypeId')}`
+    );
     return response.data as any;
   }
 
   async listSiteColumns(siteId: string) {
-    let response = await this.http.get(`/sites/${siteId}/columns`);
+    let response = await this.http.get(
+      `/sites/${encodePathSegment(siteId, 'siteId')}/columns`
+    );
     return response.data as any;
   }
 
@@ -916,31 +1062,42 @@ export class SharePointClient {
   }
 
   async updateSubscription(subscriptionId: string, expirationDateTime: string) {
-    let response = await this.http.patch(`/subscriptions/${subscriptionId}`, {
-      expirationDateTime
-    });
+    let response = await this.http.patch(
+      `/subscriptions/${encodePathSegment(subscriptionId, 'subscriptionId')}`,
+      {
+        expirationDateTime
+      }
+    );
     return response.data as any;
   }
 
   async deleteSubscription(subscriptionId: string) {
-    await this.http.delete(`/subscriptions/${subscriptionId}`);
+    await this.http.delete(
+      `/subscriptions/${encodePathSegment(subscriptionId, 'subscriptionId')}`
+    );
   }
 
   async getSubscription(subscriptionId: string) {
-    let response = await this.http.get(`/subscriptions/${subscriptionId}`);
+    let response = await this.http.get(
+      `/subscriptions/${encodePathSegment(subscriptionId, 'subscriptionId')}`
+    );
     return response.data as any;
   }
 
   // ─── Delta Queries ──────────────────────────────────────────────
 
   async getDelta(driveId: string, deltaToken?: string) {
-    let url = deltaToken ? deltaToken : `/drives/${driveId}/root/delta`;
+    let url = deltaToken
+      ? resolveGraphNextLink(deltaToken)
+      : `/drives/${encodePathSegment(driveId, 'driveId')}/root/delta`;
     let response = await this.http.get(url);
     return response.data as any;
   }
 
   async getListItemsDelta(siteId: string, listId: string, deltaToken?: string) {
-    let url = deltaToken ? deltaToken : `/sites/${siteId}/lists/${listId}/items/delta`;
+    let url = deltaToken
+      ? resolveGraphNextLink(deltaToken)
+      : `/sites/${encodePathSegment(siteId, 'siteId')}/lists/${encodePathSegment(listId, 'listId')}/items/delta`;
     let response = await this.http.get(url);
     return response.data as any;
   }

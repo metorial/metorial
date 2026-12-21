@@ -116,6 +116,7 @@ export class DialerClient {
   }): Promise<any> {
     this.validatePagination(filters);
     let response = await this.axios.get('https://api.dialer.brightcall.ai/api/v1/agents', {
+      allowAbsoluteUrls: true,
       params: pickDefined(filters)
     });
 

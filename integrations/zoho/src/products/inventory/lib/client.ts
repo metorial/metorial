@@ -4,6 +4,7 @@ import {
   createAuthenticatedAxios,
   type createAxios
 } from 'slates';
+import { safeSegment } from '../../../lib/safe-segment';
 
 export let ZOHO_INVENTORY_API_ORIGINS = {
   us: 'https://www.zohoapis.com',
@@ -82,6 +83,7 @@ export class ZohoInventoryClient {
           reason: 'zoho_inventory_api_error'
         }),
       baseURL: `${auth.apiDomain}/inventory/v1`,
+      allowAbsoluteUrls: false,
       headers: {
         Authorization: `Zoho-oauthtoken ${auth.token}`
       },
@@ -121,7 +123,7 @@ export class ZohoInventoryClient {
   }
 
   async getItem(itemId: string) {
-    let response = await this.http.get(`/items/${itemId}`);
+    let response = await this.http.get(`/items/${safeSegment(itemId)}`);
     return response.data;
   }
 
@@ -131,22 +133,22 @@ export class ZohoInventoryClient {
   }
 
   async updateItem(itemId: string, data: Record<string, any>) {
-    let response = await this.http.put(`/items/${itemId}`, data);
+    let response = await this.http.put(`/items/${safeSegment(itemId)}`, data);
     return response.data;
   }
 
   async deleteItem(itemId: string) {
-    let response = await this.http.delete(`/items/${itemId}`);
+    let response = await this.http.delete(`/items/${safeSegment(itemId)}`);
     return response.data;
   }
 
   async markItemActive(itemId: string) {
-    let response = await this.http.post(`/items/${itemId}/active`);
+    let response = await this.http.post(`/items/${safeSegment(itemId)}/active`);
     return response.data;
   }
 
   async markItemInactive(itemId: string) {
-    let response = await this.http.post(`/items/${itemId}/inactive`);
+    let response = await this.http.post(`/items/${safeSegment(itemId)}/inactive`);
     return response.data;
   }
 
@@ -158,7 +160,7 @@ export class ZohoInventoryClient {
   }
 
   async getItemGroup(groupId: string) {
-    let response = await this.http.get(`/itemgroups/${groupId}`);
+    let response = await this.http.get(`/itemgroups/${safeSegment(groupId)}`);
     return response.data;
   }
 
@@ -168,12 +170,12 @@ export class ZohoInventoryClient {
   }
 
   async updateItemGroup(groupId: string, data: Record<string, any>) {
-    let response = await this.http.put(`/itemgroups/${groupId}`, data);
+    let response = await this.http.put(`/itemgroups/${safeSegment(groupId)}`, data);
     return response.data;
   }
 
   async deleteItemGroup(groupId: string) {
-    let response = await this.http.delete(`/itemgroups/${groupId}`);
+    let response = await this.http.delete(`/itemgroups/${safeSegment(groupId)}`);
     return response.data;
   }
 
@@ -185,7 +187,7 @@ export class ZohoInventoryClient {
   }
 
   async getCompositeItem(compositeItemId: string) {
-    let response = await this.http.get(`/compositeitems/${compositeItemId}`);
+    let response = await this.http.get(`/compositeitems/${safeSegment(compositeItemId)}`);
     return response.data;
   }
 
@@ -195,12 +197,15 @@ export class ZohoInventoryClient {
   }
 
   async updateCompositeItem(compositeItemId: string, data: Record<string, any>) {
-    let response = await this.http.put(`/compositeitems/${compositeItemId}`, data);
+    let response = await this.http.put(
+      `/compositeitems/${safeSegment(compositeItemId)}`,
+      data
+    );
     return response.data;
   }
 
   async deleteCompositeItem(compositeItemId: string) {
-    let response = await this.http.delete(`/compositeitems/${compositeItemId}`);
+    let response = await this.http.delete(`/compositeitems/${safeSegment(compositeItemId)}`);
     return response.data;
   }
 
@@ -219,7 +224,7 @@ export class ZohoInventoryClient {
   }
 
   async getInventoryAdjustment(adjustmentId: string) {
-    let response = await this.http.get(`/inventoryadjustments/${adjustmentId}`);
+    let response = await this.http.get(`/inventoryadjustments/${safeSegment(adjustmentId)}`);
     return response.data;
   }
 
@@ -229,7 +234,9 @@ export class ZohoInventoryClient {
   }
 
   async deleteInventoryAdjustment(adjustmentId: string) {
-    let response = await this.http.delete(`/inventoryadjustments/${adjustmentId}`);
+    let response = await this.http.delete(
+      `/inventoryadjustments/${safeSegment(adjustmentId)}`
+    );
     return response.data;
   }
 
@@ -241,7 +248,7 @@ export class ZohoInventoryClient {
   }
 
   async getTransferOrder(transferOrderId: string) {
-    let response = await this.http.get(`/transferorders/${transferOrderId}`);
+    let response = await this.http.get(`/transferorders/${safeSegment(transferOrderId)}`);
     return response.data;
   }
 
@@ -251,18 +258,21 @@ export class ZohoInventoryClient {
   }
 
   async updateTransferOrder(transferOrderId: string, data: Record<string, any>) {
-    let response = await this.http.put(`/transferorders/${transferOrderId}`, data);
+    let response = await this.http.put(
+      `/transferorders/${safeSegment(transferOrderId)}`,
+      data
+    );
     return response.data;
   }
 
   async deleteTransferOrder(transferOrderId: string) {
-    let response = await this.http.delete(`/transferorders/${transferOrderId}`);
+    let response = await this.http.delete(`/transferorders/${safeSegment(transferOrderId)}`);
     return response.data;
   }
 
   async markTransferOrderReceived(transferOrderId: string) {
     let response = await this.http.post(
-      `/transferorders/${transferOrderId}/markastransferred`
+      `/transferorders/${safeSegment(transferOrderId)}/markastransferred`
     );
     return response.data;
   }
@@ -285,7 +295,7 @@ export class ZohoInventoryClient {
   }
 
   async getContact(contactId: string) {
-    let response = await this.http.get(`/contacts/${contactId}`);
+    let response = await this.http.get(`/contacts/${safeSegment(contactId)}`);
     return response.data;
   }
 
@@ -295,34 +305,37 @@ export class ZohoInventoryClient {
   }
 
   async updateContact(contactId: string, data: Record<string, any>) {
-    let response = await this.http.put(`/contacts/${contactId}`, data);
+    let response = await this.http.put(`/contacts/${safeSegment(contactId)}`, data);
     return response.data;
   }
 
   async deleteContact(contactId: string) {
-    let response = await this.http.delete(`/contacts/${contactId}`);
+    let response = await this.http.delete(`/contacts/${safeSegment(contactId)}`);
     return response.data;
   }
 
   async markContactActive(contactId: string) {
-    let response = await this.http.post(`/contacts/${contactId}/active`);
+    let response = await this.http.post(`/contacts/${safeSegment(contactId)}/active`);
     return response.data;
   }
 
   async markContactInactive(contactId: string) {
-    let response = await this.http.post(`/contacts/${contactId}/inactive`);
+    let response = await this.http.post(`/contacts/${safeSegment(contactId)}/inactive`);
     return response.data;
   }
 
   // ─── Contact Persons ──────────────────────────────────────────
 
   async listContactPersons(contactId: string) {
-    let response = await this.http.get(`/contacts/${contactId}/contactpersons`);
+    let response = await this.http.get(`/contacts/${safeSegment(contactId)}/contactpersons`);
     return response.data;
   }
 
   async createContactPerson(contactId: string, data: Record<string, any>) {
-    let response = await this.http.post(`/contacts/${contactId}/contactpersons`, data);
+    let response = await this.http.post(
+      `/contacts/${safeSegment(contactId)}/contactpersons`,
+      data
+    );
     return response.data;
   }
 
@@ -332,7 +345,7 @@ export class ZohoInventoryClient {
     data: Record<string, any>
   ) {
     let response = await this.http.put(
-      `/contacts/${contactId}/contactpersons/${contactPersonId}`,
+      `/contacts/${safeSegment(contactId)}/contactpersons/${safeSegment(contactPersonId)}`,
       data
     );
     return response.data;
@@ -340,7 +353,7 @@ export class ZohoInventoryClient {
 
   async deleteContactPerson(contactId: string, contactPersonId: string) {
     let response = await this.http.delete(
-      `/contacts/${contactId}/contactpersons/${contactPersonId}`
+      `/contacts/${safeSegment(contactId)}/contactpersons/${safeSegment(contactPersonId)}`
     );
     return response.data;
   }
@@ -363,7 +376,7 @@ export class ZohoInventoryClient {
   }
 
   async getSalesOrder(salesOrderId: string) {
-    let response = await this.http.get(`/salesorders/${salesOrderId}`);
+    let response = await this.http.get(`/salesorders/${safeSegment(salesOrderId)}`);
     return response.data;
   }
 
@@ -373,22 +386,26 @@ export class ZohoInventoryClient {
   }
 
   async updateSalesOrder(salesOrderId: string, data: Record<string, any>) {
-    let response = await this.http.put(`/salesorders/${salesOrderId}`, data);
+    let response = await this.http.put(`/salesorders/${safeSegment(salesOrderId)}`, data);
     return response.data;
   }
 
   async deleteSalesOrder(salesOrderId: string) {
-    let response = await this.http.delete(`/salesorders/${salesOrderId}`);
+    let response = await this.http.delete(`/salesorders/${safeSegment(salesOrderId)}`);
     return response.data;
   }
 
   async confirmSalesOrder(salesOrderId: string) {
-    let response = await this.http.post(`/salesorders/${salesOrderId}/status/confirmed`);
+    let response = await this.http.post(
+      `/salesorders/${safeSegment(salesOrderId)}/status/confirmed`
+    );
     return response.data;
   }
 
   async voidSalesOrder(salesOrderId: string) {
-    let response = await this.http.post(`/salesorders/${salesOrderId}/status/void`);
+    let response = await this.http.post(
+      `/salesorders/${safeSegment(salesOrderId)}/status/void`
+    );
     return response.data;
   }
 
@@ -402,7 +419,7 @@ export class ZohoInventoryClient {
   }
 
   async getPackage(packageId: string) {
-    let response = await this.http.get(`/packages/${packageId}`);
+    let response = await this.http.get(`/packages/${safeSegment(packageId)}`);
     return response.data;
   }
 
@@ -414,7 +431,7 @@ export class ZohoInventoryClient {
   }
 
   async deletePackage(packageId: string) {
-    let response = await this.http.delete(`/packages/${packageId}`);
+    let response = await this.http.delete(`/packages/${safeSegment(packageId)}`);
     return response.data;
   }
 
@@ -428,7 +445,7 @@ export class ZohoInventoryClient {
   }
 
   async getShipmentOrder(shipmentOrderId: string) {
-    let response = await this.http.get(`/shipmentorders/${shipmentOrderId}`);
+    let response = await this.http.get(`/shipmentorders/${safeSegment(shipmentOrderId)}`);
     return response.data;
   }
 
@@ -444,12 +461,14 @@ export class ZohoInventoryClient {
   }
 
   async deleteShipmentOrder(shipmentOrderId: string) {
-    let response = await this.http.delete(`/shipmentorders/${shipmentOrderId}`);
+    let response = await this.http.delete(`/shipmentorders/${safeSegment(shipmentOrderId)}`);
     return response.data;
   }
 
   async markShipmentDelivered(shipmentOrderId: string) {
-    let response = await this.http.post(`/shipmentorders/${shipmentOrderId}/status/delivered`);
+    let response = await this.http.post(
+      `/shipmentorders/${safeSegment(shipmentOrderId)}/status/delivered`
+    );
     return response.data;
   }
 
@@ -471,7 +490,7 @@ export class ZohoInventoryClient {
   }
 
   async getInvoice(invoiceId: string) {
-    let response = await this.http.get(`/invoices/${invoiceId}`);
+    let response = await this.http.get(`/invoices/${safeSegment(invoiceId)}`);
     return response.data;
   }
 
@@ -481,27 +500,27 @@ export class ZohoInventoryClient {
   }
 
   async updateInvoice(invoiceId: string, data: Record<string, any>) {
-    let response = await this.http.put(`/invoices/${invoiceId}`, data);
+    let response = await this.http.put(`/invoices/${safeSegment(invoiceId)}`, data);
     return response.data;
   }
 
   async deleteInvoice(invoiceId: string) {
-    let response = await this.http.delete(`/invoices/${invoiceId}`);
+    let response = await this.http.delete(`/invoices/${safeSegment(invoiceId)}`);
     return response.data;
   }
 
   async markInvoiceSent(invoiceId: string) {
-    let response = await this.http.post(`/invoices/${invoiceId}/status/sent`);
+    let response = await this.http.post(`/invoices/${safeSegment(invoiceId)}/status/sent`);
     return response.data;
   }
 
   async voidInvoice(invoiceId: string) {
-    let response = await this.http.post(`/invoices/${invoiceId}/status/void`);
+    let response = await this.http.post(`/invoices/${safeSegment(invoiceId)}/status/void`);
     return response.data;
   }
 
   async emailInvoice(invoiceId: string, data: Record<string, any>) {
-    let response = await this.http.post(`/invoices/${invoiceId}/email`, data);
+    let response = await this.http.post(`/invoices/${safeSegment(invoiceId)}/email`, data);
     return response.data;
   }
 
@@ -522,7 +541,7 @@ export class ZohoInventoryClient {
   }
 
   async getCustomerPayment(paymentId: string) {
-    let response = await this.http.get(`/customerpayments/${paymentId}`);
+    let response = await this.http.get(`/customerpayments/${safeSegment(paymentId)}`);
     return response.data;
   }
 
@@ -532,12 +551,12 @@ export class ZohoInventoryClient {
   }
 
   async updateCustomerPayment(paymentId: string, data: Record<string, any>) {
-    let response = await this.http.put(`/customerpayments/${paymentId}`, data);
+    let response = await this.http.put(`/customerpayments/${safeSegment(paymentId)}`, data);
     return response.data;
   }
 
   async deleteCustomerPayment(paymentId: string) {
-    let response = await this.http.delete(`/customerpayments/${paymentId}`);
+    let response = await this.http.delete(`/customerpayments/${safeSegment(paymentId)}`);
     return response.data;
   }
 
@@ -549,7 +568,7 @@ export class ZohoInventoryClient {
   }
 
   async getSalesReturn(salesReturnId: string) {
-    let response = await this.http.get(`/salesreturns/${salesReturnId}`);
+    let response = await this.http.get(`/salesreturns/${safeSegment(salesReturnId)}`);
     return response.data;
   }
 
@@ -559,7 +578,7 @@ export class ZohoInventoryClient {
   }
 
   async deleteSalesReturn(salesReturnId: string) {
-    let response = await this.http.delete(`/salesreturns/${salesReturnId}`);
+    let response = await this.http.delete(`/salesreturns/${safeSegment(salesReturnId)}`);
     return response.data;
   }
 
@@ -580,7 +599,7 @@ export class ZohoInventoryClient {
   }
 
   async getCreditNote(creditNoteId: string) {
-    let response = await this.http.get(`/creditnotes/${creditNoteId}`);
+    let response = await this.http.get(`/creditnotes/${safeSegment(creditNoteId)}`);
     return response.data;
   }
 
@@ -590,12 +609,12 @@ export class ZohoInventoryClient {
   }
 
   async updateCreditNote(creditNoteId: string, data: Record<string, any>) {
-    let response = await this.http.put(`/creditnotes/${creditNoteId}`, data);
+    let response = await this.http.put(`/creditnotes/${safeSegment(creditNoteId)}`, data);
     return response.data;
   }
 
   async deleteCreditNote(creditNoteId: string) {
-    let response = await this.http.delete(`/creditnotes/${creditNoteId}`);
+    let response = await this.http.delete(`/creditnotes/${safeSegment(creditNoteId)}`);
     return response.data;
   }
 
@@ -603,7 +622,10 @@ export class ZohoInventoryClient {
     creditNoteId: string,
     data: { invoices: Array<{ invoice_id: string; amount_applied: number }> }
   ) {
-    let response = await this.http.post(`/creditnotes/${creditNoteId}/invoices`, data);
+    let response = await this.http.post(
+      `/creditnotes/${safeSegment(creditNoteId)}/invoices`,
+      data
+    );
     return response.data;
   }
 
@@ -625,7 +647,7 @@ export class ZohoInventoryClient {
   }
 
   async getPurchaseOrder(purchaseOrderId: string) {
-    let response = await this.http.get(`/purchaseorders/${purchaseOrderId}`);
+    let response = await this.http.get(`/purchaseorders/${safeSegment(purchaseOrderId)}`);
     return response.data;
   }
 
@@ -635,22 +657,29 @@ export class ZohoInventoryClient {
   }
 
   async updatePurchaseOrder(purchaseOrderId: string, data: Record<string, any>) {
-    let response = await this.http.put(`/purchaseorders/${purchaseOrderId}`, data);
+    let response = await this.http.put(
+      `/purchaseorders/${safeSegment(purchaseOrderId)}`,
+      data
+    );
     return response.data;
   }
 
   async deletePurchaseOrder(purchaseOrderId: string) {
-    let response = await this.http.delete(`/purchaseorders/${purchaseOrderId}`);
+    let response = await this.http.delete(`/purchaseorders/${safeSegment(purchaseOrderId)}`);
     return response.data;
   }
 
   async markPurchaseOrderIssued(purchaseOrderId: string) {
-    let response = await this.http.post(`/purchaseorders/${purchaseOrderId}/status/issued`);
+    let response = await this.http.post(
+      `/purchaseorders/${safeSegment(purchaseOrderId)}/status/issued`
+    );
     return response.data;
   }
 
   async cancelPurchaseOrder(purchaseOrderId: string) {
-    let response = await this.http.post(`/purchaseorders/${purchaseOrderId}/status/cancelled`);
+    let response = await this.http.post(
+      `/purchaseorders/${safeSegment(purchaseOrderId)}/status/cancelled`
+    );
     return response.data;
   }
 
@@ -664,7 +693,7 @@ export class ZohoInventoryClient {
   }
 
   async getPurchaseReceive(purchaseReceiveId: string) {
-    let response = await this.http.get(`/purchasereceives/${purchaseReceiveId}`);
+    let response = await this.http.get(`/purchasereceives/${safeSegment(purchaseReceiveId)}`);
     return response.data;
   }
 
@@ -674,7 +703,9 @@ export class ZohoInventoryClient {
   }
 
   async deletePurchaseReceive(purchaseReceiveId: string) {
-    let response = await this.http.delete(`/purchasereceives/${purchaseReceiveId}`);
+    let response = await this.http.delete(
+      `/purchasereceives/${safeSegment(purchaseReceiveId)}`
+    );
     return response.data;
   }
 
@@ -696,7 +727,7 @@ export class ZohoInventoryClient {
   }
 
   async getBill(billId: string) {
-    let response = await this.http.get(`/bills/${billId}`);
+    let response = await this.http.get(`/bills/${safeSegment(billId)}`);
     return response.data;
   }
 
@@ -706,22 +737,22 @@ export class ZohoInventoryClient {
   }
 
   async updateBill(billId: string, data: Record<string, any>) {
-    let response = await this.http.put(`/bills/${billId}`, data);
+    let response = await this.http.put(`/bills/${safeSegment(billId)}`, data);
     return response.data;
   }
 
   async deleteBill(billId: string) {
-    let response = await this.http.delete(`/bills/${billId}`);
+    let response = await this.http.delete(`/bills/${safeSegment(billId)}`);
     return response.data;
   }
 
   async voidBill(billId: string) {
-    let response = await this.http.post(`/bills/${billId}/status/void`);
+    let response = await this.http.post(`/bills/${safeSegment(billId)}/status/void`);
     return response.data;
   }
 
   async markBillOpen(billId: string) {
-    let response = await this.http.post(`/bills/${billId}/status/open`);
+    let response = await this.http.post(`/bills/${safeSegment(billId)}/status/open`);
     return response.data;
   }
 
@@ -735,7 +766,7 @@ export class ZohoInventoryClient {
   }
 
   async getVendorCredit(vendorCreditId: string) {
-    let response = await this.http.get(`/vendorcredits/${vendorCreditId}`);
+    let response = await this.http.get(`/vendorcredits/${safeSegment(vendorCreditId)}`);
     return response.data;
   }
 
@@ -745,12 +776,12 @@ export class ZohoInventoryClient {
   }
 
   async updateVendorCredit(vendorCreditId: string, data: Record<string, any>) {
-    let response = await this.http.put(`/vendorcredits/${vendorCreditId}`, data);
+    let response = await this.http.put(`/vendorcredits/${safeSegment(vendorCreditId)}`, data);
     return response.data;
   }
 
   async deleteVendorCredit(vendorCreditId: string) {
-    let response = await this.http.delete(`/vendorcredits/${vendorCreditId}`);
+    let response = await this.http.delete(`/vendorcredits/${safeSegment(vendorCreditId)}`);
     return response.data;
   }
 
@@ -762,7 +793,7 @@ export class ZohoInventoryClient {
   }
 
   async getPriceList(priceListId: string) {
-    let response = await this.http.get(`/pricelists/${priceListId}`);
+    let response = await this.http.get(`/pricelists/${safeSegment(priceListId)}`);
     return response.data;
   }
 
@@ -772,12 +803,12 @@ export class ZohoInventoryClient {
   }
 
   async updatePriceList(priceListId: string, data: Record<string, any>) {
-    let response = await this.http.put(`/pricelists/${priceListId}`, data);
+    let response = await this.http.put(`/pricelists/${safeSegment(priceListId)}`, data);
     return response.data;
   }
 
   async deletePriceList(priceListId: string) {
-    let response = await this.http.delete(`/pricelists/${priceListId}`);
+    let response = await this.http.delete(`/pricelists/${safeSegment(priceListId)}`);
     return response.data;
   }
 
@@ -789,7 +820,7 @@ export class ZohoInventoryClient {
   }
 
   async getTax(taxId: string) {
-    let response = await this.http.get(`/settings/taxes/${taxId}`);
+    let response = await this.http.get(`/settings/taxes/${safeSegment(taxId)}`);
     return response.data;
   }
 
@@ -799,12 +830,12 @@ export class ZohoInventoryClient {
   }
 
   async updateTax(taxId: string, data: Record<string, any>) {
-    let response = await this.http.put(`/settings/taxes/${taxId}`, data);
+    let response = await this.http.put(`/settings/taxes/${safeSegment(taxId)}`, data);
     return response.data;
   }
 
   async deleteTax(taxId: string) {
-    let response = await this.http.delete(`/settings/taxes/${taxId}`);
+    let response = await this.http.delete(`/settings/taxes/${safeSegment(taxId)}`);
     return response.data;
   }
 
@@ -828,7 +859,7 @@ export class ZohoInventoryClient {
   }
 
   async getWarehouse(warehouseId: string) {
-    let response = await this.http.get(`/settings/warehouses/${warehouseId}`);
+    let response = await this.http.get(`/settings/warehouses/${safeSegment(warehouseId)}`);
     return response.data;
   }
 
@@ -838,12 +869,15 @@ export class ZohoInventoryClient {
   }
 
   async updateWarehouse(warehouseId: string, data: Record<string, any>) {
-    let response = await this.http.put(`/settings/warehouses/${warehouseId}`, data);
+    let response = await this.http.put(
+      `/settings/warehouses/${safeSegment(warehouseId)}`,
+      data
+    );
     return response.data;
   }
 
   async deleteWarehouse(warehouseId: string) {
-    let response = await this.http.delete(`/settings/warehouses/${warehouseId}`);
+    let response = await this.http.delete(`/settings/warehouses/${safeSegment(warehouseId)}`);
     return response.data;
   }
 
@@ -855,7 +889,7 @@ export class ZohoInventoryClient {
   }
 
   async getUser(userId: string) {
-    let response = await this.http.get(`/users/${userId}`);
+    let response = await this.http.get(`/users/${safeSegment(userId)}`);
     return response.data;
   }
 

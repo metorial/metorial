@@ -1,4 +1,4 @@
-import { type AuthType, createServiceClient } from './client';
+import { type AuthType, createServiceClient, safeSegment } from './client';
 
 let BASE_URL = 'https://dns.api.cloud.yandex.net';
 
@@ -18,7 +18,7 @@ export let listDnsZones = async (
 
 export let getDnsZone = async (auth: AuthType, dnsZoneId: string) => {
   let client = createServiceClient(BASE_URL, auth);
-  let response = await client.get(`/dns/v1/zones/${dnsZoneId}`);
+  let response = await client.get(`/dns/v1/zones/${safeSegment(dnsZoneId)}`);
   return response.data;
 };
 
@@ -43,7 +43,7 @@ export let createDnsZone = async (
 
 export let deleteDnsZone = async (auth: AuthType, dnsZoneId: string) => {
   let client = createServiceClient(BASE_URL, auth);
-  let response = await client.delete(`/dns/v1/zones/${dnsZoneId}`);
+  let response = await client.delete(`/dns/v1/zones/${safeSegment(dnsZoneId)}`);
   return response.data;
 };
 
@@ -57,7 +57,9 @@ export let listRecordSets = async (
   let params: Record<string, string | number> = {};
   if (pageSize !== undefined) params.pageSize = pageSize;
   if (pageToken) params.pageToken = pageToken;
-  let response = await client.get(`/dns/v1/zones/${dnsZoneId}:listRecordSets`, { params });
+  let response = await client.get(`/dns/v1/zones/${safeSegment(dnsZoneId)}:listRecordSets`, {
+    params
+  });
   return response.data;
 };
 
@@ -74,7 +76,10 @@ export let upsertRecordSets = async (
   }
 ) => {
   let client = createServiceClient(BASE_URL, auth);
-  let response = await client.post(`/dns/v1/zones/${dnsZoneId}:upsertRecordSets`, params);
+  let response = await client.post(
+    `/dns/v1/zones/${safeSegment(dnsZoneId)}:upsertRecordSets`,
+    params
+  );
   return response.data;
 };
 
@@ -97,6 +102,9 @@ export let updateRecordSets = async (
   }
 ) => {
   let client = createServiceClient(BASE_URL, auth);
-  let response = await client.post(`/dns/v1/zones/${dnsZoneId}:updateRecordSets`, params);
+  let response = await client.post(
+    `/dns/v1/zones/${safeSegment(dnsZoneId)}:updateRecordSets`,
+    params
+  );
   return response.data;
 };

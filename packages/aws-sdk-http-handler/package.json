@@ -36,12 +36,12 @@
     "@smithy/querystring-builder": "^4.2.14",
     "@smithy/types": "^4.14.1",
     "axios": "^1.13.2",
-    "slates": "1.0.0-rc.36"
+    "slates": "1.0.0-rc.37"
   },
   "devDependencies": {
     "@slates/tsconfig": "1.0.0-rc.1",
     "@types/node": "^20",
     "typescript": "5.8.2",
-    "vitest": "^3.1.2"
+    "vitest": "^4.1.12"
   }
 }

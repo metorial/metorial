@@ -1,17 +1,91 @@
 import { Buffer } from 'node:buffer';
 import { createAxios } from 'slates';
-import { pineconeApiError } from './errors';
+import { pineconeApiError, pineconeServiceError } from './errors';
 
 export let PINECONE_API_VERSION = '2026-04';
 
 let controlPlaneAxios = createAxios({
-  baseURL: 'https://api.pinecone.io'
+  baseURL: 'https://api.pinecone.io',
+  allowAbsoluteUrls: false
 });
+
+export let normalizePineconeHost = (raw: string): string => {
+  let value = typeof raw === 'string' ? raw.trim() : '';
+  if (!value) throw pineconeServiceError('Pinecone host is required.');
+
+  let candidate = /^[a-z][a-z0-9+.-]*:\/\//i.test(value) ? value : `https://${value}`;
+
+  let url: URL;
+  try {
+    url = new URL(candidate);
+  } catch {
+    throw pineconeServiceError('Pinecone host is not a valid URL or hostname.');
+  }
+
+  if (
+    url.protocol !== 'https:' ||
+    url.username ||
+    url.password ||
+    url.port ||
+    url.search ||
+    url.hash ||
+    (url.pathname !== '' && url.pathname !== '/') ||
+    !/^[a-z0-9](?:[a-z0-9-]*[a-z0-9])?(?:\.[a-z0-9](?:[a-z0-9-]*[a-z0-9])?)*\.pinecone\.io$/.test(
+      url.hostname
+    )
+  ) {
+    throw pineconeServiceError(
+      'Pinecone host must be an https hostname ending in .pinecone.io without credentials, port, path, query, or fragment.'
+    );
+  }
+
+  return `https://${url.hostname}`;
+};
+
+export let isValidPineconeHost = (raw: string) => {
+  try {
+    normalizePineconeHost(raw);
+    return true;
+  } catch {
+    return false;
+  }
+};
 
 let cleanUndefined = <T extends Record<string, any>>(value: T) =>
   Object.fromEntries(Object.entries(value).filter(([, entry]) => entry !== undefined));
 
-let encodePath = (value: string) => encodeURIComponent(value);
+let hasControlChars = (value: string) =>
+  [...value].some(char => {
+    let code = char.charCodeAt(0);
+    return code < 0x20 || code === 0x7f;
+  });
+
+let isUnsafeSegment = (value: string) =>
+  typeof value !== 'string' ||
+  value === '' ||
+  value === '.' ||
+  value === '..' ||
+  hasControlChars(value);
+
+let encodePath = (value: string) => {
+  if (isUnsafeSegment(value) || /[/\\]/.test(value)) {
+    throw pineconeServiceError(
+      'Pinecone path segment must be non-empty, cannot be "." or "..", and cannot contain "/", "\\", or control characters.'
+    );
+  }
+
+  return encodeURIComponent(value);
+};
+
+let encodeNamespace = (value: string) => {
+  if (isUnsafeSegment(value)) {
+    throw pineconeServiceError(
+      'Pinecone namespace must be non-empty, cannot be "." or "..", and cannot contain control characters.'
+    );
+  }
+
+  return encodeURIComponent(value);
+};
 
 export interface IndexSpec {
   serverless?: {
@@ -355,7 +429,7 @@ export class PineconeDataPlaneClient {
 
   constructor(config: { token: string; indexHost: string }) {
     this.token = config.token;
-    this.indexHost = config.indexHost.replace(/\/$/, '');
+    this.indexHost = normalizePineconeHost(config.indexHost);
   }
 
   private headers(contentType = 'application/json') {
@@ -368,15 +442,11 @@ export class PineconeDataPlaneClient {
   }
 
   private baseUrl(): string {
-    let host = this.indexHost;
-    if (!host.startsWith('https://') && !host.startsWith('http://')) {
-      host = `https://${host}`;
-    }
-    return host;
+    return this.indexHost;
   }
 
   private axios() {
-    return createAxios({ baseURL: this.baseUrl() });
+    return createAxios({ baseURL: this.baseUrl(), allowAbsoluteUrls: false });
   }
 
   private async request<T>(operation: string, run: () => Promise<{ data: T }>) {
@@ -417,7 +487,7 @@ export class PineconeDataPlaneClient {
 
   async describeNamespace(namespace: string): Promise<NamespaceModel> {
     return await this.request('describe namespace', () =>
-      this.axios().get(`/namespaces/${encodePath(namespace)}`, {
+      this.axios().get(`/namespaces/${encodeNamespace(namespace)}`, {
         headers: this.headers()
       })
     );
@@ -425,7 +495,7 @@ export class PineconeDataPlaneClient {
 
   async deleteNamespace(namespace: string): Promise<void> {
     await this.request('delete namespace', () =>
-      this.axios().delete(`/namespaces/${encodePath(namespace)}`, {
+      this.axios().delete(`/namespaces/${encodeNamespace(namespace)}`, {
         headers: this.headers()
       })
     );
@@ -461,9 +531,13 @@ export class PineconeDataPlaneClient {
       .join('\n');
 
     await this.request('upsert text records', () =>
-      this.axios().post(`/records/namespaces/${encodePath(params.namespace)}/upsert`, body, {
-        headers: this.headers('application/x-ndjson')
-      })
+      this.axios().post(
+        `/records/namespaces/${encodeNamespace(params.namespace)}/upsert`,
+        body,
+        {
+          headers: this.headers('application/x-ndjson')
+        }
+      )
     );
   }
 
@@ -510,7 +584,7 @@ export class PineconeDataPlaneClient {
   }> {
     return await this.request('search records', () =>
       this.axios().post(
-        `/records/namespaces/${encodePath(params.namespace)}/search`,
+        `/records/namespaces/${encodeNamespace(params.namespace)}/search`,
         cleanUndefined({
           query: cleanUndefined(params.query),
           fields: params.fields,
@@ -636,7 +710,7 @@ export class PineconeAssistantClient {
 
   constructor(config: { token: string; assistantHost: string }) {
     this.token = config.token;
-    this.assistantHost = config.assistantHost.replace(/\/$/, '');
+    this.assistantHost = normalizePineconeHost(config.assistantHost);
   }
 
   private headers(contentType?: string) {
@@ -649,15 +723,11 @@ export class PineconeAssistantClient {
   }
 
   private baseUrl(): string {
-    let host = this.assistantHost;
-    if (!host.startsWith('https://') && !host.startsWith('http://')) {
-      host = `https://${host}`;
-    }
-    return host;
+    return this.assistantHost;
   }
 
   private axios() {
-    return createAxios({ baseURL: this.baseUrl() });
+    return createAxios({ baseURL: this.baseUrl(), allowAbsoluteUrls: false });
   }
 
   private async request<T>(operation: string, run: () => Promise<{ data: T }>) {

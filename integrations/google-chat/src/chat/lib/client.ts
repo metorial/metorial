@@ -1,6 +1,6 @@
 import { ChatErrors } from '@slates/adapter-chat';
 import { createAxios } from 'slates';
-import { GOOGLE_CHAT_API_BASE_URL, resolveGoogleChatRequestUrl } from '../../lib/client';
+import { GOOGLE_CHAT_API_BASE_URL, googleChatRequestTarget } from '../../lib/client';
 import { type GoogleChatChatErrorContext, mapGoogleChatChatError } from './errors';
 
 export type GoogleChatAppRequestOptions = {
@@ -36,8 +36,10 @@ export class GoogleChatAppClient {
     let { context, ...requestOptions } = options;
     let errorContext = { ...this.context, ...context };
     try {
-      let url = resolveGoogleChatRequestUrl(path);
-      let response = await this.http.request<T>({ url, ...requestOptions });
+      let response = await this.http.request<T>({
+        ...googleChatRequestTarget(path),
+        ...requestOptions
+      });
       return response.data;
     } catch (error) {
       throw mapGoogleChatChatError(error, errorContext);

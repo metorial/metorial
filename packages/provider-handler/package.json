@@ -33,7 +33,7 @@
   "dependencies": {
     "@lowerdeck/error": "^1.1.0",
     "@slates/proto": "1.0.0-rc.32",
-    "@slates/provider": "1.0.0-rc.37",
+    "@slates/provider": "1.0.0-rc.38",
     "p-queue": "^6.6.2",
     "zod": "^4.2.1"
   },
@@ -41,6 +41,6 @@
     "microbundle": "^0.15.1",
     "@slates/tsconfig": "1.0.0-rc.1",
     "typescript": "5.8.2",
-    "vitest": "^3.1.2"
+    "vitest": "^4.1.12"
   }
 }

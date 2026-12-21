@@ -138,6 +138,7 @@ export class PiloterrClient {
 
   async screenshotWebsite(params: { url: string }): Promise<any> {
     let response = await this.axios.get('https://piloterr.com/api/v2/website/screenshot', {
+      allowAbsoluteUrls: true,
       params: { query: params.url }
     });
     return response.data;

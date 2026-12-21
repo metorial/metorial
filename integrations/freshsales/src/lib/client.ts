@@ -1,5 +1,5 @@
 import { createAxios } from 'slates';
-import { freshsalesApiError } from './errors';
+import { freshsalesApiError, freshsalesServiceError } from './errors';
 
 export type ApiVersion = 'freshworks' | 'classic';
 
@@ -11,11 +11,36 @@ export interface ClientConfig {
   apiVersion: ApiVersion;
 }
 
+let dnsLabel = /^[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?$/i;
+
 let buildBaseUrl = (domain: string, apiVersion: ApiVersion): string => {
-  if (apiVersion === 'classic') {
-    return `https://${domain}.freshsales.io/api`;
+  if (typeof domain !== 'string' || !dnsLabel.test(domain)) {
+    throw freshsalesServiceError('Freshsales domain must be a single valid DNS label.');
   }
-  return `https://${domain}.myfreshworks.com/crm/sales/api`;
+
+  let suffix = apiVersion === 'classic' ? '.freshsales.io' : '.myfreshworks.com';
+  let baseUrl =
+    apiVersion === 'classic'
+      ? `https://${domain}.freshsales.io/api`
+      : `https://${domain}.myfreshworks.com/crm/sales/api`;
+
+  let url: URL;
+  try {
+    url = new URL(baseUrl);
+  } catch {
+    throw freshsalesServiceError('Freshsales domain is invalid.');
+  }
+  if (
+    url.protocol !== 'https:' ||
+    url.username ||
+    url.password ||
+    url.port ||
+    !url.hostname.toLowerCase().endsWith(suffix)
+  ) {
+    throw freshsalesServiceError('Freshsales domain resolves to an unexpected host.');
+  }
+
+  return baseUrl;
 };
 
 let collectRecordArrays = (value: unknown, results: Record<string, any>[] = []) => {

@@ -28,9 +28,13 @@ export class Client {
     });
   }
 
-  private async post<T>(endpoint: string, params: unknown): Promise<T> {
+  private async post<T>(
+    endpoint: string,
+    params: unknown,
+    config?: { allowAbsoluteUrls?: boolean }
+  ): Promise<T> {
     try {
-      let response = await this.http.post(endpoint, params);
+      let response = await this.http.post(endpoint, params, config);
       return response.data;
     } catch (error) {
       throw toPdfCoServiceError(error, `PDF.co request failed for ${endpoint}`);
@@ -398,6 +402,8 @@ export class Client {
     expiration?: number;
     profiles?: Record<string, unknown>;
   }): Promise<PdfCoFileResponse> {
-    return this.post('https://api.pdf.co/v2/pdf/compress', params);
+    return this.post('https://api.pdf.co/v2/pdf/compress', params, {
+      allowAbsoluteUrls: true
+    });
   }
 }

@@ -887,6 +887,7 @@ export class Client {
         'https://barcode.codereadr.com/api/',
         query.toString(),
         {
+          allowAbsoluteUrls: true,
           headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
           responseType: 'arraybuffer',
           maxRedirects: 0

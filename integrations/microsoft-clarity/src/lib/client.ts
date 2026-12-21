@@ -183,7 +183,8 @@ export class ClarityClient {
 
     let response = await this.axios.post(
       'https://clarity.microsoft.com/mcp/recordings/sample',
-      body
+      body,
+      { allowAbsoluteUrls: true }
     );
     if (!Array.isArray(response.data) || !response.data.every(isApiErrorRecord)) {
       throw createApiServiceError(
@@ -208,10 +209,11 @@ export class ClarityClient {
         'timezone must be a valid IANA time zone, such as UTC or America/New_York.'
       );
     }
-    let response = await this.axios.post('https://clarity.microsoft.com/mcp/dashboard/query', {
-      query,
-      timezone
-    });
+    let response = await this.axios.post(
+      'https://clarity.microsoft.com/mcp/dashboard/query',
+      { query, timezone },
+      { allowAbsoluteUrls: true }
+    );
     return response.data;
   }
 }

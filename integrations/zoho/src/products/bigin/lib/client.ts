@@ -1,4 +1,5 @@
 import { buildApiServiceError, createApiServiceError, createAxios } from 'slates';
+import { safeSegment } from '../../../lib/safe-segment';
 
 export let ZOHO_BIGIN_API_ORIGINS = {
   us: 'https://www.zohoapis.com',
@@ -35,6 +36,7 @@ export class BiginClient {
     let auth = requireBiginClientAuth(params);
     this.axios = createAxios({
       baseURL: `${auth.apiDomain}/bigin/v2`,
+      allowAbsoluteUrls: false,
       headers: {
         Authorization: `Zoho-oauthtoken ${auth.token}`
       }
@@ -67,7 +69,7 @@ export class BiginClient {
       pageToken?: string;
     }
   ): Promise<any> {
-    let response = await this.axios.get(`/${module}`, {
+    let response = await this.axios.get(`/${safeSegment(module)}`, {
       params: options
         ? {
             fields: options.fields,
@@ -84,7 +86,7 @@ export class BiginClient {
   }
 
   async getRecord(module: string, recordId: string): Promise<any> {
-    let response = await this.axios.get(`/${module}/${recordId}`);
+    let response = await this.axios.get(`/${safeSegment(module)}/${safeSegment(recordId)}`);
     return response.data;
   }
 
@@ -99,7 +101,7 @@ export class BiginClient {
     if (trigger) {
       body.trigger = trigger;
     }
-    let response = await this.axios.post(`/${module}`, body);
+    let response = await this.axios.post(`/${safeSegment(module)}`, body);
     return response.data;
   }
 
@@ -108,7 +110,7 @@ export class BiginClient {
       throw createApiServiceError('Provide between 1 and 100 records.');
     if (records.some(record => typeof record.id !== 'string' || !record.id.trim()))
       throw createApiServiceError('Each updated record must include a non-empty string id.');
-    let response = await this.axios.put(`/${module}`, { data: records });
+    let response = await this.axios.put(`/${safeSegment(module)}`, { data: records });
     return response.data;
   }
 
@@ -117,14 +119,16 @@ export class BiginClient {
     recordId: string,
     record: Record<string, any>
   ): Promise<any> {
-    let response = await this.axios.put(`/${module}/${recordId}`, { data: [record] });
+    let response = await this.axios.put(`/${safeSegment(module)}/${safeSegment(recordId)}`, {
+      data: [record]
+    });
     return response.data;
   }
 
   async deleteRecords(module: string, ids: string[]): Promise<any> {
     if (!ids.length || ids.length > 100 || ids.some(id => !id.trim()))
       throw createApiServiceError('Provide between 1 and 100 non-empty record IDs.');
-    let response = await this.axios.delete(`/${module}`, {
+    let response = await this.axios.delete(`/${safeSegment(module)}`, {
       params: { ids: ids.join(',') }
     });
     return response.data;
@@ -141,7 +145,7 @@ export class BiginClient {
     if (duplicateCheckFields && duplicateCheckFields.length > 0) {
       body.duplicate_check_fields = duplicateCheckFields;
     }
-    let response = await this.axios.post(`/${module}/upsert`, body);
+    let response = await this.axios.post(`/${safeSegment(module)}/upsert`, body);
     return response.data;
   }
 
@@ -158,7 +162,7 @@ export class BiginClient {
       perPage?: number;
     }
   ): Promise<any> {
-    let response = await this.axios.get(`/${module}/search`, {
+    let response = await this.axios.get(`/${safeSegment(module)}/search`, {
       params: {
         criteria: options.criteria,
         email: options.email,
@@ -183,15 +187,18 @@ export class BiginClient {
       perPage?: number;
     }
   ): Promise<any> {
-    let response = await this.axios.get(`/${module}/${recordId}/${relatedModule}`, {
-      params: options
-        ? {
-            fields: options.fields,
-            page: options.page,
-            per_page: options.perPage
-          }
-        : undefined
-    });
+    let response = await this.axios.get(
+      `/${safeSegment(module)}/${safeSegment(recordId)}/${safeSegment(relatedModule)}`,
+      {
+        params: options
+          ? {
+              fields: options.fields,
+              page: options.page,
+              per_page: options.perPage
+            }
+          : undefined
+      }
+    );
     return response.data;
   }
 
@@ -203,7 +210,7 @@ export class BiginClient {
     data: Record<string, any>
   ): Promise<any> {
     let response = await this.axios.put(
-      `/${module}/${recordId}/${relatedModule}/${relatedRecordId}`,
+      `/${safeSegment(module)}/${safeSegment(recordId)}/${safeSegment(relatedModule)}/${safeSegment(relatedRecordId)}`,
       { data: [data] }
     );
     return response.data;
@@ -216,7 +223,7 @@ export class BiginClient {
     relatedRecordId: string
   ): Promise<any> {
     let response = await this.axios.delete(
-      `/${module}/${recordId}/${relatedModule}/${relatedRecordId}`
+      `/${safeSegment(module)}/${safeSegment(recordId)}/${safeSegment(relatedModule)}/${safeSegment(relatedRecordId)}`
     );
     return response.data;
   }
@@ -231,14 +238,17 @@ export class BiginClient {
       perPage?: number;
     }
   ): Promise<any> {
-    let response = await this.axios.get(`/${module}/${recordId}/Notes`, {
-      params: {
-        fields:
-          'id,Note_Title,Note_Content,Created_Time,Modified_Time,Owner,Parent_Id,se_module',
-        page: options?.page,
-        per_page: options?.perPage
+    let response = await this.axios.get(
+      `/${safeSegment(module)}/${safeSegment(recordId)}/Notes`,
+      {
+        params: {
+          fields:
+            'id,Note_Title,Note_Content,Created_Time,Modified_Time,Owner,Parent_Id,se_module',
+          page: options?.page,
+          per_page: options?.perPage
+        }
       }
-    });
+    );
     return response.data;
   }
 
@@ -247,14 +257,17 @@ export class BiginClient {
     recordId: string,
     note: { title?: string; content: string }
   ): Promise<any> {
-    let response = await this.axios.post(`/${module}/${recordId}/Notes`, {
-      data: [
-        {
-          Note_Title: note.title || '',
-          Note_Content: note.content
-        }
-      ]
-    });
+    let response = await this.axios.post(
+      `/${safeSegment(module)}/${safeSegment(recordId)}/Notes`,
+      {
+        data: [
+          {
+            Note_Title: note.title || '',
+            Note_Content: note.content
+          }
+        ]
+      }
+    );
     return response.data;
   }
 
@@ -262,12 +275,12 @@ export class BiginClient {
     let body: Record<string, any> = { id: noteId };
     if (note.title !== undefined) body.Note_Title = note.title;
     if (note.content !== undefined) body.Note_Content = note.content;
-    let response = await this.axios.put(`/Notes/${noteId}`, { data: [body] });
+    let response = await this.axios.put(`/Notes/${safeSegment(noteId)}`, { data: [body] });
     return response.data;
   }
 
   async deleteNote(noteId: string): Promise<any> {
-    let response = await this.axios.delete(`/Notes/${noteId}`);
+    let response = await this.axios.delete(`/Notes/${safeSegment(noteId)}`);
     return response.data;
   }
 
@@ -300,7 +313,7 @@ export class BiginClient {
     overWrite?: boolean
   ): Promise<any> {
     let response = await this.axios.post(
-      `/${module}/actions/add_tags`,
+      `/${safeSegment(module)}/actions/add_tags`,
       {
         tags: tagNames.map(name => ({ name })),
         ids: recordIds
@@ -317,14 +330,18 @@ export class BiginClient {
     recordId: string,
     tagNames: string[]
   ): Promise<any> {
-    let response = await this.axios.post(`/${module}/${recordId}/actions/remove_tags`, null, {
-      params: { tag_names: tagNames.join(',') }
-    });
+    let response = await this.axios.post(
+      `/${safeSegment(module)}/${safeSegment(recordId)}/actions/remove_tags`,
+      null,
+      {
+        params: { tag_names: tagNames.join(',') }
+      }
+    );
     return response.data;
   }
 
   async deleteTag(tagId: string): Promise<any> {
-    let response = await this.axios.delete(`/settings/tags/${tagId}`);
+    let response = await this.axios.delete(`/settings/tags/${safeSegment(tagId)}`);
     return response.data;
   }
 
@@ -373,7 +390,7 @@ export class BiginClient {
   }
 
   async getUser(userId: string): Promise<any> {
-    let response = await this.axios.get(`/users/${userId}`);
+    let response = await this.axios.get(`/users/${safeSegment(userId)}`);
     return response.data;
   }
 

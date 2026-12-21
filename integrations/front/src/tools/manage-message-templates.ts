@@ -1,6 +1,7 @@
 import { SlateTool } from 'slates';
 import { z } from 'zod';
 import { Client } from '../lib/client';
+import { getFrontNextPageToken } from '../lib/pagination';
 import { spec } from '../spec';
 
 let templateOutputSchema = z.object({
@@ -46,7 +47,7 @@ export let listMessageTemplates = SlateTool.create(spec, {
     }));
 
     return {
-      output: { templates, nextPageToken: result._pagination?.next || undefined },
+      output: { templates, nextPageToken: getFrontNextPageToken(result._pagination) },
       message: `Found **${templates.length}** message templates.`
     };
   });

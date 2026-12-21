@@ -13,6 +13,41 @@ export let supabaseApiError = (error: unknown, operation = 'request') =>
         : undefined
   });
 
+export let projectRefPattern = /^[a-z0-9]{20}$/;
+
+export let assertValidProjectRef = (projectRef: string) => {
+  if (typeof projectRef !== 'string' || !projectRefPattern.test(projectRef)) {
+    throw createApiServiceError(
+      'projectRef is invalid; it must be a 20-character lowercase alphanumeric Supabase project reference.'
+    );
+  }
+};
+
+let hasControlChars = (value: string): boolean => {
+  for (let i = 0; i < value.length; i++) {
+    let code = value.charCodeAt(i);
+    if (code <= 0x1f || code === 0x7f) return true;
+  }
+  return false;
+};
+
+export let encodePathSegment = (value: string, label: string) => {
+  if (
+    typeof value !== 'string' ||
+    value === '' ||
+    value === '.' ||
+    value === '..' ||
+    hasControlChars(value) ||
+    /[/\\?#]/.test(value)
+  ) {
+    throw createApiServiceError(
+      `${label} is invalid; it must be a non-empty path segment without "/", "\\", "?", "#", control characters, or dot segments.`
+    );
+  }
+
+  return encodeURIComponent(value);
+};
+
 export let requireProjectRef = (projectRef: string | undefined) => {
   if (!projectRef) {
     throw createApiServiceError(
@@ -20,6 +55,7 @@ export let requireProjectRef = (projectRef: string | undefined) => {
     );
   }
 
+  assertValidProjectRef(projectRef);
   return projectRef;
 };
 

@@ -4,6 +4,7 @@ import {
   AuthConfigSecretRedactor
 } from '../auth/redact';
 import type { SlatePublicContext } from '../context';
+import { type AxiosUrlConfig, buildAxiosRequestUrl } from './url';
 
 export interface SlateHttpTraceTextBody {
   contentType?: string;
@@ -825,16 +826,7 @@ let serializeTextBody = (
   return undefined;
 };
 
-let buildUrl = (baseURL: string | undefined, url: string | undefined) => {
-  if (!url) return '';
-  if (!baseURL) return url;
-
-  try {
-    return new URL(url, baseURL).toString();
-  } catch {
-    return url;
-  }
-};
+let buildUrl = (config: AxiosUrlConfig) => (config.url ? buildAxiosRequestUrl(config) : '');
 
 // URLSearchParams percent-encodes `[` and `]`, which makes `[redacted]` render as
 // `%5Bredacted%5D`. Undo that specific encoding so traces stay readable.
@@ -1023,7 +1015,7 @@ export let attachHttpTraceDraft = (
     startedAtMs: Date.now(),
     request: {
       method: (config.method ?? 'GET').toUpperCase(),
-      url: sanitizeUrl(buildUrl(config.baseURL, config.url), redactor),
+      url: sanitizeUrl(buildUrl(config), redactor),
       ...(sanitizeHeaders(config.headers, redactor)
         ? { headers: sanitizeHeaders(config.headers, redactor) }
         : {}),

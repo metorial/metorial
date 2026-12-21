@@ -1,4 +1,4 @@
-import { type AuthType, createServiceClient } from './client';
+import { type AuthType, createServiceClient, safeSegment } from './client';
 
 let BASE_URL = 'https://serverless-functions.api.cloud.yandex.net';
 
@@ -18,7 +18,7 @@ export let listFunctions = async (
 
 export let getFunction = async (auth: AuthType, functionId: string) => {
   let client = createServiceClient(BASE_URL, auth);
-  let response = await client.get(`/functions/v1/functions/${functionId}`);
+  let response = await client.get(`/functions/v1/functions/${safeSegment(functionId)}`);
   return response.data;
 };
 
@@ -38,13 +38,13 @@ export let createFunction = async (
 
 export let deleteFunction = async (auth: AuthType, functionId: string) => {
   let client = createServiceClient(BASE_URL, auth);
-  let response = await client.delete(`/functions/v1/functions/${functionId}`);
+  let response = await client.delete(`/functions/v1/functions/${safeSegment(functionId)}`);
   return response.data;
 };
 
 export let invokeFunction = async (auth: AuthType, functionId: string, payload?: unknown) => {
   let client = createServiceClient('https://functions.yandexcloud.net', auth);
-  let response = await client.post(`/${functionId}`, payload);
+  let response = await client.post(`/${safeSegment(functionId)}`, payload);
   return response.data;
 };
 
@@ -99,6 +99,6 @@ export let listTriggers = async (
 
 export let getTrigger = async (auth: AuthType, triggerId: string) => {
   let client = createServiceClient(BASE_URL, auth);
-  let response = await client.get(`/triggers/v1/triggers/${triggerId}`);
+  let response = await client.get(`/triggers/v1/triggers/${safeSegment(triggerId)}`);
   return response.data;
 };

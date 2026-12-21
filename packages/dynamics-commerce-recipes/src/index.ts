@@ -120,8 +120,6 @@ export type CommerceProjectionInput = {
 export type CommercePropertyPrimitive = string | number | boolean | Date | null;
 export type CommerceAdditionalFields = Record<string, CommercePropertyPrimitive>;
 
-let localHttpHosts = new Set(['localhost', '127.0.0.1', '::1']);
-
 let isRecord = (value: unknown): value is Record<string, unknown> =>
   typeof value === 'object' && value !== null && !Array.isArray(value);
 
@@ -194,8 +192,14 @@ export let requireCommerceArray = <T>(value: readonly T[] | undefined, label: st
 };
 
 let assertSafeRetailServerPath = (path: string) => {
-  if (/^[a-z][a-z0-9+.-]*:/i.test(path)) {
+  if (/^[a-z][a-z0-9+.-]*:/i.test(path) || path.startsWith('//')) {
     throw commerceServiceError('Retail Server request path must be relative.');
+  }
+
+  if (/[?#\\]/.test(path)) {
+    throw commerceServiceError(
+      'Retail Server request path cannot contain "?", "#", or backslashes.'
+    );
   }
 
   let segments = path.split('/').filter(Boolean);
@@ -214,13 +218,11 @@ export let normalizeRetailServerBaseUrl = (retailServerUrl: string) => {
     throw commerceServiceError('retailServerUrl must be an absolute URL.', { parent: error });
   }
 
-  if (
-    url.protocol !== 'https:' &&
-    !(url.protocol === 'http:' && localHttpHosts.has(url.hostname))
-  ) {
-    throw commerceServiceError(
-      'retailServerUrl must use HTTPS, except localhost URLs used for local development.'
-    );
+  if (url.protocol !== 'https:') {
+    throw commerceServiceError('retailServerUrl must use HTTPS.');
+  }
+  if (url.username || url.password) {
+    throw commerceServiceError('retailServerUrl must not include credentials.');
   }
 
   let pathSegments = url.pathname.split('/').filter(Boolean);
@@ -262,8 +264,8 @@ export let buildRetailServerUrl = (
   query: CommerceQueryParams = {}
 ) => {
   let baseUrl = normalizeRetailServerBaseUrl(retailServerUrl);
+  assertSafeRetailServerPath(path);
   let relativePath = path.replace(/^\/+/, '');
-  assertSafeRetailServerPath(relativePath);
 
   let url = new URL(relativePath || '.', baseUrl);
   let searchParams = new URLSearchParams();
@@ -498,14 +500,14 @@ export let buildCommercePageSummary = (
   };
 };
 
-let odataStringLiteral = (value: string) => `'${value.replace(/'/g, "''")}'`;
+let odataStringContent = (value: string) => value.replace(/'/g, "''");
 
 export let buildCommerceEntityPath = (entitySetName: string, key: CommerceId) => {
   let entitySet = requireCommerceString(entitySetName, 'entitySetName');
   let normalizedKey =
     typeof key === 'number'
       ? String(key)
-      : odataStringLiteral(requireCommerceString(key, 'key'));
+      : `'${encodeURIComponent(odataStringContent(requireCommerceString(key, 'key')))}'`;
 
   return `${entitySet}(${normalizedKey})`;
 };
@@ -1062,6 +1064,7 @@ export class DynamicsCommerceRetailServerClient {
       config.api ??
       (createAuthenticatedAxios({
         baseURL: this.retailServerUrl,
+        allowAbsoluteUrls: false,
         authHeader: config.accessToken ? { value: `Bearer ${config.accessToken}` } : undefined,
         headers: buildRetailServerHeaders({
           accessToken: undefined,
@@ -1085,6 +1088,7 @@ export class DynamicsCommerceRetailServerClient {
 
   async execute<T = unknown>(request: CommerceRequestSpec): Promise<T> {
     let normalized = buildCommerceRequest(request);
+    assertSafeRetailServerPath(normalized.path);
     let config: CommerceHttpRequestConfig = {
       params: normalized.query,
       responseType: normalized.responseType

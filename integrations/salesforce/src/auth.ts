@@ -3,6 +3,7 @@ import { createAxios, defineVersionedSchema, SlateAuth } from 'slates';
 import { z } from 'zod';
 import {
   normalizeSalesforceConfig,
+  normalizeSalesforceInstanceUrl,
   refineSalesforceCustomDomain,
   type SalesforceConfig,
   salesforceEnvironmentSchema
@@ -219,7 +220,7 @@ export let auth = SlateAuth.create()
         output: {
           token: data.access_token,
           refreshToken: data.refresh_token,
-          instanceUrl: data.instance_url,
+          instanceUrl: normalizeSalesforceInstanceUrl(data.instance_url),
           expiresAt: data.issued_at
             ? new Date(Number.parseInt(data.issued_at, 10) + 7200 * 1000).toISOString()
             : undefined
@@ -263,7 +264,9 @@ export let auth = SlateAuth.create()
         output: {
           token: data.access_token,
           refreshToken: data.refresh_token ?? ctx.output.refreshToken,
-          instanceUrl: data.instance_url || ctx.output.instanceUrl,
+          instanceUrl: normalizeSalesforceInstanceUrl(
+            data.instance_url || ctx.output.instanceUrl
+          ),
           expiresAt: data.issued_at
             ? new Date(Number.parseInt(data.issued_at, 10) + 7200 * 1000).toISOString()
             : undefined
@@ -272,7 +275,9 @@ export let auth = SlateAuth.create()
     },
 
     getProfile: async (ctx: any) => {
-      let http = createAxios({ baseURL: ctx.output.instanceUrl });
+      let http = createAxios({
+        baseURL: normalizeSalesforceInstanceUrl(ctx.output.instanceUrl)
+      });
 
       let response = await http.get('/services/oauth2/userinfo', {
         headers: { Authorization: `Bearer ${ctx.output.token}` }

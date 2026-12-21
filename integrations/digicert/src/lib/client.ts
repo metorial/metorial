@@ -101,6 +101,7 @@ export class CertCentralClient {
 
   async downloadCertificate(certificateId: string, format: string = 'pem_all'): Promise<any> {
     let res = await this.axios.get(this.getCertificateDownloadUrl(certificateId, format), {
+      allowAbsoluteUrls: true,
       responseType: 'arraybuffer'
     });
     return res.data;

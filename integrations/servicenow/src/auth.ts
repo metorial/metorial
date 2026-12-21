@@ -2,6 +2,16 @@ import { createAxios, SlateAuth } from 'slates';
 import { z } from 'zod';
 import { servicenowApiError, servicenowServiceError } from './lib/errors';
 
+let normalizeInstanceName = (raw: string) => {
+  let instanceName = String(raw ?? '').trim();
+  if (!/^[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?$/i.test(instanceName)) {
+    throw servicenowServiceError(
+      'ServiceNow instance name must contain only letters, numbers, and hyphens (e.g. "mycompany").'
+    );
+  }
+  return instanceName;
+};
+
 export let auth = SlateAuth.create()
   .output(
     z.object({
@@ -44,7 +54,7 @@ export let auth = SlateAuth.create()
         params.set('scope', ctx.scopes.join(' '));
       }
 
-      let url = `https://${ctx.input.instanceName}.service-now.com/oauth_auth.do?${params.toString()}`;
+      let url = `https://${normalizeInstanceName(ctx.input.instanceName)}.service-now.com/oauth_auth.do?${params.toString()}`;
 
       return {
         url,
@@ -53,8 +63,9 @@ export let auth = SlateAuth.create()
     },
 
     handleCallback: async ctx => {
+      let instanceName = normalizeInstanceName(ctx.input.instanceName);
       let ax = createAxios({
-        baseURL: `https://${ctx.input.instanceName}.service-now.com`
+        baseURL: `https://${instanceName}.service-now.com`
       });
 
       try {
@@ -86,7 +97,7 @@ export let auth = SlateAuth.create()
             token: data.access_token,
             refreshToken: data.refresh_token,
             expiresAt,
-            instanceName: ctx.input.instanceName
+            instanceName
           },
           input: ctx.input
         };
@@ -100,8 +111,9 @@ export let auth = SlateAuth.create()
         throw servicenowServiceError('No refresh token available');
       }
 
+      let instanceName = normalizeInstanceName(ctx.output.instanceName);
       let ax = createAxios({
-        baseURL: `https://${ctx.output.instanceName}.service-now.com`
+        baseURL: `https://${instanceName}.service-now.com`
       });
 
       try {
@@ -132,7 +144,7 @@ export let auth = SlateAuth.create()
             token: data.access_token,
             refreshToken: data.refresh_token || ctx.output.refreshToken,
             expiresAt,
-            instanceName: ctx.output.instanceName
+            instanceName
           },
           input: ctx.input
         };
@@ -143,7 +155,7 @@ export let auth = SlateAuth.create()
 
     getProfile: async (ctx: any) => {
       let ax = createAxios({
-        baseURL: `https://${ctx.output.instanceName}.service-now.com`,
+        baseURL: `https://${normalizeInstanceName(ctx.output.instanceName)}.service-now.com`,
         headers: {
           Authorization: `Bearer ${ctx.output.token}`,
           Accept: 'application/json'
@@ -197,14 +209,14 @@ export let auth = SlateAuth.create()
       return {
         output: {
           token: basicToken,
-          instanceName: ctx.input.instanceName
+          instanceName: normalizeInstanceName(ctx.input.instanceName)
         }
       };
     },
 
     getProfile: async (ctx: any) => {
       let ax = createAxios({
-        baseURL: `https://${ctx.output.instanceName}.service-now.com`,
+        baseURL: `https://${normalizeInstanceName(ctx.output.instanceName)}.service-now.com`,
         headers: {
           Authorization: `Basic ${ctx.output.token}`,
           Accept: 'application/json'

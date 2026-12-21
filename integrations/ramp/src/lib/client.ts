@@ -80,9 +80,7 @@ export class Client {
           reason: 'ramp_response'
         });
       if (typeof next === 'string' && next) {
-        let route = path.startsWith(this.baseURL)
-          ? new URL(path).pathname.slice(new URL(this.baseURL).pathname.length)
-          : path;
+        let route = path.split('?')[0]!;
         if (/^https?:\/\//i.test(next)) this.pageUrl(route, next);
         else if (!['/cards', '/limits'].includes(route) || /[/?#\\]/.test(next))
           throw createApiServiceError('Ramp returned an invalid next-page URL.', {
@@ -159,7 +157,7 @@ export class Client {
             next.searchParams.get(key) !== String(value)
           )
             throw invalid('Keep the original filters when following a next-page URL.');
-        url = next.toString();
+        url = `${path}${next.search}`;
         query = {};
       } else {
         if (cursor.length > 2000 || /[/?#\\]/.test(cursor))

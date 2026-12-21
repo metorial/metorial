@@ -1,6 +1,6 @@
 import { SlateTool } from 'slates';
 import { z } from 'zod';
-import { BraintreeRestClient } from '../lib/client';
+import { BraintreeRestClient, safeSegment } from '../lib/client';
 import { parseXml } from '../lib/xml';
 import { spec } from '../spec';
 
@@ -31,7 +31,7 @@ Only transactions with status "authorized", "submitted_for_settlement", or "sett
       environment: ctx.config.environment
     });
 
-    let xml = await rest.put(`/transactions/${ctx.input.transactionId}/void`, '');
+    let xml = await rest.put(`/transactions/${safeSegment(ctx.input.transactionId)}/void`, '');
     let parsed = parseXml(xml);
     let txn = parsed.transaction || parsed;
 

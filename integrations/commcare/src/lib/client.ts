@@ -566,7 +566,8 @@ export class Client {
 
   async getCurrentUser(): Promise<CurrentUser> {
     let response = await this.axios.get<CurrentUser>(
-      'https://www.commcarehq.org/api/identity/v1/'
+      'https://www.commcarehq.org/api/identity/v1/',
+      { allowAbsoluteUrls: true }
     );
     return response.data;
   }
@@ -574,7 +575,7 @@ export class Client {
   async listProjects(params: ListUsersParams = {}): Promise<PaginatedResponse<Project>> {
     let response = await this.axios.get<PaginatedResponse<Project>>(
       'https://www.commcarehq.org/api/user_domains/v1/',
-      { params: this.pagination(params) }
+      { allowAbsoluteUrls: true, params: this.pagination(params) }
     );
     let { limit, offset } = this.pagination(params);
     let all = response.data.objects;

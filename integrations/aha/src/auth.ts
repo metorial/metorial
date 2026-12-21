@@ -14,12 +14,22 @@ let subdomainInput = z
     'Your Aha! account subdomain, such as company for company.aha.io. OAuth can discover it during sign-in; API-key connections must provide it.'
   );
 
+let resolveAuthSubdomain = (value?: string, config?: Record<string, unknown>) => {
+  let subdomain = AhaClient.resolveSubdomain(value?.trim(), config);
+  if (!/^[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?$/i.test(subdomain)) {
+    throw createApiServiceError(
+      'Aha! subdomain must contain only letters, numbers, and hyphens, such as company for company.aha.io.'
+    );
+  }
+  return subdomain;
+};
+
 let getProfile = async (ctx: {
   output: { token: string; subdomain?: string };
   input: { subdomain?: string };
   config?: Record<string, unknown>;
 }) => {
-  let subdomain = AhaClient.resolveSubdomain(
+  let subdomain = resolveAuthSubdomain(
     ctx.output.subdomain ?? ctx.input.subdomain,
     ctx.config
   );
@@ -44,7 +54,7 @@ export let auth = SlateAuth.create()
     inputSchema: z.object({ subdomain: subdomainInput }),
     getAuthorizationUrl: async ctx => {
       let host = ctx.input.subdomain
-        ? `${AhaClient.resolveSubdomain(ctx.input.subdomain)}.aha.io`
+        ? `${resolveAuthSubdomain(ctx.input.subdomain)}.aha.io`
         : 'secure.aha.io';
       let params = new URLSearchParams({
         client_id: ctx.clientId,
@@ -55,7 +65,7 @@ export let auth = SlateAuth.create()
       return { url: `https://${host}/oauth/authorize?${params.toString()}`, input: ctx.input };
     },
     handleCallback: async ctx => {
-      let subdomain = AhaClient.resolveSubdomain(
+      let subdomain = resolveAuthSubdomain(
         ctx.callbackParams?.account_subdomain ?? ctx.input.subdomain,
         ctx.config
       );
@@ -102,7 +112,7 @@ export let auth = SlateAuth.create()
     getOutput: async ctx => ({
       output: {
         token: ctx.input.token,
-        subdomain: AhaClient.resolveSubdomain(ctx.input.subdomain, ctx.config)
+        subdomain: resolveAuthSubdomain(ctx.input.subdomain, ctx.config)
       }
     }),
     getProfile

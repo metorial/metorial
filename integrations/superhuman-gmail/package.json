@@ -15,11 +15,11 @@
   "devDependencies": {
     "typescript": "^5",
     "@slates/test": "1.0.0-rc.23",
-    "vitest": "^3.2.4"
+    "vitest": "^4.1.12"
   },
   "version": "0.3.2",
   "peerDependencies": {
-    "@slates/oauth-google": "1.0.7"
+    "@slates/oauth-google": "1.0.9"
   },
   "peerDependenciesMeta": {
     "@slates/oauth-google": {

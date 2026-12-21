@@ -857,6 +857,7 @@ export class SlackClient {
         throw slackServiceError('Slack private downloads require an official HTTPS file URL.');
       }
       let response = await this.axios.get<ArrayBuffer>(target.href, {
+        allowAbsoluteUrls: true,
         maxRedirects: 0,
         timeout: 30_000,
         responseType: 'arraybuffer',

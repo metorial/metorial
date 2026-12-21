@@ -1,6 +1,20 @@
 import { createAxios } from '@slates/provider';
 import { mailchimpApiError, mailchimpServiceError } from './errors';
 
+let safeSegment = (value: string | number) => {
+  let segment = String(value);
+  if (
+    !segment ||
+    segment === '.' ||
+    segment === '..' ||
+    /[/\\]/.test(segment) ||
+    /\p{Cc}/u.test(segment)
+  ) {
+    throw mailchimpServiceError(`Invalid path segment: ${JSON.stringify(segment)}`);
+  }
+  return encodeURIComponent(segment);
+};
+
 export class MailchimpClient {
   private token: string;
   private serverPrefix: string;
@@ -16,6 +30,10 @@ export class MailchimpClient {
 
     if (!this.serverPrefix?.trim()) {
       throw mailchimpServiceError('Mailchimp data center prefix is required.');
+    }
+
+    if (!/^[a-z0-9](?:[a-z0-9-]{0,30}[a-z0-9])?$/i.test(this.serverPrefix)) {
+      throw mailchimpServiceError('Mailchimp data center prefix is invalid.');
     }
 
     this.axios = createAxios({
@@ -60,7 +78,9 @@ export class MailchimpClient {
   }
 
   async getList(listId: string) {
-    let response = await this.axios.get(`/lists/${listId}`, { headers: this.headers });
+    let response = await this.axios.get(`/lists/${safeSegment(listId)}`, {
+      headers: this.headers
+    });
     return response.data;
   }
 
@@ -70,12 +90,14 @@ export class MailchimpClient {
   }
 
   async updateList(listId: string, data: Record<string, any>) {
-    let response = await this.axios.patch(`/lists/${listId}`, data, { headers: this.headers });
+    let response = await this.axios.patch(`/lists/${safeSegment(listId)}`, data, {
+      headers: this.headers
+    });
     return response.data;
   }
 
   async deleteList(listId: string) {
-    await this.axios.delete(`/lists/${listId}`, { headers: this.headers });
+    await this.axios.delete(`/lists/${safeSegment(listId)}`, { headers: this.headers });
   }
 
   // ─── Members ────────────────────────────────────────────────
@@ -84,7 +106,7 @@ export class MailchimpClient {
     listId: string,
     params?: { count?: number; offset?: number; status?: string; sinceLastChanged?: string }
   ) {
-    let response = await this.axios.get(`/lists/${listId}/members`, {
+    let response = await this.axios.get(`/lists/${safeSegment(listId)}/members`, {
       headers: this.headers,
       params: {
         count: params?.count ?? 100,
@@ -97,42 +119,56 @@ export class MailchimpClient {
   }
 
   async getMember(listId: string, subscriberHash: string) {
-    let response = await this.axios.get(`/lists/${listId}/members/${subscriberHash}`, {
-      headers: this.headers
-    });
+    let response = await this.axios.get(
+      `/lists/${safeSegment(listId)}/members/${safeSegment(subscriberHash)}`,
+      {
+        headers: this.headers
+      }
+    );
     return response.data;
   }
 
   async addMember(listId: string, data: Record<string, any>) {
-    let response = await this.axios.post(`/lists/${listId}/members`, data, {
+    let response = await this.axios.post(`/lists/${safeSegment(listId)}/members`, data, {
       headers: this.headers
     });
     return response.data;
   }
 
   async updateMember(listId: string, subscriberHash: string, data: Record<string, any>) {
-    let response = await this.axios.patch(`/lists/${listId}/members/${subscriberHash}`, data, {
-      headers: this.headers
-    });
+    let response = await this.axios.patch(
+      `/lists/${safeSegment(listId)}/members/${safeSegment(subscriberHash)}`,
+      data,
+      {
+        headers: this.headers
+      }
+    );
     return response.data;
   }
 
   async upsertMember(listId: string, subscriberHash: string, data: Record<string, any>) {
-    let response = await this.axios.put(`/lists/${listId}/members/${subscriberHash}`, data, {
-      headers: this.headers
-    });
+    let response = await this.axios.put(
+      `/lists/${safeSegment(listId)}/members/${safeSegment(subscriberHash)}`,
+      data,
+      {
+        headers: this.headers
+      }
+    );
     return response.data;
   }
 
   async archiveMember(listId: string, subscriberHash: string) {
-    await this.axios.delete(`/lists/${listId}/members/${subscriberHash}`, {
-      headers: this.headers
-    });
+    await this.axios.delete(
+      `/lists/${safeSegment(listId)}/members/${safeSegment(subscriberHash)}`,
+      {
+        headers: this.headers
+      }
+    );
   }
 
   async deleteMemberPermanent(listId: string, subscriberHash: string) {
     await this.axios.post(
-      `/lists/${listId}/members/${subscriberHash}/actions/delete-permanent`,
+      `/lists/${safeSegment(listId)}/members/${safeSegment(subscriberHash)}/actions/delete-permanent`,
       {},
       { headers: this.headers }
     );
@@ -141,9 +177,12 @@ export class MailchimpClient {
   // ─── Tags ───────────────────────────────────────────────────
 
   async getMemberTags(listId: string, subscriberHash: string) {
-    let response = await this.axios.get(`/lists/${listId}/members/${subscriberHash}/tags`, {
-      headers: this.headers
-    });
+    let response = await this.axios.get(
+      `/lists/${safeSegment(listId)}/members/${safeSegment(subscriberHash)}/tags`,
+      {
+        headers: this.headers
+      }
+    );
     return response.data;
   }
 
@@ -153,7 +192,7 @@ export class MailchimpClient {
     tags: Array<{ name: string; status: 'active' | 'inactive' }>
   ) {
     let response = await this.axios.post(
-      `/lists/${listId}/members/${subscriberHash}/tags`,
+      `/lists/${safeSegment(listId)}/members/${safeSegment(subscriberHash)}/tags`,
       { tags },
       { headers: this.headers }
     );
@@ -161,7 +200,7 @@ export class MailchimpClient {
   }
 
   async searchTags(listId: string, name: string) {
-    let response = await this.axios.get(`/lists/${listId}/tag-search`, {
+    let response = await this.axios.get(`/lists/${safeSegment(listId)}/tag-search`, {
       headers: this.headers,
       params: { name }
     });
@@ -171,7 +210,7 @@ export class MailchimpClient {
   // ─── Segments ───────────────────────────────────────────────
 
   async getSegments(listId: string, params?: { count?: number; offset?: number }) {
-    let response = await this.axios.get(`/lists/${listId}/segments`, {
+    let response = await this.axios.get(`/lists/${safeSegment(listId)}/segments`, {
       headers: this.headers,
       params: { count: params?.count ?? 100, offset: params?.offset ?? 0 }
     });
@@ -179,30 +218,40 @@ export class MailchimpClient {
   }
 
   async getSegment(listId: string, segmentId: string) {
-    let response = await this.axios.get(`/lists/${listId}/segments/${segmentId}`, {
-      headers: this.headers
-    });
+    let response = await this.axios.get(
+      `/lists/${safeSegment(listId)}/segments/${safeSegment(segmentId)}`,
+      {
+        headers: this.headers
+      }
+    );
     return response.data;
   }
 
   async createSegment(listId: string, data: Record<string, any>) {
-    let response = await this.axios.post(`/lists/${listId}/segments`, data, {
+    let response = await this.axios.post(`/lists/${safeSegment(listId)}/segments`, data, {
       headers: this.headers
     });
     return response.data;
   }
 
   async updateSegment(listId: string, segmentId: string, data: Record<string, any>) {
-    let response = await this.axios.patch(`/lists/${listId}/segments/${segmentId}`, data, {
-      headers: this.headers
-    });
+    let response = await this.axios.patch(
+      `/lists/${safeSegment(listId)}/segments/${safeSegment(segmentId)}`,
+      data,
+      {
+        headers: this.headers
+      }
+    );
     return response.data;
   }
 
   async deleteSegment(listId: string, segmentId: string) {
-    await this.axios.delete(`/lists/${listId}/segments/${segmentId}`, {
-      headers: this.headers
-    });
+    await this.axios.delete(
+      `/lists/${safeSegment(listId)}/segments/${safeSegment(segmentId)}`,
+      {
+        headers: this.headers
+      }
+    );
   }
 
   // ─── Campaigns ──────────────────────────────────────────────
@@ -230,7 +279,9 @@ export class MailchimpClient {
   }
 
   async getCampaign(campaignId: string) {
-    let response = await this.axios.get(`/campaigns/${campaignId}`, { headers: this.headers });
+    let response = await this.axios.get(`/campaigns/${safeSegment(campaignId)}`, {
+      headers: this.headers
+    });
     return response.data;
   }
 
@@ -240,19 +291,21 @@ export class MailchimpClient {
   }
 
   async updateCampaign(campaignId: string, data: Record<string, any>) {
-    let response = await this.axios.patch(`/campaigns/${campaignId}`, data, {
+    let response = await this.axios.patch(`/campaigns/${safeSegment(campaignId)}`, data, {
       headers: this.headers
     });
     return response.data;
   }
 
   async deleteCampaign(campaignId: string) {
-    await this.axios.delete(`/campaigns/${campaignId}`, { headers: this.headers });
+    await this.axios.delete(`/campaigns/${safeSegment(campaignId)}`, {
+      headers: this.headers
+    });
   }
 
   async sendCampaign(campaignId: string) {
     await this.axios.post(
-      `/campaigns/${campaignId}/actions/send`,
+      `/campaigns/${safeSegment(campaignId)}/actions/send`,
       {},
       { headers: this.headers }
     );
@@ -260,7 +313,7 @@ export class MailchimpClient {
 
   async scheduleCampaign(campaignId: string, scheduleTime: string, timewarp?: boolean) {
     await this.axios.post(
-      `/campaigns/${campaignId}/actions/schedule`,
+      `/campaigns/${safeSegment(campaignId)}/actions/schedule`,
       {
         schedule_time: scheduleTime,
         timewarp: timewarp ?? false
@@ -271,7 +324,7 @@ export class MailchimpClient {
 
   async unscheduleCampaign(campaignId: string) {
     await this.axios.post(
-      `/campaigns/${campaignId}/actions/unschedule`,
+      `/campaigns/${safeSegment(campaignId)}/actions/unschedule`,
       {},
       { headers: this.headers }
     );
@@ -279,7 +332,7 @@ export class MailchimpClient {
 
   async cancelCampaign(campaignId: string) {
     await this.axios.post(
-      `/campaigns/${campaignId}/actions/cancel-send`,
+      `/campaigns/${safeSegment(campaignId)}/actions/cancel-send`,
       {},
       { headers: this.headers }
     );
@@ -287,7 +340,7 @@ export class MailchimpClient {
 
   async replicateCampaign(campaignId: string) {
     let response = await this.axios.post(
-      `/campaigns/${campaignId}/actions/replicate`,
+      `/campaigns/${safeSegment(campaignId)}/actions/replicate`,
       {},
       { headers: this.headers }
     );
@@ -300,7 +353,7 @@ export class MailchimpClient {
     sendType: 'html' | 'plaintext'
   ) {
     await this.axios.post(
-      `/campaigns/${campaignId}/actions/test`,
+      `/campaigns/${safeSegment(campaignId)}/actions/test`,
       {
         test_emails: testEmails,
         send_type: sendType
@@ -310,23 +363,30 @@ export class MailchimpClient {
   }
 
   async getCampaignContent(campaignId: string) {
-    let response = await this.axios.get(`/campaigns/${campaignId}/content`, {
+    let response = await this.axios.get(`/campaigns/${safeSegment(campaignId)}/content`, {
       headers: this.headers
     });
     return response.data;
   }
 
   async setCampaignContent(campaignId: string, data: Record<string, any>) {
-    let response = await this.axios.put(`/campaigns/${campaignId}/content`, data, {
-      headers: this.headers
-    });
+    let response = await this.axios.put(
+      `/campaigns/${safeSegment(campaignId)}/content`,
+      data,
+      {
+        headers: this.headers
+      }
+    );
     return response.data;
   }
 
   async getSendChecklist(campaignId: string) {
-    let response = await this.axios.get(`/campaigns/${campaignId}/send-checklist`, {
-      headers: this.headers
-    });
+    let response = await this.axios.get(
+      `/campaigns/${safeSegment(campaignId)}/send-checklist`,
+      {
+        headers: this.headers
+      }
+    );
     return response.data;
   }
 
@@ -345,7 +405,9 @@ export class MailchimpClient {
   }
 
   async getTemplate(templateId: number) {
-    let response = await this.axios.get(`/templates/${templateId}`, { headers: this.headers });
+    let response = await this.axios.get(`/templates/${safeSegment(templateId)}`, {
+      headers: this.headers
+    });
     return response.data;
   }
 
@@ -357,14 +419,16 @@ export class MailchimpClient {
   }
 
   async updateTemplate(templateId: number, data: Record<string, any>) {
-    let response = await this.axios.patch(`/templates/${templateId}`, data, {
+    let response = await this.axios.patch(`/templates/${safeSegment(templateId)}`, data, {
       headers: this.headers
     });
     return response.data;
   }
 
   async deleteTemplate(templateId: number) {
-    await this.axios.delete(`/templates/${templateId}`, { headers: this.headers });
+    await this.axios.delete(`/templates/${safeSegment(templateId)}`, {
+      headers: this.headers
+    });
   }
 
   // ─── Automations ────────────────────────────────────────────
@@ -378,7 +442,7 @@ export class MailchimpClient {
   }
 
   async getAutomation(workflowId: string) {
-    let response = await this.axios.get(`/automations/${workflowId}`, {
+    let response = await this.axios.get(`/automations/${safeSegment(workflowId)}`, {
       headers: this.headers
     });
     return response.data;
@@ -386,7 +450,7 @@ export class MailchimpClient {
 
   async startAutomation(workflowId: string) {
     await this.axios.post(
-      `/automations/${workflowId}/actions/start-all-emails`,
+      `/automations/${safeSegment(workflowId)}/actions/start-all-emails`,
       {},
       { headers: this.headers }
     );
@@ -394,7 +458,7 @@ export class MailchimpClient {
 
   async pauseAutomation(workflowId: string) {
     await this.axios.post(
-      `/automations/${workflowId}/actions/pause-all-emails`,
+      `/automations/${safeSegment(workflowId)}/actions/pause-all-emails`,
       {},
       { headers: this.headers }
     );
@@ -402,14 +466,14 @@ export class MailchimpClient {
 
   async archiveAutomation(workflowId: string) {
     await this.axios.post(
-      `/automations/${workflowId}/actions/archive`,
+      `/automations/${safeSegment(workflowId)}/actions/archive`,
       {},
       { headers: this.headers }
     );
   }
 
   async getAutomationEmails(workflowId: string) {
-    let response = await this.axios.get(`/automations/${workflowId}/emails`, {
+    let response = await this.axios.get(`/automations/${safeSegment(workflowId)}/emails`, {
       headers: this.headers
     });
     return response.data;
@@ -421,7 +485,7 @@ export class MailchimpClient {
     emailAddress: string
   ) {
     let response = await this.axios.post(
-      `/automations/${workflowId}/emails/${emailId}/queue`,
+      `/automations/${safeSegment(workflowId)}/emails/${safeSegment(emailId)}/queue`,
       {
         email_address: emailAddress
       },
@@ -432,7 +496,7 @@ export class MailchimpClient {
 
   async removeSubscriberFromAutomation(workflowId: string, emailAddress: string) {
     let response = await this.axios.post(
-      `/automations/${workflowId}/removed-subscribers`,
+      `/automations/${safeSegment(workflowId)}/removed-subscribers`,
       {
         email_address: emailAddress
       },
@@ -462,7 +526,9 @@ export class MailchimpClient {
   }
 
   async getCampaignReport(campaignId: string) {
-    let response = await this.axios.get(`/reports/${campaignId}`, { headers: this.headers });
+    let response = await this.axios.get(`/reports/${safeSegment(campaignId)}`, {
+      headers: this.headers
+    });
     return response.data;
   }
 
@@ -470,7 +536,7 @@ export class MailchimpClient {
     campaignId: string,
     params?: { count?: number; offset?: number }
   ) {
-    let response = await this.axios.get(`/reports/${campaignId}/click-details`, {
+    let response = await this.axios.get(`/reports/${safeSegment(campaignId)}/click-details`, {
       headers: this.headers,
       params: { count: params?.count ?? 100, offset: params?.offset ?? 0 }
     });
@@ -481,7 +547,7 @@ export class MailchimpClient {
     campaignId: string,
     params?: { count?: number; offset?: number }
   ) {
-    let response = await this.axios.get(`/reports/${campaignId}/open-details`, {
+    let response = await this.axios.get(`/reports/${safeSegment(campaignId)}/open-details`, {
       headers: this.headers,
       params: { count: params?.count ?? 100, offset: params?.offset ?? 0 }
     });
@@ -492,7 +558,7 @@ export class MailchimpClient {
     campaignId: string,
     params?: { count?: number; offset?: number }
   ) {
-    let response = await this.axios.get(`/reports/${campaignId}/email-activity`, {
+    let response = await this.axios.get(`/reports/${safeSegment(campaignId)}/email-activity`, {
       headers: this.headers,
       params: { count: params?.count ?? 100, offset: params?.offset ?? 0 }
     });
@@ -500,14 +566,14 @@ export class MailchimpClient {
   }
 
   async getListActivity(listId: string) {
-    let response = await this.axios.get(`/lists/${listId}/activity`, {
+    let response = await this.axios.get(`/lists/${safeSegment(listId)}/activity`, {
       headers: this.headers
     });
     return response.data;
   }
 
   async getListGrowthHistory(listId: string, params?: { count?: number; offset?: number }) {
-    let response = await this.axios.get(`/lists/${listId}/growth-history`, {
+    let response = await this.axios.get(`/lists/${safeSegment(listId)}/growth-history`, {
       headers: this.headers,
       params: { count: params?.count ?? 100, offset: params?.offset ?? 0 }
     });
@@ -538,23 +604,26 @@ export class MailchimpClient {
   // ─── Webhooks ───────────────────────────────────────────────
 
   async getWebhooks(listId: string) {
-    let response = await this.axios.get(`/lists/${listId}/webhooks`, {
+    let response = await this.axios.get(`/lists/${safeSegment(listId)}/webhooks`, {
       headers: this.headers
     });
     return response.data;
   }
 
   async createWebhook(listId: string, data: Record<string, any>) {
-    let response = await this.axios.post(`/lists/${listId}/webhooks`, data, {
+    let response = await this.axios.post(`/lists/${safeSegment(listId)}/webhooks`, data, {
       headers: this.headers
     });
     return response.data;
   }
 
   async deleteWebhook(listId: string, webhookId: string) {
-    await this.axios.delete(`/lists/${listId}/webhooks/${webhookId}`, {
-      headers: this.headers
-    });
+    await this.axios.delete(
+      `/lists/${safeSegment(listId)}/webhooks/${safeSegment(webhookId)}`,
+      {
+        headers: this.headers
+      }
+    );
   }
 
   // ─── Events ─────────────────────────────────────────────────
@@ -564,15 +633,19 @@ export class MailchimpClient {
     subscriberHash: string,
     data: { name: string; properties?: Record<string, string> }
   ) {
-    await this.axios.post(`/lists/${listId}/members/${subscriberHash}/events`, data, {
-      headers: this.headers
-    });
+    await this.axios.post(
+      `/lists/${safeSegment(listId)}/members/${safeSegment(subscriberHash)}/events`,
+      data,
+      {
+        headers: this.headers
+      }
+    );
   }
 
   // ─── Merge Fields ───────────────────────────────────────────
 
   async getMergeFields(listId: string, params?: { count?: number; offset?: number }) {
-    let response = await this.axios.get(`/lists/${listId}/merge-fields`, {
+    let response = await this.axios.get(`/lists/${safeSegment(listId)}/merge-fields`, {
       headers: this.headers,
       params: { count: params?.count ?? 100, offset: params?.offset ?? 0 }
     });
@@ -580,36 +653,46 @@ export class MailchimpClient {
   }
 
   async getMergeField(listId: string, mergeId: number) {
-    let response = await this.axios.get(`/lists/${listId}/merge-fields/${mergeId}`, {
-      headers: this.headers
-    });
+    let response = await this.axios.get(
+      `/lists/${safeSegment(listId)}/merge-fields/${safeSegment(mergeId)}`,
+      {
+        headers: this.headers
+      }
+    );
     return response.data;
   }
 
   async createMergeField(listId: string, data: Record<string, any>) {
-    let response = await this.axios.post(`/lists/${listId}/merge-fields`, data, {
+    let response = await this.axios.post(`/lists/${safeSegment(listId)}/merge-fields`, data, {
       headers: this.headers
     });
     return response.data;
   }
 
   async updateMergeField(listId: string, mergeId: number, data: Record<string, any>) {
-    let response = await this.axios.patch(`/lists/${listId}/merge-fields/${mergeId}`, data, {
-      headers: this.headers
-    });
+    let response = await this.axios.patch(
+      `/lists/${safeSegment(listId)}/merge-fields/${safeSegment(mergeId)}`,
+      data,
+      {
+        headers: this.headers
+      }
+    );
     return response.data;
   }
 
   async deleteMergeField(listId: string, mergeId: number) {
-    await this.axios.delete(`/lists/${listId}/merge-fields/${mergeId}`, {
-      headers: this.headers
-    });
+    await this.axios.delete(
+      `/lists/${safeSegment(listId)}/merge-fields/${safeSegment(mergeId)}`,
+      {
+        headers: this.headers
+      }
+    );
   }
 
   // ─── Interest Categories ────────────────────────────────────
 
   async getInterestCategories(listId: string, params?: { count?: number; offset?: number }) {
-    let response = await this.axios.get(`/lists/${listId}/interest-categories`, {
+    let response = await this.axios.get(`/lists/${safeSegment(listId)}/interest-categories`, {
       headers: this.headers,
       params: { count: params?.count ?? 100, offset: params?.offset ?? 0 }
     });
@@ -617,22 +700,29 @@ export class MailchimpClient {
   }
 
   async getInterestCategory(listId: string, categoryId: string) {
-    let response = await this.axios.get(`/lists/${listId}/interest-categories/${categoryId}`, {
-      headers: this.headers
-    });
+    let response = await this.axios.get(
+      `/lists/${safeSegment(listId)}/interest-categories/${safeSegment(categoryId)}`,
+      {
+        headers: this.headers
+      }
+    );
     return response.data;
   }
 
   async createInterestCategory(listId: string, data: Record<string, any>) {
-    let response = await this.axios.post(`/lists/${listId}/interest-categories`, data, {
-      headers: this.headers
-    });
+    let response = await this.axios.post(
+      `/lists/${safeSegment(listId)}/interest-categories`,
+      data,
+      {
+        headers: this.headers
+      }
+    );
     return response.data;
   }
 
   async updateInterestCategory(listId: string, categoryId: string, data: Record<string, any>) {
     let response = await this.axios.patch(
-      `/lists/${listId}/interest-categories/${categoryId}`,
+      `/lists/${safeSegment(listId)}/interest-categories/${safeSegment(categoryId)}`,
       data,
       { headers: this.headers }
     );
@@ -640,9 +730,12 @@ export class MailchimpClient {
   }
 
   async deleteInterestCategory(listId: string, categoryId: string) {
-    await this.axios.delete(`/lists/${listId}/interest-categories/${categoryId}`, {
-      headers: this.headers
-    });
+    await this.axios.delete(
+      `/lists/${safeSegment(listId)}/interest-categories/${safeSegment(categoryId)}`,
+      {
+        headers: this.headers
+      }
+    );
   }
 
   async getInterests(
@@ -651,7 +744,7 @@ export class MailchimpClient {
     params?: { count?: number; offset?: number }
   ) {
     let response = await this.axios.get(
-      `/lists/${listId}/interest-categories/${categoryId}/interests`,
+      `/lists/${safeSegment(listId)}/interest-categories/${safeSegment(categoryId)}/interests`,
       {
         headers: this.headers,
         params: { count: params?.count ?? 100, offset: params?.offset ?? 0 }
@@ -662,7 +755,7 @@ export class MailchimpClient {
 
   async getInterest(listId: string, categoryId: string, interestId: string) {
     let response = await this.axios.get(
-      `/lists/${listId}/interest-categories/${categoryId}/interests/${interestId}`,
+      `/lists/${safeSegment(listId)}/interest-categories/${safeSegment(categoryId)}/interests/${safeSegment(interestId)}`,
       { headers: this.headers }
     );
     return response.data;
@@ -670,7 +763,7 @@ export class MailchimpClient {
 
   async createInterest(listId: string, categoryId: string, data: Record<string, any>) {
     let response = await this.axios.post(
-      `/lists/${listId}/interest-categories/${categoryId}/interests`,
+      `/lists/${safeSegment(listId)}/interest-categories/${safeSegment(categoryId)}/interests`,
       data,
       { headers: this.headers }
     );
@@ -684,7 +777,7 @@ export class MailchimpClient {
     data: Record<string, any>
   ) {
     let response = await this.axios.patch(
-      `/lists/${listId}/interest-categories/${categoryId}/interests/${interestId}`,
+      `/lists/${safeSegment(listId)}/interest-categories/${safeSegment(categoryId)}/interests/${safeSegment(interestId)}`,
       data,
       { headers: this.headers }
     );
@@ -693,7 +786,7 @@ export class MailchimpClient {
 
   async deleteInterest(listId: string, categoryId: string, interestId: string) {
     await this.axios.delete(
-      `/lists/${listId}/interest-categories/${categoryId}/interests/${interestId}`,
+      `/lists/${safeSegment(listId)}/interest-categories/${safeSegment(categoryId)}/interests/${safeSegment(interestId)}`,
       { headers: this.headers }
     );
   }
@@ -709,7 +802,7 @@ export class MailchimpClient {
   }
 
   async getFileManagerFile(fileId: number) {
-    let response = await this.axios.get(`/file-manager/files/${fileId}`, {
+    let response = await this.axios.get(`/file-manager/files/${safeSegment(fileId)}`, {
       headers: this.headers
     });
     return response.data;
@@ -734,14 +827,14 @@ export class MailchimpClient {
     if (data.name) body.name = data.name;
     if (data.folderId !== undefined) body.folder_id = data.folderId;
 
-    let response = await this.axios.patch(`/file-manager/files/${fileId}`, body, {
+    let response = await this.axios.patch(`/file-manager/files/${safeSegment(fileId)}`, body, {
       headers: this.headers
     });
     return response.data;
   }
 
   async deleteFileManagerFile(fileId: number) {
-    await this.axios.delete(`/file-manager/files/${fileId}`, {
+    await this.axios.delete(`/file-manager/files/${safeSegment(fileId)}`, {
       headers: this.headers
     });
   }
@@ -755,7 +848,7 @@ export class MailchimpClient {
   }
 
   async getFileManagerFolder(folderId: number) {
-    let response = await this.axios.get(`/file-manager/folders/${folderId}`, {
+    let response = await this.axios.get(`/file-manager/folders/${safeSegment(folderId)}`, {
       headers: this.headers
     });
     return response.data;
@@ -769,23 +862,30 @@ export class MailchimpClient {
   }
 
   async updateFileManagerFolder(folderId: number, data: { name: string }) {
-    let response = await this.axios.patch(`/file-manager/folders/${folderId}`, data, {
-      headers: this.headers
-    });
+    let response = await this.axios.patch(
+      `/file-manager/folders/${safeSegment(folderId)}`,
+      data,
+      {
+        headers: this.headers
+      }
+    );
     return response.data;
   }
 
   async deleteFileManagerFolder(folderId: number) {
-    await this.axios.delete(`/file-manager/folders/${folderId}`, {
+    await this.axios.delete(`/file-manager/folders/${safeSegment(folderId)}`, {
       headers: this.headers
     });
   }
 
   async getFilesInFolder(folderId: number, params?: { count?: number; offset?: number }) {
-    let response = await this.axios.get(`/file-manager/folders/${folderId}/files`, {
-      headers: this.headers,
-      params: { count: params?.count ?? 100, offset: params?.offset ?? 0 }
-    });
+    let response = await this.axios.get(
+      `/file-manager/folders/${safeSegment(folderId)}/files`,
+      {
+        headers: this.headers,
+        params: { count: params?.count ?? 100, offset: params?.offset ?? 0 }
+      }
+    );
     return response.data;
   }
 }

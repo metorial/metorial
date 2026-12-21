@@ -1,6 +1,24 @@
 import { createAxios } from '@slates/provider';
 import { facebookApiError, facebookServiceError } from './errors';
 
+let safeSegment = (value: string, label: string = 'id'): string => {
+  let text = String(value);
+  if (!text || text === '.' || text === '..' || /[\\/]/.test(text)) {
+    throw facebookServiceError(
+      `Invalid ${label}: must be a non-empty identifier without slashes.`
+    );
+  }
+  return encodeURIComponent(text);
+};
+
+let validateApiVersion = (apiVersion: string): string => {
+  let version = apiVersion.trim();
+  if (!/^v\d+\.\d+$/.test(version)) {
+    throw facebookServiceError('Invalid Graph API version: expected a value like "v25.0".');
+  }
+  return version;
+};
+
 export interface PaginatedResponse<T> {
   data: T[];
   paging?: {
@@ -80,9 +98,10 @@ export class Client {
 
   constructor(config: { token: string; apiVersion?: string }) {
     this.token = config.token;
-    this.apiVersion = config.apiVersion || 'v25.0';
+    this.apiVersion = validateApiVersion(config.apiVersion || 'v25.0');
     this.axios = createAxios({
-      baseURL: `https://graph.facebook.com/${this.apiVersion}`
+      baseURL: `https://graph.facebook.com/${this.apiVersion}`,
+      allowAbsoluteUrls: false
     });
     this.axios.interceptors.response.use(
       response => response,
@@ -109,7 +128,7 @@ export class Client {
     userId: string,
     fields: string = 'id,name,email,picture.type(large),birthday,location,link'
   ): Promise<FacebookUser> {
-    let response = await this.axios.get(`/${userId}`, {
+    let response = await this.axios.get(`/${safeSegment(userId)}`, {
       params: { ...this.defaultParams, fields }
     });
     return response.data;
@@ -130,7 +149,7 @@ export class Client {
     pageId: string,
     fields: string = 'id,name,category,fan_count,followers_count,link,picture.type(large)'
   ): Promise<FacebookPage> {
-    let response = await this.axios.get(`/${pageId}`, {
+    let response = await this.axios.get(`/${safeSegment(pageId)}`, {
       params: { ...this.defaultParams, fields }
     });
     return response.data;
@@ -156,7 +175,7 @@ export class Client {
     let fields =
       options.fields ||
       'id,message,story,created_time,updated_time,full_picture,permalink_url,type,from,likes.summary(true),comments.summary(true),shares,reactions.summary(true)';
-    let response = await this.axios.get(`/${pageId}/posts`, {
+    let response = await this.axios.get(`/${safeSegment(pageId)}/posts`, {
       params: {
         ...this.defaultParams,
         fields,
@@ -174,7 +193,7 @@ export class Client {
     let fields =
       options.fields ||
       'id,message,story,created_time,updated_time,full_picture,permalink_url,type,from';
-    let response = await this.axios.get(`/${userId}/posts`, {
+    let response = await this.axios.get(`/${safeSegment(userId)}/posts`, {
       params: {
         ...this.defaultParams,
         fields,
@@ -189,7 +208,7 @@ export class Client {
     postId: string,
     fields: string = 'id,message,story,created_time,updated_time,full_picture,permalink_url,type,from,likes.summary(true),comments.summary(true),shares,reactions.summary(true)'
   ): Promise<FacebookPost> {
-    let response = await this.axios.get(`/${postId}`, {
+    let response = await this.axios.get(`/${safeSegment(postId)}`, {
       params: { ...this.defaultParams, fields }
     });
     return response.data;
@@ -205,7 +224,7 @@ export class Client {
     },
     pageAccessToken?: string
   ): Promise<{ id: string }> {
-    let response = await this.axios.post(`/${targetId}/feed`, null, {
+    let response = await this.axios.post(`/${safeSegment(targetId)}/feed`, null, {
       params: {
         access_token: pageAccessToken || this.token,
         ...data,
@@ -222,7 +241,7 @@ export class Client {
     data: { url?: string; caption?: string; published?: boolean },
     pageAccessToken?: string
   ): Promise<{ id: string; post_id?: string }> {
-    let response = await this.axios.post(`/${targetId}/photos`, null, {
+    let response = await this.axios.post(`/${safeSegment(targetId)}/photos`, null, {
       params: {
         access_token: pageAccessToken || this.token,
         ...data
@@ -236,7 +255,7 @@ export class Client {
     data: { file_url?: string; description?: string; title?: string },
     pageAccessToken?: string
   ): Promise<{ id: string }> {
-    let response = await this.axios.post(`/${targetId}/videos`, null, {
+    let response = await this.axios.post(`/${safeSegment(targetId)}/videos`, null, {
       params: {
         access_token: pageAccessToken || this.token,
         ...data
@@ -250,7 +269,7 @@ export class Client {
     data: { message?: string },
     pageAccessToken?: string
   ): Promise<{ success: boolean }> {
-    let response = await this.axios.post(`/${postId}`, null, {
+    let response = await this.axios.post(`/${safeSegment(postId)}`, null, {
       params: {
         access_token: pageAccessToken || this.token,
         ...data
@@ -260,7 +279,7 @@ export class Client {
   }
 
   async deletePost(postId: string, pageAccessToken?: string): Promise<{ success: boolean }> {
-    let response = await this.axios.delete(`/${postId}`, {
+    let response = await this.axios.delete(`/${safeSegment(postId)}`, {
       params: {
         access_token: pageAccessToken || this.token
       }
@@ -279,7 +298,7 @@ export class Client {
       order?: 'chronological' | 'reverse_chronological';
     } = {}
   ): Promise<PaginatedResponse<FacebookComment>> {
-    let response = await this.axios.get(`/${objectId}/comments`, {
+    let response = await this.axios.get(`/${safeSegment(objectId)}/comments`, {
       params: {
         ...this.defaultParams,
         fields: 'id,message,created_time,from,like_count,comment_count,parent,is_hidden',
@@ -297,7 +316,7 @@ export class Client {
     message: string,
     pageAccessToken?: string
   ): Promise<{ id: string }> {
-    let response = await this.axios.post(`/${objectId}/comments`, null, {
+    let response = await this.axios.post(`/${safeSegment(objectId)}/comments`, null, {
       params: {
         access_token: pageAccessToken || this.token,
         message
@@ -311,7 +330,7 @@ export class Client {
     message: string,
     pageAccessToken?: string
   ): Promise<{ success: boolean }> {
-    let response = await this.axios.post(`/${commentId}`, null, {
+    let response = await this.axios.post(`/${safeSegment(commentId)}`, null, {
       params: {
         access_token: pageAccessToken || this.token,
         message
@@ -324,7 +343,7 @@ export class Client {
     commentId: string,
     pageAccessToken?: string
   ): Promise<{ success: boolean }> {
-    let response = await this.axios.delete(`/${commentId}`, {
+    let response = await this.axios.delete(`/${safeSegment(commentId)}`, {
       params: {
         access_token: pageAccessToken || this.token
       }
@@ -337,7 +356,7 @@ export class Client {
     isHidden: boolean,
     pageAccessToken?: string
   ): Promise<{ success: boolean }> {
-    let response = await this.axios.post(`/${commentId}`, null, {
+    let response = await this.axios.post(`/${safeSegment(commentId)}`, null, {
       params: {
         access_token: pageAccessToken || this.token,
         is_hidden: isHidden
@@ -352,7 +371,7 @@ export class Client {
     objectId: string,
     options: { limit?: number; after?: string; type?: string } = {}
   ): Promise<PaginatedResponse<{ id: string; name: string; type: string }>> {
-    let response = await this.axios.get(`/${objectId}/reactions`, {
+    let response = await this.axios.get(`/${safeSegment(objectId)}/reactions`, {
       params: {
         ...this.defaultParams,
         fields: 'id,name,type',
@@ -376,7 +395,7 @@ export class Client {
       pageAccessToken?: string;
     }
   ): Promise<FacebookInsight[]> {
-    let response = await this.axios.get(`/${pageId}/insights`, {
+    let response = await this.axios.get(`/${safeSegment(pageId)}/insights`, {
       params: {
         access_token: options.pageAccessToken || this.token,
         metric: options.metric.join(','),
@@ -401,7 +420,7 @@ export class Client {
       'post_reactions_by_type_total',
       'post_clicks'
     ];
-    let response = await this.axios.get(`/${postId}/insights`, {
+    let response = await this.axios.get(`/${safeSegment(postId)}/insights`, {
       params: {
         access_token: options.pageAccessToken || this.token,
         metric: metrics.join(',')
@@ -416,7 +435,7 @@ export class Client {
     formId: string,
     options: { limit?: number; after?: string } = {}
   ): Promise<PaginatedResponse<FacebookLead>> {
-    let response = await this.axios.get(`/${formId}/leads`, {
+    let response = await this.axios.get(`/${safeSegment(formId)}/leads`, {
       params: {
         ...this.defaultParams,
         limit: options.limit || 25,
@@ -427,7 +446,7 @@ export class Client {
   }
 
   async getLead(leadId: string): Promise<FacebookLead> {
-    let response = await this.axios.get(`/${leadId}`, {
+    let response = await this.axios.get(`/${safeSegment(leadId)}`, {
       params: this.defaultParams
     });
     return response.data;
@@ -437,7 +456,7 @@ export class Client {
     pageId: string,
     pageAccessToken?: string
   ): Promise<Array<{ id: string; name: string; status: string }>> {
-    let response = await this.axios.get(`/${pageId}/leadgen_forms`, {
+    let response = await this.axios.get(`/${safeSegment(pageId)}/leadgen_forms`, {
       params: {
         access_token: pageAccessToken || this.token,
         fields: 'id,name,status'
@@ -477,7 +496,7 @@ export class Client {
     pageAccessToken: string,
     subscribedFields: string[]
   ): Promise<{ success: boolean }> {
-    let response = await this.axios.post(`/${pageId}/subscribed_apps`, null, {
+    let response = await this.axios.post(`/${safeSegment(pageId)}/subscribed_apps`, null, {
       params: {
         access_token: pageAccessToken,
         subscribed_fields: subscribedFields.join(',')
@@ -490,7 +509,7 @@ export class Client {
     pageId: string,
     pageAccessToken: string
   ): Promise<{ success: boolean }> {
-    let response = await this.axios.delete(`/${pageId}/subscribed_apps`, {
+    let response = await this.axios.delete(`/${safeSegment(pageId)}/subscribed_apps`, {
       params: {
         access_token: pageAccessToken
       }
@@ -509,7 +528,7 @@ export class Client {
       currency: string;
     }>
   > {
-    let response = await this.axios.get(`/${userId}/adaccounts`, {
+    let response = await this.axios.get(`/${safeSegment(userId)}/adaccounts`, {
       params: {
         ...this.defaultParams,
         fields: 'id,name,account_id,account_status,currency,amount_spent,balance'
@@ -522,7 +541,7 @@ export class Client {
     adAccountId: string,
     options: { limit?: number; after?: string; status?: string[] } = {}
   ): Promise<PaginatedResponse<any>> {
-    let response = await this.axios.get(`/${adAccountId}/campaigns`, {
+    let response = await this.axios.get(`/${safeSegment(adAccountId)}/campaigns`, {
       params: {
         ...this.defaultParams,
         fields:
@@ -549,7 +568,7 @@ export class Client {
       'ctr',
       'actions'
     ];
-    let response = await this.axios.get(`/${campaignId}/insights`, {
+    let response = await this.axios.get(`/${safeSegment(campaignId)}/insights`, {
       params: {
         ...this.defaultParams,
         fields: fields.join(','),
@@ -576,7 +595,7 @@ export class Client {
     pageAccessToken: string
   ): Promise<{ recipient_id: string; message_id: string }> {
     let response = await this.axios.post(
-      `/${pageId}/messages`,
+      `/${safeSegment(pageId)}/messages`,
       {
         recipient: { id: recipientId },
         message,
@@ -593,7 +612,7 @@ export class Client {
     pageId: string,
     options: { limit?: number; after?: string; pageAccessToken?: string } = {}
   ): Promise<PaginatedResponse<any>> {
-    let response = await this.axios.get(`/${pageId}/conversations`, {
+    let response = await this.axios.get(`/${safeSegment(pageId)}/conversations`, {
       params: {
         access_token: options.pageAccessToken || this.token,
         fields: 'id,snippet,updated_time,participants,message_count',
@@ -608,7 +627,7 @@ export class Client {
     conversationId: string,
     options: { limit?: number; after?: string; pageAccessToken?: string } = {}
   ): Promise<PaginatedResponse<any>> {
-    let response = await this.axios.get(`/${conversationId}/messages`, {
+    let response = await this.axios.get(`/${safeSegment(conversationId)}/messages`, {
       params: {
         access_token: options.pageAccessToken || this.token,
         fields: 'id,message,from,to,created_time',

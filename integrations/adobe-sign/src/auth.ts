@@ -1,5 +1,6 @@
 import { createAxios, SlateAuth } from 'slates';
 import { z } from 'zod';
+import { resolveAdobeSignApiBaseUrl } from './lib/base-url';
 import { adobeSignRequest, adobeSignServiceError } from './lib/errors';
 
 let scopes = [
@@ -122,8 +123,7 @@ function createAdobeSignOauth(name: string, key: string, shard: Shard) {
           headers: { Authorization: `Bearer ${data.access_token}` }
         })
       );
-      let apiBaseUrl =
-        baseUriResponse.data.apiAccessPoint || `https://api.${shard}.adobesign.com/`;
+      let apiBaseUrl = resolveAdobeSignApiBaseUrl(baseUriResponse.data.apiAccessPoint, shard);
 
       return {
         output: {
@@ -174,7 +174,7 @@ function createAdobeSignOauth(name: string, key: string, shard: Shard) {
     },
 
     getProfile: async (ctx: any) => {
-      let baseUrl = ctx.output.apiBaseUrl || `https://api.${shard}.adobesign.com/`;
+      let baseUrl = resolveAdobeSignApiBaseUrl(ctx.output.apiBaseUrl, shard);
       let ax = createAxios({ baseURL: baseUrl });
       let response = await adobeSignRequest('profile lookup', () =>
         ax.get('/api/rest/v6/users/me', {
@@ -217,8 +217,7 @@ function createAdobeSignIntegrationKey(name: string, key: string, shard: Shard) 
           headers: { Authorization: `Bearer ${ctx.input.integrationKey}` }
         })
       );
-      let apiBaseUrl =
-        baseUriResponse.data.apiAccessPoint || `https://api.${shard}.adobesign.com/`;
+      let apiBaseUrl = resolveAdobeSignApiBaseUrl(baseUriResponse.data.apiAccessPoint, shard);
       return {
         output: {
           token: ctx.input.integrationKey,
@@ -228,7 +227,7 @@ function createAdobeSignIntegrationKey(name: string, key: string, shard: Shard) 
       };
     },
     getProfile: async (ctx: any) => {
-      let baseUrl = ctx.output.apiBaseUrl || `https://api.${shard}.adobesign.com/`;
+      let baseUrl = resolveAdobeSignApiBaseUrl(ctx.output.apiBaseUrl, shard);
       let ax = createAxios({ baseURL: baseUrl });
       let response = await adobeSignRequest('profile lookup', () =>
         ax.get('/api/rest/v6/users/me', {

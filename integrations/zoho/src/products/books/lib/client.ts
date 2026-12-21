@@ -4,6 +4,7 @@ import {
   createAuthenticatedAxios,
   type createAxios
 } from 'slates';
+import { safeSegment } from '../../../lib/safe-segment';
 
 export let ZOHO_BOOKS_API_ORIGINS = {
   us: 'https://www.zohoapis.com',
@@ -79,6 +80,7 @@ export class Client {
           reason: 'zoho_books_api_error'
         }),
       baseURL: `${auth.apiDomain}/books/v3`,
+      allowAbsoluteUrls: false,
       headers: { Authorization: `Zoho-oauthtoken ${auth.token}` }
     });
     this.http.interceptors.response.use(verifyResponse);
@@ -96,7 +98,9 @@ export class Client {
   }
 
   async getContact(contactId: string) {
-    let resp = await this.http.get(`/contacts/${contactId}`, { params: this.params() });
+    let resp = await this.http.get(`/contacts/${safeSegment(contactId)}`, {
+      params: this.params()
+    });
     return resp.data;
   }
 
@@ -106,31 +110,35 @@ export class Client {
   }
 
   async updateContact(contactId: string, data: Record<string, any>) {
-    let resp = await this.http.put(`/contacts/${contactId}`, data, { params: this.params() });
+    let resp = await this.http.put(`/contacts/${safeSegment(contactId)}`, data, {
+      params: this.params()
+    });
     return resp.data;
   }
 
   async deleteContact(contactId: string) {
-    let resp = await this.http.delete(`/contacts/${contactId}`, { params: this.params() });
+    let resp = await this.http.delete(`/contacts/${safeSegment(contactId)}`, {
+      params: this.params()
+    });
     return resp.data;
   }
 
   async listContactPersons(contactId: string) {
-    let resp = await this.http.get(`/contacts/${contactId}/contactpersons`, {
+    let resp = await this.http.get(`/contacts/${safeSegment(contactId)}/contactpersons`, {
       params: this.params()
     });
     return resp.data;
   }
 
   async markContactActive(contactId: string) {
-    let resp = await this.http.post(`/contacts/${contactId}/active`, null, {
+    let resp = await this.http.post(`/contacts/${safeSegment(contactId)}/active`, null, {
       params: this.params()
     });
     return resp.data;
   }
 
   async markContactInactive(contactId: string) {
-    let resp = await this.http.post(`/contacts/${contactId}/inactive`, null, {
+    let resp = await this.http.post(`/contacts/${safeSegment(contactId)}/inactive`, null, {
       params: this.params()
     });
     return resp.data;
@@ -144,7 +152,9 @@ export class Client {
   }
 
   async getInvoice(invoiceId: string) {
-    let resp = await this.http.get(`/invoices/${invoiceId}`, { params: this.params() });
+    let resp = await this.http.get(`/invoices/${safeSegment(invoiceId)}`, {
+      params: this.params()
+    });
     return resp.data;
   }
 
@@ -154,54 +164,66 @@ export class Client {
   }
 
   async updateInvoice(invoiceId: string, data: Record<string, any>) {
-    let resp = await this.http.put(`/invoices/${invoiceId}`, data, { params: this.params() });
+    let resp = await this.http.put(`/invoices/${safeSegment(invoiceId)}`, data, {
+      params: this.params()
+    });
     return resp.data;
   }
 
   async deleteInvoice(invoiceId: string) {
-    let resp = await this.http.delete(`/invoices/${invoiceId}`, { params: this.params() });
+    let resp = await this.http.delete(`/invoices/${safeSegment(invoiceId)}`, {
+      params: this.params()
+    });
     return resp.data;
   }
 
   async markInvoiceSent(invoiceId: string) {
-    let resp = await this.http.post(`/invoices/${invoiceId}/status/sent`, null, {
+    let resp = await this.http.post(`/invoices/${safeSegment(invoiceId)}/status/sent`, null, {
       params: this.params()
     });
     return resp.data;
   }
 
   async markInvoiceVoid(invoiceId: string) {
-    let resp = await this.http.post(`/invoices/${invoiceId}/status/void`, null, {
+    let resp = await this.http.post(`/invoices/${safeSegment(invoiceId)}/status/void`, null, {
       params: this.params()
     });
     return resp.data;
   }
 
   async emailInvoice(invoiceId: string, emailData: Record<string, any>) {
-    let resp = await this.http.post(`/invoices/${invoiceId}/email`, emailData, {
+    let resp = await this.http.post(`/invoices/${safeSegment(invoiceId)}/email`, emailData, {
       params: this.params()
     });
     return resp.data;
   }
 
   async applyCreditsToInvoice(invoiceId: string, creditsData: Record<string, any>) {
-    let resp = await this.http.post(`/invoices/${invoiceId}/credits`, creditsData, {
-      params: this.params()
-    });
+    let resp = await this.http.post(
+      `/invoices/${safeSegment(invoiceId)}/credits`,
+      creditsData,
+      {
+        params: this.params()
+      }
+    );
     return resp.data;
   }
 
   async writeOffInvoice(invoiceId: string) {
-    let resp = await this.http.post(`/invoices/${invoiceId}/writeoff`, null, {
+    let resp = await this.http.post(`/invoices/${safeSegment(invoiceId)}/writeoff`, null, {
       params: this.params()
     });
     return resp.data;
   }
 
   async cancelWriteOff(invoiceId: string) {
-    let resp = await this.http.post(`/invoices/${invoiceId}/writeoff/cancel`, null, {
-      params: this.params()
-    });
+    let resp = await this.http.post(
+      `/invoices/${safeSegment(invoiceId)}/writeoff/cancel`,
+      null,
+      {
+        params: this.params()
+      }
+    );
     return resp.data;
   }
 
@@ -213,7 +235,9 @@ export class Client {
   }
 
   async getEstimate(estimateId: string) {
-    let resp = await this.http.get(`/estimates/${estimateId}`, { params: this.params() });
+    let resp = await this.http.get(`/estimates/${safeSegment(estimateId)}`, {
+      params: this.params()
+    });
     return resp.data;
   }
 
@@ -223,35 +247,49 @@ export class Client {
   }
 
   async updateEstimate(estimateId: string, data: Record<string, any>) {
-    let resp = await this.http.put(`/estimates/${estimateId}`, data, {
+    let resp = await this.http.put(`/estimates/${safeSegment(estimateId)}`, data, {
       params: this.params()
     });
     return resp.data;
   }
 
   async deleteEstimate(estimateId: string) {
-    let resp = await this.http.delete(`/estimates/${estimateId}`, { params: this.params() });
+    let resp = await this.http.delete(`/estimates/${safeSegment(estimateId)}`, {
+      params: this.params()
+    });
     return resp.data;
   }
 
   async markEstimateSent(estimateId: string) {
-    let resp = await this.http.post(`/estimates/${estimateId}/status/sent`, null, {
-      params: this.params()
-    });
+    let resp = await this.http.post(
+      `/estimates/${safeSegment(estimateId)}/status/sent`,
+      null,
+      {
+        params: this.params()
+      }
+    );
     return resp.data;
   }
 
   async markEstimateAccepted(estimateId: string) {
-    let resp = await this.http.post(`/estimates/${estimateId}/status/accepted`, null, {
-      params: this.params()
-    });
+    let resp = await this.http.post(
+      `/estimates/${safeSegment(estimateId)}/status/accepted`,
+      null,
+      {
+        params: this.params()
+      }
+    );
     return resp.data;
   }
 
   async markEstimateDeclined(estimateId: string) {
-    let resp = await this.http.post(`/estimates/${estimateId}/status/declined`, null, {
-      params: this.params()
-    });
+    let resp = await this.http.post(
+      `/estimates/${safeSegment(estimateId)}/status/declined`,
+      null,
+      {
+        params: this.params()
+      }
+    );
     return resp.data;
   }
 
@@ -273,7 +311,7 @@ export class Client {
   }
 
   async emailEstimate(estimateId: string, emailData: Record<string, any>) {
-    let resp = await this.http.post(`/estimates/${estimateId}/email`, emailData, {
+    let resp = await this.http.post(`/estimates/${safeSegment(estimateId)}/email`, emailData, {
       params: this.params()
     });
     return resp.data;
@@ -287,7 +325,9 @@ export class Client {
   }
 
   async getSalesOrder(salesOrderId: string) {
-    let resp = await this.http.get(`/salesorders/${salesOrderId}`, { params: this.params() });
+    let resp = await this.http.get(`/salesorders/${safeSegment(salesOrderId)}`, {
+      params: this.params()
+    });
     return resp.data;
   }
 
@@ -297,30 +337,38 @@ export class Client {
   }
 
   async updateSalesOrder(salesOrderId: string, data: Record<string, any>) {
-    let resp = await this.http.put(`/salesorders/${salesOrderId}`, data, {
+    let resp = await this.http.put(`/salesorders/${safeSegment(salesOrderId)}`, data, {
       params: this.params()
     });
     return resp.data;
   }
 
   async deleteSalesOrder(salesOrderId: string) {
-    let resp = await this.http.delete(`/salesorders/${salesOrderId}`, {
+    let resp = await this.http.delete(`/salesorders/${safeSegment(salesOrderId)}`, {
       params: this.params()
     });
     return resp.data;
   }
 
   async markSalesOrderOpen(salesOrderId: string) {
-    let resp = await this.http.post(`/salesorders/${salesOrderId}/status/open`, null, {
-      params: this.params()
-    });
+    let resp = await this.http.post(
+      `/salesorders/${safeSegment(salesOrderId)}/status/open`,
+      null,
+      {
+        params: this.params()
+      }
+    );
     return resp.data;
   }
 
   async markSalesOrderVoid(salesOrderId: string) {
-    let resp = await this.http.post(`/salesorders/${salesOrderId}/status/void`, null, {
-      params: this.params()
-    });
+    let resp = await this.http.post(
+      `/salesorders/${safeSegment(salesOrderId)}/status/void`,
+      null,
+      {
+        params: this.params()
+      }
+    );
     return resp.data;
   }
 
@@ -339,7 +387,7 @@ export class Client {
   }
 
   async getPurchaseOrder(purchaseOrderId: string) {
-    let resp = await this.http.get(`/purchaseorders/${purchaseOrderId}`, {
+    let resp = await this.http.get(`/purchaseorders/${safeSegment(purchaseOrderId)}`, {
       params: this.params()
     });
     return resp.data;
@@ -351,23 +399,27 @@ export class Client {
   }
 
   async updatePurchaseOrder(purchaseOrderId: string, data: Record<string, any>) {
-    let resp = await this.http.put(`/purchaseorders/${purchaseOrderId}`, data, {
+    let resp = await this.http.put(`/purchaseorders/${safeSegment(purchaseOrderId)}`, data, {
       params: this.params()
     });
     return resp.data;
   }
 
   async deletePurchaseOrder(purchaseOrderId: string) {
-    let resp = await this.http.delete(`/purchaseorders/${purchaseOrderId}`, {
+    let resp = await this.http.delete(`/purchaseorders/${safeSegment(purchaseOrderId)}`, {
       params: this.params()
     });
     return resp.data;
   }
 
   async markPurchaseOrderOpen(purchaseOrderId: string) {
-    let resp = await this.http.post(`/purchaseorders/${purchaseOrderId}/status/open`, null, {
-      params: this.params()
-    });
+    let resp = await this.http.post(
+      `/purchaseorders/${safeSegment(purchaseOrderId)}/status/open`,
+      null,
+      {
+        params: this.params()
+      }
+    );
     return resp.data;
   }
 
@@ -398,7 +450,7 @@ export class Client {
   }
 
   async getBill(billId: string) {
-    let resp = await this.http.get(`/bills/${billId}`, { params: this.params() });
+    let resp = await this.http.get(`/bills/${safeSegment(billId)}`, { params: this.params() });
     return resp.data;
   }
 
@@ -408,24 +460,28 @@ export class Client {
   }
 
   async updateBill(billId: string, data: Record<string, any>) {
-    let resp = await this.http.put(`/bills/${billId}`, data, { params: this.params() });
+    let resp = await this.http.put(`/bills/${safeSegment(billId)}`, data, {
+      params: this.params()
+    });
     return resp.data;
   }
 
   async deleteBill(billId: string) {
-    let resp = await this.http.delete(`/bills/${billId}`, { params: this.params() });
+    let resp = await this.http.delete(`/bills/${safeSegment(billId)}`, {
+      params: this.params()
+    });
     return resp.data;
   }
 
   async markBillOpen(billId: string) {
-    let resp = await this.http.post(`/bills/${billId}/status/open`, null, {
+    let resp = await this.http.post(`/bills/${safeSegment(billId)}/status/open`, null, {
       params: this.params()
     });
     return resp.data;
   }
 
   async markBillVoid(billId: string) {
-    let resp = await this.http.post(`/bills/${billId}/status/void`, null, {
+    let resp = await this.http.post(`/bills/${safeSegment(billId)}/status/void`, null, {
       params: this.params()
     });
     return resp.data;
@@ -439,7 +495,9 @@ export class Client {
   }
 
   async getExpense(expenseId: string) {
-    let resp = await this.http.get(`/expenses/${expenseId}`, { params: this.params() });
+    let resp = await this.http.get(`/expenses/${safeSegment(expenseId)}`, {
+      params: this.params()
+    });
     return resp.data;
   }
 
@@ -449,12 +507,16 @@ export class Client {
   }
 
   async updateExpense(expenseId: string, data: Record<string, any>) {
-    let resp = await this.http.put(`/expenses/${expenseId}`, data, { params: this.params() });
+    let resp = await this.http.put(`/expenses/${safeSegment(expenseId)}`, data, {
+      params: this.params()
+    });
     return resp.data;
   }
 
   async deleteExpense(expenseId: string) {
-    let resp = await this.http.delete(`/expenses/${expenseId}`, { params: this.params() });
+    let resp = await this.http.delete(`/expenses/${safeSegment(expenseId)}`, {
+      params: this.params()
+    });
     return resp.data;
   }
 
@@ -466,7 +528,7 @@ export class Client {
   }
 
   async getCustomerPayment(paymentId: string) {
-    let resp = await this.http.get(`/customerpayments/${paymentId}`, {
+    let resp = await this.http.get(`/customerpayments/${safeSegment(paymentId)}`, {
       params: this.params()
     });
     return resp.data;
@@ -478,14 +540,14 @@ export class Client {
   }
 
   async updateCustomerPayment(paymentId: string, data: Record<string, any>) {
-    let resp = await this.http.put(`/customerpayments/${paymentId}`, data, {
+    let resp = await this.http.put(`/customerpayments/${safeSegment(paymentId)}`, data, {
       params: this.params()
     });
     return resp.data;
   }
 
   async deleteCustomerPayment(paymentId: string) {
-    let resp = await this.http.delete(`/customerpayments/${paymentId}`, {
+    let resp = await this.http.delete(`/customerpayments/${safeSegment(paymentId)}`, {
       params: this.params()
     });
     return resp.data;
@@ -499,7 +561,9 @@ export class Client {
   }
 
   async getVendorPayment(paymentId: string) {
-    let resp = await this.http.get(`/vendorpayments/${paymentId}`, { params: this.params() });
+    let resp = await this.http.get(`/vendorpayments/${safeSegment(paymentId)}`, {
+      params: this.params()
+    });
     return resp.data;
   }
 
@@ -509,14 +573,14 @@ export class Client {
   }
 
   async updateVendorPayment(paymentId: string, data: Record<string, any>) {
-    let resp = await this.http.put(`/vendorpayments/${paymentId}`, data, {
+    let resp = await this.http.put(`/vendorpayments/${safeSegment(paymentId)}`, data, {
       params: this.params()
     });
     return resp.data;
   }
 
   async deleteVendorPayment(paymentId: string) {
-    let resp = await this.http.delete(`/vendorpayments/${paymentId}`, {
+    let resp = await this.http.delete(`/vendorpayments/${safeSegment(paymentId)}`, {
       params: this.params()
     });
     return resp.data;
@@ -530,7 +594,9 @@ export class Client {
   }
 
   async getCreditNote(creditNoteId: string) {
-    let resp = await this.http.get(`/creditnotes/${creditNoteId}`, { params: this.params() });
+    let resp = await this.http.get(`/creditnotes/${safeSegment(creditNoteId)}`, {
+      params: this.params()
+    });
     return resp.data;
   }
 
@@ -540,14 +606,14 @@ export class Client {
   }
 
   async updateCreditNote(creditNoteId: string, data: Record<string, any>) {
-    let resp = await this.http.put(`/creditnotes/${creditNoteId}`, data, {
+    let resp = await this.http.put(`/creditnotes/${safeSegment(creditNoteId)}`, data, {
       params: this.params()
     });
     return resp.data;
   }
 
   async deleteCreditNote(creditNoteId: string) {
-    let resp = await this.http.delete(`/creditnotes/${creditNoteId}`, {
+    let resp = await this.http.delete(`/creditnotes/${safeSegment(creditNoteId)}`, {
       params: this.params()
     });
     return resp.data;
@@ -558,7 +624,7 @@ export class Client {
     invoices: Array<{ invoice_id: string; amount_applied: number }>
   ) {
     let resp = await this.http.post(
-      `/creditnotes/${creditNoteId}/invoices`,
+      `/creditnotes/${safeSegment(creditNoteId)}/invoices`,
       { invoices },
       { params: this.params() }
     );
@@ -573,7 +639,7 @@ export class Client {
   }
 
   async getVendorCredit(vendorCreditId: string) {
-    let resp = await this.http.get(`/vendorcredits/${vendorCreditId}`, {
+    let resp = await this.http.get(`/vendorcredits/${safeSegment(vendorCreditId)}`, {
       params: this.params()
     });
     return resp.data;
@@ -585,14 +651,14 @@ export class Client {
   }
 
   async updateVendorCredit(vendorCreditId: string, data: Record<string, any>) {
-    let resp = await this.http.put(`/vendorcredits/${vendorCreditId}`, data, {
+    let resp = await this.http.put(`/vendorcredits/${safeSegment(vendorCreditId)}`, data, {
       params: this.params()
     });
     return resp.data;
   }
 
   async deleteVendorCredit(vendorCreditId: string) {
-    let resp = await this.http.delete(`/vendorcredits/${vendorCreditId}`, {
+    let resp = await this.http.delete(`/vendorcredits/${safeSegment(vendorCreditId)}`, {
       params: this.params()
     });
     return resp.data;
@@ -606,7 +672,9 @@ export class Client {
   }
 
   async getProject(projectId: string) {
-    let resp = await this.http.get(`/projects/${projectId}`, { params: this.params() });
+    let resp = await this.http.get(`/projects/${safeSegment(projectId)}`, {
+      params: this.params()
+    });
     return resp.data;
   }
 
@@ -616,12 +684,16 @@ export class Client {
   }
 
   async updateProject(projectId: string, data: Record<string, any>) {
-    let resp = await this.http.put(`/projects/${projectId}`, data, { params: this.params() });
+    let resp = await this.http.put(`/projects/${safeSegment(projectId)}`, data, {
+      params: this.params()
+    });
     return resp.data;
   }
 
   async deleteProject(projectId: string) {
-    let resp = await this.http.delete(`/projects/${projectId}`, { params: this.params() });
+    let resp = await this.http.delete(`/projects/${safeSegment(projectId)}`, {
+      params: this.params()
+    });
     return resp.data;
   }
 
@@ -633,7 +705,7 @@ export class Client {
   }
 
   async getTimeEntry(timeEntryId: string) {
-    let resp = await this.http.get(`/projects/timeentries/${timeEntryId}`, {
+    let resp = await this.http.get(`/projects/timeentries/${safeSegment(timeEntryId)}`, {
       params: this.params()
     });
     return resp.data;
@@ -645,23 +717,27 @@ export class Client {
   }
 
   async updateTimeEntry(timeEntryId: string, data: Record<string, any>) {
-    let resp = await this.http.put(`/projects/timeentries/${timeEntryId}`, data, {
+    let resp = await this.http.put(`/projects/timeentries/${safeSegment(timeEntryId)}`, data, {
       params: this.params()
     });
     return resp.data;
   }
 
   async deleteTimeEntry(timeEntryId: string) {
-    let resp = await this.http.delete(`/projects/timeentries/${timeEntryId}`, {
+    let resp = await this.http.delete(`/projects/timeentries/${safeSegment(timeEntryId)}`, {
       params: this.params()
     });
     return resp.data;
   }
 
   async startTimer(timeEntryId: string) {
-    let resp = await this.http.post(`/projects/timeentries/${timeEntryId}/timer/start`, null, {
-      params: this.params()
-    });
+    let resp = await this.http.post(
+      `/projects/timeentries/${safeSegment(timeEntryId)}/timer/start`,
+      null,
+      {
+        params: this.params()
+      }
+    );
     return resp.data;
   }
 
@@ -680,7 +756,7 @@ export class Client {
   }
 
   async getItem(itemId: string) {
-    let resp = await this.http.get(`/items/${itemId}`, { params: this.params() });
+    let resp = await this.http.get(`/items/${safeSegment(itemId)}`, { params: this.params() });
     return resp.data;
   }
 
@@ -690,24 +766,28 @@ export class Client {
   }
 
   async updateItem(itemId: string, data: Record<string, any>) {
-    let resp = await this.http.put(`/items/${itemId}`, data, { params: this.params() });
+    let resp = await this.http.put(`/items/${safeSegment(itemId)}`, data, {
+      params: this.params()
+    });
     return resp.data;
   }
 
   async deleteItem(itemId: string) {
-    let resp = await this.http.delete(`/items/${itemId}`, { params: this.params() });
+    let resp = await this.http.delete(`/items/${safeSegment(itemId)}`, {
+      params: this.params()
+    });
     return resp.data;
   }
 
   async markItemActive(itemId: string) {
-    let resp = await this.http.post(`/items/${itemId}/active`, null, {
+    let resp = await this.http.post(`/items/${safeSegment(itemId)}/active`, null, {
       params: this.params()
     });
     return resp.data;
   }
 
   async markItemInactive(itemId: string) {
-    let resp = await this.http.post(`/items/${itemId}/inactive`, null, {
+    let resp = await this.http.post(`/items/${safeSegment(itemId)}/inactive`, null, {
       params: this.params()
     });
     return resp.data;
@@ -721,7 +801,9 @@ export class Client {
   }
 
   async getBankAccount(accountId: string) {
-    let resp = await this.http.get(`/bankaccounts/${accountId}`, { params: this.params() });
+    let resp = await this.http.get(`/bankaccounts/${safeSegment(accountId)}`, {
+      params: this.params()
+    });
     return resp.data;
   }
 
@@ -731,7 +813,7 @@ export class Client {
   }
 
   async getBankTransaction(transactionId: string) {
-    let resp = await this.http.get(`/banktransactions/${transactionId}`, {
+    let resp = await this.http.get(`/banktransactions/${safeSegment(transactionId)}`, {
       params: this.params()
     });
     return resp.data;
@@ -743,16 +825,24 @@ export class Client {
   }
 
   async matchBankTransaction(transactionId: string, data: Record<string, any>) {
-    let resp = await this.http.post(`/banktransactions/${transactionId}/match`, data, {
-      params: this.params()
-    });
+    let resp = await this.http.post(
+      `/banktransactions/${safeSegment(transactionId)}/match`,
+      data,
+      {
+        params: this.params()
+      }
+    );
     return resp.data;
   }
 
   async unmatchBankTransaction(transactionId: string) {
-    let resp = await this.http.post(`/banktransactions/${transactionId}/unmatch`, null, {
-      params: this.params()
-    });
+    let resp = await this.http.post(
+      `/banktransactions/${safeSegment(transactionId)}/unmatch`,
+      null,
+      {
+        params: this.params()
+      }
+    );
     return resp.data;
   }
 
@@ -764,7 +854,9 @@ export class Client {
   }
 
   async getChartOfAccount(accountId: string) {
-    let resp = await this.http.get(`/chartofaccounts/${accountId}`, { params: this.params() });
+    let resp = await this.http.get(`/chartofaccounts/${safeSegment(accountId)}`, {
+      params: this.params()
+    });
     return resp.data;
   }
 
@@ -774,14 +866,14 @@ export class Client {
   }
 
   async updateChartOfAccount(accountId: string, data: Record<string, any>) {
-    let resp = await this.http.put(`/chartofaccounts/${accountId}`, data, {
+    let resp = await this.http.put(`/chartofaccounts/${safeSegment(accountId)}`, data, {
       params: this.params()
     });
     return resp.data;
   }
 
   async deleteChartOfAccount(accountId: string) {
-    let resp = await this.http.delete(`/chartofaccounts/${accountId}`, {
+    let resp = await this.http.delete(`/chartofaccounts/${safeSegment(accountId)}`, {
       params: this.params()
     });
     return resp.data;
@@ -795,7 +887,9 @@ export class Client {
   }
 
   async getJournal(journalId: string) {
-    let resp = await this.http.get(`/journals/${journalId}`, { params: this.params() });
+    let resp = await this.http.get(`/journals/${safeSegment(journalId)}`, {
+      params: this.params()
+    });
     return resp.data;
   }
 
@@ -805,12 +899,16 @@ export class Client {
   }
 
   async updateJournal(journalId: string, data: Record<string, any>) {
-    let resp = await this.http.put(`/journals/${journalId}`, data, { params: this.params() });
+    let resp = await this.http.put(`/journals/${safeSegment(journalId)}`, data, {
+      params: this.params()
+    });
     return resp.data;
   }
 
   async deleteJournal(journalId: string) {
-    let resp = await this.http.delete(`/journals/${journalId}`, { params: this.params() });
+    let resp = await this.http.delete(`/journals/${safeSegment(journalId)}`, {
+      params: this.params()
+    });
     return resp.data;
   }
 
@@ -822,7 +920,9 @@ export class Client {
   }
 
   async getTax(taxId: string) {
-    let resp = await this.http.get(`/settings/taxes/${taxId}`, { params: this.params() });
+    let resp = await this.http.get(`/settings/taxes/${safeSegment(taxId)}`, {
+      params: this.params()
+    });
     return resp.data;
   }
 
@@ -832,14 +932,16 @@ export class Client {
   }
 
   async updateTax(taxId: string, data: Record<string, any>) {
-    let resp = await this.http.put(`/settings/taxes/${taxId}`, data, {
+    let resp = await this.http.put(`/settings/taxes/${safeSegment(taxId)}`, data, {
       params: this.params()
     });
     return resp.data;
   }
 
   async deleteTax(taxId: string) {
-    let resp = await this.http.delete(`/settings/taxes/${taxId}`, { params: this.params() });
+    let resp = await this.http.delete(`/settings/taxes/${safeSegment(taxId)}`, {
+      params: this.params()
+    });
     return resp.data;
   }
 
@@ -863,7 +965,7 @@ export class Client {
   }
 
   async getOrganization(organizationId: string) {
-    let resp = await this.http.get(`/organizations/${organizationId}`, {
+    let resp = await this.http.get(`/organizations/${safeSegment(organizationId)}`, {
       params: this.params()
     });
     return resp.data;
@@ -877,7 +979,7 @@ export class Client {
   }
 
   async getRecurringInvoice(recurringInvoiceId: string) {
-    let resp = await this.http.get(`/recurringinvoices/${recurringInvoiceId}`, {
+    let resp = await this.http.get(`/recurringinvoices/${safeSegment(recurringInvoiceId)}`, {
       params: this.params()
     });
     return resp.data;
@@ -889,16 +991,23 @@ export class Client {
   }
 
   async updateRecurringInvoice(recurringInvoiceId: string, data: Record<string, any>) {
-    let resp = await this.http.put(`/recurringinvoices/${recurringInvoiceId}`, data, {
-      params: this.params()
-    });
+    let resp = await this.http.put(
+      `/recurringinvoices/${safeSegment(recurringInvoiceId)}`,
+      data,
+      {
+        params: this.params()
+      }
+    );
     return resp.data;
   }
 
   async deleteRecurringInvoice(recurringInvoiceId: string) {
-    let resp = await this.http.delete(`/recurringinvoices/${recurringInvoiceId}`, {
-      params: this.params()
-    });
+    let resp = await this.http.delete(
+      `/recurringinvoices/${safeSegment(recurringInvoiceId)}`,
+      {
+        params: this.params()
+      }
+    );
     return resp.data;
   }
 }

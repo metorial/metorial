@@ -324,7 +324,9 @@ export class Client {
 
   async deleteTemplate(templateIdOrVersionId: string): Promise<void> {
     let url = this.getDownloadDetails('template', templateIdOrVersionId).url;
-    await this.request('delete template', () => this.axios.delete(url));
+    await this.request('delete template', () =>
+      this.axios.delete(url, { allowAbsoluteUrls: true })
+    );
   }
 
   async updateTemplate(
@@ -337,7 +339,9 @@ export class Client {
       throw createApiServiceError('Provide at least one template metadata field to update.');
     }
     let url = this.getDownloadDetails('template', templateIdOrVersionId).url;
-    await this.request('update template', () => this.axios.patch(url, body));
+    await this.request('update template', () =>
+      this.axios.patch(url, body, { allowAbsoluteUrls: true })
+    );
   }
 
   async listTemplates(params: ListTemplatesParams = {}): Promise<ListTemplatesResponse> {

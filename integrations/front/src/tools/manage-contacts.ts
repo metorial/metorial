@@ -2,6 +2,7 @@ import { SlateTool } from 'slates';
 import { z } from 'zod';
 import { Client } from '../lib/client';
 import { frontServiceError } from '../lib/errors';
+import { getFrontNextPageToken } from '../lib/pagination';
 import { spec } from '../spec';
 
 let contactOutputSchema = z.object({
@@ -75,7 +76,7 @@ export let listContacts = SlateTool.create(spec, {
     }));
 
     return {
-      output: { contacts, nextPageToken: result._pagination?.next || undefined },
+      output: { contacts, nextPageToken: getFrontNextPageToken(result._pagination) },
       message: `Found **${contacts.length}** contacts${ctx.input.query ? ` matching "${ctx.input.query}"` : ''}.`
     };
   });

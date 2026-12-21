@@ -59,6 +59,7 @@ export let auth = SlateAuth.create()
         'https://www.eventbrite.com/oauth/token',
         params.toString(),
         {
+          allowAbsoluteUrls: true,
           headers: {
             'Content-Type': 'application/x-www-form-urlencoded'
           }

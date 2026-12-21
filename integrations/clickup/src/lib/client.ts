@@ -1,7 +1,26 @@
 import { createAxios } from 'slates';
-import { clickupApiError } from './errors';
+import { clickupApiError, clickupServiceError } from './errors';
 
-let encodePathSegment = (value: string) => encodeURIComponent(value);
+let safeSegment = (value: string | number) => {
+  let segment = String(value);
+  if (
+    !segment ||
+    segment === '.' ||
+    segment === '..' ||
+    /[/\\]/.test(segment) ||
+    /\p{Cc}/u.test(segment)
+  ) {
+    throw clickupServiceError(`Invalid path segment: ${JSON.stringify(segment)}`);
+  }
+  return encodeURIComponent(segment);
+};
+
+let safeTagSegment = (value: string) => {
+  if (!value || value === '.' || value === '..' || /\\/.test(value) || /\p{Cc}/u.test(value)) {
+    throw clickupServiceError(`Invalid tag name: ${JSON.stringify(value)}`);
+  }
+  return encodeURIComponent(value);
+};
 
 type ClickUpAuth = {
   token: string;
@@ -54,14 +73,14 @@ export class ClickUpClient {
   // ── Spaces ──
 
   async getSpaces(teamId: string, archived?: boolean) {
-    let response = await this.axios.get(`/team/${teamId}/space`, {
+    let response = await this.axios.get(`/team/${safeSegment(teamId)}/space`, {
       params: { archived: archived ?? false }
     });
     return response.data.spaces as any[];
   }
 
   async getSpace(spaceId: string) {
-    let response = await this.axios.get(`/space/${spaceId}`);
+    let response = await this.axios.get(`/space/${safeSegment(spaceId)}`);
     return response.data as any;
   }
 
@@ -69,7 +88,7 @@ export class ClickUpClient {
     teamId: string,
     data: { name: string; multipleAssignees?: boolean; features?: Record<string, any> }
   ) {
-    let response = await this.axios.post(`/team/${teamId}/space`, data);
+    let response = await this.axios.post(`/team/${safeSegment(teamId)}/space`, data);
     return response.data as any;
   }
 
@@ -84,60 +103,60 @@ export class ClickUpClient {
       features?: Record<string, any>;
     }
   ) {
-    let response = await this.axios.put(`/space/${spaceId}`, data);
+    let response = await this.axios.put(`/space/${safeSegment(spaceId)}`, data);
     return response.data as any;
   }
 
   async deleteSpace(spaceId: string) {
-    await this.axios.delete(`/space/${spaceId}`);
+    await this.axios.delete(`/space/${safeSegment(spaceId)}`);
   }
 
   // ── Folders ──
 
   async getFolders(spaceId: string, archived?: boolean) {
-    let response = await this.axios.get(`/space/${spaceId}/folder`, {
+    let response = await this.axios.get(`/space/${safeSegment(spaceId)}/folder`, {
       params: { archived: archived ?? false }
     });
     return response.data.folders as any[];
   }
 
   async getFolder(folderId: string) {
-    let response = await this.axios.get(`/folder/${folderId}`);
+    let response = await this.axios.get(`/folder/${safeSegment(folderId)}`);
     return response.data as any;
   }
 
   async createFolder(spaceId: string, data: { name: string }) {
-    let response = await this.axios.post(`/space/${spaceId}/folder`, data);
+    let response = await this.axios.post(`/space/${safeSegment(spaceId)}/folder`, data);
     return response.data as any;
   }
 
   async updateFolder(folderId: string, data: { name?: string }) {
-    let response = await this.axios.put(`/folder/${folderId}`, data);
+    let response = await this.axios.put(`/folder/${safeSegment(folderId)}`, data);
     return response.data as any;
   }
 
   async deleteFolder(folderId: string) {
-    await this.axios.delete(`/folder/${folderId}`);
+    await this.axios.delete(`/folder/${safeSegment(folderId)}`);
   }
 
   // ── Lists ──
 
   async getLists(folderId: string, archived?: boolean) {
-    let response = await this.axios.get(`/folder/${folderId}/list`, {
+    let response = await this.axios.get(`/folder/${safeSegment(folderId)}/list`, {
       params: { archived: archived ?? false }
     });
     return response.data.lists as any[];
   }
 
   async getFolderlessLists(spaceId: string, archived?: boolean) {
-    let response = await this.axios.get(`/space/${spaceId}/list`, {
+    let response = await this.axios.get(`/space/${safeSegment(spaceId)}/list`, {
       params: { archived: archived ?? false }
     });
     return response.data.lists as any[];
   }
 
   async getList(listId: string) {
-    let response = await this.axios.get(`/list/${listId}`);
+    let response = await this.axios.get(`/list/${safeSegment(listId)}`);
     return response.data as any;
   }
 
@@ -152,7 +171,7 @@ export class ClickUpClient {
       status?: string;
     }
   ) {
-    let response = await this.axios.post(`/folder/${folderId}/list`, data);
+    let response = await this.axios.post(`/folder/${safeSegment(folderId)}/list`, data);
     return response.data as any;
   }
 
@@ -167,7 +186,7 @@ export class ClickUpClient {
       status?: string;
     }
   ) {
-    let response = await this.axios.post(`/space/${spaceId}/list`, data);
+    let response = await this.axios.post(`/space/${safeSegment(spaceId)}/list`, data);
     return response.data as any;
   }
 
@@ -183,12 +202,12 @@ export class ClickUpClient {
       unsetStatus?: boolean;
     }
   ) {
-    let response = await this.axios.put(`/list/${listId}`, data);
+    let response = await this.axios.put(`/list/${safeSegment(listId)}`, data);
     return response.data as any;
   }
 
   async deleteList(listId: string) {
-    await this.axios.delete(`/list/${listId}`);
+    await this.axios.delete(`/list/${safeSegment(listId)}`);
   }
 
   // ── Tasks ──
@@ -213,7 +232,7 @@ export class ClickUpClient {
       dateUpdatedLt?: number;
     }
   ) {
-    let response = await this.axios.get(`/list/${listId}/task`, {
+    let response = await this.axios.get(`/list/${safeSegment(listId)}/task`, {
       params: {
         archived: params?.archived,
         page: params?.page,
@@ -236,7 +255,7 @@ export class ClickUpClient {
   }
 
   async getTask(taskId: string, params?: { includeSubtasks?: boolean }) {
-    let response = await this.axios.get(`/task/${taskId}`, {
+    let response = await this.axios.get(`/task/${safeSegment(taskId)}`, {
       params: { include_subtasks: params?.includeSubtasks }
     });
     return response.data as any;
@@ -263,7 +282,7 @@ export class ClickUpClient {
       customFields?: { id: string; value: any }[];
     }
   ) {
-    let response = await this.axios.post(`/list/${listId}/task`, {
+    let response = await this.axios.post(`/list/${safeSegment(listId)}/task`, {
       name: data.name,
       description: data.description,
       assignees: data.assignees,
@@ -301,7 +320,7 @@ export class ClickUpClient {
       archived?: boolean;
     }
   ) {
-    let response = await this.axios.put(`/task/${taskId}`, {
+    let response = await this.axios.put(`/task/${safeSegment(taskId)}`, {
       name: data.name,
       description: data.description,
       assignees: data.assignees,
@@ -319,7 +338,7 @@ export class ClickUpClient {
   }
 
   async deleteTask(taskId: string) {
-    await this.axios.delete(`/task/${taskId}`);
+    await this.axios.delete(`/task/${safeSegment(taskId)}`);
   }
 
   // ── Task Search ──
@@ -347,7 +366,7 @@ export class ClickUpClient {
       includeMarkdownDescription?: boolean;
     }
   ) {
-    let response = await this.axios.get(`/team/${teamId}/task`, {
+    let response = await this.axios.get(`/team/${safeSegment(teamId)}/task`, {
       params: {
         page: params?.page,
         order_by: params?.orderBy,
@@ -375,7 +394,7 @@ export class ClickUpClient {
   // ── Comments ──
 
   async getTaskComments(taskId: string, params?: { start?: number; startId?: string }) {
-    let response = await this.axios.get(`/task/${taskId}/comment`, {
+    let response = await this.axios.get(`/task/${safeSegment(taskId)}/comment`, {
       params: { start: params?.start, start_id: params?.startId }
     });
     return response.data.comments as any[];
@@ -385,7 +404,7 @@ export class ClickUpClient {
     taskId: string,
     data: { commentText: string; assignee?: number; notifyAll?: boolean }
   ) {
-    let response = await this.axios.post(`/task/${taskId}/comment`, {
+    let response = await this.axios.post(`/task/${safeSegment(taskId)}/comment`, {
       comment_text: data.commentText,
       assignee: data.assignee,
       notify_all: data.notifyAll ?? true
@@ -397,7 +416,7 @@ export class ClickUpClient {
     commentId: string,
     data: { commentText: string; assignee?: number; resolved?: boolean }
   ) {
-    let response = await this.axios.put(`/comment/${commentId}`, {
+    let response = await this.axios.put(`/comment/${safeSegment(commentId)}`, {
       comment_text: data.commentText,
       assignee: data.assignee,
       resolved: data.resolved
@@ -406,29 +425,32 @@ export class ClickUpClient {
   }
 
   async deleteComment(commentId: string) {
-    await this.axios.delete(`/comment/${commentId}`);
+    await this.axios.delete(`/comment/${safeSegment(commentId)}`);
   }
 
   // ── Custom Fields ──
 
   async getAccessibleCustomFields(listId: string) {
-    let response = await this.axios.get(`/list/${listId}/field`);
+    let response = await this.axios.get(`/list/${safeSegment(listId)}/field`);
     return response.data.fields as any[];
   }
 
   async setCustomFieldValue(taskId: string, fieldId: string, value: any) {
-    let response = await this.axios.post(`/task/${taskId}/field/${fieldId}`, { value });
+    let response = await this.axios.post(
+      `/task/${safeSegment(taskId)}/field/${safeSegment(fieldId)}`,
+      { value }
+    );
     return response.data as any;
   }
 
   async removeCustomFieldValue(taskId: string, fieldId: string) {
-    await this.axios.delete(`/task/${taskId}/field/${fieldId}`);
+    await this.axios.delete(`/task/${safeSegment(taskId)}/field/${safeSegment(fieldId)}`);
   }
 
   // ── Tags ──
 
   async getSpaceTags(spaceId: string) {
-    let response = await this.axios.get(`/space/${spaceId}/tag`);
+    let response = await this.axios.get(`/space/${safeSegment(spaceId)}/tag`);
     return response.data.tags as any[];
   }
 
@@ -436,7 +458,7 @@ export class ClickUpClient {
     spaceId: string,
     tag: { name: string; tagFg?: string; tagBg?: string }
   ) {
-    let response = await this.axios.post(`/space/${spaceId}/tag`, {
+    let response = await this.axios.post(`/space/${safeSegment(spaceId)}/tag`, {
       tag: {
         name: tag.name,
         tag_fg: tag.tagFg,
@@ -452,7 +474,7 @@ export class ClickUpClient {
     tag: { name?: string; tagFg?: string; tagBg?: string }
   ) {
     let response = await this.axios.put(
-      `/space/${spaceId}/tag/${encodePathSegment(tagName)}`,
+      `/space/${safeSegment(spaceId)}/tag/${safeTagSegment(tagName)}`,
       {
         tag: {
           name: tag.name,
@@ -465,16 +487,18 @@ export class ClickUpClient {
   }
 
   async deleteSpaceTag(spaceId: string, tagName: string) {
-    await this.axios.delete(`/space/${spaceId}/tag/${encodePathSegment(tagName)}`);
+    await this.axios.delete(`/space/${safeSegment(spaceId)}/tag/${safeTagSegment(tagName)}`);
   }
 
   async addTagToTask(taskId: string, tagName: string) {
-    let response = await this.axios.post(`/task/${taskId}/tag/${encodePathSegment(tagName)}`);
+    let response = await this.axios.post(
+      `/task/${safeSegment(taskId)}/tag/${safeTagSegment(tagName)}`
+    );
     return response.data as any;
   }
 
   async removeTagFromTask(taskId: string, tagName: string) {
-    await this.axios.delete(`/task/${taskId}/tag/${encodePathSegment(tagName)}`);
+    await this.axios.delete(`/task/${safeSegment(taskId)}/tag/${safeTagSegment(tagName)}`);
   }
 
   // ── Time Tracking ──
@@ -491,7 +515,7 @@ export class ClickUpClient {
       taskId?: string;
     }
   ) {
-    let response = await this.axios.get(`/team/${teamId}/time_entries`, {
+    let response = await this.axios.get(`/team/${safeSegment(teamId)}/time_entries`, {
       params: {
         start_date: params?.startDate,
         end_date: params?.endDate,
@@ -518,7 +542,7 @@ export class ClickUpClient {
       billable?: boolean;
     }
   ) {
-    let response = await this.axios.post(`/team/${teamId}/time_entries`, {
+    let response = await this.axios.post(`/team/${safeSegment(teamId)}/time_entries`, {
       tid: data.taskId,
       description: data.description,
       start: data.start,
@@ -531,7 +555,9 @@ export class ClickUpClient {
   }
 
   async deleteTimeEntry(teamId: string, timerId: string) {
-    let response = await this.axios.delete(`/team/${teamId}/time_entries/${timerId}`);
+    let response = await this.axios.delete(
+      `/team/${safeSegment(teamId)}/time_entries/${safeSegment(timerId)}`
+    );
     return response.data as any;
   }
 
@@ -549,16 +575,19 @@ export class ClickUpClient {
       billable?: boolean;
     }
   ) {
-    let response = await this.axios.put(`/team/${teamId}/time_entries/${timerId}`, {
-      tid: data.taskId,
-      description: data.description,
-      start: data.start,
-      end: data.end,
-      duration: data.duration,
-      assignee: data.assignee,
-      tags: data.tags,
-      billable: data.billable
-    });
+    let response = await this.axios.put(
+      `/team/${safeSegment(teamId)}/time_entries/${safeSegment(timerId)}`,
+      {
+        tid: data.taskId,
+        description: data.description,
+        start: data.start,
+        end: data.end,
+        duration: data.duration,
+        assignee: data.assignee,
+        tags: data.tags,
+        billable: data.billable
+      }
+    );
     return response.data.data as any;
   }
 
@@ -566,7 +595,7 @@ export class ClickUpClient {
     teamId: string,
     data: { taskId?: string; description?: string; billable?: boolean }
   ) {
-    let response = await this.axios.post(`/team/${teamId}/time_entries/start`, {
+    let response = await this.axios.post(`/team/${safeSegment(teamId)}/time_entries/start`, {
       tid: data.taskId,
       description: data.description,
       billable: data.billable
@@ -575,12 +604,12 @@ export class ClickUpClient {
   }
 
   async stopTimer(teamId: string) {
-    let response = await this.axios.post(`/team/${teamId}/time_entries/stop`);
+    let response = await this.axios.post(`/team/${safeSegment(teamId)}/time_entries/stop`);
     return response.data.data as any;
   }
 
   async getRunningTimer(teamId: string, assignee?: string) {
-    let response = await this.axios.get(`/team/${teamId}/time_entries/current`, {
+    let response = await this.axios.get(`/team/${safeSegment(teamId)}/time_entries/current`, {
       params: { assignee }
     });
     return response.data.data as any;
@@ -589,14 +618,14 @@ export class ClickUpClient {
   // ── Goals ──
 
   async getGoals(teamId: string, includeCompleted?: boolean) {
-    let response = await this.axios.get(`/team/${teamId}/goal`, {
+    let response = await this.axios.get(`/team/${safeSegment(teamId)}/goal`, {
       params: { include_completed: includeCompleted }
     });
     return response.data.goals as any[];
   }
 
   async getGoal(goalId: string) {
-    let response = await this.axios.get(`/goal/${goalId}`);
+    let response = await this.axios.get(`/goal/${safeSegment(goalId)}`);
     return response.data.goal as any;
   }
 
@@ -611,7 +640,7 @@ export class ClickUpClient {
       color?: string;
     }
   ) {
-    let response = await this.axios.post(`/team/${teamId}/goal`, data);
+    let response = await this.axios.post(`/team/${safeSegment(teamId)}/goal`, data);
     return response.data.goal as any;
   }
 
@@ -626,12 +655,12 @@ export class ClickUpClient {
       remOwners?: number[];
     }
   ) {
-    let response = await this.axios.put(`/goal/${goalId}`, data);
+    let response = await this.axios.put(`/goal/${safeSegment(goalId)}`, data);
     return response.data.goal as any;
   }
 
   async deleteGoal(goalId: string) {
-    await this.axios.delete(`/goal/${goalId}`);
+    await this.axios.delete(`/goal/${safeSegment(goalId)}`);
   }
 
   async createKeyResult(
@@ -647,7 +676,7 @@ export class ClickUpClient {
       listIds?: string[];
     }
   ) {
-    let response = await this.axios.post(`/goal/${goalId}/key_result`, {
+    let response = await this.axios.post(`/goal/${safeSegment(goalId)}/key_result`, {
       name: data.name,
       owners: data.owners,
       type: data.type,
@@ -667,7 +696,7 @@ export class ClickUpClient {
       note?: string;
     }
   ) {
-    let response = await this.axios.put(`/key_result/${keyResultId}`, {
+    let response = await this.axios.put(`/key_result/${safeSegment(keyResultId)}`, {
       steps_current: data.stepsCurrent,
       note: data.note
     });
@@ -675,33 +704,33 @@ export class ClickUpClient {
   }
 
   async deleteKeyResult(keyResultId: string) {
-    await this.axios.delete(`/key_result/${keyResultId}`);
+    await this.axios.delete(`/key_result/${safeSegment(keyResultId)}`);
   }
 
   // ── Views ──
 
   async getSpaceViews(spaceId: string) {
-    let response = await this.axios.get(`/space/${spaceId}/view`);
+    let response = await this.axios.get(`/space/${safeSegment(spaceId)}/view`);
     return response.data.views as any[];
   }
 
   async getFolderViews(folderId: string) {
-    let response = await this.axios.get(`/folder/${folderId}/view`);
+    let response = await this.axios.get(`/folder/${safeSegment(folderId)}/view`);
     return response.data.views as any[];
   }
 
   async getListViews(listId: string) {
-    let response = await this.axios.get(`/list/${listId}/view`);
+    let response = await this.axios.get(`/list/${safeSegment(listId)}/view`);
     return response.data.views as any[];
   }
 
   async getView(viewId: string) {
-    let response = await this.axios.get(`/view/${viewId}`);
+    let response = await this.axios.get(`/view/${safeSegment(viewId)}`);
     return response.data.view as any;
   }
 
   async getViewTasks(viewId: string, page?: number) {
-    let response = await this.axios.get(`/view/${viewId}/task`, {
+    let response = await this.axios.get(`/view/${safeSegment(viewId)}/task`, {
       params: { page: page ?? 0 }
     });
     return response.data as { tasks: any[]; last_page: boolean };
@@ -710,24 +739,24 @@ export class ClickUpClient {
   // ── Members ──
 
   async getWorkspaceMembers(teamId: string) {
-    let response = await this.axios.get(`/team/${teamId}`);
+    let response = await this.axios.get(`/team/${safeSegment(teamId)}`);
     return (response.data.team?.members as any[]) ?? [];
   }
 
   async getListMembers(listId: string) {
-    let response = await this.axios.get(`/list/${listId}/member`);
+    let response = await this.axios.get(`/list/${safeSegment(listId)}/member`);
     return response.data.members as any[];
   }
 
   async getTaskMembers(taskId: string) {
-    let response = await this.axios.get(`/task/${taskId}/member`);
+    let response = await this.axios.get(`/task/${safeSegment(taskId)}/member`);
     return response.data.members as any[];
   }
 
   // ── Webhooks ──
 
   async getWebhooks(teamId: string) {
-    let response = await this.axios.get(`/team/${teamId}/webhook`);
+    let response = await this.axios.get(`/team/${safeSegment(teamId)}/webhook`);
     return response.data.webhooks as any[];
   }
 
@@ -751,7 +780,7 @@ export class ClickUpClient {
     if (data.listId) body.list_id = data.listId;
     if (data.taskId) body.task_id = data.taskId;
 
-    let response = await this.axios.post(`/team/${teamId}/webhook`, body);
+    let response = await this.axios.post(`/team/${safeSegment(teamId)}/webhook`, body);
     return response.data as any;
   }
 
@@ -763,12 +792,12 @@ export class ClickUpClient {
       status?: 'active' | 'inactive';
     }
   ) {
-    let response = await this.axios.put(`/webhook/${webhookId}`, data);
+    let response = await this.axios.put(`/webhook/${safeSegment(webhookId)}`, data);
     return response.data as any;
   }
 
   async deleteWebhook(webhookId: string) {
-    await this.axios.delete(`/webhook/${webhookId}`);
+    await this.axios.delete(`/webhook/${safeSegment(webhookId)}`);
   }
 
   // ── User ──
@@ -781,20 +810,23 @@ export class ClickUpClient {
   // ── Task Checklists ──
 
   async createChecklist(taskId: string, name: string) {
-    let response = await this.axios.post(`/task/${taskId}/checklist`, { name });
+    let response = await this.axios.post(`/task/${safeSegment(taskId)}/checklist`, { name });
     return response.data.checklist as any;
   }
 
   async updateChecklist(checklistId: string, data: { name?: string; position?: number }) {
-    let response = await this.axios.put(`/checklist/${checklistId}`, data);
+    let response = await this.axios.put(`/checklist/${safeSegment(checklistId)}`, data);
     return response.data as any;
   }
 
   async createChecklistItem(checklistId: string, name: string, assignee?: number) {
-    let response = await this.axios.post(`/checklist/${checklistId}/checklist_item`, {
-      name,
-      assignee
-    });
+    let response = await this.axios.post(
+      `/checklist/${safeSegment(checklistId)}/checklist_item`,
+      {
+        name,
+        assignee
+      }
+    );
     return response.data.checklist as any;
   }
 
@@ -809,17 +841,19 @@ export class ClickUpClient {
     }
   ) {
     let response = await this.axios.put(
-      `/checklist/${checklistId}/checklist_item/${checklistItemId}`,
+      `/checklist/${safeSegment(checklistId)}/checklist_item/${safeSegment(checklistItemId)}`,
       data
     );
     return response.data.checklist as any;
   }
 
   async deleteChecklistItem(checklistId: string, checklistItemId: string) {
-    await this.axios.delete(`/checklist/${checklistId}/checklist_item/${checklistItemId}`);
+    await this.axios.delete(
+      `/checklist/${safeSegment(checklistId)}/checklist_item/${safeSegment(checklistItemId)}`
+    );
   }
 
   async deleteChecklist(checklistId: string) {
-    await this.axios.delete(`/checklist/${checklistId}`);
+    await this.axios.delete(`/checklist/${safeSegment(checklistId)}`);
   }
 }

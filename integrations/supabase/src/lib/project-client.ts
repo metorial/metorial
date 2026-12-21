@@ -1,20 +1,46 @@
-import { createAxios } from 'slates';
-import { supabaseApiError } from './errors';
+import { createApiServiceError, createAxios } from 'slates';
+import { assertValidProjectRef, encodePathSegment, supabaseApiError } from './errors';
+
+let hasControlChars = (value: string): boolean => {
+  for (let i = 0; i < value.length; i++) {
+    let code = value.charCodeAt(i);
+    if (code <= 0x1f || code === 0x7f) return true;
+  }
+  return false;
+};
+
+let encodeStoragePath = (path: string) => {
+  if (typeof path !== 'string' || path === '' || path.startsWith('//')) {
+    throw createApiServiceError('Storage path is invalid.');
+  }
+
+  if (hasControlChars(path)) {
+    throw createApiServiceError('Storage path cannot contain control characters.');
+  }
+
+  let segments = path.replace(/^\//, '').split('/');
+  if (segments.some(segment => segment === '' || segment === '.' || segment === '..')) {
+    throw createApiServiceError(
+      'Storage path cannot contain empty, "." or ".." segments (check for doubled or trailing slashes).'
+    );
+  }
+
+  return segments.map(segment => encodeURIComponent(segment)).join('/');
+};
 
 let storagePath = (bucketId: string, path: string) =>
-  `/storage/v1/object/${encodeURIComponent(bucketId)}/${path
-    .split('/')
-    .map(part => encodeURIComponent(part))
-    .join('/')}`;
+  `/storage/v1/object/${encodePathSegment(bucketId, 'bucketId')}/${encodeStoragePath(path)}`;
 
 export class ProjectClient {
   private http: ReturnType<typeof createAxios>;
   private projectRef: string;
 
   constructor(projectRef: string, apiKey: string) {
+    assertValidProjectRef(projectRef);
     this.projectRef = projectRef;
     this.http = createAxios({
       baseURL: `https://${projectRef}.supabase.co`,
+      allowAbsoluteUrls: false,
       headers: {
         apikey: apiKey,
         Authorization: `Bearer ${apiKey}`
@@ -57,7 +83,7 @@ export class ProjectClient {
       headers['Accept-Profile'] = params.schema;
     }
 
-    let response = await this.http.get(`/rest/v1/${table}`, {
+    let response = await this.http.get(`/rest/v1/${encodePathSegment(table, 'table')}`, {
       params: queryParams,
       headers
     });
@@ -83,10 +109,14 @@ export class ProjectClient {
       headers['Content-Profile'] = params.schema;
     }
 
-    let response = await this.http.post(`/rest/v1/${table}`, rows, {
-      params: queryParams,
-      headers
-    });
+    let response = await this.http.post(
+      `/rest/v1/${encodePathSegment(table, 'table')}`,
+      rows,
+      {
+        params: queryParams,
+        headers
+      }
+    );
     return response.data;
   }
 
@@ -99,7 +129,7 @@ export class ProjectClient {
       schema?: string;
     } = {}
   ) {
-    let queryParams: Record<string, string> = { ...filters };
+    let queryParams = new URLSearchParams(filters);
 
     let headers: Record<string, string> = {
       Prefer: params.returning === 'minimal' ? 'return=minimal' : 'return=representation'
@@ -108,10 +138,14 @@ export class ProjectClient {
       headers['Content-Profile'] = params.schema;
     }
 
-    let response = await this.http.patch(`/rest/v1/${table}`, updates, {
-      params: queryParams,
-      headers
-    });
+    let response = await this.http.patch(
+      `/rest/v1/${encodePathSegment(table, 'table')}`,
+      updates,
+      {
+        params: queryParams,
+        headers
+      }
+    );
     return response.data;
   }
 
@@ -123,7 +157,7 @@ export class ProjectClient {
       schema?: string;
     } = {}
   ) {
-    let queryParams: Record<string, string> = { ...filters };
+    let queryParams = new URLSearchParams(filters);
 
     let headers: Record<string, string> = {
       Prefer: params.returning === 'minimal' ? 'return=minimal' : 'return=representation'
@@ -132,7 +166,7 @@ export class ProjectClient {
       headers['Content-Profile'] = params.schema;
     }
 
-    let response = await this.http.delete(`/rest/v1/${table}`, {
+    let response = await this.http.delete(`/rest/v1/${encodePathSegment(table, 'table')}`, {
       params: queryParams,
       headers
     });
@@ -161,10 +195,14 @@ export class ProjectClient {
       headers['Content-Profile'] = params.schema;
     }
 
-    let response = await this.http.post(`/rest/v1/${table}`, rows, {
-      params: queryParams,
-      headers
-    });
+    let response = await this.http.post(
+      `/rest/v1/${encodePathSegment(table, 'table')}`,
+      rows,
+      {
+        params: queryParams,
+        headers
+      }
+    );
     return response.data;
   }
 
@@ -180,9 +218,13 @@ export class ProjectClient {
       headers['Content-Profile'] = params.schema;
     }
 
-    let response = await this.http.post(`/rest/v1/rpc/${functionName}`, args, {
-      headers
-    });
+    let response = await this.http.post(
+      `/rest/v1/rpc/${encodePathSegment(functionName, 'functionName')}`,
+      args,
+      {
+        headers
+      }
+    );
     return response.data;
   }
 
@@ -199,7 +241,9 @@ export class ProjectClient {
   }
 
   async getAuthUser(userId: string) {
-    let response = await this.http.get(`/auth/v1/admin/users/${userId}`);
+    let response = await this.http.get(
+      `/auth/v1/admin/users/${encodePathSegment(userId, 'userId')}`
+    );
     return response.data;
   }
 
@@ -243,12 +287,17 @@ export class ProjectClient {
     if (data.userMetadata !== undefined) body.user_metadata = data.userMetadata;
     if (data.banned !== undefined) body.ban_duration = data.banned ? 'none' : '0';
 
-    let response = await this.http.put(`/auth/v1/admin/users/${userId}`, body);
+    let response = await this.http.put(
+      `/auth/v1/admin/users/${encodePathSegment(userId, 'userId')}`,
+      body
+    );
     return response.data;
   }
 
   async deleteAuthUser(userId: string) {
-    let response = await this.http.delete(`/auth/v1/admin/users/${userId}`);
+    let response = await this.http.delete(
+      `/auth/v1/admin/users/${encodePathSegment(userId, 'userId')}`
+    );
     return response.data;
   }
 
@@ -264,20 +313,26 @@ export class ProjectClient {
       sortBy?: { column: string; order: string };
     } = {}
   ) {
-    let response = await this.http.post(`/storage/v1/object/list/${bucketId}`, {
-      prefix: params.prefix ?? '',
-      limit: params.limit ?? 100,
-      offset: params.offset ?? 0,
-      search: params.search,
-      sortBy: params.sortBy ?? { column: 'name', order: 'asc' }
-    });
+    let response = await this.http.post(
+      `/storage/v1/object/list/${encodePathSegment(bucketId, 'bucketId')}`,
+      {
+        prefix: params.prefix ?? '',
+        limit: params.limit ?? 100,
+        offset: params.offset ?? 0,
+        search: params.search,
+        sortBy: params.sortBy ?? { column: 'name', order: 'asc' }
+      }
+    );
     return response.data;
   }
 
   async deleteStorageObjects(bucketId: string, paths: string[]) {
-    let response = await this.http.delete(`/storage/v1/object/${bucketId}`, {
-      data: { prefixes: paths }
-    });
+    let response = await this.http.delete(
+      `/storage/v1/object/${encodePathSegment(bucketId, 'bucketId')}`,
+      {
+        data: { prefixes: paths }
+      }
+    );
     return response.data;
   }
 
@@ -357,27 +412,19 @@ export class ProjectClient {
 
   async getStorageObjectInfo(bucketId: string, path: string) {
     let response = await this.http.get(
-      `/storage/v1/object/info/${encodeURIComponent(bucketId)}/${path
-        .split('/')
-        .map(part => encodeURIComponent(part))
-        .join('/')}`
+      `/storage/v1/object/info/${encodePathSegment(bucketId, 'bucketId')}/${encodeStoragePath(path)}`
     );
     return response.data;
   }
 
   async getPublicUrl(bucketId: string, path: string) {
-    return `https://${this.projectRef}.supabase.co/storage/v1/object/public/${encodeURIComponent(bucketId)}/${path
-      .split('/')
-      .map(part => encodeURIComponent(part))
-      .join('/')}`;
+    assertValidProjectRef(this.projectRef);
+    return `https://${this.projectRef}.supabase.co/storage/v1/object/public/${encodePathSegment(bucketId, 'bucketId')}/${encodeStoragePath(path)}`;
   }
 
   async createSignedUrl(bucketId: string, path: string, expiresIn: number) {
     let response = await this.http.post(
-      `/storage/v1/object/sign/${encodeURIComponent(bucketId)}/${path
-        .split('/')
-        .map(part => encodeURIComponent(part))
-        .join('/')}`,
+      `/storage/v1/object/sign/${encodePathSegment(bucketId, 'bucketId')}/${encodeStoragePath(path)}`,
       {
         expiresIn
       }

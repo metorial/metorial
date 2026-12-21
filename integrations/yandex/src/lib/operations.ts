@@ -1,4 +1,4 @@
-import { type AuthType, createServiceClient } from './client';
+import { type AuthType, createServiceClient, safeSegment } from './client';
 
 export let listOperations = async (
   auth: AuthType,
@@ -16,6 +16,6 @@ export let listOperations = async (
 
 export let getOperation = async (auth: AuthType, operationId: string) => {
   let client = createServiceClient('https://operation.api.cloud.yandex.net', auth);
-  let response = await client.get(`/operations/${encodeURIComponent(operationId)}`);
+  let response = await client.get(`/operations/${safeSegment(operationId)}`);
   return response.data;
 };

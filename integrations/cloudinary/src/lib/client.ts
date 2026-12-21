@@ -684,6 +684,7 @@ export class Client {
     let response: { status: number; data: ArrayBuffer; headers: Record<string, unknown> };
     try {
       response = await this.api.get<ArrayBuffer>(url, {
+        allowAbsoluteUrls: true,
         params: { asset_id: assetId, attachment: true },
         responseType: 'arraybuffer',
         maxContentLength: limit,

@@ -1,4 +1,5 @@
 import { createAxios } from 'slates';
+import { resolveAdobeSignApiBaseUrl } from './base-url';
 import { adobeSignApiError, adobeSignServiceError } from './errors';
 
 type AgreementFileInfo = {
@@ -45,11 +46,7 @@ export class Client {
   private ax;
 
   constructor(config: { token: string; apiBaseUrl?: string; shard?: string }) {
-    let baseURL = config.apiBaseUrl || `https://api.${config.shard || 'na1'}.adobesign.com/`;
-    // Ensure trailing slash is removed for consistent URL joining
-    if (baseURL.endsWith('/')) {
-      baseURL = baseURL.slice(0, -1);
-    }
+    let baseURL = resolveAdobeSignApiBaseUrl(config.apiBaseUrl, config.shard);
     this.ax = createAxios({
       baseURL,
       headers: {

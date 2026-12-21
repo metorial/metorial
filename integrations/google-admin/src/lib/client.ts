@@ -1,27 +1,41 @@
-import { buildApiServiceError, createAxios } from 'slates';
+import { buildApiServiceError, createApiServiceError, createAxios } from 'slates';
+
+let safeSegment = (value: string) => {
+  if (typeof value !== 'string' || value === '' || value === '.' || value === '..') {
+    throw createApiServiceError('Invalid identifier supplied for Google Admin request path.');
+  }
+
+  return encodeURIComponent(value);
+};
 
 let directoryApi = createAxios({
-  baseURL: 'https://admin.googleapis.com/admin/directory/v1'
+  baseURL: 'https://admin.googleapis.com/admin/directory/v1',
+  allowAbsoluteUrls: false
 });
 
 let reportsApi = createAxios({
-  baseURL: 'https://admin.googleapis.com/admin/reports/v1'
+  baseURL: 'https://admin.googleapis.com/admin/reports/v1',
+  allowAbsoluteUrls: false
 });
 
 let alertCenterApi = createAxios({
-  baseURL: 'https://alertcenter.googleapis.com/v1beta1'
+  baseURL: 'https://alertcenter.googleapis.com/v1beta1',
+  allowAbsoluteUrls: false
 });
 
 let groupsSettingsApi = createAxios({
-  baseURL: 'https://www.googleapis.com/groups/v1/groups'
+  baseURL: 'https://www.googleapis.com/groups/v1/groups',
+  allowAbsoluteUrls: false
 });
 
 let licensingApi = createAxios({
-  baseURL: 'https://licensing.googleapis.com/apps/licensing/v1/product'
+  baseURL: 'https://licensing.googleapis.com/apps/licensing/v1/product',
+  allowAbsoluteUrls: false
 });
 
 let dataTransferApi = createAxios({
-  baseURL: 'https://admin.googleapis.com/admin/datatransfer/v1'
+  baseURL: 'https://admin.googleapis.com/admin/datatransfer/v1',
+  allowAbsoluteUrls: false
 });
 
 let mapUserOrderBy = (orderBy?: string) => {
@@ -70,7 +84,8 @@ export class Client {
     try {
       const [profile, customer] = await Promise.all([
         directoryApi.get('https://www.googleapis.com/oauth2/v2/userinfo', {
-          headers: this.headers
+          headers: this.headers,
+          allowAbsoluteUrls: true
         }),
         directoryApi.get('/customers/my_customer', { headers: this.headers })
       ]);
@@ -118,7 +133,7 @@ export class Client {
   }
 
   async getUser(userKey: string) {
-    let response = await directoryApi.get(`/users/${encodeURIComponent(userKey)}`, {
+    let response = await directoryApi.get(`/users/${safeSegment(userKey)}`, {
       headers: this.headers,
       params: { projection: 'full' }
     });
@@ -159,25 +174,21 @@ export class Client {
   }
 
   async updateUser(userKey: string, userData: Record<string, any>) {
-    let response = await directoryApi.patch(
-      `/users/${encodeURIComponent(userKey)}`,
-      userData,
-      {
-        headers: this.headers
-      }
-    );
+    let response = await directoryApi.patch(`/users/${safeSegment(userKey)}`, userData, {
+      headers: this.headers
+    });
     return response.data;
   }
 
   async deleteUser(userKey: string) {
-    await directoryApi.delete(`/users/${encodeURIComponent(userKey)}`, {
+    await directoryApi.delete(`/users/${safeSegment(userKey)}`, {
       headers: this.headers
     });
   }
 
   async undeleteUser(userKey: string, orgUnitPath?: string) {
     await directoryApi.post(
-      `/users/${encodeURIComponent(userKey)}/undelete`,
+      `/users/${safeSegment(userKey)}/undelete`,
       {
         orgUnitPath: orgUnitPath || '/'
       },
@@ -189,7 +200,7 @@ export class Client {
 
   async makeUserAdmin(userKey: string, isAdmin: boolean) {
     await directoryApi.post(
-      `/users/${encodeURIComponent(userKey)}/makeAdmin`,
+      `/users/${safeSegment(userKey)}/makeAdmin`,
       {
         status: isAdmin
       },
@@ -202,7 +213,7 @@ export class Client {
   // ==================== USER ALIASES ====================
 
   async listUserAliases(userKey: string) {
-    let response = await directoryApi.get(`/users/${encodeURIComponent(userKey)}/aliases`, {
+    let response = await directoryApi.get(`/users/${safeSegment(userKey)}/aliases`, {
       headers: this.headers
     });
     return response.data;
@@ -210,7 +221,7 @@ export class Client {
 
   async createUserAlias(userKey: string, alias: string) {
     let response = await directoryApi.post(
-      `/users/${encodeURIComponent(userKey)}/aliases`,
+      `/users/${safeSegment(userKey)}/aliases`,
       {
         alias
       },
@@ -222,12 +233,9 @@ export class Client {
   }
 
   async deleteUserAlias(userKey: string, alias: string) {
-    await directoryApi.delete(
-      `/users/${encodeURIComponent(userKey)}/aliases/${encodeURIComponent(alias)}`,
-      {
-        headers: this.headers
-      }
-    );
+    await directoryApi.delete(`/users/${safeSegment(userKey)}/aliases/${safeSegment(alias)}`, {
+      headers: this.headers
+    });
   }
 
   // ==================== GROUPS ====================
@@ -260,7 +268,7 @@ export class Client {
   }
 
   async getGroup(groupKey: string) {
-    let response = await directoryApi.get(`/groups/${encodeURIComponent(groupKey)}`, {
+    let response = await directoryApi.get(`/groups/${safeSegment(groupKey)}`, {
       headers: this.headers
     });
     return response.data;
@@ -274,18 +282,14 @@ export class Client {
   }
 
   async updateGroup(groupKey: string, groupData: Record<string, any>) {
-    let response = await directoryApi.put(
-      `/groups/${encodeURIComponent(groupKey)}`,
-      groupData,
-      {
-        headers: this.headers
-      }
-    );
+    let response = await directoryApi.put(`/groups/${safeSegment(groupKey)}`, groupData, {
+      headers: this.headers
+    });
     return response.data;
   }
 
   async deleteGroup(groupKey: string) {
-    await directoryApi.delete(`/groups/${encodeURIComponent(groupKey)}`, {
+    await directoryApi.delete(`/groups/${safeSegment(groupKey)}`, {
       headers: this.headers
     });
   }
@@ -300,7 +304,7 @@ export class Client {
       roles?: string;
     } = {}
   ) {
-    let response = await directoryApi.get(`/groups/${encodeURIComponent(groupKey)}/members`, {
+    let response = await directoryApi.get(`/groups/${safeSegment(groupKey)}/members`, {
       headers: this.headers,
       params: {
         maxResults: params.maxResults || 200,
@@ -320,7 +324,7 @@ export class Client {
     }
   ) {
     let response = await directoryApi.post(
-      `/groups/${encodeURIComponent(groupKey)}/members`,
+      `/groups/${safeSegment(groupKey)}/members`,
       memberData,
       {
         headers: this.headers
@@ -331,7 +335,7 @@ export class Client {
 
   async updateGroupMember(groupKey: string, memberKey: string, memberData: { role: string }) {
     let response = await directoryApi.put(
-      `/groups/${encodeURIComponent(groupKey)}/members/${encodeURIComponent(memberKey)}`,
+      `/groups/${safeSegment(groupKey)}/members/${safeSegment(memberKey)}`,
       memberData,
       {
         headers: this.headers
@@ -342,7 +346,7 @@ export class Client {
 
   async removeGroupMember(groupKey: string, memberKey: string) {
     await directoryApi.delete(
-      `/groups/${encodeURIComponent(groupKey)}/members/${encodeURIComponent(memberKey)}`,
+      `/groups/${safeSegment(groupKey)}/members/${safeSegment(memberKey)}`,
       {
         headers: this.headers
       }
@@ -352,7 +356,7 @@ export class Client {
   // ==================== GROUP SETTINGS ====================
 
   async getGroupSettings(groupEmail: string) {
-    let response = await groupsSettingsApi.get(`/${encodeURIComponent(groupEmail)}`, {
+    let response = await groupsSettingsApi.get(`/${safeSegment(groupEmail)}`, {
       headers: this.headers,
       params: { alt: 'json' }
     });
@@ -360,34 +364,33 @@ export class Client {
   }
 
   async updateGroupSettings(groupEmail: string, settings: Record<string, string>) {
-    let response = await groupsSettingsApi.patch(
-      `/${encodeURIComponent(groupEmail)}`,
-      settings,
-      {
-        headers: this.headers,
-        params: { alt: 'json' }
-      }
-    );
+    let response = await groupsSettingsApi.patch(`/${safeSegment(groupEmail)}`, settings, {
+      headers: this.headers,
+      params: { alt: 'json' }
+    });
     return response.data;
   }
 
   // ==================== ORG UNITS ====================
 
   async listOrgUnits(params: { orgUnitPath?: string; type?: string } = {}) {
-    let response = await directoryApi.get(`/customer/${this.customerId}/orgunits`, {
-      headers: this.headers,
-      params: {
-        orgUnitPath: params.orgUnitPath,
-        type: params.type || 'all'
+    let response = await directoryApi.get(
+      `/customer/${safeSegment(this.customerId)}/orgunits`,
+      {
+        headers: this.headers,
+        params: {
+          orgUnitPath: params.orgUnitPath,
+          type: params.type || 'all'
+        }
       }
-    });
+    );
     return response.data;
   }
 
   async getOrgUnit(orgUnitPath: string) {
     let encodedPath = orgUnitPath.startsWith('/') ? orgUnitPath.substring(1) : orgUnitPath;
     let response = await directoryApi.get(
-      `/customer/${this.customerId}/orgunits/${encodeURIComponent(encodedPath)}`,
+      `/customer/${safeSegment(this.customerId)}/orgunits/${safeSegment(encodedPath)}`,
       {
         headers: this.headers
       }
@@ -402,7 +405,7 @@ export class Client {
     blockInheritance?: boolean;
   }) {
     let response = await directoryApi.post(
-      `/customer/${this.customerId}/orgunits`,
+      `/customer/${safeSegment(this.customerId)}/orgunits`,
       orgUnitData,
       {
         headers: this.headers
@@ -414,7 +417,7 @@ export class Client {
   async updateOrgUnit(orgUnitPath: string, orgUnitData: Record<string, any>) {
     let encodedPath = orgUnitPath.startsWith('/') ? orgUnitPath.substring(1) : orgUnitPath;
     let response = await directoryApi.put(
-      `/customer/${this.customerId}/orgunits/${encodeURIComponent(encodedPath)}`,
+      `/customer/${safeSegment(this.customerId)}/orgunits/${safeSegment(encodedPath)}`,
       orgUnitData,
       {
         headers: this.headers
@@ -426,7 +429,7 @@ export class Client {
   async deleteOrgUnit(orgUnitPath: string) {
     let encodedPath = orgUnitPath.startsWith('/') ? orgUnitPath.substring(1) : orgUnitPath;
     await directoryApi.delete(
-      `/customer/${this.customerId}/orgunits/${encodeURIComponent(encodedPath)}`,
+      `/customer/${safeSegment(this.customerId)}/orgunits/${safeSegment(encodedPath)}`,
       {
         headers: this.headers
       }
@@ -436,7 +439,7 @@ export class Client {
   // ==================== ROLES ====================
 
   async listRoles(params: { maxResults?: number; pageToken?: string } = {}) {
-    let response = await directoryApi.get(`/customer/${this.customerId}/roles`, {
+    let response = await directoryApi.get(`/customer/${safeSegment(this.customerId)}/roles`, {
       headers: this.headers,
       params: {
         maxResults: params.maxResults || 100,
@@ -447,9 +450,12 @@ export class Client {
   }
 
   async getRole(roleId: string) {
-    let response = await directoryApi.get(`/customer/${this.customerId}/roles/${roleId}`, {
-      headers: this.headers
-    });
+    let response = await directoryApi.get(
+      `/customer/${safeSegment(this.customerId)}/roles/${safeSegment(roleId)}`,
+      {
+        headers: this.headers
+      }
+    );
     return response.data;
   }
 
@@ -458,30 +464,40 @@ export class Client {
     roleDescription?: string;
     rolePrivileges: Array<{ privilegeName: string; serviceId: string }>;
   }) {
-    let response = await directoryApi.post(`/customer/${this.customerId}/roles`, roleData, {
-      headers: this.headers
-    });
+    let response = await directoryApi.post(
+      `/customer/${safeSegment(this.customerId)}/roles`,
+      roleData,
+      {
+        headers: this.headers
+      }
+    );
     return response.data;
   }
 
   async deleteRole(roleId: string) {
-    await directoryApi.delete(`/customer/${this.customerId}/roles/${roleId}`, {
-      headers: this.headers
-    });
+    await directoryApi.delete(
+      `/customer/${safeSegment(this.customerId)}/roles/${safeSegment(roleId)}`,
+      {
+        headers: this.headers
+      }
+    );
   }
 
   async listRoleAssignments(
     params: { userKey?: string; roleId?: string; maxResults?: number; pageToken?: string } = {}
   ) {
-    let response = await directoryApi.get(`/customer/${this.customerId}/roleassignments`, {
-      headers: this.headers,
-      params: {
-        userKey: params.userKey,
-        roleId: params.roleId,
-        maxResults: params.maxResults || 100,
-        pageToken: params.pageToken
+    let response = await directoryApi.get(
+      `/customer/${safeSegment(this.customerId)}/roleassignments`,
+      {
+        headers: this.headers,
+        params: {
+          userKey: params.userKey,
+          roleId: params.roleId,
+          maxResults: params.maxResults || 100,
+          pageToken: params.pageToken
+        }
       }
-    });
+    );
     return response.data;
   }
 
@@ -492,7 +508,7 @@ export class Client {
     orgUnitId?: string;
   }) {
     let response = await directoryApi.post(
-      `/customer/${this.customerId}/roleassignments`,
+      `/customer/${safeSegment(this.customerId)}/roleassignments`,
       assignmentData,
       {
         headers: this.headers
@@ -503,7 +519,7 @@ export class Client {
 
   async deleteRoleAssignment(roleAssignmentId: string) {
     await directoryApi.delete(
-      `/customer/${this.customerId}/roleassignments/${roleAssignmentId}`,
+      `/customer/${safeSegment(this.customerId)}/roleassignments/${safeSegment(roleAssignmentId)}`,
       {
         headers: this.headers
       }
@@ -523,24 +539,27 @@ export class Client {
       projection?: string;
     } = {}
   ) {
-    let response = await directoryApi.get(`/customer/${this.customerId}/devices/chromeos`, {
-      headers: this.headers,
-      params: {
-        query: params.query,
-        maxResults: params.maxResults || 100,
-        pageToken: params.pageToken,
-        orderBy: params.orderBy,
-        sortOrder: params.sortOrder,
-        orgUnitPath: params.orgUnitPath,
-        projection: params.projection || 'FULL'
+    let response = await directoryApi.get(
+      `/customer/${safeSegment(this.customerId)}/devices/chromeos`,
+      {
+        headers: this.headers,
+        params: {
+          query: params.query,
+          maxResults: params.maxResults || 100,
+          pageToken: params.pageToken,
+          orderBy: params.orderBy,
+          sortOrder: params.sortOrder,
+          orgUnitPath: params.orgUnitPath,
+          projection: params.projection || 'FULL'
+        }
       }
-    });
+    );
     return response.data;
   }
 
   async getChromeOsDevice(deviceId: string) {
     let response = await directoryApi.get(
-      `/customer/${this.customerId}/devices/chromeos/${deviceId}`,
+      `/customer/${safeSegment(this.customerId)}/devices/chromeos/${safeSegment(deviceId)}`,
       {
         headers: this.headers,
         params: { projection: 'FULL' }
@@ -551,7 +570,7 @@ export class Client {
 
   async updateChromeOsDevice(deviceId: string, deviceData: Record<string, any>) {
     let response = await directoryApi.put(
-      `/customer/${this.customerId}/devices/chromeos/${deviceId}`,
+      `/customer/${safeSegment(this.customerId)}/devices/chromeos/${safeSegment(deviceId)}`,
       deviceData,
       {
         headers: this.headers
@@ -562,7 +581,7 @@ export class Client {
 
   async performChromeOsDeviceAction(deviceId: string, action: string) {
     await directoryApi.post(
-      `/customer/${this.customerId}/devices/chromeos/${deviceId}/action`,
+      `/customer/${safeSegment(this.customerId)}/devices/chromeos/${safeSegment(deviceId)}/action`,
       {
         action
       },
@@ -584,23 +603,26 @@ export class Client {
       projection?: string;
     } = {}
   ) {
-    let response = await directoryApi.get(`/customer/${this.customerId}/devices/mobile`, {
-      headers: this.headers,
-      params: {
-        query: params.query,
-        maxResults: params.maxResults || 100,
-        pageToken: params.pageToken,
-        orderBy: params.orderBy,
-        sortOrder: params.sortOrder,
-        projection: params.projection || 'FULL'
+    let response = await directoryApi.get(
+      `/customer/${safeSegment(this.customerId)}/devices/mobile`,
+      {
+        headers: this.headers,
+        params: {
+          query: params.query,
+          maxResults: params.maxResults || 100,
+          pageToken: params.pageToken,
+          orderBy: params.orderBy,
+          sortOrder: params.sortOrder,
+          projection: params.projection || 'FULL'
+        }
       }
-    });
+    );
     return response.data;
   }
 
   async getMobileDevice(resourceId: string) {
     let response = await directoryApi.get(
-      `/customer/${this.customerId}/devices/mobile/${resourceId}`,
+      `/customer/${safeSegment(this.customerId)}/devices/mobile/${safeSegment(resourceId)}`,
       {
         headers: this.headers,
         params: { projection: 'FULL' }
@@ -611,7 +633,7 @@ export class Client {
 
   async performMobileDeviceAction(resourceId: string, action: string) {
     await directoryApi.post(
-      `/customer/${this.customerId}/devices/mobile/${resourceId}/action`,
+      `/customer/${safeSegment(this.customerId)}/devices/mobile/${safeSegment(resourceId)}/action`,
       {
         action
       },
@@ -622,23 +644,29 @@ export class Client {
   }
 
   async deleteMobileDevice(resourceId: string) {
-    await directoryApi.delete(`/customer/${this.customerId}/devices/mobile/${resourceId}`, {
-      headers: this.headers
-    });
+    await directoryApi.delete(
+      `/customer/${safeSegment(this.customerId)}/devices/mobile/${safeSegment(resourceId)}`,
+      {
+        headers: this.headers
+      }
+    );
   }
 
   // ==================== DOMAINS ====================
 
   async listDomains() {
-    let response = await directoryApi.get(`/customer/${this.customerId}/domains`, {
-      headers: this.headers
-    });
+    let response = await directoryApi.get(
+      `/customer/${safeSegment(this.customerId)}/domains`,
+      {
+        headers: this.headers
+      }
+    );
     return response.data;
   }
 
   async getDomain(domainName: string) {
     let response = await directoryApi.get(
-      `/customer/${this.customerId}/domains/${domainName}`,
+      `/customer/${safeSegment(this.customerId)}/domains/${safeSegment(domainName)}`,
       {
         headers: this.headers
       }
@@ -648,7 +676,7 @@ export class Client {
 
   async addDomain(domainName: string) {
     let response = await directoryApi.post(
-      `/customer/${this.customerId}/domains`,
+      `/customer/${safeSegment(this.customerId)}/domains`,
       {
         domainName
       },
@@ -660,24 +688,31 @@ export class Client {
   }
 
   async deleteDomain(domainName: string) {
-    await directoryApi.delete(`/customer/${this.customerId}/domains/${domainName}`, {
-      headers: this.headers
-    });
+    await directoryApi.delete(
+      `/customer/${safeSegment(this.customerId)}/domains/${safeSegment(domainName)}`,
+      {
+        headers: this.headers
+      }
+    );
   }
 
   // ==================== CUSTOMER ====================
 
   async getCustomer() {
-    let response = await directoryApi.get(`/customers/${this.customerId}`, {
+    let response = await directoryApi.get(`/customers/${safeSegment(this.customerId)}`, {
       headers: this.headers
     });
     return response.data;
   }
 
   async updateCustomer(customerData: Record<string, any>) {
-    let response = await directoryApi.put(`/customers/${this.customerId}`, customerData, {
-      headers: this.headers
-    });
+    let response = await directoryApi.put(
+      `/customers/${safeSegment(this.customerId)}`,
+      customerData,
+      {
+        headers: this.headers
+      }
+    );
     return response.data;
   }
 
@@ -686,21 +721,24 @@ export class Client {
   async listCalendarResources(
     params: { maxResults?: number; pageToken?: string; query?: string; orderBy?: string } = {}
   ) {
-    let response = await directoryApi.get(`/customer/${this.customerId}/resources/calendars`, {
-      headers: this.headers,
-      params: {
-        maxResults: params.maxResults || 100,
-        pageToken: params.pageToken,
-        query: params.query,
-        orderBy: params.orderBy
+    let response = await directoryApi.get(
+      `/customer/${safeSegment(this.customerId)}/resources/calendars`,
+      {
+        headers: this.headers,
+        params: {
+          maxResults: params.maxResults || 100,
+          pageToken: params.pageToken,
+          query: params.query,
+          orderBy: params.orderBy
+        }
       }
-    });
+    );
     return response.data;
   }
 
   async getCalendarResource(resourceId: string) {
     let response = await directoryApi.get(
-      `/customer/${this.customerId}/resources/calendars/${resourceId}`,
+      `/customer/${safeSegment(this.customerId)}/resources/calendars/${safeSegment(resourceId)}`,
       {
         headers: this.headers
       }
@@ -718,7 +756,7 @@ export class Client {
     capacity?: number;
   }) {
     let response = await directoryApi.post(
-      `/customer/${this.customerId}/resources/calendars`,
+      `/customer/${safeSegment(this.customerId)}/resources/calendars`,
       resourceData,
       {
         headers: this.headers
@@ -729,7 +767,7 @@ export class Client {
 
   async updateCalendarResource(resourceId: string, resourceData: Record<string, any>) {
     let response = await directoryApi.put(
-      `/customer/${this.customerId}/resources/calendars/${resourceId}`,
+      `/customer/${safeSegment(this.customerId)}/resources/calendars/${safeSegment(resourceId)}`,
       resourceData,
       {
         headers: this.headers
@@ -740,7 +778,7 @@ export class Client {
 
   async deleteCalendarResource(resourceId: string) {
     await directoryApi.delete(
-      `/customer/${this.customerId}/resources/calendars/${resourceId}`,
+      `/customer/${safeSegment(this.customerId)}/resources/calendars/${safeSegment(resourceId)}`,
       {
         headers: this.headers
       }
@@ -750,13 +788,16 @@ export class Client {
   // ==================== BUILDINGS ====================
 
   async listBuildings(params: { maxResults?: number; pageToken?: string } = {}) {
-    let response = await directoryApi.get(`/customer/${this.customerId}/resources/buildings`, {
-      headers: this.headers,
-      params: {
-        maxResults: params.maxResults || 100,
-        pageToken: params.pageToken
+    let response = await directoryApi.get(
+      `/customer/${safeSegment(this.customerId)}/resources/buildings`,
+      {
+        headers: this.headers,
+        params: {
+          maxResults: params.maxResults || 100,
+          pageToken: params.pageToken
+        }
       }
-    });
+    );
     return response.data;
   }
 
@@ -777,7 +818,7 @@ export class Client {
   }) {
     let response = await reportsApi
       .get(
-        `/activity/users/${encodeURIComponent(params.userKey)}/applications/${params.applicationName}`,
+        `/activity/users/${safeSegment(params.userKey)}/applications/${safeSegment(params.applicationName)}`,
         {
           headers: this.headers,
           params: {
@@ -810,7 +851,7 @@ export class Client {
     parameters?: string;
     pageToken?: string;
   }) {
-    let response = await reportsApi.get(`/usage/dates/${params.date}`, {
+    let response = await reportsApi.get(`/usage/dates/${safeSegment(params.date)}`, {
       headers: this.headers,
       params: {
         parameters: params.parameters,
@@ -829,7 +870,7 @@ export class Client {
     maxResults?: number;
   }) {
     let response = await reportsApi.get(
-      `/usage/users/${encodeURIComponent(params.userKey)}/dates/${params.date}`,
+      `/usage/users/${safeSegment(params.userKey)}/dates/${safeSegment(params.date)}`,
       {
         headers: this.headers,
         params: {
@@ -861,21 +902,21 @@ export class Client {
   }
 
   async getAlert(alertId: string) {
-    let response = await alertCenterApi.get(`/alerts/${alertId}`, {
+    let response = await alertCenterApi.get(`/alerts/${safeSegment(alertId)}`, {
       headers: this.headers
     });
     return response.data;
   }
 
   async deleteAlert(alertId: string) {
-    await alertCenterApi.delete(`/alerts/${alertId}`, {
+    await alertCenterApi.delete(`/alerts/${safeSegment(alertId)}`, {
       headers: this.headers
     });
   }
 
   async undeleteAlert(alertId: string) {
     let response = await alertCenterApi.post(
-      `/alerts/${alertId}:undelete`,
+      `/alerts/${safeSegment(alertId)}:undelete`,
       {},
       {
         headers: this.headers
@@ -886,7 +927,7 @@ export class Client {
 
   async createAlertFeedback(alertId: string, feedbackType: string) {
     let response = await alertCenterApi.post(
-      `/alerts/${alertId}/feedback`,
+      `/alerts/${safeSegment(alertId)}/feedback`,
       {
         type: feedbackType
       },
@@ -898,14 +939,14 @@ export class Client {
   }
 
   async listAlertFeedback(alertId: string) {
-    let response = await alertCenterApi.get(`/alerts/${alertId}/feedback`, {
+    let response = await alertCenterApi.get(`/alerts/${safeSegment(alertId)}/feedback`, {
       headers: this.headers
     });
     return response.data;
   }
 
   async getAlertMetadata(alertId: string) {
-    let response = await alertCenterApi.get(`/alerts/${alertId}/metadata`, {
+    let response = await alertCenterApi.get(`/alerts/${safeSegment(alertId)}/metadata`, {
       headers: this.headers
     });
     return response.data;
@@ -949,8 +990,8 @@ export class Client {
     } = {}
   ) {
     let path = skuId
-      ? `/${productId}/sku/${encodeURIComponent(skuId)}/users`
-      : `/${productId}/users`;
+      ? `/${safeSegment(productId)}/sku/${safeSegment(skuId)}/users`
+      : `/${safeSegment(productId)}/users`;
 
     let response = await licensingApi.get(path, {
       headers: this.headers,
@@ -965,7 +1006,7 @@ export class Client {
 
   async getLicenseAssignment(productId: string, skuId: string, userId: string) {
     let response = await licensingApi.get(
-      `/${productId}/sku/${skuId}/user/${encodeURIComponent(userId)}`,
+      `/${safeSegment(productId)}/sku/${safeSegment(skuId)}/user/${safeSegment(userId)}`,
       {
         headers: this.headers
       }
@@ -975,7 +1016,7 @@ export class Client {
 
   async assignLicense(productId: string, skuId: string, userId: string) {
     let response = await licensingApi.post(
-      `/${productId}/sku/${skuId}/user`,
+      `/${safeSegment(productId)}/sku/${safeSegment(skuId)}/user`,
       {
         userId
       },
@@ -988,7 +1029,7 @@ export class Client {
 
   async revokeLicense(productId: string, skuId: string, userId: string) {
     await licensingApi.delete(
-      `/${productId}/sku/${skuId}/user/${encodeURIComponent(userId)}`,
+      `/${safeSegment(productId)}/sku/${safeSegment(skuId)}/user/${safeSegment(userId)}`,
       {
         headers: this.headers
       }
@@ -998,15 +1039,18 @@ export class Client {
   // ==================== CUSTOM SCHEMAS ====================
 
   async listSchemas() {
-    let response = await directoryApi.get(`/customer/${this.customerId}/schemas`, {
-      headers: this.headers
-    });
+    let response = await directoryApi.get(
+      `/customer/${safeSegment(this.customerId)}/schemas`,
+      {
+        headers: this.headers
+      }
+    );
     return response.data;
   }
 
   async getSchema(schemaKey: string) {
     let response = await directoryApi.get(
-      `/customer/${this.customerId}/schemas/${schemaKey}`,
+      `/customer/${safeSegment(this.customerId)}/schemas/${safeSegment(schemaKey)}`,
       {
         headers: this.headers
       }
@@ -1018,7 +1062,7 @@ export class Client {
 
   async listPrivileges() {
     let response = await directoryApi.get(
-      `/customer/${this.customerId}/roles/ALL/privileges`,
+      `/customer/${safeSegment(this.customerId)}/roles/ALL/privileges`,
       {
         headers: this.headers
       }
@@ -1071,7 +1115,7 @@ export class Client {
   }) {
     let response = await reportsApi
       .post(
-        `/activity/users/${encodeURIComponent(params.userKey)}/applications/${params.applicationName}/watch`,
+        `/activity/users/${safeSegment(params.userKey)}/applications/${safeSegment(params.applicationName)}/watch`,
         {
           id: params.channelId,
           type: 'web_hook',
@@ -1099,7 +1143,8 @@ export class Client {
         'https://admin.googleapis.com/admin/reports_v1/channels/stop',
         { id: channelId, resourceId },
         {
-          headers: this.headers
+          headers: this.headers,
+          allowAbsoluteUrls: true
         }
       );
     } catch (error) {
@@ -1166,7 +1211,7 @@ export class Client {
   }
 
   async getDataTransfer(transferId: string) {
-    let response = await dataTransferApi.get(`/transfers/${transferId}`, {
+    let response = await dataTransferApi.get(`/transfers/${safeSegment(transferId)}`, {
       headers: this.headers
     });
     return response.data;

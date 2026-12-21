@@ -8,16 +8,16 @@
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
-    "@slates/oauth-microsoft": "1.0.0-rc.16",
+    "@slates/oauth-microsoft": "1.0.0-rc.17",
     "@lowerdeck/error": "^1.1.0",
     "@types/node": "^20",
-    "slates": "1.0.0-rc.36",
+    "slates": "1.0.0-rc.37",
     "zod": "^4.2"
   },
   "devDependencies": {
     "@slates/test": "1.0.0-rc.31",
-    "vitest": "^3.1.2",
+    "vitest": "^4.1.12",
     "typescript": "^5"
   },
-  "version": "0.3.8"
+  "version": "0.3.9"
 }

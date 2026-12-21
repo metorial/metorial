@@ -1,6 +1,7 @@
 import { SlateTool } from 'slates';
 import { z } from 'zod';
 import { Client } from '../lib/client';
+import { getFrontNextPageToken } from '../lib/pagination';
 import { spec } from '../spec';
 
 export let listInboxes = SlateTool.create(spec, {
@@ -44,7 +45,7 @@ export let listInboxes = SlateTool.create(spec, {
     }));
 
     return {
-      output: { inboxes, nextPageToken: result._pagination?.next || undefined },
+      output: { inboxes, nextPageToken: getFrontNextPageToken(result._pagination) },
       message: `Found **${inboxes.length}** inboxes.`
     };
   });

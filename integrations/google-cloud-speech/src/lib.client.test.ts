@@ -36,6 +36,7 @@ afterEach(() => {
 
 describe('google-cloud-speech client', () => {
   it('retries recognizer requests in global when the configured location is rejected', async () => {
+    let { SpeechToTextClient } = await loadClientModule();
     post
       .mockRejectedValueOnce(
         new Error(
@@ -49,7 +50,6 @@ describe('google-cloud-speech client', () => {
         }
       });
 
-    let { SpeechToTextClient } = await loadClientModule();
     let client = new SpeechToTextClient({
       token: 'token',
       projectId: 'test-project',

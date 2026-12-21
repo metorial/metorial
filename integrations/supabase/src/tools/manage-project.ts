@@ -20,6 +20,10 @@ export let manageProject = SlateTool.create(spec, {
       action: z.enum(['create', 'pause', 'restore', 'delete']).describe('Action to perform'),
       projectRef: z
         .string()
+        .regex(
+          /^[a-z0-9]{20}$/,
+          'projectRef must be a 20-character lowercase alphanumeric project reference'
+        )
         .optional()
         .describe('Project reference ID (required for pause, restore, delete)'),
       name: z.string().optional().describe('Project name (required for create)'),

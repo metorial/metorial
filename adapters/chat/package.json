@@ -32,7 +32,7 @@
   },
   "dependencies": {
     "@slates/adapter": "1.0.0-rc.17",
-    "@slates/provider": "1.0.0-rc.37",
+    "@slates/provider": "1.0.0-rc.38",
     "mdast-util-to-string": "^4.0.0",
     "remark-gfm": "^4.0.0",
     "remark-parse": "^11.0.0",
@@ -45,6 +45,6 @@
     "@slates/tsconfig": "1.0.0-rc.1",
     "@types/mdast": "^4.0.4",
     "typescript": "5.8.2",
-    "vitest": "^3.1.2"
+    "vitest": "^4.1.12"
   }
 }

@@ -5,7 +5,17 @@ import {
   SlateAuth
 } from 'slates';
 import { z } from 'zod';
-import { TeamworkClient } from './lib/client';
+import { normalizeTeamworkApiEndpoint, TeamworkClient } from './lib/client';
+
+let normalizeSiteName = (raw: string) => {
+  let siteName = String(raw ?? '').trim();
+  if (!/^[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?$/i.test(siteName)) {
+    throw createApiServiceError(
+      'Teamwork site name must contain only letters, numbers, and hyphens, such as yourcompany from yourcompany.teamwork.com.'
+    );
+  }
+  return siteName;
+};
 
 export let auth = SlateAuth.create()
   .output(
@@ -28,7 +38,7 @@ export let auth = SlateAuth.create()
     }),
     getAuthorizationUrl: async ctx => {
       let baseUrl = ctx.input?.siteName
-        ? `https://${ctx.input.siteName}.teamwork.com`
+        ? `https://${normalizeSiteName(ctx.input.siteName)}.teamwork.com`
         : 'https://www.teamwork.com';
       let params = new URLSearchParams({
         redirect_uri: ctx.redirectUri,
@@ -52,12 +62,13 @@ export let auth = SlateAuth.create()
         redirect_uri: ctx.redirectUri
       });
       let data = response.data;
-      let apiEndpoint = data.installation?.apiEndPoint || data.apiEndPoint;
-      if (!data.access_token || !apiEndpoint) {
+      let rawApiEndpoint = data.installation?.apiEndPoint || data.apiEndPoint;
+      if (!data.access_token || !rawApiEndpoint) {
         throw createApiServiceError(
           'Teamwork did not return an access token and site URL. Reconnect the account.'
         );
       }
+      let apiEndpoint = normalizeTeamworkApiEndpoint(String(rawApiEndpoint));
       return {
         output: { token: data.access_token, apiEndpoint, authType: 'oauth' as const },
         input: ctx.input
@@ -108,7 +119,7 @@ export let auth = SlateAuth.create()
     getOutput: async ctx => ({
       output: {
         token: ctx.input.apiKey,
-        apiEndpoint: `https://${ctx.input.siteName}.${ctx.input.region === 'eu' ? 'eu.teamwork.com' : 'teamwork.com'}`,
+        apiEndpoint: `https://${normalizeSiteName(ctx.input.siteName)}.${ctx.input.region === 'eu' ? 'eu.teamwork.com' : 'teamwork.com'}`,
         authType: 'api_key' as const
       }
     }),

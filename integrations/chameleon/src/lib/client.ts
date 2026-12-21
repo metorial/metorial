@@ -35,7 +35,9 @@ export class ChameleonClient {
   }
 
   async getAccount() {
-    let response = await this.axios.get('https://api.chameleon.io');
+    let response = await this.axios.get('https://api.chameleon.io', {
+      allowAbsoluteUrls: true
+    });
     return response.data;
   }
 

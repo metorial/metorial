@@ -13,7 +13,13 @@ export let getProject = SlateTool.create(spec, {
 })
   .input(
     z.object({
-      projectRef: z.string().describe('Project reference ID')
+      projectRef: z
+        .string()
+        .regex(
+          /^[a-z0-9]{20}$/,
+          'projectRef must be a 20-character lowercase alphanumeric project reference'
+        )
+        .describe('Project reference ID')
     })
   )
   .output(

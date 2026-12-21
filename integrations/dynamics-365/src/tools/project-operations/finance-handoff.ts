@@ -25,10 +25,6 @@ let financeHandoffActionSchema = z
 
 let inputSchema = z.object({
   action: financeHandoffActionSchema,
-  finOpsBaseUrl: z
-    .string()
-    .optional()
-    .describe('Override Finance and Operations environment URL for this call.'),
   definitionGroupId: z
     .string()
     .optional()
@@ -158,7 +154,6 @@ export let manageFinanceHandoff = SlateTool.create(spec, {
   .output(outputSchema)
   .handleInvocation(async ctx => {
     let client = createProjectOperationsFinOpsClient(ctx, {
-      finOpsBaseUrl: ctx.input.finOpsBaseUrl,
       legalEntityId: ctx.input.legalEntityId
     });
 

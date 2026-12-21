@@ -1,6 +1,6 @@
 import { SlateTool } from 'slates';
 import { z } from 'zod';
-import { BraintreeRestClient } from '../lib/client';
+import { BraintreeRestClient, safeSegment } from '../lib/client';
 import { buildXml, parseXml } from '../lib/xml';
 import { spec } from '../spec';
 
@@ -46,7 +46,7 @@ Supports both full and partial settlement.`,
     }
 
     let xml = await rest.put(
-      `/transactions/${ctx.input.transactionId}/submit_for_settlement`,
+      `/transactions/${safeSegment(ctx.input.transactionId)}/submit_for_settlement`,
       body
     );
     let parsed = parseXml(xml);

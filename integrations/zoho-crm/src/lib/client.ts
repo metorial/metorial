@@ -1,5 +1,5 @@
 import { createApiServiceError, createAxios } from 'slates';
-import { decodeZohoCrmBase64File, zohoCrmApiError } from './errors';
+import { decodeZohoCrmBase64File, zohoCrmApiError, zohoCrmServiceError } from './errors';
 
 export interface ZohoClientConfig {
   token: string;
@@ -89,6 +89,20 @@ export interface NotificationWatch {
   notificationCondition?: Array<{ fieldName: string; value?: string; operation?: string }>;
 }
 
+let safeSegment = (value: string) => {
+  if (
+    typeof value !== 'string' ||
+    value === '' ||
+    value === '.' ||
+    value === '..' ||
+    /[/\\?#]/.test(value)
+  ) {
+    throw zohoCrmServiceError('Invalid identifier supplied for Zoho CRM request path.');
+  }
+
+  return encodeURIComponent(value);
+};
+
 export class Client {
   private http: ReturnType<typeof createAxios>;
 
@@ -96,6 +110,7 @@ export class Client {
     let auth = requireZohoCrmClientConfig(config);
     this.http = createAxios({
       baseURL: `${auth.apiDomain}/crm/v8`,
+      allowAbsoluteUrls: false,
       headers: {
         Authorization: `Zoho-oauthtoken ${auth.token}`
       }
@@ -142,7 +157,7 @@ export class Client {
     }
 
     let response = await this.request('get records', () =>
-      this.http.get(`/${module}`, { params: queryParams })
+      this.http.get(`/${safeSegment(module)}`, { params: queryParams })
     );
     return response.data;
   }
@@ -152,14 +167,14 @@ export class Client {
     if (fields?.length) params.fields = fields.join(',');
 
     let response = await this.request('get record', () =>
-      this.http.get(`/${module}/${recordId}`, { params })
+      this.http.get(`/${safeSegment(module)}/${safeSegment(recordId)}`, { params })
     );
     return response.data;
   }
 
   async createRecords(module: string, records: RecordData[], options?: RecordWriteOptions) {
     let response = await this.request('create records', () =>
-      this.http.post(`/${module}`, this.buildRecordWriteBody(records, options))
+      this.http.post(`/${safeSegment(module)}`, this.buildRecordWriteBody(records, options))
     );
     return response.data;
   }
@@ -170,7 +185,7 @@ export class Client {
     options?: RecordWriteOptions
   ): Promise<any> {
     let response = await this.request('update records', () =>
-      this.http.put(`/${module}`, this.buildRecordWriteBody(records, options))
+      this.http.put(`/${safeSegment(module)}`, this.buildRecordWriteBody(records, options))
     );
     return response.data;
   }
@@ -182,7 +197,10 @@ export class Client {
     options?: RecordWriteOptions
   ): Promise<any> {
     let response = await this.request('update record', () =>
-      this.http.put(`/${module}/${recordId}`, this.buildRecordWriteBody([record], options))
+      this.http.put(
+        `/${safeSegment(module)}/${safeSegment(recordId)}`,
+        this.buildRecordWriteBody([record], options)
+      )
     );
     return response.data;
   }
@@ -198,7 +216,7 @@ export class Client {
     }
 
     let response = await this.request('delete records', () =>
-      this.http.delete(`/${module}`, { params })
+      this.http.delete(`/${safeSegment(module)}`, { params })
     );
     return response.data;
   }
@@ -215,7 +233,7 @@ export class Client {
     if (params.perPage) queryParams.per_page = String(params.perPage);
 
     let response = await this.request('search records', () =>
-      this.http.get(`/${module}/search`, { params: queryParams })
+      this.http.get(`/${safeSegment(module)}/search`, { params: queryParams })
     );
     return response.data;
   }
@@ -240,7 +258,9 @@ export class Client {
   }
 
   async getUser(userId: string): Promise<any> {
-    let response = await this.request('get user', () => this.http.get(`/users/${userId}`));
+    let response = await this.request('get user', () =>
+      this.http.get(`/users/${safeSegment(userId)}`)
+    );
     return response.data;
   }
 
@@ -269,7 +289,7 @@ export class Client {
 
   async getCustomViews(module: string, customViewId?: string): Promise<any> {
     let path = customViewId
-      ? `/settings/custom_views/${customViewId}`
+      ? `/settings/custom_views/${safeSegment(customViewId)}`
       : '/settings/custom_views';
     let response = await this.request('get custom views metadata', () =>
       this.http.get(path, { params: { module } })
@@ -306,7 +326,7 @@ export class Client {
     ).join(',');
 
     let response = await this.request('get notes', () =>
-      this.http.get(`/${module}/${recordId}/Notes`, { params })
+      this.http.get(`/${safeSegment(module)}/${safeSegment(recordId)}/Notes`, { params })
     );
     return response.data;
   }
@@ -318,7 +338,7 @@ export class Client {
     noteContent: string
   ): Promise<any> {
     let response = await this.request('create note', () =>
-      this.http.post(`/${module}/${recordId}/Notes`, {
+      this.http.post(`/${safeSegment(module)}/${safeSegment(recordId)}/Notes`, {
         data: [{ Note_Title: noteTitle, Note_Content: noteContent }]
       })
     );
@@ -337,16 +357,21 @@ export class Client {
     if (note.isSharedToClient !== undefined) data.$is_shared_to_client = note.isSharedToClient;
 
     let response = await this.request('update note', () =>
-      this.http.put(`/${module}/${recordId}/Notes/${noteId}`, {
-        data: [data]
-      })
+      this.http.put(
+        `/${safeSegment(module)}/${safeSegment(recordId)}/Notes/${safeSegment(noteId)}`,
+        {
+          data: [data]
+        }
+      )
     );
     return response.data;
   }
 
   async deleteNote(module: string, recordId: string, noteId: string): Promise<any> {
     let response = await this.request('delete note', () =>
-      this.http.delete(`/${module}/${recordId}/Notes/${noteId}`)
+      this.http.delete(
+        `/${safeSegment(module)}/${safeSegment(recordId)}/Notes/${safeSegment(noteId)}`
+      )
     );
     return response.data;
   }
@@ -376,7 +401,7 @@ export class Client {
     if (overWrite !== undefined) body.over_write = overWrite;
 
     let response = await this.request('add tags to records', () =>
-      this.http.post(`/${module}/actions/add_tags`, body)
+      this.http.post(`/${safeSegment(module)}/actions/add_tags`, body)
     );
     return response.data;
   }
@@ -387,7 +412,7 @@ export class Client {
     tagNames: string[]
   ): Promise<any> {
     let response = await this.request('remove tags from records', () =>
-      this.http.post(`/${module}/actions/remove_tags`, {
+      this.http.post(`/${safeSegment(module)}/actions/remove_tags`, {
         ids: recordIds,
         tags: tagNames.map(name => ({ name }))
       })
@@ -410,7 +435,10 @@ export class Client {
     if (perPage) params.per_page = String(perPage);
 
     let response = await this.request('get related records', () =>
-      this.http.get(`/${module}/${recordId}/${relatedModule}`, { params })
+      this.http.get(
+        `/${safeSegment(module)}/${safeSegment(recordId)}/${safeSegment(relatedModule)}`,
+        { params }
+      )
     );
     return response.data;
   }
@@ -429,7 +457,7 @@ export class Client {
     if (perPage) params.per_page = String(perPage);
 
     let response = await this.request('get attachments', () =>
-      this.http.get(`/${module}/${recordId}/Attachments`, { params })
+      this.http.get(`/${safeSegment(module)}/${safeSegment(recordId)}/Attachments`, { params })
     );
     return response.data;
   }
@@ -456,9 +484,13 @@ export class Client {
     }
 
     let response = await this.request('upload attachment', () =>
-      this.http.post(`/${params.module}/${params.recordId}/Attachments`, formData, {
-        headers: { 'Content-Type': 'multipart/form-data' }
-      })
+      this.http.post(
+        `/${safeSegment(params.module)}/${safeSegment(params.recordId)}/Attachments`,
+        formData,
+        {
+          headers: { 'Content-Type': 'multipart/form-data' }
+        }
+      )
     );
     return response.data;
   }
@@ -469,9 +501,12 @@ export class Client {
     attachmentId: string
   ): Promise<{ contentBase64: string; contentType: string; size: number; fileName?: string }> {
     let response = await this.request('download attachment', () =>
-      this.http.get(`/${module}/${recordId}/Attachments/${attachmentId}`, {
-        responseType: 'arraybuffer'
-      })
+      this.http.get(
+        `/${safeSegment(module)}/${safeSegment(recordId)}/Attachments/${safeSegment(attachmentId)}`,
+        {
+          responseType: 'arraybuffer'
+        }
+      )
     );
     let buffer = Buffer.from(response.data);
     let headers = (response.headers || {}) as Record<string, string | undefined>;
@@ -492,7 +527,9 @@ export class Client {
     attachmentId: string
   ): Promise<any> {
     let response = await this.request('delete attachment', () =>
-      this.http.delete(`/${module}/${recordId}/Attachments/${attachmentId}`)
+      this.http.delete(
+        `/${safeSegment(module)}/${safeSegment(recordId)}/Attachments/${safeSegment(attachmentId)}`
+      )
     );
     return response.data;
   }
@@ -542,7 +579,7 @@ export class Client {
 
   async getBlueprint(module: string, recordId: string): Promise<any> {
     let response = await this.request('get blueprint', () =>
-      this.http.get(`/${module}/${recordId}/actions/blueprint`)
+      this.http.get(`/${safeSegment(module)}/${safeSegment(recordId)}/actions/blueprint`)
     );
     return response.data;
   }
@@ -561,7 +598,7 @@ export class Client {
     }
   ): Promise<any> {
     let response = await this.request('send email', () =>
-      this.http.post(`/${module}/${recordId}/actions/send_mail`, {
+      this.http.post(`/${safeSegment(module)}/${safeSegment(recordId)}/actions/send_mail`, {
         data: [
           {
             from: { user_name: emailData.from.userName, email: emailData.from.email },

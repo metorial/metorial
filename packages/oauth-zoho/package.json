@@ -30,13 +30,13 @@
     "biome:check": "biome check --write src"
   },
   "dependencies": {
-    "slates": "1.0.0-rc.36",
+    "slates": "1.0.0-rc.37",
     "zod": "^4.2"
   },
   "devDependencies": {
     "@lowerdeck/error": "^1.1.0",
     "@slates/tsconfig": "1.0.0-rc.1",
     "typescript": "5.8.2",
-    "vitest": "^3.1.2"
+    "vitest": "^4.1.12"
   }
 }

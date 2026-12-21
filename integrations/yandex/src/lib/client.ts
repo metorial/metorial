@@ -1,8 +1,27 @@
-import { buildApiServiceError, createAuthenticatedAxios, isApiErrorRecord } from 'slates';
+import {
+  buildApiServiceError,
+  createApiServiceError,
+  createAuthenticatedAxios,
+  isApiErrorRecord
+} from 'slates';
 
 export type AuthType = {
   token: string;
   authType: 'iam_token' | 'api_key';
+};
+
+export let safeSegment = (value: string) => {
+  if (
+    typeof value !== 'string' ||
+    value === '' ||
+    value === '.' ||
+    value === '..' ||
+    /[/\\?#]/.test(value)
+  ) {
+    throw createApiServiceError('Invalid identifier supplied for Yandex Cloud request path.');
+  }
+
+  return encodeURIComponent(value);
 };
 
 export let getAuthHeader = (auth: AuthType): string => {
@@ -15,6 +34,7 @@ export let getAuthHeader = (auth: AuthType): string => {
 export let createServiceClient = (baseURL: string, auth: AuthType) => {
   let client = createAuthenticatedAxios({
     baseURL,
+    allowAbsoluteUrls: false,
     authHeader: { value: getAuthHeader(auth) },
     errorAdapter: error =>
       buildApiServiceError(error, {

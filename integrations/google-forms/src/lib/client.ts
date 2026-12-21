@@ -1,4 +1,4 @@
-import { createAxios } from 'slates';
+import { createApiServiceError, createAxios } from 'slates';
 import type {
   GoogleForm,
   GoogleFormResponse,
@@ -10,6 +10,22 @@ import type {
   GoogleFormsSetPublishSettingsResponse,
   GoogleFormsWatch
 } from './types';
+
+let safeSegment = (value: string) => {
+  if (
+    typeof value !== 'string' ||
+    !value ||
+    value === '.' ||
+    value === '..' ||
+    /[/\\]/.test(value) ||
+    [...value].some(char => char.charCodeAt(0) < 0x20 || char.charCodeAt(0) === 0x7f)
+  ) {
+    throw createApiServiceError('Invalid Google Forms path identifier.', {
+      reason: 'google_forms_invalid_path_segment'
+    });
+  }
+  return encodeURIComponent(value);
+};
 
 export class GoogleFormsClient {
   private axios: ReturnType<typeof createAxios>;
@@ -25,7 +41,9 @@ export class GoogleFormsClient {
   }
 
   async getCurrentUser(): Promise<{ id?: string }> {
-    const response = await this.axios.get('https://www.googleapis.com/oauth2/v2/userinfo');
+    const response = await this.axios.get('https://www.googleapis.com/oauth2/v2/userinfo', {
+      allowAbsoluteUrls: true
+    });
     return response.data;
   }
 
@@ -44,7 +62,7 @@ export class GoogleFormsClient {
   }
 
   async getForm(formId: string): Promise<GoogleForm> {
-    let response = await this.axios.get(`/forms/${formId}`);
+    let response = await this.axios.get(`/forms/${safeSegment(formId)}`);
     return response.data as GoogleForm;
   }
 
@@ -52,7 +70,7 @@ export class GoogleFormsClient {
     formId: string,
     request: GoogleFormsBatchUpdateRequest
   ): Promise<GoogleFormsBatchUpdateResponse> {
-    let response = await this.axios.post(`/forms/${formId}:batchUpdate`, request);
+    let response = await this.axios.post(`/forms/${safeSegment(formId)}:batchUpdate`, request);
     return response.data as GoogleFormsBatchUpdateResponse;
   }
 
@@ -60,7 +78,7 @@ export class GoogleFormsClient {
     formId: string,
     publishState: GoogleFormsPublishState
   ): Promise<GoogleFormsSetPublishSettingsResponse> {
-    let response = await this.axios.post(`/forms/${formId}:setPublishSettings`, {
+    let response = await this.axios.post(`/forms/${safeSegment(formId)}:setPublishSettings`, {
       publishSettings: { publishState },
       updateMask: 'publishState'
     });
@@ -70,7 +88,9 @@ export class GoogleFormsClient {
   // ─── Responses ──────────────────────────────────────────────────
 
   async getResponse(formId: string, responseId: string): Promise<GoogleFormResponse> {
-    let response = await this.axios.get(`/forms/${formId}/responses/${responseId}`);
+    let response = await this.axios.get(
+      `/forms/${safeSegment(formId)}/responses/${safeSegment(responseId)}`
+    );
     return response.data as GoogleFormResponse;
   }
 
@@ -87,7 +107,9 @@ export class GoogleFormsClient {
     if (params?.pageSize) query.pageSize = params.pageSize;
     if (params?.pageToken) query.pageToken = params.pageToken;
 
-    let response = await this.axios.get(`/forms/${formId}/responses`, { params: query });
+    let response = await this.axios.get(`/forms/${safeSegment(formId)}/responses`, {
+      params: query
+    });
     return response.data as GoogleFormsListResponsesResult;
   }
 
@@ -131,22 +153,24 @@ export class GoogleFormsClient {
       body.watchId = watchId;
     }
 
-    let response = await this.axios.post(`/forms/${formId}/watches`, body);
+    let response = await this.axios.post(`/forms/${safeSegment(formId)}/watches`, body);
     return response.data as GoogleFormsWatch;
   }
 
   async deleteWatch(formId: string, watchId: string): Promise<void> {
-    await this.axios.delete(`/forms/${formId}/watches/${watchId}`);
+    await this.axios.delete(`/forms/${safeSegment(formId)}/watches/${safeSegment(watchId)}`);
   }
 
   async listWatches(formId: string): Promise<GoogleFormsWatch[]> {
-    let response = await this.axios.get(`/forms/${formId}/watches`);
+    let response = await this.axios.get(`/forms/${safeSegment(formId)}/watches`);
     let data = response.data as GoogleFormsListWatchesResult;
     return data.watches || [];
   }
 
   async renewWatch(formId: string, watchId: string): Promise<GoogleFormsWatch> {
-    let response = await this.axios.post(`/forms/${formId}/watches/${watchId}:renew`);
+    let response = await this.axios.post(
+      `/forms/${safeSegment(formId)}/watches/${safeSegment(watchId)}:renew`
+    );
     return response.data as GoogleFormsWatch;
   }
 }

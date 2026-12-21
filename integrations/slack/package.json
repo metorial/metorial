@@ -12,15 +12,15 @@
     "@slates/adapter-chat": "1.0.0-rc.18",
     "@slates/slack-tools": "1.0.0-rc.19",
     "@types/node": "^20",
-    "slates": "1.0.0-rc.36",
+    "slates": "1.0.0-rc.37",
     "zod": "^4.2"
   },
   "devDependencies": {
     "@slates/test": "1.0.0-rc.31",
     "typescript": "^5",
-    "vitest": "^3.1.2"
+    "vitest": "^4.1.12"
   },
-  "version": "0.4.1",
+  "version": "0.4.2",
   "peerDependencies": {
     "@slates/public-download": "1.0.0"
   },

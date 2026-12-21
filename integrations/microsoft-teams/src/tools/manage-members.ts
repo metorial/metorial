@@ -1,7 +1,7 @@
 import { createApiServiceError, SlateTool } from 'slates';
 import { z } from 'zod';
 import { graphAuthMethodKeys } from '../auth';
-import { GraphClient } from '../lib/client';
+import { GraphClient, graphUserBindUrl } from '../lib/client';
 import { microsoftTeamsActionScopes } from '../scopes';
 import { spec } from '../spec';
 
@@ -90,7 +90,7 @@ export let manageMembers = SlateTool.create(spec, {
       let body: any = {
         '@odata.type': '#microsoft.graph.aadUserConversationMember',
         roles: ctx.input.role === 'owner' ? ['owner'] : [],
-        'user@odata.bind': `https://graph.microsoft.com/v1.0/users('${ctx.input.userId}')`
+        'user@odata.bind': graphUserBindUrl(ctx.input.userId)
       };
 
       let added = ctx.input.channelId

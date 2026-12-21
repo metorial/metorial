@@ -104,7 +104,7 @@ export class DsmClient {
   }
 
   async getStyleParams(type: string): Promise<unknown> {
-    let response = await this.axios.get(this.getStyleParamsUrl(type));
+    let response = await this.axios.get(`/_style-params.${type}`);
     return response.data;
   }
 }

@@ -176,6 +176,7 @@ export class PhotoshopClient {
 
   async getJobStatus(statusUrl: string) {
     let response = await this.http.get(getAdobeJobUrl(statusUrl).toString(), {
+      allowAbsoluteUrls: true,
       maxRedirects: 0
     });
     return response.data as PhotoshopJobStatus;

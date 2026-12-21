@@ -28,6 +28,22 @@ export let refineSalesforceCustomDomain = (
   }
 };
 
+let salesforceHostSuffixes = [
+  'salesforce.com',
+  'force.com',
+  'cloudforce.com',
+  'salesforce.mil',
+  'salesforce-setup.com',
+  'salesforce-sites.com',
+  'my.site.com',
+  'database.com',
+  'sfcrmproducts.cn',
+  'sfcrmapps.cn'
+];
+
+export let isSalesforceHost = (host: string) =>
+  salesforceHostSuffixes.some(suffix => host === suffix || host.endsWith(`.${suffix}`));
+
 export let normalizeSalesforceCustomDomain = (customDomain: string) => {
   let raw = customDomain.trim().toLowerCase();
 
@@ -51,14 +67,44 @@ export let normalizeSalesforceCustomDomain = (customDomain: string) => {
   }
 
   if (host.endsWith('.my')) {
-    return `${host}.salesforce.com`;
+    host = `${host}.salesforce.com`;
+  } else if (!host.includes('.')) {
+    host = `${host}.my.salesforce.com`;
   }
 
-  if (!host.includes('.')) {
-    return `${host}.my.salesforce.com`;
+  if (!isSalesforceHost(host)) {
+    throw salesforceServiceError(
+      `Salesforce customDomain must be a Salesforce domain (such as acme.my.salesforce.com): ${customDomain}`
+    );
   }
 
   return host;
+};
+
+export let normalizeSalesforceInstanceUrl = (instanceUrl: unknown) => {
+  let parsed: URL | undefined;
+  if (typeof instanceUrl === 'string') {
+    try {
+      parsed = new URL(instanceUrl.trim());
+    } catch {
+      parsed = undefined;
+    }
+  }
+
+  if (
+    !parsed ||
+    parsed.protocol !== 'https:' ||
+    parsed.username ||
+    parsed.password ||
+    parsed.port ||
+    !isSalesforceHost(parsed.hostname.toLowerCase())
+  ) {
+    throw salesforceServiceError(
+      'Salesforce returned an instance URL that is not an https Salesforce domain. Re-authorize the connection.'
+    );
+  }
+
+  return parsed.origin;
 };
 
 export let normalizeSalesforceConfig = (

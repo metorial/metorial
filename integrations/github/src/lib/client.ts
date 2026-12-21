@@ -191,6 +191,23 @@ let toDownloadBytes = (value: unknown) => {
   });
 };
 
+let safeSegment = (value: string | number, options: { allowSlash?: boolean } = {}) => {
+  let segment = String(value);
+  if (
+    !segment ||
+    segment === '.' ||
+    segment === '..' ||
+    (!options.allowSlash && segment.includes('/')) ||
+    segment.includes('\\') ||
+    /\p{Cc}/u.test(segment)
+  ) {
+    throw createApiServiceError(`Invalid GitHub path segment: ${JSON.stringify(segment)}`, {
+      reason: 'github_invalid_path_segment'
+    });
+  }
+  return encodeURIComponent(segment);
+};
+
 export class GitHubClient {
   private http: ReturnType<typeof createAxios>;
   private mcpHttp: ReturnType<typeof createAxios>;
@@ -222,8 +239,10 @@ export class GitHubClient {
 
   private encodePath(path: string) {
     return path
+      .replace(/^\/+/, '')
+      .replace(/\/+$/, '')
       .split('/')
-      .map(segment => encodeURIComponent(segment))
+      .map(segment => safeSegment(segment))
       .join('/');
   }
 
@@ -339,7 +358,7 @@ export class GitHubClient {
   }
 
   getRepositoryHtmlUrl(owner: string, repo: string) {
-    return `${this.instanceUrl}/${owner}/${repo}`;
+    return `${this.instanceUrl}/${safeSegment(owner)}/${safeSegment(repo)}`;
   }
 
   getApiBaseUrl() {
@@ -385,7 +404,7 @@ export class GitHubClient {
   }
 
   async getRepository(owner: string, repo: string) {
-    let response = await this.http.get(`/repos/${owner}/${repo}`);
+    let response = await this.http.get(`/repos/${safeSegment(owner)}/${safeSegment(repo)}`);
     return response.data;
   }
 
@@ -401,7 +420,7 @@ export class GitHubClient {
     let treeSha = params.treeSha;
     if (!treeSha) {
       let repository = await this.read(
-        `/repos/${owner}/${repo}`,
+        `/repos/${safeSegment(owner)}/${safeSegment(repo)}`,
         'get repository information',
         'github_get_repository_tree_repository_failed'
       );
@@ -415,7 +434,7 @@ export class GitHubClient {
     }
 
     let response = await this.read(
-      `/repos/${owner}/${repo}/git/trees/${encodeURIComponent(treeSha)}`,
+      `/repos/${safeSegment(owner)}/${safeSegment(repo)}/git/trees/${safeSegment(treeSha, { allowSlash: true })}`,
       'get repository tree',
       'github_get_repository_tree_failed',
       { params: { recursive: params.recursive ? '1' : undefined } }
@@ -468,7 +487,7 @@ export class GitHubClient {
     };
     let organization = data.organization;
 
-    let url = organization ? `/orgs/${organization}/repos` : '/user/repos';
+    let url = organization ? `/orgs/${safeSegment(organization)}/repos` : '/user/repos';
     let response = await this.write(
       'post',
       url,
@@ -505,12 +524,15 @@ export class GitHubClient {
     if (data.defaultBranch !== undefined) body.default_branch = data.defaultBranch;
     if (data.archived !== undefined) body.archived = data.archived;
 
-    let response = await this.http.patch(`/repos/${owner}/${repo}`, body);
+    let response = await this.http.patch(
+      `/repos/${safeSegment(owner)}/${safeSegment(repo)}`,
+      body
+    );
     return response.data;
   }
 
   async deleteRepository(owner: string, repo: string) {
-    await this.http.delete(`/repos/${owner}/${repo}`);
+    await this.http.delete(`/repos/${safeSegment(owner)}/${safeSegment(repo)}`);
   }
 
   // ─── Issues ────────────────────────────────────────────────────
@@ -535,6 +557,7 @@ export class GitHubClient {
         url,
         { query, variables },
         {
+          allowAbsoluteUrls: true,
           headers: features.length > 0 ? { 'GraphQL-Features': features.join(',') } : undefined
         }
       )) as typeof response;
@@ -845,7 +868,9 @@ export class GitHubClient {
   }
 
   async getIssue(owner: string, repo: string, issueNumber: number) {
-    let response = await this.http.get(`/repos/${owner}/${repo}/issues/${issueNumber}`);
+    let response = await this.http.get(
+      `/repos/${safeSegment(owner)}/${safeSegment(repo)}/issues/${safeSegment(issueNumber)}`
+    );
     return response.data;
   }
 
@@ -967,7 +992,10 @@ export class GitHubClient {
       milestone?: number;
     }
   ) {
-    let response = await this.http.post(`/repos/${owner}/${repo}/issues`, data);
+    let response = await this.http.post(
+      `/repos/${safeSegment(owner)}/${safeSegment(repo)}/issues`,
+      data
+    );
     return response.data;
   }
 
@@ -991,7 +1019,7 @@ export class GitHubClient {
       body.stateReason = undefined;
     }
     let response = await this.http.patch(
-      `/repos/${owner}/${repo}/issues/${issueNumber}`,
+      `/repos/${safeSegment(owner)}/${safeSegment(repo)}/issues/${safeSegment(issueNumber)}`,
       body
     );
     return response.data;
@@ -999,7 +1027,7 @@ export class GitHubClient {
 
   async createIssueComment(owner: string, repo: string, issueNumber: number, body: string) {
     let response = await this.http.post(
-      `/repos/${owner}/${repo}/issues/${issueNumber}/comments`,
+      `/repos/${safeSegment(owner)}/${safeSegment(repo)}/issues/${safeSegment(issueNumber)}/comments`,
       { body }
     );
     return response.data;
@@ -1016,7 +1044,7 @@ export class GitHubClient {
     } = {}
   ) {
     let response = await this.http.get(
-      `/repos/${owner}/${repo}/issues/${issueNumber}/comments`,
+      `/repos/${safeSegment(owner)}/${safeSegment(repo)}/issues/${safeSegment(issueNumber)}/comments`,
       {
         params: { per_page: params.perPage, page: params.page, since: params.since }
       }
@@ -1031,7 +1059,7 @@ export class GitHubClient {
     params: { perPage?: number; page?: number } = {}
   ) {
     let response = await this.http.get(
-      `/repos/${owner}/${repo}/issues/${issueNumber}/sub_issues`,
+      `/repos/${safeSegment(owner)}/${safeSegment(repo)}/issues/${safeSegment(issueNumber)}/sub_issues`,
       {
         params: { per_page: params.perPage, page: params.page },
         headers: { 'X-GitHub-Api-Version': '2026-03-10' }
@@ -1049,7 +1077,7 @@ export class GitHubClient {
   ) {
     let response = await this.write(
       'post',
-      `/repos/${owner}/${repo}/issues/${issueNumber}/sub_issues`,
+      `/repos/${safeSegment(owner)}/${safeSegment(repo)}/issues/${safeSegment(issueNumber)}/sub_issues`,
       {
         sub_issue_id: subIssueId,
         ...(replaceParent === undefined ? {} : { replace_parent: replaceParent })
@@ -1063,7 +1091,7 @@ export class GitHubClient {
   async removeSubIssue(owner: string, repo: string, issueNumber: number, subIssueId: number) {
     let response = await this.write(
       'delete',
-      `/repos/${owner}/${repo}/issues/${issueNumber}/sub_issue`,
+      `/repos/${safeSegment(owner)}/${safeSegment(repo)}/issues/${safeSegment(issueNumber)}/sub_issue`,
       { sub_issue_id: subIssueId },
       'remove sub-issue',
       'github_remove_sub_issue_failed'
@@ -1080,7 +1108,7 @@ export class GitHubClient {
   ) {
     let response = await this.write(
       'patch',
-      `/repos/${owner}/${repo}/issues/${issueNumber}/sub_issues/priority`,
+      `/repos/${safeSegment(owner)}/${safeSegment(repo)}/issues/${safeSegment(issueNumber)}/sub_issues/priority`,
       {
         sub_issue_id: subIssueId,
         ...(position.afterId === undefined ? {} : { after_id: position.afterId }),
@@ -1129,7 +1157,7 @@ export class GitHubClient {
 
   async listIssueLabels(owner: string, repo: string, issueNumber: number) {
     let response = await this.http.get(
-      `/repos/${owner}/${repo}/issues/${issueNumber}/labels`,
+      `/repos/${safeSegment(owner)}/${safeSegment(repo)}/issues/${safeSegment(issueNumber)}/labels`,
       { params: { per_page: 100 } }
     );
     return response.data;
@@ -1249,7 +1277,9 @@ export class GitHubClient {
   }
 
   async listIssueTypes(owner: string, repo?: string) {
-    let path = repo ? `/repos/${owner}/${repo}/issue-types` : `/orgs/${owner}/issue-types`;
+    let path = repo
+      ? `/repos/${safeSegment(owner)}/${safeSegment(repo)}/issue-types`
+      : `/orgs/${safeSegment(owner)}/issue-types`;
     let response = await this.http.get(path, {
       headers: { 'X-GitHub-Api-Version': '2026-03-10' }
     });
@@ -1272,7 +1302,7 @@ export class GitHubClient {
     } = {}
   ) {
     return await this.readPage(
-      `/repos/${owner}/${repo}/pulls`,
+      `/repos/${safeSegment(owner)}/${safeSegment(repo)}/pulls`,
       'list pull requests',
       'github_list_pull_requests_failed',
       {
@@ -1288,15 +1318,20 @@ export class GitHubClient {
   }
 
   async getPullRequest(owner: string, repo: string, pullNumber: number) {
-    let response = await this.http.get(`/repos/${owner}/${repo}/pulls/${pullNumber}`);
+    let response = await this.http.get(
+      `/repos/${safeSegment(owner)}/${safeSegment(repo)}/pulls/${safeSegment(pullNumber)}`
+    );
     return response.data;
   }
 
   async getPullRequestDiff(owner: string, repo: string, pullNumber: number) {
-    let response = await this.http.get(`/repos/${owner}/${repo}/pulls/${pullNumber}`, {
-      headers: { Accept: 'application/vnd.github.diff' },
-      responseType: 'text'
-    });
+    let response = await this.http.get(
+      `/repos/${safeSegment(owner)}/${safeSegment(repo)}/pulls/${safeSegment(pullNumber)}`,
+      {
+        headers: { Accept: 'application/vnd.github.diff' },
+        responseType: 'text'
+      }
+    );
     return response.data as string;
   }
 
@@ -1306,9 +1341,12 @@ export class GitHubClient {
     pullNumber: number,
     params: { perPage?: number; page?: number } = {}
   ) {
-    let response = await this.http.get(`/repos/${owner}/${repo}/pulls/${pullNumber}/files`, {
-      params: { per_page: params.perPage, page: params.page }
-    });
+    let response = await this.http.get(
+      `/repos/${safeSegment(owner)}/${safeSegment(repo)}/pulls/${safeSegment(pullNumber)}/files`,
+      {
+        params: { per_page: params.perPage, page: params.page }
+      }
+    );
     return response.data;
   }
 
@@ -1318,9 +1356,12 @@ export class GitHubClient {
     pullNumber: number,
     params: { perPage?: number; page?: number } = {}
   ) {
-    let response = await this.http.get(`/repos/${owner}/${repo}/pulls/${pullNumber}/commits`, {
-      params: { per_page: params.perPage, page: params.page }
-    });
+    let response = await this.http.get(
+      `/repos/${safeSegment(owner)}/${safeSegment(repo)}/pulls/${safeSegment(pullNumber)}/commits`,
+      {
+        params: { per_page: params.perPage, page: params.page }
+      }
+    );
     return response.data;
   }
 
@@ -1344,7 +1385,10 @@ export class GitHubClient {
       draft: data.draft,
       maintainer_can_modify: data.maintainerCanModify
     };
-    let response = await this.http.post(`/repos/${owner}/${repo}/pulls`, body);
+    let response = await this.http.post(
+      `/repos/${safeSegment(owner)}/${safeSegment(repo)}/pulls`,
+      body
+    );
     return response.data;
   }
 
@@ -1368,7 +1412,10 @@ export class GitHubClient {
     if (data.maintainerCanModify !== undefined)
       body.maintainer_can_modify = data.maintainerCanModify;
 
-    let response = await this.http.patch(`/repos/${owner}/${repo}/pulls/${pullNumber}`, body);
+    let response = await this.http.patch(
+      `/repos/${safeSegment(owner)}/${safeSegment(repo)}/pulls/${safeSegment(pullNumber)}`,
+      body
+    );
     return response.data;
   }
 
@@ -1391,7 +1438,7 @@ export class GitHubClient {
 
     let response = await this.write(
       'put',
-      `/repos/${owner}/${repo}/pulls/${pullNumber}/merge`,
+      `/repos/${safeSegment(owner)}/${safeSegment(repo)}/pulls/${safeSegment(pullNumber)}/merge`,
       body,
       'merge pull request',
       'github_merge_pull_request_failed'
@@ -1407,7 +1454,7 @@ export class GitHubClient {
   ) {
     let response = await this.write(
       'put',
-      `/repos/${owner}/${repo}/pulls/${pullNumber}/update-branch`,
+      `/repos/${safeSegment(owner)}/${safeSegment(repo)}/pulls/${safeSegment(pullNumber)}/update-branch`,
       expectedHeadSha ? { expected_head_sha: expectedHeadSha } : {},
       'update pull request branch',
       'github_update_pull_request_branch_failed'
@@ -1421,9 +1468,12 @@ export class GitHubClient {
     pullNumber: number,
     params: { perPage?: number; page?: number } = {}
   ) {
-    let response = await this.http.get(`/repos/${owner}/${repo}/pulls/${pullNumber}/reviews`, {
-      params: { per_page: params.perPage, page: params.page }
-    });
+    let response = await this.http.get(
+      `/repos/${safeSegment(owner)}/${safeSegment(repo)}/pulls/${safeSegment(pullNumber)}/reviews`,
+      {
+        params: { per_page: params.perPage, page: params.page }
+      }
+    );
     return response.data;
   }
 
@@ -1534,7 +1584,7 @@ export class GitHubClient {
     }
   ) {
     let response = await this.http.post(
-      `/repos/${owner}/${repo}/pulls/${pullNumber}/reviews`,
+      `/repos/${safeSegment(owner)}/${safeSegment(repo)}/pulls/${safeSegment(pullNumber)}/reviews`,
       data
     );
     return response.data;
@@ -1554,7 +1604,7 @@ export class GitHubClient {
     if (data.teamReviewers) body.team_reviewers = data.teamReviewers;
 
     let response = await this.http.post(
-      `/repos/${owner}/${repo}/pulls/${pullNumber}/requested_reviewers`,
+      `/repos/${safeSegment(owner)}/${safeSegment(repo)}/pulls/${safeSegment(pullNumber)}/requested_reviewers`,
       body
     );
     return response.data;
@@ -1572,7 +1622,7 @@ export class GitHubClient {
     } = {}
   ) {
     return await this.readPage(
-      `/repos/${owner}/${repo}/branches`,
+      `/repos/${safeSegment(owner)}/${safeSegment(repo)}/branches`,
       'list repository branches',
       'github_list_branches_failed',
       { protected: params.protected, per_page: params.perPage, page: params.page }
@@ -1582,7 +1632,7 @@ export class GitHubClient {
   async deleteBranch(owner: string, repo: string, branch: string) {
     await this.requestRest<unknown>({
       method: 'DELETE',
-      path: `/repos/${encodeURIComponent(owner)}/${encodeURIComponent(repo)}/git/refs/heads/${this.encodePath(branch)}`,
+      path: `/repos/${safeSegment(owner)}/${safeSegment(repo)}/git/refs/heads/${this.encodePath(branch)}`,
       operation: 'delete branch',
       reason: 'github_delete_branch_failed'
     });
@@ -1590,7 +1640,7 @@ export class GitHubClient {
 
   async getBranch(owner: string, repo: string, branch: string) {
     let response = await this.http.get(
-      `/repos/${owner}/${repo}/branches/${encodeURIComponent(branch)}`
+      `/repos/${safeSegment(owner)}/${safeSegment(repo)}/branches/${safeSegment(branch, { allowSlash: true })}`
     );
     return response.data;
   }
@@ -1599,7 +1649,7 @@ export class GitHubClient {
     let sourceBranch = fromBranch;
     if (!sourceBranch) {
       let repository = await this.read(
-        `/repos/${owner}/${repo}`,
+        `/repos/${safeSegment(owner)}/${safeSegment(repo)}`,
         'get source repository',
         'github_create_branch_repository_failed'
       );
@@ -1613,13 +1663,13 @@ export class GitHubClient {
     }
 
     let sourceRef = await this.read(
-      `/repos/${owner}/${repo}/git/ref/heads/${this.encodePath(sourceBranch)}`,
+      `/repos/${safeSegment(owner)}/${safeSegment(repo)}/git/ref/heads/${this.encodePath(sourceBranch)}`,
       'get source branch reference',
       'github_create_branch_source_failed'
     );
     let response = await this.write(
       'post',
-      `/repos/${owner}/${repo}/git/refs`,
+      `/repos/${safeSegment(owner)}/${safeSegment(repo)}/git/refs`,
       {
         ref: `refs/heads/${branch}`,
         sha: sourceRef.data.object.sha
@@ -1642,7 +1692,7 @@ export class GitHubClient {
 
     try {
       let response = await this.http.get(
-        `/repos/${owner}/${repo}/git/ref/heads/${this.encodePath(branch)}`
+        `/repos/${safeSegment(owner)}/${safeSegment(repo)}/git/ref/heads/${this.encodePath(branch)}`
       );
       ref = response.data;
     } catch (error: any) {
@@ -1662,14 +1712,14 @@ export class GitHubClient {
 
     if (repositoryIsEmpty) {
       let repository = await this.read(
-        `/repos/${owner}/${repo}`,
+        `/repos/${safeSegment(owner)}/${safeSegment(repo)}`,
         'get empty repository information',
         'github_push_files_repository_failed'
       );
       let defaultBranch = repository.data.default_branch;
       let initial = await this.write(
         'put',
-        `/repos/${owner}/${repo}/contents/README.md`,
+        `/repos/${safeSegment(owner)}/${safeSegment(repo)}/contents/README.md`,
         {
           message: 'Initial commit',
           content: '',
@@ -1679,7 +1729,7 @@ export class GitHubClient {
         'github_push_files_initialize_failed'
       );
       let defaultRef = await this.read(
-        `/repos/${owner}/${repo}/git/ref/heads/${this.encodePath(defaultBranch)}`,
+        `/repos/${safeSegment(owner)}/${safeSegment(repo)}/git/ref/heads/${this.encodePath(defaultBranch)}`,
         'get initialized branch reference',
         'github_push_files_initialized_ref_failed'
       );
@@ -1694,7 +1744,7 @@ export class GitHubClient {
       if (branch !== defaultBranch) {
         let branchResponse = await this.write(
           'post',
-          `/repos/${owner}/${repo}/git/refs`,
+          `/repos/${safeSegment(owner)}/${safeSegment(repo)}/git/refs`,
           {
             ref: `refs/heads/${branch}`,
             sha: ref.object.sha
@@ -1709,13 +1759,13 @@ export class GitHubClient {
     }
 
     let baseCommit = await this.read(
-      `/repos/${owner}/${repo}/git/commits/${encodeURIComponent(ref.object.sha)}`,
+      `/repos/${safeSegment(owner)}/${safeSegment(repo)}/git/commits/${safeSegment(ref.object.sha)}`,
       'get base commit',
       'github_push_files_base_commit_failed'
     );
     let tree = await this.write(
       'post',
-      `/repos/${owner}/${repo}/git/trees`,
+      `/repos/${safeSegment(owner)}/${safeSegment(repo)}/git/trees`,
       {
         base_tree: baseCommit.data.tree.sha,
         tree: files.map(file => ({
@@ -1730,7 +1780,7 @@ export class GitHubClient {
     );
     let commit = await this.write(
       'post',
-      `/repos/${owner}/${repo}/git/commits`,
+      `/repos/${safeSegment(owner)}/${safeSegment(repo)}/git/commits`,
       {
         message,
         tree: tree.data.sha,
@@ -1741,7 +1791,7 @@ export class GitHubClient {
     );
     let updatedRef = await this.write(
       'patch',
-      `/repos/${owner}/${repo}/git/refs/heads/${this.encodePath(branch)}`,
+      `/repos/${safeSegment(owner)}/${safeSegment(repo)}/git/refs/heads/${this.encodePath(branch)}`,
       {
         sha: commit.data.sha,
         force: false
@@ -1763,7 +1813,7 @@ export class GitHubClient {
     let normalizedPath = path.replace(/^\/+/, '');
     let suffix = normalizedPath ? `/contents/${this.encodePath(normalizedPath)}` : '/contents';
     let response = await this.read(
-      `/repos/${owner}/${repo}${suffix}`,
+      `/repos/${safeSegment(owner)}/${safeSegment(repo)}${suffix}`,
       'get repository content',
       'github_get_file_contents_failed',
       { params: ref ? { ref } : undefined }
@@ -1783,7 +1833,7 @@ export class GitHubClient {
     }
   ) {
     let response = await this.http.put(
-      `/repos/${owner}/${repo}/contents/${this.encodePath(path)}`,
+      `/repos/${safeSegment(owner)}/${safeSegment(repo)}/contents/${this.encodePath(path)}`,
       data
     );
     return response.data;
@@ -1800,7 +1850,7 @@ export class GitHubClient {
     }
   ) {
     let response = await this.http.delete(
-      `/repos/${owner}/${repo}/contents/${this.encodePath(path)}`,
+      `/repos/${safeSegment(owner)}/${safeSegment(repo)}/contents/${this.encodePath(path)}`,
       {
         data
       }
@@ -1815,15 +1865,18 @@ export class GitHubClient {
     repo: string,
     params: { perPage?: number; page?: number } = {}
   ) {
-    let response = await this.http.get(`/repos/${owner}/${repo}/labels`, {
-      params: { per_page: params.perPage, page: params.page }
-    });
+    let response = await this.http.get(
+      `/repos/${safeSegment(owner)}/${safeSegment(repo)}/labels`,
+      {
+        params: { per_page: params.perPage, page: params.page }
+      }
+    );
     return response.data;
   }
 
   async getLabel(owner: string, repo: string, name: string) {
     let response = await this.http.get(
-      `/repos/${owner}/${repo}/labels/${encodeURIComponent(name)}`
+      `/repos/${safeSegment(owner)}/${safeSegment(repo)}/labels/${safeSegment(name, { allowSlash: true })}`
     );
     return response.data;
   }
@@ -1833,7 +1886,10 @@ export class GitHubClient {
     repo: string,
     data: { name: string; color?: string; description?: string }
   ) {
-    let response = await this.http.post(`/repos/${owner}/${repo}/labels`, data);
+    let response = await this.http.post(
+      `/repos/${safeSegment(owner)}/${safeSegment(repo)}/labels`,
+      data
+    );
     return response.data;
   }
 
@@ -1851,7 +1907,7 @@ export class GitHubClient {
     } = {}
   ) {
     return await this.readPage(
-      `/repos/${owner}/${repo}/milestones`,
+      `/repos/${safeSegment(owner)}/${safeSegment(repo)}/milestones`,
       'list repository milestones',
       'github_list_milestones_failed',
       {
@@ -1871,9 +1927,12 @@ export class GitHubClient {
     repo: string,
     params: { perPage?: number; page?: number } = {}
   ) {
-    let response = await this.http.get(`/repos/${owner}/${repo}/actions/workflows`, {
-      params: { per_page: params.perPage, page: params.page }
-    });
+    let response = await this.http.get(
+      `/repos/${safeSegment(owner)}/${safeSegment(repo)}/actions/workflows`,
+      {
+        params: { per_page: params.perPage, page: params.page }
+      }
+    );
     return response.data;
   }
 
@@ -1890,8 +1949,8 @@ export class GitHubClient {
     } = {}
   ) {
     let url = params.workflowId
-      ? `/repos/${owner}/${repo}/actions/workflows/${params.workflowId}/runs`
-      : `/repos/${owner}/${repo}/actions/runs`;
+      ? `/repos/${safeSegment(owner)}/${safeSegment(repo)}/actions/workflows/${safeSegment(params.workflowId)}/runs`
+      : `/repos/${safeSegment(owner)}/${safeSegment(repo)}/actions/runs`;
 
     let { workflowId, ...queryParams } = params;
     let response = await this.http.get(url, {
@@ -1901,7 +1960,9 @@ export class GitHubClient {
   }
 
   async getWorkflowRun(owner: string, repo: string, runId: number) {
-    let response = await this.http.get(`/repos/${owner}/${repo}/actions/runs/${runId}`);
+    let response = await this.http.get(
+      `/repos/${safeSegment(owner)}/${safeSegment(repo)}/actions/runs/${safeSegment(runId)}`
+    );
     return response.data;
   }
 
@@ -1915,17 +1976,21 @@ export class GitHubClient {
     }
   ) {
     await this.http.post(
-      `/repos/${owner}/${repo}/actions/workflows/${workflowId}/dispatches`,
+      `/repos/${safeSegment(owner)}/${safeSegment(repo)}/actions/workflows/${safeSegment(workflowId)}/dispatches`,
       data
     );
   }
 
   async cancelWorkflowRun(owner: string, repo: string, runId: number) {
-    await this.http.post(`/repos/${owner}/${repo}/actions/runs/${runId}/cancel`);
+    await this.http.post(
+      `/repos/${safeSegment(owner)}/${safeSegment(repo)}/actions/runs/${safeSegment(runId)}/cancel`
+    );
   }
 
   async rerunWorkflow(owner: string, repo: string, runId: number) {
-    await this.http.post(`/repos/${owner}/${repo}/actions/runs/${runId}/rerun`);
+    await this.http.post(
+      `/repos/${safeSegment(owner)}/${safeSegment(repo)}/actions/runs/${safeSegment(runId)}/rerun`
+    );
   }
 
   async listWorkflowRunJobs(
@@ -1938,9 +2003,12 @@ export class GitHubClient {
       page?: number;
     } = {}
   ) {
-    let response = await this.http.get(`/repos/${owner}/${repo}/actions/runs/${runId}/jobs`, {
-      params: { ...params, per_page: params.perPage }
-    });
+    let response = await this.http.get(
+      `/repos/${safeSegment(owner)}/${safeSegment(repo)}/actions/runs/${safeSegment(runId)}/jobs`,
+      {
+        params: { ...params, per_page: params.perPage }
+      }
+    );
     return response.data;
   }
 
@@ -1952,7 +2020,7 @@ export class GitHubClient {
     params: { perPage?: number; page?: number } = {}
   ) {
     let response = await this.read(
-      `/repos/${owner}/${repo}/releases`,
+      `/repos/${safeSegment(owner)}/${safeSegment(repo)}/releases`,
       'list repository releases',
       'github_list_releases_failed',
       { params: { per_page: params.perPage, page: params.page } }
@@ -1961,13 +2029,15 @@ export class GitHubClient {
   }
 
   async getRelease(owner: string, repo: string, releaseId: number) {
-    let response = await this.http.get(`/repos/${owner}/${repo}/releases/${releaseId}`);
+    let response = await this.http.get(
+      `/repos/${safeSegment(owner)}/${safeSegment(repo)}/releases/${safeSegment(releaseId)}`
+    );
     return response.data;
   }
 
   async getLatestRelease(owner: string, repo: string) {
     let response = await this.read(
-      `/repos/${owner}/${repo}/releases/latest`,
+      `/repos/${safeSegment(owner)}/${safeSegment(repo)}/releases/latest`,
       'get the latest repository release',
       'github_get_latest_release_failed'
     );
@@ -1976,7 +2046,7 @@ export class GitHubClient {
 
   async getReleaseByTag(owner: string, repo: string, tag: string) {
     let response = await this.read(
-      `/repos/${owner}/${repo}/releases/tags/${encodeURIComponent(tag)}`,
+      `/repos/${safeSegment(owner)}/${safeSegment(repo)}/releases/tags/${safeSegment(tag, { allowSlash: true })}`,
       'get a repository release by tag',
       'github_get_release_by_tag_failed'
     );
@@ -2006,7 +2076,10 @@ export class GitHubClient {
     };
     if (data.targetCommitish) body.target_commitish = data.targetCommitish;
 
-    let response = await this.http.post(`/repos/${owner}/${repo}/releases`, body);
+    let response = await this.http.post(
+      `/repos/${safeSegment(owner)}/${safeSegment(repo)}/releases`,
+      body
+    );
     return response.data;
   }
 
@@ -2130,7 +2203,7 @@ export class GitHubClient {
   }
 
   async getUser(username: string) {
-    let response = await this.http.get(`/users/${username}`);
+    let response = await this.http.get(`/users/${safeSegment(username)}`);
     return response.data;
   }
 
@@ -2144,7 +2217,7 @@ export class GitHubClient {
   }
 
   async getOrg(org: string) {
-    let response = await this.http.get(`/orgs/${org}`);
+    let response = await this.http.get(`/orgs/${safeSegment(org)}`);
     return response.data;
   }
 
@@ -2152,7 +2225,7 @@ export class GitHubClient {
     org: string,
     params: { role?: string; perPage?: number; page?: number } = {}
   ) {
-    let response = await this.http.get(`/orgs/${org}/members`, {
+    let response = await this.http.get(`/orgs/${safeSegment(org)}/members`, {
       params: { ...params, per_page: params.perPage }
     });
     return response.data;
@@ -2169,7 +2242,7 @@ export class GitHubClient {
     } = {}
   ) {
     return await this.readPage(
-      `/orgs/${org}/repos`,
+      `/orgs/${safeSegment(org)}/repos`,
       'list organization repositories',
       'github_list_organization_repositories_failed',
       {
@@ -2185,7 +2258,7 @@ export class GitHubClient {
   // ─── Teams ─────────────────────────────────────────────────────
 
   async listOrgTeams(org: string, params: { perPage?: number; page?: number } = {}) {
-    let response = await this.http.get(`/orgs/${org}/teams`, {
+    let response = await this.http.get(`/orgs/${safeSegment(org)}/teams`, {
       params: { per_page: params.perPage, page: params.page }
     });
     return response.data;
@@ -2339,7 +2412,7 @@ export class GitHubClient {
 
   async getGlobalSecurityAdvisory(ghsaId: string) {
     let response = await this.read(
-      `/advisories/${encodeURIComponent(ghsaId)}`,
+      `/advisories/${safeSegment(ghsaId)}`,
       'get global security advisory',
       'github_get_global_security_advisory_failed'
     );
@@ -2534,7 +2607,7 @@ export class GitHubClient {
     } = {}
   ) {
     return await this.readPage(
-      `/repos/${owner}/${repo}/commits`,
+      `/repos/${safeSegment(owner)}/${safeSegment(repo)}/commits`,
       'list repository commits',
       'github_list_commits_failed',
       {
@@ -2556,7 +2629,7 @@ export class GitHubClient {
     params: { perPage?: number; page?: number } = {}
   ) {
     let response = await this.read(
-      `/repos/${owner}/${repo}/commits/${encodeURIComponent(ref)}`,
+      `/repos/${safeSegment(owner)}/${safeSegment(repo)}/commits/${safeSegment(ref, { allowSlash: true })}`,
       'get repository commit',
       'github_get_commit_failed',
       { params: { per_page: params.perPage, page: params.page } }
@@ -2571,21 +2644,29 @@ export class GitHubClient {
     repo: string,
     params: { perPage?: number; page?: number } = {}
   ) {
-    let response = await this.http.get(`/repos/${owner}/${repo}/collaborators`, {
-      params: { per_page: params.perPage, page: params.page }
-    });
+    let response = await this.http.get(
+      `/repos/${safeSegment(owner)}/${safeSegment(repo)}/collaborators`,
+      {
+        params: { per_page: params.perPage, page: params.page }
+      }
+    );
     return response.data;
   }
 
   async addCollaborator(owner: string, repo: string, username: string, permission?: string) {
-    let response = await this.http.put(`/repos/${owner}/${repo}/collaborators/${username}`, {
-      permission
-    });
+    let response = await this.http.put(
+      `/repos/${safeSegment(owner)}/${safeSegment(repo)}/collaborators/${safeSegment(username)}`,
+      {
+        permission
+      }
+    );
     return response.data;
   }
 
   async removeCollaborator(owner: string, repo: string, username: string) {
-    await this.http.delete(`/repos/${owner}/${repo}/collaborators/${username}`);
+    await this.http.delete(
+      `/repos/${safeSegment(owner)}/${safeSegment(repo)}/collaborators/${safeSegment(username)}`
+    );
   }
 
   // ─── Webhooks ──────────────────────────────────────────────────
@@ -2601,21 +2682,26 @@ export class GitHubClient {
       active?: boolean;
     }
   ) {
-    let response = await this.http.post(`/repos/${owner}/${repo}/hooks`, {
-      name: 'web',
-      active: data.active ?? true,
-      events: data.events ?? ['push'],
-      config: {
-        url: data.url,
-        content_type: data.contentType ?? 'json',
-        secret: data.secret
+    let response = await this.http.post(
+      `/repos/${safeSegment(owner)}/${safeSegment(repo)}/hooks`,
+      {
+        name: 'web',
+        active: data.active ?? true,
+        events: data.events ?? ['push'],
+        config: {
+          url: data.url,
+          content_type: data.contentType ?? 'json',
+          secret: data.secret
+        }
       }
-    });
+    );
     return response.data;
   }
 
   async deleteWebhook(owner: string, repo: string, hookId: number) {
-    await this.http.delete(`/repos/${owner}/${repo}/hooks/${hookId}`);
+    await this.http.delete(
+      `/repos/${safeSegment(owner)}/${safeSegment(repo)}/hooks/${safeSegment(hookId)}`
+    );
   }
 
   async listWebhooks(
@@ -2623,9 +2709,12 @@ export class GitHubClient {
     repo: string,
     params: { perPage?: number; page?: number } = {}
   ) {
-    let response = await this.http.get(`/repos/${owner}/${repo}/hooks`, {
-      params: { per_page: params.perPage, page: params.page }
-    });
+    let response = await this.http.get(
+      `/repos/${safeSegment(owner)}/${safeSegment(repo)}/hooks`,
+      {
+        params: { per_page: params.perPage, page: params.page }
+      }
+    );
     return response.data;
   }
 
@@ -2639,7 +2728,7 @@ export class GitHubClient {
   }
 
   async getGist(gistId: string) {
-    let response = await this.http.get(`/gists/${gistId}`);
+    let response = await this.http.get(`/gists/${safeSegment(gistId)}`);
     return response.data;
   }
 
@@ -2659,12 +2748,12 @@ export class GitHubClient {
       files?: Record<string, { content?: string; filename?: string } | null>;
     }
   ) {
-    let response = await this.http.patch(`/gists/${gistId}`, data);
+    let response = await this.http.patch(`/gists/${safeSegment(gistId)}`, data);
     return response.data;
   }
 
   async deleteGist(gistId: string) {
-    await this.http.delete(`/gists/${gistId}`);
+    await this.http.delete(`/gists/${safeSegment(gistId)}`);
   }
 
   // ─── Check Runs / Statuses ─────────────────────────────────────
@@ -2678,9 +2767,12 @@ export class GitHubClient {
       page?: number;
     } = {}
   ) {
-    let response = await this.http.get(`/repos/${owner}/${repo}/commits/${ref}/check-runs`, {
-      params: { per_page: params.perPage, page: params.page }
-    });
+    let response = await this.http.get(
+      `/repos/${safeSegment(owner)}/${safeSegment(repo)}/commits/${safeSegment(ref, { allowSlash: true })}/check-runs`,
+      {
+        params: { per_page: params.perPage, page: params.page }
+      }
+    );
     return response.data;
   }
 
@@ -2702,12 +2794,17 @@ export class GitHubClient {
     };
     if (data.targetUrl) body.target_url = data.targetUrl;
 
-    let response = await this.http.post(`/repos/${owner}/${repo}/statuses/${sha}`, body);
+    let response = await this.http.post(
+      `/repos/${safeSegment(owner)}/${safeSegment(repo)}/statuses/${safeSegment(sha)}`,
+      body
+    );
     return response.data;
   }
 
   async getCombinedStatus(owner: string, repo: string, ref: string) {
-    let response = await this.http.get(`/repos/${owner}/${repo}/commits/${ref}/status`);
+    let response = await this.http.get(
+      `/repos/${safeSegment(owner)}/${safeSegment(repo)}/commits/${safeSegment(ref, { allowSlash: true })}/status`
+    );
     return response.data;
   }
 
@@ -2724,9 +2821,12 @@ export class GitHubClient {
       page?: number;
     } = {}
   ) {
-    let response = await this.http.get(`/repos/${owner}/${repo}/deployments`, {
-      params: { ...params, per_page: params.perPage }
-    });
+    let response = await this.http.get(
+      `/repos/${safeSegment(owner)}/${safeSegment(repo)}/deployments`,
+      {
+        params: { ...params, per_page: params.perPage }
+      }
+    );
     return response.data;
   }
 
@@ -2749,7 +2849,10 @@ export class GitHubClient {
       required_contexts: data.requiredContexts
     };
 
-    let response = await this.http.post(`/repos/${owner}/${repo}/deployments`, body);
+    let response = await this.http.post(
+      `/repos/${safeSegment(owner)}/${safeSegment(repo)}/deployments`,
+      body
+    );
     return response.data;
   }
 
@@ -2774,7 +2877,7 @@ export class GitHubClient {
     if (data.environmentUrl) body.environment_url = data.environmentUrl;
 
     let response = await this.http.post(
-      `/repos/${owner}/${repo}/deployments/${deploymentId}/statuses`,
+      `/repos/${safeSegment(owner)}/${safeSegment(repo)}/deployments/${safeSegment(deploymentId)}/statuses`,
       body
     );
     return response.data;
@@ -2788,7 +2891,7 @@ export class GitHubClient {
     params: { perPage?: number; page?: number } = {}
   ) {
     let response = await this.read(
-      `/repos/${owner}/${repo}/tags`,
+      `/repos/${safeSegment(owner)}/${safeSegment(repo)}/tags`,
       'list repository tags',
       'github_list_tags_failed',
       { params: { per_page: params.perPage, page: params.page } }
@@ -2798,7 +2901,7 @@ export class GitHubClient {
 
   async getTag(owner: string, repo: string, tag: string) {
     let referenceResponse = await this.read(
-      `/repos/${owner}/${repo}/git/ref/tags/${this.encodePath(tag)}`,
+      `/repos/${safeSegment(owner)}/${safeSegment(repo)}/git/ref/tags/${this.encodePath(tag)}`,
       'get repository tag reference',
       'github_get_tag_reference_failed'
     );
@@ -2809,7 +2912,7 @@ export class GitHubClient {
     }
 
     let tagObjectResponse = await this.read(
-      `/repos/${owner}/${repo}/git/tags/${encodeURIComponent(reference.object.sha)}`,
+      `/repos/${safeSegment(owner)}/${safeSegment(repo)}/git/tags/${safeSegment(reference.object.sha)}`,
       'get annotated repository tag',
       'github_get_tag_failed'
     );
@@ -2823,7 +2926,10 @@ export class GitHubClient {
     repo: string,
     data: { organization?: string; name?: string } = {}
   ) {
-    let response = await this.http.post(`/repos/${owner}/${repo}/forks`, data);
+    let response = await this.http.post(
+      `/repos/${safeSegment(owner)}/${safeSegment(repo)}/forks`,
+      data
+    );
     return response.data;
   }
 
@@ -2834,17 +2940,20 @@ export class GitHubClient {
     repo: string,
     params: { perPage?: number; page?: number } = {}
   ) {
-    let response = await this.http.get(`/repos/${owner}/${repo}/stargazers`, {
-      params: { per_page: params.perPage, page: params.page }
-    });
+    let response = await this.http.get(
+      `/repos/${safeSegment(owner)}/${safeSegment(repo)}/stargazers`,
+      {
+        params: { per_page: params.perPage, page: params.page }
+      }
+    );
     return response.data;
   }
 
   async starRepository(owner: string, repo: string) {
-    await this.http.put(`/user/starred/${owner}/${repo}`);
+    await this.http.put(`/user/starred/${safeSegment(owner)}/${safeSegment(repo)}`);
   }
 
   async unstarRepository(owner: string, repo: string) {
-    await this.http.delete(`/user/starred/${owner}/${repo}`);
+    await this.http.delete(`/user/starred/${safeSegment(owner)}/${safeSegment(repo)}`);
   }
 }

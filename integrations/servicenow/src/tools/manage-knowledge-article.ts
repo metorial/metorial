@@ -15,7 +15,9 @@ export let manageKnowledgeArticle = SlateTool.create(spec, {
       searchQuery: z
         .string()
         .optional()
-        .describe('Search text to find articles (required for search action)'),
+        .describe(
+          'Search text to find articles (required for search action). Must not contain "^" or line breaks.'
+        ),
       articleId: z
         .string()
         .optional()

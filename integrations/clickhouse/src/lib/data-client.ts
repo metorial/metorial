@@ -1,4 +1,3 @@
-import { ServiceError } from '@lowerdeck/error';
 import { clickhouseApiError, clickhouseServiceError } from './errors';
 import { parseClickHouseResponse } from './query-results';
 
@@ -12,32 +11,45 @@ let parseMaybeJson = (value: string) => {
   }
 };
 
+let allowedEndpointPorts = new Set(['', '443', '8443']);
+
 let normalizeEndpoint = (endpoint: string) => {
   let value = endpoint.trim();
   if (!value) {
     throw clickhouseServiceError('ClickHouse HTTP endpoint is required.');
   }
 
-  if (!/^https?:\/\//i.test(value)) {
+  if (!/^[a-z][a-z0-9+.-]*:\/\//i.test(value)) {
     value = `https://${value}`;
   }
 
+  let url: URL;
   try {
-    let url = new URL(value);
-    if (!['http:', 'https:'].includes(url.protocol)) {
-      throw clickhouseServiceError('ClickHouse HTTP endpoint must use http or https.');
-    }
-
-    url.username = '';
-    url.password = '';
-    url.search = '';
-    url.hash = '';
-
-    return url.toString();
-  } catch (error) {
-    if (error instanceof ServiceError) throw error;
+    url = new URL(value);
+  } catch {
     throw clickhouseServiceError('ClickHouse HTTP endpoint must be a valid URL or host.');
   }
+
+  if (url.protocol !== 'https:') {
+    throw clickhouseServiceError('ClickHouse HTTP endpoint must use https.');
+  }
+
+  if (url.username || url.password) {
+    throw clickhouseServiceError('ClickHouse HTTP endpoint must not include credentials.');
+  }
+
+  let host = url.hostname.toLowerCase();
+  if (!host.endsWith('.clickhouse.cloud') && !host.endsWith('.clickhouse-byoc.com')) {
+    throw clickhouseServiceError(
+      'ClickHouse HTTP endpoint must be a ClickHouse Cloud service host ending in .clickhouse.cloud or .clickhouse-byoc.com.'
+    );
+  }
+
+  if (!allowedEndpointPorts.has(url.port)) {
+    throw clickhouseServiceError('ClickHouse HTTP endpoint port must be 443 or 8443.');
+  }
+
+  return `https://${url.host}/`;
 };
 
 export let validateIdentifier = (identifier: string, label = 'identifier') => {
@@ -158,7 +170,8 @@ export class ClickHouseDataClient {
           Authorization: this.authHeader,
           'Content-Type': 'text/plain; charset=utf-8'
         },
-        body: params.body
+        body: params.body,
+        redirect: 'error'
       });
       let raw = await res.text();
 

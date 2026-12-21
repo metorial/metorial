@@ -1,5 +1,15 @@
 import { createAxios } from '@slates/provider';
-import { instagramApiError } from './errors';
+import { instagramApiError, instagramServiceError } from './errors';
+
+let safeSegment = (value: string, label: string = 'id'): string => {
+  let text = String(value);
+  if (!text || text === '.' || text === '..' || /[\\/]/.test(text)) {
+    throw instagramServiceError(
+      `Invalid ${label}: must be a non-empty identifier without slashes.`
+    );
+  }
+  return encodeURIComponent(text);
+};
 
 export interface ClientConfig {
   token: string;
@@ -26,12 +36,16 @@ export class InstagramClient {
   private token: string;
 
   constructor(config: ClientConfig) {
-    let version = config.apiVersion || 'v21.0';
+    let version = (config.apiVersion || 'v21.0').trim();
+    if (!/^v\d+\.\d+$/.test(version)) {
+      throw instagramServiceError('Invalid Graph API version: expected a value like "v21.0".');
+    }
     let apiBaseUrl = (config.apiBaseUrl || 'https://graph.facebook.com').replace(/\/$/, '');
 
     this.token = config.token;
     this.api = createAxios({
-      baseURL: `${apiBaseUrl}/${version}`
+      baseURL: `${apiBaseUrl}/${version}`,
+      allowAbsoluteUrls: false
     });
   }
 
@@ -51,7 +65,7 @@ export class InstagramClient {
       'id,username,name,biography,profile_picture_url,followers_count,follows_count,media_count,website,ig_id';
 
     return this.request('get profile', () =>
-      this.api.get(`/${userId}`, {
+      this.api.get(`/${safeSegment(userId)}`, {
         params: {
           fields: fields || defaultFields,
           access_token: this.token
@@ -75,7 +89,7 @@ export class InstagramClient {
       'id,caption,media_type,media_url,thumbnail_url,permalink,timestamp,like_count,comments_count,is_shared_to_feed,is_comment_enabled,media_product_type,alt_text';
 
     return this.request('list media', () =>
-      this.api.get(`/${userId}/media`, {
+      this.api.get(`/${safeSegment(userId)}/media`, {
         params: {
           fields: options?.fields || defaultFields,
           limit: options?.limit || 25,
@@ -92,7 +106,7 @@ export class InstagramClient {
       'id,caption,media_type,media_url,thumbnail_url,permalink,timestamp,like_count,comments_count,username,is_comment_enabled,media_product_type,alt_text,children{id,media_type,media_url,thumbnail_url,alt_text}';
 
     return this.request('get media', () =>
-      this.api.get(`/${mediaId}`, {
+      this.api.get(`/${safeSegment(mediaId)}`, {
         params: {
           fields: fields || defaultFields,
           access_token: this.token
@@ -151,13 +165,13 @@ export class InstagramClient {
     }
 
     return this.request('create media container', () =>
-      this.api.post(`/${userId}/media`, null, { params: body })
+      this.api.post(`/${safeSegment(userId)}/media`, null, { params: body })
     );
   }
 
   async getContainerStatus(containerId: string) {
     return this.request('get media container status', () =>
-      this.api.get(`/${containerId}`, {
+      this.api.get(`/${safeSegment(containerId)}`, {
         params: {
           fields: 'status_code,status',
           access_token: this.token
@@ -168,7 +182,7 @@ export class InstagramClient {
 
   async getContentPublishingLimit(userId: string, since?: string) {
     return this.request('get content publishing limit', () =>
-      this.api.get(`/${userId}/content_publishing_limit`, {
+      this.api.get(`/${safeSegment(userId)}/content_publishing_limit`, {
         params: {
           fields: 'config,quota_usage',
           since,
@@ -180,7 +194,7 @@ export class InstagramClient {
 
   async publishMedia(userId: string, creationId: string) {
     return this.request('publish media', () =>
-      this.api.post(`/${userId}/media_publish`, null, {
+      this.api.post(`/${safeSegment(userId)}/media_publish`, null, {
         params: {
           creation_id: creationId,
           access_token: this.token
@@ -193,7 +207,7 @@ export class InstagramClient {
 
   async getComments(mediaId: string, options?: { limit?: number; after?: string }) {
     return this.request('get comments', () =>
-      this.api.get(`/${mediaId}/comments`, {
+      this.api.get(`/${safeSegment(mediaId)}/comments`, {
         params: {
           fields:
             'id,text,timestamp,from,username,hidden,like_count,replies{id,text,timestamp,from,username,hidden,like_count}',
@@ -207,7 +221,7 @@ export class InstagramClient {
 
   async getCommentReplies(commentId: string, options?: { limit?: number; after?: string }) {
     return this.request('get comment replies', () =>
-      this.api.get(`/${commentId}/replies`, {
+      this.api.get(`/${safeSegment(commentId)}/replies`, {
         params: {
           fields: 'id,text,timestamp,from,username,hidden,like_count',
           limit: options?.limit || 50,
@@ -220,7 +234,7 @@ export class InstagramClient {
 
   async createComment(mediaId: string, message: string) {
     return this.request('create comment', () =>
-      this.api.post(`/${mediaId}/comments`, null, {
+      this.api.post(`/${safeSegment(mediaId)}/comments`, null, {
         params: {
           message,
           access_token: this.token
@@ -231,7 +245,7 @@ export class InstagramClient {
 
   async replyToComment(commentId: string, message: string) {
     return this.request('reply to comment', () =>
-      this.api.post(`/${commentId}/replies`, null, {
+      this.api.post(`/${safeSegment(commentId)}/replies`, null, {
         params: {
           message,
           access_token: this.token
@@ -242,7 +256,7 @@ export class InstagramClient {
 
   async deleteComment(commentId: string) {
     return this.request('delete comment', () =>
-      this.api.delete(`/${commentId}`, {
+      this.api.delete(`/${safeSegment(commentId)}`, {
         params: {
           access_token: this.token
         }
@@ -252,7 +266,7 @@ export class InstagramClient {
 
   async hideComment(commentId: string, hide: boolean) {
     return this.request(`${hide ? 'hide' : 'unhide'} comment`, () =>
-      this.api.post(`/${commentId}`, null, {
+      this.api.post(`/${safeSegment(commentId)}`, null, {
         params: {
           hide,
           access_token: this.token
@@ -263,7 +277,7 @@ export class InstagramClient {
 
   async toggleComments(mediaId: string, enabled: boolean) {
     return this.request(`${enabled ? 'enable' : 'disable'} comments`, () =>
-      this.api.post(`/${mediaId}`, null, {
+      this.api.post(`/${safeSegment(mediaId)}`, null, {
         params: {
           comment_enabled: enabled,
           access_token: this.token
@@ -286,7 +300,7 @@ export class InstagramClient {
     }
   ) {
     return this.request('get account insights', () =>
-      this.api.get(`/${userId}/insights`, {
+      this.api.get(`/${safeSegment(userId)}/insights`, {
         params: {
           metric: options.metrics.join(','),
           period: options.period,
@@ -302,7 +316,7 @@ export class InstagramClient {
 
   async getMediaInsights(mediaId: string, metrics: string[]) {
     return this.request('get media insights', () =>
-      this.api.get(`/${mediaId}/insights`, {
+      this.api.get(`/${safeSegment(mediaId)}/insights`, {
         params: {
           metric: metrics.join(','),
           access_token: this.token
@@ -330,7 +344,7 @@ export class InstagramClient {
       'id,caption,media_type,media_url,permalink,timestamp,like_count,comments_count';
 
     return this.request('get recent hashtag media', () =>
-      this.api.get(`/${hashtagId}/recent_media`, {
+      this.api.get(`/${safeSegment(hashtagId)}/recent_media`, {
         params: {
           user_id: userId,
           fields: fields || defaultFields,
@@ -345,7 +359,7 @@ export class InstagramClient {
       'id,caption,media_type,media_url,permalink,timestamp,like_count,comments_count';
 
     return this.request('get top hashtag media', () =>
-      this.api.get(`/${hashtagId}/top_media`, {
+      this.api.get(`/${safeSegment(hashtagId)}/top_media`, {
         params: {
           user_id: userId,
           fields: fields || defaultFields,
@@ -362,7 +376,7 @@ export class InstagramClient {
       'username,name,biography,ig_id,followers_count,follows_count,media_count,profile_picture_url,website,media{id,caption,media_type,media_url,permalink,timestamp,like_count,comments_count}';
 
     let response = await this.request('business discovery', () =>
-      this.api.get(`/${userId}`, {
+      this.api.get(`/${safeSegment(userId)}`, {
         params: {
           fields: `business_discovery.username(${targetUsername}){${fields || defaultFields}}`,
           access_token: this.token
@@ -377,7 +391,7 @@ export class InstagramClient {
 
   async getMentionedMedia(userId: string, options?: { limit?: number; after?: string }) {
     return this.request('get tagged media', () =>
-      this.api.get(`/${userId}/tags`, {
+      this.api.get(`/${safeSegment(userId)}/tags`, {
         params: {
           fields: 'id,caption,media_type,media_url,permalink,timestamp,username',
           limit: options?.limit || 25,
@@ -390,7 +404,7 @@ export class InstagramClient {
 
   async getMentionedComment(userId: string, commentId: string) {
     return this.request('get mentioned comment', () =>
-      this.api.get(`/${userId}/mentioned_comment`, {
+      this.api.get(`/${safeSegment(userId)}/mentioned_comment`, {
         params: {
           comment_id: commentId,
           fields: 'id,text,timestamp',
@@ -402,7 +416,7 @@ export class InstagramClient {
 
   async getMentionedMedia2(userId: string, mediaId: string) {
     return this.request('get mentioned media', () =>
-      this.api.get(`/${userId}/mentioned_media`, {
+      this.api.get(`/${safeSegment(userId)}/mentioned_media`, {
         params: {
           media_id: mediaId,
           fields: 'id,caption,media_type,media_url,permalink,timestamp',
@@ -445,12 +459,14 @@ export class InstagramClient {
       access_token: this.token
     };
 
-    return this.request('send message', () => this.api.post(`/${userId}/messages`, body));
+    return this.request('send message', () =>
+      this.api.post(`/${safeSegment(userId)}/messages`, body)
+    );
   }
 
   async sendPrivateReply(userId: string, commentId: string, message: string) {
     return this.request('send private reply', () =>
-      this.api.post(`/${userId}/messages`, {
+      this.api.post(`/${safeSegment(userId)}/messages`, {
         recipient: { comment_id: commentId },
         message: { text: message },
         access_token: this.token
@@ -462,7 +478,7 @@ export class InstagramClient {
 
   async getStories(userId: string) {
     return this.request('get stories', () =>
-      this.api.get(`/${userId}/stories`, {
+      this.api.get(`/${safeSegment(userId)}/stories`, {
         params: {
           fields: 'id,media_type,media_url,timestamp,permalink',
           access_token: this.token
@@ -475,7 +491,7 @@ export class InstagramClient {
 
   async getConversations(userId: string, options?: { after?: string }) {
     return this.request('get conversations', () =>
-      this.api.get(`/${userId}/conversations`, {
+      this.api.get(`/${safeSegment(userId)}/conversations`, {
         params: {
           platform: 'instagram',
           fields: 'id,updated_time,participants,messages{id,message,from,to,created_time}',

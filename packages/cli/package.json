@@ -26,13 +26,13 @@
   "dependencies": {
     "@inquirer/prompts": "^7.4.0",
     "@slates/client": "1.0.0-rc.36",
-    "@slates/oauth-microsoft": "1.0.0-rc.16",
+    "@slates/oauth-microsoft": "1.0.0-rc.17",
     "@slates/profiles": "1.0.0-rc.32",
     "sade": "^1.8.1"
   },
   "devDependencies": {
     "@slates/tsconfig": "1.0.0-rc.1",
     "typescript": "5.8.2",
-    "vitest": "^3.1.2"
+    "vitest": "^4.1.12"
   }
 }

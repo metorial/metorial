@@ -1,7 +1,7 @@
 import { createApiServiceError, SlateTool } from 'slates';
 import { z } from 'zod';
 import { graphAuthMethodKeys } from '../auth';
-import { GraphClient } from '../lib/client';
+import { GraphClient, graphUserBindUrl } from '../lib/client';
 import {
   buildMessagePayload,
   importanceInputSchema,
@@ -98,7 +98,7 @@ export let sendChatMessage = SlateTool.create(spec, {
         members: [me.id, ...others].map((uid: string) => ({
           '@odata.type': '#microsoft.graph.aadUserConversationMember',
           roles: ['owner'],
-          'user@odata.bind': `https://graph.microsoft.com/v1.0/users('${uid}')`
+          'user@odata.bind': graphUserBindUrl(uid)
         }))
       };
 

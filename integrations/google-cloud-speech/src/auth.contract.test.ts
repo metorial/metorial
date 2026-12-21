@@ -122,7 +122,7 @@ describe('google-cloud-speech auth contract', () => {
           clientSecret: 'client-secret',
           scopes: [googleCloudSpeechScopes.cloudPlatform]
         }),
-      { code: 'internal.unexpected', kind: 'internal', status: 500 }
+      { code: 'request.bad', kind: 'request', status: 400 }
     );
   });
 
@@ -142,7 +142,7 @@ describe('google-cloud-speech auth contract', () => {
       authenticationMethodId: 'google_oauth',
       output: { token: 'profile-token' },
       input: {},
-      scopes: []
+      scopes: [googleCloudSpeechScopes.userinfoProfile, googleCloudSpeechScopes.userinfoEmail]
     });
 
     expect(result.profile).toEqual({
@@ -164,6 +164,6 @@ describe('google-cloud-speech auth contract', () => {
     });
 
     expect(profileGet).not.toHaveBeenCalled();
-    expect(result.profile).toBeNull();
+    expect(result.profile).toEqual({});
   });
 });

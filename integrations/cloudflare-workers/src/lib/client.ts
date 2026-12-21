@@ -177,6 +177,19 @@ let buildScriptContentMetadata = (params: ScriptContentUpdateParams) => {
   };
 };
 
+let safeSegment = (value: string) => {
+  if (
+    typeof value !== 'string' ||
+    value === '' ||
+    value === '.' ||
+    value === '..' ||
+    /[/\\?#]/.test(value)
+  ) {
+    throw cloudflareWorkersServiceError('Invalid path segment.');
+  }
+  return encodeURIComponent(value);
+};
+
 export class CloudflareClient {
   private accountId: string;
   private http: ReturnType<typeof createAxios>;
@@ -194,6 +207,7 @@ export class CloudflareClient {
 
     this.http = createAxios({
       baseURL: 'https://api.cloudflare.com/client/v4',
+      allowAbsoluteUrls: false,
       headers
     });
 
@@ -210,7 +224,7 @@ export class CloudflareClient {
   }
 
   private get basePath() {
-    return `/accounts/${this.accountId}/workers`;
+    return `/accounts/${safeSegment(this.accountId)}/workers`;
   }
 
   // =====================
@@ -223,18 +237,21 @@ export class CloudflareClient {
   }
 
   async getScript(scriptName: string) {
-    let response = await this.http.get(`${this.basePath}/scripts/${scriptName}`);
+    let response = await this.http.get(`${this.basePath}/scripts/${safeSegment(scriptName)}`);
     return response.data.result;
   }
 
   async getScriptContent(scriptName: string) {
-    let response = await this.http.get(`${this.basePath}/scripts/${scriptName}/content/v2`, {
-      headers: {
-        Accept: 'application/javascript, text/javascript, application/json, text/plain'
-      },
-      responseType: 'text',
-      transformResponse: data => data
-    });
+    let response = await this.http.get(
+      `${this.basePath}/scripts/${safeSegment(scriptName)}/content/v2`,
+      {
+        headers: {
+          Accept: 'application/javascript, text/javascript, application/json, text/plain'
+        },
+        responseType: 'text',
+        transformResponse: data => data
+      }
+    );
     return toDownloadedContent(response.data, response.headers, 'application/javascript');
   }
 
@@ -254,7 +271,7 @@ export class CloudflareClient {
     );
 
     let response = await this.http.put(
-      `${this.basePath}/scripts/${params.scriptName}`,
+      `${this.basePath}/scripts/${safeSegment(params.scriptName)}`,
       formData,
       {
         params: {
@@ -281,7 +298,7 @@ export class CloudflareClient {
     );
 
     let response = await this.http.put(
-      `${this.basePath}/scripts/${params.scriptName}/content`,
+      `${this.basePath}/scripts/${safeSegment(params.scriptName)}/content`,
       formData
     );
     return response.data.result;
@@ -292,9 +309,12 @@ export class CloudflareClient {
     if (force) {
       params.force = 'true';
     }
-    let response = await this.http.delete(`${this.basePath}/scripts/${scriptName}`, {
-      params
-    });
+    let response = await this.http.delete(
+      `${this.basePath}/scripts/${safeSegment(scriptName)}`,
+      {
+        params
+      }
+    );
     return response.data;
   }
 
@@ -310,15 +330,18 @@ export class CloudflareClient {
     if (options?.page) params.page = options.page;
     if (options?.perPage) params.per_page = options.perPage;
     if (options?.deployable !== undefined) params.deployable = options.deployable;
-    let response = await this.http.get(`${this.basePath}/scripts/${scriptName}/versions`, {
-      params
-    });
+    let response = await this.http.get(
+      `${this.basePath}/scripts/${safeSegment(scriptName)}/versions`,
+      {
+        params
+      }
+    );
     return response.data.result;
   }
 
   async getVersion(scriptName: string, versionId: string) {
     let response = await this.http.get(
-      `${this.basePath}/scripts/${scriptName}/versions/${versionId}`
+      `${this.basePath}/scripts/${safeSegment(scriptName)}/versions/${safeSegment(versionId)}`
     );
     return response.data.result;
   }
@@ -341,7 +364,7 @@ export class CloudflareClient {
     );
 
     let response = await this.http.post(
-      `${this.basePath}/scripts/${params.scriptName}/versions`,
+      `${this.basePath}/scripts/${safeSegment(params.scriptName)}/versions`,
       formData,
       {
         params: {
@@ -357,13 +380,15 @@ export class CloudflareClient {
   // =====================
 
   async listDeployments(scriptName: string) {
-    let response = await this.http.get(`${this.basePath}/scripts/${scriptName}/deployments`);
+    let response = await this.http.get(
+      `${this.basePath}/scripts/${safeSegment(scriptName)}/deployments`
+    );
     return response.data.result;
   }
 
   async getDeployment(scriptName: string, deploymentId: string) {
     let response = await this.http.get(
-      `${this.basePath}/scripts/${scriptName}/deployments/${deploymentId}`
+      `${this.basePath}/scripts/${safeSegment(scriptName)}/deployments/${safeSegment(deploymentId)}`
     );
     return response.data.result;
   }
@@ -376,7 +401,7 @@ export class CloudflareClient {
     let params: Record<string, string> = {};
     if (force) params.force = 'true';
     let response = await this.http.post(
-      `${this.basePath}/scripts/${scriptName}/deployments`,
+      `${this.basePath}/scripts/${safeSegment(scriptName)}/deployments`,
       {
         strategy: 'percentage',
         versions: versions.map(v => ({ version_id: v.versionId, percentage: v.percentage }))
@@ -388,7 +413,7 @@ export class CloudflareClient {
 
   async deleteDeployment(scriptName: string, deploymentId: string) {
     let response = await this.http.delete(
-      `${this.basePath}/scripts/${scriptName}/deployments/${deploymentId}`
+      `${this.basePath}/scripts/${safeSegment(scriptName)}/deployments/${safeSegment(deploymentId)}`
     );
     return response.data;
   }
@@ -398,29 +423,34 @@ export class CloudflareClient {
   // =====================
 
   async listSecrets(scriptName: string) {
-    let response = await this.http.get(`${this.basePath}/scripts/${scriptName}/secrets`);
+    let response = await this.http.get(
+      `${this.basePath}/scripts/${safeSegment(scriptName)}/secrets`
+    );
     return response.data.result;
   }
 
   async getSecret(scriptName: string, secretName: string) {
     let response = await this.http.get(
-      `${this.basePath}/scripts/${scriptName}/secrets/${secretName}`
+      `${this.basePath}/scripts/${safeSegment(scriptName)}/secrets/${safeSegment(secretName)}`
     );
     return response.data.result;
   }
 
   async putSecret(scriptName: string, name: string, value: string) {
-    let response = await this.http.put(`${this.basePath}/scripts/${scriptName}/secrets`, {
-      name,
-      text: value,
-      type: 'secret_text'
-    });
+    let response = await this.http.put(
+      `${this.basePath}/scripts/${safeSegment(scriptName)}/secrets`,
+      {
+        name,
+        text: value,
+        type: 'secret_text'
+      }
+    );
     return response.data.result;
   }
 
   async deleteSecret(scriptName: string, secretName: string) {
     let response = await this.http.delete(
-      `${this.basePath}/scripts/${scriptName}/secrets/${secretName}`
+      `${this.basePath}/scripts/${safeSegment(scriptName)}/secrets/${safeSegment(secretName)}`
     );
     return response.data;
   }
@@ -430,20 +460,22 @@ export class CloudflareClient {
   // =====================
 
   async getSettings(scriptName: string) {
-    let response = await this.http.get(`${this.basePath}/scripts/${scriptName}/settings`);
+    let response = await this.http.get(
+      `${this.basePath}/scripts/${safeSegment(scriptName)}/settings`
+    );
     return response.data.result;
   }
 
   async getScriptSettings(scriptName: string) {
     let response = await this.http.get(
-      `${this.basePath}/scripts/${scriptName}/script-settings`
+      `${this.basePath}/scripts/${safeSegment(scriptName)}/script-settings`
     );
     return response.data.result;
   }
 
   async patchScriptSettings(scriptName: string, settings: Record<string, any>) {
     let response = await this.http.patch(
-      `${this.basePath}/scripts/${scriptName}/script-settings`,
+      `${this.basePath}/scripts/${safeSegment(scriptName)}/script-settings`,
       settings
     );
     return response.data.result;
@@ -454,13 +486,15 @@ export class CloudflareClient {
   // =====================
 
   async getSchedules(scriptName: string) {
-    let response = await this.http.get(`${this.basePath}/scripts/${scriptName}/schedules`);
+    let response = await this.http.get(
+      `${this.basePath}/scripts/${safeSegment(scriptName)}/schedules`
+    );
     return response.data.result;
   }
 
   async updateSchedules(scriptName: string, schedules: Array<{ cron: string }>) {
     let response = await this.http.put(
-      `${this.basePath}/scripts/${scriptName}/schedules`,
+      `${this.basePath}/scripts/${safeSegment(scriptName)}/schedules`,
       schedules
     );
     return response.data.result;
@@ -476,7 +510,7 @@ export class CloudflareClient {
   }
 
   async getDomain(domainId: string) {
-    let response = await this.http.get(`${this.basePath}/domains/${domainId}`);
+    let response = await this.http.get(`${this.basePath}/domains/${safeSegment(domainId)}`);
     return response.data.result;
   }
 
@@ -491,7 +525,7 @@ export class CloudflareClient {
   }
 
   async detachDomain(domainId: string) {
-    let response = await this.http.delete(`${this.basePath}/domains/${domainId}`);
+    let response = await this.http.delete(`${this.basePath}/domains/${safeSegment(domainId)}`);
     return response.data;
   }
 
@@ -500,17 +534,19 @@ export class CloudflareClient {
   // =====================
 
   async listRoutes(zoneId: string) {
-    let response = await this.http.get(`/zones/${zoneId}/workers/routes`);
+    let response = await this.http.get(`/zones/${safeSegment(zoneId)}/workers/routes`);
     return response.data.result;
   }
 
   async getRoute(zoneId: string, routeId: string) {
-    let response = await this.http.get(`/zones/${zoneId}/workers/routes/${routeId}`);
+    let response = await this.http.get(
+      `/zones/${safeSegment(zoneId)}/workers/routes/${safeSegment(routeId)}`
+    );
     return response.data.result;
   }
 
   async createRoute(zoneId: string, pattern: string, scriptName: string) {
-    let response = await this.http.post(`/zones/${zoneId}/workers/routes`, {
+    let response = await this.http.post(`/zones/${safeSegment(zoneId)}/workers/routes`, {
       pattern,
       script: scriptName
     });
@@ -518,15 +554,20 @@ export class CloudflareClient {
   }
 
   async updateRoute(zoneId: string, routeId: string, pattern: string, scriptName: string) {
-    let response = await this.http.put(`/zones/${zoneId}/workers/routes/${routeId}`, {
-      pattern,
-      script: scriptName
-    });
+    let response = await this.http.put(
+      `/zones/${safeSegment(zoneId)}/workers/routes/${safeSegment(routeId)}`,
+      {
+        pattern,
+        script: scriptName
+      }
+    );
     return response.data.result;
   }
 
   async deleteRoute(zoneId: string, routeId: string) {
-    let response = await this.http.delete(`/zones/${zoneId}/workers/routes/${routeId}`);
+    let response = await this.http.delete(
+      `/zones/${safeSegment(zoneId)}/workers/routes/${safeSegment(routeId)}`
+    );
     return response.data;
   }
 
@@ -545,15 +586,20 @@ export class CloudflareClient {
   }
 
   async getScriptSubdomain(scriptName: string) {
-    let response = await this.http.get(`${this.basePath}/scripts/${scriptName}/subdomain`);
+    let response = await this.http.get(
+      `${this.basePath}/scripts/${safeSegment(scriptName)}/subdomain`
+    );
     return response.data.result;
   }
 
   async setScriptSubdomain(scriptName: string, enabled: boolean, previewsEnabled?: boolean) {
-    let response = await this.http.post(`${this.basePath}/scripts/${scriptName}/subdomain`, {
-      enabled,
-      previews_enabled: previewsEnabled ?? false
-    });
+    let response = await this.http.post(
+      `${this.basePath}/scripts/${safeSegment(scriptName)}/subdomain`,
+      {
+        enabled,
+        previews_enabled: previewsEnabled ?? false
+      }
+    );
     return response.data.result;
   }
 
@@ -562,18 +608,22 @@ export class CloudflareClient {
   // =====================
 
   async listTails(scriptName: string) {
-    let response = await this.http.get(`${this.basePath}/scripts/${scriptName}/tails`);
+    let response = await this.http.get(
+      `${this.basePath}/scripts/${safeSegment(scriptName)}/tails`
+    );
     return response.data.result;
   }
 
   async createTail(scriptName: string) {
-    let response = await this.http.post(`${this.basePath}/scripts/${scriptName}/tails`);
+    let response = await this.http.post(
+      `${this.basePath}/scripts/${safeSegment(scriptName)}/tails`
+    );
     return response.data.result;
   }
 
   async deleteTail(scriptName: string, tailId: string) {
     let response = await this.http.delete(
-      `${this.basePath}/scripts/${scriptName}/tails/${tailId}`
+      `${this.basePath}/scripts/${safeSegment(scriptName)}/tails/${safeSegment(tailId)}`
     );
     return response.data;
   }

@@ -1,4 +1,5 @@
-import { createAxios } from 'slates';
+import { encodeMicrosoftGraphSiteId } from '@slates/oauth-microsoft';
+import { createApiServiceError, createAxios } from 'slates';
 
 let XLSX_MIME_TYPE = 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet';
 
@@ -53,6 +54,66 @@ export interface ExcelClientConfig {
   sessionId?: string;
 }
 
+let GRAPH_ORIGIN = 'https://graph.microsoft.com';
+let GRAPH_BASE_PATH = '/v1.0';
+
+let invalidInput = (message: string, reason: string) =>
+  createApiServiceError(message, { reason: `excel_online_${reason}` });
+
+let hasControlChars = (value: string) => {
+  for (let i = 0; i < value.length; i++) {
+    let code = value.charCodeAt(i);
+    if (code <= 0x1f || code === 0x7f) return true;
+  }
+  return false;
+};
+
+let isUnsafeSegment = (value: string, allowSlash = false) =>
+  typeof value !== 'string' ||
+  value === '' ||
+  value === '.' ||
+  value === '..' ||
+  (!allowSlash && value.includes('/')) ||
+  value.includes('\\') ||
+  hasControlChars(value);
+
+let safeSegment = (value: string, options: { allowSlash?: boolean } = {}) => {
+  if (isUnsafeSegment(value, options.allowSlash)) {
+    throw invalidInput('Invalid path segment.', 'invalid_path_segment');
+  }
+  return encodeURIComponent(value);
+};
+
+let safeODataParam = (value: string) => {
+  if (isUnsafeSegment(value)) {
+    throw invalidInput('Invalid parameter value.', 'invalid_path_segment');
+  }
+  return encodeURIComponent(value.replace(/'/g, "''"));
+};
+
+// Only follow pagination/delta links on Microsoft Graph; returns a path relative to the base URL.
+let toRelativeGraphPath = (link: string) => {
+  let parsed: URL;
+  try {
+    parsed = new URL(link, `${GRAPH_ORIGIN}${GRAPH_BASE_PATH}/`);
+  } catch {
+    throw invalidInput('Microsoft Graph returned an invalid link.', 'invalid_link');
+  }
+  if (
+    parsed.origin !== GRAPH_ORIGIN ||
+    parsed.username ||
+    parsed.password ||
+    parsed.hash ||
+    !parsed.pathname.startsWith(`${GRAPH_BASE_PATH}/`)
+  ) {
+    throw invalidInput(
+      'Refusing to follow a link outside of Microsoft Graph.',
+      'invalid_link'
+    );
+  }
+  return parsed.pathname.slice(GRAPH_BASE_PATH.length) + parsed.search;
+};
+
 export class ExcelClient {
   private axios;
   private token: string;
@@ -66,7 +127,8 @@ export class ExcelClient {
     this.siteId = config.siteId;
     this.sessionId = config.sessionId;
     this.axios = createAxios({
-      baseURL: 'https://graph.microsoft.com/v1.0'
+      baseURL: 'https://graph.microsoft.com/v1.0',
+      allowAbsoluteUrls: false
     });
   }
 
@@ -83,15 +145,15 @@ export class ExcelClient {
 
   private itemPath(workbookItemId: string): string {
     if (this.siteId && this.driveId) {
-      return `/sites/${this.siteId}/drives/${this.driveId}/items/${workbookItemId}`;
+      return `/sites/${encodeMicrosoftGraphSiteId(this.siteId)}/drives/${safeSegment(this.driveId)}/items/${safeSegment(workbookItemId)}`;
     }
     if (this.siteId) {
-      return `/sites/${this.siteId}/drive/items/${workbookItemId}`;
+      return `/sites/${encodeMicrosoftGraphSiteId(this.siteId)}/drive/items/${safeSegment(workbookItemId)}`;
     }
     if (this.driveId) {
-      return `/drives/${this.driveId}/items/${workbookItemId}`;
+      return `/drives/${safeSegment(this.driveId)}/items/${safeSegment(workbookItemId)}`;
     }
-    return `/me/drive/items/${workbookItemId}`;
+    return `/me/drive/items/${safeSegment(workbookItemId)}`;
   }
 
   private workbookPath(workbookItemId: string): string {
@@ -100,13 +162,13 @@ export class ExcelClient {
 
   private drivePath(): string {
     if (this.siteId && this.driveId) {
-      return `/sites/${this.siteId}/drives/${this.driveId}`;
+      return `/sites/${encodeMicrosoftGraphSiteId(this.siteId)}/drives/${safeSegment(this.driveId)}`;
     }
     if (this.siteId) {
-      return `/sites/${this.siteId}/drive`;
+      return `/sites/${encodeMicrosoftGraphSiteId(this.siteId)}/drive`;
     }
     if (this.driveId) {
-      return `/drives/${this.driveId}`;
+      return `/drives/${safeSegment(this.driveId)}`;
     }
     return `/me/drive`;
   }
@@ -159,7 +221,7 @@ export class ExcelClient {
 
   async getWorksheet(workbookItemId: string, worksheetIdOrName: string): Promise<any> {
     let response = await this.axios.get(
-      `${this.workbookPath(workbookItemId)}/worksheets/${encodeURIComponent(worksheetIdOrName)}`,
+      `${this.workbookPath(workbookItemId)}/worksheets/${safeSegment(worksheetIdOrName)}`,
       { headers: this.headers }
     );
     return response.data;
@@ -180,7 +242,7 @@ export class ExcelClient {
     properties: { name?: string; position?: number; visibility?: string }
   ): Promise<any> {
     let response = await this.axios.patch(
-      `${this.workbookPath(workbookItemId)}/worksheets/${encodeURIComponent(worksheetIdOrName)}`,
+      `${this.workbookPath(workbookItemId)}/worksheets/${safeSegment(worksheetIdOrName)}`,
       properties,
       { headers: this.headers }
     );
@@ -189,7 +251,7 @@ export class ExcelClient {
 
   async deleteWorksheet(workbookItemId: string, worksheetIdOrName: string): Promise<void> {
     await this.axios.delete(
-      `${this.workbookPath(workbookItemId)}/worksheets/${encodeURIComponent(worksheetIdOrName)}`,
+      `${this.workbookPath(workbookItemId)}/worksheets/${safeSegment(worksheetIdOrName)}`,
       { headers: this.headers }
     );
   }
@@ -202,7 +264,7 @@ export class ExcelClient {
     address: string
   ): Promise<any> {
     let response = await this.axios.get(
-      `${this.workbookPath(workbookItemId)}/worksheets/${encodeURIComponent(worksheetIdOrName)}/range(address='${encodeURIComponent(address)}')`,
+      `${this.workbookPath(workbookItemId)}/worksheets/${safeSegment(worksheetIdOrName)}/range(address='${safeODataParam(address)}')`,
       { headers: this.headers }
     );
     return response.data;
@@ -213,7 +275,7 @@ export class ExcelClient {
     worksheetIdOrName: string,
     valuesOnly?: boolean
   ): Promise<any> {
-    let url = `${this.workbookPath(workbookItemId)}/worksheets/${encodeURIComponent(worksheetIdOrName)}/usedRange`;
+    let url = `${this.workbookPath(workbookItemId)}/worksheets/${safeSegment(worksheetIdOrName)}/usedRange`;
     if (valuesOnly) {
       url += `(valuesOnly=true)`;
     }
@@ -228,7 +290,7 @@ export class ExcelClient {
     data: { values?: any[][]; formulas?: any[][]; numberFormat?: any[][] }
   ): Promise<any> {
     let response = await this.axios.patch(
-      `${this.workbookPath(workbookItemId)}/worksheets/${encodeURIComponent(worksheetIdOrName)}/range(address='${encodeURIComponent(address)}')`,
+      `${this.workbookPath(workbookItemId)}/worksheets/${safeSegment(worksheetIdOrName)}/range(address='${safeODataParam(address)}')`,
       data,
       { headers: this.headers }
     );
@@ -242,7 +304,7 @@ export class ExcelClient {
     applyTo?: string
   ): Promise<void> {
     await this.axios.post(
-      `${this.workbookPath(workbookItemId)}/worksheets/${encodeURIComponent(worksheetIdOrName)}/range(address='${encodeURIComponent(address)}')/clear`,
+      `${this.workbookPath(workbookItemId)}/worksheets/${safeSegment(worksheetIdOrName)}/range(address='${safeODataParam(address)}')/clear`,
       { applyTo: applyTo || 'All' },
       { headers: this.headers }
     );
@@ -255,7 +317,7 @@ export class ExcelClient {
     fields: Array<{ key: number; sortOn?: string; ascending?: boolean }>
   ): Promise<void> {
     await this.axios.post(
-      `${this.workbookPath(workbookItemId)}/worksheets/${encodeURIComponent(worksheetIdOrName)}/range(address='${encodeURIComponent(address)}')/sort/apply`,
+      `${this.workbookPath(workbookItemId)}/worksheets/${safeSegment(worksheetIdOrName)}/range(address='${safeODataParam(address)}')/sort/apply`,
       {
         fields,
         matchCase: false,
@@ -271,7 +333,7 @@ export class ExcelClient {
 
   async listTables(workbookItemId: string, worksheetIdOrName?: string): Promise<any[]> {
     let url = worksheetIdOrName
-      ? `${this.workbookPath(workbookItemId)}/worksheets/${encodeURIComponent(worksheetIdOrName)}/tables`
+      ? `${this.workbookPath(workbookItemId)}/worksheets/${safeSegment(worksheetIdOrName)}/tables`
       : `${this.workbookPath(workbookItemId)}/tables`;
     let response = await this.axios.get(url, { headers: this.headers });
     return response.data.value;
@@ -279,7 +341,7 @@ export class ExcelClient {
 
   async getTable(workbookItemId: string, tableIdOrName: string): Promise<any> {
     let response = await this.axios.get(
-      `${this.workbookPath(workbookItemId)}/tables/${encodeURIComponent(tableIdOrName)}`,
+      `${this.workbookPath(workbookItemId)}/tables/${safeSegment(tableIdOrName)}`,
       { headers: this.headers }
     );
     return response.data;
@@ -295,7 +357,7 @@ export class ExcelClient {
       ? address
       : `${worksheetIdOrName}!${address}`;
     let response = await this.axios.post(
-      `${this.workbookPath(workbookItemId)}/worksheets/${encodeURIComponent(worksheetIdOrName)}/tables/add`,
+      `${this.workbookPath(workbookItemId)}/worksheets/${safeSegment(worksheetIdOrName)}/tables/add`,
       { address: normalizedAddress, hasHeaders },
       { headers: this.headers }
     );
@@ -308,7 +370,7 @@ export class ExcelClient {
     properties: { name?: string; showHeaders?: boolean; showTotals?: boolean; style?: string }
   ): Promise<any> {
     let response = await this.axios.patch(
-      `${this.workbookPath(workbookItemId)}/tables/${encodeURIComponent(tableIdOrName)}`,
+      `${this.workbookPath(workbookItemId)}/tables/${safeSegment(tableIdOrName)}`,
       properties,
       { headers: this.headers }
     );
@@ -317,14 +379,14 @@ export class ExcelClient {
 
   async deleteTable(workbookItemId: string, tableIdOrName: string): Promise<void> {
     await this.axios.delete(
-      `${this.workbookPath(workbookItemId)}/tables/${encodeURIComponent(tableIdOrName)}`,
+      `${this.workbookPath(workbookItemId)}/tables/${safeSegment(tableIdOrName)}`,
       { headers: this.headers }
     );
   }
 
   async convertTableToRange(workbookItemId: string, tableIdOrName: string): Promise<any> {
     let response = await this.axios.post(
-      `${this.workbookPath(workbookItemId)}/tables/${encodeURIComponent(tableIdOrName)}/convertToRange`,
+      `${this.workbookPath(workbookItemId)}/tables/${safeSegment(tableIdOrName)}/convertToRange`,
       {},
       { headers: this.headers }
     );
@@ -337,7 +399,7 @@ export class ExcelClient {
     top?: number,
     skip?: number
   ): Promise<any> {
-    let url = `${this.workbookPath(workbookItemId)}/tables/${encodeURIComponent(tableIdOrName)}/rows`;
+    let url = `${this.workbookPath(workbookItemId)}/tables/${safeSegment(tableIdOrName)}/rows`;
     let params: string[] = [];
     if (top !== undefined) params.push(`$top=${top}`);
     if (skip !== undefined) params.push(`$skip=${skip}`);
@@ -353,7 +415,7 @@ export class ExcelClient {
     index?: number
   ): Promise<any> {
     let response = await this.axios.post(
-      `${this.workbookPath(workbookItemId)}/tables/${encodeURIComponent(tableIdOrName)}/rows/add`,
+      `${this.workbookPath(workbookItemId)}/tables/${safeSegment(tableIdOrName)}/rows/add`,
       { values, index },
       { headers: this.headers }
     );
@@ -366,14 +428,14 @@ export class ExcelClient {
     rowIndex: number
   ): Promise<void> {
     await this.axios.delete(
-      `${this.workbookPath(workbookItemId)}/tables/${encodeURIComponent(tableIdOrName)}/rows/itemAt(index=${rowIndex})`,
+      `${this.workbookPath(workbookItemId)}/tables/${safeSegment(tableIdOrName)}/rows/itemAt(index=${rowIndex})`,
       { headers: this.headers }
     );
   }
 
   async getTableColumns(workbookItemId: string, tableIdOrName: string): Promise<any[]> {
     let response = await this.axios.get(
-      `${this.workbookPath(workbookItemId)}/tables/${encodeURIComponent(tableIdOrName)}/columns`,
+      `${this.workbookPath(workbookItemId)}/tables/${safeSegment(tableIdOrName)}/columns`,
       { headers: this.headers }
     );
     return response.data.value;
@@ -387,7 +449,7 @@ export class ExcelClient {
     index?: number
   ): Promise<any> {
     let response = await this.axios.post(
-      `${this.workbookPath(workbookItemId)}/tables/${encodeURIComponent(tableIdOrName)}/columns`,
+      `${this.workbookPath(workbookItemId)}/tables/${safeSegment(tableIdOrName)}/columns`,
       { name, values, index },
       { headers: this.headers }
     );
@@ -400,7 +462,7 @@ export class ExcelClient {
     columnIdOrName: string
   ): Promise<void> {
     await this.axios.delete(
-      `${this.workbookPath(workbookItemId)}/tables/${encodeURIComponent(tableIdOrName)}/columns/${encodeURIComponent(columnIdOrName)}`,
+      `${this.workbookPath(workbookItemId)}/tables/${safeSegment(tableIdOrName)}/columns/${safeSegment(columnIdOrName, { allowSlash: true })}`,
       { headers: this.headers }
     );
   }
@@ -411,7 +473,7 @@ export class ExcelClient {
     fields: Array<{ key: number; sortOn?: string; ascending?: boolean }>
   ): Promise<void> {
     await this.axios.post(
-      `${this.workbookPath(workbookItemId)}/tables/${encodeURIComponent(tableIdOrName)}/sort/apply`,
+      `${this.workbookPath(workbookItemId)}/tables/${safeSegment(tableIdOrName)}/sort/apply`,
       { fields },
       { headers: this.headers }
     );
@@ -419,7 +481,7 @@ export class ExcelClient {
 
   async clearTableSort(workbookItemId: string, tableIdOrName: string): Promise<void> {
     await this.axios.post(
-      `${this.workbookPath(workbookItemId)}/tables/${encodeURIComponent(tableIdOrName)}/sort/clear`,
+      `${this.workbookPath(workbookItemId)}/tables/${safeSegment(tableIdOrName)}/sort/clear`,
       {},
       { headers: this.headers }
     );
@@ -436,7 +498,7 @@ export class ExcelClient {
     if (!column) throw new Error(`Column at index ${columnIndex} not found`);
 
     await this.axios.post(
-      `${this.workbookPath(workbookItemId)}/tables/${encodeURIComponent(tableIdOrName)}/columns/${encodeURIComponent(column.id)}/filter/apply`,
+      `${this.workbookPath(workbookItemId)}/tables/${safeSegment(tableIdOrName)}/columns/${safeSegment(column.id)}/filter/apply`,
       { criteria },
       { headers: this.headers }
     );
@@ -444,7 +506,7 @@ export class ExcelClient {
 
   async clearTableFilters(workbookItemId: string, tableIdOrName: string): Promise<void> {
     await this.axios.post(
-      `${this.workbookPath(workbookItemId)}/tables/${encodeURIComponent(tableIdOrName)}/clearFilters`,
+      `${this.workbookPath(workbookItemId)}/tables/${safeSegment(tableIdOrName)}/clearFilters`,
       {},
       { headers: this.headers }
     );
@@ -452,7 +514,7 @@ export class ExcelClient {
 
   async getTableDataRange(workbookItemId: string, tableIdOrName: string): Promise<any> {
     let response = await this.axios.get(
-      `${this.workbookPath(workbookItemId)}/tables/${encodeURIComponent(tableIdOrName)}/dataBodyRange`,
+      `${this.workbookPath(workbookItemId)}/tables/${safeSegment(tableIdOrName)}/dataBodyRange`,
       { headers: this.headers }
     );
     return response.data;
@@ -460,7 +522,7 @@ export class ExcelClient {
 
   async getTableHeaderRange(workbookItemId: string, tableIdOrName: string): Promise<any> {
     let response = await this.axios.get(
-      `${this.workbookPath(workbookItemId)}/tables/${encodeURIComponent(tableIdOrName)}/headerRowRange`,
+      `${this.workbookPath(workbookItemId)}/tables/${safeSegment(tableIdOrName)}/headerRowRange`,
       { headers: this.headers }
     );
     return response.data;
@@ -470,7 +532,7 @@ export class ExcelClient {
 
   async listCharts(workbookItemId: string, worksheetIdOrName: string): Promise<any[]> {
     let response = await this.axios.get(
-      `${this.workbookPath(workbookItemId)}/worksheets/${encodeURIComponent(worksheetIdOrName)}/charts`,
+      `${this.workbookPath(workbookItemId)}/worksheets/${safeSegment(worksheetIdOrName)}/charts`,
       { headers: this.headers }
     );
     return response.data.value;
@@ -482,7 +544,7 @@ export class ExcelClient {
     chartName: string
   ): Promise<any> {
     let response = await this.axios.get(
-      `${this.workbookPath(workbookItemId)}/worksheets/${encodeURIComponent(worksheetIdOrName)}/charts/${encodeURIComponent(chartName)}`,
+      `${this.workbookPath(workbookItemId)}/worksheets/${safeSegment(worksheetIdOrName)}/charts/${safeSegment(chartName)}`,
       { headers: this.headers }
     );
     return response.data;
@@ -496,7 +558,7 @@ export class ExcelClient {
     seriesBy: string
   ): Promise<any> {
     let response = await this.axios.post(
-      `${this.workbookPath(workbookItemId)}/worksheets/${encodeURIComponent(worksheetIdOrName)}/charts/add`,
+      `${this.workbookPath(workbookItemId)}/worksheets/${safeSegment(worksheetIdOrName)}/charts/add`,
       { type: chartType, sourceData: sourceDataRange, seriesBy },
       { headers: this.headers }
     );
@@ -510,7 +572,7 @@ export class ExcelClient {
     properties: { name?: string; top?: number; left?: number; width?: number; height?: number }
   ): Promise<any> {
     let response = await this.axios.patch(
-      `${this.workbookPath(workbookItemId)}/worksheets/${encodeURIComponent(worksheetIdOrName)}/charts/${encodeURIComponent(chartName)}`,
+      `${this.workbookPath(workbookItemId)}/worksheets/${safeSegment(worksheetIdOrName)}/charts/${safeSegment(chartName)}`,
       properties,
       { headers: this.headers }
     );
@@ -523,7 +585,7 @@ export class ExcelClient {
     chartName: string
   ): Promise<void> {
     await this.axios.delete(
-      `${this.workbookPath(workbookItemId)}/worksheets/${encodeURIComponent(worksheetIdOrName)}/charts/${encodeURIComponent(chartName)}`,
+      `${this.workbookPath(workbookItemId)}/worksheets/${safeSegment(worksheetIdOrName)}/charts/${safeSegment(chartName)}`,
       { headers: this.headers }
     );
   }
@@ -537,11 +599,24 @@ export class ExcelClient {
     fittingMode?: string
   ): Promise<string> {
     let params: string[] = [];
-    if (width !== undefined) params.push(`width=${width}`);
-    if (height !== undefined) params.push(`height=${height}`);
-    if (fittingMode) params.push(`fittingMode='${fittingMode}'`);
+    if (width !== undefined) {
+      if (!Number.isFinite(width) || width <= 0)
+        throw invalidInput('Invalid chart image width.', 'invalid_chart_image_size');
+      params.push(`width=${width}`);
+    }
+    if (height !== undefined) {
+      if (!Number.isFinite(height) || height <= 0)
+        throw invalidInput('Invalid chart image height.', 'invalid_chart_image_size');
+      params.push(`height=${height}`);
+    }
+    if (fittingMode) {
+      if (!['Fit', 'FitAndCenter', 'Fill'].includes(fittingMode)) {
+        throw invalidInput('Invalid fitting mode.', 'invalid_fitting_mode');
+      }
+      params.push(`fittingMode='${fittingMode}'`);
+    }
 
-    let url = `${this.workbookPath(workbookItemId)}/worksheets/${encodeURIComponent(worksheetIdOrName)}/charts/${encodeURIComponent(chartName)}/image`;
+    let url = `${this.workbookPath(workbookItemId)}/worksheets/${safeSegment(worksheetIdOrName)}/charts/${safeSegment(chartName)}/image`;
     if (params.length > 0) url += `(${params.join(',')})`;
 
     let response = await this.axios.get(url, { headers: this.headers });
@@ -556,7 +631,7 @@ export class ExcelClient {
     seriesBy?: string
   ): Promise<void> {
     await this.axios.post(
-      `${this.workbookPath(workbookItemId)}/worksheets/${encodeURIComponent(worksheetIdOrName)}/charts/${encodeURIComponent(chartName)}/setData`,
+      `${this.workbookPath(workbookItemId)}/worksheets/${safeSegment(worksheetIdOrName)}/charts/${safeSegment(chartName)}/setData`,
       { sourceData, seriesBy: seriesBy || 'Auto' },
       { headers: this.headers }
     );
@@ -566,7 +641,7 @@ export class ExcelClient {
 
   async listNamedItems(workbookItemId: string, worksheetIdOrName?: string): Promise<any[]> {
     let url = worksheetIdOrName
-      ? `${this.workbookPath(workbookItemId)}/worksheets/${encodeURIComponent(worksheetIdOrName)}/names`
+      ? `${this.workbookPath(workbookItemId)}/worksheets/${safeSegment(worksheetIdOrName)}/names`
       : `${this.workbookPath(workbookItemId)}/names`;
     let response = await this.axios.get(url, { headers: this.headers });
     return response.data.value;
@@ -574,7 +649,7 @@ export class ExcelClient {
 
   async getNamedItem(workbookItemId: string, name: string): Promise<any> {
     let response = await this.axios.get(
-      `${this.workbookPath(workbookItemId)}/names/${encodeURIComponent(name)}`,
+      `${this.workbookPath(workbookItemId)}/names/${safeSegment(name)}`,
       { headers: this.headers }
     );
     return response.data;
@@ -582,7 +657,7 @@ export class ExcelClient {
 
   async getNamedItemRange(workbookItemId: string, name: string): Promise<any> {
     let response = await this.axios.get(
-      `${this.workbookPath(workbookItemId)}/names/${encodeURIComponent(name)}/range`,
+      `${this.workbookPath(workbookItemId)}/names/${safeSegment(name)}/range`,
       { headers: this.headers }
     );
     return response.data;
@@ -596,7 +671,7 @@ export class ExcelClient {
     worksheetIdOrName?: string
   ): Promise<any> {
     let url = worksheetIdOrName
-      ? `${this.workbookPath(workbookItemId)}/worksheets/${encodeURIComponent(worksheetIdOrName)}/names/add`
+      ? `${this.workbookPath(workbookItemId)}/worksheets/${safeSegment(worksheetIdOrName)}/names/add`
       : `${this.workbookPath(workbookItemId)}/names/add`;
     let response = await this.axios.post(
       url,
@@ -614,7 +689,7 @@ export class ExcelClient {
     params: any[]
   ): Promise<any> {
     let response = await this.axios.post(
-      `${this.workbookPath(workbookItemId)}/functions/${functionName}`,
+      `${this.workbookPath(workbookItemId)}/functions/${safeSegment(functionName)}`,
       { values: params },
       { headers: this.headers }
     );
@@ -626,7 +701,7 @@ export class ExcelClient {
   async searchFiles(query: string): Promise<any[]> {
     try {
       let response = await this.axios.get(
-        `${this.drivePath()}/root/search(q='${encodeURIComponent(query)}')`,
+        `${this.drivePath()}/root/search(q='${encodeURIComponent(query.replace(/'/g, "''"))}')`,
         { headers: this.headers }
       );
       return response.data.value;
@@ -673,7 +748,7 @@ export class ExcelClient {
 
   async listChildren(folderId?: string): Promise<any[]> {
     let url = folderId
-      ? `${this.drivePath()}/items/${folderId}/children`
+      ? `${this.drivePath()}/items/${safeSegment(folderId)}/children`
       : `${this.drivePath()}/root/children`;
     let params = {
       $filter: `file/mimeType eq '${XLSX_MIME_TYPE}'`
@@ -727,12 +802,14 @@ export class ExcelClient {
   }
 
   async deleteSubscription(subscriptionId: string): Promise<void> {
-    await this.axios.delete(`/subscriptions/${subscriptionId}`, { headers: this.headers });
+    await this.axios.delete(`/subscriptions/${safeSegment(subscriptionId)}`, {
+      headers: this.headers
+    });
   }
 
   async renewSubscription(subscriptionId: string, expirationDateTime: string): Promise<any> {
     let response = await this.axios.patch(
-      `/subscriptions/${subscriptionId}`,
+      `/subscriptions/${safeSegment(subscriptionId)}`,
       { expirationDateTime },
       { headers: this.headers }
     );
@@ -742,17 +819,19 @@ export class ExcelClient {
   async getDelta(driveId?: string, token?: string): Promise<any> {
     let url: string;
     if (token) {
-      url = token;
+      if (/^https?:\/\//i.test(token)) {
+        url = toRelativeGraphPath(token);
+      } else if (token.startsWith('/') && !token.startsWith('//') && !token.includes('\\')) {
+        url = toRelativeGraphPath(
+          token.startsWith(`${GRAPH_BASE_PATH}/`) ? token : `${GRAPH_BASE_PATH}${token}`
+        );
+      } else {
+        throw invalidInput('Invalid delta link.', 'invalid_link');
+      }
     } else if (driveId) {
-      url = `/drives/${driveId}/root/delta`;
+      url = `/drives/${safeSegment(driveId)}/root/delta`;
     } else {
       url = `${this.drivePath()}/root/delta`;
-    }
-
-    // If it's a full URL (delta link), we need to use it directly
-    if (url.startsWith('https://')) {
-      let response = await this.axios.get(url, { headers: this.headers });
-      return response.data;
     }
 
     let response = await this.axios.get(url, { headers: this.headers });

@@ -56,7 +56,10 @@ describe('firebase AuthClient', () => {
 
     expect(identityPost).not.toHaveBeenCalled();
     expect(identityGet).toHaveBeenCalledWith('/projects/firebase-project/accounts:batchGet', {
-      headers: { Authorization: 'Bearer access-token' },
+      headers: {
+        Authorization: 'Bearer access-token',
+        'x-goog-user-project': 'firebase-project'
+      },
       params: {
         maxResults: 1,
         nextPageToken: 'page-token'
@@ -90,7 +93,10 @@ describe('firebase AuthClient', () => {
         disableUser: true
       },
       {
-        headers: { Authorization: 'Bearer access-token' }
+        headers: {
+          Authorization: 'Bearer access-token',
+          'x-goog-user-project': 'firebase-project'
+        }
       }
     );
   });

@@ -1,5 +1,5 @@
 import { createAxios } from 'slates';
-import { azureFunctionsApiError } from './errors';
+import { azureFunctionsApiError, azureFunctionsServiceError } from './errors';
 
 let API_VERSION = '2024-04-01';
 let HOST_FUNCTION_KEY_TYPE = 'functionKeys';
@@ -21,6 +21,66 @@ let normalizeAxiosHeaders = (headers: unknown): Record<string, string> => {
   );
 };
 
+let ARM_ORIGIN = 'https://management.azure.com';
+
+let hasControlChars = (value: string) =>
+  [...value].some(char => {
+    let code = char.charCodeAt(0);
+    return code < 0x20 || code === 0x7f;
+  });
+
+let safeSegment = (value: string) => {
+  if (
+    typeof value !== 'string' ||
+    value === '' ||
+    value === '.' ||
+    value === '..' ||
+    /[/\\]/.test(value) ||
+    hasControlChars(value)
+  ) {
+    throw azureFunctionsServiceError('Invalid path segment.');
+  }
+  return encodeURIComponent(value);
+};
+
+let safeRoutePath = (value: string) => {
+  if (typeof value !== 'string' || value === '') {
+    throw azureFunctionsServiceError('Invalid function route.');
+  }
+  return value
+    .split('/')
+    .map(segment => {
+      if (
+        segment === '' ||
+        segment === '.' ||
+        segment === '..' ||
+        segment.includes('\\') ||
+        hasControlChars(segment)
+      ) {
+        throw azureFunctionsServiceError(
+          'Invalid function route: segments must not be empty, ".", "..", or contain backslashes.'
+        );
+      }
+      return encodeURIComponent(segment);
+    })
+    .join('/');
+};
+
+let toRelativeArmPath = (nextLink: string) => {
+  let parsed: URL;
+  try {
+    parsed = new URL(nextLink, `${ARM_ORIGIN}/`);
+  } catch {
+    throw azureFunctionsServiceError('Invalid nextLink.');
+  }
+  if (parsed.origin !== ARM_ORIGIN || parsed.username || parsed.password || parsed.hash) {
+    throw azureFunctionsServiceError(
+      'Refusing to follow nextLink outside of management.azure.com.'
+    );
+  }
+  return parsed.pathname + parsed.search;
+};
+
 export class ArmClient {
   private axios: ReturnType<typeof createAxios>;
   private subscriptionId: string;
@@ -31,6 +91,7 @@ export class ArmClient {
     this.resourceGroupName = config.resourceGroupName;
     this.axios = createAxios({
       baseURL: 'https://management.azure.com',
+      allowAbsoluteUrls: false,
       headers: {
         Authorization: `Bearer ${config.token}`,
         'Content-Type': 'application/json'
@@ -46,7 +107,7 @@ export class ArmClient {
   }
 
   private basePath(): string {
-    return `/subscriptions/${this.subscriptionId}/resourceGroups/${this.resourceGroupName}/providers/Microsoft.Web/sites`;
+    return `/subscriptions/${safeSegment(this.subscriptionId)}/resourceGroups/${safeSegment(this.resourceGroupName)}/providers/Microsoft.Web/sites`;
   }
 
   private async paginate<T = any>(
@@ -62,7 +123,7 @@ export class ArmClient {
       });
       let page: T[] = response.data.value ?? [];
       results.push(...(filter ? page.filter(filter) : page));
-      url = response.data.nextLink ?? null;
+      url = response.data.nextLink ? toRelativeArmPath(response.data.nextLink) : null;
     }
 
     return results;
@@ -76,72 +137,74 @@ export class ArmClient {
 
   async listAllFunctionAppsInSubscription(): Promise<any[]> {
     return this.paginate<any>(
-      `/subscriptions/${this.subscriptionId}/providers/Microsoft.Web/sites`,
+      `/subscriptions/${safeSegment(this.subscriptionId)}/providers/Microsoft.Web/sites`,
       isFunctionApp
     );
   }
 
   async getFunctionApp(appName: string): Promise<any> {
-    let response = await this.axios.get(`${this.basePath()}/${appName}`);
+    let response = await this.axios.get(`${this.basePath()}/${safeSegment(appName)}`);
     return response.data;
   }
 
   async createOrUpdateFunctionApp(appName: string, body: any): Promise<any> {
-    let response = await this.axios.put(`${this.basePath()}/${appName}`, body);
+    let response = await this.axios.put(`${this.basePath()}/${safeSegment(appName)}`, body);
     return response.data;
   }
 
   async updateFunctionApp(appName: string, body: any): Promise<any> {
-    let response = await this.axios.patch(`${this.basePath()}/${appName}`, body);
+    let response = await this.axios.patch(`${this.basePath()}/${safeSegment(appName)}`, body);
     return response.data;
   }
 
   async deleteFunctionApp(appName: string): Promise<void> {
-    await this.axios.delete(`${this.basePath()}/${appName}`);
+    await this.axios.delete(`${this.basePath()}/${safeSegment(appName)}`);
   }
 
   async startFunctionApp(appName: string): Promise<void> {
-    await this.axios.post(`${this.basePath()}/${appName}/start`);
+    await this.axios.post(`${this.basePath()}/${safeSegment(appName)}/start`);
   }
 
   async stopFunctionApp(appName: string): Promise<void> {
-    await this.axios.post(`${this.basePath()}/${appName}/stop`);
+    await this.axios.post(`${this.basePath()}/${safeSegment(appName)}/stop`);
   }
 
   async restartFunctionApp(appName: string): Promise<void> {
-    await this.axios.post(`${this.basePath()}/${appName}/restart`);
+    await this.axios.post(`${this.basePath()}/${safeSegment(appName)}/restart`);
   }
 
   // ── Individual Function Management ──
 
   async listFunctions(appName: string): Promise<any[]> {
-    return this.paginate<any>(`${this.basePath()}/${appName}/functions`);
+    return this.paginate<any>(`${this.basePath()}/${safeSegment(appName)}/functions`);
   }
 
   async getFunction(appName: string, functionName: string): Promise<any> {
     let response = await this.axios.get(
-      `${this.basePath()}/${appName}/functions/${functionName}`
+      `${this.basePath()}/${safeSegment(appName)}/functions/${safeSegment(functionName)}`
     );
     return response.data;
   }
 
   async createFunction(appName: string, functionName: string, body: any): Promise<any> {
     let response = await this.axios.put(
-      `${this.basePath()}/${appName}/functions/${functionName}`,
+      `${this.basePath()}/${safeSegment(appName)}/functions/${safeSegment(functionName)}`,
       body
     );
     return response.data;
   }
 
   async deleteFunction(appName: string, functionName: string): Promise<void> {
-    await this.axios.delete(`${this.basePath()}/${appName}/functions/${functionName}`);
+    await this.axios.delete(
+      `${this.basePath()}/${safeSegment(appName)}/functions/${safeSegment(functionName)}`
+    );
   }
 
   // ── Key Management ──
 
   async listFunctionKeys(appName: string, functionName: string): Promise<any> {
     let response = await this.axios.post(
-      `${this.basePath()}/${appName}/functions/${functionName}/listkeys`
+      `${this.basePath()}/${safeSegment(appName)}/functions/${safeSegment(functionName)}/listkeys`
     );
     return response.data;
   }
@@ -157,7 +220,7 @@ export class ArmClient {
       body.properties.value = keyValue;
     }
     let response = await this.axios.put(
-      `${this.basePath()}/${appName}/functions/${functionName}/keys/${keyName}`,
+      `${this.basePath()}/${safeSegment(appName)}/functions/${safeSegment(functionName)}/keys/${safeSegment(keyName)}`,
       body
     );
     return response.data;
@@ -169,13 +232,13 @@ export class ArmClient {
     keyName: string
   ): Promise<void> {
     await this.axios.delete(
-      `${this.basePath()}/${appName}/functions/${functionName}/keys/${keyName}`
+      `${this.basePath()}/${safeSegment(appName)}/functions/${safeSegment(functionName)}/keys/${safeSegment(keyName)}`
     );
   }
 
   async listHostKeys(appName: string): Promise<any> {
     let response = await this.axios.post(
-      `${this.basePath()}/${appName}/host/default/listkeys`
+      `${this.basePath()}/${safeSegment(appName)}/host/default/listkeys`
     );
     return response.data;
   }
@@ -190,7 +253,7 @@ export class ArmClient {
       body.properties.value = keyValue;
     }
     let response = await this.axios.put(
-      `${this.basePath()}/${appName}/host/default/${HOST_FUNCTION_KEY_TYPE}/${keyName}`,
+      `${this.basePath()}/${safeSegment(appName)}/host/default/${HOST_FUNCTION_KEY_TYPE}/${safeSegment(keyName)}`,
       body
     );
     return response.data;
@@ -198,7 +261,7 @@ export class ArmClient {
 
   async deleteHostKey(appName: string, keyName: string): Promise<void> {
     await this.axios.delete(
-      `${this.basePath()}/${appName}/host/default/${HOST_FUNCTION_KEY_TYPE}/${keyName}`
+      `${this.basePath()}/${safeSegment(appName)}/host/default/${HOST_FUNCTION_KEY_TYPE}/${safeSegment(keyName)}`
     );
   }
 
@@ -206,7 +269,7 @@ export class ArmClient {
 
   async listApplicationSettings(appName: string): Promise<any> {
     let response = await this.axios.post(
-      `${this.basePath()}/${appName}/config/appsettings/list`
+      `${this.basePath()}/${safeSegment(appName)}/config/appsettings/list`
     );
     return response.data;
   }
@@ -215,49 +278,61 @@ export class ArmClient {
     appName: string,
     settings: Record<string, string>
   ): Promise<any> {
-    let response = await this.axios.put(`${this.basePath()}/${appName}/config/appsettings`, {
-      properties: settings
-    });
+    let response = await this.axios.put(
+      `${this.basePath()}/${safeSegment(appName)}/config/appsettings`,
+      {
+        properties: settings
+      }
+    );
     return response.data;
   }
 
   async getConfiguration(appName: string): Promise<any> {
-    let response = await this.axios.get(`${this.basePath()}/${appName}/config/web`);
+    let response = await this.axios.get(
+      `${this.basePath()}/${safeSegment(appName)}/config/web`
+    );
     return response.data;
   }
 
   async updateConfiguration(appName: string, siteConfig: any): Promise<any> {
-    let response = await this.axios.patch(`${this.basePath()}/${appName}/config/web`, {
-      properties: siteConfig
-    });
+    let response = await this.axios.patch(
+      `${this.basePath()}/${safeSegment(appName)}/config/web`,
+      {
+        properties: siteConfig
+      }
+    );
     return response.data;
   }
 
   // ── Deployment Slot Management ──
 
   async listSlots(appName: string): Promise<any[]> {
-    return this.paginate<any>(`${this.basePath()}/${appName}/slots`);
+    return this.paginate<any>(`${this.basePath()}/${safeSegment(appName)}/slots`);
   }
 
   async getSlot(appName: string, slotName: string): Promise<any> {
-    let response = await this.axios.get(`${this.basePath()}/${appName}/slots/${slotName}`);
+    let response = await this.axios.get(
+      `${this.basePath()}/${safeSegment(appName)}/slots/${safeSegment(slotName)}`
+    );
     return response.data;
   }
 
   async createOrUpdateSlot(appName: string, slotName: string, body: any): Promise<any> {
     let response = await this.axios.put(
-      `${this.basePath()}/${appName}/slots/${slotName}`,
+      `${this.basePath()}/${safeSegment(appName)}/slots/${safeSegment(slotName)}`,
       body
     );
     return response.data;
   }
 
   async deleteSlot(appName: string, slotName: string): Promise<void> {
-    await this.axios.delete(`${this.basePath()}/${appName}/slots/${slotName}`);
+    await this.axios.delete(
+      `${this.basePath()}/${safeSegment(appName)}/slots/${safeSegment(slotName)}`
+    );
   }
 
   async swapSlotWithProduction(appName: string, slotName: string): Promise<void> {
-    await this.axios.post(`${this.basePath()}/${appName}/slotsswap`, {
+    await this.axios.post(`${this.basePath()}/${safeSegment(appName)}/slotsswap`, {
       targetSlot: slotName
     });
   }
@@ -267,20 +342,23 @@ export class ArmClient {
     sourceSlotName: string,
     targetSlotName: string
   ): Promise<void> {
-    await this.axios.post(`${this.basePath()}/${appName}/slots/${sourceSlotName}/slotsswap`, {
-      targetSlot: targetSlotName
-    });
+    await this.axios.post(
+      `${this.basePath()}/${safeSegment(appName)}/slots/${safeSegment(sourceSlotName)}/slotsswap`,
+      {
+        targetSlot: targetSlotName
+      }
+    );
   }
 
   // ── Deployment Management ──
 
   async listDeployments(appName: string): Promise<any[]> {
-    return this.paginate<any>(`${this.basePath()}/${appName}/deployments`);
+    return this.paginate<any>(`${this.basePath()}/${safeSegment(appName)}/deployments`);
   }
 
   async getDeployment(appName: string, deploymentId: string): Promise<any> {
     let response = await this.axios.get(
-      `${this.basePath()}/${appName}/deployments/${deploymentId}`
+      `${this.basePath()}/${safeSegment(appName)}/deployments/${safeSegment(deploymentId)}`
     );
     return response.data;
   }
@@ -289,13 +367,13 @@ export class ArmClient {
 
   async getHostStatus(appName: string): Promise<any> {
     let response = await this.axios.get(
-      `${this.basePath()}/${appName}/host/default/properties/status`
+      `${this.basePath()}/${safeSegment(appName)}/host/default/properties/status`
     );
     return response.data;
   }
 
   async syncFunctionTriggers(appName: string): Promise<void> {
-    await this.axios.post(`${this.basePath()}/${appName}/syncfunctiontriggers`);
+    await this.axios.post(`${this.basePath()}/${safeSegment(appName)}/syncfunctiontriggers`);
   }
 }
 
@@ -303,8 +381,12 @@ export class RuntimeClient {
   private axios: ReturnType<typeof createAxios>;
 
   constructor(config: { appName: string; functionKey: string }) {
+    if (!/^[A-Za-z0-9](?:[A-Za-z0-9-]{0,58}[A-Za-z0-9])?$/.test(config.appName)) {
+      throw azureFunctionsServiceError('Invalid function app name.');
+    }
     this.axios = createAxios({
       baseURL: `https://${config.appName}.azurewebsites.net`,
+      allowAbsoluteUrls: false,
       headers: {
         'x-functions-key': config.functionKey
       }
@@ -319,7 +401,7 @@ export class RuntimeClient {
     headers?: Record<string, string>
   ): Promise<{ status: number; data: any; headers: Record<string, string> }> {
     let response = await this.axios.request({
-      url: `/api/${functionName}`,
+      url: `/api/${safeRoutePath(functionName)}`,
       method: method as any,
       data: body,
       params: queryParams,

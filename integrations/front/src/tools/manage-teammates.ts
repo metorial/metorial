@@ -1,6 +1,7 @@
 import { SlateTool } from 'slates';
 import { z } from 'zod';
 import { Client } from '../lib/client';
+import { getFrontNextPageToken } from '../lib/pagination';
 import { spec } from '../spec';
 
 let teammateOutputSchema = z.object({
@@ -52,7 +53,7 @@ export let listTeammates = SlateTool.create(spec, {
     }));
 
     return {
-      output: { teammates, nextPageToken: result._pagination?.next || undefined },
+      output: { teammates, nextPageToken: getFrontNextPageToken(result._pagination) },
       message: `Found **${teammates.length}** teammates.`
     };
   });

@@ -42,6 +42,10 @@ Example SOQL: \`SELECT Id, Name, Industry FROM Account WHERE Industry = 'Technol
         .describe('If true, uses queryAll to include deleted and archived records'),
       nextRecordsUrl: z
         .string()
+        .regex(
+          /^(?:https:\/\/[^/?#@\s]+)?\/services\/data\/v\d+\.\d+\/query(?:All)?\/[A-Za-z0-9_-]+(?:\?[^#\s]*)?$/,
+          'nextRecordsUrl must be a Salesforce query locator path such as /services/data/v60.0/query/01g...-2000'
+        )
         .optional()
         .describe('URL for fetching the next page of results from a previous query response')
     })

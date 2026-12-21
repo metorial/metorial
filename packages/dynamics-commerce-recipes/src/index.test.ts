@@ -4,6 +4,7 @@ import { z } from 'zod';
 import {
   buildAddCartLinesRequest,
   buildCartOperationRequest,
+  buildCommerceEntityPath,
   buildCommercePageSummary,
   buildCommerceQueryResultSettings,
   buildCreateCartRequest,
@@ -66,6 +67,18 @@ describe('dynamics commerce recipes', () => {
     ).toBe('https://scaleunit.example.com/RetailServer/Commerce/');
   });
 
+  it('rejects non-HTTPS and credentialed Retail Server URLs', () => {
+    expect(() =>
+      normalizeRetailServerBaseUrl('http://scaleunit.example.com/RetailServer')
+    ).toThrow(ServiceError);
+    expect(() => normalizeRetailServerBaseUrl('http://localhost:8080/RetailServer')).toThrow(
+      ServiceError
+    );
+    expect(() =>
+      normalizeRetailServerBaseUrl('https://user:pw@scaleunit.example.com/RetailServer')
+    ).toThrow(ServiceError);
+  });
+
   it('safely encodes Retail Server request URLs and query strings', () => {
     expect(
       buildRetailServerUrl(
@@ -83,6 +96,19 @@ describe('dynamics commerce recipes', () => {
     expect(() =>
       buildRetailServerUrl('https://scaleunit.example.com', 'https://evil.example.com')
     ).toThrow(ServiceError);
+  });
+
+  it('encodes entity keys and rejects unsafe Retail Server paths', () => {
+    expect(buildCommerceEntityPath('Carts', "a/../b?x#y'z")).toBe(
+      "Carts('a%2F..%2Fb%3Fx%23y''z')"
+    );
+    expect(buildCommerceEntityPath('Carts', 5)).toBe('Carts(5)');
+
+    for (let path of ['//evil.example.com/x', 'Carts?x=1', 'Carts#x', 'Carts\\x', '../x']) {
+      expect(() => buildRetailServerUrl('https://scaleunit.example.com', path)).toThrow(
+        ServiceError
+      );
+    }
   });
 
   it('constructs customer request bodies with extension properties', () => {

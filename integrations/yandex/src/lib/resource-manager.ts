@@ -1,4 +1,4 @@
-import { type AuthType, createServiceClient } from './client';
+import { type AuthType, createServiceClient, safeSegment } from './client';
 
 let BASE_URL = 'https://resource-manager.api.cloud.yandex.net';
 
@@ -13,7 +13,7 @@ export let listClouds = async (auth: AuthType, pageSize?: number, pageToken?: st
 
 export let getCloud = async (auth: AuthType, cloudId: string) => {
   let client = createServiceClient(BASE_URL, auth);
-  let response = await client.get(`/resource-manager/v1/clouds/${cloudId}`);
+  let response = await client.get(`/resource-manager/v1/clouds/${safeSegment(cloudId)}`);
   return response.data;
 };
 
@@ -33,7 +33,7 @@ export let listFolders = async (
 
 export let getFolder = async (auth: AuthType, folderId: string) => {
   let client = createServiceClient(BASE_URL, auth);
-  let response = await client.get(`/resource-manager/v1/folders/${folderId}`);
+  let response = await client.get(`/resource-manager/v1/folders/${safeSegment(folderId)}`);
   return response.data;
 };
 
@@ -53,7 +53,7 @@ export let createFolder = async (
 
 export let deleteFolder = async (auth: AuthType, folderId: string) => {
   let client = createServiceClient(BASE_URL, auth);
-  let response = await client.delete(`/resource-manager/v1/folders/${folderId}`);
+  let response = await client.delete(`/resource-manager/v1/folders/${safeSegment(folderId)}`);
   return response.data;
 };
 
@@ -68,6 +68,9 @@ export let updateFolder = async (
   }
 ) => {
   let client = createServiceClient(BASE_URL, auth);
-  let response = await client.patch(`/resource-manager/v1/folders/${folderId}`, params);
+  let response = await client.patch(
+    `/resource-manager/v1/folders/${safeSegment(folderId)}`,
+    params
+  );
   return response.data;
 };

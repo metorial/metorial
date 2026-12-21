@@ -158,7 +158,7 @@ export class DataRobotClient {
     ) {
       throw createApiServiceError('DataRobot returned an unexpected job location.');
     }
-    return url.toString();
+    return url.pathname.slice('/api/v2'.length);
   }
 
   private async resolveJob(location: string): Promise<unknown> {

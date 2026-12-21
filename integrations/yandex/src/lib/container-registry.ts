@@ -1,4 +1,4 @@
-import { type AuthType, createServiceClient } from './client';
+import { type AuthType, createServiceClient, safeSegment } from './client';
 
 let BASE_URL = 'https://container-registry.api.cloud.yandex.net';
 
@@ -18,7 +18,9 @@ export let listRegistries = async (
 
 export let getRegistry = async (auth: AuthType, registryId: string) => {
   let client = createServiceClient(BASE_URL, auth);
-  let response = await client.get(`/container-registry/v1/registries/${registryId}`);
+  let response = await client.get(
+    `/container-registry/v1/registries/${safeSegment(registryId)}`
+  );
   return response.data;
 };
 
@@ -37,7 +39,9 @@ export let createRegistry = async (
 
 export let deleteRegistry = async (auth: AuthType, registryId: string) => {
   let client = createServiceClient(BASE_URL, auth);
-  let response = await client.delete(`/container-registry/v1/registries/${registryId}`);
+  let response = await client.delete(
+    `/container-registry/v1/registries/${safeSegment(registryId)}`
+  );
   return response.data;
 };
 
@@ -57,6 +61,6 @@ export let listImages = async (
 
 export let deleteImage = async (auth: AuthType, imageId: string) => {
   let client = createServiceClient(BASE_URL, auth);
-  let response = await client.delete(`/container-registry/v1/images/${imageId}`);
+  let response = await client.delete(`/container-registry/v1/images/${safeSegment(imageId)}`);
   return response.data;
 };

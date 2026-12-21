@@ -1,5 +1,5 @@
 import { createAxios } from 'slates';
-import { mailgunApiError } from './errors';
+import { mailgunApiError, mailgunServiceError } from './errors';
 
 let BASE_URLS: Record<string, string> = {
   us: 'https://api.mailgun.net',
@@ -76,9 +76,11 @@ let buildMultipartBody = (params: {
 
 export class MailgunClient {
   private axios;
+  private baseURL: string;
 
   constructor(config: { token: string; region: string }) {
-    let baseURL = BASE_URLS[config.region] || BASE_URLS.us;
+    let baseURL = BASE_URLS[config.region] || 'https://api.mailgun.net';
+    this.baseURL = baseURL;
     this.axios = createAxios({
       baseURL,
       auth: {
@@ -331,7 +333,23 @@ export class MailgunClient {
   }
 
   async getEventsPage(url: string) {
-    let response = await this.axios.get(url);
+    let page: URL;
+    try {
+      page = new URL(url);
+    } catch {
+      throw mailgunServiceError('Use the events paging URL returned by Mailgun.');
+    }
+    if (
+      page.origin !== this.baseURL ||
+      page.username ||
+      page.password ||
+      page.hash ||
+      !/^\/v3\/[^/]+\/events(\/[^/]+)?$/.test(page.pathname)
+    )
+      throw mailgunServiceError(
+        'Use the events paging URL returned by Mailgun for this region.'
+      );
+    let response = await this.axios.get(page.pathname + page.search);
     return response.data as { items: EventItem[]; paging: { next: string; previous: string } };
   }
 

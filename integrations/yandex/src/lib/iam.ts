@@ -1,4 +1,4 @@
-import { type AuthType, createServiceClient } from './client';
+import { type AuthType, createServiceClient, safeSegment } from './client';
 
 let BASE_URL = 'https://iam.api.cloud.yandex.net';
 
@@ -18,7 +18,7 @@ export let listServiceAccounts = async (
 
 export let getServiceAccount = async (auth: AuthType, serviceAccountId: string) => {
   let client = createServiceClient(BASE_URL, auth);
-  let response = await client.get(`/iam/v1/serviceAccounts/${serviceAccountId}`);
+  let response = await client.get(`/iam/v1/serviceAccounts/${safeSegment(serviceAccountId)}`);
   return response.data;
 };
 
@@ -37,7 +37,9 @@ export let createServiceAccount = async (
 
 export let deleteServiceAccount = async (auth: AuthType, serviceAccountId: string) => {
   let client = createServiceClient(BASE_URL, auth);
-  let response = await client.delete(`/iam/v1/serviceAccounts/${serviceAccountId}`);
+  let response = await client.delete(
+    `/iam/v1/serviceAccounts/${safeSegment(serviceAccountId)}`
+  );
   return response.data;
 };
 
@@ -71,7 +73,7 @@ export let createApiKey = async (
 
 export let deleteApiKey = async (auth: AuthType, apiKeyId: string) => {
   let client = createServiceClient(BASE_URL, auth);
-  let response = await client.delete(`/iam/v1/apiKeys/${apiKeyId}`);
+  let response = await client.delete(`/iam/v1/apiKeys/${safeSegment(apiKeyId)}`);
   return response.data;
 };
 
@@ -86,8 +88,15 @@ export let listAccessBindings = async (
   let params: Record<string, string | number> = {};
   if (pageSize !== undefined) params.pageSize = pageSize;
   if (pageToken) params.pageToken = pageToken;
-  let response = await client.get(`/${resourceType}/${resourceId}:listAccessBindings`, {
-    params
-  });
+  let resourcePath = resourceType
+    .split('/')
+    .map(segment => safeSegment(segment))
+    .join('/');
+  let response = await client.get(
+    `/${resourcePath}/${safeSegment(resourceId)}:listAccessBindings`,
+    {
+      params
+    }
+  );
   return response.data;
 };

@@ -1,7 +1,7 @@
 import { SlateTool } from 'slates';
 import { z } from 'zod';
 import { graphAuthMethodKeys } from '../auth';
-import { GraphClient } from '../lib/client';
+import { GraphClient, graphUserBindUrl } from '../lib/client';
 import { microsoftTeamsActionScopes } from '../scopes';
 import { spec } from '../spec';
 
@@ -59,7 +59,7 @@ export let createTeam = SlateTool.create(spec, {
         {
           '@odata.type': '#microsoft.graph.aadUserConversationMember',
           roles: ['owner'],
-          'user@odata.bind': `https://graph.microsoft.com/v1.0/users('${ctx.input.ownerUserId}')`
+          'user@odata.bind': graphUserBindUrl(ctx.input.ownerUserId)
         }
       ];
     }

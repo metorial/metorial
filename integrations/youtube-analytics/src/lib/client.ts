@@ -1,12 +1,60 @@
-import { createAxios } from 'slates';
+import { createApiServiceError, createAxios } from 'slates';
 
 let analyticsAxios = createAxios({
-  baseURL: 'https://youtubeanalytics.googleapis.com/v2'
+  baseURL: 'https://youtubeanalytics.googleapis.com/v2',
+  allowAbsoluteUrls: false
 });
 
 let reportingAxios = createAxios({
-  baseURL: 'https://youtubereporting.googleapis.com/v1'
+  baseURL: 'https://youtubereporting.googleapis.com/v1',
+  allowAbsoluteUrls: false
 });
+
+let REPORTING_HOST = 'youtubereporting.googleapis.com';
+
+// Bulk report downloads are served from the reporting host outside of the /v1 base path.
+let reportingDownloadAxios = createAxios({
+  baseURL: `https://${REPORTING_HOST}`,
+  allowAbsoluteUrls: false
+});
+
+let safeSegment = (value: string) => {
+  if (
+    typeof value !== 'string' ||
+    value === '' ||
+    value === '.' ||
+    value === '..' ||
+    /[/\\?#]/.test(value)
+  ) {
+    throw createApiServiceError('Invalid identifier supplied for YouTube request path.');
+  }
+
+  return encodeURIComponent(value);
+};
+
+let toReportingDownloadPath = (downloadUrl: string) => {
+  let parsed: URL;
+  try {
+    parsed = new URL(downloadUrl);
+  } catch {
+    throw createApiServiceError('Invalid report download URL.');
+  }
+
+  if (
+    parsed.protocol !== 'https:' ||
+    parsed.hostname !== REPORTING_HOST ||
+    parsed.username ||
+    parsed.password ||
+    parsed.port ||
+    parsed.pathname.startsWith('//')
+  ) {
+    throw createApiServiceError(
+      `Report download URL must be an https://${REPORTING_HOST} URL.`
+    );
+  }
+
+  return `${parsed.pathname}${parsed.search}`;
+};
 
 export interface AnalyticsQueryParams {
   ids: string;
@@ -351,7 +399,7 @@ export class YouTubeAnalyticsClient {
     let queryParams: Record<string, string> = {};
     if (onBehalfOfContentOwner) queryParams.onBehalfOfContentOwner = onBehalfOfContentOwner;
 
-    let response = await reportingAxios.get(`/jobs/${encodeURIComponent(jobId)}`, {
+    let response = await reportingAxios.get(`/jobs/${safeSegment(jobId)}`, {
       params: queryParams,
       headers: this.authHeaders()
     });
@@ -363,7 +411,7 @@ export class YouTubeAnalyticsClient {
     let queryParams: Record<string, string> = {};
     if (onBehalfOfContentOwner) queryParams.onBehalfOfContentOwner = onBehalfOfContentOwner;
 
-    await reportingAxios.delete(`/jobs/${encodeURIComponent(jobId)}`, {
+    await reportingAxios.delete(`/jobs/${safeSegment(jobId)}`, {
       params: queryParams,
       headers: this.authHeaders()
     });
@@ -387,7 +435,7 @@ export class YouTubeAnalyticsClient {
       queryParams.onBehalfOfContentOwner = params.onBehalfOfContentOwner;
     if (params?.pageToken) queryParams.pageToken = params.pageToken;
 
-    let response = await reportingAxios.get(`/jobs/${encodeURIComponent(jobId)}/reports`, {
+    let response = await reportingAxios.get(`/jobs/${safeSegment(jobId)}/reports`, {
       params: queryParams,
       headers: this.authHeaders()
     });
@@ -409,7 +457,7 @@ export class YouTubeAnalyticsClient {
     if (onBehalfOfContentOwner) queryParams.onBehalfOfContentOwner = onBehalfOfContentOwner;
 
     let response = await reportingAxios.get(
-      `/jobs/${encodeURIComponent(jobId)}/reports/${encodeURIComponent(reportId)}`,
+      `/jobs/${safeSegment(jobId)}/reports/${safeSegment(reportId)}`,
       {
         params: queryParams,
         headers: this.authHeaders()
@@ -420,7 +468,7 @@ export class YouTubeAnalyticsClient {
   }
 
   async downloadBulkReport(downloadUrl: string): Promise<string> {
-    let response = await reportingAxios.get(downloadUrl, {
+    let response = await reportingDownloadAxios.get(toReportingDownloadPath(downloadUrl), {
       headers: this.authHeaders(),
       responseType: 'text'
     });

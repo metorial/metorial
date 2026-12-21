@@ -1,8 +1,21 @@
-import { createAxios } from 'slates';
+import { createApiServiceError, createAxios } from 'slates';
 import { mapGoogleAdsAxiosError } from './errors';
 
 let API_VERSION = 'v24';
 let BASE_URL = `https://googleads.googleapis.com/${API_VERSION}`;
+
+let normalizeCustomerId = (customerId: string) => {
+  let cid = String(customerId ?? '').replace(/-/g, '');
+  if (!/^\d+$/.test(cid)) {
+    throw createApiServiceError(
+      'Invalid customerId: expected digits only (dashes are allowed).',
+      {
+        reason: 'google_ads_invalid_customer_id'
+      }
+    );
+  }
+  return cid;
+};
 
 export interface GoogleAdsClientConfig {
   token: string;
@@ -53,7 +66,7 @@ export class GoogleAdsClient {
   }
 
   async getCustomer(customerId: string): Promise<Record<string, any>> {
-    let cid = customerId.replace(/-/g, '');
+    let cid = normalizeCustomerId(customerId);
     let response = await this.http.post(`/customers/${cid}/googleAds:search`, {
       query: `SELECT customer.id, customer.descriptive_name, customer.currency_code, customer.time_zone, customer.manager, customer.status FROM customer LIMIT 1`
     });
@@ -68,7 +81,7 @@ export class GoogleAdsClient {
     query: string,
     pageToken?: string
   ): Promise<SearchResponse> {
-    let cid = customerId.replace(/-/g, '');
+    let cid = normalizeCustomerId(customerId);
     let body: Record<string, any> = { query };
     if (pageToken) body.pageToken = pageToken;
 
@@ -77,7 +90,7 @@ export class GoogleAdsClient {
   }
 
   async searchStream(customerId: string, query: string): Promise<Record<string, any>[]> {
-    let cid = customerId.replace(/-/g, '');
+    let cid = normalizeCustomerId(customerId);
     let response = await this.http.post(`/customers/${cid}/googleAds:searchStream`, { query });
     let results: Record<string, any>[] = [];
     if (Array.isArray(response.data)) {
@@ -95,7 +108,7 @@ export class GoogleAdsClient {
     customerId: string,
     operations: MutateOperation[]
   ): Promise<Record<string, any>> {
-    const cid = customerId.replace(/-/g, '');
+    const cid = normalizeCustomerId(customerId);
     const response = await this.http.post(`/customers/${cid}/assets:mutate`, { operations });
     return response.data;
   }
@@ -106,7 +119,7 @@ export class GoogleAdsClient {
     customerId: string,
     operations: MutateOperation[]
   ): Promise<Record<string, any>> {
-    let cid = customerId.replace(/-/g, '');
+    let cid = normalizeCustomerId(customerId);
     let response = await this.http.post(`/customers/${cid}/campaigns:mutate`, {
       operations
     });
@@ -119,7 +132,7 @@ export class GoogleAdsClient {
     customerId: string,
     operations: MutateOperation[]
   ): Promise<Record<string, any>> {
-    let cid = customerId.replace(/-/g, '');
+    let cid = normalizeCustomerId(customerId);
     let response = await this.http.post(`/customers/${cid}/campaignBudgets:mutate`, {
       operations
     });
@@ -132,7 +145,7 @@ export class GoogleAdsClient {
     customerId: string,
     operations: MutateOperation[]
   ): Promise<Record<string, any>> {
-    let cid = customerId.replace(/-/g, '');
+    let cid = normalizeCustomerId(customerId);
     let response = await this.http.post(`/customers/${cid}/adGroups:mutate`, {
       operations
     });
@@ -145,7 +158,7 @@ export class GoogleAdsClient {
     customerId: string,
     operations: MutateOperation[]
   ): Promise<Record<string, any>> {
-    let cid = customerId.replace(/-/g, '');
+    let cid = normalizeCustomerId(customerId);
     let response = await this.http.post(`/customers/${cid}/adGroupAds:mutate`, {
       operations
     });
@@ -158,7 +171,7 @@ export class GoogleAdsClient {
     customerId: string,
     operations: MutateOperation[]
   ): Promise<Record<string, any>> {
-    let cid = customerId.replace(/-/g, '');
+    let cid = normalizeCustomerId(customerId);
     let response = await this.http.post(`/customers/${cid}/adGroupCriteria:mutate`, {
       operations
     });
@@ -171,7 +184,7 @@ export class GoogleAdsClient {
     customerId: string,
     operations: MutateOperation[]
   ): Promise<Record<string, any>> {
-    let cid = customerId.replace(/-/g, '');
+    let cid = normalizeCustomerId(customerId);
     let response = await this.http.post(`/customers/${cid}/campaignCriteria:mutate`, {
       operations
     });
@@ -184,7 +197,7 @@ export class GoogleAdsClient {
     customerId: string,
     operations: MutateOperation[]
   ): Promise<Record<string, any>> {
-    let cid = customerId.replace(/-/g, '');
+    let cid = normalizeCustomerId(customerId);
     let response = await this.http.post(`/customers/${cid}/biddingStrategies:mutate`, {
       operations
     });
@@ -197,7 +210,7 @@ export class GoogleAdsClient {
     customerId: string,
     operations: MutateOperation[]
   ): Promise<Record<string, any>> {
-    let cid = customerId.replace(/-/g, '');
+    let cid = normalizeCustomerId(customerId);
     let response = await this.http.post(`/customers/${cid}/conversionActions:mutate`, {
       operations
     });
@@ -219,7 +232,7 @@ export class GoogleAdsClient {
       pageToken?: string;
     }
   ): Promise<Record<string, any>> {
-    let cid = customerId.replace(/-/g, '');
+    let cid = normalizeCustomerId(customerId);
     let response = await this.http.post(`/customers/${cid}:generateKeywordIdeas`, params);
     return response.data;
   }
@@ -231,7 +244,7 @@ export class GoogleAdsClient {
     conversions: Record<string, any>[],
     partialFailure?: boolean
   ): Promise<Record<string, any>> {
-    let cid = customerId.replace(/-/g, '');
+    let cid = normalizeCustomerId(customerId);
     let response = await this.http.post(`/customers/${cid}:uploadClickConversions`, {
       conversions,
       partialFailure: partialFailure ?? true
@@ -245,7 +258,7 @@ export class GoogleAdsClient {
     customerId: string,
     operations: MutateOperation[]
   ): Promise<Record<string, any>> {
-    let cid = customerId.replace(/-/g, '');
+    let cid = normalizeCustomerId(customerId);
     let response = await this.http.post(`/customers/${cid}/userLists:mutate`, {
       operations
     });

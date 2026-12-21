@@ -340,7 +340,11 @@ export class Client {
   }
 
   async messageTidy(message: string): Promise<unknown> {
-    let res = await this.http.post('https://api.tidy.com/api/v2/message-tidy', { message });
+    let res = await this.http.post(
+      'https://api.tidy.com/api/v2/message-tidy',
+      { message },
+      { allowAbsoluteUrls: true }
+    );
     return res.data;
   }
 }

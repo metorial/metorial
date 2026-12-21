@@ -1,4 +1,4 @@
-import { createAxios } from 'slates';
+import { createApiServiceError, createAxios } from 'slates';
 
 export interface NotebookResponse {
   notebookId: string;
@@ -118,12 +118,37 @@ let mapPage = (p: any): PageResponse => ({
   order: p.order ?? 0
 });
 
+let hasControlChars = (value: string) => {
+  for (let i = 0; i < value.length; i++) {
+    let code = value.charCodeAt(i);
+    if (code <= 0x1f || code === 0x7f) return true;
+  }
+  return false;
+};
+
+let safeSegment = (value: string) => {
+  if (
+    typeof value !== 'string' ||
+    value === '' ||
+    value === '.' ||
+    value === '..' ||
+    /[/\\]/.test(value) ||
+    hasControlChars(value)
+  ) {
+    throw createApiServiceError('Invalid path segment.', {
+      reason: 'onenote_invalid_path_segment'
+    });
+  }
+  return encodeURIComponent(value);
+};
+
 export class Client {
   private http: ReturnType<typeof createAxios>;
 
   constructor(config: { token: string }) {
     this.http = createAxios({
       baseURL: 'https://graph.microsoft.com/v1.0',
+      allowAbsoluteUrls: false,
       headers: {
         Authorization: `Bearer ${config.token}`
       }
@@ -156,7 +181,7 @@ export class Client {
   }
 
   async getNotebook(notebookId: string): Promise<NotebookResponse> {
-    let response = await this.http.get(`/me/onenote/notebooks/${notebookId}`);
+    let response = await this.http.get(`/me/onenote/notebooks/${safeSegment(notebookId)}`);
     return mapNotebook(response.data);
   }
 
@@ -166,7 +191,7 @@ export class Client {
   }
 
   async deleteNotebook(notebookId: string): Promise<void> {
-    await this.http.delete(`/me/onenote/notebooks/${notebookId}`);
+    await this.http.delete(`/me/onenote/notebooks/${safeSegment(notebookId)}`);
   }
 
   async copyNotebook(
@@ -179,7 +204,7 @@ export class Client {
     }
   ): Promise<CopyOperationResponse> {
     let response = await this.http.post(
-      `/me/onenote/notebooks/${notebookId}/copyNotebook`,
+      `/me/onenote/notebooks/${safeSegment(notebookId)}/copyNotebook`,
       params
     );
     let op = response.data;
@@ -211,9 +236,12 @@ export class Client {
     if (params?.skip) queryParams.$skip = String(params.skip);
     if (params?.select) queryParams.$select = params.select;
 
-    let response = await this.http.get(`/me/onenote/notebooks/${notebookId}/sections`, {
-      params: queryParams
-    });
+    let response = await this.http.get(
+      `/me/onenote/notebooks/${safeSegment(notebookId)}/sections`,
+      {
+        params: queryParams
+      }
+    );
     let data = response.data;
 
     return {
@@ -223,19 +251,22 @@ export class Client {
   }
 
   async getSection(sectionId: string): Promise<SectionResponse> {
-    let response = await this.http.get(`/me/onenote/sections/${sectionId}`);
+    let response = await this.http.get(`/me/onenote/sections/${safeSegment(sectionId)}`);
     return mapSection(response.data);
   }
 
   async createSection(notebookId: string, displayName: string): Promise<SectionResponse> {
-    let response = await this.http.post(`/me/onenote/notebooks/${notebookId}/sections`, {
-      displayName
-    });
+    let response = await this.http.post(
+      `/me/onenote/notebooks/${safeSegment(notebookId)}/sections`,
+      {
+        displayName
+      }
+    );
     return mapSection(response.data);
   }
 
   async deleteSection(sectionId: string): Promise<void> {
-    await this.http.delete(`/me/onenote/sections/${sectionId}`);
+    await this.http.delete(`/me/onenote/sections/${safeSegment(sectionId)}`);
   }
 
   async createSectionInGroup(
@@ -243,7 +274,7 @@ export class Client {
     displayName: string
   ): Promise<SectionResponse> {
     let response = await this.http.post(
-      `/me/onenote/sectionGroups/${sectionGroupId}/sections`,
+      `/me/onenote/sectionGroups/${safeSegment(sectionGroupId)}/sections`,
       { displayName }
     );
     return mapSection(response.data);
@@ -269,7 +300,7 @@ export class Client {
     if (params.groupId) body.groupId = params.groupId;
 
     let response = await this.http.post(
-      `/me/onenote/sections/${sectionId}/copyToNotebook`,
+      `/me/onenote/sections/${safeSegment(sectionId)}/copyToNotebook`,
       body
     );
     let op = response.data;
@@ -299,9 +330,12 @@ export class Client {
     if (params?.top) queryParams.$top = String(params.top);
     if (params?.skip) queryParams.$skip = String(params.skip);
 
-    let response = await this.http.get(`/me/onenote/notebooks/${notebookId}/sectionGroups`, {
-      params: queryParams
-    });
+    let response = await this.http.get(
+      `/me/onenote/notebooks/${safeSegment(notebookId)}/sectionGroups`,
+      {
+        params: queryParams
+      }
+    );
     let data = response.data;
 
     return {
@@ -311,7 +345,9 @@ export class Client {
   }
 
   async getSectionGroup(sectionGroupId: string): Promise<SectionGroupResponse> {
-    let response = await this.http.get(`/me/onenote/sectionGroups/${sectionGroupId}`);
+    let response = await this.http.get(
+      `/me/onenote/sectionGroups/${safeSegment(sectionGroupId)}`
+    );
     return mapSectionGroup(response.data);
   }
 
@@ -319,14 +355,17 @@ export class Client {
     notebookId: string,
     displayName: string
   ): Promise<SectionGroupResponse> {
-    let response = await this.http.post(`/me/onenote/notebooks/${notebookId}/sectionGroups`, {
-      displayName
-    });
+    let response = await this.http.post(
+      `/me/onenote/notebooks/${safeSegment(notebookId)}/sectionGroups`,
+      {
+        displayName
+      }
+    );
     return mapSectionGroup(response.data);
   }
 
   async deleteSectionGroup(sectionGroupId: string): Promise<void> {
-    await this.http.delete(`/me/onenote/sectionGroups/${sectionGroupId}`);
+    await this.http.delete(`/me/onenote/sectionGroups/${safeSegment(sectionGroupId)}`);
   }
 
   async createNestedSectionGroup(
@@ -334,7 +373,7 @@ export class Client {
     displayName: string
   ): Promise<SectionGroupResponse> {
     let response = await this.http.post(
-      `/me/onenote/sectionGroups/${parentSectionGroupId}/sectionGroups`,
+      `/me/onenote/sectionGroups/${safeSegment(parentSectionGroupId)}/sectionGroups`,
       { displayName }
     );
     return mapSectionGroup(response.data);
@@ -361,9 +400,12 @@ export class Client {
     if (params?.select) queryParams.$select = params.select;
     if (params?.search) queryParams.$search = params.search;
 
-    let response = await this.http.get(`/me/onenote/sections/${sectionId}/pages`, {
-      params: queryParams
-    });
+    let response = await this.http.get(
+      `/me/onenote/sections/${safeSegment(sectionId)}/pages`,
+      {
+        params: queryParams
+      }
+    );
     let data = response.data;
 
     return {
@@ -373,12 +415,12 @@ export class Client {
   }
 
   async getPage(pageId: string): Promise<PageResponse> {
-    let response = await this.http.get(`/me/onenote/pages/${pageId}`);
+    let response = await this.http.get(`/me/onenote/pages/${safeSegment(pageId)}`);
     return mapPage(response.data);
   }
 
   async getPageContent(pageId: string): Promise<string> {
-    let response = await this.http.get(`/me/onenote/pages/${pageId}/content`, {
+    let response = await this.http.get(`/me/onenote/pages/${safeSegment(pageId)}/content`, {
       headers: { Accept: 'text/html' },
       responseType: 'text'
     });
@@ -386,7 +428,7 @@ export class Client {
   }
 
   async getPagePreview(pageId: string): Promise<PagePreviewResponse> {
-    let response = await this.http.get(`/me/onenote/pages/${pageId}/preview`);
+    let response = await this.http.get(`/me/onenote/pages/${safeSegment(pageId)}/preview`);
     return {
       previewText: response.data.previewText ?? ''
     };
@@ -394,7 +436,7 @@ export class Client {
 
   async createPage(sectionId: string, htmlContent: string): Promise<PageResponse> {
     let response = await this.http.post(
-      `/me/onenote/sections/${sectionId}/pages`,
+      `/me/onenote/sections/${safeSegment(sectionId)}/pages`,
       htmlContent,
       {
         headers: {
@@ -414,7 +456,7 @@ export class Client {
       position?: 'after' | 'before';
     }>
   ): Promise<void> {
-    await this.http.patch(`/me/onenote/pages/${pageId}/content`, operations);
+    await this.http.patch(`/me/onenote/pages/${safeSegment(pageId)}/content`, operations);
   }
 
   async copyPageToSection(
@@ -431,7 +473,10 @@ export class Client {
     if (siteCollectionId) body.siteCollectionId = siteCollectionId;
     if (siteId) body.siteId = siteId;
 
-    let response = await this.http.post(`/me/onenote/pages/${pageId}/copyToSection`, body);
+    let response = await this.http.post(
+      `/me/onenote/pages/${safeSegment(pageId)}/copyToSection`,
+      body
+    );
     let op = response.data;
     return {
       operationId: op.id ?? '',
@@ -443,11 +488,11 @@ export class Client {
   }
 
   async deletePage(pageId: string): Promise<void> {
-    await this.http.delete(`/me/onenote/pages/${pageId}`);
+    await this.http.delete(`/me/onenote/pages/${safeSegment(pageId)}`);
   }
 
   async getOperation(operationId: string): Promise<OneNoteOperationResponse> {
-    let response = await this.http.get(`/me/onenote/operations/${operationId}`);
+    let response = await this.http.get(`/me/onenote/operations/${safeSegment(operationId)}`);
     let operation = response.data;
 
     return {
@@ -483,7 +528,7 @@ export class Client {
     }
 
     let path = params?.sectionId
-      ? `/me/onenote/sections/${params.sectionId}/pages`
+      ? `/me/onenote/sections/${safeSegment(params.sectionId)}/pages`
       : '/me/onenote/pages';
 
     let response = await this.http.get(path, {

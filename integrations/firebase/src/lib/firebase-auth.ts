@@ -1,8 +1,25 @@
 import { createAxios } from '@slates/provider';
 import { firebaseServiceError, withFirebaseApiError } from './errors';
 
+let hasControlChars = (value: string): boolean => {
+  for (let i = 0; i < value.length; i++) {
+    let code = value.charCodeAt(i);
+    if (code <= 0x1f || code === 0x7f) return true;
+  }
+  return false;
+};
+
+let safeSegment = (value: string, label: string): string => {
+  let text = String(value ?? '');
+  if (!text || text === '.' || text === '..' || /[/\\]/.test(text) || hasControlChars(text)) {
+    throw firebaseServiceError(`Invalid ${label}: must be a single valid path segment.`);
+  }
+  return encodeURIComponent(text);
+};
+
 let identityAxios = createAxios({
-  baseURL: 'https://identitytoolkit.googleapis.com/v1'
+  baseURL: 'https://identitytoolkit.googleapis.com/v1',
+  allowAbsoluteUrls: false
 });
 
 export interface FirebaseUser {
@@ -61,7 +78,7 @@ export class AuthClient {
   async getUser(userId: string): Promise<FirebaseUser> {
     let response = await withFirebaseApiError('Authentication lookup user', () =>
       identityAxios.post(
-        `/projects/${this.projectId}/accounts:lookup`,
+        `/projects/${safeSegment(this.projectId, 'projectId')}/accounts:lookup`,
         {
           localId: [userId]
         },
@@ -82,7 +99,7 @@ export class AuthClient {
   async getUserByEmail(email: string): Promise<FirebaseUser> {
     let response = await withFirebaseApiError('Authentication lookup user by email', () =>
       identityAxios.post(
-        `/projects/${this.projectId}/accounts:lookup`,
+        `/projects/${safeSegment(this.projectId, 'projectId')}/accounts:lookup`,
         {
           email: [email]
         },
@@ -105,7 +122,7 @@ export class AuthClient {
       'Authentication lookup user by phone number',
       () =>
         identityAxios.post(
-          `/projects/${this.projectId}/accounts:lookup`,
+          `/projects/${safeSegment(this.projectId, 'projectId')}/accounts:lookup`,
           {
             phoneNumber: [phoneNumber]
           },
@@ -134,7 +151,7 @@ export class AuthClient {
   }): Promise<FirebaseUser> {
     let response = await withFirebaseApiError('Authentication create user', () =>
       identityAxios.post(
-        `/projects/${this.projectId}/accounts`,
+        `/projects/${safeSegment(this.projectId, 'projectId')}/accounts`,
         {
           email: params.email,
           password: params.password,
@@ -181,9 +198,13 @@ export class AuthClient {
     if (params.customAttributes !== undefined) body.customAttributes = params.customAttributes;
 
     let response = await withFirebaseApiError('Authentication update user', () =>
-      identityAxios.post(`/projects/${this.projectId}/accounts:update`, body, {
-        headers: this.headers
-      })
+      identityAxios.post(
+        `/projects/${safeSegment(this.projectId, 'projectId')}/accounts:update`,
+        body,
+        {
+          headers: this.headers
+        }
+      )
     );
 
     return mapUserRecord(response.data);
@@ -192,7 +213,7 @@ export class AuthClient {
   async deleteUser(userId: string): Promise<void> {
     await withFirebaseApiError('Authentication delete user', () =>
       identityAxios.post(
-        `/projects/${this.projectId}/accounts:delete`,
+        `/projects/${safeSegment(this.projectId, 'projectId')}/accounts:delete`,
         {
           localId: userId
         },
@@ -208,13 +229,16 @@ export class AuthClient {
     nextPageToken?: string;
   }> {
     let response = await withFirebaseApiError('Authentication list users', () =>
-      identityAxios.get(`/projects/${this.projectId}/accounts:batchGet`, {
-        headers: this.headers,
-        params: {
-          maxResults: params?.maxResults || 100,
-          nextPageToken: params?.nextPageToken
+      identityAxios.get(
+        `/projects/${safeSegment(this.projectId, 'projectId')}/accounts:batchGet`,
+        {
+          headers: this.headers,
+          params: {
+            maxResults: params?.maxResults || 100,
+            nextPageToken: params?.nextPageToken
+          }
         }
-      })
+      )
     );
 
     let users = (response.data.users || []).map(mapUserRecord);
@@ -227,7 +251,7 @@ export class AuthClient {
   async setCustomClaims(userId: string, customClaims: Record<string, any>): Promise<void> {
     await withFirebaseApiError('Authentication set custom claims', () =>
       identityAxios.post(
-        `/projects/${this.projectId}/accounts:update`,
+        `/projects/${safeSegment(this.projectId, 'projectId')}/accounts:update`,
         {
           localId: userId,
           customAttributes: JSON.stringify(customClaims)

@@ -63,8 +63,26 @@ export class Client {
     }
   }
 
+  // Resource names are interpolated into request paths, so every segment must be a plain
+  // identifier: no empty segments (leading "//"), "." / "..", "?", "#", "\\" or "://".
+  private safeResourceName(name: string, label: string) {
+    if (
+      typeof name !== 'string' ||
+      !name ||
+      !name
+        .split('/')
+        .every(segment => /^[A-Za-z0-9._~-]+$/.test(segment) && !/^\.+$/.test(segment))
+    ) {
+      throw geminiServiceError(`${label} is not a valid Gemini resource name.`);
+    }
+    return name;
+  }
+
   private modelResourceName(modelName: string) {
-    return modelName.startsWith('models/') ? modelName : `models/${modelName}`;
+    return this.safeResourceName(
+      modelName.startsWith('models/') ? modelName : `models/${modelName}`,
+      'model'
+    );
   }
 
   private veoModelResourceName(modelName: string) {
@@ -133,11 +151,17 @@ export class Client {
   }
 
   private fileResourceName(fileName: string) {
-    return fileName.startsWith('files/') ? fileName : `files/${fileName}`;
+    return this.safeResourceName(
+      fileName.startsWith('files/') ? fileName : `files/${fileName}`,
+      'fileName'
+    );
   }
 
   private cachedContentResourceName(name: string) {
-    return name.startsWith('cachedContents/') ? name : `cachedContents/${name}`;
+    return this.safeResourceName(
+      name.startsWith('cachedContents/') ? name : `cachedContents/${name}`,
+      'cached content name'
+    );
   }
 
   private embeddingModelSupportsTaskType(modelName: string) {
@@ -464,6 +488,7 @@ export class Client {
           file: params.displayName ? { displayName: params.displayName } : {}
         },
         {
+          allowAbsoluteUrls: true,
           headers: {
             'x-goog-api-key': this.config.token,
             'Content-Type': 'application/json',
@@ -483,8 +508,28 @@ export class Client {
       throw geminiServiceError('Gemini File API did not return an upload URL.');
     }
 
+    let parsedUploadUrl: URL;
+    try {
+      parsedUploadUrl = new URL(uploadUrl);
+    } catch {
+      throw geminiServiceError('Gemini File API returned an invalid upload URL.');
+    }
+    if (
+      parsedUploadUrl.protocol !== 'https:' ||
+      parsedUploadUrl.hostname !== GEMINI_API_HOST ||
+      parsedUploadUrl.username ||
+      parsedUploadUrl.password ||
+      parsedUploadUrl.port
+    ) {
+      throw geminiServiceError(
+        'Gemini File API returned an untrusted upload URL, so no upload was attempted.'
+      );
+    }
+    let pinnedUploadUrl = parsedUploadUrl.toString();
+
     let uploadResponse = await this.requestResponse<any>('upload file bytes', () =>
-      this.axios.post(uploadUrl, fileBytes, {
+      this.axios.post(pinnedUploadUrl, fileBytes, {
+        allowAbsoluteUrls: true,
         headers: {
           'Content-Length': String(fileBytes.length),
           'Content-Type': params.mimeType,
@@ -609,7 +654,10 @@ export class Client {
   }
 
   async getTunedModel(name: string): Promise<any> {
-    let fullName = name.startsWith('tunedModels/') ? name : `tunedModels/${name}`;
+    let fullName = this.safeResourceName(
+      name.startsWith('tunedModels/') ? name : `tunedModels/${name}`,
+      'tuned model name'
+    );
     return await this.request('get tuned model', () => this.axios.get(`/${fullName}`));
   }
 }

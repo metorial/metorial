@@ -297,6 +297,7 @@ export class Client {
     let response = await this.http.get(
       'https://wh.route4me.com/modules/api/v5.0/team/users/me',
       {
+        allowAbsoluteUrls: true,
         params: this.params()
       }
     );

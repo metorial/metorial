@@ -1,5 +1,5 @@
 import { createAxios } from 'slates';
-import { servicenowApiError } from './errors';
+import { servicenowApiError, servicenowServiceError } from './errors';
 
 export interface ClientConfig {
   token: string;
@@ -50,11 +50,43 @@ export interface DownloadedAttachment {
   sizeBytes: number;
 }
 
+let safeSegment = (value: string, label: string) => {
+  if (
+    typeof value !== 'string' ||
+    !value ||
+    value === '.' ||
+    value === '..' ||
+    /[/\\]/.test(value) ||
+    /\p{Cc}/u.test(value)
+  ) {
+    throw servicenowServiceError(`Invalid ServiceNow ${label}.`);
+  }
+  return encodeURIComponent(value);
+};
+
+let queryValue = (value: string, label: string) => {
+  if (/[\^\r\n]/.test(value)) {
+    throw servicenowServiceError(
+      `ServiceNow ${label} cannot contain "^" or line breaks because they would change the encoded query.`
+    );
+  }
+  return value;
+};
+
 export class Client {
   private axios: ReturnType<typeof createAxios>;
   private baseUrl: string;
 
   constructor(config: ClientConfig) {
+    if (
+      typeof config.instanceName !== 'string' ||
+      !/^[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?$/i.test(config.instanceName)
+    ) {
+      throw servicenowServiceError(
+        'ServiceNow instance name must be a single valid DNS label.'
+      );
+    }
+
     this.baseUrl = `https://${config.instanceName}.service-now.com`;
 
     let authHeader =
@@ -104,15 +136,15 @@ export class Client {
     if (options?.orderBy) {
       let direction = options?.orderDirection === 'desc' ? 'DESC' : '';
       let orderQuery = direction
-        ? `ORDERBYDESC${options.orderBy}`
-        : `ORDERBY${options.orderBy}`;
+        ? `ORDERBYDESC${queryValue(options.orderBy, 'order by field')}`
+        : `ORDERBY${queryValue(options.orderBy, 'order by field')}`;
       params.sysparm_query = params.sysparm_query
         ? `${params.sysparm_query}^${orderQuery}`
         : orderQuery;
     }
 
     let response = await this.request('query records', () =>
-      this.axios.get(`/api/now/table/${tableName}`, {
+      this.axios.get(`/api/now/table/${safeSegment(tableName, 'table name')}`, {
         params
       })
     );
@@ -144,9 +176,12 @@ export class Client {
     if (options?.displayValue) params.sysparm_display_value = options.displayValue;
 
     let response = await this.request('get record', () =>
-      this.axios.get(`/api/now/table/${tableName}/${recordId}`, {
-        params
-      })
+      this.axios.get(
+        `/api/now/table/${safeSegment(tableName, 'table name')}/${safeSegment(recordId, 'record ID')}`,
+        {
+          params
+        }
+      )
     );
 
     return response.data?.result;
@@ -163,7 +198,7 @@ export class Client {
     if (options?.displayValue) params.sysparm_display_value = options.displayValue;
 
     let response = await this.request('create record', () =>
-      this.axios.post(`/api/now/table/${tableName}`, fields, {
+      this.axios.post(`/api/now/table/${safeSegment(tableName, 'table name')}`, fields, {
         params
       })
     );
@@ -183,9 +218,13 @@ export class Client {
     if (options?.displayValue) params.sysparm_display_value = options.displayValue;
 
     let response = await this.request('update record', () =>
-      this.axios.patch(`/api/now/table/${tableName}/${recordId}`, fields, {
-        params
-      })
+      this.axios.patch(
+        `/api/now/table/${safeSegment(tableName, 'table name')}/${safeSegment(recordId, 'record ID')}`,
+        fields,
+        {
+          params
+        }
+      )
     );
 
     return response.data?.result;
@@ -193,7 +232,9 @@ export class Client {
 
   async deleteRecord(tableName: string, recordId: string): Promise<void> {
     await this.request('delete record', () =>
-      this.axios.delete(`/api/now/table/${tableName}/${recordId}`)
+      this.axios.delete(
+        `/api/now/table/${safeSegment(tableName, 'table name')}/${safeSegment(recordId, 'record ID')}`
+      )
     );
   }
 
@@ -213,7 +254,7 @@ export class Client {
     if (options?.offset) params.sysparm_offset = options.offset;
 
     let response = await this.request('query CMDB instances', () =>
-      this.axios.get(`/api/now/cmdb/instance/${className}`, {
+      this.axios.get(`/api/now/cmdb/instance/${safeSegment(className, 'CMDB class name')}`, {
         params
       })
     );
@@ -225,7 +266,9 @@ export class Client {
 
   async getCmdbInstance(className: string, recordId: string): Promise<TableRecord> {
     let response = await this.request('get CMDB instance', () =>
-      this.axios.get(`/api/now/cmdb/instance/${className}/${recordId}`)
+      this.axios.get(
+        `/api/now/cmdb/instance/${safeSegment(className, 'CMDB class name')}/${safeSegment(recordId, 'record ID')}`
+      )
     );
     return response.data?.result;
   }
@@ -235,7 +278,7 @@ export class Client {
     attributes: Record<string, any>
   ): Promise<TableRecord> {
     let response = await this.request('create CMDB instance', () =>
-      this.axios.post(`/api/now/cmdb/instance/${className}`, {
+      this.axios.post(`/api/now/cmdb/instance/${safeSegment(className, 'CMDB class name')}`, {
         attributes
       })
     );
@@ -248,9 +291,12 @@ export class Client {
     attributes: Record<string, any>
   ): Promise<TableRecord> {
     let response = await this.request('update CMDB instance', () =>
-      this.axios.put(`/api/now/cmdb/instance/${className}/${recordId}`, {
-        attributes
-      })
+      this.axios.put(
+        `/api/now/cmdb/instance/${safeSegment(className, 'CMDB class name')}/${safeSegment(recordId, 'record ID')}`,
+        {
+          attributes
+        }
+      )
     );
     return response.data?.result;
   }
@@ -281,7 +327,9 @@ export class Client {
 
   async getCatalogItem(itemId: string): Promise<TableRecord> {
     let response = await this.request('get service catalog item', () =>
-      this.axios.get(`/api/sn_sc/servicecatalog/items/${itemId}`)
+      this.axios.get(
+        `/api/sn_sc/servicecatalog/items/${safeSegment(itemId, 'catalog item ID')}`
+      )
     );
     return response.data?.result;
   }
@@ -291,10 +339,13 @@ export class Client {
     variables: Record<string, any>
   ): Promise<TableRecord> {
     let response = await this.request('order service catalog item', () =>
-      this.axios.post(`/api/sn_sc/servicecatalog/items/${itemId}/order_now`, {
-        sysparm_quantity: 1,
-        variables
-      })
+      this.axios.post(
+        `/api/sn_sc/servicecatalog/items/${safeSegment(itemId, 'catalog item ID')}/order_now`,
+        {
+          sysparm_quantity: 1,
+          variables
+        }
+      )
     );
     return response.data?.result;
   }
@@ -308,12 +359,12 @@ export class Client {
     knowledgeBaseId?: string;
   }): Promise<TableRecord[]> {
     let params: Record<string, any> = {
-      sysparm_query: `short_descriptionLIKE${options.query}^ORtextLIKE${options.query}`,
+      sysparm_query: `short_descriptionLIKE${queryValue(options.query, 'search query')}^ORtextLIKE${options.query}`,
       sysparm_limit: options.limit || 20
     };
     if (options.offset) params.sysparm_offset = options.offset;
     if (options.knowledgeBaseId) {
-      params.sysparm_query += `^kb_knowledge_base=${options.knowledgeBaseId}`;
+      params.sysparm_query += `^kb_knowledge_base=${queryValue(options.knowledgeBaseId, 'knowledge base ID')}`;
     }
 
     let response = await this.request('search knowledge articles', () =>
@@ -337,7 +388,10 @@ export class Client {
     fields: Record<string, any>
   ): Promise<TableRecord> {
     let response = await this.request('update knowledge article', () =>
-      this.axios.patch(`/api/now/table/kb_knowledge/${articleId}`, fields)
+      this.axios.patch(
+        `/api/now/table/kb_knowledge/${safeSegment(articleId, 'article ID')}`,
+        fields
+      )
     );
     return response.data?.result;
   }
@@ -352,8 +406,10 @@ export class Client {
     let params: Record<string, any> = {};
     let queryParts: string[] = [];
 
-    if (options.tableName) queryParts.push(`table_name=${options.tableName}`);
-    if (options.recordId) queryParts.push(`table_sys_id=${options.recordId}`);
+    if (options.tableName)
+      queryParts.push(`table_name=${queryValue(options.tableName, 'table name')}`);
+    if (options.recordId)
+      queryParts.push(`table_sys_id=${queryValue(options.recordId, 'record ID')}`);
     if (queryParts.length > 0) params.sysparm_query = queryParts.join('^');
     if (options.limit) params.sysparm_limit = options.limit;
 
@@ -368,7 +424,7 @@ export class Client {
 
   async getAttachment(attachmentId: string): Promise<AttachmentRecord> {
     let response = await this.request('get attachment metadata', () =>
-      this.axios.get(`/api/now/attachment/${attachmentId}`)
+      this.axios.get(`/api/now/attachment/${safeSegment(attachmentId, 'attachment ID')}`)
     );
 
     return response.data?.result;
@@ -399,12 +455,15 @@ export class Client {
 
   async downloadAttachment(attachmentId: string): Promise<DownloadedAttachment> {
     let response = await this.request('download attachment', () =>
-      this.axios.get(`/api/now/attachment/${attachmentId}/file`, {
-        responseType: 'arraybuffer',
-        headers: {
-          Accept: '*/*'
+      this.axios.get(
+        `/api/now/attachment/${safeSegment(attachmentId, 'attachment ID')}/file`,
+        {
+          responseType: 'arraybuffer',
+          headers: {
+            Accept: '*/*'
+          }
         }
-      })
+      )
     );
 
     let buffer = Buffer.isBuffer(response.data)
@@ -427,7 +486,7 @@ export class Client {
 
   async deleteAttachment(attachmentId: string): Promise<void> {
     await this.request('delete attachment', () =>
-      this.axios.delete(`/api/now/attachment/${attachmentId}`)
+      this.axios.delete(`/api/now/attachment/${safeSegment(attachmentId, 'attachment ID')}`)
     );
   }
 
@@ -440,7 +499,10 @@ export class Client {
     let results: TableRecord[] = [];
     for (let record of records) {
       let response = await this.request('create import set record', () =>
-        this.axios.post(`/api/now/import/${stagingTableName}`, record)
+        this.axios.post(
+          `/api/now/import/${safeSegment(stagingTableName, 'staging table name')}`,
+          record
+        )
       );
       if (response.data?.result) {
         results.push(
@@ -495,7 +557,7 @@ export class Client {
 
   async getGroupMembers(groupId: string): Promise<TableRecord[]> {
     let result = await this.getRecords('sys_user_grmember', {
-      query: `group=${groupId}`,
+      query: `group=${queryValue(groupId, 'group ID')}`,
       displayValue: 'true'
     });
     return result.records;

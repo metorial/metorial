@@ -1,6 +1,6 @@
 import { SlateTool } from 'slates';
 import { z } from 'zod';
-import { BraintreeRestClient } from '../lib/client';
+import { BraintreeRestClient, safeSegment } from '../lib/client';
 import { parseXml } from '../lib/xml';
 import { spec } from '../spec';
 
@@ -59,7 +59,7 @@ export let findTransaction = SlateTool.create(spec, {
       environment: ctx.config.environment
     });
 
-    let xml = await rest.get(`/transactions/${ctx.input.transactionId}`);
+    let xml = await rest.get(`/transactions/${safeSegment(ctx.input.transactionId)}`);
     let parsed = parseXml(xml);
     let txn = parsed.transaction || parsed;
 

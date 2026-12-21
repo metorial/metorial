@@ -1,4 +1,4 @@
-import { SlateTool } from 'slates';
+import { createApiServiceError, SlateTool } from 'slates';
 import { z } from 'zod';
 import { createClient } from '../lib/helpers';
 import { googleAdsActionScopes } from '../scopes';
@@ -55,7 +55,8 @@ Supports setting the ad group name, status, type, CPC bid, and targeting URL.`,
     let cid = customerId.replace(/-/g, '');
 
     if (operation === 'remove') {
-      if (!ctx.input.adGroupId) throw new Error('adGroupId is required for remove operation');
+      if (!ctx.input.adGroupId)
+        throw createApiServiceError('adGroupId is required for remove operation');
       let result = await client.mutateAdGroups(cid, [
         {
           remove: `customers/${cid}/adGroups/${ctx.input.adGroupId}`
@@ -72,7 +73,7 @@ Supports setting the ad group name, status, type, CPC bid, and targeting URL.`,
 
     if (operation === 'create') {
       if (!ctx.input.campaignId)
-        throw new Error('campaignId is required for create operation');
+        throw createApiServiceError('campaignId is required for create operation');
       let adGroupData: Record<string, any> = {
         name: ctx.input.name,
         campaign: `customers/${cid}/campaigns/${ctx.input.campaignId}`,
@@ -93,7 +94,8 @@ Supports setting the ad group name, status, type, CPC bid, and targeting URL.`,
     }
 
     // Update
-    if (!ctx.input.adGroupId) throw new Error('adGroupId is required for update operation');
+    if (!ctx.input.adGroupId)
+      throw createApiServiceError('adGroupId is required for update operation');
     let resourceName = `customers/${cid}/adGroups/${ctx.input.adGroupId}`;
     let updateData: Record<string, any> = { resourceName };
     let maskFields: string[] = [];

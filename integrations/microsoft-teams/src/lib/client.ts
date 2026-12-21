@@ -34,8 +34,9 @@ let resolvePageToken = (pageToken: string) => {
     );
   }
   if (
-    url.protocol !== 'https:' ||
-    url.hostname.toLowerCase() !== 'graph.microsoft.com' ||
+    url.origin !== 'https://graph.microsoft.com' ||
+    url.username ||
+    url.password ||
     !url.pathname.startsWith('/v1.0/')
   ) {
     throw createApiServiceError(
@@ -43,7 +44,48 @@ let resolvePageToken = (pageToken: string) => {
       { reason: 'microsoft_teams_page_token_invalid' }
     );
   }
-  return url.toString();
+  return `${url.pathname.slice('/v1.0'.length)}${url.search}`;
+};
+
+let hasControlChars = (value: string): boolean => {
+  for (let i = 0; i < value.length; i++) {
+    let code = value.charCodeAt(i);
+    if (code <= 0x1f || code === 0x7f) return true;
+  }
+  return false;
+};
+
+// Rejects values that could change the request path, then percent-encodes them.
+export let safeSegment = (value: string, label = 'id') => {
+  if (
+    typeof value !== 'string' ||
+    !value ||
+    value === '.' ||
+    value === '..' ||
+    /[/\\]/.test(value) ||
+    hasControlChars(value)
+  ) {
+    throw createApiServiceError(`Invalid ${label}.`, {
+      reason: 'microsoft_teams_invalid_path_segment'
+    });
+  }
+  return encodeURIComponent(value);
+};
+
+// Graph user IDs are GUIDs or UPNs (user@domain.com, guest#EXT#@tenant); anything that
+// could break out of the users('...') OData key is rejected.
+export let graphUserBindUrl = (userId: string) => {
+  if (
+    typeof userId !== 'string' ||
+    !/^[^\s"()/\\]+$/.test(userId) ||
+    hasControlChars(userId)
+  ) {
+    throw createApiServiceError('Invalid userId.', {
+      reason: 'microsoft_teams_invalid_user_id'
+    });
+  }
+  let encoded = encodeURIComponent(userId.replace(/'/g, "''")).replace(/%40/g, '@');
+  return `${GRAPH_BASE_URL}/users('${encoded}')`;
 };
 
 // OData string literals escape a single quote by doubling it.
@@ -99,7 +141,7 @@ export class GraphClient {
   }
 
   async getTeam(teamId: string): Promise<any> {
-    let response = await graphAxios.get(`/teams/${teamId}`, {
+    let response = await graphAxios.get(`/teams/${safeSegment(teamId)}`, {
       headers: this.headers
     });
     return response.data;
@@ -130,7 +172,7 @@ export class GraphClient {
       )
     );
     if (Object.keys(groupBody).length > 0) {
-      await graphAxios.patch(`/groups/${teamId}`, groupBody, {
+      await graphAxios.patch(`/groups/${safeSegment(teamId)}`, groupBody, {
         headers: { ...this.headers, 'Content-Type': 'application/json' }
       });
     }
@@ -142,26 +184,26 @@ export class GraphClient {
       )
     );
     if (Object.keys(teamBody).length > 0) {
-      await graphAxios.patch(`/teams/${teamId}`, teamBody, {
+      await graphAxios.patch(`/teams/${safeSegment(teamId)}`, teamBody, {
         headers: { ...this.headers, 'Content-Type': 'application/json' }
       });
     }
   }
 
   async archiveTeam(teamId: string): Promise<void> {
-    await graphAxios.post(`/teams/${teamId}/archive`, null, {
+    await graphAxios.post(`/teams/${safeSegment(teamId)}/archive`, null, {
       headers: this.headers
     });
   }
 
   async unarchiveTeam(teamId: string): Promise<void> {
-    await graphAxios.post(`/teams/${teamId}/unarchive`, null, {
+    await graphAxios.post(`/teams/${safeSegment(teamId)}/unarchive`, null, {
       headers: this.headers
     });
   }
 
   async deleteTeam(teamId: string): Promise<void> {
-    await graphAxios.delete(`/groups/${teamId}`, {
+    await graphAxios.delete(`/groups/${safeSegment(teamId)}`, {
       headers: this.headers
     });
   }
@@ -169,33 +211,43 @@ export class GraphClient {
   // ─── Channels ────────────────────────────────────────────────────────
 
   async listChannels(teamId: string): Promise<any[]> {
-    return this.getAll(`/teams/${teamId}/channels`);
+    return this.getAll(`/teams/${safeSegment(teamId)}/channels`);
   }
 
   async getChannel(teamId: string, channelId: string): Promise<any> {
-    let response = await graphAxios.get(`/teams/${teamId}/channels/${channelId}`, {
-      headers: this.headers
-    });
+    let response = await graphAxios.get(
+      `/teams/${safeSegment(teamId)}/channels/${safeSegment(channelId)}`,
+      {
+        headers: this.headers
+      }
+    );
     return response.data;
   }
 
   async createChannel(teamId: string, body: any): Promise<any> {
-    let response = await graphAxios.post(`/teams/${teamId}/channels`, body, {
+    let response = await graphAxios.post(`/teams/${safeSegment(teamId)}/channels`, body, {
       headers: { ...this.headers, 'Content-Type': 'application/json' }
     });
     return response.data;
   }
 
   async updateChannel(teamId: string, channelId: string, body: any): Promise<void> {
-    await graphAxios.patch(`/teams/${teamId}/channels/${channelId}`, body, {
-      headers: { ...this.headers, 'Content-Type': 'application/json' }
-    });
+    await graphAxios.patch(
+      `/teams/${safeSegment(teamId)}/channels/${safeSegment(channelId)}`,
+      body,
+      {
+        headers: { ...this.headers, 'Content-Type': 'application/json' }
+      }
+    );
   }
 
   async deleteChannel(teamId: string, channelId: string): Promise<void> {
-    await graphAxios.delete(`/teams/${teamId}/channels/${channelId}`, {
-      headers: this.headers
-    });
+    await graphAxios.delete(
+      `/teams/${safeSegment(teamId)}/channels/${safeSegment(channelId)}`,
+      {
+        headers: this.headers
+      }
+    );
   }
 
   // ─── Channel Messages ───────────────────────────────────────────────
@@ -209,7 +261,7 @@ export class GraphClient {
     let params: Record<string, string> = {};
     if (options.top) params.$top = String(options.top);
     return this.getPage(
-      `/teams/${teamId}/channels/${channelId}/messages`,
+      `/teams/${safeSegment(teamId)}/channels/${safeSegment(channelId)}/messages`,
       params,
       options.pageToken
     );
@@ -217,7 +269,7 @@ export class GraphClient {
 
   async getChannelMessage(teamId: string, channelId: string, messageId: string): Promise<any> {
     let response = await graphAxios.get(
-      `/teams/${teamId}/channels/${channelId}/messages/${messageId}`,
+      `/teams/${safeSegment(teamId)}/channels/${safeSegment(channelId)}/messages/${safeSegment(messageId)}`,
       { headers: this.headers }
     );
     return response.data;
@@ -225,7 +277,7 @@ export class GraphClient {
 
   async sendChannelMessage(teamId: string, channelId: string, body: any): Promise<any> {
     let response = await graphAxios.post(
-      `/teams/${teamId}/channels/${channelId}/messages`,
+      `/teams/${safeSegment(teamId)}/channels/${safeSegment(channelId)}/messages`,
       body,
       { headers: { ...this.headers, 'Content-Type': 'application/json' } }
     );
@@ -239,7 +291,7 @@ export class GraphClient {
     body: any
   ): Promise<any> {
     let response = await graphAxios.post(
-      `/teams/${teamId}/channels/${channelId}/messages/${messageId}/replies`,
+      `/teams/${safeSegment(teamId)}/channels/${safeSegment(channelId)}/messages/${safeSegment(messageId)}/replies`,
       body,
       { headers: { ...this.headers, 'Content-Type': 'application/json' } }
     );
@@ -256,7 +308,7 @@ export class GraphClient {
     let params: Record<string, string> = {};
     if (options.top) params.$top = String(options.top);
     return this.getPage(
-      `/teams/${teamId}/channels/${channelId}/messages/${messageId}/replies`,
+      `/teams/${safeSegment(teamId)}/channels/${safeSegment(channelId)}/messages/${safeSegment(messageId)}/replies`,
       params,
       options.pageToken
     );
@@ -270,8 +322,8 @@ export class GraphClient {
     body: any,
     replyId?: string
   ): Promise<void> {
-    let path = `/teams/${teamId}/channels/${channelId}/messages/${messageId}`;
-    await graphAxios.patch(replyId ? `${path}/replies/${replyId}` : path, body, {
+    let path = `/teams/${safeSegment(teamId)}/channels/${safeSegment(channelId)}/messages/${safeSegment(messageId)}`;
+    await graphAxios.patch(replyId ? `${path}/replies/${safeSegment(replyId)}` : path, body, {
       headers: { ...this.headers, 'Content-Type': 'application/json' }
     });
   }
@@ -283,9 +335,9 @@ export class GraphClient {
     messageId: string,
     replyId?: string
   ): Promise<void> {
-    let path = `/teams/${teamId}/channels/${channelId}/messages/${messageId}`;
+    let path = `/teams/${safeSegment(teamId)}/channels/${safeSegment(channelId)}/messages/${safeSegment(messageId)}`;
     await graphAxios.post(
-      `${replyId ? `${path}/replies/${replyId}` : path}/softDelete`,
+      `${replyId ? `${path}/replies/${safeSegment(replyId)}` : path}/softDelete`,
       null,
       {
         headers: this.headers
@@ -305,7 +357,7 @@ export class GraphClient {
   }
 
   async getChat(chatId: string): Promise<any> {
-    let response = await graphAxios.get(`/chats/${chatId}`, {
+    let response = await graphAxios.get(`/chats/${safeSegment(chatId)}`, {
       headers: this.headers
     });
     return response.data;
@@ -325,14 +377,18 @@ export class GraphClient {
   ): Promise<GraphPage<any>> {
     let params: Record<string, string> = {};
     if (options.top) params.$top = String(options.top);
-    return this.getPage(`/chats/${chatId}/messages`, params, options.pageToken);
+    return this.getPage(`/chats/${safeSegment(chatId)}/messages`, params, options.pageToken);
   }
 
   // https://learn.microsoft.com/en-us/graph/api/chatmessage-update?view=graph-rest-1.0
   async updateChatMessage(chatId: string, messageId: string, body: any): Promise<void> {
-    await graphAxios.patch(`/chats/${chatId}/messages/${messageId}`, body, {
-      headers: { ...this.headers, 'Content-Type': 'application/json' }
-    });
+    await graphAxios.patch(
+      `/chats/${safeSegment(chatId)}/messages/${safeSegment(messageId)}`,
+      body,
+      {
+        headers: { ...this.headers, 'Content-Type': 'application/json' }
+      }
+    );
   }
 
   // Chat soft delete is documented only under /users/{userId}/chats.
@@ -343,14 +399,14 @@ export class GraphClient {
     messageId: string
   ): Promise<void> {
     await graphAxios.post(
-      `/users/${userId}/chats/${chatId}/messages/${messageId}/softDelete`,
+      `/users/${safeSegment(userId)}/chats/${safeSegment(chatId)}/messages/${safeSegment(messageId)}/softDelete`,
       null,
       { headers: this.headers }
     );
   }
 
   async sendChatMessage(chatId: string, body: any): Promise<any> {
-    let response = await graphAxios.post(`/chats/${chatId}/messages`, body, {
+    let response = await graphAxios.post(`/chats/${safeSegment(chatId)}/messages`, body, {
       headers: { ...this.headers, 'Content-Type': 'application/json' }
     });
     return response.data;
@@ -359,29 +415,34 @@ export class GraphClient {
   // ─── Members ────────────────────────────────────────────────────────
 
   async listTeamMembers(teamId: string): Promise<any[]> {
-    return this.getAll(`/teams/${teamId}/members`);
+    return this.getAll(`/teams/${safeSegment(teamId)}/members`);
   }
 
   async addTeamMember(teamId: string, body: any): Promise<any> {
-    let response = await graphAxios.post(`/teams/${teamId}/members`, body, {
+    let response = await graphAxios.post(`/teams/${safeSegment(teamId)}/members`, body, {
       headers: { ...this.headers, 'Content-Type': 'application/json' }
     });
     return response.data;
   }
 
   async removeTeamMember(teamId: string, membershipId: string): Promise<void> {
-    await graphAxios.delete(`/teams/${teamId}/members/${membershipId}`, {
-      headers: this.headers
-    });
+    await graphAxios.delete(
+      `/teams/${safeSegment(teamId)}/members/${safeSegment(membershipId)}`,
+      {
+        headers: this.headers
+      }
+    );
   }
 
   async listChannelMembers(teamId: string, channelId: string): Promise<any[]> {
-    return this.getAll(`/teams/${teamId}/channels/${channelId}/members`);
+    return this.getAll(
+      `/teams/${safeSegment(teamId)}/channels/${safeSegment(channelId)}/members`
+    );
   }
 
   async addChannelMember(teamId: string, channelId: string, body: any): Promise<any> {
     let response = await graphAxios.post(
-      `/teams/${teamId}/channels/${channelId}/members`,
+      `/teams/${safeSegment(teamId)}/channels/${safeSegment(channelId)}/members`,
       body,
       { headers: { ...this.headers, 'Content-Type': 'application/json' } }
     );
@@ -393,9 +454,12 @@ export class GraphClient {
     channelId: string,
     membershipId: string
   ): Promise<void> {
-    await graphAxios.delete(`/teams/${teamId}/channels/${channelId}/members/${membershipId}`, {
-      headers: this.headers
-    });
+    await graphAxios.delete(
+      `/teams/${safeSegment(teamId)}/channels/${safeSegment(channelId)}/members/${safeSegment(membershipId)}`,
+      {
+        headers: this.headers
+      }
+    );
   }
 
   // ─── Online Meetings ───────────────────────────────────────────────
@@ -408,7 +472,7 @@ export class GraphClient {
   }
 
   async getOnlineMeeting(meetingId: string): Promise<any> {
-    let response = await graphAxios.get(`/me/onlineMeetings/${meetingId}`, {
+    let response = await graphAxios.get(`/me/onlineMeetings/${safeSegment(meetingId)}`, {
       headers: this.headers
     });
     return response.data;
@@ -424,22 +488,26 @@ export class GraphClient {
   }
 
   async deleteOnlineMeeting(meetingId: string): Promise<void> {
-    await graphAxios.delete(`/me/onlineMeetings/${meetingId}`, {
+    await graphAxios.delete(`/me/onlineMeetings/${safeSegment(meetingId)}`, {
       headers: this.headers
     });
   }
 
   async updateOnlineMeeting(meetingId: string, body: any): Promise<any> {
-    let response = await graphAxios.patch(`/me/onlineMeetings/${meetingId}`, body, {
-      headers: { ...this.headers, 'Content-Type': 'application/json' }
-    });
+    let response = await graphAxios.patch(
+      `/me/onlineMeetings/${safeSegment(meetingId)}`,
+      body,
+      {
+        headers: { ...this.headers, 'Content-Type': 'application/json' }
+      }
+    );
     return response.data;
   }
 
   // ─── Presence ───────────────────────────────────────────────────────
 
   async getPresence(userId: string): Promise<any> {
-    let response = await graphAxios.get(`/users/${userId}/presence`, {
+    let response = await graphAxios.get(`/users/${safeSegment(userId)}/presence`, {
       headers: this.headers
     });
     return response.data;
@@ -464,42 +532,45 @@ export class GraphClient {
   // ─── Tags ──────────────────────────────────────────────────────────
 
   async listTags(teamId: string): Promise<any[]> {
-    return this.getAll(`/teams/${teamId}/tags`);
+    return this.getAll(`/teams/${safeSegment(teamId)}/tags`);
   }
 
   async getTag(teamId: string, tagId: string): Promise<any> {
-    let response = await graphAxios.get(`/teams/${teamId}/tags/${tagId}`, {
-      headers: this.headers
-    });
+    let response = await graphAxios.get(
+      `/teams/${safeSegment(teamId)}/tags/${safeSegment(tagId)}`,
+      {
+        headers: this.headers
+      }
+    );
     return response.data;
   }
 
   async createTag(teamId: string, body: any): Promise<any> {
-    let response = await graphAxios.post(`/teams/${teamId}/tags`, body, {
+    let response = await graphAxios.post(`/teams/${safeSegment(teamId)}/tags`, body, {
       headers: { ...this.headers, 'Content-Type': 'application/json' }
     });
     return response.data;
   }
 
   async updateTag(teamId: string, tagId: string, body: any): Promise<void> {
-    await graphAxios.patch(`/teams/${teamId}/tags/${tagId}`, body, {
+    await graphAxios.patch(`/teams/${safeSegment(teamId)}/tags/${safeSegment(tagId)}`, body, {
       headers: { ...this.headers, 'Content-Type': 'application/json' }
     });
   }
 
   async deleteTag(teamId: string, tagId: string): Promise<void> {
-    await graphAxios.delete(`/teams/${teamId}/tags/${tagId}`, {
+    await graphAxios.delete(`/teams/${safeSegment(teamId)}/tags/${safeSegment(tagId)}`, {
       headers: this.headers
     });
   }
 
   async listTagMembers(teamId: string, tagId: string): Promise<any[]> {
-    return this.getAll(`/teams/${teamId}/tags/${tagId}/members`);
+    return this.getAll(`/teams/${safeSegment(teamId)}/tags/${safeSegment(tagId)}/members`);
   }
 
   async addTagMember(teamId: string, tagId: string, userId: string): Promise<any> {
     let response = await graphAxios.post(
-      `/teams/${teamId}/tags/${tagId}/members`,
+      `/teams/${safeSegment(teamId)}/tags/${safeSegment(tagId)}/members`,
       { userId },
       { headers: { ...this.headers, 'Content-Type': 'application/json' } }
     );
@@ -507,23 +578,30 @@ export class GraphClient {
   }
 
   async removeTagMember(teamId: string, tagId: string, tagMemberId: string): Promise<void> {
-    await graphAxios.delete(`/teams/${teamId}/tags/${tagId}/members/${tagMemberId}`, {
-      headers: this.headers
-    });
+    await graphAxios.delete(
+      `/teams/${safeSegment(teamId)}/tags/${safeSegment(tagId)}/members/${safeSegment(tagMemberId)}`,
+      {
+        headers: this.headers
+      }
+    );
   }
 
   // ─── Activity Feed Notifications ──────────────────────────────────
 
   async sendActivityNotification(teamId: string, body: any): Promise<void> {
-    await graphAxios.post(`/teams/${teamId}/sendActivityNotification`, body, {
+    await graphAxios.post(`/teams/${safeSegment(teamId)}/sendActivityNotification`, body, {
       headers: { ...this.headers, 'Content-Type': 'application/json' }
     });
   }
 
   async sendUserActivityNotification(userId: string, body: any): Promise<void> {
-    await graphAxios.post(`/users/${userId}/teamwork/sendActivityNotification`, body, {
-      headers: { ...this.headers, 'Content-Type': 'application/json' }
-    });
+    await graphAxios.post(
+      `/users/${safeSegment(userId)}/teamwork/sendActivityNotification`,
+      body,
+      {
+        headers: { ...this.headers, 'Content-Type': 'application/json' }
+      }
+    );
   }
 
   // ─── Subscriptions (Webhooks) ─────────────────────────────────────
@@ -536,14 +614,14 @@ export class GraphClient {
   }
 
   async deleteSubscription(subscriptionId: string): Promise<void> {
-    await graphAxios.delete(`/subscriptions/${subscriptionId}`, {
+    await graphAxios.delete(`/subscriptions/${safeSegment(subscriptionId)}`, {
       headers: this.headers
     });
   }
 
   async renewSubscription(subscriptionId: string, expirationDateTime: string): Promise<any> {
     let response = await graphAxios.patch(
-      `/subscriptions/${subscriptionId}`,
+      `/subscriptions/${safeSegment(subscriptionId)}`,
       { expirationDateTime },
       { headers: { ...this.headers, 'Content-Type': 'application/json' } }
     );
@@ -560,7 +638,7 @@ export class GraphClient {
   }
 
   async getUser(userId: string): Promise<any> {
-    let response = await graphAxios.get(`/users/${userId}`, {
+    let response = await graphAxios.get(`/users/${safeSegment(userId)}`, {
       headers: this.headers
     });
     return response.data;
@@ -570,30 +648,37 @@ export class GraphClient {
 
   async listTabs(teamId: string, channelId: string): Promise<any[]> {
     let response = await graphAxios.get<GraphListResponse<any>>(
-      `/teams/${teamId}/channels/${channelId}/tabs`,
+      `/teams/${safeSegment(teamId)}/channels/${safeSegment(channelId)}/tabs`,
       { headers: this.headers }
     );
     return response.data.value;
   }
 
   async addTab(teamId: string, channelId: string, body: any): Promise<any> {
-    let response = await graphAxios.post(`/teams/${teamId}/channels/${channelId}/tabs`, body, {
-      headers: { ...this.headers, 'Content-Type': 'application/json' }
-    });
+    let response = await graphAxios.post(
+      `/teams/${safeSegment(teamId)}/channels/${safeSegment(channelId)}/tabs`,
+      body,
+      {
+        headers: { ...this.headers, 'Content-Type': 'application/json' }
+      }
+    );
     return response.data;
   }
 
   async removeTab(teamId: string, channelId: string, tabId: string): Promise<void> {
-    await graphAxios.delete(`/teams/${teamId}/channels/${channelId}/tabs/${tabId}`, {
-      headers: this.headers
-    });
+    await graphAxios.delete(
+      `/teams/${safeSegment(teamId)}/channels/${safeSegment(channelId)}/tabs/${safeSegment(tabId)}`,
+      {
+        headers: this.headers
+      }
+    );
   }
 
   // ─── Installed Apps ──────────────────────────────────────────────
 
   async listInstalledApps(teamId: string): Promise<any[]> {
     let response = await graphAxios.get<GraphListResponse<any>>(
-      `/teams/${teamId}/installedApps?$expand=teamsAppDefinition`,
+      `/teams/${safeSegment(teamId)}/installedApps?$expand=teamsAppDefinition`,
       { headers: this.headers }
     );
     return response.data.value;
@@ -602,33 +687,40 @@ export class GraphClient {
   // ─── Shifts ──────────────────────────────────────────────────────
 
   async getSchedule(teamId: string): Promise<any> {
-    let response = await graphAxios.get(`/teams/${teamId}/schedule`, {
+    let response = await graphAxios.get(`/teams/${safeSegment(teamId)}/schedule`, {
       headers: this.headers
     });
     return response.data;
   }
 
   async createOrReplaceSchedule(teamId: string, body: any): Promise<any> {
-    let response = await graphAxios.put(`/teams/${teamId}/schedule`, body, {
+    let response = await graphAxios.put(`/teams/${safeSegment(teamId)}/schedule`, body, {
       headers: { ...this.headers, 'Content-Type': 'application/json' }
     });
     return response.data;
   }
 
   async listShifts(teamId: string): Promise<any[]> {
-    return this.getAll(`/teams/${teamId}/schedule/shifts`);
+    return this.getAll(`/teams/${safeSegment(teamId)}/schedule/shifts`);
   }
 
   async createShift(teamId: string, body: any): Promise<any> {
-    let response = await graphAxios.post(`/teams/${teamId}/schedule/shifts`, body, {
-      headers: { ...this.headers, 'Content-Type': 'application/json' }
-    });
+    let response = await graphAxios.post(
+      `/teams/${safeSegment(teamId)}/schedule/shifts`,
+      body,
+      {
+        headers: { ...this.headers, 'Content-Type': 'application/json' }
+      }
+    );
     return response.data;
   }
 
   async deleteShift(teamId: string, shiftId: string): Promise<void> {
-    await graphAxios.delete(`/teams/${teamId}/schedule/shifts/${shiftId}`, {
-      headers: this.headers
-    });
+    await graphAxios.delete(
+      `/teams/${safeSegment(teamId)}/schedule/shifts/${safeSegment(shiftId)}`,
+      {
+        headers: this.headers
+      }
+    );
   }
 }

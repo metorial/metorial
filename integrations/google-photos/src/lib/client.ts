@@ -20,6 +20,22 @@ let AVI_SIGNATURE = Buffer.from('AVI ', 'ascii');
 let ISO_BASE_MEDIA_FILE_SIGNATURE = Buffer.from('ftyp', 'ascii');
 let EBML_SIGNATURE = Buffer.from([0x1a, 0x45, 0xdf, 0xa3]);
 
+let safeSegment = (value: string, label: string) => {
+  let segment = String(value ?? '').trim();
+  if (
+    !segment ||
+    segment === '.' ||
+    segment === '..' ||
+    /[/\\]/.test(segment) ||
+    [...segment].some(char => char.charCodeAt(0) < 0x20 || char.charCodeAt(0) === 0x7f)
+  ) {
+    throw createApiServiceError(`Invalid Google Photos ${label}.`, {
+      reason: 'google_photos_invalid_path_segment'
+    });
+  }
+  return encodeURIComponent(segment);
+};
+
 export interface AlbumResponse {
   id: string;
   title: string;
@@ -187,7 +203,7 @@ export class GooglePhotosLibraryClient {
   }
 
   async getAlbum(albumId: string): Promise<AlbumResponse> {
-    let response = await this.axios.get(`/albums/${albumId}`);
+    let response = await this.axios.get(`/albums/${safeSegment(albumId, 'album ID')}`);
     return response.data;
   }
 
@@ -219,22 +235,29 @@ export class GooglePhotosLibraryClient {
       albumBody.coverPhotoMediaItemId = updates.coverPhotoMediaItemId;
     }
 
-    let response = await this.axios.patch(`/albums/${albumId}`, albumBody, {
-      params: { updateMask: updateMaskFields.join(',') }
-    });
+    let response = await this.axios.patch(
+      `/albums/${safeSegment(albumId, 'album ID')}`,
+      albumBody,
+      {
+        params: { updateMask: updateMaskFields.join(',') }
+      }
+    );
     return response.data;
   }
 
   async addMediaItemsToAlbum(albumId: string, mediaItemIds: string[]): Promise<void> {
-    await this.axios.post(`/albums/${albumId}:batchAddMediaItems`, {
+    await this.axios.post(`/albums/${safeSegment(albumId, 'album ID')}:batchAddMediaItems`, {
       mediaItemIds
     });
   }
 
   async removeMediaItemsFromAlbum(albumId: string, mediaItemIds: string[]): Promise<void> {
-    await this.axios.post(`/albums/${albumId}:batchRemoveMediaItems`, {
-      mediaItemIds
-    });
+    await this.axios.post(
+      `/albums/${safeSegment(albumId, 'album ID')}:batchRemoveMediaItems`,
+      {
+        mediaItemIds
+      }
+    );
   }
 
   async addEnrichmentToAlbum(
@@ -246,17 +269,22 @@ export class GooglePhotosLibraryClient {
       relativeEnrichmentItemId?: string;
     }
   ): Promise<{ enrichmentItem: { id: string } }> {
-    let response = await this.axios.post(`/albums/${albumId}:addEnrichment`, {
-      newEnrichmentItem: enrichment,
-      albumPosition: albumPosition || { position: 'LAST_IN_ALBUM' }
-    });
+    let response = await this.axios.post(
+      `/albums/${safeSegment(albumId, 'album ID')}:addEnrichment`,
+      {
+        newEnrichmentItem: enrichment,
+        albumPosition: albumPosition || { position: 'LAST_IN_ALBUM' }
+      }
+    );
     return response.data;
   }
 
   // --- Media Items ---
 
   async getMediaItem(mediaItemId: string): Promise<MediaItemResponse> {
-    let response = await this.axios.get(`/mediaItems/${encodeURIComponent(mediaItemId)}`);
+    let response = await this.axios.get(
+      `/mediaItems/${safeSegment(mediaItemId, 'media item ID')}`
+    );
     return response.data;
   }
 
@@ -457,7 +485,7 @@ export class GooglePhotosLibraryClient {
 
   async updateMediaItem(mediaItemId: string, description: string): Promise<MediaItemResponse> {
     let response = await this.axios.patch(
-      `/mediaItems/${mediaItemId}`,
+      `/mediaItems/${safeSegment(mediaItemId, 'media item ID')}`,
       { description },
       { params: { updateMask: 'description' } }
     );
@@ -476,7 +504,8 @@ export class GooglePhotosLibraryClient {
         'X-Goog-Upload-Content-Type': mimeType,
         'X-Goog-Upload-Protocol': 'raw'
       },
-      baseURL: ''
+      baseURL: '',
+      allowAbsoluteUrls: true
     });
     if (typeof response.data === 'string') {
       return response.data.trim();
@@ -558,12 +587,14 @@ export class GooglePhotosPickerClient {
     expireTime?: string;
     mediaItemsSet?: boolean;
   }> {
-    let response = await this.axios.get(`/sessions/${sessionId}`);
+    let response = await this.axios.get(
+      `/sessions/${safeSegment(sessionId, 'picker session ID')}`
+    );
     return response.data;
   }
 
   async deleteSession(sessionId: string): Promise<void> {
-    await this.axios.delete(`/sessions/${sessionId}`);
+    await this.axios.delete(`/sessions/${safeSegment(sessionId, 'picker session ID')}`);
   }
 
   async listPickedMediaItems(

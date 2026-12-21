@@ -1,5 +1,10 @@
 import { createAxios, SlateAuth } from '@slates/provider';
 import { z } from 'zod';
+import {
+  normalizeCloudBaseUrl,
+  normalizeCloudId,
+  normalizeDataCenterBaseUrl
+} from './lib/client';
 import { confluenceApiError, confluenceServiceError } from './lib/errors';
 
 let ax = createAxios();
@@ -10,19 +15,6 @@ let authRequest = async <T>(operation: string, run: () => Promise<T>) => {
   } catch (error) {
     throw confluenceApiError(error, operation);
   }
-};
-
-let normalizeCloudBaseUrl = (domain: string) => {
-  let host = domain
-    .trim()
-    .replace(/^https?:\/\//i, '')
-    .replace(/\/.*$/, '');
-
-  if (!host.endsWith('.atlassian.net')) {
-    host = `${host}.atlassian.net`;
-  }
-
-  return `https://${host}`;
 };
 
 export let auth = SlateAuth.create()
@@ -397,10 +389,11 @@ export let auth = SlateAuth.create()
           'No Confluence Cloud site ID is available for this OAuth grant.'
         );
       }
+      let cloudId = normalizeCloudId(ctx.output.cloudId);
 
       let response = await authRequest('load Confluence current user', () =>
         ax.get(
-          `https://api.atlassian.com/ex/confluence/${ctx.output.cloudId}/wiki/rest/api/user/current`,
+          `https://api.atlassian.com/ex/confluence/${cloudId}/wiki/rest/api/user/current`,
           {
             headers: { Authorization: `Bearer ${ctx.output.token}` }
           }
@@ -468,7 +461,7 @@ export let auth = SlateAuth.create()
       output: { token: string; baseUrl?: string };
       input: { email: string; token: string; domain: string };
     }) => {
-      let baseUrl = ctx.output.baseUrl || normalizeCloudBaseUrl(ctx.input.domain);
+      let baseUrl = normalizeCloudBaseUrl(ctx.output.baseUrl || ctx.input.domain);
       let response = await authRequest('load Confluence current user', () =>
         ax.get(`${baseUrl}/wiki/rest/api/user/current`, {
           headers: { Authorization: `Basic ${ctx.output.token}` }
@@ -502,7 +495,7 @@ export let auth = SlateAuth.create()
       baseUrl: z
         .string()
         .describe(
-          'Base URL of your Confluence Data Center instance (e.g., https://confluence.example.com)'
+          'HTTPS base URL of your Confluence Data Center instance (e.g., https://confluence.example.com)'
         )
     }),
 
@@ -510,7 +503,7 @@ export let auth = SlateAuth.create()
       return {
         output: {
           token: ctx.input.token,
-          baseUrl: ctx.input.baseUrl.replace(/\/$/, '')
+          baseUrl: normalizeDataCenterBaseUrl(ctx.input.baseUrl)
         }
       };
     },
@@ -519,7 +512,7 @@ export let auth = SlateAuth.create()
       output: { token: string; baseUrl?: string };
       input: { token: string; baseUrl: string };
     }) => {
-      let baseUrl = (ctx.output.baseUrl || ctx.input.baseUrl).replace(/\/$/, '');
+      let baseUrl = normalizeDataCenterBaseUrl(ctx.output.baseUrl || ctx.input.baseUrl);
       let response = await authRequest('load Confluence Data Center current user', () =>
         ax.get(`${baseUrl}/rest/api/user/current`, {
           headers: { Authorization: `Bearer ${ctx.output.token}` }

@@ -6,7 +6,7 @@ import {
   SlateAuth
 } from 'slates';
 import { z } from 'zod';
-import { WrikeClient } from './lib/client';
+import { validateWrikeHost, WrikeClient } from './lib/client';
 
 let createTokenClient = () =>
   createAuthenticatedAxios({
@@ -109,7 +109,7 @@ export let auth = SlateAuth.create()
       });
       if (ctx.scopes.length > 0) params.set('scope', ctx.scopes.join(','));
       let response = await createTokenClient().post(
-        `https://${ctx.output.host}/oauth2/token`,
+        `https://${validateWrikeHost(ctx.output.host)}/oauth2/token`,
         params.toString()
       );
       return {

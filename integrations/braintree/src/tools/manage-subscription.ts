@@ -1,6 +1,6 @@
 import { SlateTool } from 'slates';
 import { z } from 'zod';
-import { BraintreeRestClient } from '../lib/client';
+import { BraintreeRestClient, safeSegment } from '../lib/client';
 import { buildXml, parseXml } from '../lib/xml';
 import { spec } from '../spec';
 
@@ -114,7 +114,7 @@ export let findSubscription = SlateTool.create(spec, {
       environment: ctx.config.environment
     });
 
-    let xml = await rest.get(`/subscriptions/${ctx.input.subscriptionId}`);
+    let xml = await rest.get(`/subscriptions/${safeSegment(ctx.input.subscriptionId)}`);
     let parsed = parseXml(xml);
     let sub = parsed.subscription || parsed;
 
@@ -162,7 +162,7 @@ export let updateSubscription = SlateTool.create(spec, {
     if (ctx.input.neverExpires !== undefined) data.neverExpires = ctx.input.neverExpires;
 
     let body = buildXml('subscription', data);
-    let xml = await rest.put(`/subscriptions/${ctx.input.subscriptionId}`, body);
+    let xml = await rest.put(`/subscriptions/${safeSegment(ctx.input.subscriptionId)}`, body);
     let parsed = parseXml(xml);
     let sub = parsed.subscription || parsed;
 
@@ -199,7 +199,10 @@ export let cancelSubscription = SlateTool.create(spec, {
       environment: ctx.config.environment
     });
 
-    let xml = await rest.put(`/subscriptions/${ctx.input.subscriptionId}/cancel`, '');
+    let xml = await rest.put(
+      `/subscriptions/${safeSegment(ctx.input.subscriptionId)}/cancel`,
+      ''
+    );
     let parsed = parseXml(xml);
     let sub = parsed.subscription || parsed;
 

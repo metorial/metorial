@@ -1,6 +1,6 @@
 import { SlateTool } from 'slates';
 import { z } from 'zod';
-import { PineconeDataPlaneClient } from '../lib/client';
+import { isValidPineconeHost, PineconeDataPlaneClient } from '../lib/client';
 import { pineconeServiceError } from '../lib/errors';
 import { spec } from '../spec';
 
@@ -18,7 +18,10 @@ export let upsertVectorsTool = SlateTool.create(spec, {
 })
   .input(
     z.object({
-      indexHost: z.string().describe('Host URL of the index (from index description)'),
+      indexHost: z
+        .string()
+        .refine(isValidPineconeHost, 'indexHost must be an https *.pinecone.io host')
+        .describe('Host URL of the index (from index description)'),
       namespace: z.string().optional().describe('Target namespace for the vectors'),
       vectors: z
         .array(

@@ -3,11 +3,10 @@
 import { access, mkdtemp, readdir, readFile, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
-import { pathToFileURL } from 'node:url';
-import { createLocalSlateTransport, createSlatesClient } from '@slates/client';
 import type { SlateAuthenticationMethod, SlatesAction } from '@slates/proto';
 import { $ } from 'bun';
 import { isExcludedIntegrationDirectory } from './lib/excluded-integrations';
+import type { SnapshotWorkerResult } from './lib/integration-snapshot-worker';
 
 type JsonValue =
   | null
@@ -79,6 +78,11 @@ type ValidationReport = {
 
 const COMMENT_MARKER = '<!-- changed-integrations-report -->';
 const INTEGRATION_ROOTS = ['integrations', 'test-integrations'] as const;
+const SNAPSHOT_WORKER_PATH = path.join(
+  import.meta.dir,
+  'lib',
+  'integration-snapshot-worker.ts'
+);
 const HELP_TEXT = `
 Usage:
   bun scripts/validate-pr-integrations.ts --base <git-ref> [--head <git-ref>]
@@ -98,12 +102,23 @@ async function main() {
   const options = parseArgs(process.argv.slice(2));
   const integrations = await getIntegrationPackages(rootDir);
   const { mergeBase, changedFiles, baseSha, headSha } = await getGitContext(rootDir, options);
-  const affectedIntegrations = detectAffectedIntegrations(changedFiles, integrations);
+  const { affectedIntegrations, skippedDevDepOnlyCount } = await detectAffectedIntegrations({
+    rootDir,
+    mergeBase,
+    headSha,
+    changedFiles,
+    integrations
+  });
 
   console.log(`Base SHA: ${baseSha}`);
   console.log(`Head SHA: ${headSha}`);
   console.log(`Merge base: ${mergeBase}`);
   console.log(`Changed files: ${changedFiles.length}`);
+  if (skippedDevDepOnlyCount > 0) {
+    console.log(
+      `Skipped ${skippedDevDepOnlyCount} integration(s) with devDependencies-only package.json changes.`
+    );
+  }
 
   if (changedFiles.length > 0) {
     for (const file of changedFiles) {
@@ -303,16 +318,53 @@ async function getGitContext(rootDir: string, options: CliOptions) {
   };
 }
 
-function detectAffectedIntegrations(
-  changedFiles: string[],
-  integrations: IntegrationPackage[]
-): IntegrationPackage[] {
-  const integrationsByDirectory = new Map(
-    integrations.map(integration => [integration.directory, integration])
-  );
-  const affected = new Set<IntegrationPackage>();
+async function readGitJsonObject(
+  rootDir: string,
+  ref: string,
+  relativePath: string
+): Promise<Record<string, unknown> | null> {
+  try {
+    const text = await $`git show ${`${ref}:${relativePath}`}`.cwd(rootDir).quiet().text();
+    const parsed = JSON.parse(text);
+    return isPlainObject(parsed) ? parsed : null;
+  } catch {
+    return null;
+  }
+}
 
-  for (const file of changedFiles) {
+async function isDevDependenciesOnlyManifestChange(
+  rootDir: string,
+  mergeBase: string,
+  headSha: string,
+  manifestPath: string
+): Promise<boolean> {
+  const [baseManifest, headManifest] = await Promise.all([
+    readGitJsonObject(rootDir, mergeBase, manifestPath),
+    readGitJsonObject(rootDir, headSha, manifestPath)
+  ]);
+
+  if (!baseManifest || !headManifest) {
+    return false;
+  }
+
+  const { devDependencies: _baseDevDeps, ...baseRest } = baseManifest;
+  const { devDependencies: _headDevDeps, ...headRest } = headManifest;
+  return stableStringify(baseRest) === stableStringify(headRest);
+}
+
+async function detectAffectedIntegrations(d: {
+  rootDir: string;
+  mergeBase: string;
+  headSha: string;
+  changedFiles: string[];
+  integrations: IntegrationPackage[];
+}): Promise<{ affectedIntegrations: IntegrationPackage[]; skippedDevDepOnlyCount: number }> {
+  const integrationsByDirectory = new Map(
+    d.integrations.map(integration => [integration.directory, integration])
+  );
+  const filesByIntegration = new Map<IntegrationPackage, string[]>();
+
+  for (const file of d.changedFiles) {
     const parts = file.split('/');
     if (parts.length < 2) {
       continue;
@@ -326,20 +378,54 @@ function detectAffectedIntegrations(
 
     const integration = integrationsByDirectory.get(`${root}/${name}`);
     if (integration) {
-      affected.add(integration);
+      const existing = filesByIntegration.get(integration);
+      if (existing) {
+        existing.push(file);
+      } else {
+        filesByIntegration.set(integration, [file]);
+      }
     }
   }
 
-  return [...affected].sort((left, right) => left.directory.localeCompare(right.directory));
+  const affected: IntegrationPackage[] = [];
+  let skippedDevDepOnlyCount = 0;
+
+  for (const [integration, files] of filesByIntegration.entries()) {
+    const manifestPath = `${integration.directory}/package.json`;
+    if (
+      files.length === 1 &&
+      files[0] === manifestPath &&
+      (await isDevDependenciesOnlyManifestChange(
+        d.rootDir,
+        d.mergeBase,
+        d.headSha,
+        manifestPath
+      ))
+    ) {
+      skippedDevDepOnlyCount += 1;
+      continue;
+    }
+
+    affected.push(integration);
+  }
+
+  return {
+    affectedIntegrations: affected.sort((left, right) =>
+      left.directory.localeCompare(right.directory)
+    ),
+    skippedDevDepOnlyCount
+  };
 }
 
 async function buildAffectedIntegrations(rootDir: string, integrations: IntegrationPackage[]) {
+  const concurrency = process.env.TURBO_CONCURRENCY?.trim() || '2';
   const command = [
     'bunx',
     'turbo',
     'run',
     'build',
     '--ui=stream',
+    `--concurrency=${concurrency}`,
     ...integrations.map(integration => `--filter=./${integration.directory}`)
   ];
 
@@ -404,53 +490,45 @@ async function loadIntegrationSnapshot(
 ): Promise<IntegrationSnapshot> {
   console.log(`\nLoading ${integration.directory} from ${rootDir}...`);
 
-  const integrationDir = path.join(rootDir, integration.directory);
-  const builtEntryPath = await resolveBuiltEntryPath(integrationDir);
-  const loaded = await import(`${pathToFileURL(builtEntryPath).href}?ts=${Date.now()}`);
-  const slate = resolveSlateExport(loaded, integration.directory);
-  const client = createSlatesClient({
-    transport: createLocalSlateTransport({ slate }),
-    state: {
-      config: null,
-      auth: null,
-      session: null
-    }
-  });
+  const result = await runSnapshotWorker(path.join(rootDir, integration.directory));
+  if (!result.ok) {
+    throw new Error(result.error);
+  }
+
+  const { provider, configSchema, actions, authMethods } = result.snapshot;
+  const tools = actions.filter(action => action.type === 'action.tool');
+  const providerName = getProviderName(provider, integration);
+
+  console.log(`Provider: ${providerName}`);
+  console.log(`Actions (${actions.length}): ${formatNames(actions.map(action => action.id))}`);
+  console.log(`Tools (${tools.length}): ${formatNames(tools.map(tool => tool.id))}`);
+  console.log(
+    `Auth methods (${authMethods.length}): ${formatNames(authMethods.map(method => method.id))}`
+  );
+
+  return {
+    integration,
+    provider,
+    providerName,
+    configSchema,
+    actions,
+    tools,
+    authMethods
+  };
+}
+
+async function runSnapshotWorker(integrationDir: string): Promise<SnapshotWorkerResult> {
+  const outputDir = await mkdtemp(path.join(tmpdir(), 'integration-snapshot-'));
+  const outputPath = path.join(outputDir, 'snapshot.json');
 
   try {
-    const [providerResult, configSchemaResult, actionsResult, authResult] = await Promise.all([
-      client.identify(),
-      client.getConfigSchema(),
-      client.listActions(),
-      client.listAuthMethods()
-    ]);
-
-    const actions = actionsResult.actions;
-    const tools = actions.filter(action => action.type === 'action.tool');
-    const authMethods = authResult.authenticationMethods;
-    const provider = providerResult.provider;
-    const providerName = getProviderName(provider, integration);
-
-    console.log(`Provider: ${providerName}`);
-    console.log(
-      `Actions (${actions.length}): ${formatNames(actions.map(action => action.id))}`
+    await runCommand(
+      [process.execPath, SNAPSHOT_WORKER_PATH, integrationDir, outputPath],
+      path.resolve(import.meta.dir, '..')
     );
-    console.log(`Tools (${tools.length}): ${formatNames(tools.map(tool => tool.id))}`);
-    console.log(
-      `Auth methods (${authMethods.length}): ${formatNames(authMethods.map(method => method.id))}`
-    );
-
-    return {
-      integration,
-      provider,
-      providerName,
-      configSchema: configSchemaResult.schema,
-      actions,
-      tools,
-      authMethods
-    };
+    return JSON.parse(await readFile(outputPath, 'utf-8')) as SnapshotWorkerResult;
   } finally {
-    await client.close();
+    await rm(outputDir, { recursive: true, force: true });
   }
 }
 
@@ -566,52 +644,6 @@ async function installDependencies(rootDir: string) {
 
 async function buildSharedPackages(rootDir: string) {
   await runCommand(['bun', 'run', 'packages:build'], rootDir);
-}
-
-async function resolveBuiltEntryPath(dirPath: string) {
-  const packageJsonPath = path.join(dirPath, 'package.json');
-  const manifest = (await readJson(packageJsonPath)) as {
-    main?: string;
-  };
-
-  const candidates = [
-    manifest.main?.startsWith('dist/') ? manifest.main : null,
-    'dist/index.js',
-    'dist/index.cjs',
-    'dist/index.mjs'
-  ].filter((candidate): candidate is string => Boolean(candidate));
-
-  for (const candidate of new Set(candidates)) {
-    const absolutePath = path.join(dirPath, candidate);
-    if (await pathExists(absolutePath)) {
-      return absolutePath;
-    }
-  }
-
-  throw new Error(
-    `Could not find a built entrypoint in ${dirPath}. Expected a file under dist/.`
-  );
-}
-
-function resolveSlateExport(loaded: Record<string, any>, integrationDirectory: string) {
-  const candidates = [
-    loaded.provider,
-    loaded.slate,
-    loaded.default?.provider,
-    loaded.default?.slate,
-    loaded.default?.default,
-    loaded.default
-  ];
-
-  for (const candidate of candidates) {
-    if (candidate && (typeof candidate === 'object' || typeof candidate === 'function')) {
-      return candidate;
-    }
-  }
-
-  throw new Error(
-    `Could not find a slate export in the built bundle for ${integrationDirectory}. Tried provider, slate, and default exports.`
-  );
 }
 
 function requireSnapshot(

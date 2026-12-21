@@ -1,6 +1,7 @@
 import { SlateTool } from 'slates';
 import { z } from 'zod';
 import { Client } from '../lib/client';
+import { getFrontNextPageToken } from '../lib/pagination';
 import { spec } from '../spec';
 
 export let listEvents = SlateTool.create(spec, {
@@ -62,7 +63,7 @@ export let listEvents = SlateTool.create(spec, {
     }));
 
     return {
-      output: { events, nextPageToken: result._pagination?.next || undefined },
+      output: { events, nextPageToken: getFrontNextPageToken(result._pagination) },
       message: `Found **${events.length}** events${ctx.input.conversationId ? ` for conversation ${ctx.input.conversationId}` : ''}.`
     };
   });

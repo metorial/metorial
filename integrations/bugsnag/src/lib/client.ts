@@ -114,6 +114,10 @@ export class BugsnagClient {
       );
     return url.toString();
   }
+  private paginationPath(value: string, path: string) {
+    const url = new URL(this.paginationUrl(value, path));
+    return url.pathname + url.search;
+  }
   private async request<T>(
     method: 'GET' | 'POST' | 'PATCH' | 'DELETE',
     path: string,
@@ -170,7 +174,7 @@ export class BugsnagClient {
       if (value !== undefined) params?.set(key, value);
     const response = await this.request<T[]>(
       'GET',
-      options.pageUrl ? this.paginationUrl(options.pageUrl, path) : path,
+      options.pageUrl ? this.paginationPath(options.pageUrl, path) : path,
       undefined,
       params
     );

@@ -32,10 +32,6 @@ let scheduleActionSchema = z
 
 let inputSchema = z.object({
   action: scheduleActionSchema,
-  dataverseInstanceUrl: z
-    .string()
-    .optional()
-    .describe('Override Dataverse environment URL for this call.'),
   operationSetId: z
     .string()
     .optional()
@@ -370,9 +366,7 @@ export let manageProjectSchedule = SlateTool.create(spec, {
   .handleInvocation(async ctx => {
     assertProjectScheduleDelegatedAuth(ctx.auth);
     let request = buildProjectScheduleOperation(ctx.input);
-    let client = createProjectOperationsDataverseClient(ctx, {
-      dataverseInstanceUrl: ctx.input.dataverseInstanceUrl
-    });
+    let client = createProjectOperationsDataverseClient(ctx);
     let result = await client.invokeOperation({
       operationType: 'action',
       operationName: request.operationName,

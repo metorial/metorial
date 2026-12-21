@@ -289,8 +289,14 @@ let requiredText = (value: unknown, label: string) => {
   return value.trim();
 };
 
-let encodePathSegment = (value: string) =>
-  encodeURIComponent(requiredText(value, 'Path segment'));
+let encodePathSegment = (value: string) => {
+  let text = requiredText(value, 'Path segment');
+  if (text === '' || text === '.' || text === '..') {
+    throw dataverseValidationError('Path segment must not be empty, ".", or "..".');
+  }
+
+  return encodeURIComponent(text);
+};
 
 let stripTrailingSlash = (value: string) => value.replace(/\/+$/, '');
 
@@ -322,8 +328,11 @@ export let normalizeDataverseInstanceUrl = (instanceUrl: string) => {
 
   try {
     let url = new URL(withoutApiPath);
-    if (url.protocol !== 'https:' && url.protocol !== 'http:') {
-      throw dataverseValidationError('Dataverse instance URL must use http or https.');
+    if (url.protocol !== 'https:') {
+      throw dataverseValidationError('Dataverse instance URL must use https.');
+    }
+    if (url.username || url.password) {
+      throw dataverseValidationError('Dataverse instance URL must not include credentials.');
     }
 
     url.search = '';
@@ -365,8 +374,35 @@ export let createDataverseHttpClient = (config: {
       'OData-MaxVersion': '4.0',
       'OData-Version': '4.0'
     },
+    allowAbsoluteUrls: false,
     errorAdapter: error => dataverseApiError(error)
   }) as DataverseHttpClient;
+
+export let resolveDataverseNextLink = (nextLink: string, apiBaseUrl: string) => {
+  let link = requiredText(nextLink, 'Dataverse nextLink');
+  let base: URL;
+  let target: URL;
+  try {
+    base = new URL(apiBaseUrl.endsWith('/') ? apiBaseUrl : `${apiBaseUrl}/`);
+    target = new URL(link, base);
+  } catch {
+    throw dataverseValidationError('Dataverse nextLink must be a valid URL.');
+  }
+
+  if (
+    target.origin !== base.origin ||
+    !target.pathname.startsWith(base.pathname) ||
+    target.username ||
+    target.password ||
+    target.hash
+  ) {
+    throw dataverseValidationError(
+      'Dataverse nextLink must point to the configured Dataverse Web API.'
+    );
+  }
+
+  return target.pathname.slice(base.pathname.length) + target.search;
+};
 
 export let formatDataverseODataString = (value: string) => value.replace(/'/g, "''");
 
@@ -1234,7 +1270,9 @@ export class DataverseClient {
       includeAnnotations?: boolean;
     } = {}
   ): Promise<DataverseListResponse<T>> {
-    let url = options.nextLink ?? buildDataverseCollectionUrl(entitySetName, options);
+    let url = options.nextLink
+      ? resolveDataverseNextLink(options.nextLink, this.apiBaseUrl)
+      : buildDataverseCollectionUrl(entitySetName, options);
     let data = await this.data<{
       value?: T[];
       '@odata.nextLink'?: string;
@@ -1313,7 +1351,9 @@ export class DataverseClient {
     fetchXml: string,
     options: { pageSize?: number; nextLink?: string } = {}
   ): Promise<DataverseListResponse<T>> {
-    let url = options.nextLink ?? buildDataverseCollectionUrl(entitySetName, { fetchXml });
+    let url = options.nextLink
+      ? resolveDataverseNextLink(options.nextLink, this.apiBaseUrl)
+      : buildDataverseCollectionUrl(entitySetName, { fetchXml });
     let data = await this.data<{
       value?: T[];
       '@odata.nextLink'?: string;
@@ -1353,7 +1393,9 @@ export class DataverseClient {
     }
 
     let data = await this.data<unknown>('search records', () =>
-      this.http.post(`${this.instanceUrl}/api/search/v2.0/query`, body)
+      this.http.post(`${this.instanceUrl}/api/search/v2.0/query`, body, {
+        allowAbsoluteUrls: true
+      })
     );
 
     return parseDataverseSearchResponse(data);

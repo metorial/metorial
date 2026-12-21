@@ -1,6 +1,7 @@
 import { ZOHO_REGION_METADATA, type ZohoOauthOutput } from '@slates/oauth-zoho';
 import { createApiServiceError, createAxios } from 'slates';
 import { mapZohoAxiosError, zohoApiError } from './errors';
+import { safeSegment } from './safe-segment';
 import {
   getDeskBaseUrl,
   getPeopleBaseUrl,
@@ -51,6 +52,7 @@ export let createZohoAxios = (
 ) => {
   let http = createAxios({
     ...(config ?? {}),
+    ...(config?.baseURL ? { allowAbsoluteUrls: false } : {}),
     errorMapping: {
       ...config?.errorMapping,
       mapAxiosError: mapZohoAxiosError
@@ -190,7 +192,7 @@ export class ZohoCrmClient {
       includeChild?: boolean;
     }
   ) {
-    let response = await this.http.get(`/${module}`, {
+    let response = await this.http.get(`/${safeSegment(module)}`, {
       params: {
         fields: params?.fields,
         page: params?.page,
@@ -209,7 +211,7 @@ export class ZohoCrmClient {
   }
 
   async getRecord(module: string, recordId: string, fields?: string) {
-    let response = await this.http.get(`/${module}/${recordId}`, {
+    let response = await this.http.get(`/${safeSegment(module)}/${safeSegment(recordId)}`, {
       params: { fields }
     });
     return response.data;
@@ -218,7 +220,7 @@ export class ZohoCrmClient {
   async createRecords(module: string, records: Record<string, any>[], trigger?: string[]) {
     let body: Record<string, any> = { data: records };
     if (trigger !== undefined) body.trigger = trigger;
-    let response = await this.http.post(`/${module}`, body);
+    let response = await this.http.post(`/${safeSegment(module)}`, body);
     return response.data;
   }
 
@@ -230,12 +232,14 @@ export class ZohoCrmClient {
   ) {
     let body: Record<string, any> = { data: [{ ...data, id: recordId }] };
     if (trigger !== undefined) body.trigger = trigger;
-    let response = await this.http.put(`/${module}`, body);
+    let response = await this.http.put(`/${safeSegment(module)}`, body);
     return response.data;
   }
 
   async deleteRecord(module: string, recordId: string) {
-    let response = await this.http.delete(`/${module}`, { params: { ids: recordId } });
+    let response = await this.http.delete(`/${safeSegment(module)}`, {
+      params: { ids: recordId }
+    });
     return response.data;
   }
 
@@ -254,7 +258,7 @@ export class ZohoCrmClient {
       userType?: string;
     }
   ) {
-    let response = await this.http.get(`/${module}/search`, {
+    let response = await this.http.get(`/${safeSegment(module)}/search`, {
       params: {
         criteria: params.criteria,
         email: params.email,
@@ -286,18 +290,21 @@ export class ZohoCrmClient {
       converted?: 'true' | 'false' | 'both';
     }
   ) {
-    let response = await this.http.get(`/${module}/${recordId}/${relatedListApiName}`, {
-      params: {
-        fields: params.fields,
-        page: params.page,
-        per_page: params.perPage,
-        page_token: params.pageToken,
-        ids: params.ids,
-        sort_by: params.sortBy,
-        sort_order: params.sortOrder,
-        converted: params.converted
+    let response = await this.http.get(
+      `/${safeSegment(module)}/${safeSegment(recordId)}/${safeSegment(relatedListApiName)}`,
+      {
+        params: {
+          fields: params.fields,
+          page: params.page,
+          per_page: params.perPage,
+          page_token: params.pageToken,
+          ids: params.ids,
+          sort_by: params.sortBy,
+          sort_order: params.sortOrder,
+          converted: params.converted
+        }
       }
-    });
+    );
     return response.data;
   }
 
@@ -368,7 +375,7 @@ export class ZohoDeskClient {
   }
 
   async getTicket(ticketId: string) {
-    let response = await this.http.get(`/tickets/${ticketId}`);
+    let response = await this.http.get(`/tickets/${safeSegment(ticketId)}`);
     return response.data;
   }
 
@@ -378,7 +385,7 @@ export class ZohoDeskClient {
   }
 
   async updateTicket(ticketId: string, data: Record<string, any>) {
-    let response = await this.http.patch(`/tickets/${ticketId}`, data);
+    let response = await this.http.patch(`/tickets/${safeSegment(ticketId)}`, data);
     return response.data;
   }
 
@@ -395,7 +402,7 @@ export class ZohoDeskClient {
   }
 
   async getContact(contactId: string) {
-    let response = await this.http.get(`/contacts/${contactId}`);
+    let response = await this.http.get(`/contacts/${safeSegment(contactId)}`);
     return response.data;
   }
 
@@ -405,7 +412,7 @@ export class ZohoDeskClient {
   }
 
   async updateContact(contactId: string, data: Record<string, any>) {
-    let response = await this.http.patch(`/contacts/${contactId}`, data);
+    let response = await this.http.patch(`/contacts/${safeSegment(contactId)}`, data);
     return response.data;
   }
 
@@ -509,7 +516,7 @@ export class ZohoBooksClient {
   }
 
   async getInvoice(invoiceId: string) {
-    let response = await this.http.get(`/invoices/${invoiceId}`);
+    let response = await this.http.get(`/invoices/${safeSegment(invoiceId)}`);
     return response.data;
   }
 
@@ -519,17 +526,19 @@ export class ZohoBooksClient {
   }
 
   async updateInvoice(invoiceId: string, data: Record<string, any>) {
-    let response = await this.http.put(`/invoices/${invoiceId}`, data);
+    let response = await this.http.put(`/invoices/${safeSegment(invoiceId)}`, data);
     return response.data;
   }
 
   async deleteInvoice(invoiceId: string) {
-    let response = await this.http.delete(`/invoices/${invoiceId}`);
+    let response = await this.http.delete(`/invoices/${safeSegment(invoiceId)}`);
     return response.data;
   }
 
   async markInvoiceStatus(invoiceId: string, status: string) {
-    let response = await this.http.post(`/invoices/${invoiceId}/status/${status}`);
+    let response = await this.http.post(
+      `/invoices/${safeSegment(invoiceId)}/status/${safeSegment(status)}`
+    );
     return response.data;
   }
 
@@ -553,7 +562,7 @@ export class ZohoBooksClient {
   }
 
   async getContact(contactId: string) {
-    let response = await this.http.get(`/contacts/${contactId}`);
+    let response = await this.http.get(`/contacts/${safeSegment(contactId)}`);
     return response.data;
   }
 
@@ -563,12 +572,12 @@ export class ZohoBooksClient {
   }
 
   async updateContact(contactId: string, data: Record<string, any>) {
-    let response = await this.http.put(`/contacts/${contactId}`, data);
+    let response = await this.http.put(`/contacts/${safeSegment(contactId)}`, data);
     return response.data;
   }
 
   async deleteContact(contactId: string) {
-    let response = await this.http.delete(`/contacts/${contactId}`);
+    let response = await this.http.delete(`/contacts/${safeSegment(contactId)}`);
     return response.data;
   }
 
@@ -592,7 +601,7 @@ export class ZohoBooksClient {
   }
 
   async getExpense(expenseId: string) {
-    let response = await this.http.get(`/expenses/${expenseId}`);
+    let response = await this.http.get(`/expenses/${safeSegment(expenseId)}`);
     return response.data;
   }
 
@@ -602,12 +611,12 @@ export class ZohoBooksClient {
   }
 
   async updateExpense(expenseId: string, data: Record<string, any>) {
-    let response = await this.http.put(`/expenses/${expenseId}`, data);
+    let response = await this.http.put(`/expenses/${safeSegment(expenseId)}`, data);
     return response.data;
   }
 
   async deleteExpense(expenseId: string) {
-    let response = await this.http.delete(`/expenses/${expenseId}`);
+    let response = await this.http.delete(`/expenses/${safeSegment(expenseId)}`);
     return response.data;
   }
 }
@@ -638,7 +647,7 @@ export class ZohoPeopleClient {
       searchValue?: string;
     }
   ) {
-    let response = await this.http.get(`/forms/${formLinkName}/getRecords`, {
+    let response = await this.http.get(`/forms/${safeSegment(formLinkName)}/getRecords`, {
       params: {
         sIndex: params?.sIndex ?? 1,
         limit: params?.limit ?? 200,
@@ -655,23 +664,31 @@ export class ZohoPeopleClient {
   }
 
   async getFormRecordById(formLinkName: string, recordId: string) {
-    let response = await this.http.get(`/forms/${formLinkName}/getDataByID`, {
+    let response = await this.http.get(`/forms/${safeSegment(formLinkName)}/getDataByID`, {
       params: { recordId }
     });
     return response.data;
   }
 
   async insertFormRecord(formLinkName: string, data: Record<string, any>) {
-    let response = await this.http.post(`/forms/json/${formLinkName}/insertRecord`, null, {
-      params: { inputData: JSON.stringify(data) }
-    });
+    let response = await this.http.post(
+      `/forms/json/${safeSegment(formLinkName)}/insertRecord`,
+      null,
+      {
+        params: { inputData: JSON.stringify(data) }
+      }
+    );
     return response.data;
   }
 
   async updateFormRecord(formLinkName: string, recordId: string, data: Record<string, any>) {
-    let response = await this.http.post(`/forms/json/${formLinkName}/updateRecord`, null, {
-      params: { inputData: JSON.stringify(data), recordId }
-    });
+    let response = await this.http.post(
+      `/forms/json/${safeSegment(formLinkName)}/updateRecord`,
+      null,
+      {
+        params: { inputData: JSON.stringify(data), recordId }
+      }
+    );
     return response.data;
   }
 
@@ -699,7 +716,7 @@ export class ZohoProjectsClient {
     let auth = requireZohoAuth(opts);
     this.http = createZohoAxios(
       {
-        baseURL: `${getProjectsBaseUrl(auth.region)}/api/v3/portal/${encodeURIComponent(opts.portalId)}`,
+        baseURL: `${getProjectsBaseUrl(auth.region)}/api/v3/portal/${safeSegment(opts.portalId)}`,
         headers: {
           Authorization: `Bearer ${auth.token}`,
           'Content-Type': 'application/json'
@@ -741,7 +758,7 @@ export class ZohoProjectsClient {
   }
 
   async getProject(projectId: string) {
-    let response = await this.http.get(`/projects/${encodeURIComponent(projectId)}`);
+    let response = await this.http.get(`/projects/${safeSegment(projectId)}`);
     return response.data;
   }
 
@@ -751,12 +768,12 @@ export class ZohoProjectsClient {
   }
 
   async updateProject(projectId: string, data: Record<string, any>) {
-    let response = await this.http.patch(`/projects/${encodeURIComponent(projectId)}`, data);
+    let response = await this.http.patch(`/projects/${safeSegment(projectId)}`, data);
     return response.data;
   }
 
   async deleteProject(projectId: string) {
-    let response = await this.http.delete(`/projects/${encodeURIComponent(projectId)}`);
+    let response = await this.http.delete(`/projects/${safeSegment(projectId)}`);
     return response.data;
   }
 
@@ -770,7 +787,7 @@ export class ZohoProjectsClient {
       status?: string;
     }
   ) {
-    let response = await this.http.get(`/projects/${encodeURIComponent(projectId)}/tasks`, {
+    let response = await this.http.get(`/projects/${safeSegment(projectId)}/tasks`, {
       params: projectsV3ListParams('tasks', params)
     });
     return response.data;
@@ -778,22 +795,19 @@ export class ZohoProjectsClient {
 
   async getTask(projectId: string, taskId: string) {
     let response = await this.http.get(
-      `/projects/${encodeURIComponent(projectId)}/tasks/${encodeURIComponent(taskId)}`
+      `/projects/${safeSegment(projectId)}/tasks/${safeSegment(taskId)}`
     );
     return response.data;
   }
 
   async createTask(projectId: string, data: Record<string, any>) {
-    let response = await this.http.post(
-      `/projects/${encodeURIComponent(projectId)}/tasks`,
-      data
-    );
+    let response = await this.http.post(`/projects/${safeSegment(projectId)}/tasks`, data);
     return response.data;
   }
 
   async updateTask(projectId: string, taskId: string, data: Record<string, any>) {
     let response = await this.http.patch(
-      `/projects/${encodeURIComponent(projectId)}/tasks/${encodeURIComponent(taskId)}`,
+      `/projects/${safeSegment(projectId)}/tasks/${safeSegment(taskId)}`,
       data
     );
     return response.data;
@@ -801,7 +815,7 @@ export class ZohoProjectsClient {
 
   async deleteTask(projectId: string, taskId: string) {
     let response = await this.http.delete(
-      `/projects/${encodeURIComponent(projectId)}/tasks/${encodeURIComponent(taskId)}`
+      `/projects/${safeSegment(projectId)}/tasks/${safeSegment(taskId)}`
     );
     return response.data;
   }
@@ -816,7 +830,7 @@ export class ZohoProjectsClient {
       status?: string;
     }
   ) {
-    let response = await this.http.get(`/projects/${encodeURIComponent(projectId)}/phases`, {
+    let response = await this.http.get(`/projects/${safeSegment(projectId)}/phases`, {
       params: projectsV3ListParams('phases', params)
     });
     return response.data;

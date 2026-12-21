@@ -33,6 +33,18 @@ export let requireAwsSesString = (value: unknown, label: string, action?: string
   throw createApiServiceError(`${label} is required${action ? ` for "${action}"` : ''}.`);
 };
 
+export let requireAwsSesRegion = (value: string) => {
+  let region = value.trim();
+  if (/^[a-z]{2}(-[a-z]+)+-\d+$/.test(region)) {
+    return region;
+  }
+
+  throw createApiServiceError(
+    `Invalid AWS region "${value}". Use a region code such as us-east-1 or eu-west-1.`,
+    { reason: 'aws_ses_invalid_region' }
+  );
+};
+
 export let requireAwsSesArray = <T>(
   value: T[] | undefined,
   label: string,

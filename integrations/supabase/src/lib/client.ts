@@ -1,6 +1,11 @@
 import { isServiceError, ServiceError, timeoutError } from '@lowerdeck/error';
 import { createAxios } from 'slates';
-import { supabaseApiError } from './errors';
+import { assertValidProjectRef, encodePathSegment, supabaseApiError } from './errors';
+
+let projectPath = (projectRef: string) => {
+  assertValidProjectRef(projectRef);
+  return encodeURIComponent(projectRef);
+};
 
 export class ManagementClient {
   private http: ReturnType<typeof createAxios>;
@@ -8,6 +13,7 @@ export class ManagementClient {
   constructor(token: string) {
     this.http = createAxios({
       baseURL: 'https://api.supabase.com/v1',
+      allowAbsoluteUrls: false,
       headers: {
         Authorization: `Bearer ${token}`
       }
@@ -27,7 +33,9 @@ export class ManagementClient {
   }
 
   async getOrganization(organizationId: string) {
-    let response = await this.http.get(`/organizations/${organizationId}`);
+    let response = await this.http.get(
+      `/organizations/${encodePathSegment(organizationId, 'organizationId')}`
+    );
     return response.data;
   }
 
@@ -37,7 +45,9 @@ export class ManagementClient {
   }
 
   async listOrganizationMembers(slug: string) {
-    let response = await this.http.get(`/organizations/${slug}/members`);
+    let response = await this.http.get(
+      `/organizations/${encodePathSegment(slug, 'slug')}/members`
+    );
     return response.data;
   }
 
@@ -49,7 +59,7 @@ export class ManagementClient {
   }
 
   async getProject(projectRef: string) {
-    let response = await this.http.get(`/projects/${projectRef}`);
+    let response = await this.http.get(`/projects/${projectPath(projectRef)}`);
     return response.data;
   }
 
@@ -71,24 +81,24 @@ export class ManagementClient {
   }
 
   async deleteProject(projectRef: string) {
-    let response = await this.http.delete(`/projects/${projectRef}`);
+    let response = await this.http.delete(`/projects/${projectPath(projectRef)}`);
     return response.data;
   }
 
   async pauseProject(projectRef: string) {
-    let response = await this.http.post(`/projects/${projectRef}/pause`);
+    let response = await this.http.post(`/projects/${projectPath(projectRef)}/pause`);
     return response.data;
   }
 
   async restoreProject(projectRef: string) {
-    let response = await this.http.post(`/projects/${projectRef}/restore`);
+    let response = await this.http.post(`/projects/${projectPath(projectRef)}/restore`);
     return response.data;
   }
 
   // ─── Project API Keys ──────────────────────────────────────
 
   async getProjectApiKeys(projectRef: string, options: { reveal?: boolean } = {}) {
-    let response = await this.http.get(`/projects/${projectRef}/api-keys`, {
+    let response = await this.http.get(`/projects/${projectPath(projectRef)}/api-keys`, {
       params: {
         reveal: options.reveal ?? true
       }
@@ -99,21 +109,26 @@ export class ManagementClient {
   // ─── Database ──────────────────────────────────────────────
 
   async runQuery(projectRef: string, query: string) {
-    let response = await this.http.post(`/projects/${projectRef}/database/query`, {
-      query
-    });
+    let response = await this.http.post(
+      `/projects/${projectPath(projectRef)}/database/query`,
+      {
+        query
+      }
+    );
     return response.data;
   }
 
   // ─── Edge Functions ────────────────────────────────────────
 
   async listEdgeFunctions(projectRef: string) {
-    let response = await this.http.get(`/projects/${projectRef}/functions`);
+    let response = await this.http.get(`/projects/${projectPath(projectRef)}/functions`);
     return response.data;
   }
 
   async getEdgeFunction(projectRef: string, functionSlug: string) {
-    let response = await this.http.get(`/projects/${projectRef}/functions/${functionSlug}`);
+    let response = await this.http.get(
+      `/projects/${projectPath(projectRef)}/functions/${encodePathSegment(functionSlug, 'functionSlug')}`
+    );
     return response.data;
   }
 
@@ -143,11 +158,15 @@ export class ManagementClient {
       })
     );
 
-    let response = await this.http.post(`/projects/${projectRef}/functions/deploy`, form, {
-      params: {
-        slug: data.slug
+    let response = await this.http.post(
+      `/projects/${projectPath(projectRef)}/functions/deploy`,
+      form,
+      {
+        params: {
+          slug: data.slug
+        }
       }
-    });
+    );
     return response.data;
   }
 
@@ -160,22 +179,27 @@ export class ManagementClient {
       verifyJwt?: boolean;
     }
   ) {
-    let response = await this.http.patch(`/projects/${projectRef}/functions/${functionSlug}`, {
-      name: data.name,
-      body: data.body,
-      verify_jwt: data.verifyJwt
-    });
+    let response = await this.http.patch(
+      `/projects/${projectPath(projectRef)}/functions/${encodePathSegment(functionSlug, 'functionSlug')}`,
+      {
+        name: data.name,
+        body: data.body,
+        verify_jwt: data.verifyJwt
+      }
+    );
     return response.data;
   }
 
   async deleteEdgeFunction(projectRef: string, functionSlug: string) {
-    let response = await this.http.delete(`/projects/${projectRef}/functions/${functionSlug}`);
+    let response = await this.http.delete(
+      `/projects/${projectPath(projectRef)}/functions/${encodePathSegment(functionSlug, 'functionSlug')}`
+    );
     return response.data;
   }
 
   async getEdgeFunctionBody(projectRef: string, functionSlug: string) {
     let response = await this.http.get(
-      `/projects/${projectRef}/functions/${functionSlug}/body`,
+      `/projects/${projectPath(projectRef)}/functions/${encodePathSegment(functionSlug, 'functionSlug')}/body`,
       {
         responseType: 'text'
       }
@@ -186,17 +210,20 @@ export class ManagementClient {
   // ─── Secrets ───────────────────────────────────────────────
 
   async listSecrets(projectRef: string) {
-    let response = await this.http.get(`/projects/${projectRef}/secrets`);
+    let response = await this.http.get(`/projects/${projectPath(projectRef)}/secrets`);
     return response.data;
   }
 
   async createSecrets(projectRef: string, secrets: Array<{ name: string; value: string }>) {
-    let response = await this.http.post(`/projects/${projectRef}/secrets`, secrets);
+    let response = await this.http.post(
+      `/projects/${projectPath(projectRef)}/secrets`,
+      secrets
+    );
     return response.data;
   }
 
   async deleteSecrets(projectRef: string, secretNames: string[]) {
-    let response = await this.http.delete(`/projects/${projectRef}/secrets`, {
+    let response = await this.http.delete(`/projects/${projectPath(projectRef)}/secrets`, {
       data: secretNames
     });
     return response.data;
@@ -205,33 +232,38 @@ export class ManagementClient {
   // ─── Storage Buckets ──────────────────────────────────────
 
   async listStorageBuckets(projectRef: string) {
-    let response = await this.http.get(`/projects/${projectRef}/storage/buckets`);
+    let response = await this.http.get(`/projects/${projectPath(projectRef)}/storage/buckets`);
     return response.data;
   }
 
   // ─── Custom Domains ───────────────────────────────────────
 
   async getCustomDomainConfig(projectRef: string) {
-    let response = await this.http.get(`/projects/${projectRef}/custom-hostname`);
+    let response = await this.http.get(`/projects/${projectPath(projectRef)}/custom-hostname`);
     return response.data;
   }
 
   // ─── Network Restrictions ─────────────────────────────────
 
   async getNetworkRestrictions(projectRef: string) {
-    let response = await this.http.get(`/projects/${projectRef}/network-restrictions`);
+    let response = await this.http.get(
+      `/projects/${projectPath(projectRef)}/network-restrictions`
+    );
     return response.data;
   }
 
   // ─── Auth Config ──────────────────────────────────────────
 
   async getAuthConfig(projectRef: string) {
-    let response = await this.http.get(`/projects/${projectRef}/config/auth`);
+    let response = await this.http.get(`/projects/${projectPath(projectRef)}/config/auth`);
     return response.data;
   }
 
   async updateAuthConfig(projectRef: string, config: Record<string, any>) {
-    let response = await this.http.patch(`/projects/${projectRef}/config/auth`, config);
+    let response = await this.http.patch(
+      `/projects/${projectPath(projectRef)}/config/auth`,
+      config
+    );
     return response.data;
   }
 
@@ -246,7 +278,7 @@ export class ManagementClient {
     }
   ) {
     let response = await this.http.get(
-      `/projects/${projectRef}/analytics/endpoints/logs.all`,
+      `/projects/${projectPath(projectRef)}/analytics/endpoints/logs.all`,
       {
         params: {
           iso_timestamp_start: params.startTimestamp,
@@ -265,7 +297,7 @@ export class ManagementClient {
       timeoutMs?: number;
     }
   ) {
-    let path = `/projects/${projectRef}/health`;
+    let path = `/projects/${projectPath(projectRef)}/health`;
     let services = params.services.join(',');
     let startedAt = performance.now();
     try {
@@ -305,20 +337,26 @@ export class ManagementClient {
   }
 
   async getDatabaseOpenApi(projectRef: string, schema?: string) {
-    let response = await this.http.get(`/projects/${projectRef}/database/openapi`, {
-      params: {
-        schema
+    let response = await this.http.get(
+      `/projects/${projectPath(projectRef)}/database/openapi`,
+      {
+        params: {
+          schema
+        }
       }
-    });
+    );
     return response.data;
   }
 
   async generateTypescriptTypes(projectRef: string, includedSchemas?: string) {
-    let response = await this.http.get(`/projects/${projectRef}/types/typescript`, {
-      params: {
-        included_schemas: includedSchemas
+    let response = await this.http.get(
+      `/projects/${projectPath(projectRef)}/types/typescript`,
+      {
+        params: {
+          included_schemas: includedSchemas
+        }
       }
-    });
+    );
     return response.data;
   }
 

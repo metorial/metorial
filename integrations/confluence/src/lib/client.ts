@@ -137,6 +137,72 @@ export interface ContentProperty {
 export type ConfluenceContentType = 'page' | 'blogpost' | 'attachment';
 export type ConfluenceAttachmentContainerType = 'page' | 'blogpost';
 
+let safeSegment = (value: string | number) => {
+  let segment = String(value);
+  if (
+    !segment ||
+    segment === '.' ||
+    segment === '..' ||
+    /[/\\]/.test(segment) ||
+    /\p{Cc}/u.test(segment)
+  ) {
+    throw confluenceServiceError(`Invalid path segment: ${JSON.stringify(segment)}`);
+  }
+  return encodeURIComponent(segment);
+};
+
+export let normalizeCloudId = (value: unknown) => {
+  if (typeof value !== 'string' || !/^[A-Za-z0-9-]{1,64}$/.test(value)) {
+    throw confluenceServiceError('Confluence Cloud site ID is invalid.');
+  }
+  return value;
+};
+
+export let normalizeCloudBaseUrl = (domain: string) => {
+  let host = String(domain ?? '')
+    .trim()
+    .replace(/^https?:\/\//i, '')
+    .replace(/\/.*$/, '');
+
+  if (!/^[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?(?:\.atlassian\.net)?$/i.test(host)) {
+    throw confluenceServiceError(
+      'Atlassian domain must be a site name (e.g. "mycompany") or "mycompany.atlassian.net".'
+    );
+  }
+
+  if (!host.toLowerCase().endsWith('.atlassian.net')) {
+    host = `${host}.atlassian.net`;
+  }
+
+  return `https://${host}`;
+};
+
+export let normalizeDataCenterBaseUrl = (raw: string) => {
+  let baseUrl = String(raw ?? '')
+    .trim()
+    .replace(/\/$/, '');
+  let parsed: URL;
+  try {
+    parsed = new URL(baseUrl);
+  } catch {
+    throw confluenceServiceError('Confluence Data Center base URL must be a valid URL.');
+  }
+  if (parsed.protocol !== 'https:') {
+    throw confluenceServiceError('Confluence Data Center base URL must use https.');
+  }
+  if (parsed.username || parsed.password) {
+    throw confluenceServiceError(
+      'Confluence Data Center base URL must not contain embedded credentials.'
+    );
+  }
+  if (parsed.search || parsed.hash) {
+    throw confluenceServiceError(
+      'Confluence Data Center base URL must not contain a query string or fragment.'
+    );
+  }
+  return `${parsed.origin}${parsed.pathname.replace(/\/+$/, '')}`;
+};
+
 let v2Path = (path: string) => `/wiki/api/v2${path}`;
 
 let attachmentContainerPath = (
@@ -144,32 +210,32 @@ let attachmentContainerPath = (
   contentId: string
 ) => {
   if (contentType === 'blogpost') {
-    return `/blogposts/${contentId}/attachments`;
+    return `/blogposts/${safeSegment(contentId)}/attachments`;
   }
 
-  return `/pages/${contentId}/attachments`;
+  return `/pages/${safeSegment(contentId)}/attachments`;
 };
 
 let labelPath = (contentType: ConfluenceContentType, contentId: string) => {
   if (contentType === 'blogpost') {
-    return `/blogposts/${contentId}/labels`;
+    return `/blogposts/${safeSegment(contentId)}/labels`;
   }
   if (contentType === 'attachment') {
-    return `/attachments/${contentId}/labels`;
+    return `/attachments/${safeSegment(contentId)}/labels`;
   }
 
-  return `/pages/${contentId}/labels`;
+  return `/pages/${safeSegment(contentId)}/labels`;
 };
 
 let versionsPath = (contentType: ConfluenceContentType, contentId: string) => {
   if (contentType === 'blogpost') {
-    return `/blogposts/${contentId}/versions`;
+    return `/blogposts/${safeSegment(contentId)}/versions`;
   }
   if (contentType === 'attachment') {
-    return `/attachments/${contentId}/versions`;
+    return `/attachments/${safeSegment(contentId)}/versions`;
   }
 
-  return `/pages/${contentId}/versions`;
+  return `/pages/${safeSegment(contentId)}/versions`;
 };
 
 let asAttachment = (raw: any): ConfluenceAttachment => ({
@@ -208,9 +274,11 @@ export class ConfluenceClient {
   constructor(clientConfig: ConfluenceClientConfig) {
     let baseURL: string;
     if (clientConfig.baseUrl) {
-      baseURL = clientConfig.baseUrl.replace(/\/$/, '');
+      baseURL = clientConfig.cloudId
+        ? normalizeCloudBaseUrl(clientConfig.baseUrl)
+        : normalizeDataCenterBaseUrl(clientConfig.baseUrl);
     } else if (clientConfig.cloudId) {
-      baseURL = `https://api.atlassian.com/ex/confluence/${clientConfig.cloudId}`;
+      baseURL = `https://api.atlassian.com/ex/confluence/${normalizeCloudId(clientConfig.cloudId)}`;
     } else {
       throw confluenceServiceError(
         'Either cloudId (for Cloud) or baseUrl (for Data Center) must be provided.'
@@ -265,7 +333,7 @@ export class ConfluenceClient {
     let params: Record<string, string> = {};
     if (includeBody) params['body-format'] = 'storage';
 
-    let response = await this.ax.get(v2Path(`/pages/${pageId}`), { params });
+    let response = await this.ax.get(v2Path(`/pages/${safeSegment(pageId)}`), { params });
     return response.data;
   }
 
@@ -332,12 +400,12 @@ export class ConfluenceClient {
       }
     };
 
-    let response = await this.ax.put(v2Path(`/pages/${pageId}`), payload);
+    let response = await this.ax.put(v2Path(`/pages/${safeSegment(pageId)}`), payload);
     return response.data;
   }
 
   async deletePage(pageId: string): Promise<void> {
-    await this.ax.delete(v2Path(`/pages/${pageId}`));
+    await this.ax.delete(v2Path(`/pages/${safeSegment(pageId)}`));
   }
 
   async getPageChildren(
@@ -351,7 +419,7 @@ export class ConfluenceClient {
     if (params.limit) queryParams.limit = String(params.limit);
     if (params.cursor) queryParams.cursor = params.cursor;
 
-    let response = await this.ax.get(v2Path(`/pages/${pageId}/children`), {
+    let response = await this.ax.get(v2Path(`/pages/${safeSegment(pageId)}/children`), {
       params: queryParams
     });
     return response.data;
@@ -388,7 +456,9 @@ export class ConfluenceClient {
     let params: Record<string, string> = {};
     if (includeBody) params['body-format'] = 'storage';
 
-    let response = await this.ax.get(v2Path(`/blogposts/${blogPostId}`), { params });
+    let response = await this.ax.get(v2Path(`/blogposts/${safeSegment(blogPostId)}`), {
+      params
+    });
     return response.data;
   }
 
@@ -450,12 +520,12 @@ export class ConfluenceClient {
       }
     };
 
-    let response = await this.ax.put(v2Path(`/blogposts/${blogPostId}`), payload);
+    let response = await this.ax.put(v2Path(`/blogposts/${safeSegment(blogPostId)}`), payload);
     return response.data;
   }
 
   async deleteBlogPost(blogPostId: string): Promise<void> {
-    await this.ax.delete(v2Path(`/blogposts/${blogPostId}`));
+    await this.ax.delete(v2Path(`/blogposts/${safeSegment(blogPostId)}`));
   }
 
   // ── Spaces (v2 API) ──
@@ -483,7 +553,7 @@ export class ConfluenceClient {
   }
 
   async getSpaceById(spaceId: string): Promise<ConfluenceSpace> {
-    let response = await this.ax.get(v2Path(`/spaces/${spaceId}`));
+    let response = await this.ax.get(v2Path(`/spaces/${safeSegment(spaceId)}`));
     return response.data;
   }
 
@@ -500,7 +570,7 @@ export class ConfluenceClient {
     if (params.limit) queryParams.limit = String(params.limit);
     if (params.cursor) queryParams.cursor = params.cursor;
 
-    let response = await this.ax.get(v2Path(`/pages/${pageId}/footer-comments`), {
+    let response = await this.ax.get(v2Path(`/pages/${safeSegment(pageId)}/footer-comments`), {
       params: queryParams
     });
     return response.data;
@@ -532,11 +602,11 @@ export class ConfluenceClient {
   }
 
   async deleteFooterComment(commentId: string): Promise<void> {
-    await this.ax.delete(v2Path(`/footer-comments/${commentId}`));
+    await this.ax.delete(v2Path(`/footer-comments/${safeSegment(commentId)}`));
   }
 
   async deleteInlineComment(commentId: string): Promise<void> {
-    await this.ax.delete(v2Path(`/inline-comments/${commentId}`));
+    await this.ax.delete(v2Path(`/inline-comments/${safeSegment(commentId)}`));
   }
 
   // ── Labels (v2 read, v1 write API) ──
@@ -557,13 +627,16 @@ export class ConfluenceClient {
 
   async addContentLabels(contentId: string, labels: string[]): Promise<ConfluenceLabel[]> {
     let payload = labels.map(name => ({ prefix: 'global', name }));
-    let response = await this.ax.post(`/wiki/rest/api/content/${contentId}/label`, payload);
+    let response = await this.ax.post(
+      `/wiki/rest/api/content/${safeSegment(contentId)}/label`,
+      payload
+    );
     return response.data.results || response.data;
   }
 
   async removeContentLabel(contentId: string, label: string): Promise<void> {
     await this.ax.delete(
-      `/wiki/rest/api/content/${contentId}/label/${encodeURIComponent(label)}`
+      `/wiki/rest/api/content/${safeSegment(contentId)}/label/${encodeURIComponent(label)}`
     );
   }
 
@@ -595,12 +668,12 @@ export class ConfluenceClient {
   // ── Content Properties (v2 API) ──
 
   async getPageProperties(pageId: string): Promise<V2PaginatedResponse<ContentProperty>> {
-    let response = await this.ax.get(v2Path(`/pages/${pageId}/properties`));
+    let response = await this.ax.get(v2Path(`/pages/${safeSegment(pageId)}/properties`));
     return response.data;
   }
 
   async createPageProperty(pageId: string, key: string, value: any): Promise<ContentProperty> {
-    let response = await this.ax.post(v2Path(`/pages/${pageId}/properties`), {
+    let response = await this.ax.post(v2Path(`/pages/${safeSegment(pageId)}/properties`), {
       key,
       value
     });
@@ -614,16 +687,21 @@ export class ConfluenceClient {
     value: any,
     version: number
   ): Promise<ContentProperty> {
-    let response = await this.ax.put(v2Path(`/pages/${pageId}/properties/${propertyId}`), {
-      key,
-      value,
-      version: { number: version }
-    });
+    let response = await this.ax.put(
+      v2Path(`/pages/${safeSegment(pageId)}/properties/${safeSegment(propertyId)}`),
+      {
+        key,
+        value,
+        version: { number: version }
+      }
+    );
     return response.data;
   }
 
   async deletePageProperty(pageId: string, propertyId: string): Promise<void> {
-    await this.ax.delete(v2Path(`/pages/${pageId}/properties/${propertyId}`));
+    await this.ax.delete(
+      v2Path(`/pages/${safeSegment(pageId)}/properties/${safeSegment(propertyId)}`)
+    );
   }
 
   // ── Attachments (v2 read/delete, v1 upload API) ──
@@ -663,7 +741,7 @@ export class ConfluenceClient {
   }
 
   async getAttachmentById(attachmentId: string): Promise<ConfluenceAttachment> {
-    let response = await this.ax.get(v2Path(`/attachments/${attachmentId}`));
+    let response = await this.ax.get(v2Path(`/attachments/${safeSegment(attachmentId)}`));
     return asAttachment(response.data);
   }
 
@@ -691,7 +769,7 @@ export class ConfluenceClient {
     let method = data.overwriteExisting ? 'put' : 'post';
     let response = await this.ax.request({
       method,
-      url: `/wiki/rest/api/content/${data.contentId}/child/attachment`,
+      url: `/wiki/rest/api/content/${safeSegment(data.contentId)}/child/attachment`,
       data: formData,
       headers: {
         'X-Atlassian-Token': 'nocheck'
@@ -702,7 +780,7 @@ export class ConfluenceClient {
   }
 
   async deleteAttachment(attachmentId: string, purge?: boolean): Promise<void> {
-    await this.ax.delete(v2Path(`/attachments/${attachmentId}`), {
+    await this.ax.delete(v2Path(`/attachments/${safeSegment(attachmentId)}`), {
       params: purge ? { purge: true } : undefined
     });
   }
@@ -710,7 +788,9 @@ export class ConfluenceClient {
   // ── Content Restrictions (v1 API) ──
 
   async getContentRestrictions(contentId: string): Promise<any> {
-    let response = await this.ax.get(`/wiki/rest/api/content/${contentId}/restriction`);
+    let response = await this.ax.get(
+      `/wiki/rest/api/content/${safeSegment(contentId)}/restriction`
+    );
     return response.data;
   }
 
@@ -731,14 +811,14 @@ export class ConfluenceClient {
     }));
 
     let response = await this.ax.put(
-      `/wiki/rest/api/content/${contentId}/restriction`,
+      `/wiki/rest/api/content/${safeSegment(contentId)}/restriction`,
       payload
     );
     return response.data;
   }
 
   async deleteContentRestrictions(contentId: string): Promise<void> {
-    await this.ax.delete(`/wiki/rest/api/content/${contentId}/restriction`);
+    await this.ax.delete(`/wiki/rest/api/content/${safeSegment(contentId)}/restriction`);
   }
 
   // ── Users & Groups (v1 API) ──
@@ -810,6 +890,6 @@ export class ConfluenceClient {
   }
 
   async unregisterWebhook(webhookId: string): Promise<void> {
-    await this.ax.delete(`/wiki/rest/webhooks/1.0/webhook/${webhookId}`);
+    await this.ax.delete(`/wiki/rest/webhooks/1.0/webhook/${safeSegment(webhookId)}`);
   }
 }

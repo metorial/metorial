@@ -1,6 +1,6 @@
 import { SlateTool } from 'slates';
 import { z } from 'zod';
-import { PineconeDataPlaneClient } from '../lib/client';
+import { isValidPineconeHost, PineconeDataPlaneClient } from '../lib/client';
 import { pineconeServiceError } from '../lib/errors';
 import { spec } from '../spec';
 
@@ -18,7 +18,10 @@ export let queryVectorsTool = SlateTool.create(spec, {
 })
   .input(
     z.object({
-      indexHost: z.string().describe('Host URL of the index'),
+      indexHost: z
+        .string()
+        .refine(isValidPineconeHost, 'indexHost must be an https *.pinecone.io host')
+        .describe('Host URL of the index'),
       topK: z.number().int().min(1).max(10000).describe('Number of similar results to return'),
       vector: z.array(z.number()).optional().describe('Dense query vector values'),
       vectorId: z.string().optional().describe('ID of an existing vector to use as the query'),

@@ -1,4 +1,4 @@
-import { createAxios } from 'slates';
+import { createApiServiceError, createAxios } from 'slates';
 import type {
   Attachment,
   Attendee,
@@ -25,12 +25,37 @@ import type {
 const quoteMessageSearch = (search: string) =>
   `"${search.replace(/\\/g, '\\\\').replace(/"/g, '\\"')}"`;
 
+let hasControlChars = (value: string) => {
+  for (let i = 0; i < value.length; i++) {
+    let code = value.charCodeAt(i);
+    if (code <= 0x1f || code === 0x7f) return true;
+  }
+  return false;
+};
+
+let safeSegment = (value: string) => {
+  if (
+    typeof value !== 'string' ||
+    value === '' ||
+    value === '.' ||
+    value === '..' ||
+    /[/\\]/.test(value) ||
+    hasControlChars(value)
+  ) {
+    throw createApiServiceError('Invalid path segment.', {
+      reason: 'outlook_invalid_path_segment'
+    });
+  }
+  return encodeURIComponent(value);
+};
+
 export class Client {
   private axios;
 
   constructor(config: { token: string }) {
     this.axios = createAxios({
       baseURL: 'https://graph.microsoft.com/v1.0',
+      allowAbsoluteUrls: false,
       headers: {
         Authorization: `Bearer ${config.token}`,
         'Content-Type': 'application/json'
@@ -57,7 +82,7 @@ export class Client {
     select?: string[];
   }): Promise<GraphListResponse<Message>> {
     let basePath = params?.folderId
-      ? `/me/mailFolders/${params.folderId}/messages`
+      ? `/me/mailFolders/${safeSegment(params.folderId)}/messages`
       : '/me/messages';
 
     let queryParams: Record<string, string> = {};
@@ -82,7 +107,9 @@ export class Client {
   async getMessage(messageId: string, select?: string[]): Promise<Message> {
     let queryParams: Record<string, string> = {};
     if (select?.length) queryParams.$select = select.join(',');
-    let response = await this.axios.get(`/me/messages/${messageId}`, { params: queryParams });
+    let response = await this.axios.get(`/me/messages/${safeSegment(messageId)}`, {
+      params: queryParams
+    });
     return response.data;
   }
 
@@ -141,16 +168,16 @@ export class Client {
       bccRecipients?: Recipient[];
     }
   ): Promise<Message> {
-    let response = await this.axios.patch(`/me/messages/${messageId}`, updates);
+    let response = await this.axios.patch(`/me/messages/${safeSegment(messageId)}`, updates);
     return response.data;
   }
 
   async deleteMessage(messageId: string): Promise<void> {
-    await this.axios.delete(`/me/messages/${messageId}`);
+    await this.axios.delete(`/me/messages/${safeSegment(messageId)}`);
   }
 
   async moveMessage(messageId: string, destinationFolderId: string): Promise<Message> {
-    let response = await this.axios.post(`/me/messages/${messageId}/move`, {
+    let response = await this.axios.post(`/me/messages/${safeSegment(messageId)}/move`, {
       destinationId: destinationFolderId
     });
     return response.data;
@@ -158,7 +185,7 @@ export class Client {
 
   async replyToMessage(messageId: string, comment: string, replyAll?: boolean): Promise<void> {
     let endpoint = replyAll ? 'replyAll' : 'reply';
-    await this.axios.post(`/me/messages/${messageId}/${endpoint}`, {
+    await this.axios.post(`/me/messages/${safeSegment(messageId)}/${endpoint}`, {
       comment
     });
   }
@@ -168,21 +195,21 @@ export class Client {
     toRecipients: Recipient[],
     comment?: string
   ): Promise<void> {
-    await this.axios.post(`/me/messages/${messageId}/forward`, {
+    await this.axios.post(`/me/messages/${safeSegment(messageId)}/forward`, {
       comment: comment || '',
       toRecipients
     });
   }
 
   async sendDraft(messageId: string): Promise<void> {
-    await this.axios.post(`/me/messages/${messageId}/send`);
+    await this.axios.post(`/me/messages/${safeSegment(messageId)}/send`);
   }
 
   // ─── Mail Folders ──────────────────────────────────────────────────
 
   async listMailFolders(parentFolderId?: string): Promise<GraphListResponse<MailFolder>> {
     let path = parentFolderId
-      ? `/me/mailFolders/${parentFolderId}/childFolders`
+      ? `/me/mailFolders/${safeSegment(parentFolderId)}/childFolders`
       : '/me/mailFolders';
     let response = await this.axios.get(path);
     return response.data;
@@ -190,7 +217,7 @@ export class Client {
 
   async createMailFolder(displayName: string, parentFolderId?: string): Promise<MailFolder> {
     let path = parentFolderId
-      ? `/me/mailFolders/${parentFolderId}/childFolders`
+      ? `/me/mailFolders/${safeSegment(parentFolderId)}/childFolders`
       : '/me/mailFolders';
     let response = await this.axios.post(path, { displayName });
     return response.data;
@@ -199,7 +226,7 @@ export class Client {
   // ─── Attachments ───────────────────────────────────────────────────
 
   async listAttachments(messageId: string): Promise<GraphListResponse<Attachment>> {
-    let response = await this.axios.get(`/me/messages/${messageId}/attachments`);
+    let response = await this.axios.get(`/me/messages/${safeSegment(messageId)}/attachments`);
     return response.data;
   }
 
@@ -211,12 +238,15 @@ export class Client {
       contentBytes: string;
     }
   ): Promise<Attachment> {
-    let response = await this.axios.post(`/me/messages/${messageId}/attachments`, {
-      '@odata.type': '#microsoft.graph.fileAttachment',
-      name: attachment.name,
-      contentType: attachment.contentType,
-      contentBytes: attachment.contentBytes
-    });
+    let response = await this.axios.post(
+      `/me/messages/${safeSegment(messageId)}/attachments`,
+      {
+        '@odata.type': '#microsoft.graph.fileAttachment',
+        name: attachment.name,
+        contentType: attachment.contentType,
+        contentBytes: attachment.contentBytes
+      }
+    );
     return response.data;
   }
 
@@ -237,13 +267,13 @@ export class Client {
 
     if (params?.startDateTime && params?.endDateTime) {
       basePath = params?.calendarId
-        ? `/me/calendars/${params.calendarId}/calendarView`
+        ? `/me/calendars/${safeSegment(params.calendarId)}/calendarView`
         : '/me/calendarView';
       queryParams.startDateTime = params.startDateTime;
       queryParams.endDateTime = params.endDateTime;
     } else {
       basePath = params?.calendarId
-        ? `/me/calendars/${params.calendarId}/events`
+        ? `/me/calendars/${safeSegment(params.calendarId)}/events`
         : '/me/events';
     }
 
@@ -260,7 +290,9 @@ export class Client {
   async getEvent(eventId: string, select?: string[]): Promise<CalendarEvent> {
     let queryParams: Record<string, string> = {};
     if (select?.length) queryParams.$select = select.join(',');
-    let response = await this.axios.get(`/me/events/${eventId}`, { params: queryParams });
+    let response = await this.axios.get(`/me/events/${safeSegment(eventId)}`, {
+      params: queryParams
+    });
     return response.data;
   }
 
@@ -283,7 +315,7 @@ export class Client {
     calendarId?: string;
   }): Promise<CalendarEvent> {
     let { calendarId, ...eventData } = event;
-    let path = calendarId ? `/me/calendars/${calendarId}/events` : '/me/events';
+    let path = calendarId ? `/me/calendars/${safeSegment(calendarId)}/events` : '/me/events';
     let response = await this.axios.post(path, eventData);
     return response.data;
   }
@@ -307,12 +339,12 @@ export class Client {
       categories?: string[];
     }
   ): Promise<CalendarEvent> {
-    let response = await this.axios.patch(`/me/events/${eventId}`, updates);
+    let response = await this.axios.patch(`/me/events/${safeSegment(eventId)}`, updates);
     return response.data;
   }
 
   async deleteEvent(eventId: string): Promise<void> {
-    await this.axios.delete(`/me/events/${eventId}`);
+    await this.axios.delete(`/me/events/${safeSegment(eventId)}`);
   }
 
   async respondToEvent(
@@ -321,7 +353,7 @@ export class Client {
     comment?: string,
     sendResponse?: boolean
   ): Promise<void> {
-    await this.axios.post(`/me/events/${eventId}/${response}`, {
+    await this.axios.post(`/me/events/${safeSegment(eventId)}/${response}`, {
       comment: comment || '',
       sendResponse: sendResponse !== false
     });
@@ -361,7 +393,7 @@ export class Client {
   }
 
   async getCalendar(calendarId: string): Promise<Calendar> {
-    let response = await this.axios.get(`/me/calendars/${calendarId}`);
+    let response = await this.axios.get(`/me/calendars/${safeSegment(calendarId)}`);
     return response.data;
   }
 
@@ -371,7 +403,7 @@ export class Client {
   }
 
   async deleteCalendar(calendarId: string): Promise<void> {
-    await this.axios.delete(`/me/calendars/${calendarId}`);
+    await this.axios.delete(`/me/calendars/${safeSegment(calendarId)}`);
   }
 
   // ─── Contacts ──────────────────────────────────────────────────────
@@ -386,7 +418,7 @@ export class Client {
     search?: string;
   }): Promise<GraphListResponse<Contact>> {
     let basePath = params?.folderId
-      ? `/me/contactFolders/${params.folderId}/contacts`
+      ? `/me/contactFolders/${safeSegment(params.folderId)}/contacts`
       : '/me/contacts';
 
     let queryParams: Record<string, string> = {};
@@ -409,7 +441,9 @@ export class Client {
   async getContact(contactId: string, select?: string[]): Promise<Contact> {
     let queryParams: Record<string, string> = {};
     if (select?.length) queryParams.$select = select.join(',');
-    let response = await this.axios.get(`/me/contacts/${contactId}`, { params: queryParams });
+    let response = await this.axios.get(`/me/contacts/${safeSegment(contactId)}`, {
+      params: queryParams
+    });
     return response.data;
   }
 
@@ -444,7 +478,9 @@ export class Client {
     folderId?: string;
   }): Promise<Contact> {
     let { folderId, ...contactData } = contact;
-    let path = folderId ? `/me/contactFolders/${folderId}/contacts` : '/me/contacts';
+    let path = folderId
+      ? `/me/contactFolders/${safeSegment(folderId)}/contacts`
+      : '/me/contacts';
     let response = await this.axios.post(path, contactData);
     return response.data;
   }
@@ -481,12 +517,12 @@ export class Client {
       categories?: string[];
     }
   ): Promise<Contact> {
-    let response = await this.axios.patch(`/me/contacts/${contactId}`, updates);
+    let response = await this.axios.patch(`/me/contacts/${safeSegment(contactId)}`, updates);
     return response.data;
   }
 
   async deleteContact(contactId: string): Promise<void> {
-    await this.axios.delete(`/me/contacts/${contactId}`);
+    await this.axios.delete(`/me/contacts/${safeSegment(contactId)}`);
   }
 
   async listContactFolders(): Promise<GraphListResponse<ContactFolder>> {
@@ -499,7 +535,7 @@ export class Client {
     parentFolderId?: string
   ): Promise<ContactFolder> {
     let path = parentFolderId
-      ? `/me/contactFolders/${parentFolderId}/childFolders`
+      ? `/me/contactFolders/${safeSegment(parentFolderId)}/childFolders`
       : '/me/contactFolders';
     let response = await this.axios.post(path, { displayName });
     return response.data;
@@ -513,7 +549,7 @@ export class Client {
   }
 
   async getTaskList(listId: string): Promise<TodoTaskList> {
-    let response = await this.axios.get(`/me/todo/lists/${listId}`);
+    let response = await this.axios.get(`/me/todo/lists/${safeSegment(listId)}`);
     return response.data;
   }
 
@@ -523,12 +559,14 @@ export class Client {
   }
 
   async updateTaskList(listId: string, displayName: string): Promise<TodoTaskList> {
-    let response = await this.axios.patch(`/me/todo/lists/${listId}`, { displayName });
+    let response = await this.axios.patch(`/me/todo/lists/${safeSegment(listId)}`, {
+      displayName
+    });
     return response.data;
   }
 
   async deleteTaskList(listId: string): Promise<void> {
-    await this.axios.delete(`/me/todo/lists/${listId}`);
+    await this.axios.delete(`/me/todo/lists/${safeSegment(listId)}`);
   }
 
   async listTasks(
@@ -546,14 +584,16 @@ export class Client {
     if (params?.filter) queryParams.$filter = params.filter;
     if (params?.orderby) queryParams.$orderby = params.orderby;
 
-    let response = await this.axios.get(`/me/todo/lists/${listId}/tasks`, {
+    let response = await this.axios.get(`/me/todo/lists/${safeSegment(listId)}/tasks`, {
       params: queryParams
     });
     return response.data;
   }
 
   async getTask(listId: string, taskId: string): Promise<TodoTask> {
-    let response = await this.axios.get(`/me/todo/lists/${listId}/tasks/${taskId}`);
+    let response = await this.axios.get(
+      `/me/todo/lists/${safeSegment(listId)}/tasks/${safeSegment(taskId)}`
+    );
     return response.data;
   }
 
@@ -571,7 +611,7 @@ export class Client {
       recurrence?: PatternedRecurrence;
     }
   ): Promise<TodoTask> {
-    let response = await this.axios.post(`/me/todo/lists/${listId}/tasks`, task);
+    let response = await this.axios.post(`/me/todo/lists/${safeSegment(listId)}/tasks`, task);
     return response.data;
   }
 
@@ -590,12 +630,17 @@ export class Client {
       recurrence?: PatternedRecurrence | null;
     }
   ): Promise<TodoTask> {
-    let response = await this.axios.patch(`/me/todo/lists/${listId}/tasks/${taskId}`, updates);
+    let response = await this.axios.patch(
+      `/me/todo/lists/${safeSegment(listId)}/tasks/${safeSegment(taskId)}`,
+      updates
+    );
     return response.data;
   }
 
   async deleteTask(listId: string, taskId: string): Promise<void> {
-    await this.axios.delete(`/me/todo/lists/${listId}/tasks/${taskId}`);
+    await this.axios.delete(
+      `/me/todo/lists/${safeSegment(listId)}/tasks/${safeSegment(taskId)}`
+    );
   }
 
   async listChecklistItems(
@@ -603,7 +648,7 @@ export class Client {
     taskId: string
   ): Promise<GraphListResponse<ChecklistItem>> {
     let response = await this.axios.get(
-      `/me/todo/lists/${listId}/tasks/${taskId}/checklistItems`
+      `/me/todo/lists/${safeSegment(listId)}/tasks/${safeSegment(taskId)}/checklistItems`
     );
     return response.data;
   }
@@ -614,7 +659,7 @@ export class Client {
     displayName: string
   ): Promise<ChecklistItem> {
     let response = await this.axios.post(
-      `/me/todo/lists/${listId}/tasks/${taskId}/checklistItems`,
+      `/me/todo/lists/${safeSegment(listId)}/tasks/${safeSegment(taskId)}/checklistItems`,
       { displayName }
     );
     return response.data;
@@ -630,7 +675,7 @@ export class Client {
     }
   ): Promise<ChecklistItem> {
     let response = await this.axios.patch(
-      `/me/todo/lists/${listId}/tasks/${taskId}/checklistItems/${checklistItemId}`,
+      `/me/todo/lists/${safeSegment(listId)}/tasks/${safeSegment(taskId)}/checklistItems/${safeSegment(checklistItemId)}`,
       updates
     );
     return response.data;
@@ -642,7 +687,7 @@ export class Client {
     checklistItemId: string
   ): Promise<void> {
     await this.axios.delete(
-      `/me/todo/lists/${listId}/tasks/${taskId}/checklistItems/${checklistItemId}`
+      `/me/todo/lists/${safeSegment(listId)}/tasks/${safeSegment(taskId)}/checklistItems/${safeSegment(checklistItemId)}`
     );
   }
 
@@ -663,18 +708,18 @@ export class Client {
     subscriptionId: string,
     expirationDateTime: string
   ): Promise<Subscription> {
-    let response = await this.axios.patch(`/subscriptions/${subscriptionId}`, {
+    let response = await this.axios.patch(`/subscriptions/${safeSegment(subscriptionId)}`, {
       expirationDateTime
     });
     return response.data;
   }
 
   async deleteSubscription(subscriptionId: string): Promise<void> {
-    await this.axios.delete(`/subscriptions/${subscriptionId}`);
+    await this.axios.delete(`/subscriptions/${safeSegment(subscriptionId)}`);
   }
 
   async getSubscription(subscriptionId: string): Promise<Subscription> {
-    let response = await this.axios.get(`/subscriptions/${subscriptionId}`);
+    let response = await this.axios.get(`/subscriptions/${safeSegment(subscriptionId)}`);
     return response.data;
   }
 }

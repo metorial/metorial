@@ -1,9 +1,29 @@
 import { createAxios } from 'slates';
 import { decodeBase64Content, encodeBase64Content } from './audio';
-import { azureSpeechApiError } from './errors';
+import { azureSpeechApiError, azureSpeechServiceError } from './errors';
 
 const SPEECH_TO_TEXT_API_VERSION = '2025-10-15';
 const SPEAKER_RECOGNITION_API_VERSION = '2021-09-05';
+
+let validateRegion = (region: string) => {
+  if (typeof region !== 'string' || !/^[a-z0-9-]{2,40}$/i.test(region)) {
+    throw azureSpeechServiceError('Invalid Azure Speech region.');
+  }
+};
+
+let safeSegment = (value: string) => {
+  if (
+    typeof value !== 'string' ||
+    value === '' ||
+    value === '.' ||
+    value === '..' ||
+    /[/\\]/.test(value) ||
+    [...value].some(char => char.charCodeAt(0) < 0x20 || char.charCodeAt(0) === 0x7f)
+  ) {
+    throw azureSpeechServiceError('Invalid path segment.');
+  }
+  return encodeURIComponent(value);
+};
 
 export interface ClientConfig {
   token: string;
@@ -14,6 +34,7 @@ export class SpeechToTextClient {
   private config: ClientConfig;
 
   constructor(config: ClientConfig) {
+    validateRegion(config.region);
     this.config = config;
   }
 
@@ -47,7 +68,8 @@ export class SpeechToTextClient {
     };
   }) {
     let axios = createAxios({
-      baseURL: this.sttBaseUrl
+      baseURL: this.sttBaseUrl,
+      allowAbsoluteUrls: false
     });
 
     let queryParams: Record<string, string> = {
@@ -117,7 +139,8 @@ export class SpeechToTextClient {
     };
   }) {
     let axios = createAxios({
-      baseURL: this.cognitiveBaseUrl
+      baseURL: this.cognitiveBaseUrl,
+      allowAbsoluteUrls: false
     });
 
     let properties: Record<string, any> = {
@@ -184,14 +207,18 @@ export class SpeechToTextClient {
 
   async getTranscription(transcriptionId: string) {
     let axios = createAxios({
-      baseURL: this.cognitiveBaseUrl
+      baseURL: this.cognitiveBaseUrl,
+      allowAbsoluteUrls: false
     });
 
     try {
-      let response = await axios.get(`/speechtotext/transcriptions/${transcriptionId}`, {
-        params: { 'api-version': SPEECH_TO_TEXT_API_VERSION },
-        headers: this.headers
-      });
+      let response = await axios.get(
+        `/speechtotext/transcriptions/${safeSegment(transcriptionId)}`,
+        {
+          params: { 'api-version': SPEECH_TO_TEXT_API_VERSION },
+          headers: this.headers
+        }
+      );
 
       return response.data;
     } catch (error) {
@@ -201,7 +228,8 @@ export class SpeechToTextClient {
 
   async listTranscriptions(params?: { skip?: number; top?: number }) {
     let axios = createAxios({
-      baseURL: this.cognitiveBaseUrl
+      baseURL: this.cognitiveBaseUrl,
+      allowAbsoluteUrls: false
     });
 
     try {
@@ -222,14 +250,18 @@ export class SpeechToTextClient {
 
   async getTranscriptionFiles(transcriptionId: string) {
     let axios = createAxios({
-      baseURL: this.cognitiveBaseUrl
+      baseURL: this.cognitiveBaseUrl,
+      allowAbsoluteUrls: false
     });
 
     try {
-      let response = await axios.get(`/speechtotext/transcriptions/${transcriptionId}/files`, {
-        params: { 'api-version': SPEECH_TO_TEXT_API_VERSION },
-        headers: this.headers
-      });
+      let response = await axios.get(
+        `/speechtotext/transcriptions/${safeSegment(transcriptionId)}/files`,
+        {
+          params: { 'api-version': SPEECH_TO_TEXT_API_VERSION },
+          headers: this.headers
+        }
+      );
 
       return response.data;
     } catch (error) {
@@ -239,11 +271,12 @@ export class SpeechToTextClient {
 
   async deleteTranscription(transcriptionId: string) {
     let axios = createAxios({
-      baseURL: this.cognitiveBaseUrl
+      baseURL: this.cognitiveBaseUrl,
+      allowAbsoluteUrls: false
     });
 
     try {
-      await axios.delete(`/speechtotext/transcriptions/${transcriptionId}`, {
+      await axios.delete(`/speechtotext/transcriptions/${safeSegment(transcriptionId)}`, {
         params: { 'api-version': SPEECH_TO_TEXT_API_VERSION },
         headers: this.headers
       });
@@ -254,7 +287,8 @@ export class SpeechToTextClient {
 
   async listBaseModels(params?: { skip?: number; top?: number }) {
     let axios = createAxios({
-      baseURL: this.cognitiveBaseUrl
+      baseURL: this.cognitiveBaseUrl,
+      allowAbsoluteUrls: false
     });
 
     try {
@@ -286,7 +320,8 @@ export class SpeechToTextClient {
     profanityFilterMode?: 'None' | 'Masked' | 'Removed' | 'Tags';
   }) {
     let axios = createAxios({
-      baseURL: this.cognitiveBaseUrl
+      baseURL: this.cognitiveBaseUrl,
+      allowAbsoluteUrls: false
     });
 
     let definition: Record<string, unknown> = {};
@@ -336,6 +371,7 @@ export class TextToSpeechClient {
   private config: ClientConfig;
 
   constructor(config: ClientConfig) {
+    validateRegion(config.region);
     this.config = config;
   }
 
@@ -351,7 +387,8 @@ export class TextToSpeechClient {
 
   async listVoices() {
     let axios = createAxios({
-      baseURL: this.ttsBaseUrl
+      baseURL: this.ttsBaseUrl,
+      allowAbsoluteUrls: false
     });
 
     try {
@@ -367,7 +404,8 @@ export class TextToSpeechClient {
 
   async synthesizeSpeech(params: { ssml: string; outputFormat: string }) {
     let axios = createAxios({
-      baseURL: this.ttsBaseUrl
+      baseURL: this.ttsBaseUrl,
+      allowAbsoluteUrls: false
     });
 
     try {
@@ -398,6 +436,7 @@ export class SpeakerRecognitionClient {
   private config: ClientConfig;
 
   constructor(config: ClientConfig) {
+    validateRegion(config.region);
     this.config = config;
   }
 
@@ -413,7 +452,8 @@ export class SpeakerRecognitionClient {
 
   async createVerificationProfile(locale: string) {
     let axios = createAxios({
-      baseURL: this.cognitiveBaseUrl
+      baseURL: this.cognitiveBaseUrl,
+      allowAbsoluteUrls: false
     });
 
     try {
@@ -437,7 +477,8 @@ export class SpeakerRecognitionClient {
 
   async createIdentificationProfile(locale: string) {
     let axios = createAxios({
-      baseURL: this.cognitiveBaseUrl
+      baseURL: this.cognitiveBaseUrl,
+      allowAbsoluteUrls: false
     });
 
     try {
@@ -461,12 +502,13 @@ export class SpeakerRecognitionClient {
 
   async deleteProfile(profileType: 'verification' | 'identification', profileId: string) {
     let axios = createAxios({
-      baseURL: this.cognitiveBaseUrl
+      baseURL: this.cognitiveBaseUrl,
+      allowAbsoluteUrls: false
     });
 
     try {
       await axios.delete(
-        `/speaker-recognition/${profileType}/text-independent/profiles/${profileId}`,
+        `/speaker-recognition/${safeSegment(profileType)}/text-independent/profiles/${safeSegment(profileId)}`,
         {
           params: { 'api-version': SPEAKER_RECOGNITION_API_VERSION },
           headers: this.headers
@@ -479,12 +521,13 @@ export class SpeakerRecognitionClient {
 
   async getProfile(profileType: 'verification' | 'identification', profileId: string) {
     let axios = createAxios({
-      baseURL: this.cognitiveBaseUrl
+      baseURL: this.cognitiveBaseUrl,
+      allowAbsoluteUrls: false
     });
 
     try {
       let response = await axios.get(
-        `/speaker-recognition/${profileType}/text-independent/profiles/${profileId}`,
+        `/speaker-recognition/${safeSegment(profileType)}/text-independent/profiles/${safeSegment(profileId)}`,
         {
           params: { 'api-version': SPEAKER_RECOGNITION_API_VERSION },
           headers: this.headers
@@ -499,12 +542,13 @@ export class SpeakerRecognitionClient {
 
   async listProfiles(profileType: 'verification' | 'identification') {
     let axios = createAxios({
-      baseURL: this.cognitiveBaseUrl
+      baseURL: this.cognitiveBaseUrl,
+      allowAbsoluteUrls: false
     });
 
     try {
       let response = await axios.get(
-        `/speaker-recognition/${profileType}/text-independent/profiles`,
+        `/speaker-recognition/${safeSegment(profileType)}/text-independent/profiles`,
         {
           params: { 'api-version': SPEAKER_RECOGNITION_API_VERSION },
           headers: this.headers
@@ -523,12 +567,13 @@ export class SpeakerRecognitionClient {
     audioData: string
   ) {
     let axios = createAxios({
-      baseURL: this.cognitiveBaseUrl
+      baseURL: this.cognitiveBaseUrl,
+      allowAbsoluteUrls: false
     });
 
     try {
       let response = await axios.post(
-        `/speaker-recognition/${profileType}/text-independent/profiles/${profileId}/enrollments`,
+        `/speaker-recognition/${safeSegment(profileType)}/text-independent/profiles/${safeSegment(profileId)}/enrollments`,
         decodeBase64Content(audioData, 'audioBase64'),
         {
           params: { 'api-version': SPEAKER_RECOGNITION_API_VERSION },
@@ -547,12 +592,13 @@ export class SpeakerRecognitionClient {
 
   async verifySpeaker(profileId: string, audioData: string) {
     let axios = createAxios({
-      baseURL: this.cognitiveBaseUrl
+      baseURL: this.cognitiveBaseUrl,
+      allowAbsoluteUrls: false
     });
 
     try {
       let response = await axios.post(
-        `/speaker-recognition/verification/text-independent/profiles/${profileId}:verify`,
+        `/speaker-recognition/verification/text-independent/profiles/${safeSegment(profileId)}:verify`,
         decodeBase64Content(audioData, 'audioBase64'),
         {
           params: { 'api-version': SPEAKER_RECOGNITION_API_VERSION },
@@ -571,7 +617,8 @@ export class SpeakerRecognitionClient {
 
   async identifySpeaker(profileIds: string[], audioData: string) {
     let axios = createAxios({
-      baseURL: this.cognitiveBaseUrl
+      baseURL: this.cognitiveBaseUrl,
+      allowAbsoluteUrls: false
     });
 
     try {

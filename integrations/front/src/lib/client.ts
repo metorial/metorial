@@ -1,5 +1,6 @@
 import { createAxios } from 'slates';
 import { frontApiError } from './errors';
+import { normalizeFrontPageToken } from './pagination';
 import type {
   FrontAccount,
   FrontAnalyticsExport,
@@ -23,6 +24,9 @@ import type {
   FrontTeam,
   FrontTeammate
 } from './types';
+
+let withPageToken = <T extends { page_token?: string }>(params: T | undefined) =>
+  params && { ...params, page_token: normalizeFrontPageToken(params.page_token) };
 
 export class Client {
   private axios;
@@ -57,7 +61,7 @@ export class Client {
     sort_by?: string;
     sort_order?: string;
   }): Promise<FrontPaginatedResponse<FrontConversation>> {
-    let response = await this.axios.get('/conversations', { params });
+    let response = await this.axios.get('/conversations', { params: withPageToken(params) });
     return response.data;
   }
 
@@ -69,7 +73,7 @@ export class Client {
     }
   ): Promise<FrontPaginatedResponse<FrontConversation>> {
     let response = await this.axios.get('/conversations/search', {
-      params: { ...params, q: query }
+      params: { ...withPageToken(params), q: query }
     });
     return response.data;
   }
@@ -115,7 +119,7 @@ export class Client {
     }
   ): Promise<FrontPaginatedResponse<FrontMessage>> {
     let response = await this.axios.get(`/conversations/${conversationId}/messages`, {
-      params
+      params: withPageToken(params)
     });
     return response.data;
   }
@@ -127,7 +131,9 @@ export class Client {
       limit?: number;
     }
   ): Promise<FrontPaginatedResponse<FrontEvent>> {
-    let response = await this.axios.get(`/conversations/${conversationId}/events`, { params });
+    let response = await this.axios.get(`/conversations/${conversationId}/events`, {
+      params: withPageToken(params)
+    });
     return response.data;
   }
 
@@ -284,7 +290,7 @@ export class Client {
     sort_by?: string;
     sort_order?: string;
   }): Promise<FrontPaginatedResponse<FrontContact>> {
-    let response = await this.axios.get('/contacts', { params });
+    let response = await this.axios.get('/contacts', { params: withPageToken(params) });
     return response.data;
   }
 
@@ -346,7 +352,9 @@ export class Client {
       limit?: number;
     }
   ): Promise<FrontPaginatedResponse<FrontConversation>> {
-    let response = await this.axios.get(`/contacts/${contactId}/conversations`, { params });
+    let response = await this.axios.get(`/contacts/${contactId}/conversations`, {
+      params: withPageToken(params)
+    });
     return response.data;
   }
 
@@ -366,7 +374,7 @@ export class Client {
     sort_by?: string;
     sort_order?: string;
   }): Promise<FrontPaginatedResponse<FrontAccount>> {
-    let response = await this.axios.get('/accounts', { params });
+    let response = await this.axios.get('/accounts', { params: withPageToken(params) });
     return response.data;
   }
 
@@ -411,7 +419,9 @@ export class Client {
       limit?: number;
     }
   ): Promise<FrontPaginatedResponse<FrontContact>> {
-    let response = await this.axios.get(`/accounts/${accountId}/contacts`, { params });
+    let response = await this.axios.get(`/accounts/${accountId}/contacts`, {
+      params: withPageToken(params)
+    });
     return response.data;
   }
 
@@ -431,7 +441,7 @@ export class Client {
     page_token?: string;
     limit?: number;
   }): Promise<FrontPaginatedResponse<FrontTag>> {
-    let response = await this.axios.get('/tags', { params });
+    let response = await this.axios.get('/tags', { params: withPageToken(params) });
     return response.data;
   }
 
@@ -472,7 +482,9 @@ export class Client {
       limit?: number;
     }
   ): Promise<FrontPaginatedResponse<FrontTag>> {
-    let response = await this.axios.get(`/tags/${tagId}/children`, { params });
+    let response = await this.axios.get(`/tags/${tagId}/children`, {
+      params: withPageToken(params)
+    });
     return response.data;
   }
 
@@ -496,7 +508,9 @@ export class Client {
       limit?: number;
     }
   ): Promise<FrontPaginatedResponse<FrontConversation>> {
-    let response = await this.axios.get(`/tags/${tagId}/conversations`, { params });
+    let response = await this.axios.get(`/tags/${tagId}/conversations`, {
+      params: withPageToken(params)
+    });
     return response.data;
   }
 
@@ -506,7 +520,7 @@ export class Client {
     page_token?: string;
     limit?: number;
   }): Promise<FrontPaginatedResponse<FrontInbox>> {
-    let response = await this.axios.get('/inboxes', { params });
+    let response = await this.axios.get('/inboxes', { params: withPageToken(params) });
     return response.data;
   }
 
@@ -533,7 +547,9 @@ export class Client {
       limit?: number;
     }
   ): Promise<FrontPaginatedResponse<FrontConversation>> {
-    let response = await this.axios.get(`/inboxes/${inboxId}/conversations`, { params });
+    let response = await this.axios.get(`/inboxes/${inboxId}/conversations`, {
+      params: withPageToken(params)
+    });
     return response.data;
   }
 
@@ -567,7 +583,7 @@ export class Client {
     page_token?: string;
     limit?: number;
   }): Promise<FrontPaginatedResponse<FrontTeammate>> {
-    let response = await this.axios.get('/teammates', { params });
+    let response = await this.axios.get('/teammates', { params: withPageToken(params) });
     return response.data;
   }
 
@@ -596,7 +612,9 @@ export class Client {
       limit?: number;
     }
   ): Promise<FrontPaginatedResponse<FrontConversation>> {
-    let response = await this.axios.get(`/teammates/${teammateId}/conversations`, { params });
+    let response = await this.axios.get(`/teammates/${teammateId}/conversations`, {
+      params: withPageToken(params)
+    });
     return response.data;
   }
 
@@ -661,7 +679,7 @@ export class Client {
     page_token?: string;
     limit?: number;
   }): Promise<FrontPaginatedResponse<FrontLink>> {
-    let response = await this.axios.get('/links', { params });
+    let response = await this.axios.get('/links', { params: withPageToken(params) });
     return response.data;
   }
 
@@ -697,7 +715,9 @@ export class Client {
     page_token?: string;
     limit?: number;
   }): Promise<FrontPaginatedResponse<FrontMessageTemplate>> {
-    let response = await this.axios.get('/message_templates', { params });
+    let response = await this.axios.get('/message_templates', {
+      params: withPageToken(params)
+    });
     return response.data;
   }
 
@@ -806,7 +826,9 @@ export class Client {
       limit?: number;
     }
   ): Promise<FrontPaginatedResponse<FrontKnowledgeBaseArticle>> {
-    let response = await this.axios.get(`/knowledge_bases/${kbId}/articles`, { params });
+    let response = await this.axios.get(`/knowledge_bases/${kbId}/articles`, {
+      params: withPageToken(params)
+    });
     return response.data;
   }
 
@@ -817,7 +839,7 @@ export class Client {
     page_token?: string;
     limit?: number;
   }): Promise<FrontPaginatedResponse<FrontEvent>> {
-    let response = await this.axios.get('/events', { params });
+    let response = await this.axios.get('/events', { params: withPageToken(params) });
     return response.data;
   }
 

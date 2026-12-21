@@ -1,6 +1,6 @@
 import { SlateTool } from 'slates';
 import { z } from 'zod';
-import { BraintreeGraphQLClient, BraintreeRestClient } from '../lib/client';
+import { BraintreeGraphQLClient, BraintreeRestClient, safeSegment } from '../lib/client';
 import { VAULT_PAYMENT_METHOD } from '../lib/graphql-queries';
 import { parseXml } from '../lib/xml';
 import { spec } from '../spec';
@@ -133,7 +133,9 @@ export let findPaymentMethod = SlateTool.create(spec, {
       environment: ctx.config.environment
     });
 
-    let xml = await rest.get(`/payment_methods/any/${ctx.input.paymentMethodToken}`);
+    let xml = await rest.get(
+      `/payment_methods/any/${safeSegment(ctx.input.paymentMethodToken)}`
+    );
     let parsed = parseXml(xml);
 
     // Could be credit-card, paypal-account, etc.
@@ -198,7 +200,7 @@ export let deletePaymentMethod = SlateTool.create(spec, {
       environment: ctx.config.environment
     });
 
-    await rest.delete(`/payment_methods/any/${ctx.input.paymentMethodToken}`);
+    await rest.delete(`/payment_methods/any/${safeSegment(ctx.input.paymentMethodToken)}`);
 
     return {
       output: {

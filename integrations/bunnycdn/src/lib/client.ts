@@ -373,12 +373,15 @@ export class StorageClient {
 
   async listFiles(storageZoneName: string, path: string = '/') {
     let url = this.getFileUrl(storageZoneName, path);
-    let response = await this.axios.get(url.endsWith('/') ? url : `${url}/`);
+    let response = await this.axios.get(url.endsWith('/') ? url : `${url}/`, {
+      allowAbsoluteUrls: true
+    });
     return response.data.map((file: Record<string, any>) => mapBunnyObject(file));
   }
 
   async uploadFile(storageZoneName: string, filePath: string, content: string | Buffer) {
     let response = await this.axios.put(this.getFileUrl(storageZoneName, filePath), content, {
+      allowAbsoluteUrls: true,
       headers: { 'Content-Type': 'application/octet-stream' }
     });
     return response.data;
@@ -386,13 +389,16 @@ export class StorageClient {
 
   async downloadFile(storageZoneName: string, filePath: string) {
     let response = await this.axios.get(this.getFileUrl(storageZoneName, filePath), {
+      allowAbsoluteUrls: true,
       responseType: 'text'
     });
     return response.data;
   }
 
   async deleteFile(storageZoneName: string, filePath: string) {
-    let response = await this.axios.delete(this.getFileUrl(storageZoneName, filePath));
+    let response = await this.axios.delete(this.getFileUrl(storageZoneName, filePath), {
+      allowAbsoluteUrls: true
+    });
     return response.data;
   }
 }

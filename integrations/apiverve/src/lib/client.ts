@@ -114,7 +114,7 @@ export class Client {
     let result: unknown;
     try {
       let response = await this.axios.request<unknown>({
-        url: url.toString(),
+        url: url.pathname.slice('/v1/'.length) + url.search,
         method,
         ...(method === 'GET' ? { params } : { data: params })
       });

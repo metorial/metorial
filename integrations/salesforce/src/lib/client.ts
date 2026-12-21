@@ -1,5 +1,10 @@
 import { createAxios } from 'slates';
-import { flattenSalesforceErrorResponse, salesforceApiError } from './errors';
+import { normalizeSalesforceInstanceUrl } from '../config';
+import {
+  flattenSalesforceErrorResponse,
+  salesforceApiError,
+  salesforceServiceError
+} from './errors';
 
 export interface SalesforceClientConfig {
   instanceUrl: string;
@@ -12,13 +17,64 @@ let errorMapping = {
     flattenSalesforceErrorResponse(response.data, response.status)
 };
 
-export let createSalesforceClient = (config: SalesforceClientConfig) => {
+export let encodePathSegment = (value: string, label = 'path segment') => {
+  if (
+    typeof value !== 'string' ||
+    !value ||
+    value === '.' ||
+    value === '..' ||
+    /[/\\?#]/.test(value)
+  ) {
+    throw salesforceServiceError(`Invalid ${label}.`);
+  }
+  return encodeURIComponent(value);
+};
+
+export let assertSalesforceId = (value: string, label = 'id') => {
+  if (typeof value !== 'string' || !/^[A-Za-z0-9_-]+$/.test(value)) {
+    throw salesforceServiceError(`Invalid ${label}.`);
+  }
+  return value;
+};
+
+let nextRecordsPathPattern = /^\/services\/data\/v\d+\.\d+\/query(?:All)?\/[A-Za-z0-9_-]+$/;
+
+export let resolveNextRecordsUrl = (instanceUrl: string, nextRecordsUrl: string) => {
+  let base = new URL(instanceUrl);
+  let parsed: URL;
+  try {
+    parsed = new URL(nextRecordsUrl, base);
+  } catch {
+    throw salesforceServiceError('nextRecordsUrl is not a valid URL.');
+  }
+
+  if (
+    parsed.origin !== base.origin ||
+    parsed.username ||
+    parsed.password ||
+    parsed.hash ||
+    !nextRecordsPathPattern.test(parsed.pathname)
+  ) {
+    throw salesforceServiceError(
+      'nextRecordsUrl must be a Salesforce query locator path such as /services/data/v60.0/query/01g...-2000.'
+    );
+  }
+
+  return parsed.pathname + parsed.search;
+};
+
+export let createSalesforceClient = (clientConfig: SalesforceClientConfig) => {
+  let config = {
+    ...clientConfig,
+    instanceUrl: normalizeSalesforceInstanceUrl(clientConfig.instanceUrl)
+  };
   let http = createAxios({
     baseURL: `${config.instanceUrl}/services/data/${config.apiVersion}`,
     headers: {
       Authorization: `Bearer ${config.token}`,
       'Content-Type': 'application/json'
     },
+    allowAbsoluteUrls: false,
     errorMapping
   });
 
@@ -28,6 +84,7 @@ export let createSalesforceClient = (config: SalesforceClientConfig) => {
       Authorization: `Bearer ${config.token}`,
       'Content-Type': 'application/json'
     },
+    allowAbsoluteUrls: false,
     errorMapping
   });
 
@@ -50,22 +107,33 @@ export let createSalesforceClient = (config: SalesforceClientConfig) => {
       if (fields && fields.length > 0) {
         params.fields = fields.join(',');
       }
-      let response = await http.get(`/sobjects/${objectType}/${recordId}`, { params });
+      let response = await http.get(
+        `/sobjects/${encodePathSegment(objectType, 'objectType')}/${encodePathSegment(recordId, 'recordId')}`,
+        { params }
+      );
       return response.data;
     },
 
     createRecord: async (objectType: string, data: Record<string, any>) => {
-      let response = await http.post(`/sobjects/${objectType}`, data);
+      let response = await http.post(
+        `/sobjects/${encodePathSegment(objectType, 'objectType')}`,
+        data
+      );
       return response.data;
     },
 
     updateRecord: async (objectType: string, recordId: string, data: Record<string, any>) => {
-      await http.patch(`/sobjects/${objectType}/${recordId}`, data);
+      await http.patch(
+        `/sobjects/${encodePathSegment(objectType, 'objectType')}/${encodePathSegment(recordId, 'recordId')}`,
+        data
+      );
       return { recordId, success: true };
     },
 
     deleteRecord: async (objectType: string, recordId: string) => {
-      await http.delete(`/sobjects/${objectType}/${recordId}`);
+      await http.delete(
+        `/sobjects/${encodePathSegment(objectType, 'objectType')}/${encodePathSegment(recordId, 'recordId')}`
+      );
       return { recordId, success: true };
     },
 
@@ -76,7 +144,7 @@ export let createSalesforceClient = (config: SalesforceClientConfig) => {
       data: Record<string, any>
     ) => {
       let response = await http.patch(
-        `/sobjects/${objectType}/${externalIdField}/${externalIdValue}`,
+        `/sobjects/${encodePathSegment(objectType, 'objectType')}/${encodePathSegment(externalIdField, 'externalIdField')}/${encodePathSegment(externalIdValue, 'externalIdValue')}`,
         data
       );
       return response.data || { success: true };
@@ -85,7 +153,9 @@ export let createSalesforceClient = (config: SalesforceClientConfig) => {
     // --- Describe ---
 
     describeObject: async (objectType: string) => {
-      let response = await http.get(`/sobjects/${objectType}/describe`);
+      let response = await http.get(
+        `/sobjects/${encodePathSegment(objectType, 'objectType')}/describe`
+      );
       return response.data;
     },
 
@@ -102,7 +172,9 @@ export let createSalesforceClient = (config: SalesforceClientConfig) => {
     },
 
     queryMore: async (nextRecordsUrl: string) => {
-      let response = await rawHttp.get(nextRecordsUrl);
+      let response = await rawHttp.get(
+        resolveNextRecordsUrl(config.instanceUrl, nextRecordsUrl)
+      );
       return response.data;
     },
 
@@ -124,7 +196,10 @@ export let createSalesforceClient = (config: SalesforceClientConfig) => {
     },
 
     compositeTree: async (objectType: string, records: any[]) => {
-      let response = await http.post(`/composite/tree/${objectType}`, { records });
+      let response = await http.post(
+        `/composite/tree/${encodePathSegment(objectType, 'objectType')}`,
+        { records }
+      );
       return response.data;
     },
 
@@ -132,9 +207,12 @@ export let createSalesforceClient = (config: SalesforceClientConfig) => {
       if (method === 'GET') {
         let ids = records.map(r => r.id || r.Id).join(',');
         let objectType = records[0]?.attributes?.type;
-        let response = await http.get(`/composite/sobjects/${objectType}`, {
-          params: { ids }
-        });
+        let response = await http.get(
+          `/composite/sobjects/${encodePathSegment(objectType, 'objectType')}`,
+          {
+            params: { ids }
+          }
+        );
         return response.data;
       }
 
@@ -170,24 +248,28 @@ export let createSalesforceClient = (config: SalesforceClientConfig) => {
     },
 
     uploadBulkJobData: async (jobId: string, csvData: string) => {
-      await http.put(`/jobs/ingest/${jobId}/batches`, csvData, {
+      await http.put(`/jobs/ingest/${encodePathSegment(jobId, 'jobId')}/batches`, csvData, {
         headers: { 'Content-Type': 'text/csv' }
       });
       return { success: true };
     },
 
     closeBulkJob: async (jobId: string) => {
-      let response = await http.patch(`/jobs/ingest/${jobId}`, { state: 'UploadComplete' });
+      let response = await http.patch(`/jobs/ingest/${encodePathSegment(jobId, 'jobId')}`, {
+        state: 'UploadComplete'
+      });
       return response.data;
     },
 
     abortBulkJob: async (jobId: string) => {
-      let response = await http.patch(`/jobs/ingest/${jobId}`, { state: 'Aborted' });
+      let response = await http.patch(`/jobs/ingest/${encodePathSegment(jobId, 'jobId')}`, {
+        state: 'Aborted'
+      });
       return response.data;
     },
 
     getBulkJobStatus: async (jobId: string) => {
-      let response = await http.get(`/jobs/ingest/${jobId}`);
+      let response = await http.get(`/jobs/ingest/${encodePathSegment(jobId, 'jobId')}`);
       return response.data;
     },
 
@@ -195,9 +277,12 @@ export let createSalesforceClient = (config: SalesforceClientConfig) => {
       jobId: string,
       resultType: 'successfulResults' | 'failedResults' | 'unprocessedrecords'
     ) => {
-      let response = await http.get(`/jobs/ingest/${jobId}/${resultType}`, {
-        headers: { Accept: 'text/csv' }
-      });
+      let response = await http.get(
+        `/jobs/ingest/${encodePathSegment(jobId, 'jobId')}/${resultType}`,
+        {
+          headers: { Accept: 'text/csv' }
+        }
+      );
       return response.data;
     },
 
@@ -210,7 +295,7 @@ export let createSalesforceClient = (config: SalesforceClientConfig) => {
     },
 
     getBulkQueryJobStatus: async (jobId: string) => {
-      let response = await http.get(`/jobs/query/${jobId}`);
+      let response = await http.get(`/jobs/query/${encodePathSegment(jobId, 'jobId')}`);
       return response.data;
     },
 
@@ -218,10 +303,13 @@ export let createSalesforceClient = (config: SalesforceClientConfig) => {
       let params: Record<string, any> = {};
       if (locator) params.locator = locator;
       if (maxRecords) params.maxRecords = maxRecords;
-      let response = await http.get(`/jobs/query/${jobId}/results`, {
-        params,
-        headers: { Accept: 'text/csv' }
-      });
+      let response = await http.get(
+        `/jobs/query/${encodePathSegment(jobId, 'jobId')}/results`,
+        {
+          params,
+          headers: { Accept: 'text/csv' }
+        }
+      );
       return {
         data: response.data,
         locator: response.headers?.['sforce-locator'],
@@ -233,19 +321,27 @@ export let createSalesforceClient = (config: SalesforceClientConfig) => {
 
     runReport: async (reportId: string, metadata?: any) => {
       if (metadata) {
-        let response = await http.post(`/analytics/reports/${reportId}`, {
-          reportMetadata: metadata
-        });
+        let response = await http.post(
+          `/analytics/reports/${encodePathSegment(reportId, 'reportId')}`,
+          {
+            reportMetadata: metadata
+          }
+        );
         return response.data;
       }
-      let response = await http.get(`/analytics/reports/${reportId}`, {
-        params: { includeDetails: true }
-      });
+      let response = await http.get(
+        `/analytics/reports/${encodePathSegment(reportId, 'reportId')}`,
+        {
+          params: { includeDetails: true }
+        }
+      );
       return response.data;
     },
 
     getReportMetadata: async (reportId: string) => {
-      let response = await http.get(`/analytics/reports/${reportId}/describe`);
+      let response = await http.get(
+        `/analytics/reports/${encodePathSegment(reportId, 'reportId')}/describe`
+      );
       return response.data;
     },
 
@@ -260,7 +356,9 @@ export let createSalesforceClient = (config: SalesforceClientConfig) => {
     },
 
     getDashboard: async (dashboardId: string) => {
-      let response = await http.get(`/analytics/dashboards/${dashboardId}`);
+      let response = await http.get(
+        `/analytics/dashboards/${encodePathSegment(dashboardId, 'dashboardId')}`
+      );
       return response.data;
     },
 
@@ -283,16 +381,22 @@ export let createSalesforceClient = (config: SalesforceClientConfig) => {
     // --- Updated/Deleted Records ---
 
     getUpdatedRecords: async (objectType: string, start: string, end: string) => {
-      let response = await http.get(`/sobjects/${objectType}/updated`, {
-        params: { start, end }
-      });
+      let response = await http.get(
+        `/sobjects/${encodePathSegment(objectType, 'objectType')}/updated`,
+        {
+          params: { start, end }
+        }
+      );
       return response.data;
     },
 
     getDeletedRecords: async (objectType: string, start: string, end: string) => {
-      let response = await http.get(`/sobjects/${objectType}/deleted`, {
-        params: { start, end }
-      });
+      let response = await http.get(
+        `/sobjects/${encodePathSegment(objectType, 'objectType')}/deleted`,
+        {
+          params: { start, end }
+        }
+      );
       return response.data;
     },
 
@@ -309,20 +413,20 @@ export let createSalesforceClient = (config: SalesforceClientConfig) => {
     // --- Files / Content ---
 
     getContentDocumentLink: async (recordId: string) => {
-      let soql = `SELECT ContentDocumentId, LinkedEntityId FROM ContentDocumentLink WHERE LinkedEntityId = '${recordId}'`;
+      let soql = `SELECT ContentDocumentId, LinkedEntityId FROM ContentDocumentLink WHERE LinkedEntityId = '${assertSalesforceId(recordId, 'recordId')}'`;
       let response = await http.get('/query', { params: { q: soql } });
       return response.data;
     },
 
     getContentVersion: async (contentDocumentId: string) => {
-      let soql = `SELECT Id, Title, FileType, ContentSize, VersionData, PathOnClient FROM ContentVersion WHERE ContentDocumentId = '${contentDocumentId}' AND IsLatest = true`;
+      let soql = `SELECT Id, Title, FileType, ContentSize, VersionData, PathOnClient FROM ContentVersion WHERE ContentDocumentId = '${assertSalesforceId(contentDocumentId, 'contentDocumentId')}' AND IsLatest = true`;
       let response = await http.get('/query', { params: { q: soql } });
       return response.data;
     },
 
     downloadFile: async (contentVersionId: string) => {
       let response = await http.get(
-        `/sobjects/ContentVersion/${contentVersionId}/VersionData`,
+        `/sobjects/ContentVersion/${encodePathSegment(contentVersionId, 'contentVersionId')}/VersionData`,
         {
           responseType: 'arraybuffer'
         }
@@ -361,10 +465,10 @@ export let createSalesforceClient = (config: SalesforceClientConfig) => {
         'landing',
         'pending-review'
       ]);
-      let encodedFeedType = encodeURIComponent(feedType);
+      let encodedFeedType = encodePathSegment(feedType, 'feedType');
       let path =
         subjectId || !feedTypesWithoutSubject.has(feedType)
-          ? `/chatter/feeds/${encodedFeedType}/${encodeURIComponent(subjectId ?? 'me')}/feed-elements`
+          ? `/chatter/feeds/${encodedFeedType}/${encodePathSegment(subjectId ?? 'me', 'subjectId')}/feed-elements`
           : `/chatter/feeds/${encodedFeedType}/feed-elements`;
       let response = await rawHttp.get(`/services/data/${config.apiVersion}${path}`);
       return response.data;

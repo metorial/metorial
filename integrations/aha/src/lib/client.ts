@@ -39,6 +39,16 @@ let normalizeAhaResponse = (value: unknown): unknown => {
   return record;
 };
 
+let safeSegment = (value: string | number) => {
+  let segment = String(value);
+  if (!segment || segment === '.' || segment === '..' || /[/\\]/.test(segment)) {
+    throw createApiServiceError('Invalid identifier supplied for Aha! request path.', {
+      reason: 'aha_invalid_path_segment'
+    });
+  }
+  return encodeURIComponent(segment);
+};
+
 export class AhaClient {
   private axios: ReturnType<typeof createAuthenticatedAxios>;
 
@@ -67,6 +77,7 @@ export class AhaClient {
     subdomain = AhaClient.resolveSubdomain(subdomain);
     this.axios = createAuthenticatedAxios({
       baseURL: `https://${subdomain}.aha.io/api/v1`,
+      allowAbsoluteUrls: false,
       authHeader: { value: `Bearer ${token}` },
       headers: { Accept: 'application/json' },
       errorAdapter: error =>
@@ -94,7 +105,7 @@ export class AhaClient {
   }
 
   async getProduct(productId: string): Promise<AhaProduct> {
-    let response = await this.axios.get(`/products/${productId}`);
+    let response = await this.axios.get(`/products/${safeSegment(productId)}`);
     let data = response.data as { product: AhaProduct };
     return data.product;
   }
@@ -127,7 +138,7 @@ export class AhaClient {
     if (updates.name !== undefined) body.product.name = updates.name;
     if (updates.description !== undefined) body.product.description = updates.description;
 
-    let response = await this.axios.put(`/products/${productId}`, body);
+    let response = await this.axios.put(`/products/${safeSegment(productId)}`, body);
     let data = response.data as { product: AhaProduct };
     return data.product;
   }
@@ -142,13 +153,15 @@ export class AhaClient {
     if (params?.page) query.page = params.page;
     if (params?.perPage) query.per_page = params.perPage;
 
-    let response = await this.axios.get(`/products/${productId}/releases`, { params: query });
+    let response = await this.axios.get(`/products/${safeSegment(productId)}/releases`, {
+      params: query
+    });
     let data = response.data as { releases: AhaRelease[]; pagination: AhaPagination };
     return data;
   }
 
   async getRelease(releaseId: string): Promise<AhaRelease> {
-    let response = await this.axios.get(`/releases/${releaseId}`);
+    let response = await this.axios.get(`/releases/${safeSegment(releaseId)}`);
     let data = response.data as { release: AhaRelease };
     return data.release;
   }
@@ -173,7 +186,7 @@ export class AhaClient {
     if (release.description) body.release.theme = release.description;
     if (release.parkingLot !== undefined) body.release.parking_lot = release.parkingLot;
 
-    let response = await this.axios.post(`/products/${productId}/releases`, body);
+    let response = await this.axios.post(`/products/${safeSegment(productId)}/releases`, body);
     let data = response.data as { release: AhaRelease };
     return data.release;
   }
@@ -195,13 +208,13 @@ export class AhaClient {
     if (updates.description !== undefined) body.release.theme = updates.description;
     if (updates.parkingLot !== undefined) body.release.parking_lot = updates.parkingLot;
 
-    let response = await this.axios.put(`/releases/${releaseId}`, body);
+    let response = await this.axios.put(`/releases/${safeSegment(releaseId)}`, body);
     let data = response.data as { release: AhaRelease };
     return data.release;
   }
 
   async deleteRelease(releaseId: string): Promise<void> {
-    await this.axios.delete(`/releases/${releaseId}`);
+    await this.axios.delete(`/releases/${safeSegment(releaseId)}`);
   }
 
   // ─── Features ──────────────────────────────────────────────────
@@ -224,9 +237,9 @@ export class AhaClient {
     if (params?.assignedToUser) query.assigned_to_user = params.assignedToUser;
 
     let path = '/features';
-    if (params?.productId) path = `/products/${params.productId}/features`;
-    else if (params?.releaseId) path = `/releases/${params.releaseId}/features`;
-    else if (params?.epicId) path = `/epics/${params.epicId}/features`;
+    if (params?.productId) path = `/products/${safeSegment(params.productId)}/features`;
+    else if (params?.releaseId) path = `/releases/${safeSegment(params.releaseId)}/features`;
+    else if (params?.epicId) path = `/epics/${safeSegment(params.epicId)}/features`;
 
     let response = await this.axios.get(path, { params: query });
     let data = response.data as { features: AhaFeature[]; pagination: AhaPagination };
@@ -234,7 +247,7 @@ export class AhaClient {
   }
 
   async getFeature(featureId: string): Promise<AhaFeature> {
-    let response = await this.axios.get(`/features/${featureId}`);
+    let response = await this.axios.get(`/features/${safeSegment(featureId)}`);
     let data = response.data as { feature: AhaFeature };
     return data.feature;
   }
@@ -263,7 +276,7 @@ export class AhaClient {
     if (feature.dueDate) body.feature.due_date = feature.dueDate;
     if (feature.workflowStatus) body.feature.workflow_status = feature.workflowStatus;
 
-    let response = await this.axios.post(`/releases/${releaseId}/features`, body);
+    let response = await this.axios.post(`/releases/${safeSegment(releaseId)}/features`, body);
     let data = response.data as { feature: AhaFeature };
     return data.feature;
   }
@@ -291,13 +304,13 @@ export class AhaClient {
     if (updates.workflowStatus !== undefined)
       body.feature.workflow_status = updates.workflowStatus;
 
-    let response = await this.axios.put(`/features/${featureId}`, body);
+    let response = await this.axios.put(`/features/${safeSegment(featureId)}`, body);
     let data = response.data as { feature: AhaFeature };
     return data.feature;
   }
 
   async deleteFeature(featureId: string): Promise<void> {
-    await this.axios.delete(`/features/${featureId}`);
+    await this.axios.delete(`/features/${safeSegment(featureId)}`);
   }
 
   // ─── Epics ─────────────────────────────────────────────────────
@@ -315,8 +328,8 @@ export class AhaClient {
     if (params?.updatedSince) query.updated_since = params.updatedSince;
 
     let path = '/epics';
-    if (params?.productId) path = `/products/${params.productId}/epics`;
-    else if (params?.releaseId) path = `/releases/${params.releaseId}/epics`;
+    if (params?.productId) path = `/products/${safeSegment(params.productId)}/epics`;
+    else if (params?.releaseId) path = `/releases/${safeSegment(params.releaseId)}/epics`;
 
     let response = await this.axios.get(path, { params: query });
     let data = response.data as { epics: AhaEpic[]; pagination: AhaPagination };
@@ -324,7 +337,7 @@ export class AhaClient {
   }
 
   async getEpic(epicId: string): Promise<AhaEpic> {
-    let response = await this.axios.get(`/epics/${epicId}`);
+    let response = await this.axios.get(`/epics/${safeSegment(epicId)}`);
     let data = response.data as { epic: AhaEpic };
     return data.epic;
   }
@@ -349,7 +362,7 @@ export class AhaClient {
     if (epic.tags) body.epic.tags = epic.tags.join(',');
     if (epic.workflowStatus) body.epic.workflow_status = epic.workflowStatus;
 
-    let response = await this.axios.post(`/products/${productId}/epics`, body);
+    let response = await this.axios.post(`/products/${safeSegment(productId)}/epics`, body);
     let data = response.data as { epic: AhaEpic };
     return data.epic;
   }
@@ -373,13 +386,13 @@ export class AhaClient {
     if (updates.workflowStatus !== undefined)
       body.epic.workflow_status = updates.workflowStatus;
 
-    let response = await this.axios.put(`/epics/${epicId}`, body);
+    let response = await this.axios.put(`/epics/${safeSegment(epicId)}`, body);
     let data = response.data as { epic: AhaEpic };
     return data.epic;
   }
 
   async deleteEpic(epicId: string): Promise<void> {
-    await this.axios.delete(`/epics/${epicId}`);
+    await this.axios.delete(`/epics/${safeSegment(epicId)}`);
   }
 
   // ─── Ideas ─────────────────────────────────────────────────────
@@ -395,7 +408,9 @@ export class AhaClient {
     if (params?.perPage) query.per_page = params.perPage;
     if (params?.updatedSince) query.updated_since = params.updatedSince;
 
-    let path = params?.productId ? `/products/${params.productId}/ideas` : '/ideas';
+    let path = params?.productId
+      ? `/products/${safeSegment(params.productId)}/ideas`
+      : '/ideas';
 
     let response = await this.axios.get(path, { params: query });
     let data = response.data as { ideas: AhaIdea[]; pagination: AhaPagination };
@@ -403,7 +418,7 @@ export class AhaClient {
   }
 
   async getIdea(ideaId: string): Promise<AhaIdea> {
-    let response = await this.axios.get(`/ideas/${ideaId}`);
+    let response = await this.axios.get(`/ideas/${safeSegment(ideaId)}`);
     let data = response.data as { idea: AhaIdea };
     return data.idea;
   }
@@ -428,7 +443,7 @@ export class AhaClient {
     if (idea.workflowStatus) body.idea.workflow_status = idea.workflowStatus;
     if (idea.skipPortal) body.idea.skip_portal = true;
 
-    let response = await this.axios.post(`/products/${productId}/ideas`, body);
+    let response = await this.axios.post(`/products/${safeSegment(productId)}/ideas`, body);
     let data = response.data as { idea: AhaIdea };
     return data.idea;
   }
@@ -449,13 +464,13 @@ export class AhaClient {
     if (updates.workflowStatus !== undefined)
       body.idea.workflow_status = updates.workflowStatus;
 
-    let response = await this.axios.put(`/ideas/${ideaId}`, body);
+    let response = await this.axios.put(`/ideas/${safeSegment(ideaId)}`, body);
     let data = response.data as { idea: AhaIdea };
     return data.idea;
   }
 
   async deleteIdea(ideaId: string): Promise<void> {
-    await this.axios.delete(`/ideas/${ideaId}`);
+    await this.axios.delete(`/ideas/${safeSegment(ideaId)}`);
   }
 
   async searchIdeas(
@@ -467,7 +482,9 @@ export class AhaClient {
     if (params?.page) query.page = params.page;
     if (params?.perPage) query.per_page = params.perPage;
 
-    let response = await this.axios.get(`/products/${productId}/ideas`, { params: query });
+    let response = await this.axios.get(`/products/${safeSegment(productId)}/ideas`, {
+      params: query
+    });
     let data = response.data as { ideas: AhaIdea[]; pagination: AhaPagination };
     return data;
   }
@@ -485,7 +502,9 @@ export class AhaClient {
     if (params?.perPage) query.per_page = params.perPage;
     if (params?.updatedSince) query.updated_since = params.updatedSince;
 
-    let path = params?.productId ? `/products/${params.productId}/goals` : '/goals';
+    let path = params?.productId
+      ? `/products/${safeSegment(params.productId)}/goals`
+      : '/goals';
 
     let response = await this.axios.get(path, { params: query });
     let data = response.data as { goals: AhaGoal[]; pagination: AhaPagination };
@@ -493,7 +512,7 @@ export class AhaClient {
   }
 
   async getGoal(goalId: string): Promise<AhaGoal> {
-    let response = await this.axios.get(`/goals/${goalId}`);
+    let response = await this.axios.get(`/goals/${safeSegment(goalId)}`);
     let data = response.data as { goal: AhaGoal };
     return data.goal;
   }
@@ -512,7 +531,7 @@ export class AhaClient {
     };
     if (goal.description) body.goal.description = goal.description;
 
-    let response = await this.axios.post(`/products/${productId}/goals`, body);
+    let response = await this.axios.post(`/products/${safeSegment(productId)}/goals`, body);
     let data = response.data as { goal: AhaGoal };
     return data.goal;
   }
@@ -528,13 +547,13 @@ export class AhaClient {
     if (updates.name !== undefined) body.goal.name = updates.name;
     if (updates.description !== undefined) body.goal.description = updates.description;
 
-    let response = await this.axios.put(`/goals/${goalId}`, body);
+    let response = await this.axios.put(`/goals/${safeSegment(goalId)}`, body);
     let data = response.data as { goal: AhaGoal };
     return data.goal;
   }
 
   async deleteGoal(goalId: string): Promise<void> {
-    await this.axios.delete(`/goals/${goalId}`);
+    await this.axios.delete(`/goals/${safeSegment(goalId)}`);
   }
 
   // ─── Initiatives ───────────────────────────────────────────────
@@ -551,7 +570,7 @@ export class AhaClient {
     if (params?.updatedSince) query.updated_since = params.updatedSince;
 
     let path = params?.productId
-      ? `/products/${params.productId}/initiatives`
+      ? `/products/${safeSegment(params.productId)}/initiatives`
       : '/initiatives';
 
     let response = await this.axios.get(path, { params: query });
@@ -560,7 +579,7 @@ export class AhaClient {
   }
 
   async getInitiative(initiativeId: string): Promise<AhaInitiative> {
-    let response = await this.axios.get(`/initiatives/${initiativeId}`);
+    let response = await this.axios.get(`/initiatives/${safeSegment(initiativeId)}`);
     let data = response.data as { initiative: AhaInitiative };
     return data.initiative;
   }
@@ -579,7 +598,10 @@ export class AhaClient {
     };
     if (initiative.description) body.initiative.description = initiative.description;
 
-    let response = await this.axios.post(`/products/${productId}/initiatives`, body);
+    let response = await this.axios.post(
+      `/products/${safeSegment(productId)}/initiatives`,
+      body
+    );
     let data = response.data as { initiative: AhaInitiative };
     return data.initiative;
   }
@@ -595,13 +617,13 @@ export class AhaClient {
     if (updates.name !== undefined) body.initiative.name = updates.name;
     if (updates.description !== undefined) body.initiative.description = updates.description;
 
-    let response = await this.axios.put(`/initiatives/${initiativeId}`, body);
+    let response = await this.axios.put(`/initiatives/${safeSegment(initiativeId)}`, body);
     let data = response.data as { initiative: AhaInitiative };
     return data.initiative;
   }
 
   async deleteInitiative(initiativeId: string): Promise<void> {
-    await this.axios.delete(`/initiatives/${initiativeId}`);
+    await this.axios.delete(`/initiatives/${safeSegment(initiativeId)}`);
   }
 
   // ─── Comments ──────────────────────────────────────────────────
@@ -619,7 +641,7 @@ export class AhaClient {
     if (params?.perPage) query.per_page = params.perPage;
 
     let response = await this.axios.get(
-      `/${recordType === 'to_dos' ? 'tasks' : recordType}/${recordId}/comments`,
+      `/${safeSegment(recordType === 'to_dos' ? 'tasks' : recordType)}/${safeSegment(recordId)}/comments`,
       {
         params: query
       }
@@ -634,7 +656,7 @@ export class AhaClient {
     body: string
   ): Promise<AhaComment> {
     let response = await this.axios.post(
-      `/${recordType === 'to_dos' ? 'tasks' : recordType}/${recordId}/comments`,
+      `/${safeSegment(recordType === 'to_dos' ? 'tasks' : recordType)}/${safeSegment(recordId)}/comments`,
       {
         comment: { body }
       }
@@ -644,7 +666,7 @@ export class AhaClient {
   }
 
   async updateComment(commentId: string, body: string): Promise<AhaComment> {
-    let response = await this.axios.put(`/comments/${commentId}`, {
+    let response = await this.axios.put(`/comments/${safeSegment(commentId)}`, {
       comment: { body }
     });
     let data = response.data as { comment: AhaComment };
@@ -652,7 +674,7 @@ export class AhaClient {
   }
 
   async deleteComment(commentId: string): Promise<void> {
-    await this.axios.delete(`/comments/${commentId}`);
+    await this.axios.delete(`/comments/${safeSegment(commentId)}`);
   }
 
   // ─── Users ─────────────────────────────────────────────────────
@@ -673,7 +695,7 @@ export class AhaClient {
   }
 
   async getUser(userId: string): Promise<AhaUser> {
-    let response = await this.axios.get(`/users/${userId}`);
+    let response = await this.axios.get(`/users/${safeSegment(userId)}`);
     let data = response.data as { user: AhaUser };
     return data.user;
   }
@@ -692,9 +714,12 @@ export class AhaClient {
     if (params?.page) query.page = params.page;
     if (params?.perPage) query.per_page = params.perPage;
 
-    let response = await this.axios.get(`/${recordType}/${recordId}/tasks`, {
-      params: query
-    });
+    let response = await this.axios.get(
+      `/${safeSegment(recordType)}/${safeSegment(recordId)}/tasks`,
+      {
+        params: query
+      }
+    );
     let data = response.data as { tasks: AhaTodo[]; pagination: AhaPagination };
     return { todos: data.tasks, pagination: data.pagination };
   }
@@ -759,13 +784,13 @@ export class AhaClient {
     if (updates.completed !== undefined)
       body.task.status = updates.completed ? 'complete' : 'pending';
 
-    let response = await this.axios.put(`/tasks/${todoId}`, body);
+    let response = await this.axios.put(`/tasks/${safeSegment(todoId)}`, body);
     let data = response.data as { task: AhaTodo };
     return data.task;
   }
 
   async deleteTodo(todoId: string): Promise<void> {
-    await this.axios.delete(`/tasks/${todoId}`);
+    await this.axios.delete(`/tasks/${safeSegment(todoId)}`);
   }
 
   // ─── Me (Current User) ────────────────────────────────────────

@@ -88,7 +88,7 @@ export class RedditAdsClient {
       )
         invalid('nextUrl contains unsupported or credential-bearing query parameters.');
     }
-    return url.toString();
+    return path + url.search;
   }
   private async request(
     method: 'GET' | 'POST' | 'PATCH' | 'DELETE',

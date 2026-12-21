@@ -1,6 +1,7 @@
 import { SlateTool } from 'slates';
 import { z } from 'zod';
 import { Client } from '../lib/client';
+import { getFrontNextPageToken } from '../lib/pagination';
 import { spec } from '../spec';
 
 let linkOutputSchema = z.object({
@@ -48,7 +49,7 @@ export let listLinks = SlateTool.create(spec, {
     }));
 
     return {
-      output: { links, nextPageToken: result._pagination?.next || undefined },
+      output: { links, nextPageToken: getFrontNextPageToken(result._pagination) },
       message: `Found **${links.length}** links.`
     };
   });

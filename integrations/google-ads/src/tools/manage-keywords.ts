@@ -1,4 +1,4 @@
-import { SlateTool } from 'slates';
+import { createApiServiceError, SlateTool } from 'slates';
 import { z } from 'zod';
 import { createClient } from '../lib/helpers';
 import { googleAdsActionScopes } from '../scopes';
@@ -59,7 +59,8 @@ Keywords determine when ads are shown based on user search queries. Each keyword
     // Campaign-level negative keywords
     if (ctx.input.isNegative && ctx.input.campaignId) {
       if (operation === 'remove') {
-        if (!ctx.input.criterionId) throw new Error('criterionId required for remove');
+        if (!ctx.input.criterionId)
+          throw createApiServiceError('criterionId required for remove');
         let result = await client.mutateCampaignCriteria(cid, [
           {
             remove: `customers/${cid}/campaignCriteria/${ctx.input.campaignId}~${ctx.input.criterionId}`
@@ -94,7 +95,7 @@ Keywords determine when ads are shown based on user search queries. Each keyword
     // Ad group keywords
     if (operation === 'remove') {
       if (!ctx.input.adGroupId || !ctx.input.criterionId)
-        throw new Error('adGroupId and criterionId required for remove');
+        throw createApiServiceError('adGroupId and criterionId required for remove');
       let result = await client.mutateAdGroupCriteria(cid, [
         {
           remove: `customers/${cid}/adGroupCriteria/${ctx.input.adGroupId}~${ctx.input.criterionId}`
@@ -110,7 +111,8 @@ Keywords determine when ads are shown based on user search queries. Each keyword
     }
 
     if (operation === 'create') {
-      if (!ctx.input.adGroupId) throw new Error('adGroupId is required for create');
+      if (!ctx.input.adGroupId)
+        throw createApiServiceError('adGroupId is required for create');
       let criterionData: Record<string, any> = {
         adGroup: `customers/${cid}/adGroups/${ctx.input.adGroupId}`,
         status: ctx.input.status || 'ENABLED',
@@ -135,7 +137,7 @@ Keywords determine when ads are shown based on user search queries. Each keyword
 
     // Update
     if (!ctx.input.adGroupId || !ctx.input.criterionId)
-      throw new Error('adGroupId and criterionId required for update');
+      throw createApiServiceError('adGroupId and criterionId required for update');
     let resourceName = `customers/${cid}/adGroupCriteria/${ctx.input.adGroupId}~${ctx.input.criterionId}`;
     let updateData: Record<string, any> = { resourceName };
     let maskFields: string[] = [];

@@ -23,10 +23,6 @@ let readOnlyResourceActionSchema = z
   .describe('Operation variant. get requires recordId or alternateKey.');
 
 let queryFields = {
-  dataverseInstanceUrl: z
-    .string()
-    .optional()
-    .describe('Override Dataverse environment URL for this call.'),
   entitySetName: z
     .string()
     .optional()
@@ -490,12 +486,7 @@ let createResourceTool = (definition: ResourceDefinition) =>
         typeof input.entitySetName === 'string' && input.entitySetName
           ? input.entitySetName
           : definition.defaultEntitySetName;
-      let client = createProjectOperationsDataverseClient(ctx, {
-        dataverseInstanceUrl:
-          typeof input.dataverseInstanceUrl === 'string'
-            ? input.dataverseInstanceUrl
-            : undefined
-      });
+      let client = createProjectOperationsDataverseClient(ctx);
 
       if (action === 'list') {
         let filter = combineFilters([

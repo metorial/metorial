@@ -1,6 +1,6 @@
 import { SlateTool } from 'slates';
 import { z } from 'zod';
-import { PineconeDataPlaneClient } from '../lib/client';
+import { isValidPineconeHost, PineconeDataPlaneClient } from '../lib/client';
 import { spec } from '../spec';
 
 export let listVectorIdsTool = SlateTool.create(spec, {
@@ -17,7 +17,10 @@ export let listVectorIdsTool = SlateTool.create(spec, {
 })
   .input(
     z.object({
-      indexHost: z.string().describe('Host URL of the index'),
+      indexHost: z
+        .string()
+        .refine(isValidPineconeHost, 'indexHost must be an https *.pinecone.io host')
+        .describe('Host URL of the index'),
       namespace: z.string().optional().describe('Namespace to list vectors from'),
       prefix: z.string().optional().describe('Filter IDs by this prefix'),
       limit: z

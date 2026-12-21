@@ -21,14 +21,12 @@ export type ProjectOperationsInvocationContext = {
 };
 
 export let createProjectOperationsDataverseClient = (
-  ctx: ProjectOperationsInvocationContext,
-  input: { dataverseInstanceUrl?: string } = {}
-) => createDynamicsClient(ctx, input);
+  ctx: ProjectOperationsInvocationContext
+) => createDynamicsClient(ctx);
 
 export let createProjectOperationsFinOpsClient = (
   ctx: ProjectOperationsInvocationContext,
   input: {
-    finOpsBaseUrl?: string;
     legalEntityId?: string;
   } = {}
 ) => {
@@ -38,7 +36,7 @@ export let createProjectOperationsFinOpsClient = (
     );
   }
 
-  let baseUrl = input.finOpsBaseUrl ?? ctx.auth.finOpsBaseUrl ?? ctx.config.finOpsBaseUrl;
+  let baseUrl = ctx.auth.finOpsBaseUrl ?? ctx.config.finOpsBaseUrl;
   if (!baseUrl) {
     throw projectOperationsValidationError(
       'Finance handoff requires a Finance and Operations base URL.'

@@ -1,8 +1,25 @@
 import { createAxios } from '@slates/provider';
-import { withFirebaseApiError } from './errors';
+import { firebaseServiceError, withFirebaseApiError } from './errors';
+
+let hasControlChars = (value: string): boolean => {
+  for (let i = 0; i < value.length; i++) {
+    let code = value.charCodeAt(i);
+    if (code <= 0x1f || code === 0x7f) return true;
+  }
+  return false;
+};
+
+let safeSegment = (value: string, label: string): string => {
+  let text = String(value ?? '');
+  if (!text || text === '.' || text === '..' || /[/\\]/.test(text) || hasControlChars(text)) {
+    throw firebaseServiceError(`Invalid ${label}: must be a single valid path segment.`);
+  }
+  return encodeURIComponent(text);
+};
 
 let fcmAxios = createAxios({
-  baseURL: 'https://fcm.googleapis.com/v1'
+  baseURL: 'https://fcm.googleapis.com/v1',
+  allowAbsoluteUrls: false
 });
 
 export interface FcmNotification {
@@ -72,7 +89,7 @@ export class MessagingClient {
   ): Promise<{ messageId: string }> {
     let response = await withFirebaseApiError('Cloud Messaging send message', () =>
       fcmAxios.post(
-        `/projects/${this.projectId}/messages:send`,
+        `/projects/${safeSegment(this.projectId, 'projectId')}/messages:send`,
         {
           validate_only: params?.validateOnly,
           message
@@ -97,7 +114,8 @@ export class MessagingClient {
     errors: Array<{ index: number; reason: string }>;
   }> {
     let iidAxios = createAxios({
-      baseURL: 'https://iid.googleapis.com'
+      baseURL: 'https://iid.googleapis.com',
+      allowAbsoluteUrls: false
     });
 
     let response = await withFirebaseApiError('Cloud Messaging subscribe topic', () =>
@@ -142,7 +160,8 @@ export class MessagingClient {
     errors: Array<{ index: number; reason: string }>;
   }> {
     let iidAxios = createAxios({
-      baseURL: 'https://iid.googleapis.com'
+      baseURL: 'https://iid.googleapis.com',
+      allowAbsoluteUrls: false
     });
 
     let response = await withFirebaseApiError('Cloud Messaging unsubscribe topic', () =>

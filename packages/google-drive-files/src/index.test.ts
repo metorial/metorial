@@ -86,6 +86,7 @@ describe('listDriveFileOptions', () => {
     });
     expect(axios.create).toHaveBeenCalledWith({
       baseURL: 'https://www.googleapis.com/drive/v3',
+      allowAbsoluteUrls: false,
       headers: { Authorization: 'Bearer token-1' }
     });
     expect(axios.get).toHaveBeenCalledWith('/files', {

@@ -35,6 +35,7 @@ import {
   parseDataverseAttributeMetadata,
   parseDataverseEntityMetadata,
   relationshipInputSchema,
+  resolveDataverseNextLink,
   updateRecordInputSchema
 } from './index';
 
@@ -69,6 +70,15 @@ describe('microsoft dataverse recipe schemas', () => {
 });
 
 describe('microsoft dataverse URL and OData helpers', () => {
+  it('rejects non-HTTPS and credentialed instance URLs', () => {
+    expect(() => normalizeDataverseInstanceUrl('http://org.crm.dynamics.com')).toThrow(
+      ServiceError
+    );
+    expect(() =>
+      normalizeDataverseInstanceUrl('https://user:pw@org.crm.dynamics.com')
+    ).toThrow(ServiceError);
+  });
+
   it('normalizes instance URLs and creates clients from Slates auth/config shape', () => {
     expect(normalizeDataverseInstanceUrl('https://org.crm.dynamics.com/api/data/v9.2/')).toBe(
       'https://org.crm.dynamics.com'
@@ -276,7 +286,8 @@ describe('microsoft dataverse client request behavior', () => {
         count: true,
         top: 10,
         facets: JSON.stringify(['entityname,count:100'])
-      }
+      },
+      { allowAbsoluteUrls: true }
     );
     expect(result.Value).toEqual([
       { Id: '00000000-0000-0000-0000-000000000001', EntityName: 'account' }
@@ -349,7 +360,48 @@ describe('microsoft dataverse client request behavior', () => {
 
     await client.fetchXml('accounts', '<fetch />', { nextLink });
 
-    expect(http.get.mock.calls[0][0]).toBe(nextLink);
+    expect(http.get.mock.calls[0][0]).toBe('accounts?fetchXml=...&$skiptoken=token');
+  });
+
+  it('rejects cross-origin nextLinks before sending credentials', async () => {
+    let { client, http } = createMockClient();
+
+    await expect(
+      client.listRecords('accounts', {
+        nextLink: 'https://evil.example/api/data/v9.2/accounts'
+      })
+    ).rejects.toThrow(ServiceError);
+    await expect(
+      client.fetchXml('accounts', '<fetch />', { nextLink: '//evil.example/api/data/v9.2/a' })
+    ).rejects.toThrow(ServiceError);
+    expect(http.get).not.toHaveBeenCalled();
+  });
+
+  describe('resolveDataverseNextLink', () => {
+    let base = 'https://org.crm.dynamics.com/api/data/v9.2';
+
+    it('accepts same-origin nextLinks and returns a relative path', () => {
+      expect(
+        resolveDataverseNextLink(`${base}/accounts?$select=name&$skiptoken=a%20b`, base)
+      ).toBe('accounts?$select=name&$skiptoken=a%20b');
+      expect(resolveDataverseNextLink('accounts?$skiptoken=1', `${base}/`)).toBe(
+        'accounts?$skiptoken=1'
+      );
+    });
+
+    it('rejects cross-origin, protocol-relative, credentialed, and out-of-path links', () => {
+      for (let link of [
+        'https://evil.example/api/data/v9.2/accounts',
+        '//evil.example/api/data/v9.2/accounts',
+        'http://org.crm.dynamics.com/api/data/v9.2/accounts',
+        'https://user:pw@org.crm.dynamics.com/api/data/v9.2/accounts',
+        `${base}/accounts#frag`,
+        'https://org.crm.dynamics.com/api/data/v8.0/accounts',
+        'https://org.crm.dynamics.com/other'
+      ]) {
+        expect(() => resolveDataverseNextLink(link, base)).toThrow(ServiceError);
+      }
+    });
   });
 
   it('requests OData annotations when includeAnnotations is set', async () => {

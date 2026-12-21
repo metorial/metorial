@@ -1,4 +1,4 @@
-import { type AuthType, createServiceClient } from './client';
+import { type AuthType, createServiceClient, safeSegment } from './client';
 
 // Yandex Object Storage uses the S3-compatible REST API via IAM token auth
 // Base endpoint for the S3-compatible API
@@ -47,13 +47,13 @@ export let createBucket = async (
 
 export let getBucket = async (auth: AuthType, bucketName: string) => {
   let client = createServiceClient(STORAGE_API_URL, auth);
-  let response = await client.get(`/storage/v1/buckets/${bucketName}`);
+  let response = await client.get(`/storage/v1/buckets/${safeSegment(bucketName)}`);
   return response.data;
 };
 
 export let deleteBucket = async (auth: AuthType, bucketName: string) => {
   let client = createServiceClient(STORAGE_API_URL, auth);
-  let response = await client.delete(`/storage/v1/buckets/${bucketName}`);
+  let response = await client.delete(`/storage/v1/buckets/${safeSegment(bucketName)}`);
   return response.data;
 };
 
@@ -73,7 +73,7 @@ export let updateBucket = async (
   }
 ) => {
   let client = createServiceClient(STORAGE_API_URL, auth);
-  let response = await client.patch(`/storage/v1/buckets/${bucketName}`, params);
+  let response = await client.patch(`/storage/v1/buckets/${safeSegment(bucketName)}`, params);
   return response.data;
 };
 
@@ -89,6 +89,6 @@ export let listObjects = async (
   if (prefix !== undefined) params.prefix = prefix;
   if (maxKeys !== undefined) params['max-keys'] = maxKeys;
   if (continuationToken) params['continuation-token'] = continuationToken;
-  let response = await client.get(`/${bucketName}`, { params });
+  let response = await client.get(`/${safeSegment(bucketName)}`, { params });
   return response.data;
 };

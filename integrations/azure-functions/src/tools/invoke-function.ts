@@ -21,7 +21,9 @@ export let invokeFunction = SlateTool.create(spec, {
         .describe('Name of the function app (used to construct the hostname)'),
       functionName: z
         .string()
-        .describe('Name of the function to invoke (used as the /api/{functionName} path)'),
+        .describe(
+          'Function name or custom HTTP route to invoke, appended to /api/ (e.g. "HttpTrigger1" or "orders/42"). Pass query parameters in queryParams, not in this path'
+        ),
       functionKey: z
         .string()
         .default('')

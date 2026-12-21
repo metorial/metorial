@@ -60,6 +60,11 @@ export class KommoClient {
         'Kommo account subdomain is missing. Reconnect your account.'
       );
     }
+    if (!/^[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?$/i.test(config.subdomain)) {
+      throw createApiServiceError(
+        'Kommo account subdomain is invalid. Reconnect your account.'
+      );
+    }
     this.http = createAuthenticatedAxios({
       baseURL: `https://${config.subdomain}.kommo.com/api/v4`,
       authHeader: { value: `Bearer ${config.token}` },

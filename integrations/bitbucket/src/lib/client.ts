@@ -1,5 +1,5 @@
 import { createAxios } from '@slates/provider';
-import { bitbucketApiError } from './errors';
+import { bitbucketApiError, bitbucketServiceError } from './errors';
 
 type BitbucketRef = {
   name?: unknown;
@@ -12,10 +12,27 @@ type BitbucketRefPage = {
   values?: BitbucketRef[];
 };
 
-let encodePathSegment = (value: string) => encodeURIComponent(value);
+let encodePathSegment = (value: string | number) => {
+  let segment = String(value);
+  if (
+    !segment ||
+    segment === '.' ||
+    segment === '..' ||
+    /[/\\]/.test(segment) ||
+    /\p{Cc}/u.test(segment)
+  ) {
+    throw bitbucketServiceError(`Invalid path segment: ${JSON.stringify(segment)}`);
+  }
+  return encodeURIComponent(segment);
+};
 
-let encodeSourcePath = (path: string) =>
-  path.split('/').filter(Boolean).map(encodePathSegment).join('/');
+let encodeMultiSegmentPath = (path: string) =>
+  path.split('/').map(encodePathSegment).join('/');
+
+let encodeSourcePath = (path: string) => {
+  let trimmed = path.replace(/^\/+/, '').replace(/\/+$/, '');
+  return trimmed ? encodeMultiSegmentPath(trimmed) : '';
+};
 
 let bitbucketStringLiteral = (value: string) =>
   `"${value.replace(/\\/g, '\\\\').replace(/"/g, '\\"')}"`;
@@ -55,7 +72,10 @@ export class Client {
     if (opts?.pageLen) params.pagelen = String(opts.pageLen);
     if (opts?.sort) params.sort = opts.sort;
 
-    let response = await this.api.get(`/repositories/${this.params.workspace}`, { params });
+    let response = await this.api.get(
+      `/repositories/${encodePathSegment(this.params.workspace)}`,
+      { params }
+    );
     return response.data;
   }
 
@@ -65,30 +85,21 @@ export class Client {
   }
 
   async createRepository(repoSlug: string, body: Record<string, any>) {
-    let response = await this.api.post(
-      `/repositories/${this.params.workspace}/${repoSlug}`,
-      body
-    );
+    let response = await this.api.post(`${this.getRepositoryPath(repoSlug)}`, body);
     return response.data;
   }
 
   async updateRepository(repoSlug: string, body: Record<string, any>) {
-    let response = await this.api.put(
-      `/repositories/${this.params.workspace}/${repoSlug}`,
-      body
-    );
+    let response = await this.api.put(`${this.getRepositoryPath(repoSlug)}`, body);
     return response.data;
   }
 
   async deleteRepository(repoSlug: string) {
-    await this.api.delete(`/repositories/${this.params.workspace}/${repoSlug}`);
+    await this.api.delete(`${this.getRepositoryPath(repoSlug)}`);
   }
 
   async forkRepository(repoSlug: string, body: Record<string, any>) {
-    let response = await this.api.post(
-      `/repositories/${this.params.workspace}/${repoSlug}/forks`,
-      body
-    );
+    let response = await this.api.post(`${this.getRepositoryPath(repoSlug)}/forks`, body);
     return response.data;
   }
 
@@ -111,7 +122,7 @@ export class Client {
 
   async getPullRequest(repoSlug: string, prId: number) {
     let response = await this.api.get(
-      `${this.getRepositoryPath(repoSlug)}/pullrequests/${prId}`
+      `${this.getRepositoryPath(repoSlug)}/pullrequests/${encodePathSegment(prId)}`
     );
     return response.data;
   }
@@ -126,7 +137,7 @@ export class Client {
 
   async updatePullRequest(repoSlug: string, prId: number, body: Record<string, any>) {
     let response = await this.api.put(
-      `/repositories/${this.params.workspace}/${repoSlug}/pullrequests/${prId}`,
+      `${this.getRepositoryPath(repoSlug)}/pullrequests/${encodePathSegment(prId)}`,
       body
     );
     return response.data;
@@ -134,20 +145,20 @@ export class Client {
 
   async approvePullRequest(repoSlug: string, prId: number) {
     let response = await this.api.post(
-      `/repositories/${this.params.workspace}/${repoSlug}/pullrequests/${prId}/approve`
+      `${this.getRepositoryPath(repoSlug)}/pullrequests/${encodePathSegment(prId)}/approve`
     );
     return response.data;
   }
 
   async unapprovePullRequest(repoSlug: string, prId: number) {
     await this.api.delete(
-      `/repositories/${this.params.workspace}/${repoSlug}/pullrequests/${prId}/approve`
+      `${this.getRepositoryPath(repoSlug)}/pullrequests/${encodePathSegment(prId)}/approve`
     );
   }
 
   async mergePullRequest(repoSlug: string, prId: number, body?: Record<string, any>) {
     let response = await this.api.post(
-      `/repositories/${this.params.workspace}/${repoSlug}/pullrequests/${prId}/merge`,
+      `${this.getRepositoryPath(repoSlug)}/pullrequests/${encodePathSegment(prId)}/merge`,
       body || {}
     );
     return response.data;
@@ -155,21 +166,21 @@ export class Client {
 
   async declinePullRequest(repoSlug: string, prId: number) {
     let response = await this.api.post(
-      `/repositories/${this.params.workspace}/${repoSlug}/pullrequests/${prId}/decline`
+      `${this.getRepositoryPath(repoSlug)}/pullrequests/${encodePathSegment(prId)}/decline`
     );
     return response.data;
   }
 
   async requestChanges(repoSlug: string, prId: number) {
     let response = await this.api.post(
-      `/repositories/${this.params.workspace}/${repoSlug}/pullrequests/${prId}/request-changes`
+      `${this.getRepositoryPath(repoSlug)}/pullrequests/${encodePathSegment(prId)}/request-changes`
     );
     return response.data;
   }
 
   async removeChangeRequest(repoSlug: string, prId: number) {
     await this.api.delete(
-      `/repositories/${this.params.workspace}/${repoSlug}/pullrequests/${prId}/request-changes`
+      `${this.getRepositoryPath(repoSlug)}/pullrequests/${encodePathSegment(prId)}/request-changes`
     );
   }
 
@@ -185,7 +196,7 @@ export class Client {
     if (opts?.pageLen) params.pagelen = String(opts.pageLen);
 
     let response = await this.api.get(
-      `${this.getRepositoryPath(repoSlug)}/pullrequests/${prId}/comments`,
+      `${this.getRepositoryPath(repoSlug)}/pullrequests/${encodePathSegment(prId)}/comments`,
       { params }
     );
     return response.data;
@@ -193,7 +204,7 @@ export class Client {
 
   async createPullRequestComment(repoSlug: string, prId: number, body: Record<string, any>) {
     let response = await this.api.post(
-      `/repositories/${this.params.workspace}/${repoSlug}/pullrequests/${prId}/comments`,
+      `${this.getRepositoryPath(repoSlug)}/pullrequests/${encodePathSegment(prId)}/comments`,
       body
     );
     return response.data;
@@ -201,7 +212,7 @@ export class Client {
 
   async getPullRequestDiff(repoSlug: string, prId: number) {
     let response = await this.api.get(
-      `/repositories/${this.params.workspace}/${repoSlug}/pullrequests/${prId}/diff`
+      `${this.getRepositoryPath(repoSlug)}/pullrequests/${encodePathSegment(prId)}/diff`
     );
     return response.data;
   }
@@ -225,14 +236,14 @@ export class Client {
 
   async getCommit(repoSlug: string, commitHash: string) {
     let response = await this.api.get(
-      `/repositories/${this.params.workspace}/${repoSlug}/commit/${commitHash}`
+      `${this.getRepositoryPath(repoSlug)}/commit/${encodePathSegment(commitHash)}`
     );
     return response.data;
   }
 
   async createCommitComment(repoSlug: string, commitHash: string, body: Record<string, any>) {
     let response = await this.api.post(
-      `/repositories/${this.params.workspace}/${repoSlug}/commit/${commitHash}/comments`,
+      `${this.getRepositoryPath(repoSlug)}/commit/${encodePathSegment(commitHash)}/comments`,
       body
     );
     return response.data;
@@ -248,7 +259,7 @@ export class Client {
     if (opts?.pageLen) params.pagelen = String(opts.pageLen);
 
     let response = await this.api.get(
-      `/repositories/${this.params.workspace}/${repoSlug}/commit/${commitHash}/statuses`,
+      `${this.getRepositoryPath(repoSlug)}/commit/${encodePathSegment(commitHash)}/statuses`,
       { params }
     );
     return response.data;
@@ -256,7 +267,7 @@ export class Client {
 
   async createCommitStatus(repoSlug: string, commitHash: string, body: Record<string, any>) {
     let response = await this.api.post(
-      `/repositories/${this.params.workspace}/${repoSlug}/commit/${commitHash}/statuses/build`,
+      `${this.getRepositoryPath(repoSlug)}/commit/${encodePathSegment(commitHash)}/statuses/build`,
       body
     );
     return response.data;
@@ -274,16 +285,15 @@ export class Client {
     if (opts?.pageLen) params.pagelen = String(opts.pageLen);
     if (opts?.sort) params.sort = opts.sort;
 
-    let response = await this.api.get(
-      `/repositories/${this.params.workspace}/${repoSlug}/refs/branches`,
-      { params }
-    );
+    let response = await this.api.get(`${this.getRepositoryPath(repoSlug)}/refs/branches`, {
+      params
+    });
     return response.data;
   }
 
   async createBranch(repoSlug: string, body: Record<string, any>) {
     let response = await this.api.post(
-      `/repositories/${this.params.workspace}/${repoSlug}/refs/branches`,
+      `${this.getRepositoryPath(repoSlug)}/refs/branches`,
       body
     );
     return response.data;
@@ -291,7 +301,7 @@ export class Client {
 
   async deleteBranch(repoSlug: string, branchName: string) {
     await this.api.delete(
-      `/repositories/${this.params.workspace}/${repoSlug}/refs/branches/${branchName}`
+      `${this.getRepositoryPath(repoSlug)}/refs/branches/${encodeMultiSegmentPath(branchName)}`
     );
   }
 
@@ -305,24 +315,20 @@ export class Client {
     if (opts?.pageLen) params.pagelen = String(opts.pageLen);
     if (opts?.sort) params.sort = opts.sort;
 
-    let response = await this.api.get(
-      `/repositories/${this.params.workspace}/${repoSlug}/refs/tags`,
-      { params }
-    );
+    let response = await this.api.get(`${this.getRepositoryPath(repoSlug)}/refs/tags`, {
+      params
+    });
     return response.data;
   }
 
   async createTag(repoSlug: string, body: Record<string, any>) {
-    let response = await this.api.post(
-      `/repositories/${this.params.workspace}/${repoSlug}/refs/tags`,
-      body
-    );
+    let response = await this.api.post(`${this.getRepositoryPath(repoSlug)}/refs/tags`, body);
     return response.data;
   }
 
   async deleteTag(repoSlug: string, tagName: string) {
     await this.api.delete(
-      `/repositories/${this.params.workspace}/${repoSlug}/refs/tags/${tagName}`
+      `${this.getRepositoryPath(repoSlug)}/refs/tags/${encodeMultiSegmentPath(tagName)}`
     );
   }
 
@@ -337,31 +343,27 @@ export class Client {
     if (opts?.pageLen) params.pagelen = String(opts.pageLen);
     if (opts?.sort) params.sort = opts.sort;
 
-    let response = await this.api.get(
-      `/repositories/${this.params.workspace}/${repoSlug}/pipelines`,
-      { params }
-    );
+    let response = await this.api.get(`${this.getRepositoryPath(repoSlug)}/pipelines`, {
+      params
+    });
     return response.data;
   }
 
   async getPipeline(repoSlug: string, pipelineUuid: string) {
     let response = await this.api.get(
-      `/repositories/${this.params.workspace}/${repoSlug}/pipelines/${pipelineUuid}`
+      `${this.getRepositoryPath(repoSlug)}/pipelines/${encodePathSegment(pipelineUuid)}`
     );
     return response.data;
   }
 
   async triggerPipeline(repoSlug: string, body: Record<string, any>) {
-    let response = await this.api.post(
-      `/repositories/${this.params.workspace}/${repoSlug}/pipelines`,
-      body
-    );
+    let response = await this.api.post(`${this.getRepositoryPath(repoSlug)}/pipelines`, body);
     return response.data;
   }
 
   async stopPipeline(repoSlug: string, pipelineUuid: string) {
     let response = await this.api.post(
-      `/repositories/${this.params.workspace}/${repoSlug}/pipelines/${pipelineUuid}/stopPipeline`
+      `${this.getRepositoryPath(repoSlug)}/pipelines/${encodePathSegment(pipelineUuid)}/stopPipeline`
     );
     return response.data;
   }
@@ -376,7 +378,7 @@ export class Client {
     if (opts?.pageLen) params.pagelen = String(opts.pageLen);
 
     let response = await this.api.get(
-      `/repositories/${this.params.workspace}/${repoSlug}/pipelines/${pipelineUuid}/steps`,
+      `${this.getRepositoryPath(repoSlug)}/pipelines/${encodePathSegment(pipelineUuid)}/steps`,
       { params }
     );
     return response.data;
@@ -384,7 +386,7 @@ export class Client {
 
   async getPipelineStepLog(repoSlug: string, pipelineUuid: string, stepUuid: string) {
     let response = await this.api.get(
-      `/repositories/${this.params.workspace}/${repoSlug}/pipelines/${pipelineUuid}/steps/${stepUuid}/log`,
+      `${this.getRepositoryPath(repoSlug)}/pipelines/${encodePathSegment(pipelineUuid)}/steps/${encodePathSegment(stepUuid)}/log`,
       {
         headers: { Accept: 'application/octet-stream' },
         responseType: 'text'
@@ -401,7 +403,7 @@ export class Client {
     if (opts?.pageLen) params.pagelen = String(opts.pageLen);
 
     let response = await this.api.get(
-      `/repositories/${this.params.workspace}/${repoSlug}/pipelines_config/variables`,
+      `${this.getRepositoryPath(repoSlug)}/pipelines_config/variables`,
       { params }
     );
     return response.data;
@@ -409,7 +411,7 @@ export class Client {
 
   async createPipelineVariable(repoSlug: string, body: Record<string, any>) {
     let response = await this.api.post(
-      `/repositories/${this.params.workspace}/${repoSlug}/pipelines_config/variables`,
+      `${this.getRepositoryPath(repoSlug)}/pipelines_config/variables`,
       body
     );
     return response.data;
@@ -421,7 +423,7 @@ export class Client {
     body: Record<string, any>
   ) {
     let response = await this.api.put(
-      `/repositories/${this.params.workspace}/${repoSlug}/pipelines_config/variables/${variableUuid}`,
+      `${this.getRepositoryPath(repoSlug)}/pipelines_config/variables/${encodePathSegment(variableUuid)}`,
       body
     );
     return response.data;
@@ -429,7 +431,7 @@ export class Client {
 
   async deletePipelineVariable(repoSlug: string, variableUuid: string) {
     await this.api.delete(
-      `/repositories/${this.params.workspace}/${repoSlug}/pipelines_config/variables/${variableUuid}`
+      `${this.getRepositoryPath(repoSlug)}/pipelines_config/variables/${encodePathSegment(variableUuid)}`
     );
   }
 
@@ -443,16 +445,15 @@ export class Client {
     if (opts?.page) params.page = String(opts.page);
     if (opts?.pageLen) params.pagelen = String(opts.pageLen);
 
-    let response = await this.api.get(
-      `/repositories/${this.params.workspace}/${repoSlug}/environments`,
-      { params }
-    );
+    let response = await this.api.get(`${this.getRepositoryPath(repoSlug)}/environments`, {
+      params
+    });
     return response.data;
   }
 
   async getDeploymentEnvironment(repoSlug: string, environmentUuid: string) {
     let response = await this.api.get(
-      `/repositories/${this.params.workspace}/${repoSlug}/environments/${environmentUuid}`
+      `${this.getRepositoryPath(repoSlug)}/environments/${encodePathSegment(environmentUuid)}`
     );
     return response.data;
   }
@@ -506,7 +507,15 @@ export class Client {
     }
 
     let tagHash = await this.findRefCommitHash(repoSlug, 'tags', revision);
-    return tagHash ?? revision;
+    if (tagHash) {
+      return tagHash;
+    }
+
+    if (revision.includes('/')) {
+      throw bitbucketServiceError(`Revision "${revision}" was not found.`);
+    }
+
+    return revision;
   }
 
   private async findRefCommitHash(
@@ -533,7 +542,7 @@ export class Client {
 
   async getDiff(repoSlug: string, diffSpec: string) {
     let response = await this.api.get(
-      `/repositories/${this.params.workspace}/${repoSlug}/diff/${diffSpec}`
+      `${this.getRepositoryPath(repoSlug)}/diff/${encodeMultiSegmentPath(diffSpec)}`
     );
     return response.data;
   }
@@ -545,31 +554,25 @@ export class Client {
     if (opts?.page) params.page = String(opts.page);
     if (opts?.pageLen) params.pagelen = String(opts.pageLen);
 
-    let response = await this.api.get(
-      `/repositories/${this.params.workspace}/${repoSlug}/hooks`,
-      { params }
-    );
+    let response = await this.api.get(`${this.getRepositoryPath(repoSlug)}/hooks`, { params });
     return response.data;
   }
 
   async createWebhook(repoSlug: string, body: Record<string, any>) {
-    let response = await this.api.post(
-      `/repositories/${this.params.workspace}/${repoSlug}/hooks`,
-      body
-    );
+    let response = await this.api.post(`${this.getRepositoryPath(repoSlug)}/hooks`, body);
     return response.data;
   }
 
   async getWebhook(repoSlug: string, webhookUuid: string) {
     let response = await this.api.get(
-      `/repositories/${this.params.workspace}/${repoSlug}/hooks/${webhookUuid}`
+      `${this.getRepositoryPath(repoSlug)}/hooks/${encodePathSegment(webhookUuid)}`
     );
     return response.data;
   }
 
   async updateWebhook(repoSlug: string, webhookUuid: string, body: Record<string, any>) {
     let response = await this.api.put(
-      `/repositories/${this.params.workspace}/${repoSlug}/hooks/${webhookUuid}`,
+      `${this.getRepositoryPath(repoSlug)}/hooks/${encodePathSegment(webhookUuid)}`,
       body
     );
     return response.data;
@@ -577,7 +580,7 @@ export class Client {
 
   async deleteWebhook(repoSlug: string, webhookUuid: string) {
     await this.api.delete(
-      `/repositories/${this.params.workspace}/${repoSlug}/hooks/${webhookUuid}`
+      `${this.getRepositoryPath(repoSlug)}/hooks/${encodePathSegment(webhookUuid)}`
     );
   }
 
@@ -588,19 +591,27 @@ export class Client {
     if (opts?.page) params.page = String(opts.page);
     if (opts?.pageLen) params.pagelen = String(opts.pageLen);
 
-    let response = await this.api.get(`/workspaces/${this.params.workspace}/hooks`, {
-      params
-    });
+    let response = await this.api.get(
+      `/workspaces/${encodePathSegment(this.params.workspace)}/hooks`,
+      {
+        params
+      }
+    );
     return response.data;
   }
 
   async createWorkspaceWebhook(body: Record<string, any>) {
-    let response = await this.api.post(`/workspaces/${this.params.workspace}/hooks`, body);
+    let response = await this.api.post(
+      `/workspaces/${encodePathSegment(this.params.workspace)}/hooks`,
+      body
+    );
     return response.data;
   }
 
   async deleteWorkspaceWebhook(webhookUuid: string) {
-    await this.api.delete(`/workspaces/${this.params.workspace}/hooks/${webhookUuid}`);
+    await this.api.delete(
+      `/workspaces/${encodePathSegment(this.params.workspace)}/hooks/${encodePathSegment(webhookUuid)}`
+    );
   }
 
   // ─── Workspace Members ───
@@ -610,9 +621,12 @@ export class Client {
     if (opts?.page) params.page = String(opts.page);
     if (opts?.pageLen) params.pagelen = String(opts.pageLen);
 
-    let response = await this.api.get(`/workspaces/${this.params.workspace}/members`, {
-      params
-    });
+    let response = await this.api.get(
+      `/workspaces/${encodePathSegment(this.params.workspace)}/members`,
+      {
+        params
+      }
+    );
     return response.data;
   }
 
@@ -623,35 +637,43 @@ export class Client {
     if (opts?.page) params.page = String(opts.page);
     if (opts?.pageLen) params.pagelen = String(opts.pageLen);
 
-    let response = await this.api.get(`/workspaces/${this.params.workspace}/projects`, {
-      params
-    });
+    let response = await this.api.get(
+      `/workspaces/${encodePathSegment(this.params.workspace)}/projects`,
+      {
+        params
+      }
+    );
     return response.data;
   }
 
   async getProject(projectKey: string) {
     let response = await this.api.get(
-      `/workspaces/${this.params.workspace}/projects/${projectKey}`
+      `/workspaces/${encodePathSegment(this.params.workspace)}/projects/${encodePathSegment(projectKey)}`
     );
     return response.data;
   }
 
   async createProject(body: Record<string, any>) {
     // Trailing slash matches Bitbucket docs; some workspaces return 400 without it.
-    let response = await this.api.post(`/workspaces/${this.params.workspace}/projects/`, body);
+    let response = await this.api.post(
+      `/workspaces/${encodePathSegment(this.params.workspace)}/projects/`,
+      body
+    );
     return response.data;
   }
 
   async updateProject(projectKey: string, body: Record<string, any>) {
     let response = await this.api.put(
-      `/workspaces/${this.params.workspace}/projects/${projectKey}`,
+      `/workspaces/${encodePathSegment(this.params.workspace)}/projects/${encodePathSegment(projectKey)}`,
       body
     );
     return response.data;
   }
 
   async deleteProject(projectKey: string) {
-    await this.api.delete(`/workspaces/${this.params.workspace}/projects/${projectKey}`);
+    await this.api.delete(
+      `/workspaces/${encodePathSegment(this.params.workspace)}/projects/${encodePathSegment(projectKey)}`
+    );
   }
 
   // ─── Code Search ───
@@ -663,7 +685,7 @@ export class Client {
     pagination?: { next_cursor: string };
   }) {
     let response = await this.api.post(
-      `/workspaces/${this.params.workspace}/codesearch`,
+      `/workspaces/${encodePathSegment(this.params.workspace)}/codesearch`,
       body
     );
     return response.data;
@@ -684,7 +706,7 @@ export class Client {
     if (opts?.pageLen) params.pagelen = String(opts.pageLen);
 
     let response = await this.api.get(
-      `/repositories/${this.params.workspace}/${repoSlug}/default-reviewers`,
+      `${this.getRepositoryPath(repoSlug)}/default-reviewers`,
       { params }
     );
     return response.data;
@@ -699,7 +721,7 @@ export class Client {
     if (opts?.pageLen) params.pagelen = String(opts.pageLen);
 
     let response = await this.api.get(
-      `/repositories/${this.params.workspace}/${repoSlug}/effective-default-reviewers`,
+      `${this.getRepositoryPath(repoSlug)}/effective-default-reviewers`,
       { params }
     );
     return response.data;
@@ -707,21 +729,21 @@ export class Client {
 
   async getDefaultReviewer(repoSlug: string, userSlug: string) {
     let response = await this.api.get(
-      `/repositories/${this.params.workspace}/${repoSlug}/default-reviewers/${encodeURIComponent(userSlug)}`
+      `${this.getRepositoryPath(repoSlug)}/default-reviewers/${encodePathSegment(userSlug)}`
     );
     return response.data;
   }
 
   async addDefaultReviewer(repoSlug: string, userSlug: string) {
     let response = await this.api.put(
-      `/repositories/${this.params.workspace}/${repoSlug}/default-reviewers/${encodeURIComponent(userSlug)}`
+      `${this.getRepositoryPath(repoSlug)}/default-reviewers/${encodePathSegment(userSlug)}`
     );
     return response.data;
   }
 
   async removeDefaultReviewer(repoSlug: string, userSlug: string) {
     await this.api.delete(
-      `/repositories/${this.params.workspace}/${repoSlug}/default-reviewers/${encodeURIComponent(userSlug)}`
+      `${this.getRepositoryPath(repoSlug)}/default-reviewers/${encodePathSegment(userSlug)}`
     );
   }
 
@@ -738,7 +760,7 @@ export class Client {
     if (opts?.pageLen) params.pagelen = String(opts.pageLen);
 
     let response = await this.api.get(
-      `/repositories/${this.params.workspace}/${repoSlug}/branch-restrictions`,
+      `${this.getRepositoryPath(repoSlug)}/branch-restrictions`,
       { params }
     );
     return response.data;
@@ -746,14 +768,14 @@ export class Client {
 
   async getBranchRestriction(repoSlug: string, restrictionId: string | number) {
     let response = await this.api.get(
-      `/repositories/${this.params.workspace}/${repoSlug}/branch-restrictions/${restrictionId}`
+      `${this.getRepositoryPath(repoSlug)}/branch-restrictions/${encodePathSegment(restrictionId)}`
     );
     return response.data;
   }
 
   async createBranchRestriction(repoSlug: string, body: Record<string, any>) {
     let response = await this.api.post(
-      `/repositories/${this.params.workspace}/${repoSlug}/branch-restrictions`,
+      `${this.getRepositoryPath(repoSlug)}/branch-restrictions`,
       body
     );
     return response.data;
@@ -765,7 +787,7 @@ export class Client {
     body: Record<string, any>
   ) {
     let response = await this.api.put(
-      `/repositories/${this.params.workspace}/${repoSlug}/branch-restrictions/${restrictionId}`,
+      `${this.getRepositoryPath(repoSlug)}/branch-restrictions/${encodePathSegment(restrictionId)}`,
       body
     );
     return response.data;
@@ -773,7 +795,7 @@ export class Client {
 
   async deleteBranchRestriction(repoSlug: string, restrictionId: string | number) {
     await this.api.delete(
-      `/repositories/${this.params.workspace}/${repoSlug}/branch-restrictions/${restrictionId}`
+      `${this.getRepositoryPath(repoSlug)}/branch-restrictions/${encodePathSegment(restrictionId)}`
     );
   }
 }

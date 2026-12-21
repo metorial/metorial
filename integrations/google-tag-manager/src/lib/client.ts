@@ -29,6 +29,23 @@ import type {
   ListWorkspacesResponse
 } from './types';
 
+// Path identifiers must be a single plain segment: no traversal, delimiters or URLs.
+let safeSegment = (value: string) => {
+  if (
+    typeof value !== 'string' ||
+    !value ||
+    value === '.' ||
+    value === '..' ||
+    /[/\\?#]/.test(value) ||
+    value.includes('://')
+  ) {
+    throw createApiServiceError('Invalid Tag Manager path identifier.', {
+      reason: 'google_tag_manager_invalid_identifier'
+    });
+  }
+  return encodeURIComponent(value);
+};
+
 let gtmAxios = createAxios({
   baseURL: 'https://tagmanager.googleapis.com/tagmanager/v2'
 });
@@ -76,7 +93,7 @@ export class GtmClient {
   }
 
   async getAccount(accountId: string): Promise<GtmAccount> {
-    let response = await gtmAxios.get(`/accounts/${accountId}`, {
+    let response = await gtmAxios.get(`/accounts/${safeSegment(accountId)}`, {
       headers: this.getHeaders()
     });
     return response.data;
@@ -104,7 +121,7 @@ export class GtmClient {
         ]),
         ...this.compactObject(data)
       });
-      let response = await gtmAxios.put(`/accounts/${accountId}`, payload, {
+      let response = await gtmAxios.put(`/accounts/${safeSegment(accountId)}`, payload, {
         headers: this.getHeaders(),
         params: { fingerprint: existing.fingerprint }
       });
@@ -126,7 +143,7 @@ export class GtmClient {
   ): Promise<ListContainersResponse> {
     let params: Record<string, string> = {};
     if (pageToken) params.pageToken = pageToken;
-    let response = await gtmAxios.get(`/accounts/${accountId}/containers`, {
+    let response = await gtmAxios.get(`/accounts/${safeSegment(accountId)}/containers`, {
       headers: this.getHeaders(),
       params
     });
@@ -134,9 +151,12 @@ export class GtmClient {
   }
 
   async getContainer(accountId: string, containerId: string): Promise<GtmContainer> {
-    let response = await gtmAxios.get(`/accounts/${accountId}/containers/${containerId}`, {
-      headers: this.getHeaders()
-    });
+    let response = await gtmAxios.get(
+      `/accounts/${safeSegment(accountId)}/containers/${safeSegment(containerId)}`,
+      {
+        headers: this.getHeaders()
+      }
+    );
     return response.data;
   }
 
@@ -149,9 +169,13 @@ export class GtmClient {
       domainName?: string[];
     }
   ): Promise<GtmContainer> {
-    let response = await gtmAxios.post(`/accounts/${accountId}/containers`, data, {
-      headers: this.getHeaders()
-    });
+    let response = await gtmAxios.post(
+      `/accounts/${safeSegment(accountId)}/containers`,
+      data,
+      {
+        headers: this.getHeaders()
+      }
+    );
     return response.data;
   }
 
@@ -173,7 +197,7 @@ export class GtmClient {
       ...data
     });
     let response = await gtmAxios.put(
-      `/accounts/${accountId}/containers/${containerId}`,
+      `/accounts/${safeSegment(accountId)}/containers/${safeSegment(containerId)}`,
       payload,
       {
         headers: this.getHeaders(),
@@ -184,14 +208,17 @@ export class GtmClient {
   }
 
   async deleteContainer(accountId: string, containerId: string): Promise<void> {
-    await gtmAxios.delete(`/accounts/${accountId}/containers/${containerId}`, {
-      headers: this.getHeaders()
-    });
+    await gtmAxios.delete(
+      `/accounts/${safeSegment(accountId)}/containers/${safeSegment(containerId)}`,
+      {
+        headers: this.getHeaders()
+      }
+    );
   }
 
   async getContainerSnippet(accountId: string, containerId: string): Promise<string> {
     let response = await gtmAxios.get(
-      `/accounts/${accountId}/containers/${containerId}:snippet`,
+      `/accounts/${safeSegment(accountId)}/containers/${safeSegment(containerId)}:snippet`,
       {
         headers: this.getHeaders()
       }
@@ -209,7 +236,7 @@ export class GtmClient {
     let params: Record<string, string> = {};
     if (pageToken) params.pageToken = pageToken;
     let response = await gtmAxios.get(
-      `/accounts/${accountId}/containers/${containerId}/workspaces`,
+      `/accounts/${safeSegment(accountId)}/containers/${safeSegment(containerId)}/workspaces`,
       {
         headers: this.getHeaders(),
         params
@@ -224,7 +251,7 @@ export class GtmClient {
     workspaceId: string
   ): Promise<GtmWorkspace> {
     let response = await gtmAxios.get(
-      `/accounts/${accountId}/containers/${containerId}/workspaces/${workspaceId}`,
+      `/accounts/${safeSegment(accountId)}/containers/${safeSegment(containerId)}/workspaces/${safeSegment(workspaceId)}`,
       {
         headers: this.getHeaders()
       }
@@ -241,7 +268,7 @@ export class GtmClient {
     }
   ): Promise<GtmWorkspace> {
     let response = await gtmAxios.post(
-      `/accounts/${accountId}/containers/${containerId}/workspaces`,
+      `/accounts/${safeSegment(accountId)}/containers/${safeSegment(containerId)}/workspaces`,
       data,
       {
         headers: this.getHeaders()
@@ -262,7 +289,7 @@ export class GtmClient {
       ...data
     });
     let response = await gtmAxios.put(
-      `/accounts/${accountId}/containers/${containerId}/workspaces/${workspaceId}`,
+      `/accounts/${safeSegment(accountId)}/containers/${safeSegment(containerId)}/workspaces/${safeSegment(workspaceId)}`,
       payload,
       {
         headers: this.getHeaders(),
@@ -278,7 +305,7 @@ export class GtmClient {
     workspaceId: string
   ): Promise<void> {
     await gtmAxios.delete(
-      `/accounts/${accountId}/containers/${containerId}/workspaces/${workspaceId}`,
+      `/accounts/${safeSegment(accountId)}/containers/${safeSegment(containerId)}/workspaces/${safeSegment(workspaceId)}`,
       {
         headers: this.getHeaders()
       }
@@ -291,7 +318,7 @@ export class GtmClient {
     workspaceId: string
   ): Promise<GtmWorkspaceStatus> {
     let response = await gtmAxios.post(
-      `/accounts/${accountId}/containers/${containerId}/workspaces/${workspaceId}:sync`,
+      `/accounts/${safeSegment(accountId)}/containers/${safeSegment(containerId)}/workspaces/${safeSegment(workspaceId)}:sync`,
       {},
       {
         headers: this.getHeaders()
@@ -306,7 +333,7 @@ export class GtmClient {
     workspaceId: string
   ): Promise<GtmWorkspaceStatus> {
     let response = await gtmAxios.get(
-      `/accounts/${accountId}/containers/${containerId}/workspaces/${workspaceId}/status`,
+      `/accounts/${safeSegment(accountId)}/containers/${safeSegment(containerId)}/workspaces/${safeSegment(workspaceId)}/status`,
       {
         headers: this.getHeaders()
       }
@@ -325,7 +352,7 @@ export class GtmClient {
     let params: Record<string, string> = {};
     if (pageToken) params.pageToken = pageToken;
     let response = await gtmAxios.get(
-      `/accounts/${accountId}/containers/${containerId}/workspaces/${workspaceId}/tags`,
+      `/accounts/${safeSegment(accountId)}/containers/${safeSegment(containerId)}/workspaces/${safeSegment(workspaceId)}/tags`,
       {
         headers: this.getHeaders(),
         params
@@ -341,7 +368,7 @@ export class GtmClient {
     tagId: string
   ): Promise<GtmTag> {
     let response = await gtmAxios.get(
-      `/accounts/${accountId}/containers/${containerId}/workspaces/${workspaceId}/tags/${tagId}`,
+      `/accounts/${safeSegment(accountId)}/containers/${safeSegment(containerId)}/workspaces/${safeSegment(workspaceId)}/tags/${safeSegment(tagId)}`,
       {
         headers: this.getHeaders()
       }
@@ -356,7 +383,7 @@ export class GtmClient {
     data: Partial<GtmTag>
   ): Promise<GtmTag> {
     let response = await gtmAxios.post(
-      `/accounts/${accountId}/containers/${containerId}/workspaces/${workspaceId}/tags`,
+      `/accounts/${safeSegment(accountId)}/containers/${safeSegment(containerId)}/workspaces/${safeSegment(workspaceId)}/tags`,
       data,
       {
         headers: this.getHeaders()
@@ -393,7 +420,7 @@ export class GtmClient {
       ...data
     });
     let response = await gtmAxios.put(
-      `/accounts/${accountId}/containers/${containerId}/workspaces/${workspaceId}/tags/${tagId}`,
+      `/accounts/${safeSegment(accountId)}/containers/${safeSegment(containerId)}/workspaces/${safeSegment(workspaceId)}/tags/${safeSegment(tagId)}`,
       payload,
       {
         headers: this.getHeaders(),
@@ -410,7 +437,7 @@ export class GtmClient {
     tagId: string
   ): Promise<void> {
     await gtmAxios.delete(
-      `/accounts/${accountId}/containers/${containerId}/workspaces/${workspaceId}/tags/${tagId}`,
+      `/accounts/${safeSegment(accountId)}/containers/${safeSegment(containerId)}/workspaces/${safeSegment(workspaceId)}/tags/${safeSegment(tagId)}`,
       {
         headers: this.getHeaders()
       }
@@ -424,7 +451,7 @@ export class GtmClient {
     tagId: string
   ): Promise<GtmTag> {
     let response = await gtmAxios.post(
-      `/accounts/${accountId}/containers/${containerId}/workspaces/${workspaceId}/tags/${tagId}:revert`,
+      `/accounts/${safeSegment(accountId)}/containers/${safeSegment(containerId)}/workspaces/${safeSegment(workspaceId)}/tags/${safeSegment(tagId)}:revert`,
       {},
       {
         headers: this.getHeaders()
@@ -444,7 +471,7 @@ export class GtmClient {
     let params: Record<string, string> = {};
     if (pageToken) params.pageToken = pageToken;
     let response = await gtmAxios.get(
-      `/accounts/${accountId}/containers/${containerId}/workspaces/${workspaceId}/triggers`,
+      `/accounts/${safeSegment(accountId)}/containers/${safeSegment(containerId)}/workspaces/${safeSegment(workspaceId)}/triggers`,
       {
         headers: this.getHeaders(),
         params
@@ -460,7 +487,7 @@ export class GtmClient {
     triggerId: string
   ): Promise<GtmTrigger> {
     let response = await gtmAxios.get(
-      `/accounts/${accountId}/containers/${containerId}/workspaces/${workspaceId}/triggers/${triggerId}`,
+      `/accounts/${safeSegment(accountId)}/containers/${safeSegment(containerId)}/workspaces/${safeSegment(workspaceId)}/triggers/${safeSegment(triggerId)}`,
       {
         headers: this.getHeaders()
       }
@@ -475,7 +502,7 @@ export class GtmClient {
     data: Partial<GtmTrigger>
   ): Promise<GtmTrigger> {
     let response = await gtmAxios.post(
-      `/accounts/${accountId}/containers/${containerId}/workspaces/${workspaceId}/triggers`,
+      `/accounts/${safeSegment(accountId)}/containers/${safeSegment(containerId)}/workspaces/${safeSegment(workspaceId)}/triggers`,
       data,
       {
         headers: this.getHeaders()
@@ -511,7 +538,7 @@ export class GtmClient {
       ...data
     });
     let response = await gtmAxios.put(
-      `/accounts/${accountId}/containers/${containerId}/workspaces/${workspaceId}/triggers/${triggerId}`,
+      `/accounts/${safeSegment(accountId)}/containers/${safeSegment(containerId)}/workspaces/${safeSegment(workspaceId)}/triggers/${safeSegment(triggerId)}`,
       payload,
       {
         headers: this.getHeaders(),
@@ -528,7 +555,7 @@ export class GtmClient {
     triggerId: string
   ): Promise<void> {
     await gtmAxios.delete(
-      `/accounts/${accountId}/containers/${containerId}/workspaces/${workspaceId}/triggers/${triggerId}`,
+      `/accounts/${safeSegment(accountId)}/containers/${safeSegment(containerId)}/workspaces/${safeSegment(workspaceId)}/triggers/${safeSegment(triggerId)}`,
       {
         headers: this.getHeaders()
       }
@@ -546,7 +573,7 @@ export class GtmClient {
     let params: Record<string, string> = {};
     if (pageToken) params.pageToken = pageToken;
     let response = await gtmAxios.get(
-      `/accounts/${accountId}/containers/${containerId}/workspaces/${workspaceId}/variables`,
+      `/accounts/${safeSegment(accountId)}/containers/${safeSegment(containerId)}/workspaces/${safeSegment(workspaceId)}/variables`,
       {
         headers: this.getHeaders(),
         params
@@ -562,7 +589,7 @@ export class GtmClient {
     variableId: string
   ): Promise<GtmVariable> {
     let response = await gtmAxios.get(
-      `/accounts/${accountId}/containers/${containerId}/workspaces/${workspaceId}/variables/${variableId}`,
+      `/accounts/${safeSegment(accountId)}/containers/${safeSegment(containerId)}/workspaces/${safeSegment(workspaceId)}/variables/${safeSegment(variableId)}`,
       {
         headers: this.getHeaders()
       }
@@ -577,7 +604,7 @@ export class GtmClient {
     data: Partial<GtmVariable>
   ): Promise<GtmVariable> {
     let response = await gtmAxios.post(
-      `/accounts/${accountId}/containers/${containerId}/workspaces/${workspaceId}/variables`,
+      `/accounts/${safeSegment(accountId)}/containers/${safeSegment(containerId)}/workspaces/${safeSegment(workspaceId)}/variables`,
       data,
       {
         headers: this.getHeaders()
@@ -607,7 +634,7 @@ export class GtmClient {
       ...data
     });
     let response = await gtmAxios.put(
-      `/accounts/${accountId}/containers/${containerId}/workspaces/${workspaceId}/variables/${variableId}`,
+      `/accounts/${safeSegment(accountId)}/containers/${safeSegment(containerId)}/workspaces/${safeSegment(workspaceId)}/variables/${safeSegment(variableId)}`,
       payload,
       {
         headers: this.getHeaders(),
@@ -624,7 +651,7 @@ export class GtmClient {
     variableId: string
   ): Promise<void> {
     await gtmAxios.delete(
-      `/accounts/${accountId}/containers/${containerId}/workspaces/${workspaceId}/variables/${variableId}`,
+      `/accounts/${safeSegment(accountId)}/containers/${safeSegment(containerId)}/workspaces/${safeSegment(workspaceId)}/variables/${safeSegment(variableId)}`,
       {
         headers: this.getHeaders()
       }
@@ -642,7 +669,7 @@ export class GtmClient {
     let params: Record<string, string> = {};
     if (pageToken) params.pageToken = pageToken;
     let response = await gtmAxios.get(
-      `/accounts/${accountId}/containers/${containerId}/workspaces/${workspaceId}/built_in_variables`,
+      `/accounts/${safeSegment(accountId)}/containers/${safeSegment(containerId)}/workspaces/${safeSegment(workspaceId)}/built_in_variables`,
       {
         headers: this.getHeaders(),
         params
@@ -658,7 +685,7 @@ export class GtmClient {
     types: string[]
   ): Promise<GtmBuiltInVariable[]> {
     let response = await gtmAxios.post(
-      `/accounts/${accountId}/containers/${containerId}/workspaces/${workspaceId}/built_in_variables`,
+      `/accounts/${safeSegment(accountId)}/containers/${safeSegment(containerId)}/workspaces/${safeSegment(workspaceId)}/built_in_variables`,
       {},
       {
         headers: this.getHeaders(),
@@ -675,7 +702,7 @@ export class GtmClient {
     types: string[]
   ): Promise<void> {
     await gtmAxios.delete(
-      `/accounts/${accountId}/containers/${containerId}/workspaces/${workspaceId}/built_in_variables`,
+      `/accounts/${safeSegment(accountId)}/containers/${safeSegment(containerId)}/workspaces/${safeSegment(workspaceId)}/built_in_variables`,
       {
         headers: this.getHeaders(),
         params: { type: types }
@@ -695,7 +722,7 @@ export class GtmClient {
     }
   ): Promise<GtmCreateVersionResponse> {
     let response = await gtmAxios.post(
-      `/accounts/${accountId}/containers/${containerId}/workspaces/${workspaceId}:create_version`,
+      `/accounts/${safeSegment(accountId)}/containers/${safeSegment(containerId)}/workspaces/${safeSegment(workspaceId)}:create_version`,
       data,
       { headers: this.getHeaders() }
     );
@@ -708,7 +735,7 @@ export class GtmClient {
     versionId: string
   ): Promise<GtmContainerVersion> {
     let response = await gtmAxios.get(
-      `/accounts/${accountId}/containers/${containerId}/versions/${versionId}`,
+      `/accounts/${safeSegment(accountId)}/containers/${safeSegment(containerId)}/versions/${safeSegment(versionId)}`,
       {
         headers: this.getHeaders()
       }
@@ -718,7 +745,7 @@ export class GtmClient {
 
   async getLiveVersion(accountId: string, containerId: string): Promise<GtmContainerVersion> {
     let response = await gtmAxios.get(
-      `/accounts/${accountId}/containers/${containerId}/versions:live`,
+      `/accounts/${safeSegment(accountId)}/containers/${safeSegment(containerId)}/versions:live`,
       {
         headers: this.getHeaders()
       }
@@ -732,7 +759,7 @@ export class GtmClient {
     versionId: string
   ): Promise<GtmPublishResponse> {
     let response = await gtmAxios.post(
-      `/accounts/${accountId}/containers/${containerId}/versions/${versionId}:publish`,
+      `/accounts/${safeSegment(accountId)}/containers/${safeSegment(containerId)}/versions/${safeSegment(versionId)}:publish`,
       {},
       {
         headers: this.getHeaders()
@@ -747,7 +774,7 @@ export class GtmClient {
     versionId: string
   ): Promise<void> {
     await gtmAxios.delete(
-      `/accounts/${accountId}/containers/${containerId}/versions/${versionId}`,
+      `/accounts/${safeSegment(accountId)}/containers/${safeSegment(containerId)}/versions/${safeSegment(versionId)}`,
       {
         headers: this.getHeaders()
       }
@@ -762,7 +789,7 @@ export class GtmClient {
     let params: Record<string, string> = {};
     if (pageToken) params.pageToken = pageToken;
     let response = await gtmAxios.get(
-      `/accounts/${accountId}/containers/${containerId}/version_headers`,
+      `/accounts/${safeSegment(accountId)}/containers/${safeSegment(containerId)}/version_headers`,
       {
         headers: this.getHeaders(),
         params
@@ -776,7 +803,7 @@ export class GtmClient {
     containerId: string
   ): Promise<GtmContainerVersionHeader> {
     let response = await gtmAxios.get(
-      `/accounts/${accountId}/containers/${containerId}/version_headers:latest`,
+      `/accounts/${safeSegment(accountId)}/containers/${safeSegment(containerId)}/version_headers:latest`,
       {
         headers: this.getHeaders()
       }
@@ -794,7 +821,7 @@ export class GtmClient {
     let params: Record<string, string> = {};
     if (pageToken) params.pageToken = pageToken;
     let response = await gtmAxios.get(
-      `/accounts/${accountId}/containers/${containerId}/environments`,
+      `/accounts/${safeSegment(accountId)}/containers/${safeSegment(containerId)}/environments`,
       {
         headers: this.getHeaders(),
         params
@@ -809,7 +836,7 @@ export class GtmClient {
     environmentId: string
   ): Promise<GtmEnvironment> {
     let response = await gtmAxios.get(
-      `/accounts/${accountId}/containers/${containerId}/environments/${environmentId}`,
+      `/accounts/${safeSegment(accountId)}/containers/${safeSegment(containerId)}/environments/${safeSegment(environmentId)}`,
       {
         headers: this.getHeaders()
       }
@@ -828,7 +855,7 @@ export class GtmClient {
     }
   ): Promise<GtmEnvironment> {
     let response = await gtmAxios.post(
-      `/accounts/${accountId}/containers/${containerId}/environments`,
+      `/accounts/${safeSegment(accountId)}/containers/${safeSegment(containerId)}/environments`,
       data,
       {
         headers: this.getHeaders()
@@ -856,7 +883,7 @@ export class GtmClient {
       ...data
     });
     let response = await gtmAxios.put(
-      `/accounts/${accountId}/containers/${containerId}/environments/${environmentId}`,
+      `/accounts/${safeSegment(accountId)}/containers/${safeSegment(containerId)}/environments/${safeSegment(environmentId)}`,
       payload,
       {
         headers: this.getHeaders(),
@@ -872,7 +899,7 @@ export class GtmClient {
     environmentId: string
   ): Promise<void> {
     await gtmAxios.delete(
-      `/accounts/${accountId}/containers/${containerId}/environments/${environmentId}`,
+      `/accounts/${safeSegment(accountId)}/containers/${safeSegment(containerId)}/environments/${safeSegment(environmentId)}`,
       {
         headers: this.getHeaders()
       }
@@ -885,7 +912,7 @@ export class GtmClient {
     environmentId: string
   ): Promise<GtmEnvironment> {
     let response = await gtmAxios.post(
-      `/accounts/${accountId}/containers/${containerId}/environments/${environmentId}:reauthorize`,
+      `/accounts/${safeSegment(accountId)}/containers/${safeSegment(containerId)}/environments/${safeSegment(environmentId)}:reauthorize`,
       {},
       {
         headers: this.getHeaders()
@@ -905,7 +932,7 @@ export class GtmClient {
     let params: Record<string, string> = {};
     if (pageToken) params.pageToken = pageToken;
     let response = await gtmAxios.get(
-      `/accounts/${accountId}/containers/${containerId}/workspaces/${workspaceId}/folders`,
+      `/accounts/${safeSegment(accountId)}/containers/${safeSegment(containerId)}/workspaces/${safeSegment(workspaceId)}/folders`,
       {
         headers: this.getHeaders(),
         params
@@ -921,7 +948,7 @@ export class GtmClient {
     folderId: string
   ): Promise<GtmFolder> {
     let response = await gtmAxios.get(
-      `/accounts/${accountId}/containers/${containerId}/workspaces/${workspaceId}/folders/${folderId}`,
+      `/accounts/${safeSegment(accountId)}/containers/${safeSegment(containerId)}/workspaces/${safeSegment(workspaceId)}/folders/${safeSegment(folderId)}`,
       {
         headers: this.getHeaders()
       }
@@ -939,7 +966,7 @@ export class GtmClient {
     }
   ): Promise<GtmFolder> {
     let response = await gtmAxios.post(
-      `/accounts/${accountId}/containers/${containerId}/workspaces/${workspaceId}/folders`,
+      `/accounts/${safeSegment(accountId)}/containers/${safeSegment(containerId)}/workspaces/${safeSegment(workspaceId)}/folders`,
       data,
       {
         headers: this.getHeaders()
@@ -961,7 +988,7 @@ export class GtmClient {
       ...data
     });
     let response = await gtmAxios.put(
-      `/accounts/${accountId}/containers/${containerId}/workspaces/${workspaceId}/folders/${folderId}`,
+      `/accounts/${safeSegment(accountId)}/containers/${safeSegment(containerId)}/workspaces/${safeSegment(workspaceId)}/folders/${safeSegment(folderId)}`,
       payload,
       {
         headers: this.getHeaders(),
@@ -978,7 +1005,7 @@ export class GtmClient {
     folderId: string
   ): Promise<void> {
     await gtmAxios.delete(
-      `/accounts/${accountId}/containers/${containerId}/workspaces/${workspaceId}/folders/${folderId}`,
+      `/accounts/${safeSegment(accountId)}/containers/${safeSegment(containerId)}/workspaces/${safeSegment(workspaceId)}/folders/${safeSegment(folderId)}`,
       {
         headers: this.getHeaders()
       }
@@ -995,7 +1022,7 @@ export class GtmClient {
     let params: Record<string, string> = {};
     if (pageToken) params.pageToken = pageToken;
     let response = await gtmAxios.post(
-      `/accounts/${accountId}/containers/${containerId}/workspaces/${workspaceId}/folders/${folderId}:entities`,
+      `/accounts/${safeSegment(accountId)}/containers/${safeSegment(containerId)}/workspaces/${safeSegment(workspaceId)}/folders/${safeSegment(folderId)}:entities`,
       {},
       {
         headers: this.getHeaders(),
@@ -1017,7 +1044,7 @@ export class GtmClient {
     }
   ): Promise<void> {
     await gtmAxios.post(
-      `/accounts/${accountId}/containers/${containerId}/workspaces/${workspaceId}/folders/${folderId}:move_entities_to_folder`,
+      `/accounts/${safeSegment(accountId)}/containers/${safeSegment(containerId)}/workspaces/${safeSegment(workspaceId)}/folders/${safeSegment(folderId)}:move_entities_to_folder`,
       {},
       {
         headers: this.getHeaders(),
@@ -1034,7 +1061,7 @@ export class GtmClient {
   ): Promise<ListUserPermissionsResponse> {
     let params: Record<string, string> = {};
     if (pageToken) params.pageToken = pageToken;
-    let response = await gtmAxios.get(`/accounts/${accountId}/user_permissions`, {
+    let response = await gtmAxios.get(`/accounts/${safeSegment(accountId)}/user_permissions`, {
       headers: this.getHeaders(),
       params
     });
@@ -1046,7 +1073,7 @@ export class GtmClient {
     userPermissionId: string
   ): Promise<GtmUserPermission> {
     let response = await gtmAxios.get(
-      `/accounts/${accountId}/user_permissions/${userPermissionId}`,
+      `/accounts/${safeSegment(accountId)}/user_permissions/${safeSegment(userPermissionId)}`,
       {
         headers: this.getHeaders()
       }
@@ -1062,9 +1089,13 @@ export class GtmClient {
       containerAccess?: Array<{ containerId: string; permission: string }>;
     }
   ): Promise<GtmUserPermission> {
-    let response = await gtmAxios.post(`/accounts/${accountId}/user_permissions`, data, {
-      headers: this.getHeaders()
-    });
+    let response = await gtmAxios.post(
+      `/accounts/${safeSegment(accountId)}/user_permissions`,
+      data,
+      {
+        headers: this.getHeaders()
+      }
+    );
     return response.data;
   }
 
@@ -1079,7 +1110,7 @@ export class GtmClient {
       ...data
     });
     let response = await gtmAxios.put(
-      `/accounts/${accountId}/user_permissions/${userPermissionId}`,
+      `/accounts/${safeSegment(accountId)}/user_permissions/${safeSegment(userPermissionId)}`,
       payload,
       {
         headers: this.getHeaders()
@@ -1089,8 +1120,11 @@ export class GtmClient {
   }
 
   async deleteUserPermission(accountId: string, userPermissionId: string): Promise<void> {
-    await gtmAxios.delete(`/accounts/${accountId}/user_permissions/${userPermissionId}`, {
-      headers: this.getHeaders()
-    });
+    await gtmAxios.delete(
+      `/accounts/${safeSegment(accountId)}/user_permissions/${safeSegment(userPermissionId)}`,
+      {
+        headers: this.getHeaders()
+      }
+    );
   }
 }

@@ -242,11 +242,11 @@ let applyFreshserviceErrorInterceptor = (http: ReturnType<typeof createAxios>) =
 let normalizeSubdomain = (subdomain: string) => {
   let normalized = subdomain
     .trim()
-    .replace(/^https?:\/\//, '')
+    .replace(/^https?:\/\//i, '')
     .replace(/\/.*$/, '')
     .replace(/\.freshservice\.com$/i, '');
 
-  if (!normalized || !/^[a-z0-9][a-z0-9-]*$/i.test(normalized)) {
+  if (!normalized || !/^[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?$/i.test(normalized)) {
     throw freshserviceServiceError(
       'Freshservice subdomain must be the portal subdomain before .freshservice.com.'
     );

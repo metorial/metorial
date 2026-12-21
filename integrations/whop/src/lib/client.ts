@@ -570,7 +570,9 @@ export class WhopClient {
   }
 
   async getCurrentUser() {
-    let response = await this.axios.get('https://api.whop.com/oauth/userinfo');
+    let response = await this.axios.get('https://api.whop.com/oauth/userinfo', {
+      allowAbsoluteUrls: true
+    });
     return response.data;
   }
 

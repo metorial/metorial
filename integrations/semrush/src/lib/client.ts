@@ -70,6 +70,7 @@ export class SemrushAnalyticsClient {
 
   async getApiUnitBalance(): Promise<number> {
     let response = await this.axios.get('https://www.semrush.com/users/countapiunits.html', {
+      allowAbsoluteUrls: true,
       params: { key: this.token }
     });
     let text = String(response.data).trim();
