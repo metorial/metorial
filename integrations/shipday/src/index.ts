@@ -10,6 +10,7 @@ import {
   trackDelivery,
   updateDeliveryOrder
 } from './tools';
+import { deliveryEvents, orderDelivered, orderDeliveryFailed } from './triggers';
 export let provider = Slate.create({
   spec,
   tools: [
@@ -22,5 +23,6 @@ export let provider = Slate.create({
     trackDelivery,
     onDemandDelivery
   ],
-  triggers: []
+  triggerGroups: [deliveryEvents],
+  triggers: [orderDelivered, orderDeliveryFailed]
 });

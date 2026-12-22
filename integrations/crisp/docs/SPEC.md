@@ -88,6 +88,25 @@ There are two types of webhooks:
 
 Plugin Hooks include cryptographic signature verification via the `X-Crisp-Signature` header.
 
+### Supported Triggers
+
+For [signed Plugin Hooks](https://docs.crisp.chat/references/web-hooks/v1/),
+connect a website subscribed to a Marketplace plugin with
+`website:conversation:messages` read access. Complete setup with the website ID
+and signing secret before saving or testing the callback URL in Crisp.
+`visitor_message` uses `message:send`; `operator_message` uses `message:received`.
+
+Example output: `{"websiteId":"42286ab3-b29a-4fde-8538-da0ae501d825","conversationId":"session_36ba3566-9651-4790-afc8-ffedbccc317f","fingerprint":"163239614854320","sender":"user","messageType":"text","timestamp":1632396148646}`.
+The website, event namespace, conversation and fingerprint form the event ID
+and deduplication key. Each registration accepts only its configured site,
+even when the plugin is installed on multiple sites. The signed event type
+supplies the sender direction if the body omits it; conflicting directions
+are rejected. Signed deliveries outside a 15-minute window are rejected.
+[Crisp's Plugin Hook guide](https://docs.crisp.chat/guides/web-hooks/plugin-hooks/#never-miss-an-event-with-redeliveries)
+requires a prompt HTTP 200 without specifying a numeric Plugin Hook deadline;
+slow or failed responses can exhaust retries and pause delivery for about a
+minute. Unsigned Website Hooks and historical backfill are not supported.
+
 ### Session Events
 
 Covers all changes to conversation sessions: availability changes, identity verification, email/phone/address/subject/avatar/nickname updates, participant and mention changes, routing and inbox assignment, state changes (opened, closed, blocked), capability syncing, geolocation, system info, network info, timezone, locale, page views, event tracking, rating, topic changes, and session removal.

@@ -10,7 +10,7 @@
   "dependencies": {
     "@types/node": "^20",
     "pg": "^8.16.3",
-    "slates": "1.0.0-rc.17",
+    "slates": "1.0.0-rc.37",
     "zod": "^4.2"
   },
   "devDependencies": {
@@ -19,5 +19,5 @@
     "typescript": "^5",
     "vitest": "^4.1.12"
   },
-  "version": "0.4.1"
+  "version": "0.4.2"
 }

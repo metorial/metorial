@@ -18,4 +18,14 @@ add_daily_note defaults to today's UTC MM-DD-YYYY UID and verifies a real calend
 
 ## Page JSON
 
-get_page optionally generates JSON from its exact native page read, within an 8 MiB bound. This is a page file, not a full graph backup or native export job. No provider file download or expiry/renewal contract is claimed. There are no triggers or replacement groups.
+get_page optionally generates JSON from its exact native page read, within an 8 MiB bound. This is a page file, not a full graph backup or native export job. No provider file download or expiry/renewal contract is claimed.
+
+## Graph page events
+
+`pages` / `page_created`, `page_edited` use the [Roam Backend API](https://roamresearch.com/#/app/developer-documentation/page/tIaOPdXCj), with [readable backend reference](https://roamdocs.fyi/developer-documentation/roam-backend-api) and [timestamp definitions](https://roamdocs.fyi/developer-documentation/data-model). There is no server-side webhook or transaction history. Connect a graph-owner-issued read-only or read+edit token for an unencrypted hosted graph and enter its graph name.
+
+The 15-minute poll starts at activation and uses `:create/time` and `:page/edit-time` on currently visible pages. The latter is the most recent edit anywhere on a page; it must be later than creation to count as an edit. Windows are at most one day and end at least two minutes behind current time. Dense windows are narrowed to emit at most 200 observations per poll. Roam's documented 20-second query deadline saves a narrower range for the next poll without advancing its starting time. No observations are emitted until both queries for the range succeed. The graph name, page UID, event kind and timestamp identify an observation. Intermediate edits, deleted pages and changes synced after a window closes are not recoverable.
+
+Deployment requires durable per-registration polling state for the time checkpoint and any narrowed range. Do not enable these triggers on deployments that discard polling state: each poll would reset its starting time and emit nothing.
+
+Example `page.edited` output: `{"graphName":"team-notes","pageUid":"abc123xyz","title":"Planning","observedAt":"2026-12-21T12:10:00.000Z"}`

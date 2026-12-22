@@ -20,6 +20,12 @@ import {
   manageOrderPayments,
   manageTasks
 } from './tools';
+import {
+  customerChanged,
+  customerHistory,
+  orderChanged,
+  orderHistory
+} from './triggers/history-trigger-group';
 export let provider = Slate.create({
   spec,
   tools: [
@@ -42,5 +48,6 @@ export let provider = Slate.create({
     manageOrderPayments,
     manageCustomFields
   ],
-  triggers: []
+  triggerGroups: [orderHistory, customerHistory],
+  triggers: [orderChanged, customerChanged]
 });

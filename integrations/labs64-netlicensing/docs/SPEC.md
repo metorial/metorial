@@ -106,6 +106,8 @@ A business intelligence module consolidates product usage information in regular
 
 ## Events
 
+A trigger reports new NetLicensing Shop transactions and their status changes, checked about every 15 minutes with no setup. It starts from the current state. Status changes are detected for recently created transactions only (at least the newest 200). Licenses and licensees created outside the Shop are not reported.
+
 NetLicensing supports webhook-based notifications that send HTTP POST requests to a configured HTTPS endpoint when specific events occur.
 
 ### Customer Created

@@ -293,6 +293,22 @@ export class Client {
     return response.data;
   }
 
+  async listExternalWebhooks(): Promise<unknown> {
+    return (await this.axios.get('/external-webhooks/')).data;
+  }
+
+  async createExternalWebhook(event: string, url: string): Promise<unknown> {
+    return (
+      await this.axios.post('/external-webhooks/', { event, url, version: 2, is_active: true })
+    ).data;
+  }
+
+  async deleteExternalWebhook(id: number) {
+    if (!Number.isSafeInteger(id) || id < 1)
+      throw createApiServiceError('Provide a valid Spoki webhook ID.');
+    await this.axios.delete(`/external-webhooks/${id}/`);
+  }
+
   async listTemplates(params?: { page?: number }) {
     validatePage(params?.page);
     let response = await this.axios.get('/templates/', { params });

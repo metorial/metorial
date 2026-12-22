@@ -4,6 +4,24 @@
 
 Railway is a cloud platform for deploying and managing web applications, databases, and infrastructure services. It provides a GraphQL API for programmatic management of projects, services, deployments, environments, variables, domains, and volumes. Railway supports multiple languages and frameworks, with features like automatic builds, GitHub autodeploys, and managed databases (PostgreSQL, MySQL, Redis, MongoDB).
 
+## Deployment events
+
+Enable **Deployment Created** (`deployment_created`), then select the project,
+environment and service IDs. Use a Railway account/workspace token or Railway
+login with read access to that project, or a token for the exact project and
+environment. No webhook or write permissions are required.
+
+Example: `{"workspaceId":"workspace-id","projectId":"project-id","serviceId":"service-id","environmentId":"environment-id","deploymentId":"deployment-id","createdAt":"2026-12-21T18:51:08.920Z"}`.
+
+Polling runs every 15 minutes. A fresh watch establishes a baseline; only
+provider-recorded creations after that baseline are emitted. The workspace,
+project and deployment IDs identify each creation. History scans resume
+across polls, with a one-hour overlap for late listings. This does not report
+status transitions or recover deployments no longer available in the
+[list deployments API](https://docs.railway.com/guides/manage-deployments#list-deployments).
+Large histories can delay delivery; retention and outages can cause gaps.
+See the [pagination contract](https://docs.railway.com/integrations/api/graphql-overview#pagination).
+
 ## Authentication
 
 Railway supports multiple authentication methods:

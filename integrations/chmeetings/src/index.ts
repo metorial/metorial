@@ -28,6 +28,8 @@ import {
   updatePerson,
   updateProfileNote
 } from './tools';
+import { peopleEvents, personObserved } from './triggers/people-events';
+
 export let provider = Slate.create({
   spec,
   tools: [
@@ -58,5 +60,6 @@ export let provider = Slate.create({
     listCampaigns,
     listPledges
   ],
-  triggers: []
+  triggerGroups: [peopleEvents],
+  triggers: [personObserved]
 });

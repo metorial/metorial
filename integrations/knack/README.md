@@ -17,6 +17,10 @@ User Token authentication supports view-based requests. Obtain a token by loggin
 - `upload_file` decodes base64 input into a binary multipart upload, then associates the returned asset with a record. Select `assetType: image` for an image field. Re-upload for every additional field or record; one asset may belong to only one field.
 - `get_record_file` prepares a downloadable file using a file/image field's raw asset metadata. It supports Knack's documented stable public download URLs and returns asset metadata.
 
+## Triggers
+
+The Record Created trigger reports new records of a selected object that has an Auto Increment field, checked about every 15 minutes (API Key authentication only).
+
 ## License
 
 This integration is licensed under the [FSL-1.1](https://github.com/metorial/metorial-platform/blob/dev/LICENSE).

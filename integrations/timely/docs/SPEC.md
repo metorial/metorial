@@ -124,14 +124,17 @@ Retrieve a log of activities on the account such as logged hours, archived proje
 
 ## Events
 
-Timely supports webhooks for real-time event notifications. Webhooks can be set up within Timely directly, via the Webhooks section of the Settings area, or via the API.
+Enable `project_created` (`project.created`) and select a workspace you can read. The `projects` group uses the existing OAuth `manage` scope, discovers workspace choices with `GET /1.1/accounts`, and polls [Timely's List Projects endpoint](https://developer.timely.com/) (`GET /1.1/{account_id}/projects`, `listProjects`) every 15 minutes. It narrows the poll with `updated_after`, includes active and archived projects the connection can read, and uses `created_at` to select creations in the preceding hour, including on the first scan.
 
-Webhooks are configured with:
+The event and deduplication ID is `accountId:projectId:created`. Example output from the API reference's Project Details response:
 
-- A target HTTPS URL that receives POST requests.
-- An optional `secret_token` for verifying payloads via the `X-Signature` header (SHA256 hash).
-- Subscriptions to specific event types, or a wildcard (`*`) for all events.
-- An active/inactive toggle.
+`{"accountId":1,"projectId":1,"name":"Project 1","active":true,"createdAt":"2024-01-01T00:00:00.000Z","updatedAt":"2024-01-01T00:00:00.000Z","externalId":null,"status":"active","createdFrom":"Web"}`.
+
+Each scan reads at most four pages of 50 candidates. Dense activity, changes during offset pagination, projects deleted before a scan, or outages beyond the lookback can result in missed creations. The trigger does not report edits or deletions.
+
+### Provider webhooks (not used by this trigger)
+
+The [Timely API reference](https://developer.timely.com/) shows a `createWebhook` request wrapped in `webhook` and a `201` response containing the webhook record, with `custom_headers: {}` in the example. The [Handbook's project creation receipt](https://www.timely.com/cdn/help-center/tips-tricks-webhooks-body.png) shows an `event` and `payload` body without headers. The public examples do not show the signature encoding, delivery of a configured identity header, or a signed delivery timestamp. Polling does not create webhook subscriptions or require a callback URL, signing secret, or webhook-management permission. Timely's webhook catalog includes:
 
 ### Forecasts (Tasks)
 

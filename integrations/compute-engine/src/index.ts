@@ -31,6 +31,7 @@ import {
   startInstance,
   stopInstance
 } from './tools';
+import { operationCompleted, operationEvents } from './triggers/operations';
 export let provider = Slate.create({
   spec,
   tools: [
@@ -64,7 +65,8 @@ export let provider = Slate.create({
     listCommitmentReservations,
     getZoneOperation
   ],
-  triggers: [],
+  triggerGroups: [operationEvents],
+  triggers: [operationCompleted],
   health: {
     publicCheck: createPublicHealthCheck({
       probes: [

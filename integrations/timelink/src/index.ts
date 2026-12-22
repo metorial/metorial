@@ -20,6 +20,7 @@ import {
   updateTimeEntryTool
 } from './tools';
 import { currentRecordTools } from './tools/current-records';
+import { timeEntryCreated, timeEntryEvents } from './triggers';
 
 export let provider = Slate.create({
   spec,
@@ -43,5 +44,6 @@ export let provider = Slate.create({
     deleteTimeEntryTool,
     ...currentRecordTools
   ],
-  triggers: []
+  triggerGroups: [timeEntryEvents],
+  triggers: [timeEntryCreated]
 });

@@ -66,27 +66,35 @@ The integration lists owned and shared sites using the Account API's flat presen
 
 ## Events
 
-GoSquared supports webhooks that can be configured to fire on notification triggers. Webhooks can be used to build custom integrations. Anything that would normally trigger a notification, can be used to post a webhook to a specified URL.
+Set the project token on the connection and use a key with read access to the
+project's People API. Enable callbacks for the selected Smart Group (`groupId`,
+from `list_smart_groups`).
+These sources require durable polling state and poll every 15 minutes.
+- `smart_group_entered` and `smart_group_exited` compare complete
+  [Smart Group membership reads](https://www.gosquared.com/docs/people/smartgroups/)
+  against the preceding snapshot. The first read establishes the baseline.
+  An exit first seen in a multi-page scan is emitted only if the next complete
+  read also finds the person missing. Changes between two polls may be missed,
+  and `observedAt` is the poll time, not the time of the underlying provider
+  action. IDs identify the project, group, person, change direction, and
+  snapshot transition.
 
-Webhooks can be managed both via the UI (Settings > Current Project > Integrations) and programmatically via the Account API (create, list, delete webhooks and manage triggers).
+Example `smart_group_entered` output:
 
-### Smart Group Membership Changes
+```json
+{
+  "siteToken": "GSN-663002-A",
+  "groupId": "new-user",
+  "personId": "46328",
+  "change": "entered",
+  "observedAt": "2026-12-21T14:00:00.000Z"
+}
+```
 
-User enters/exits a Smart Group – payload contains the full profile info and the name of the group they entered/exited. This allows triggering workflows when users match or stop matching specific segmentation criteria (e.g., new signups, high-value users).
-
-- You can configure the boundary as `enter` or `exit`.
-- The payload includes the person's full profile data and the Smart Group details.
-
-### Traffic Spike/Dip Alerts
-
-Traffic Spike/Dip – payload contains the number of visitors currently on your site and a summary of your site's traffic info.
-
-- Triggered when concurrent visitor counts cross configured thresholds.
-- Payload includes concurrent visitor count and a snapshot of site traffic data.
-
-### Live Chat Messages
-
-New live chat message – payload contains the chat message and profile information about the user who sent it.
-
-- Triggered when a visitor sends a new message through the GoSquared Assistant.
-- Payload includes the message content, timestamp, and the sender's profile information.
+Each poll reads at most eight pages of 250 records. Incomplete or inconsistent
+reads fail without changing the saved checkpoint. The
+[GoSquared webhook API](https://www.gosquared.com/docs/account/webhooks/) and
+[delivery examples](https://www.gosquared.com/support/articles/1996494-webhooks)
+do not document a signing or delivery authentication method. Traffic spike/dip
+and other webhook-only notifications are not exposed; analytics snapshots
+cannot reconstruct those notifications.

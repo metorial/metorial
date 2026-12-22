@@ -25,6 +25,7 @@ import {
   updateEnrichmentTool,
   updateWebsetTool
 } from './tools';
+import { websetsEvents, websetsTriggers } from './triggers';
 export let provider = Slate.create({
   spec,
   tools: [
@@ -52,5 +53,6 @@ export let provider = Slate.create({
     getExportTool,
     getTeamInfoTool
   ],
-  triggers: []
+  triggerGroups: [websetsEvents],
+  triggers: websetsTriggers
 });

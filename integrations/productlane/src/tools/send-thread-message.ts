@@ -6,7 +6,7 @@ import { spec } from '../spec';
 export let sendThreadMessage = SlateTool.create(spec, {
   name: 'Send Thread Message',
   key: 'send_thread_message',
-  description: `Send a reply message in an existing feedback thread. This can be used to respond to customer feedback or continue a conversation within a thread.`
+  description: `Send a reply message in an existing feedback thread. This can be used to respond to customer feedback or continue a conversation within a thread. The channel is chosen from the thread's origin.`
 })
   .input(
     z.object({
@@ -18,22 +18,24 @@ export let sendThreadMessage = SlateTool.create(spec, {
   .output(
     z.object({
       messageId: z.string().describe('ID of the sent message'),
-      threadId: z.string().describe('ID of the thread')
+      threadId: z.string().describe('ID of the thread'),
+      channel: z.string().describe('Channel the message was sent on')
     })
   )
   .handleInvocation(async ctx => {
     let client = new Client({ token: ctx.auth.token });
     let result = await client.sendThreadMessage(ctx.input.threadId, {
       content: ctx.input.content,
-      channelId: ctx.input.channelId
+      channel_id: ctx.input.channelId
     });
 
     return {
       output: {
-        messageId: result.messageId,
-        threadId: result.threadId
+        messageId: result.id,
+        threadId: result.thread_id,
+        channel: result.channel
       },
-      message: `Sent message in thread ${result.threadId}.`
+      message: `Sent message in thread ${result.thread_id}.`
     };
   })
   .build();

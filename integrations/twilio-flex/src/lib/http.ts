@@ -293,6 +293,9 @@ export function createTwilioAxios(
             next.hash
           )
             throw receiptFailure('Twilio returned a continuation for a different resource.');
+          // TaskRouter Events warns against Page. Its poller validates the filter
+          // scope and splits the time window if there is no usable PageToken.
+          if (contract.collection === 'events') return response;
           const token = next.searchParams.get('PageToken');
           if (!token || token === pageToken)
             throw receiptFailure('Twilio returned a nonprogressing continuation.');

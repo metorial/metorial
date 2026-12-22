@@ -68,6 +68,10 @@ Search for saved Looks by title, description, or folder. Returns a list of match
 
 Validate LookML content in a project. Checks for errors in models, views, and explores. Also can validate LookML in a specific project for syntax and reference errors.
 
+## Events
+
+Enable **Scheduled Plan Run Observed** on a Looker API connection to watch schedules owned by its API user. It polls [scheduled plans](https://docs.cloud.google.com/looker/docs/reference/looker-api/latest/methods/ScheduledPlan/all_scheduled_plans) every 15 minutes. It reports the latest run visible between polls, not a complete history or confirmation that delivery succeeded.
+
 ## License
 
 This integration is licensed under the [FSL-1.1](https://github.com/metorial/metorial-platform/blob/dev/LICENSE).

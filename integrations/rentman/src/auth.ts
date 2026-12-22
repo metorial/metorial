@@ -1,11 +1,13 @@
 import { createApiServiceError, SlateAuth } from 'slates';
 import { z } from 'zod';
 import { Client } from './lib/client';
+import { webhookFingerprint } from './lib/webhook-identity';
 
 export let auth = SlateAuth.create()
   .output(
     z.object({
-      token: z.string()
+      token: z.string(),
+      webhookFingerprint: z.string().optional()
     })
   )
   .addTokenAuth({
@@ -17,12 +19,21 @@ export let auth = SlateAuth.create()
         .string()
         .describe(
           'Rentman API token. Generate at Configuration > Account > Integrations in Rentman.'
+        ),
+      webhookToken: z
+        .string()
+        .optional()
+        .describe(
+          'Optional: the webhook token shown in Rentman, needed only to receive events.'
         )
     }),
     getOutput: async ctx => {
       return {
         output: {
-          token: ctx.input.token
+          token: ctx.input.token,
+          ...(ctx.input.webhookToken?.trim()
+            ? { webhookFingerprint: webhookFingerprint(ctx.input.webhookToken) }
+            : {})
         }
       };
     },

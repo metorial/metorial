@@ -19,6 +19,8 @@ import {
   tilequeryTool,
   whoAmITool
 } from './tools';
+import { tilesetJobs, tilesetJobTriggers } from './triggers/tileset-jobs';
+import { uploadEvents, uploadTriggers } from './triggers/uploads';
 
 export let provider = Slate.create({
   spec,
@@ -41,5 +43,6 @@ export let provider = Slate.create({
     manageUploadsTool.build(),
     listFontsTool.build()
   ],
-  triggers: []
+  triggerGroups: [uploadEvents, tilesetJobs],
+  triggers: [...uploadTriggers, ...tilesetJobTriggers]
 });

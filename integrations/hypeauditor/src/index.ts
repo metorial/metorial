@@ -16,6 +16,7 @@ import {
   manageLists,
   searchInfluencers
 } from './tools';
+import { myNetworkReports, reportActivity, reportTriggers } from './triggers/reports';
 
 export let provider = Slate.create({
   spec,
@@ -35,5 +36,6 @@ export let provider = Slate.create({
     getTaxonomy,
     getKeywordPosts
   ],
-  triggers: []
+  triggerGroups: [reportActivity, myNetworkReports],
+  triggers: reportTriggers
 });

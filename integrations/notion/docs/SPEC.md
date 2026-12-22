@@ -1,8 +1,26 @@
-# Slates Specification for Notion
+# Notion Integration Specification
 
 ## Overview
 
 Notion is an all-in-one workspace application that combines notes, tasks, wikis, and databases. Its API exposes endpoints to read, create, update, and delete pages, databases, users, and other resources in a Notion workspace. It also offers a SCIM API for user and group management within enterprise workspaces.
+
+## Page Update Trigger
+
+Enable `page_updated` and select a page URL or ID. The Notion connection needs Read content and access to that page. Every 15 minutes the trigger [retrieves the page](https://developers.notion.com/reference/retrieve-a-page) and checks its `last_edited_time` and trash flag. The first successful poll records the baseline without emitting. Later polls emit `page.updated` when the timestamp advances or the trash flag changes. The event identity and deduplication key are the JSON tuple `[pageId, lastEditedAtInEpochMilliseconds, inTrash]`.
+
+Example output:
+
+```json
+{
+  "pageId": "be633bf1-dfa0-436d-b259-571129a590e5",
+  "pageUrl": "https://app.notion.com/p/Bug-bash-be633bf1dfa0436db259571129a590e5",
+  "lastEditedAt": "2023-03-08T18:25:00.000Z",
+  "lastEditedById": "9188c6a5-7381-452f-b3dc-d4865aa89bdf",
+  "inTrash": true
+}
+```
+
+This is a latest-state observation. It can miss intermediate states and does not enumerate descendants, replay edits, detect comments, or infer deletion from lost access. [Notion’s webhook](https://developers.notion.com/reference/webhooks) requires the one-time signing token to be delivered to the configured callback before its subscription can be verified.
 
 ## Authentication
 

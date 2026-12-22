@@ -11,6 +11,10 @@ Create a Bearer token under **Dashboard → API Tokens**. REST API access requir
 - [Official REST API guide](https://help.storerocket.io/en/articles/5579248-how-to-use-the-rest-api)
 - [Official troubleshooting](https://help.storerocket.io/en/articles/14251872-rest-api-common-errors-and-how-to-fix-them)
 
+## Triggers
+
+Location triggers (created, updated, removed) check one locator every 15 minutes. They need API access on the Business plan and support up to 500 locations per locator. The first check records a baseline.
+
 ## License
 
 This integration is licensed under the [FSL-1.1](https://github.com/metorial/metorial-platform/blob/dev/LICENSE).

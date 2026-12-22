@@ -71,6 +71,15 @@ List, create, update, and remove account administrators. Administrators can be a
 
 ## Events
 
+Available events:
+
+- `contact_created` and `invoice_paid`, checked every 15 minutes. The first check only records a starting point.
+- Output: `recordId` and the `record` returned by Simplero.
+- Simplero's own outgoing webhooks are unsigned and are not used.
+- Reference: [Simplero API](https://github.com/Simplero/Simplero-API).
+
+Provider background:
+
 Simplero supports outbound webhooks through its **Triggers** system. Webhooks can be managed under Settings > Integrations, where you can view all webhooks in use and create new ones. Triggers let you take certain actions when something happens — they are if-then rules that trigger actions based on specified events. One of the available trigger actions is posting data to a webhook URL.
 
 The following event categories can be configured to fire webhooks:

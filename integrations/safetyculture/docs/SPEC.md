@@ -28,6 +28,30 @@ Action and issue status/priority inputs accept provider IDs or the built-in name
 
 `manage_schedules` uses the provider's supported legacy schedule-item API. `frequency` accepts an RRULE string, such as `FREQ=WEEKLY;BYDAY=MO;INTERVAL=1`, or a simple cadence such as `daily`. `startTime` is an ISO date/time for when the schedule begins. Optional `startHour` and `startMinute` specify the occurrence start clock time, and `duration`/`toDate` define its completion window and end date. The provider uses the authenticated user's profile timezone. Listing can filter the current returned page by template and returns the provider pagination token for subsequent pages.
 
+## Inspection events
+
+Enable `inspection_started` on a Premium or Enterprise SafetyCulture (Mitti)
+connection. The `inspections` source automatically subscribes to
+`TRIGGER_EVENT_INSPECTION_HAS_STARTED` for the whole organization. It requires
+an Administrator user's API token or a service user with **Override
+permissions: Manage all data**. The token must also have **Platform management:
+Groups** access so it can resolve the organization. No manual URL or signing
+key setup is needed.
+
+Output example: `{"orgId":"53465cd9-8933-4518-9b7e-c7a71b3b1234","inspectionId":"audit_047ef3d184014ce7a04bc65701b51234","templateId":"template_5ac67d8738af471f9ad861232d8e1234","occurredAt":"2023-07-11T23:04:24Z"}`.
+The source checks the signature over the raw body, the saved webhook ID and
+the inspection organization. The documented `webhook-id` delivery header is
+the event ID for deduplication; the protocol has no signed delivery timestamp
+header or prescribed replay tolerance. Delivery is best effort, may arrive out
+of order, and can retry up to four times at 100-second intervals. Mobile
+inspections trigger only after they sync. If the organization signing secret
+is rotated, recreate its callback registration to pick up the replacement.
+
+See the [events and permissions](https://developer.mitti.com/reference/webhooks),
+[organization lookup](https://developer.mitti.com/reference/thepubservice_getusergroups),
+[signature format](https://developer.mitti.com/reference/webhooksservice_gettoken),
+and [create webhook](https://developer.mitti.com/reference/webhooksservice_createwebhook).
+
 ## Official references
 
 - [API introduction, requirements, host compatibility, and permissions](https://developer.mitti.com/reference/introduction)

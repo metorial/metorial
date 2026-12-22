@@ -64,6 +64,8 @@ let sharedTools = [
   getQuestion.build()
 ];
 
+import { hiringEvents, interviewEnded, testCompleted } from './triggers';
+
 export let provider = Slate.create({
   spec,
   tools: [...screenTools, ...interviewTools, ...sharedTools],
@@ -81,5 +83,6 @@ export let provider = Slate.create({
       tools: interviewTools
     })
   ],
-  triggers: []
+  triggerGroups: [hiringEvents],
+  triggers: [testCompleted, interviewEnded]
 });

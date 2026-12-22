@@ -9,9 +9,11 @@ import {
   manageEnvironmentVariables
 } from './tools';
 
+const registeredTools = provider.actions.filter(action => action.type === 'tool');
+
 describeMcpCompatibleToolSchemas('Convex tool input schemas', provider.actions);
 it('retains every original tool and adds only deployment identity and file downloads', () => {
-  expect(provider.actions).toHaveLength(9);
+  expect(registeredTools).toHaveLength(9);
   for (const key of [
     'run_query',
     'run_mutation',
@@ -22,7 +24,7 @@ it('retains every original tool and adds only deployment identity and file downl
     'generate_upload_url'
   ])
     expect(provider.actions.some(tool => tool.key === key)).toBe(true);
-  for (const tool of provider.actions) expect(`convex-${tool.key}`.length).toBeLessThan(60);
+  for (const tool of registeredTools) expect(`convex-${tool.key}`.length).toBeLessThan(60);
 });
 it('keeps legacy optional export fields and string cursor output contracts', () => {
   expect(listDocuments.inputSchema.safeParse({}).success).toBe(true);

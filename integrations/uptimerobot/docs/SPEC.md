@@ -17,6 +17,31 @@ All fourteen existing tool keys and field types remain available. The legacy SMS
 
 Monitor outputs include monitoring state and settings, excluding credentials, request headers/bodies, API keys and heartbeat URLs. Credential-bearing alert-contact values are redacted, while email contacts retain their address. Status-page creation never silently includes all monitors. Errors preserve provider HTTP status, machine code and rate-limit/retry headers when available, without exposing request secrets. Mutations are never automatically retried.
 
-No triggers are registered. No bulk/reset operations, incident changes, external notification tests or broader administrative features are included.
+No bulk/reset operations, incident changes, external notification tests or broader administrative features are included.
 
 Sources: [current API](https://uptimerobot.com/api/v3/), [official OpenAPI](https://cdn.uptimerobot.com/api/openapi.yaml), [legacy API](https://uptimerobot.com/api/legacy/).
+
+## Incident events
+
+The `incident_events` group exposes `incident_started` and `incident_resolved`.
+Enable either with a Current API Token, including a read-only account token.
+Legacy API Key connections do not emit these events. A separate
+[webhook integration](https://help.uptimerobot.com/en/articles/14498593-webhook-integration)
+requires Team or Scale and would need to be attached by changing monitor
+[alert contact assignments](https://github.com/uptimerobot/terraform-provider-uptimerobot/blob/main/docs/resources/monitor.md);
+these events read the incident API and leave those assignments alone.
+
+Example: `{"incidentId":"123","monitorId":456,"monitorName":"Checkout","phase":"resolved","changedAt":"2026-07-01T10:15:00.000Z","startedAt":"2026-07-01T10:00:00.000Z","reason":"HTTP 503"}`.
+The event ID combines the incident ID and phase. A first poll or a changed
+token creates a checkpoint without backfill. Polls run every 15 minutes with a
+one-minute settling delay and require durable state. The [incident query](https://cdn.uptimerobot.com/api/openapi.yaml)
+looks seven days before the start of the event window for older incidents that
+might have resolved. It cannot recover incidents started before that query range
+or removed by retention or monitor deletion.
+
+Each poll reads at most five 200-record pages. Larger scans deliver in batches
+and resume the same query on the next poll; the completed checkpoint only moves
+when the final page is read. The next scan rereads a 30-minute overlap to catch
+late-visible starts and resolutions. Up to 4,000 recent phase IDs are remembered
+in addition to normal delivery deduplication. Results that appear outside the
+overlap may be missed, and delivery order is guaranteed only within a batch.

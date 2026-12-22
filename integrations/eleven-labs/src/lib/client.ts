@@ -608,6 +608,20 @@ export class ElevenLabsClient {
     });
   }
 
+  async setVoiceRemovalWebhook(webhookId: string, name: string, enabled: boolean) {
+    return this.request('configure voice removal webhook', async () => {
+      const response = await this.axios.patch(
+        `/v1/workspace/webhooks/${encodeURIComponent(webhookId)}`,
+        {
+          name,
+          is_disabled: !enabled,
+          events: enabled ? ['voice_library_removal_notice'] : []
+        }
+      );
+      return response.data;
+    });
+  }
+
   async deleteWebhook(webhookId: string) {
     return this.request('delete webhook', async () => {
       let response = await this.axios.delete(`/v1/workspace/webhooks/${webhookId}`);

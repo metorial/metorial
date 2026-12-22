@@ -41,6 +41,15 @@ For configuration overrides, [explicit merge modes](https://docs.travis-ci.com/u
 
 Private environment values are returned as `null`. Job logs may contain sensitive build output. Log deletion replaces contents with a removal notice. Only one cron exists per repository branch; creating a cron replaces that branch's existing schedule. Permissions and feature availability depend on the selected Travis CI installation and plan.
 
+## Events
+
+`build_finished` receives completed build results from Travis CI cloud.
+Enable the event, enter the Travis CI repository ID, and finish setup before
+committing the provided URL in `.travis.yml`. A token with repository access
+and permission to edit `.travis.yml` are required. See the
+[Travis CI notification guide](https://docs.travis-ci.com/user/notifications/#configuring-webhook-notifications)
+and [event output and delivery limits](docs/SPEC.md#build-events).
+
 ## License
 
 [FSL-1.1](https://github.com/metorial/metorial-platform/blob/dev/LICENSE).

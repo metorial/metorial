@@ -16,6 +16,7 @@ import {
   runAmlScreening,
   submitDocument
 } from './tools';
+import { adaptiveDecisionFinished, decisionEvents } from './triggers/events';
 export let provider = Slate.create({
   spec,
   tools: [
@@ -34,5 +35,6 @@ export let provider = Slate.create({
     getDocumentFraudResult,
     deleteDocumentSubmission
   ],
-  triggers: []
+  triggerGroups: [decisionEvents],
+  triggers: [adaptiveDecisionFinished]
 });

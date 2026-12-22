@@ -56,6 +56,21 @@ Send up to 10 messages to an SQS queue in a single batch request. Each message c
 
 Send a message to an SQS queue. Supports optional delay, custom message attributes, and FIFO queue parameters (message group ID and deduplication ID). Message bodies can be up to 1 MiB.
 
+## Triggers
+
+Enable **Dead-Letter Queue Redrive Finished** and select a DLQ ARN in the
+connected AWS region. The connection needs `sqs:ListMessageMoveTasks` and
+`sqs:GetQueueAttributes` on that queue. The trigger never receives, hides,
+or deletes messages.
+
+It reports `COMPLETED`, `FAILED`, and `CANCELLED` for tasks started after the
+first poll. Example: `{"sourceArn":"arn:aws:sqs:us-east-1:555555555555:MyDeadLetterQueue","status":"COMPLETED","startedAt":"2023-05-18T16:57:33.010Z","approximateNumberOfMessagesMoved":50}`.
+Events deduplicate by queue ARN and start time because SQS doesn't expose the
+handle after completion. Ambiguous same-millisecond tasks are skipped. It checks
+every 15 minutes; only the latest ten tasks remain observable, so bursts or
+outages can hide outcomes. Tasks started over 48 hours ago are not reported.
+See [ListMessageMoveTasks](https://docs.aws.amazon.com/AWSSimpleQueueService/latest/APIReference/API_ListMessageMoveTasks.html).
+
 ## License
 
 This integration is licensed under the [FSL-1.1](https://github.com/metorial/metorial-platform/blob/dev/LICENSE).

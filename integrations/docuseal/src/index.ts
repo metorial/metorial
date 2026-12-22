@@ -19,6 +19,8 @@ import {
   updateSubmitter,
   updateTemplate
 } from './tools';
+import { docusealEvents, docusealTriggers } from './triggers/events';
+
 export let provider = Slate.create({
   spec,
   tools: [
@@ -40,7 +42,8 @@ export let provider = Slate.create({
     updateSubmission,
     updateSubmitter
   ],
-  triggers: [],
+  triggerGroups: [docusealEvents],
+  triggers: docusealTriggers,
   health: {
     publicCheck: createPublicHealthCheck({
       probes: [

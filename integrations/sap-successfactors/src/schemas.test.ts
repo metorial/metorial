@@ -2,6 +2,8 @@ import { describeMcpCompatibleToolSchemas } from '@slates/test';
 import { describe, expect, it } from 'vitest';
 import { provider } from './index';
 
+const registeredTools = provider.actions.filter(action => action.type === 'tool');
+
 const keys = [
   'get_employee',
   'search_employees',
@@ -21,7 +23,7 @@ const keys = [
 describeMcpCompatibleToolSchemas('SAP SuccessFactors input schemas', provider.actions);
 describe('Preserved SAP SuccessFactors contracts', () => {
   it('retains fourteen legacy keys and only two approved additions', () => {
-    expect(provider.actions.map(a => a.key).sort()).toEqual(
+    expect(registeredTools.map(a => a.key).sort()).toEqual(
       [...keys, 'get_current_context', 'get_api_metadata'].sort()
     );
     expect(provider.actions.every(a => `sap-successfactors-${a.key}`.length < 60)).toBe(true);

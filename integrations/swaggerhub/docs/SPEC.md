@@ -19,4 +19,17 @@ The SaaS Registry API 1.4.0 is documented at [Registry API](https://api.swaggerh
 - Retrieve standardization results under the existing run_standardization key. This reads the provider's results; it does not start an asynchronous scan.
 - Retrieve API collaboration settings using the existing collaboration operation. This legacy route is retained for compatibility; it is not present in the current SaaS Registry API definition and was not live verified.
 
-Projects and standardization require eligible organization plans. Integration types, permissions, and Registry API availability may vary by installation. This package does not provide SDK generation, organization membership administration, or webhook registration.
+Projects and standardization require eligible organization plans. Integration types, permissions, and Registry API availability may vary by installation. This package does not provide SDK generation or organization membership administration.
+
+## Events
+
+Enable the callback and select the Swagger Studio owner username or organization slug. Use an API key with Owner or Designer permissions for the API versions you want to monitor. The Registry API catalog includes public APIs that the key cannot manage, so discovery is scoped to the selected owner. Registration automatically installs a JSON webhook for each eligible API version. Discovery checks at most 50 versions and ten catalog pages per scan. Use a public HTTPS receiver with a publicly trusted certificate for SaaS; on-premise installations must be able to reach it.
+
+- `api_version_saved` handles `after_api_version_saved`.
+- `api_version_published` handles `after_api_version_published`.
+
+The output includes `deliveryId`, `owner`, `api`, `version`, `path`, `action`, and the complete `definition`. For example, `path: "/apis/username/petstore/1.1"` and `action: "after_api_version_saved"` identify a Petstore save. Swagger Studio authenticates using the configured HTTPS request header but supplies no message signature, timestamp, or event ID. Each accepted request gets its own ID so that distinct saves of identical content are not lost. Retries, if sent, can appear as separate deliveries.
+
+When creating new versions, leave these callback integrations unchecked in the [Copy Integrations](https://support.smartbear.com/swagger/docs/studio/integrations/copy-integrations/) dialog. Discovery registers the new version separately; a copied webhook points to the old version's receiver and cannot deliver there. See the [provider webhook reference](https://support.smartbear.com/swagger/docs/studio/integrations/webhooks/).
+
+[Renaming an API](https://support.smartbear.com/swagger/docs/studio/manage-apis/rename-apis/) changes its path without redirecting the old one, but keeps its configured integrations. Events can be missed until discovery registers the renamed API. The Registry API requires the current owner, API name, and version to look up an integration by ID; it does not resolve a moved integration by ID alone. After discovery installs the new callback, remove the old callback integration from the renamed version’s Integrations tab. Use the old integration’s payload URL to distinguish it from the new one.

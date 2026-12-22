@@ -32,6 +32,16 @@ Department IRIs use provider IDs, which differ from administrative department co
 
 Saved searches can configure notification destinations using `endpointRecipient`, `eventEndpoint`, `notificationRecipient`, `notificationEnabled`, and `subscribedEvents`. These tools manage provider search settings; they do not register event triggers.
 
+## Triggers
+
+Enable `property_created` or `property_updated` and choose a French postal code and sale or rent. No saved search or webhook setup is required. Polling uses the existing API key and the [v1 properties collection](https://docs.stream.estate/api-reference/endpoint/properties/get_collection) on the connected host. The `stream_estate` environment is the documented v1 host.
+
+The poll runs every 15 minutes and reads the preceding hour, including on activation, using separate creation and update filters. An observed update must be newer than the creation timestamp. This is a property snapshot: it does not report individual advert changes or each intermediate edit. Outages or indexing delays beyond an hour can miss activity. Windows above 300 results per filter or inconsistent pages fail instead of returning partial results. The endpoint's default visibility filters still apply.
+
+The event ID is the dotted event type, property UUID, and UTC observation timestamp from the provider (`createdAt` or `updatedAt`). Overlapping scans reuse that ID. A `property.updated` event can return `{"propertyId":"bca51353-988f-46a1-b8ef-cb2853a49537","zipcode":"75017","transactionType":"sale","title":"Paris apartment","price":350000,"createdAt":"2026-12-20T08:30:00Z","updatedAt":"2026-12-21T08:30:00Z","eventTime":"2026-12-21T08:30:00.000Z"}`.
+
+The [v1 webhook guide](https://docs.stream.estate/api-reference/endpoint/webhooks/send) documents HTTPS and source-IP restrictions, but no signed delivery protocol. [Stream Estate v2](https://next.docs.stream.estate/en/docs/migration) provides signed webhooks with a new host and incompatible API keys; it is not part of this connection setup.
+
 ## Compatibility limits
 
 Existing tool keys, field types, enums, requiredness, and raw picture URLs are preserved. The existing string-array `expressions` format remains available; current documentation shows nested expression groups instead, so acceptance of the legacy format requires provider verification. Points-of-interest examples include null names and empty arrays for attributes, while the existing normalized tool contract requires a string name and object attributes. That schema discrepancy remains open.

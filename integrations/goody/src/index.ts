@@ -22,6 +22,7 @@ import {
   sendGift,
   updateOrderExpiration
 } from './tools';
+import { orderEvents, orderTriggers } from './triggers/events';
 export let provider = Slate.create({
   spec,
   tools: [
@@ -46,5 +47,6 @@ export let provider = Slate.create({
     listPaymentMethods,
     listWorkspaces
   ],
-  triggers: []
+  triggerGroups: [orderEvents],
+  triggers: orderTriggers
 });

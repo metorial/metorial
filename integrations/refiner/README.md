@@ -6,6 +6,10 @@ Confirm the connected environment with `get_current_project`. Retrieve survey co
 
 Create an API key under **Environment Settings > API Keys** in Refiner. See the [official API reference](https://refiner.io/docs/api/) for endpoint details.
 
+## Triggers
+
+Monitor completed survey responses and later answer revisions using the environment API key. See [polling behavior and limits](docs/SPEC.md#integration-triggers).
+
 ## License
 
 This integration is licensed under the [FSL-1.1](https://github.com/metorial/metorial-platform/blob/dev/LICENSE).

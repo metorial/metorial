@@ -35,6 +35,9 @@ import {
   updateTag,
   updateTicket
 } from './tools';
+import { accountActivity, accountActivityTriggers } from './triggers/account-activity';
+import { gorgiasTicketTriggers, ticketWebhooks } from './triggers/ticket-webhooks';
+
 export let provider = Slate.create({
   spec,
   tools: [
@@ -72,5 +75,6 @@ export let provider = Slate.create({
     getAccount,
     listSatisfactionSurveys
   ],
-  triggers: []
+  triggerGroups: [ticketWebhooks, accountActivity],
+  triggers: [...gorgiasTicketTriggers, ...accountActivityTriggers]
 });

@@ -99,6 +99,7 @@ export class WrikeClient {
     sortField?: string;
     sortOrder?: string;
     customStatuses?: string[];
+    subTasks?: boolean;
   }): Promise<WrikeResponse<WrikeTask>> {
     if (params?.folderId && params.taskIds?.length) {
       throw createApiServiceError('Use folderId or taskIds, not both.', {
@@ -129,6 +130,7 @@ export class WrikeClient {
     if (params?.nextPageToken) queryParams.nextPageToken = params.nextPageToken;
     if (params?.sortField) queryParams.sortField = params.sortField;
     if (params?.sortOrder) queryParams.sortOrder = params.sortOrder;
+    if (params?.subTasks !== undefined) queryParams.subTasks = String(params.subTasks);
     if (params?.responsibles) queryParams.responsibles = JSON.stringify(params.responsibles);
     if (params?.customStatuses)
       queryParams.customStatuses = JSON.stringify(params.customStatuses);

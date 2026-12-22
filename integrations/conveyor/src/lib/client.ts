@@ -202,11 +202,16 @@ export class ConveyorClient {
 
   // ─── Portal: Authorization Requests ───
 
-  async listAuthorizationRequests(params?: { status?: string; email?: string }) {
+  async listAuthorizationRequests(params?: {
+    status?: string;
+    email?: string;
+    page?: number;
+  }) {
     let response = await this.http.get('/exchange/authorization_requests', {
       params: {
         status: params?.status,
-        email: params?.email
+        email: params?.email,
+        page: params?.page
       }
     });
     return response.data;

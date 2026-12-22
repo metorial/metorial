@@ -22,6 +22,7 @@ import {
   updateSharedSlice,
   uploadAsset
 } from './tools';
+import { repositoryEvents, repositoryTriggers } from './triggers/repository-trigger-group';
 export let provider = Slate.create({
   spec,
   tools: [
@@ -46,5 +47,6 @@ export let provider = Slate.create({
     createMigrationDocument,
     updateMigrationDocument
   ],
-  triggers: []
+  triggerGroups: [repositoryEvents],
+  triggers: repositoryTriggers
 });

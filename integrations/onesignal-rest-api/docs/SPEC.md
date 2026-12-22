@@ -19,7 +19,11 @@ App-scoped tools accept optional `appId`, falling back to the optional legacy co
 
 ## Limits and exclusions
 
-No webhook, Journey, Live Activity, API-key administration, or event-export tools are registered. No live-provider behavior is established by a local build. API errors and validation use structured service failures; no automatic retries are performed for sends or exports.
+No webhook-management, Journey, Live Activity, API-key administration, or event-export tools are registered. No live-provider behavior is established by a local build. API errors and validation use structured service failures; no automatic retries are performed for sends or exports.
+
+## Events
+
+Message Opened or Clicked and Message Failed or Unsubscribed through OneSignal Event Streams (a paid-plan add-on may apply). Setup gives the URL, authorization header, and JSON body to paste; OneSignal does not guarantee delivery order.
 
 ## Official references
 

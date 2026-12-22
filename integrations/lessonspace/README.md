@@ -4,6 +4,12 @@ Create and manage virtual classroom spaces for online tutoring and teaching. Lau
 
 Connect with an API key from Settings > Developer; no organisation ID is needed. Transcript downloads contain the complete JSON file, and recording viewing links report whether playback is ready. See [supported tools and API behavior](docs/SPEC.md).
 
+## Session events
+
+Enable Session Ended on an organisation API key connection to check the
+[session list](https://www.thelessonspace.com/docs/api) about every 15 minutes.
+No Space webhook settings are changed. See [event details](docs/SPEC.md#session-events).
+
 ## License
 
 This integration is licensed under the [FSL-1.1](https://github.com/metorial/metorial-platform/blob/dev/LICENSE).

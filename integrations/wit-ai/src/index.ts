@@ -34,6 +34,7 @@ import {
   updateApp,
   updateEntity
 } from './tools';
+import { appTrainingCompleted, trainingEvents } from './triggers/training';
 
 export let provider = Slate.create({
   spec,
@@ -71,5 +72,6 @@ export let provider = Slate.create({
     synthesizeSpeech,
     getFileUrl
   ],
-  triggers: []
+  triggerGroups: [trainingEvents],
+  triggers: [appTrainingCompleted]
 });

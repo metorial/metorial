@@ -21,6 +21,7 @@ import {
   updateCourse,
   updateCoursework
 } from './tools';
+import { courseWorkChanged, courseWorkEvents } from './triggers';
 export let provider = Slate.create({
   spec,
   tools: [
@@ -44,7 +45,8 @@ export let provider = Slate.create({
     getUserProfile,
     manageRubrics
   ],
-  triggers: [],
+  triggerGroups: [courseWorkEvents],
+  triggers: [courseWorkChanged],
   health: {
     publicCheck: createPublicHealthCheck({
       probes: [

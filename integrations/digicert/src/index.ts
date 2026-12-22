@@ -17,6 +17,8 @@ import {
   reissueCertificate,
   revokeCertificate
 } from './tools';
+import { orderStatusChanged, orderStatusEvents } from './triggers';
+
 export let provider = Slate.create({
   spec,
   tools: [
@@ -36,5 +38,6 @@ export let provider = Slate.create({
     manageRequest,
     listProducts
   ],
-  triggers: []
+  triggerGroups: [orderStatusEvents],
+  triggers: [orderStatusChanged]
 });

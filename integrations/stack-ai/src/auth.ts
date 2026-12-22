@@ -21,7 +21,7 @@ export let auth = SlateAuth.create()
         .trim()
         .min(1)
         .describe(
-          'Your Stack AI API key (public key). Navigate to Settings > API Keys in your Stack AI dashboard to generate one.'
+          'Stack AI API key from Settings > API Keys. Run events require a personal API key with analytics.read.'
         ),
       deploymentUrl: deploymentUrlInput
     }),

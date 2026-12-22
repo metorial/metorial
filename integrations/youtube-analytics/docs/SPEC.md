@@ -1,4 +1,4 @@
-# Slates Specification for YouTube Analytics
+# YouTube Analytics API Coverage
 
 ## Overview
 
@@ -29,6 +29,14 @@ The available OAuth 2.0 scopes are:
 API requests to the reports.query method now require access to the `https://www.googleapis.com/auth/youtube.readonly` scope. Ad performance reports require an authorization token that grants access to the `yt-analytics-monetary.readonly` scope.
 
 **Important:** The service account flow is not supported because there is no way to link a Service Account to a YouTube account; attempts to authorize requests with this flow will generate an error.
+
+## Triggers
+
+The `bulk_reports` polling group exposes `bulk_report_available` (`bulk_report.available`). Enable it with a channel OAuth connection containing `youtube.readonly` or `youtube` and either Analytics read scope (monetary reports require the monetary scope). Enable the YouTube Data and Reporting APIs in the OAuth project. Select a channel [reporting job](https://developers.google.com/youtube/reporting/v1/reference/rest/v1/jobs/list); content-owner impersonation and system-managed jobs are outside the trigger. Channel identity is confirmed with [`channels.list`](https://developers.google.com/youtube/v3/docs/channels/list) using `mine=true`.
+
+Example output: `{"channelId":"UCabcdefghijklmnopqrstuv","jobId":"channel-job","reportId":"report-123","reportTypeId":"channel_basic_a2","startTime":"2026-12-17T08:00:00Z","endTime":"2026-12-18T08:00:00Z","createTime":"2026-12-21T11:01:23.045678Z"}`. Use List Bulk Reports and Download Bulk Report for the CSV. IDs are the channel/job/report tuple, so corrections with distinct report IDs can be delivered for the same reporting period.
+
+The first successful poll establishes a cutoff and does not backfill pre-existing reports. Subsequent 15-minute polls use [`createdAfter`](https://developers.google.com/youtube/reporting/v1/reference/rest/v1/jobs.reports/list) and overlap the last successful cutoff by up to 48 hours to include late listings. A complete scan (up to 10 pages or 2,000 rows) commits with durable state; failed scans do not advance it. Google generates bulk reports on its own schedule and [retains reports](https://developers.google.com/youtube/reporting/v1/reports) for 30 or 60 days depending on report class, limiting recovery after outages. YouTube Data API upload/metadata WebSub is a different product surface. No live report delivery was verified.
 
 ## Features
 

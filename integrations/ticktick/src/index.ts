@@ -17,6 +17,8 @@ import {
   updateProject,
   updateTask
 } from './tools';
+import { taskActivity, taskCompleted } from './triggers/task-activity';
+
 export let provider = Slate.create({
   spec,
   tools: [
@@ -36,7 +38,8 @@ export let provider = Slate.create({
     moveTasks,
     searchTasks
   ],
-  triggers: [],
+  triggerGroups: [taskActivity],
+  triggers: [taskCompleted],
   health: {
     publicCheck: createPublicHealthCheck({
       probes: [

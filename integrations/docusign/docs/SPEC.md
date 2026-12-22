@@ -109,6 +109,24 @@ Easily customize, run, export and print reports for your account. DocuSign repor
 
 Enable a user to be granted permissions to send or manage envelopes on another user's behalf. Assigned users can draft, send, void, correct or even organize envelopes.
 
+## Integration triggers
+
+Enable the `envelope_completed` callback from the `envelope_events` group
+on a Docusign OAuth connection with `signature` access. It observes actual
+completion timestamps from the [status changes endpoint](https://developers.docusign.com/docs/esign-rest-api/reference/envelopes/envelopes/liststatuschanges/).
+Connect setup is not required.
+
+```json
+{"accountId":"account-1","environment":"production","envelopeId":"envelope-1","completedAt":"2026-07-04T15:05:00Z","emailSubject":"Agreement"}
+```
+
+Identity combines environment, account, envelope, and completion instant.
+The first poll starts a checkpoint without reporting history; later polls run
+every 15 minutes with a two-minute settlement delay and resume any unfinished
+page window. A completion must remain visible to the connection; the poll
+cannot recover envelopes that disappeared, were purged, or became visible
+only after their time window was read. It does not report other status changes.
+
 ## Events
 
 DocuSign provides webhooks through its **Connect** notification service. DocuSign offers account-wide webhooks via Connect Custom configurations (subscriptions) and envelope-specific webhooks via the Envelopes:create `eventNotification` attribute.

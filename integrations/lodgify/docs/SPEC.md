@@ -50,6 +50,6 @@ You can calculate a quote for a prospective stay, create a quote for an existing
 
 The API can automate messages like booking confirmations or check-in instructions, ensuring a consistent and timely guest experience. You can send a message on a booking or an enquiry, optionally notifying the guest, and supply an idempotency key so a retried send does not duplicate the message. When omitted, the integration generates and returns a UUID that can be reused for a subsequent retry. You can also read a full message thread, including each message's delivery status, channel, and files, and whether the thread is closed to further replies.
 
-## Events
+## Triggers
 
-This integration does not expose event triggers. Lodgify's own webhook endpoints are not covered here.
+Triggers cover booking changes, new guest messages, rate changes and availability changes. Webhooks are subscribed and removed automatically with the API key. Lodgify does not guarantee ordering.

@@ -68,26 +68,33 @@ Access a list of all compatible countries and their ISO-3166 codes.
 
 ## Events
 
-OnePageCRM supports webhooks to receive real-time notifications when data changes in the CRM.
+Use a tenant webhook registration restricted to the administrator connection.
+Complete receiver setup with that administrator’s OnePageCRM user ID and a
+unique 64-character hexadecimal secret. Then activate **Apps > Webhooks** in
+OnePageCRM and save a configuration using the provided HTTPS receiver URL,
+the `json` format, and the same secret. Remove the configuration there to
+stop delivery.
 
-Webhooks are configured by an account administrator from the Apps page in OnePageCRM. You provide a URL to receive POST requests, and optionally a secret key for validation. Each webhook POST includes a `timestamp`, `secretkey`, `type`, `reason`, and the `data` payload.
+The `crm_events` group exposes `contact_changed`, `company_changed`,
+`deal_changed`, `action_changed`, `note_changed`, `call_changed`, and
+`meeting_changed`. Events include creation, update, and deletion, restoration
+where available, completion and reopening for actions, and deal status and
+expected close date changes.
 
-### Contact Events
+An event returns fields such as `{"entity":"contact","reason":"updated",
+"recordId":"5aba31ea9007ba0f570c92d4","timestamp":1781426730,
+"record":{"id":"5aba31ea9007ba0f570c92d4","first_name":"Jane"}}`.
+`record` contains the changed entity, or just its ID for a deletion. IDs
+combine entity, record ID, reason, and provider timestamp; same-reason changes
+to the same record during one second can coalesce. OnePageCRM authenticates
+deliveries with a shared secret in the body and does not sign the body or
+timestamp. Delivery is at most once, with no delay bound or retries. Imports
+and most changes to private contacts do not generate events.
 
-Triggered when a contact is created, updated, deleted, or undeleted (restored after deletion).
-
-### Action Events
-
-Triggered when an action is created, updated, deleted, completed, or uncompleted (reopened).
-
-### Deal Events
-
-Triggered when a deal is created, updated, or deleted. Additional deal-specific reasons include: expected close time updated, changed to pending (with deal stage info), changed to won, and changed to lost.
-
-### Note Events
-
-Triggered when a note is created, updated, or deleted.
-
+See OnePageCRM’s [setup](https://developer.onepagecrm.com/webhooks/manage/),
+[event matrix](https://developer.onepagecrm.com/webhooks/events/),
+[security model](https://developer.onepagecrm.com/webhooks/security/), and
+[delivery guarantees](https://developer.onepagecrm.com/webhooks/delivery/).
 
 ## Registered API additions
 

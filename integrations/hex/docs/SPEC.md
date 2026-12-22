@@ -1,6 +1,6 @@
 # Hex API integration
 
-The 24-tool surface uses the authenticated deployment's documented `/api/v1` API. Twenty established keys remain; identity, group/collection details and project-file export are added. No trigger is registered.
+The 24-tool surface uses the authenticated deployment's documented `/api/v1` API. Twenty established keys remain; identity, group/collection details and project-file export are added.
 
 ## Authentication
 
@@ -17,6 +17,16 @@ Membership uses `members.users[].id` and add/remove entries. Absent collection/u
 Published execution preserves variable-name inputs, explicit recipients and deprecated cache semantics. Submission/cancellation is not completion. Embedding converts decimal seconds exactly to whole milliseconds, maps legacy export scopes/base padding, and validates signed links against the selected deployment. Header semantics are not invented.
 
 Export POST `/projects/export` produces a downloadable YAML file with a sanitized basename and metadata. Draft is default; latest means latest published. No unsupported project/collection/history deletion, publication, cells/guides/semantic-model management or data-connection writes are added.
+
+## Events
+
+Select one published project from List Projects when enabling `project_run_finished` in `project_runs`. The existing Hex token needs project read permission. Polling reads [`GetProjectRuns`](https://learn.hex.tech/docs/api-integrations/api/reference) with `runTriggerFilter=ALL` every 15 minutes; the List Project Runs tool still defaults to API runs. [`COMPLETED`, `ERRORED`, `KILLED` and `UNABLE_TO_ALLOCATE_KERNEL`](https://learn.hex.tech/docs/api-integrations/mcp-server) are final. IDs combine deployment, workspace, project and run. Example output:
+
+```json
+{"projectId":"8740ba58-7599-4ad9-87a2-53cd4f957912","runId":"8740ba58-7599-4ad9-87a2-53cd4f957913","runUrl":"https://app.hex.tech/app/example/project/8740ba58-7599-4ad9-87a2-53cd4f957912/run/8740ba58-7599-4ad9-87a2-53cd4f957913","status":"COMPLETED","startTime":"2026-09-18T12:05:00Z","endTime":"2026-09-18T12:06:00Z"}
+```
+
+Activation does not backfill. Polls examine up to five pages (500 provider-returned rows) and look back up to 24 hours. An observed pending or running run is remembered for 24 hours after it was last seen active (up to 2,500 IDs). A later final state without an end time uses the observation time if that run was remembered, or its start time otherwise. Rows outside the sampled pages or window, moved by pagination, or missing both timestamps and a remembered active observation can be missed. If more than 2,500 recent final runs need to be remembered, the poll fails instead of silently forgetting delivery IDs.
 
 ## Verification and effects
 

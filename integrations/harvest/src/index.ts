@@ -26,6 +26,8 @@ import {
   sendInvoice,
   startStopTimer
 } from './tools';
+import { timeEntryChanged, timeEntryChanges } from './triggers/time-entries';
+
 export let provider = Slate.create({
   spec,
   tools: [
@@ -54,5 +56,6 @@ export let provider = Slate.create({
     listAccounts,
     listEstimates
   ],
-  triggers: []
+  triggerGroups: [timeEntryChanges],
+  triggers: [timeEntryChanged]
 });

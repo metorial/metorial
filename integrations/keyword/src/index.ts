@@ -21,6 +21,7 @@ import {
   updateKeyword,
   whoAmI
 } from './tools';
+import { keywordRankChanged, rankEvents } from './triggers';
 
 export let provider = Slate.create({
   spec,
@@ -45,5 +46,6 @@ export let provider = Slate.create({
     updateKeyword,
     whoAmI
   ],
-  triggers: []
+  triggerGroups: [rankEvents],
+  triggers: [keywordRankChanged]
 });

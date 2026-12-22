@@ -8,7 +8,11 @@ Document creation retains `publish:true` by default; set `publish:false` for dra
 
 List/search tools return one page, native pagination when supplied, and a `total` that counts returned records on that page. Group and collection management include exact readbacks. Accepted mutation receipts do not establish absence of other access grants or erase notifications, event history, exports or copies. Permanent document deletion is irreversible.
 
-Markdown export downloads one document, excluding descendants and bundled media. Embedded links keep their provider permissions and expiry. Export content is bounded to 8 MiB. There are no webhook or polling tools.
+Markdown export downloads one document, excluding descendants and bundled media. Embedded links keep their provider permissions and expiry. Export content is bounded to 8 MiB.
+
+## Workspace events
+
+Connect an active workspace administrator's API token with permission for `auth.info` and `webhookSubscriptions.list`, `.create` and `.delete`. Enabling a document, collection or comment trigger automatically installs a signed webhook on the connected instance. Outline expects a response within five seconds and may disable repeatedly failing subscriptions; check **Settings → Webhooks** if delivery stops. See [Outline's webhook guide](https://docs.getoutline.com/s/guide/doc/webhooks-gB7HYhS6yq).
 
 ## License
 

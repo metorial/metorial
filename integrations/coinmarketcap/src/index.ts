@@ -14,6 +14,7 @@ import {
   searchCryptocurrencies,
   searchExchanges
 } from './tools';
+import { cryptocurrencyListed, cryptocurrencyListings } from './triggers/listings';
 
 export let provider = Slate.create({
   spec,
@@ -31,5 +32,6 @@ export let provider = Slate.create({
     getKeyInfo,
     searchExchanges
   ],
-  triggers: []
+  triggerGroups: [cryptocurrencyListings],
+  triggers: [cryptocurrencyListed]
 });

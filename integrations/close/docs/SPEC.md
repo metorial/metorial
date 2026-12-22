@@ -45,6 +45,14 @@ No tool in this surface exports or downloads files. Task/activity projections om
 
 Sources: [pagination](https://developer.close.com/api/overview/pagination), [advanced filtering](https://developer.close.com/api/resources/advanced-filtering), [lead listing](https://developer.close.com/api/resources/leads/list).
 
+## Events
+
+Enable Lead Changed, Contact Changed, or Opportunity Changed with OAuth full access or an API key with read, write, and delete access. The connection must identify a single organization; use organization-specific OAuth when an older API key cannot resolve one. The trigger registers a signed HTTPS subscription automatically, without [extra event filters](https://developer.close.com/api/resources/webhooks/create). The creator or a connection with the built-in [Admin role](https://developer.close.com/api/resources/roles) in the same organization can confirm a missing subscription during cleanup, but only when the complete authorized webhook list shows it is absent.
+
+The three triggers accept `.created`, `.updated`, and `.deleted` events. Output gives `eventId`, `organizationId`, `objectId`, `leadId`, `action`, `updatedAt`, and the original event, including current and previous data when provided. Example: `{"eventId":"ev_example","organizationId":"orga_example","objectId":"oppo_example","leadId":"lead_example","action":"updated","updatedAt":"2026-12-21T17:00:00","event":{"id":"ev_example","data":{"status_type":"won"}}}` (nested event abbreviated).
+
+Close may consolidate updates, delays some update and delete deliveries, and does not guarantee delivery order. It allows up to 40 subscriptions per organization and retries failed deliveries for up to 72 hours; repeated IDs are deduplicated for 24 hours. Historical events are not backfilled and Close may pause a failed subscription. See [events](https://developer.close.com/api/resources/events/list-of-event-types), [delivery](https://developer.close.com/api/resources/webhooks), and [API key scopes](https://developer.close.com/api/overview/api-key-authentication).
+
 ## Effects and verification
 
 CRM writes may trigger existing workflows or external integrations. Email delivery cannot be undone after sending. Task reminders change a sales rep's inbox; template changes may affect outreach. Private live verification requires an independently verified dedicated synthetic organization and explicitly authorized, disposable records, with separate template/reminder/sending gates and controlled inbox observation. Existing customer records, workflows, bulk sends, campaigns, merges, real calls and billing configuration are not changed by the suite.

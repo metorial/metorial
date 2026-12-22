@@ -8,12 +8,14 @@ export class WooCommerceClient {
     storeUrl: string;
     consumerKey: string;
     consumerSecret: string;
+    maxRedirects?: number;
   }) {
     let baseUrl = params.storeUrl.replace(/\/+$/, '');
     let credentials = btoa(`${params.consumerKey}:${params.consumerSecret}`);
 
     this.ax = createAxios({
       baseURL: `${baseUrl}/wp-json/wc/v3`,
+      maxRedirects: params.maxRedirects,
       headers: {
         Authorization: `Basic ${credentials}`,
         'Content-Type': 'application/json'
@@ -531,8 +533,10 @@ export class WooCommerceClient {
 
   // ─── System Status ─────────────────────────────────────────
 
-  async getSystemStatus() {
-    let response = await this.ax.get('/system_status');
+  async getSystemStatus(fields?: string) {
+    let response = await this.ax.get('/system_status', {
+      params: fields ? { _fields: fields } : undefined
+    });
     return response.data;
   }
 

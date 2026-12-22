@@ -38,3 +38,9 @@ Legacy tool keys, schemas, enum values, optionalness, and defaults remain unchan
 - [Breaking changes and compatibility](https://developers.sympla.com.br/docs/breaking-changes.html)
 - [Changelog](https://developers.sympla.com.br/docs/changelog.html)
 - [Historical contract linked by the current reference](https://developers.sympla.com.br/api-docs/v2.0.68) — HTTP 404 when checked on 2026-10-15.
+
+## Events
+
+`order_updated` checks for new orders and status changes every 15 minutes, once per order and status. It covers the 100 published events with the latest start dates, starting no more than 90 days ago. Accounts with many orders are covered over several checks, so events can arrive later. The first check only sets a baseline.
+
+Provider reference: https://developers.sympla.com.br/api-docs

@@ -9,6 +9,8 @@ import {
   reintegrateDocuments,
   reparseDocuments
 } from './tools';
+import { documentEvents, documentParsed } from './triggers/documents';
+
 export let provider = Slate.create({
   spec,
   tools: [
@@ -20,5 +22,6 @@ export let provider = Slate.create({
     reparseDocuments,
     reintegrateDocuments
   ],
-  triggers: []
+  triggerGroups: [documentEvents],
+  triggers: [documentParsed]
 });

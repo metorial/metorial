@@ -14,6 +14,7 @@ import {
   searchMonitors,
   updateMonitor
 } from './tools';
+import { monitorAlertTriggered, notifications } from './triggers/notifications-trigger-group';
 export let provider = Slate.create({
   spec,
   tools: [
@@ -30,5 +31,6 @@ export let provider = Slate.create({
     getNotificationContent,
     moveItems
   ],
-  triggers: []
+  triggerGroups: [notifications],
+  triggers: [monitorAlertTriggered]
 });

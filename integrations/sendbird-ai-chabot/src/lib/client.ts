@@ -108,6 +108,7 @@ export class Client {
     }
     this.http = createAuthenticatedAxios({
       baseURL: `https://api-${params.applicationId}.sendbird.com/v3`,
+      allowAbsoluteUrls: false,
       authHeader: { name: 'Api-Token', value: params.token },
       contentType: 'application/json; charset=utf8',
       timeout: 60000,
@@ -314,7 +315,12 @@ export class Client {
 
   async listBotChannels(
     botUserId: string,
-    params: { limit?: number; paginationToken?: string; nameContains?: string }
+    params: {
+      limit?: number;
+      paginationToken?: string;
+      nameContains?: string;
+      channelUrl?: string;
+    }
   ) {
     let response = await this.http.get(
       `/users/${encodeURIComponent(botUserId)}/my_group_channels`,
@@ -323,6 +329,7 @@ export class Client {
           limit: params.limit,
           token: params.paginationToken,
           name_contains: params.nameContains,
+          channel_urls: params.channelUrl,
           member_state_filter: 'joined_only',
           hidden_mode: 'all',
           show_empty: true
@@ -357,6 +364,39 @@ export class Client {
       `/group_channels/${encodeURIComponent(channelUrl)}/messages/${messageId}`
     );
     return this.parseResponse(response.data, messageSchema);
+  }
+
+  async isBotChannelJoined(botUserId: string, channelUrl: string) {
+    if (![botUserId, channelUrl].every(value => value && value !== '.' && value !== '..')) {
+      throw createApiServiceError('Provide a Sendbird bot user ID and group channel URL.');
+    }
+    // Sendbird's boolean membership endpoint does not prove that the bot
+    // accepted an invitation. Require an exact result from the joined-only list.
+    const result = await this.listBotChannels(botUserId, { channelUrl, limit: 1 });
+    return result.channels.some(channel => channel.channel_url === channelUrl);
+  }
+
+  async listBotTriggerHistory(
+    channelUrl: string,
+    anchor: { ts: number } | { id: number }
+  ): Promise<unknown> {
+    if (!channelUrl || channelUrl === '.' || channelUrl === '..') {
+      throw createApiServiceError('Provide a Sendbird group channel URL.');
+    }
+    let response = await this.http.get(
+      `/group_channels/${encodeURIComponent(channelUrl)}/messages`,
+      {
+        params: {
+          ...('ts' in anchor ? { message_ts: anchor.ts } : { message_id: anchor.id }),
+          prev_limit: 200,
+          next_limit: 0,
+          include: false,
+          reverse: true,
+          include_reply_type: 'ALL'
+        }
+      }
+    );
+    return response.data;
   }
 
   // --- Typing Indicators ---

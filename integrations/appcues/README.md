@@ -84,6 +84,10 @@ Add or remove user IDs in bulk, or initiate an asynchronous segment membership e
 
 Update group properties or associate users with a group.
 
+## Triggers
+
+Receive classic Web Flow, Checklist, and classic NPS events. An Appcues admin configures signed webhooks in Studio; see [supported events and setup](docs/SPEC.md#integration-triggers).
+
 ## License
 
 This integration is licensed under the [FSL-1.1](https://github.com/metorial/metorial-platform/blob/dev/LICENSE).

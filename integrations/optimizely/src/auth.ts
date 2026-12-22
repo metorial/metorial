@@ -11,6 +11,7 @@ type AuthOutput = {
   token: string;
   refreshToken?: string;
   expiresAt?: string;
+  experimentation?: boolean;
   odpRegion?: 'us' | 'eu' | 'apac';
 };
 type OAuthRefreshContext = { output: AuthOutput; clientId: string; clientSecret: string };
@@ -38,6 +39,7 @@ export let auth = SlateAuth.create()
       token: z.string(),
       refreshToken: z.string().optional(),
       expiresAt: z.string().optional(),
+      experimentation: z.boolean().optional(),
       odpRegion: z.enum(['us', 'eu', 'apac']).optional()
     })
   )
@@ -75,9 +77,12 @@ export let auth = SlateAuth.create()
         { headers: { 'Content-Type': 'application/x-www-form-urlencoded' } }
       );
       return {
-        output: normalizeOAuthTokenResponse(response.data, {
-          providerLabel: 'Optimizely Experimentation'
-        })
+        output: {
+          ...normalizeOAuthTokenResponse(response.data, {
+            providerLabel: 'Optimizely Experimentation'
+          }),
+          experimentation: true
+        }
       };
     },
     handleTokenRefresh: async (ctx: OAuthRefreshContext) => {
@@ -103,7 +108,8 @@ export let auth = SlateAuth.create()
             providerLabel: 'Optimizely Experimentation',
             previousRefreshToken: ctx.output.refreshToken,
             refreshTokenFallbackMode: 'falsy'
-          })
+          }),
+          experimentation: true
         }
       };
     }
@@ -186,7 +192,7 @@ export let auth = SlateAuth.create()
           'Personal Access Token generated from Profile > API Access > Generate New Token. Works for Experimentation APIs.'
         )
     }),
-    getOutput: async ctx => ({ output: { token: ctx.input.token } })
+    getOutput: async ctx => ({ output: { token: ctx.input.token, experimentation: true } })
   })
   .addCustomAuth({
     type: 'auth.custom',

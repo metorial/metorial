@@ -62,7 +62,11 @@ List users in your workspace and retrieve the authenticated user's profile infor
 
 ## Events
 
-The provider does not support events. Motion's API does not offer webhooks or any built-in event subscription mechanism. Third-party platforms (e.g., Pipedream, Zapier) implement polling-based workarounds to detect changes, but these are not native to the Motion API.
+Enable Task Events on a connection using an [API key from Motion Settings](https://docs.usemotion.com/cookbooks/getting-started/). `task_created` and `task_completed` detect provider creation and completion timestamps using the [paginated task list](https://docs.usemotion.com/api-reference/tasks/list/) across visible workspaces, including resolved tasks. No provider webhook is installed.
+
+The first poll establishes a baseline without replaying older tasks. Polls run every 15 minutes, overlap the previous hour, and save progress across scans needing more than eight API requests. If a saved page cursor is rejected or repeats, the scan restarts in the same time window without re-emitting observed task events. Other API failures leave the checkpoint unchanged. Delivery is best effort, requires durable polling state, and may take longer on large accounts or when approaching [API rate limits](https://docs.usemotion.com/cookbooks/rate-limits/). A task deleted or reopened before its change is observed can be missed; the task list cannot reconstruct transition history.
+
+Example `task_completed` output: `{"taskId":"task-123","name":"Review booking","workspaceId":"workspace-456","status":"Done","occurredAt":"2026-07-06T14:00:00.000Z"}`. The event identity is the combination of event type, task ID, and its UTC timestamp; a later completion of the same task has a new identity.
 
 ## API Contract Notes
 

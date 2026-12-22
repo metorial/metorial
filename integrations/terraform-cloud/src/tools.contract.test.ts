@@ -2,6 +2,8 @@ import { describeMcpCompatibleToolSchemas } from '@slates/test';
 import { expect, it } from 'vitest';
 import { provider } from './index';
 
+const registeredTools = provider.actions.filter(action => action.type === 'tool');
+
 describeMcpCompatibleToolSchemas('Terraform Cloud tool inputs', provider.actions);
 it('preserves saved legacy API URLs without requiring duplicate configuration', () => {
   const baseUrl = 'https://terraform.example.invalid/api/v2';
@@ -50,7 +52,7 @@ it('retains all historical keys and short production IDs', () => {
     'delete_run_trigger'
   ])
     expect(provider.actions.some(tool => tool.key === key)).toBe(true);
-  expect(provider.actions).toHaveLength(42);
-  for (const tool of provider.actions)
+  expect(registeredTools).toHaveLength(42);
+  for (const tool of registeredTools)
     expect(`terraform-cloud-${tool.key}`.length).toBeLessThan(60);
 });

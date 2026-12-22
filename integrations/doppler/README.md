@@ -15,3 +15,7 @@ This integration is licensed under the [FSL-1.1](https://github.com/metorial/met
 <div align="center">
   <sub>Built with ❤️ by <a href="https://metorial.com">Metorial</a></sub>
 </div>
+
+## Triggers
+
+**Secrets Updated** registers a signed webhook on each project automatically and reports the names (never values) of added, changed, and removed secrets. The token needs permission to manage project webhooks. Configs created after registration must be enabled on the webhook in Doppler.

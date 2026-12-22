@@ -21,6 +21,7 @@ import {
   updateSegmentMembership,
   upsertContact
 } from './tools';
+import { activityEvents, activityTriggers } from './triggers/message-activity';
 export let provider = Slate.create({
   spec,
   tools: [
@@ -44,5 +45,6 @@ export let provider = Slate.create({
     getContactImportStatus,
     manageUnsubscribes
   ],
-  triggers: []
+  triggerGroups: [activityEvents],
+  triggers: [...activityTriggers]
 });

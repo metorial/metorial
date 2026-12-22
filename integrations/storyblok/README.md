@@ -10,6 +10,12 @@ Paged tools return native page information and any available total or next page,
 
 Publication, release deployment, collaborator invitation, and deletion can cause retained history, delivery, email, seat, webhook, or content-reference effects. Exact readbacks verify supported state changes but do not erase provider history or reverse downstream effects. Deleting an asset may retain provider trash and references.
 
+## Events
+
+Enable Story Events on a connected paid space with owner or administrator access to webhooks. Hook setup is automatic; a Management Personal Access Token is the documented credential. The group supports Story Published, Unpublished, Deleted, and Moved. For example, a move returns `{"spaceId":184738,"storyId":166888799188279,"storyUuid":"9a3f1c2e-5b7d-4e8a-b6c4-2d1f0e9a7b35","fullSlug":"marketing-articles/home-2","oldFullSlug":"home-2"}`.
+
+Storyblok does not retry failed deliveries or publish a delivery ID or timestamp. Identical signed bodies received within the same minute may be treated as one change. See [Storyblok webhooks](https://www.storyblok.com/docs/concepts/webhooks).
+
 ## License
 
 This integration is licensed under the [FSL-1.1](https://github.com/metorial/metorial-platform/blob/dev/LICENSE).

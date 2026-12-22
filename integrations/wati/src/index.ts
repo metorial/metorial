@@ -14,6 +14,8 @@ import {
   sendTemplateMessage,
   startChatbot
 } from './tools';
+import { messageEvents, messageReceived } from './triggers/message-events-trigger-group';
+
 export let provider = Slate.create({
   spec,
   tools: [
@@ -30,5 +32,6 @@ export let provider = Slate.create({
     listChannels,
     startChatbot
   ],
-  triggers: []
+  triggerGroups: [messageEvents],
+  triggers: [messageReceived]
 });

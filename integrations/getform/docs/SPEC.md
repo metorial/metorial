@@ -15,8 +15,32 @@ The default `apiVersion: v2` connects to `https://api.forminit.com/v1` with the 
 
 Failures and malformed responses are reported as service errors. No undocumented account, form-management, or identity endpoints are exposed.
 
+## Form submission events
+
+The `form_submitted` trigger (`form.submitted`) uses a manually configured
+Forminit **Send webhook** workflow step. Add the step beneath **Submission
+received** or the branch you want to monitor. Enter the step's signing secret
+in the default v2 connection and in the callback setup. Complete callback
+setup before testing the endpoint, then select **Publish**. Free plans have
+one webhook step per form; Pro and higher can add more. Each connection is
+paired to one step secret. Legacy Getform token connections do not receive
+these events.
+
+An event can return `submissionId: "xK9mLpQr2vNtYw8z"`,
+`formName: "contact-form"`, `submissionStatus: "Open"` and
+`data: {"sender":{"firstName":"James"}}`. Nested fields, file links, and
+optional `ai` metadata are preserved when supplied. The event ID is the
+provider's webhook delivery ID; retries with the same ID are deduplicated for
+24 hours. Signed requests must be within five minutes of their signed
+timestamp. Remove the step and publish the workflow changes to stop sending
+events. Rotate the secret in both the connection and the webhook setup
+before retesting. No backfill is performed. Forminit does not document the
+validation request body; live setup and delivery were not verified.
+
 ## Sources
 
+- [Signed webhooks](https://forminit.com/docs/webhooks/)
+- [Workflow setup](https://forminit.com/docs/workflow/)
 - [Submit Form API](https://forminit.com/docs/submit-form-api/)
 - [List Submissions API](https://forminit.com/docs/list-submissions-api/)
 - [Form Blocks](https://forminit.com/docs/form-blocks/)

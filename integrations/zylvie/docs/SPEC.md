@@ -37,7 +37,13 @@ License keys may be auto-generated UUIDs or uploaded custom strings. Verificatio
 
 ## API boundaries
 
-HTTP and provider-declared errors become structured service failures, preserving upstream status/code and nested validation paths where available. No webhook triggers are registered. Provider webhook APIs exist separately; this integration does not advertise an event subscription surface.
+HTTP and provider-declared errors become structured service failures, preserving upstream status/code and nested validation paths where available.
+
+## Events
+
+New Sale and New Lead are delivered by webhooks that are created and removed automatically, one workflow per event, and verified with each workflow's signing secret. New Sale fires for paid purchases; free products are reported as leads. Zylvie does not document whether subscription renewals trigger New Sale. Failed deliveries are retried up to three times.
+
+Reference: https://developers.zylvie.com/webhooks/basics
 
 ## Official references
 

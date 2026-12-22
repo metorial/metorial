@@ -9,6 +9,7 @@ import {
   getOrderDetails,
   listOrders
 } from './tools';
+import { orders, orderTriggers } from './triggers/orders';
 
 export let provider = Slate.create({
   spec,
@@ -21,5 +22,6 @@ export let provider = Slate.create({
     getCurrentUser,
     createOrdersFromCsv
   ],
-  triggers: []
+  triggerGroups: [orders],
+  triggers: orderTriggers
 });

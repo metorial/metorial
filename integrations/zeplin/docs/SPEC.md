@@ -80,6 +80,33 @@ Retrieve and manage user notifications within Zeplin, including bulk-updating no
 
 ## Events
 
+Enable `screen_changed` and select an active project accessible to your Zeplin
+OAuth or personal access token connection. The `screen_changes` group polls
+[project screens](https://docs.zeplin.dev/reference/getprojectscreens) every
+15 minutes and checks the [screen update timestamp and version count](https://docs.zeplin.dev/reference/screen).
+The first successful scan establishes a baseline. No webhook setup is needed.
+Zeplin [requires a successful endpoint ping before activation](https://docs.zeplin.dev/docs/setting-up-webhooks),
+so the trigger observes screens through the authenticated read API.
+
+Pages overlap by ten screens. Only about the first 10,000 screens of a project are
+watched. Polling does not emit deletions or a separate event for every
+published version or intermediate edit. Event type `screen.changed` uses
+`projectId:screenId:updatedAt:versionCount` as its ID; timestamps are Unix seconds.
+Example output:
+
+```json
+{
+  "projectId": "5db81e73e1e36ee19f138c1a",
+  "screenId": "5dbad85a76ea51c1f35b6f69",
+  "name": "Login",
+  "createdAt": 1517184000,
+  "updatedAt": 1572347818,
+  "versionCount": 4
+}
+```
+
+### Provider webhooks
+
 Webhooks provide a mechanism to receive notifications whenever particular changes happen so that you can take necessary actions on your end. It enables creating apps that react to changes in Zeplin in real-time.
 
 Webhooks can be created for workspaces in Zeplin. Once created, it will deliver an HTTP request for every event happening in the workspace. You can specify the events that you plan to use in your application and even subscribe only to specific projects and styleguides within the workspace.

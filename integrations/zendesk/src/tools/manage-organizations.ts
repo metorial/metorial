@@ -1,5 +1,6 @@
 import { SlateTool } from '@slates/provider';
 import { z } from 'zod';
+import { standardZendeskToolAuthMethods } from '../auth';
 import { ZendeskClient } from '../lib/client';
 import { spec } from '../spec';
 
@@ -31,6 +32,7 @@ export let listOrganizations = SlateTool.create(spec, {
   description: `Lists organizations in Zendesk. Organizations can group end users and are useful for managing shared tickets and reporting.`,
   tags: { readOnly: true }
 })
+  .authMethods(standardZendeskToolAuthMethods)
   .input(
     z.object({
       page: z.number().optional().default(1).describe('Page number'),
@@ -75,6 +77,7 @@ export let getOrganization = SlateTool.create(spec, {
   description: `Retrieves a single Zendesk organization by its ID, including domain names, tags, and settings.`,
   tags: { readOnly: true }
 })
+  .authMethods(standardZendeskToolAuthMethods)
   .input(
     z.object({
       organizationId: z.string().describe('The organization ID to retrieve')
@@ -103,6 +106,7 @@ export let createOrganization = SlateTool.create(spec, {
   description: `Creates a new organization in Zendesk. Organizations group end users for shared ticket management and reporting.`,
   tags: { destructive: false, readOnly: false }
 })
+  .authMethods(standardZendeskToolAuthMethods)
   .input(
     z.object({
       name: z.string().describe('Name of the organization'),
@@ -152,6 +156,7 @@ export let updateOrganization = SlateTool.create(spec, {
   description: `Updates an existing Zendesk organization. Can modify name, domain names, tags, and settings.`,
   tags: { destructive: false, readOnly: false }
 })
+  .authMethods(standardZendeskToolAuthMethods)
   .input(
     z.object({
       organizationId: z.string().describe('The organization ID to update'),
@@ -200,6 +205,7 @@ export let deleteOrganization = SlateTool.create(spec, {
   description: `Permanently deletes an organization from Zendesk. This action cannot be undone.`,
   tags: { destructive: true, readOnly: false }
 })
+  .authMethods(standardZendeskToolAuthMethods)
   .input(
     z.object({
       organizationId: z.string().describe('The organization ID to delete')

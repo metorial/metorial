@@ -127,6 +127,14 @@ export class NutshellClient {
     return data.result;
   }
 
+  listTimelineEvents(params: URLSearchParams) {
+    return requestAxiosData<unknown>(
+      'list timeline events',
+      () => this.axios.get('/rest/events', { params }),
+      httpError
+    );
+  }
+
   private findParams(params: FindParams): JsonRecord {
     for (let key of ['limit', 'page'] as const)
       if (params[key] !== undefined) positiveId(params[key], key);

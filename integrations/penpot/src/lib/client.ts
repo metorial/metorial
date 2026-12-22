@@ -2,6 +2,7 @@ import {
   buildApiServiceError,
   createApiServiceError,
   createAuthenticatedAxios,
+  requestAxios,
   requestAxiosData
 } from 'slates';
 
@@ -37,6 +38,10 @@ export class Client {
       authHeader: { value: `Token ${config.token}` },
       headers: { Accept: 'application/json' }
     });
+  }
+
+  get instanceUrl(): string {
+    return this.baseUrl;
   }
 
   private handleError(error: unknown, operation: string) {
@@ -192,6 +197,24 @@ export class Client {
 
   async getProjectFiles(projectId: string): Promise<any[]> {
     return this.rpcGet('get-project-files', { 'project-id': projectId });
+  }
+
+  async getProjectFileSnapshot(projectId: string): Promise<unknown> {
+    const response = await requestAxios<unknown>(
+      'get-project-files',
+      () =>
+        this.axios.get('/api/main/methods/get-project-files', {
+          params: { 'project-id': projectId },
+          timeout: 15_000,
+          maxContentLength: 1024 * 1024,
+          maxRedirects: 0
+        }),
+      (error, operation) => this.handleError(error, operation)
+    );
+    if (response.status !== 200) {
+      throw createApiServiceError('Penpot did not return a complete project file snapshot.');
+    }
+    return response.data;
   }
 
   async getTeamRecentFiles(teamId: string): Promise<any[]> {

@@ -40,6 +40,12 @@ Manage Amazon SQS (Simple Queue Service) queues and messages. Supports listing q
 
 Inspect the authenticated AWS Security Token Service identity. Use this to confirm which AWS account and principal the configured credentials resolve to before running account-level operations.
 
+## Triggers
+
+Enable **CloudWatch Alarm State Changed** (`cloudwatch_alarm_state_changed`) with an AWS connection that can call `cloudwatch:DescribeAlarmHistory`. Optionally select one metric alarm by exact name; by default it checks all metric alarms in the connected account and region. No AWS resources are created or changed.
+
+The trigger reads [CloudWatch alarm history](https://docs.aws.amazon.com/AmazonCloudWatch/latest/APIReference/API_DescribeAlarmHistory.html) every 15 minutes. A transition returns the account, region, alarm name, time, and available state details (for example `myalarm`, `ALARM` → `OK`). Each transition has a stable ID based on its alarm and timestamp; overlapping checks suppress repeats. See the [event contract](docs/SPEC.md#cloudwatch-alarm-state-changed) for a full example and polling limits.
+
 ## License
 
 This integration is licensed under the [FSL-1.1](https://github.com/metorial/metorial-platform/blob/dev/LICENSE).

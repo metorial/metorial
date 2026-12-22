@@ -17,7 +17,15 @@ Auth uses Basic client credentials at `/auth/oauth2/v2/token` and `bearer <token
 
 Shared authenticated HTTP and API error helpers are reused. Responses and outgoing data are checked for known connection credentials, including bounded URI/Base64 representations, before projection. User-facing failures omit upstream bodies/parents. The shared adapter captures HTTP traces before local response validation: conditional encoded reflection can remain in internal trace storage even when the tested public failure/protocol is clean. No universal privacy claim or shared transport rewrite is made.
 
-No person identity endpoint, session login, authorization-server/Smart Hook administration, SCIM server, directory sync, legacy triggers, attachment delivery or unsupported regional endpoint is added.
+No person identity endpoint, session login, authorization-server/Smart Hook administration, SCIM server, directory sync, file delivery or unsupported regional endpoint is added.
+
+## User lifecycle triggers
+
+Enable the `user_lifecycle` polling group with the existing tenant-bound Client Credentials connection and any documented event-read scope (Read Users, Manage Users, Read All or Manage All). Legacy connections with no authenticated account ID cannot route these events. The source is [v1 Get Events](https://developers.onelogin.com/api-docs/1/events/get-events/) with field selection; the [v2 resource](https://developers.onelogin.com/api-docs/2/events/event-resource/) has no field projection and the [Event Broadcaster](https://developers.onelogin.com/api-docs/2/events/webhooks/) sends all event types.
+
+Only event types [13 and 17](https://developers.onelogin.com/api-docs/v1-v3/events/event-resource/#event-type-ids) are read: `user_created` maps to `user.created` and `user_deleted` to `user.deleted`. An event with ID `55555:999999999` has output `{"eventId":999999999,"accountId":55555,"userId":88888888,"occurredAt":"2026-12-21T12:06:00.000Z"}`; `userId` may be null. Mapping, retry deduplication and overlap use the native account and event ID. Notes, names, credentials, IPs, and other event types are not requested.
+
+The first 15-minute poll establishes an activation checkpoint, with no backfill. Later polls use a five-minute holdback, a five-minute overlap and at most one hour of forward progress per poll. The complete window is read before saving progress; a failed page, repeated cursor or limit breach (20 pages of 50) leaves the checkpoint unchanged. Very late records that arrive after their window leaves the overlap can be missed. After an outage, polling catches up one window per poll; recovery is limited by provider retention. This group requires a runtime that persists polling state. Provider delivery has not been verified live.
 
 ## Primary references
 

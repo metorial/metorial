@@ -1,12 +1,15 @@
 import { SlateTool } from 'slates';
 import { z } from 'zod';
-import { FingertipClient } from '../lib/client';
+import { rejectFingertipOperation } from '../lib/retirement';
 import { spec } from '../spec';
 
 export let createSite = SlateTool.create(spec, {
   name: 'Create Site',
   key: 'create_site',
-  description: `Create a new Fingertip site (website). A site represents a full business website with pages, bookings, contacts, and e-commerce capabilities.`
+  description:
+    'DEPRECATED — Fingertip closed on May 1, 2026. This operation is unavailable; the tool is retained only for compatibility.',
+  instructions: ['Fingertip has closed. Do not use this tool for new workflows.'],
+  tags: { deprecated: true }
 })
   .input(
     z.object({
@@ -39,32 +42,5 @@ export let createSite = SlateTool.create(spec, {
       updatedAt: z.string()
     })
   )
-  .handleInvocation(async ctx => {
-    let client = new FingertipClient(ctx.auth.token);
-    let site = await client.createSite({
-      name: ctx.input.name,
-      slug: ctx.input.slug,
-      businessType: ctx.input.businessType,
-      description: ctx.input.description,
-      status: ctx.input.status,
-      timeZone: ctx.input.timeZone,
-      workspaceId: ctx.input.workspaceId
-    });
-
-    return {
-      output: {
-        siteId: site.id,
-        name: site.name,
-        slug: site.slug,
-        description: site.description,
-        businessType: site.businessType,
-        status: site.status,
-        timeZone: site.timeZone,
-        workspaceId: site.workspaceId,
-        createdAt: site.createdAt,
-        updatedAt: site.updatedAt
-      },
-      message: `Created site **${site.name}** with slug \`${site.slug}\`.`
-    };
-  })
+  .handleInvocation(async () => rejectFingertipOperation())
   .build();

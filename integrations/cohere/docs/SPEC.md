@@ -1,4 +1,4 @@
-# Slates Specification for Cohere
+# Cohere Integration Specification
 
 ## Overview
 
@@ -91,4 +91,14 @@ Connectors allowed registering external data sources that the Chat API could que
 
 ## Events
 
-The provider does not support events. Cohere's API is a stateless request-response service for AI model inference and does not offer webhooks, event subscriptions, or any push-based notification mechanism.
+Enable `any_embed_job_finished` (`all_embed_jobs` group) to watch every embedding job in the account,
+with no job ID to enter. The [List Embed Jobs API](https://docs.cohere.com/reference/list-embed-jobs)
+is checked every 15 minutes.
+
+`embed_job.finished` reports `complete`, `failed`, or `cancelled`; intermediate statuses are not
+emitted. Jobs already finished when it is enabled are not reported. The event ID and retry key are
+both `cohere:embed_job:<jobId>:finished`.
+
+```json
+{"jobId":"job-123","status":"complete","createdAt":"2024-01-15T09:30:00Z","model":"embed-english-v3.0","inputDatasetId":"data-1","outputDatasetId":"data-2"}
+```

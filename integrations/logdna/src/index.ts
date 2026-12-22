@@ -36,6 +36,8 @@ import {
   updatePresetAlert,
   updateView
 } from './tools';
+import { alerts, logAlertReceived } from './triggers/alerts';
+
 export let provider = Slate.create({
   spec,
   tools: [
@@ -74,5 +76,6 @@ export let provider = Slate.create({
     resumeIngestion,
     getUsage
   ],
-  triggers: []
+  triggerGroups: [alerts],
+  triggers: [logAlertReceived]
 });

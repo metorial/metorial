@@ -49,3 +49,9 @@ Cloud destination creation and credential administration, account-wide collectio
 - [Account API](https://docs.trajectdata.com/countdownapi/account-api)
 - [Destinations API](https://docs.trajectdata.com/countdownapi/destinations-api/overview)
 - [Error Logs API](https://docs.trajectdata.com/countdownapi/errorlogs-api/list)
+
+## Events
+
+### Available trigger
+
+**Result Set Completed** polls every 15 minutes for collection runs that finished after the trigger was enabled. Each poll checks up to the 50 most recently run collections that ran in the last 24 hours and warns when more exist.

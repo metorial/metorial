@@ -104,6 +104,20 @@ List example predictions saved by a model author to demonstrate a model's capabi
 
 Get the signing secret for Replicate's default webhook so incoming webhook payloads can be verified.
 
+## Events
+
+Enable **Prediction Finished** or **Training Finished**. Save the default signing secret returned
+by Get Webhook Signing Secret for the connected Replicate user or organization. Use the provided
+HTTPS webhook URL and select `completed` when creating each new run; existing runs cannot be
+subscribed. See [webhook setup](https://replicate.com/docs/topics/webhooks/setup-webhook) and
+[signature verification](https://replicate.com/docs/topics/webhooks/verify-webhook).
+
+Events report `succeeded`, `failed`, `canceled`, or `aborted` without inputs, outputs, or logs. The event ID
+and retry key are both `replicate:<prediction|training>:<runId>:finished`; retries are
+deduplicated for 24 hours. Reconnect and save the new secret if Replicate rotates it.
+
+Example output: `{"runId":"gm3qorzdhgbfurvjtvhg6dckhu","status":"succeeded","model":"replicate/hello-world","createdAt":"2023-09-08T16:19:34.907244Z"}`.
+
 ## License
 
 This integration is licensed under the [FSL-1.1](https://github.com/metorial/metorial-platform/blob/dev/LICENSE).

@@ -17,6 +17,7 @@ import {
   manageOnlineArchiveTool,
   manageSearchIndexesTool
 } from './tools';
+import { atlasClusterEvents, atlasClusterReady } from './triggers/cluster-ready';
 export let provider = Slate.create({
   spec,
   tools: [
@@ -36,7 +37,8 @@ export let provider = Slate.create({
     listEventsTool,
     manageOnlineArchiveTool
   ],
-  triggers: [],
+  triggerGroups: [atlasClusterEvents],
+  triggers: [atlasClusterReady],
   health: {
     publicCheck: createPublicHealthCheck({
       probes: [

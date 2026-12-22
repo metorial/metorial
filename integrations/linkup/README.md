@@ -13,3 +13,7 @@ This integration is licensed under the [FSL-1.1](https://github.com/metorial/met
 <div align="center">
   <sub>Built with ❤️ by <a href="https://metorial.com">Metorial</a></sub>
 </div>
+
+## Events
+
+A research finished trigger checks every 15 minutes for research tasks of the organization that completed or failed. The first check records a starting point and emits nothing.

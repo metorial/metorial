@@ -98,6 +98,12 @@ Follow Up Boss supports webhooks for real-time event notifications. Use webhooks
 
 Webhooks are registered via the API by specifying an event type and a callback URL. Each webhook payload includes an `eventId`, timestamp, event type, affected resource IDs, and a URI to fetch the full resource. A `FUB-Signature` header is included for verification using HMAC-SHA256 with the X-System-Key. There is a limit of two webhooks per event per system.
 
+Enable **People Events** on a connection using an owner API key and a registered system. This subscribes to `peopleCreated`, `peopleUpdated`, `peopleDeleted`, `peopleTagsCreated`, and `peopleStageUpdated`. The remaining event types below are provider capabilities and are not enabled by this integration. Follow Up Boss can batch multiple IDs into one delivery and expects acknowledgment within 10 seconds. Failed deliveries may retry for up to eight hours. See the [provider webhook guide](https://docs.followupboss.com/reference/webhooks-guide).
+
+Setup reuses an active subscription only if its event and authenticated receiver URL match exactly. If setup is interrupted and the next attempt supplies a different receiver URL, the old subscription cannot be safely adopted. If it occupies one of the two allowed slots, the account owner can remove the confirmed obsolete subscription using the provider's [list](https://docs.followupboss.com/reference/webhooks-get) and [delete](https://docs.followupboss.com/reference/webhooks-id-delete) endpoints.
+
+The provider's `eventId` identifies and deduplicates deliveries. Outputs include `eventCreated`, `resourceIds`, nullable `uri`, and, for tags or stages, additional `data`. A stage update can return `resourceIds: [40942]` and `data: { "stage": "Free Trial" }`.
+
 ### People Events
 
 - `peopleCreated`, `peopleUpdated`, `peopleDeleted` — Triggered when contacts are created, updated (name, email, phone, address, stage, tags, assignment, custom fields, etc.), or deleted.

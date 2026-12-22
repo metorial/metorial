@@ -14,6 +14,11 @@ import {
   queryRecordsV3,
   updateRecord
 } from './tools';
+import { accountEvents, accountTriggers } from './triggers';
+import {
+  contactAutomation,
+  contactCreated
+} from './triggers/contact-automation-trigger-group';
 export let provider = Slate.create({
   spec,
   tools: [
@@ -30,5 +35,6 @@ export let provider = Slate.create({
     getPicklistValues,
     getFieldMetadata
   ],
-  triggers: []
+  triggerGroups: [accountEvents, contactAutomation],
+  triggers: [...accountTriggers, contactCreated]
 });

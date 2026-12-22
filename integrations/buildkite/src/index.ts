@@ -27,6 +27,7 @@ import {
   updatePipeline,
   whoAmI
 } from './tools';
+import { buildEvents, buildTriggers } from './triggers';
 export let provider = Slate.create({
   spec,
   tools: [
@@ -56,7 +57,8 @@ export let provider = Slate.create({
     listArtifacts.build(),
     createAnnotation.build()
   ],
-  triggers: [],
+  triggerGroups: [buildEvents],
+  triggers: buildTriggers,
   health: {
     publicCheck: createPublicHealthCheck({
       probes: [

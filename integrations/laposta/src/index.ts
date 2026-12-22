@@ -33,6 +33,8 @@ import {
   updateSubscriber,
   updateWebhook
 } from './tools';
+import { subscriberEvents, subscriberTriggers } from './triggers';
+
 export let provider = Slate.create({
   spec,
   tools: [
@@ -68,5 +70,6 @@ export let provider = Slate.create({
     updateWebhook,
     deleteWebhook
   ],
-  triggers: []
+  triggerGroups: [subscriberEvents],
+  triggers: subscriberTriggers
 });

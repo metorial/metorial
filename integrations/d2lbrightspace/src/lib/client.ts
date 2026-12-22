@@ -508,6 +508,39 @@ export class BrightspaceClient {
     );
   }
 
+  async getBulkGradePage(
+    orgUnitId: string,
+    modifiedSince: string,
+    next: string | null
+  ): Promise<unknown> {
+    const [major, minor] = this.leVersion.split('.').map(Number);
+    const version = major! > 1 || (major === 1 && minor! >= 85) ? this.leVersion : '1.85';
+    if (!/^[1-9]\d*$/.test(orgUnitId)) {
+      throw createApiServiceError('Select a numeric Brightspace course organization unit ID.');
+    }
+    const path = `/d2l/api/le/${version}/${orgUnitId}/grades/values/`;
+    const origin = this.axios.defaults.baseURL!;
+    if (next === null) {
+      return (await this.axios.get(path, { params: { modifiedSince, pageSize: 200 } })).data;
+    }
+    const url = URL.canParse(next, origin) ? new URL(next, origin) : null;
+    if (
+      !url ||
+      url.origin !== origin ||
+      url.username ||
+      url.password ||
+      url.hash ||
+      url.pathname.replace(/\/$/, '') !== path.replace(/\/$/, '')
+    ) {
+      throw createApiServiceError(
+        'Brightspace returned a pagination link outside the selected grade scan.'
+      );
+    }
+    // Without this filter the route only returns the last 24 hours.
+    url.searchParams.set('modifiedSince', modifiedSince);
+    return (await this.axios.get(url.pathname + url.search)).data;
+  }
+
   async getFinalGrades(orgUnitId: string): Promise<any> {
     return this.allPages(this.leUrl(`/${encodeURIComponent(orgUnitId)}/grades/final/values/`));
   }

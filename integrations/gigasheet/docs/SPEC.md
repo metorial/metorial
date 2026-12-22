@@ -82,4 +82,24 @@ Retrieve user details and metadata, manage API keys, invite users, manage team m
 
 ## Events
 
-The provider does not support events. Gigasheet's API does not offer webhooks, event subscriptions, or any built-in push notification mechanism for changes to sheets or other resources.
+Enable `sheet_activity_recorded` in the `sheet_history` group and select a
+`sheetHandle` from List Files or the sheet URL. Use a Gigasheet API key with
+access to [Sheet History](https://support.gigasheet.com/support/solutions/articles/69000851592-sheet-history)
+for that sheet, a Business-plan feature. Changes to views (filters, groups,
+and sorts) are not recorded in this audit log.
+
+The [Search Action History API](https://gigasheet.readme.io/reference/post_datasets-handle-activity-search)
+supplies the activity ID, event time, category (`Create`, `Update`, `Delete`),
+and action details. Example:
+
+```json
+{"sheetHandle":"0243e3a2_920b_4a03_9e01_c46dd0db2b16","activityId":"history-id","occurredAt":"2026-08-01T10:15:30Z","category":"Update","action":{"category":"Update","type":"formula","message":"Formula applied"}}
+```
+
+Events use `<sheetHandle>:<activityId>` for identity and deduplication. The
+best-effort poll runs every 15 minutes, filtering from one hour ago through
+the current time and reading up to five 100-entry pages. It has no replay
+cursor or guaranteed ordering. Late arrivals, entries outside scanned pages,
+or outages exceeding the overlap can result in missed events; there is no
+historical checkpoint or backfill. The API does not document a push source
+for this history.

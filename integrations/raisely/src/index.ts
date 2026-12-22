@@ -19,6 +19,8 @@ import {
   sendMessage,
   upsertUser
 } from './tools';
+import { campaignEvents, raiselyTriggers } from './triggers/campaign-events';
+
 export let provider = Slate.create({
   spec,
   tools: [
@@ -40,5 +42,6 @@ export let provider = Slate.create({
     managePost,
     sendMessage
   ],
-  triggers: []
+  triggerGroups: [campaignEvents],
+  triggers: raiselyTriggers
 });

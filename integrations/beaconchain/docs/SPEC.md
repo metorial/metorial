@@ -43,3 +43,7 @@ The current API specifies 1–10 results per page. Use `paging.next_cursor` from
 - [Machine monitoring](https://docs.beaconcha.in/api/machine-metrics-overview)
 - [V1 execution address balances](https://docs.beaconcha.in/api-reference/addresses/execution-address-balances)
 - [V1 gas recommendations](https://docs.beaconcha.in/api-reference/gas/current-gas-price-recommendations)
+
+## Events
+
+Select a validator dashboard ID. Every 15 minutes its validators are checked for lifecycle status or slashing changes and for online/offline changes. Dashboards with more than 500 validators are read over several checks, so their changes can arrive later. The first check only records a starting point.

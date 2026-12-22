@@ -6,6 +6,10 @@ Connect with a SwaggerHub API key from [API Keys](https://app.swaggerhub.com/set
 
 Projects and standardization depend on organization plan and permissions. Use `manage_projects` with `action: list` to discover project names. API and domain names and versions can be found with search and the definition tools. `download_definition` prepares a YAML or JSON file; definition inspection tools retain their structured outputs.
 
+## Events
+
+Receive API version save and publish events for a selected owner or organization. Webhook registration is automatic for API versions you can manage. See [setup, outputs, and delivery limits](docs/SPEC.md#events).
+
 ## License
 
 This integration is licensed under the [FSL-1.1](https://github.com/metorial/metorial-platform/blob/dev/LICENSE).

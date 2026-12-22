@@ -28,6 +28,7 @@ import {
   updateTask,
   updateTimelog
 } from './tools';
+import { taskCreated, taskEvents } from './triggers/task-events-trigger-group';
 export let provider = Slate.create({
   spec,
   tools: [
@@ -58,7 +59,8 @@ export let provider = Slate.create({
     deleteDependency,
     listAttachments
   ],
-  triggers: [],
+  triggerGroups: [taskEvents],
+  triggers: [taskCreated],
   health: {
     publicCheck: createPublicHealthCheck({
       probes: [

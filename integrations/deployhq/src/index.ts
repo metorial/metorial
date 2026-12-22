@@ -29,6 +29,7 @@ import {
   updateServer,
   updateSshCommand
 } from './tools';
+import { deploymentEvents, deploymentFinished } from './triggers';
 export let provider = Slate.create({
   spec,
   tools: [
@@ -60,5 +61,6 @@ export let provider = Slate.create({
     createSshCommand,
     deleteSshCommand
   ],
-  triggers: []
+  triggerGroups: [deploymentEvents],
+  triggers: [deploymentFinished]
 });

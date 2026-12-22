@@ -62,15 +62,47 @@ the recent 90-day window; reconcile at least once in that period.
 ## Scope
 
 This integration provides read-only tools. It does not create or change the
-editorial catalog. Elite-only exports and dashboard-managed webhooks are
-outside this tool set. The API documents no current-user/profile endpoint;
+editorial catalog. Elite-only exports are outside this tool set. The API documents no current-user/profile endpoint;
 `get_usage` exposes the authenticated plan and quota without inventing identity.
+
+## Crypto calendar events
+
+Enable the `calendar_events` group using a V2 API key from an Elite or Enterprise
+workspace. The endpoint must be created in the developer dashboard because the
+public API does not expose webhook registration. Restrict the registration to
+the intended credential from that workspace. Save the endpoint-specific signing
+secret and the SHA-256 fingerprint of the connected V2 API key before enabling
+the provider endpoint. The setup instructions show how to generate the
+fingerprint locally without sharing the key; repeat setup if the key changes.
+The events refer to the shared editorial catalog, but the signed envelope
+contains no workspace or endpoint ID. The per-endpoint secret authenticates
+the delivery and the fingerprint limits routing to the enrolled credential.
+
+| Trigger | Provider event type |
+| --- | --- |
+| `event_created` | `events.created` |
+| `event_updated` | `events.updated` |
+| `event_cancelled` | `events.cancelled` |
+| `high_impact_event` | `events.high-impact` |
+
+Example cancelled output: `{"deliveryId":"evt_dlv_9f2c4e7a1b3d","eventId":"48291","slug":"ethereum-pectra-upgrade","title":"Ethereum Pectra Upgrade","deliveredAt":"2026-02-12T14:22:08.412Z"}`.
+The other triggers include the current `event` snapshot; `confirmed: false`
+means a temporary unpublish. High-impact fires once at the first score of at
+least 7.5 and does not apply to conferences. The signed delivery ID is stable
+on retry; the calendar event ID can appear in many deliveries. Deliveries
+require a `2xx` response within 10 seconds and retry at most five times, after
+1 minute, 5 minutes, 30 minutes, 2 hours, and 6 hours. The integration checks
+the signed `deliveredAt` against a 24-hour retry allowance with five minutes
+of clock skew in either direction. Continuous failures may pause the endpoint.
+Use `list_event_cancellations` at least once every 90 days to recover missed
+removals.
 
 ## References
 
 - [API reference](https://coinmarketcal.com/developer/docs)
 - [Authentication](https://coinmarketcal.com/developer/docs/authentication)
 - [Events](https://coinmarketcal.com/developer/docs/events)
+- [Webhooks](https://coinmarketcal.com/developer/docs/webhooks)
 - [Coins](https://coinmarketcal.com/developer/docs/coins)
 - [Categories](https://coinmarketcal.com/developer/docs/categories)
 - [Usage](https://coinmarketcal.com/developer/docs/usage)

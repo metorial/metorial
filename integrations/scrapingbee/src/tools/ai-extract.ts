@@ -96,4 +96,5 @@ export let aiExtract = SlateTool.create(spec, {
         ? `AI extraction completed for **${ctx.input.url}** with query: "${ctx.input.aiQuery}"`
         : `AI extraction completed for **${ctx.input.url}** with ${Object.keys(ctx.input.aiExtractRules || {}).length} extraction rules.`
     };
-  });
+  })
+  .build();

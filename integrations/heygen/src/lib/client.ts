@@ -99,6 +99,7 @@ export class HeyGenClient {
     const oauth = auth.authType === 'oauth' || (!auth.authType && !!auth.refreshToken);
     this.axios = createAuthenticatedAxios({
       baseURL: 'https://api.heygen.com',
+      allowAbsoluteUrls: false,
       timeout: 120_000,
       authHeader: {
         name: oauth ? 'Authorization' : 'X-Api-Key',
@@ -111,6 +112,48 @@ export class HeyGenClient {
           reason: 'heygen_api_error'
         })
     });
+  }
+
+  async getWebhookKey() {
+    return (
+      await this.request(
+        'get',
+        '/v3/api_keys/self',
+        z.object({
+          data: z.object({
+            key_id: z.string().min(1).nullish(),
+            scope_mode: z.enum(['full', 'read_only', 'custom']),
+            scopes: z.array(z.string())
+          })
+        })
+      )
+    ).data;
+  }
+
+  async createWebhookEndpoint(url: string, events: string[], idempotencyKey: string) {
+    return this.request('post', '/v3/webhooks/endpoints', z.unknown(), {
+      data: { url, events },
+      headers: { 'Idempotency-Key': idempotencyKey }
+    });
+  }
+
+  async listWebhookEndpoints(token?: string) {
+    return this.request('get', '/v3/webhooks/endpoints', z.unknown(), {
+      params: { limit: 100, token }
+    });
+  }
+
+  async deleteWebhookEndpoint(endpointId: string) {
+    if (!/^[A-Za-z0-9_-]{1,200}$/.test(endpointId)) {
+      throw createApiServiceError('The HeyGen webhook endpoint ID is invalid.');
+    }
+    await this.request(
+      'delete',
+      `/v3/webhooks/endpoints/${endpointId}`,
+      z.object({
+        error: z.null().optional()
+      })
+    );
   }
 
   private async request<S extends z.ZodType>(

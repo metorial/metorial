@@ -2,6 +2,12 @@
 
 Retrieve and analyze YouTube channel and video performance data. Query custom analytics reports with dimensions like date, country, traffic source, and device type, and metrics like views, watch time, likes, subscribers, and estimated revenue. Generate channel reports, content owner reports, and ad performance reports. Create and manage analytics groups of videos, playlists, channels, or assets to retrieve aggregated data. Schedule and download bulk reporting jobs containing comprehensive daily YouTube Analytics data. Access system-managed reports for ad revenue and YouTube Premium subscription revenue. Filter and sort data by geographic, demographic, content, and playback dimensions.
 
+## Bulk report trigger
+
+Enable `bulk_report_available` and select a scheduled reporting job for the connected YouTube channel. Use Manage Reporting Jobs to create or find a job. The OAuth project needs YouTube Reporting and YouTube Data API access; the connection needs Analytics read access and permission to read its own channel.
+
+The trigger checks for [generated reports](https://developers.google.com/youtube/reporting/v1/reference/rest/v1/jobs.reports/list) every 15 minutes. It provides channel, job, report and report type IDs, the reporting period, and the generation time. Reports generated after the first check include corrections and backfills for older periods; each distinct report ID is delivered once per job and channel. Use List Bulk Reports and Download Bulk Report to retrieve the CSV. This is a report availability trigger, not a notification for individual views, uploads or other channel activity.
+
 ## Tools
 
 ### Download Bulk Report

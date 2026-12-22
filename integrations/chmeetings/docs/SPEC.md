@@ -22,7 +22,36 @@ Person PUT is a full replacement. Updates first retrieve the person, retain docu
 
 Family member requests use `family_role`; omitted tool roles default to Other. People do not accept an envelope number, and contribution creation does not accept a check number. These legacy input fields are retained but rejected with guidance when provided.
 
-The official endpoint inventory does not expose a suitable current-user/profile identity endpoint. No identity endpoint is invented. No triggers are registered by this integration.
+The official endpoint inventory does not expose a suitable current-user/profile identity endpoint.
+
+## People events
+
+Enable Newly Observed Person (`person.observed`) with a `people:read` API key.
+It polls [`GET /people`](https://api.chmeetings.com/openapi/v1.json) using the
+documented creation-date filters and verifies the organization response header
+on each page. The first successful scan is a baseline without replay. Later
+scans report active, recently created profiles newly visible to the same
+organization, not every creation or membership change. A recently created
+profile restored or added to the organization can be reported; profiles
+removed before a scan are missed. Scans are limited to 1,000 records and four
+calendar dates to accommodate church-local time zones, so long outages may
+miss records. The event ID combines organization ID, profile ID, and the
+provider's creation timestamp.
+
+Example output (the provider sends a church-local creation time):
+
+```json
+{
+  "organizationId": "example-organization-id",
+  "personId": "4821",
+  "createdOn": "2026-01-15T09:02:11",
+  "name": "Emily Jane Smith"
+}
+```
+
+ChMeetings offers [webhook subscriptions](https://help.chmeetings.com/hc/en-us/articles/22970829186204-Configure-Webhooks),
+but its public API describes the signature header and secret without specifying
+the signing input, encoding, or replay verification. This trigger uses polling.
 
 ## Official references
 

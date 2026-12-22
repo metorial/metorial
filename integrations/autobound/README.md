@@ -6,6 +6,10 @@ Content tools use the Autobound Content API key. Signal tools use a separate key
 
 The legacy `generate_insights` tool remains available with its existing inputs and output. Autobound [announces retirement on October 30, 2026](https://autobound-api.readme.io/changelog/generate-insights-api-retires-move-to-the-signal-api); migrate to `enrich_contact` or `enrich_company` for structured signal data. These return raw signals rather than seller-ranked insight text.
 
+## Triggers
+
+The **Alert Signal Received** trigger checks the alerts of your Signal API workspace every 15 minutes and reports the signals of new sends. Create the alerts in Autobound first. It requires a Signal API key. Autobound only keeps the last 50 sends of an alert available. Workspaces with many alerts are covered over several checks.
+
 ## License
 
 This integration is licensed under the [FSL-1.1](https://github.com/metorial/metorial-platform/blob/dev/LICENSE).

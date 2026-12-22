@@ -1,17 +1,29 @@
 import { createApiServiceError } from 'slates';
 import { Client } from './client';
 
+export let normalizeSalesmateDomain = (value: string) => {
+  let domain = value
+    .trim()
+    .replace(/^https?:\/\//i, '')
+    .replace(/\.salesmate\.io\/?$/i, '')
+    .toLowerCase();
+  return /^[a-z0-9][a-z0-9-]*$/.test(domain) ? domain : null;
+};
+
+export let resolveSalesmateDomain = (ctx: {
+  auth: { linkname: string };
+  config: Record<string, unknown>;
+}) =>
+  normalizeSalesmateDomain(
+    ctx.auth.linkname || (typeof ctx.config.domain === 'string' ? ctx.config.domain : '')
+  );
+
 export let createClient = (ctx: {
   auth: { token: string; linkname: string };
   config: Record<string, unknown>;
 }) => {
-  let domain = (
-    ctx.auth.linkname || (typeof ctx.config.domain === 'string' ? ctx.config.domain : '')
-  )
-    .trim()
-    .replace(/^https?:\/\//, '')
-    .replace(/\.salesmate\.io\/?$/, '');
-  if (!/^[a-zA-Z0-9][a-zA-Z0-9-]*$/.test(domain)) {
+  let domain = resolveSalesmateDomain(ctx);
+  if (!domain) {
     throw createApiServiceError(
       'Enter your Salesmate subdomain or hostname in the API key connection.',
       {

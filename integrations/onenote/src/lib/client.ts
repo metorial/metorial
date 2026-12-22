@@ -142,6 +142,34 @@ let safeSegment = (value: string) => {
   return encodeURIComponent(value);
 };
 
+export let resolvePageChangeLink = (raw: string, accountId: string) => {
+  let url: URL | undefined;
+  try {
+    url = new URL(raw, 'https://graph.microsoft.com/v1.0/');
+  } catch {
+    // Report invalid URLs and URLs outside this account's page collection identically.
+  }
+  if (
+    !url ||
+    url.origin !== 'https://graph.microsoft.com' ||
+    url.username ||
+    url.password ||
+    url.hash ||
+    ![
+      '/v1.0/me/onenote/pages',
+      `/v1.0/users/${safeSegment(accountId).toLowerCase()}/onenote/pages`
+    ].includes(url.pathname.toLowerCase())
+  ) {
+    throw createApiServiceError(
+      'The continuation does not belong to this OneNote page collection.',
+      {
+        reason: 'onenote_page_change_link_invalid'
+      }
+    );
+  }
+  return url.pathname.slice('/v1.0'.length) + url.search;
+};
+
 export class Client {
   private http: ReturnType<typeof createAxios>;
 
@@ -153,6 +181,28 @@ export class Client {
         Authorization: `Bearer ${config.token}`
       }
     });
+  }
+
+  async getCurrentUser(): Promise<unknown> {
+    let response = await this.http.get('/me', { params: { $select: 'id' } });
+    return response.data;
+  }
+
+  async listPageChanges(opts: {
+    accountId: string;
+    from: string;
+    to: string;
+    nextLink?: string;
+  }): Promise<unknown> {
+    let response = opts.nextLink
+      ? await this.http.get(resolvePageChangeLink(opts.nextLink, opts.accountId))
+      : await this.http.get('/me/onenote/pages', {
+          params: {
+            // The default page size has a documented continuation when more pages exist.
+            $filter: `lastModifiedDateTime ge ${opts.from} and lastModifiedDateTime lt ${opts.to}`
+          }
+        });
+    return response.data;
   }
 
   // --- Notebooks ---

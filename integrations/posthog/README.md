@@ -39,6 +39,12 @@ See [PostHog OAuth setup](https://posthog.com/docs/api/oauth),
 [OAuth development guide](https://github.com/PostHog/posthog/blob/master/docs/published/handbook/engineering/oauth-development-guide.md),
 and [server metadata](https://oauth.posthog.com/.well-known/oauth-authorization-server).
 
+## Captured events
+
+**Event Captured** automatically creates a [PostHog webhook destination](https://posthog.com/docs/data-pipelines/destinations/webhook) for one exact event name. Use a US or EU Cloud personal API key with `user:read`, `project:read`, `hog_function:read`, and `hog_function:write`, plus permission to manage destinations. Set the connection's project ID (find it with **List Projects**), then select the event name when enabling the callback. OAuth and self-hosted connections are not supported for this callback.
+
+Example: `{"region":"us","projectId":"42","eventId":"497f6eca-6276-4993-bfeb-53cbbbba6f08","eventName":"trial_started","distinctId":"user-21","timestamp":"2026-12-21T18:00:00Z"}`. Retries reuse the identity derived from region, project, event UUID, name, distinct ID, and event date. Delivery is forward-only and subject to PostHog retries and destination availability; there is no historical export or replay.
+
 ## Tools
 
 ### Capture Event

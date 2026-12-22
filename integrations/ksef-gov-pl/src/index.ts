@@ -13,6 +13,7 @@ import {
   searchInvoicesTool,
   submitInvoiceTool
 } from './tools';
+import { invoiceRegistered, invoices } from './triggers';
 
 export const provider = Slate.create({
   spec,
@@ -29,5 +30,6 @@ export const provider = Slate.create({
     downloadInvoiceUpoTool,
     downloadSessionUpoTool
   ],
-  triggers: []
+  triggerGroups: [invoices],
+  triggers: [invoiceRegistered]
 });

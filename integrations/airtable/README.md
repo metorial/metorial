@@ -2,6 +2,14 @@
 
 Create, read, update, and delete records in Airtable bases and tables. Manage base schemas including creating tables and fields. Filter records using formulas, sort by fields, and scope queries to specific views. Upsert records to find, create, or update in a single call. Upload attachments to records, read and write record comments, list accessible bases, and receive real-time base change events through webhooks.
 
+## Events
+
+Enable **Record events** on a connection with base creator access. It discovers eligible bases automatically and subscribes to record creation (`record_created`), updates (`record_updated`), and deletion (`record_deleted`) across their tables.
+
+Events include `baseId`, `tableId`, `recordId`, and `changedAt`. A record update also includes changed values by field ID, such as `cellValuesByFieldId: {"fld00000000000001": "hello world"}`. Event IDs distinguish individual records and changes and stay stable during retries. See the [Airtable webhook guide](https://airtable.com/developers/web/api/webhooks-overview).
+
+If Airtable invalidates the webhook, recreate the record-event subscription for that base. Changes that Airtable did not record while it was invalid cannot be recovered.
+
 ## Tools
 
 ### Create Records

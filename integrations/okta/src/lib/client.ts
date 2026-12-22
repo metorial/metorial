@@ -1,5 +1,5 @@
-import { createAxios } from 'slates';
-import { applyOktaErrorInterceptor } from './errors';
+import { createApiServiceError, createAxios } from 'slates';
+import { applyOktaErrorInterceptor, oktaServiceError } from './errors';
 import type {
   OktaApplication,
   OktaEventHook,
@@ -15,16 +15,18 @@ export type OktaAuthMethod = 'api_token' | 'oauth';
 
 export class OktaClient {
   private http: ReturnType<typeof createAxios>;
+  private readonly domain: string;
+  private readonly authorization: string;
 
   constructor(params: { domain: string; token: string; authMethod?: OktaAuthMethod }) {
-    let domain = params.domain.replace(/\/+$/, '');
-    let authorization =
+    this.domain = params.domain.replace(/\/+$/, '');
+    this.authorization =
       params.authMethod === 'oauth' ? `Bearer ${params.token}` : `SSWS ${params.token}`;
 
     this.http = createAxios({
-      baseURL: `${domain}/api/v1`,
+      baseURL: `${this.domain}/api/v1`,
       headers: {
-        Authorization: authorization,
+        Authorization: this.authorization,
         Accept: 'application/json',
         'Content-Type': 'application/json'
       }
@@ -345,6 +347,30 @@ export class OktaClient {
     let response = await this.http.get('/logs', { params: queryParams });
     let nextUrl = this.parseNextLink(response.headers?.link);
     return { items: response.data, nextUrl };
+  }
+
+  async pollSystemLogs(query: string) {
+    // Audit bodies contain authentication context and must not enter HTTP traces.
+    const url = new URL(`${this.domain}/api/v1/logs`);
+    url.search = query;
+    const response = await fetch(url, {
+      headers: { Authorization: this.authorization, Accept: 'application/json' },
+      redirect: 'error',
+      signal: AbortSignal.timeout(6000)
+    }).catch(() => {
+      throw oktaServiceError('Okta System Log request failed.');
+    });
+    if (!response.ok)
+      throw createApiServiceError(
+        `Okta System Log request failed (HTTP ${response.status}).`,
+        { upstreamStatus: response.status }
+      );
+    return {
+      items: (await response.json().catch(() => {
+        throw oktaServiceError('Okta returned invalid System Log JSON.');
+      })) as unknown,
+      nextUrl: this.parseNextLink(response.headers.get('link') ?? undefined)
+    };
   }
 
   // --- Event Hooks ---

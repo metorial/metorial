@@ -2,7 +2,8 @@ import {
   buildApiServiceError,
   createApiServiceError,
   createAuthenticatedAxios,
-  getResponseHeaderValue
+  getResponseHeaderValue,
+  SlateError
 } from 'slates';
 import { z } from 'zod';
 import type {
@@ -196,11 +197,16 @@ export const githubHeaders = {
   Accept: 'application/vnd.github+json',
   'X-GitHub-Api-Version': '2026-03-10'
 };
+export const githubRateLimitedCode = 'rate_limited';
 export const githubApiError = (error: unknown) =>
   buildApiServiceError(error, {
     parent: {},
     providerLabel: 'GitHub',
     reason: 'github_api_error',
+    extractUpstreamCode: error =>
+      SlateError.is(error) && error.code === 'upstream.rate_limited'
+        ? githubRateLimitedCode
+        : undefined,
     formatMessage: ({ status }) =>
       `GitHub request failed${status ? ` (HTTP ${status})` : ''}. Check token permissions, repository access, resource availability, and rate limits.`
   });
@@ -227,6 +233,19 @@ export class GitHubActionsClient {
       },
       authHeader: { value: `Bearer ${token.trim()}` },
       headers: githubHeaders,
+      errorMapping: {
+        // A 403 can be throttling. Inspect headers before Axios errors are normalized.
+        mapAxiosError: ({ response }, inferred) => {
+          if (
+            response?.status === 403 &&
+            (getResponseHeaderValue(response.headers, 'x-ratelimit-remaining') === '0' ||
+              getResponseHeaderValue(response.headers, 'retry-after') !== undefined ||
+              /\bsecondary rate limit\b/i.test(inferred.message))
+          ) {
+            return { code: 'upstream.rate_limited', retryable: true };
+          }
+        }
+      },
       errorAdapter: githubApiError
     });
   }
@@ -243,6 +262,44 @@ export class GitHubActionsClient {
     if (!user || !Number.isSafeInteger(user.id) || !user.login)
       throw createApiServiceError('GitHub did not return an authenticated user profile.');
     return user;
+  }
+
+  async listWebhookRepositories(page: number) {
+    let response = await this.http.get<unknown>('/user/repos', {
+      params: { page, per_page: 100, sort: 'full_name', direction: 'asc' }
+    });
+    return { data: response.data, nextPage: nextPageFromLink(response.headers) };
+  }
+
+  async getWebhookRepository(owner: string, repo: string) {
+    return (
+      await this.http.get<unknown>(
+        `/repos/${encodePathSegment(owner)}/${encodePathSegment(repo)}`
+      )
+    ).data;
+  }
+
+  async listRepositoryHooks(owner: string, repo: string, page: number, perPage = 100) {
+    let response = await this.http.get<unknown>(
+      `/repos/${encodePathSegment(owner)}/${encodePathSegment(repo)}/hooks`,
+      { params: { page, per_page: perPage } }
+    );
+    return { data: response.data, nextPage: nextPageFromLink(response.headers) };
+  }
+
+  async createRepositoryHook(owner: string, repo: string, body: unknown) {
+    return (
+      await this.http.post<unknown>(
+        `/repos/${encodePathSegment(owner)}/${encodePathSegment(repo)}/hooks`,
+        body
+      )
+    ).data;
+  }
+
+  async deleteRepositoryHook(owner: string, repo: string, id: number) {
+    await this.http.delete(
+      `/repos/${encodePathSegment(owner)}/${encodePathSegment(repo)}/hooks/${encodePathSegment(id)}`
+    );
   }
 
   private async prepareDownload(path: string) {

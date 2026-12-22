@@ -13,3 +13,9 @@ Item updates accept the documented patchable fields. Other item fields and group
 Test mode applies only to supported order, gift card, and report endpoints. Catalog and account settings are shared with live mode.
 
 [Official API reference](https://developer.giftup.com/api)
+
+## Events
+
+`order_created` and `gift_card_redeemed` report new orders and gift card redemptions. Add the two signed webhooks in the Gift Up! dashboard by following the setup steps.
+
+Choose test or live data on each webhook.

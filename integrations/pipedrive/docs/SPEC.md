@@ -1,6 +1,4 @@
-Let me get the full list of webhook event objects and OAuth scopes.Now I have all the information needed. Let me compose the specification.
-
-# Slates Specification for Pipedrive
+# Pipedrive Integration Specification
 
 ## Overview
 
@@ -135,30 +133,35 @@ Create and manage reusable filters for deals, persons, organizations, activities
 
 ## Events
 
-Pipedrive supports webhooks that send HTTP POST requests with JSON payloads when events occur. Events in Pipedrive are triggered both from the Pipedrive UI and from the API calls. Webhooks can be created via the API or through the Pipedrive UI under **Tools and integrations > Webhooks**.
+Enable callbacks on a Pipedrive connection that can manage webhooks. OAuth uses `webhooks:full` or `admin`; an API token uses its user's permissions. A v2 webhook subscribes to `*.deal` automatically. OAuth app-specific webhooks are scoped to the connected app and user. If an older OAuth connection has not yet refreshed since the update, reconnect it to enable events immediately. Pipedrive authorizes delivery as the connected user, so events from deals that user cannot see are not included.
 
-Each webhook is configured with two parameters:
+| Trigger | Pipedrive event |
+| --- | --- |
+| `deal_created` | `create.deal` |
+| `deal_updated` | `change.deal` |
+| `deal_deleted` | `delete.deal` |
 
-- **Event action:** `create`, `change`, `delete`, or `*` (wildcard for all actions)
-- **Event object:** The entity type to monitor, or `*` (wildcard for all objects)
+Example update output (some snapshot fields omitted here):
 
-As each webhook event is checked against a user's permissions, the webhook will only be sent if the user has access to the specified object(s).
+```json
+{
+  "companyId": "8087566",
+  "dealId": "8",
+  "actorId": "12415231",
+  "occurredAt": "2022-11-24T15:11:55.724Z",
+  "title": "Sample Org deal",
+  "status": "open",
+  "pipelineId": 1,
+  "stageId": 2,
+  "deal": { "id": 8, "title": "Sample Org deal", "value": 100 },
+  "previous": { "value": 50 }
+}
+```
 
-### Supported Event Objects
+`previous` is null for creation and contains changed fields for updates; `deal` is null for deletion and `previous` contains the last snapshot. Event IDs are Pipedrive's `meta.id` and stay the same on retry. Deliveries use per-webhook HTTP Basic credentials over HTTPS. Pipedrive does not sign the body; deliveries with event times more than 15 minutes old or five minutes in the future are not accepted. See the [event format and delivery policy](https://pipedrive.readme.io/docs/guide-for-webhooks-v2).
 
-| Event Object   | Description                                   |
-| -------------- | --------------------------------------------- |
-| `deal`         | Deal created, updated, or deleted             |
-| `lead`         | Lead created, updated, or deleted             |
-| `person`       | Person (contact) created, updated, or deleted |
-| `organization` | Organization created, updated, or deleted     |
-| `activity`     | Activity created, updated, or deleted         |
-| `product`      | Product created, updated, or deleted          |
-| `note`         | Note created, updated, or deleted             |
-| `pipeline`     | Pipeline created, updated, or deleted         |
-| `stage`        | Stage created, updated, or deleted            |
-| `user`         | User created, updated, or deleted             |
+### Delivery recovery
 
-Wildcards (`*`) can be used for both event actions and event objects to receive broad notifications (e.g., `*.*` for all events, `create.*` for all creates, `*.deal` for all deal events).
+[Pipedrive deletes a webhook](https://pipedrive.readme.io/docs/guide-for-webhooks-v2#webhooks-policy) after three consecutive days without a successful delivery. Where automatic renewal is available, newly registered deal webhooks are checked every six hours. The check leaves temporarily inactive webhooks alone. It replaces a confirmed missing or removed webhook, and can adopt a replacement already visible with the expected callback URL, event settings, and credentials. If Pipedrive cannot confirm a create attempt, later checks look for the replacement without submitting another create request blindly.
 
-Admin users can manage webhooks for all users in their company, including the maximum limit of 40 per user. Pipedrive allows up to 100 webhooks per company account.
+If a known deal change produces no event, check the last delivery status under **Settings > Tools and apps > Webhooks** for a general webhook. For an [app-specific webhook](https://pipedrive.readme.io/docs/webhooks-for-apps), check [the webhook list](https://developers.pipedrive.com/docs/api/v1/Webhooks#getWebhooks) using the same Pipedrive OAuth app and user; it won't appear in the Pipedrive UI. Compare the callback URL and `*.deal` subscription. After fixing the delivery problem, if the hook is still missing or a conflicting registration blocks recovery, disable the callback. If a conflicting provider hook blocks cleanup, verify it belongs to that callback and remove it. Once cleanup is confirmed, enable the callback again to register a fresh webhook. Use the same steps for older registrations without scheduled checks. Do not create a replacement in Pipedrive manually. Events missed while the webhook was unavailable are not backfilled.

@@ -94,6 +94,10 @@ When a video or image is generated using the editing API, the file is copied to 
 You can request a webhook callback for ingestion events. The webhook callback is sent to your server with details of the ingested file transfer, direct upload or rendition status and whether it succeeds or fails.
 
 
+### Source Ingestion Trigger
+
+**Source Ingestion Finished** checks the ingested source list every 15 minutes and reports sources that became `ready` or `failed` after the trigger was enabled, in the configured environment. No setup is required. A source that is deleted before the next check is not reported. It uses [List Sources](https://shotstack.io/docs/api/), so no callback setup is needed.
+
 ## Current Edit API Generation
 
 The current API reference exposes standalone media generation at

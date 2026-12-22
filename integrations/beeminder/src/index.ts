@@ -13,6 +13,7 @@ import {
   updateDatapoint,
   updateGoal
 } from './tools';
+import { datapointSaved, goalActivity, goalDue } from './triggers/events';
 export let provider = Slate.create({
   spec,
   tools: [
@@ -28,5 +29,6 @@ export let provider = Slate.create({
     deleteDatapoint,
     createCharge
   ],
-  triggers: []
+  triggerGroups: [goalActivity],
+  triggers: [datapointSaved, goalDue]
 });

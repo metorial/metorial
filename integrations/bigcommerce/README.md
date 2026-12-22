@@ -2,6 +2,15 @@
 
 Manage online stores on BigCommerce. Create, read, update, and delete products, variants, brands, and categories. Process and manage orders, shipments, refunds, and transactions. Handle customer data, addresses, and segments. Create and modify carts and checkouts, process payments, and manage subscriptions. Configure multi-channel and multi-storefront selling across marketplaces, POS, and headless storefronts. Manage content including pages, blog posts, widgets, and themes. Create and track promotions, coupons, gift certificates, and abandoned cart campaigns. Set up price lists with per-channel and per-customer-group pricing. Manage inventory levels across multiple locations. Configure shipping zones, tax rates, and store settings.
 
+## Events
+
+Enable **Order Created** on a store connection with Orders read access. New
+orders are checked every 15 minutes, starting from activation. Example:
+`{"storeHash":"abcde","orderId":118,"createdAt":"2026-12-21T18:00:00.000Z","statusId":7,"channelId":1}`.
+The store hash and order ID identify the event on retries. This reports the
+status at observation, not later status changes; backdated or removed orders
+can be missed. See the [List Orders API](https://docs.bigcommerce.com/developer/api-reference/rest/admin/management/orders/get-orders).
+
 ## Tools
 
 ### Create Product

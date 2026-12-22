@@ -30,6 +30,7 @@ import {
   updateMember,
   updateSpace
 } from './tools';
+import { messageCreated, messageEvents } from './triggers';
 export let provider = Slate.create({
   spec,
   tools: [
@@ -62,7 +63,8 @@ export let provider = Slate.create({
     createTeam,
     deleteTeam
   ],
-  triggers: [],
+  triggerGroups: [messageEvents],
+  triggers: [messageCreated],
   health: {
     publicCheck: createPublicHealthCheck({
       probes: [

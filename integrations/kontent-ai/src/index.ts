@@ -21,6 +21,8 @@ import {
   updateAsset,
   upsertLanguageVariant
 } from './tools';
+import { publishing, publishingTriggers } from './triggers/publishing';
+
 export let provider = Slate.create({
   spec,
   tools: [
@@ -44,5 +46,6 @@ export let provider = Slate.create({
     listLanguages,
     listCollections
   ],
-  triggers: []
+  triggerGroups: [publishing],
+  triggers: publishingTriggers
 });

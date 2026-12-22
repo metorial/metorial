@@ -47,8 +47,11 @@ import {
   updateEmailCampaign,
   updateWebhook
 } from './tools';
+import { transactionalEvents, transactionalTriggers } from './triggers';
 export let provider = Slate.create({
   spec,
+  triggerGroups: [transactionalEvents],
+  triggers: transactionalTriggers,
   tools: [
     sendTransactionalEmail.build(),
     sendTransactionalSms.build(),
@@ -96,7 +99,6 @@ export let provider = Slate.create({
     listSenders.build(),
     trackEvent.build()
   ],
-  triggers: [],
   health: {
     publicCheck: createPublicHealthCheck({
       probes: [

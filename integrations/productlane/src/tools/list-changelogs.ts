@@ -1,6 +1,7 @@
-import { createApiServiceError, SlateTool } from 'slates';
+import { SlateTool } from 'slates';
 import { z } from 'zod';
 import { Client } from '../lib/client';
+import { nextCursorOutput, pageInput, pageParams, pageResult } from '../lib/pagination';
 import { spec } from '../spec';
 
 let changelogSchema = z.object({
@@ -18,7 +19,7 @@ let changelogSchema = z.object({
 export let listChangelogs = SlateTool.create(spec, {
   name: 'List Changelogs',
   key: 'list_changelogs',
-  description: `List changelog entries for a workspace. Published changelogs are publicly accessible. Supports pagination.`,
+  description: `List changelog entries, newest first, including drafts and archived entries. Supports cursor pagination.`,
   tags: {
     readOnly: true
   }
@@ -28,48 +29,43 @@ export let listChangelogs = SlateTool.create(spec, {
       workspaceId: z
         .string()
         .optional()
-        .describe('Workspace ID (uses config workspace if not provided)'),
+        .describe('Optional. Must match the workspace of the API key.'),
       language: z.string().optional().describe('Language code for localized content'),
-      skip: z.number().optional().describe('Number of records to skip'),
-      take: z.number().optional().describe('Number of records to return (max 100)')
+      published: z.boolean().optional().describe('Filter by published status'),
+      ...pageInput
     })
   )
   .output(
     z.object({
-      changelogs: z.array(changelogSchema).describe('List of changelog entries')
+      changelogs: z.array(changelogSchema).describe('List of changelog entries'),
+      hasMore: z.boolean().describe('Whether more results are available'),
+      nextCursor: nextCursorOutput
     })
   )
   .handleInvocation(async ctx => {
-    let workspaceId = ctx.input.workspaceId || ctx.config.workspaceId;
-    if (!workspaceId) {
-      throw createApiServiceError(
-        'workspaceId is required. Provide it in the input or set it in the config.'
-      );
-    }
-
     let client = new Client({ token: ctx.auth.token });
-    let result = await client.listChangelogs(workspaceId, {
+    let params = {
+      ...pageParams(ctx.input),
       language: ctx.input.language,
-      skip: ctx.input.skip,
-      take: ctx.input.take
-    });
+      published: ctx.input.published
+    };
+    let workspaceId = await client.workspaceId(ctx.input.workspaceId);
+    let result = await client.listChangelogs(params);
 
-    let changelogs = (Array.isArray(result) ? result : result.changelogs || []).map(
-      (c: any) => ({
-        changelogId: c.id,
-        title: c.title,
-        published: c.published ?? false,
-        archived: c.archived ?? false,
-        date: c.date ?? null,
-        imageUrl: c.imageUrl ?? null,
-        workspaceId: c.workspaceId,
-        createdAt: c.createdAt,
-        updatedAt: c.updatedAt
-      })
-    );
+    let changelogs = result.data.map((c: any) => ({
+      changelogId: c.id,
+      title: c.title,
+      published: c.published,
+      archived: c.archived,
+      date: c.date ?? null,
+      imageUrl: c.image_url ?? null,
+      workspaceId,
+      createdAt: c.created_at,
+      updatedAt: c.updated_at
+    }));
 
     return {
-      output: { changelogs },
+      output: { changelogs, ...pageResult(result) },
       message: `Found **${changelogs.length}** changelog entries.`
     };
   })

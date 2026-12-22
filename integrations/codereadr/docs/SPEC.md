@@ -17,7 +17,7 @@ An API key from account settings is sent as `api_key` in a form-encoded POST bod
 - API limits: retrieve each tracked metric's allowance and remaining requests; -1 means unlimited.
 - Barcode images: `generate_barcode_file` POSTs generation parameters, validates the returned image format or XML error, and provides a downloadable PNG, JPEG, or GIF with filename and MIME metadata. The deprecated `generate_barcode` tool retains its original input/output schema and handler, including a credential-bearing `barcodeUrl`; it has not been secured or made compatible with the current GET restriction. Branded image settings may require a paid plan.
 
-List endpoints return the provider's list without an invented pagination envelope. Scan and database-value searches expose the provider's limit/offset inputs; an offset requires an explicit limit. Provider field spellings remain available in existing extensible outputs alongside the advertised camel-case aliases. No CSV database upload, scan-property mutation, kiosk configuration, scan-validation endpoint, or trigger lifecycle is exposed by this package.
+List endpoints return the provider's list without an invented pagination envelope. Scan and database-value searches expose the provider's limit/offset inputs; an offset requires an explicit limit. Provider field spellings remain available in existing extensible outputs alongside the advertised camel-case aliases. No CSV database upload, scan-property mutation, kiosk configuration, or scan-validation endpoint is exposed by this package.
 
 ## Official references
 
@@ -33,3 +33,7 @@ List endpoints return the provider's list without an invented pagination envelop
 - [Scan uploads](https://developer.codereadr.com/1.0/api/uploads/)
 - [Scan properties](https://developer.codereadr.com/1.0/api/scan-properties/)
 - [Errors](https://developer.codereadr.com/1.0/reference/error-codes/)
+
+## Events
+
+`scan_received` polls the account scan history every 15 minutes, newest scan ID first, including invalid scans and offline scans uploaded later. The first poll emits nothing. Edits and deletions do not emit events. Scan times are reported in UTC.

@@ -507,8 +507,11 @@ export class GumroadClient {
 
       let response = await this.axios.get('/sales', { params: queryParams });
       let data = this.unwrap(response.data, 'list sales');
+      if (!Array.isArray(data.sales)) {
+        throw gumroadServiceError('Gumroad returned an invalid sales list.');
+      }
       return {
-        sales: data.sales || [],
+        sales: data.sales,
         nextPageKey: data.next_page_key,
         nextPageUrl: data.next_page_url
       };

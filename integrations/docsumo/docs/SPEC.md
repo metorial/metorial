@@ -1,6 +1,4 @@
-Now let me get more details on the specific webhook events and the features of Docsumo's API.Now let me check the actual webhook settings page for more details on specific events:Now I have comprehensive information to write the specification. Let me compile it.
-
-# Slates Specification for Docsumo
+# Docsumo Integration Specification
 
 ## Overview
 
@@ -68,22 +66,43 @@ Automatically or manually split multi-document files into individual documents w
 
 ## Events
 
-Docsumo supports webhooks for real-time event notifications. Webhooks are set up by configuring the endpoint URL and event triggers in the Docsumo account settings.
+**Document Processed or Approved** (`document.processed`) supports Docsumo's
+[Approved notification](https://docsumo.freshdesk.com/support/solutions/articles/88000032872-webhook-notifications),
+including approvals with errors. Connect the API key for the mode to watch and
+enable the event. Run **Get Account Info** on that connection with
+`includeWebhookRecipient: true`, then enter its `userId` and
+`webhookRecipientId` as User ID and Recipient ID during manual setup.
+An administrator with access to
+[custom webhook headers](https://support.docsumo.com/docs/salesforce-integration#step-3-configure-webhooks-in-docsumo)
+must add the `x-custom-auth` header and use the exact receive URL from the
+completed registration in **Settings > Integrations > Webhook & API** for
+the matching mode. Finish setup before saving or testing the URL, then enable
+the **Approved** notification. Do not overwrite an existing integration.
 
-### Document Status Change
+[Test and production](https://support.docsumo.com/docs/adding-a-document-type)
+share user IDs but have separate keys and webhook settings. Each registration
+binds one key, and a connection uses one manual registration. To watch both
+modes, create separate registrations restricted to their respective
+credentials. After rotating a key, redo its setup with the new recipient ID.
+The recipient ID is not a credential and is not sent to Docsumo; do not enter
+your API key as a webhook header.
 
-Receive notifications when a document's processing status changes, such as when processing completes, a document is approved, or its review status is updated.
+Example output from the [document delivery format](https://docsumo.freshdesk.com/support/solutions/articles/88000032883-how-to-export-data-using-webhooks-example-zapier-):
 
-### User Status Change
+```json
+{
+  "documentId": "dcb895ac06f248cdbaf348cb8bdeb2cf",
+  "title": "Sample Invoice 4.pdf",
+  "documentType": "invoice",
+  "status": "processed",
+  "modifiedAt": "2023-07-05T06:46:50+00:00",
+  "approvedWithError": false
+}
+```
 
-Receive notifications when a user account status changes, such as account activation or deactivation.
-
-**Configuration notes:**
-
-- Webhook URL is configured under Settings > Integrations in the Docsumo dashboard.
-- Webhooks can be triggered by events such as document uploads, status changes, and data processing updates. Choose the events relevant to your integration needs.
-- The webhook URL is different for test and production mode.
-- Payloads are delivered in JSON format via HTTP POST.
-- Webhooks can be configured to send notifications to multiple endpoints.
-- Failed deliveries are retried up to 3 times, spaced 1–3 seconds apart. Failures after all retries are logged in the activity logs.
-- A static IP for webhook delivery can be enabled by contacting Docsumo support.
+The connected user, document ID, status, and provider modification time form
+the event ID. Identical notifications use the same event ID and are suppressed
+for 24 hours. Docsumo does not document a signed delivery timestamp here. Keep
+the header secret private. Other statuses and user notifications are not
+supported. A document must still be readable by the connected key when the
+event is delivered. Use Get Extracted Data for its current fields.

@@ -11,6 +11,10 @@ export const API_VERSION = '2018-02-08';
 export type Auth = { token: string; tokenType?: 'ShippoToken' | 'Bearer' };
 export const invalid = (message: string) =>
   createApiServiceError(message, { reason: 'shippo_validation' });
+export const webhookErrorStatus = (error: unknown) =>
+  error instanceof ServiceError && typeof error.data.upstreamStatus === 'number'
+    ? error.data.upstreamStatus
+    : getApiErrorStatus(error);
 export function text(value: unknown, label: string): string {
   if (
     typeof value !== 'string' ||

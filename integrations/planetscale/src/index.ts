@@ -22,6 +22,7 @@ import {
   manageWebhook,
   updateDatabase
 } from './tools';
+import { planetscaleBranchReady, planetscaleDatabaseEvents } from './triggers/database-events';
 export let provider = Slate.create({
   spec,
   tools: [
@@ -46,7 +47,8 @@ export let provider = Slate.create({
     listMembers,
     listAuditLogs
   ].map((tool: any) => tool.build()),
-  triggers: [],
+  triggerGroups: [planetscaleDatabaseEvents],
+  triggers: [planetscaleBranchReady],
   health: {
     publicCheck: createPublicHealthCheck({
       probes: [

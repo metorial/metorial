@@ -73,9 +73,36 @@ DynamoDB does not have built-in webhook functionality. It is primarily a databas
 
 ### DynamoDB Streams
 
+Enable Streams on the table and select its ARN (from List Streams) as
+`stream_items.streamArn` when enabling `item_inserted`, `item_modified`, or
+`item_removed`. The connection must have `dynamodb:DescribeStream`,
+`dynamodb:GetShardIterator`, and `dynamodb:GetRecords` for the stream.
+
+`item.inserted` output example:
+
+```json
+{"streamArn":"arn:aws:dynamodb:us-east-1:123456789012:table/Orders/stream/2026-12-21T18:00:00.000","tableName":"Orders","region":"us-east-1","eventId":"e2fd9c34eff2d779b297b26f5fef4206","change":"INSERT","sequenceNumber":"300000000000000499659","keys":{"OrderId":{"S":"1001"}}}
+```
+
+The stream ARN and provider record ID are the stable event and retry ID.
+The [GetRecords](https://docs.aws.amazon.com/amazondynamodb/latest/APIReference/API_streams_GetRecords.html)
+key and image attribute values retain DynamoDB's typed JSON format.
+Polling runs every 15 minutes, skips changes made before activation, and
+resumes per shard after its last returned sequence. Parent shards are read
+before their children. AWS guarantees ordering per item, not across the stream.
+This option is for low-volume streams: at most 64 described shards, 8
+shards and 48 record-read requests per poll, and 12 nonempty pages of up to
+25 records per shard, subject to a response-size cap. Empty pages do not
+advance a sequence checkpoint. A scan that hits its empty-page budget
+without finding records retraces the same position with a larger budget,
+up to 24 empty pages per shard. Iterators expire after 15 minutes and are
+not saved across polls. Gaps beyond the scan budget can delay progress;
+high throughput or interruptions can outlast the 24-hour retention.
+Select the new ARN if the stream is re-created.
+
 DynamoDB Streams is a combination of change data capture on your DynamoDB table with a stream-based mechanism for processing those events. Once enabled, whenever you perform a write operation to a DynamoDB table (put, update, or delete), a corresponding event containing information about what changed is saved to the stream in near-real time.
 
-- **Event types:** INSERT (new item created), MODIFY (existing item updated), DELETE (item removed).
+- **Event types:** INSERT (new item created), MODIFY (existing item updated), REMOVE (item removed).
 - **Stream View Types** determine what data is included in each event record:
   - `KEYS_ONLY`: Only the item keys (partition key, sort key) are available.
   - `NEW_IMAGE`: The entire item after changes have been applied.

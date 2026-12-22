@@ -108,6 +108,17 @@ Update specific cell values of an existing row in a Coda table. Only the provide
 
 Insert or upsert one or more rows into a Coda table. When **keyColumns** are provided, existing rows matching the key values are updated instead of creating duplicates. Each row is specified as an array of column-value cell pairs.
 
+## Events
+
+Enable **Table Row Changed** and select a doc and base table using IDs from
+List Docs and List Tables. The API token needs read access to that table.
+The first scan establishes a baseline; later checks run every 15 minutes.
+
+Example: `{"docId":"AbCDeFGH","tableId":"grid-pqRst-U","rowId":"i-tuVwxYz","name":"Apple","url":"https://coda.io/d/_dAbCDeFGH","createdAt":"2026-01-01T10:00:00.000Z","updatedAt":"2026-01-01T10:15:00.000Z","values":{"c-tuVwxYz":"Apple"}}`.
+Repeats use the same event ID for the same account, table, row and update timestamp.
+Multiple edits can coalesce; deletions and calculated-only changes are not reported.
+See [Coda List Rows](https://coda.io/developers/apis/v1#operation/listRows).
+
 ## License
 
 This integration is licensed under the [FSL-1.1](https://github.com/metorial/metorial-platform/blob/dev/LICENSE).

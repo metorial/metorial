@@ -30,6 +30,10 @@ Successful test/user/team update operations are followed by a retrieve request b
 
 The candidate PDF endpoint is `GET /tests/{test_id}/candidates/{candidate_id}/pdf?format=url`. The reference documents HTTP 503 while a report is being generated. The tool uses at most three PDF attempts and a shared 20-second budget for candidate and PDF requests; it exposes persistent failures. The original report URL remains in the existing optional output, and the genuine returned URL also delivers the PDF download. No expiry is invented because the reference provides no URL lifetime. A requested interview transcript failure is surfaced rather than discarded.
 
-The reference exposes individual user retrieval but no current-user, self, profile, or account identity endpoint. No inferred identity tool is supplied. No triggers are registered. The provider documents result callback URLs for candidate and interview workflows; this integration does not claim to implement callback registration or processing.
+The reference exposes individual user retrieval but no current-user, self, profile, or account identity endpoint. No inferred identity tool is supplied. The provider documents result callback URLs for candidate and interview workflows; this integration does not claim to implement callback registration or processing.
 
 Provider failures use the shared error adapter, retaining HTTP status, provider code, and scalar or array error messages through the SDK response-body extractor. Non-empty IDs are encoded as individual URL path segments. No account/workspace ID is required during connection setup.
+
+## Events
+
+`test_completed` fires when a candidate completes a test and its report is generated; `interview_ended` fires when an interview ends. Both are checked every 15 minutes and the first check emits nothing. Candidates can only be listed per test, so accounts with many tests or candidates are scanned over several checks and results arrive later. See the [API reference](https://www.hackerrank.com/apidoc).

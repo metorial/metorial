@@ -372,6 +372,22 @@ export class ThanksIoClient {
     ).data;
   }
 
+  async createWebhook(params: { url: string; type: string }): Promise<unknown> {
+    let response = await this.axios.post('/webhooks', { ...params, verb: 'post' });
+    return response.data;
+  }
+
+  async deleteWebhook(webhookId: number): Promise<void> {
+    await this.axios.delete(`/webhooks/${webhookId}`);
+  }
+
+  async listWebhooks(): Promise<{ data: { id: number }[] }> {
+    let response = await this.axios.get('/webhooks', { params: { items_per_page: 100 } });
+    if (!Array.isArray(response.data?.data))
+      throw createApiServiceError('Thanks.io returned an invalid webhook list.');
+    return response.data;
+  }
+
   async listOrders(params?: ListParams): Promise<Record<string, unknown>> {
     return (await this.axios.get('/orders/list', { params: this.listQuery(params) })).data;
   }

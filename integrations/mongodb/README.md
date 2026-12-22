@@ -64,6 +64,18 @@ Get details about a specific project, create a new project, or delete an existin
 
 List, create, update, or delete Atlas Search indexes on MongoDB Atlas collections. Atlas Search enables full-text search, faceted search, and vector search capabilities on your data.
 
+## Events
+
+Enable **Atlas Cluster Lifecycle Recorded** on a connection with **Project
+Read Only** or higher, and select a project ID from List Projects. It reports
+recorded cluster creation, readiness, and deletion from the
+[Atlas project activity feed](https://www.mongodb.com/docs/api/doc/atlas-admin-api-v2/operation/operation-listgroupevents).
+
+Example: `{"projectId":"32b6e34b3d91647abb20e7b8","atlasEventId":"32b6e34b3d91647abb20e7ba","eventType":"CLUSTER_READY","createdAt":"2026-05-04T09:42:00Z","clusterName":"example-cluster"}`.
+The event ID combines the project and Atlas event IDs. Polling has no historical
+backfill, waits at least 15 minutes after each event's timestamp, and can miss
+records that Atlas publishes after their polling window closes. Cluster name is optional.
+
 ## License
 
 This integration is licensed under the [FSL-1.1](https://github.com/metorial/metorial-platform/blob/dev/LICENSE).

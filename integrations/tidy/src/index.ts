@@ -26,6 +26,7 @@ import {
   updateAddress,
   updateJob
 } from './tools';
+import { jobEvents, jobStatusChanged } from './triggers/jobs';
 export let provider = Slate.create({
   spec,
   tools: [
@@ -54,5 +55,6 @@ export let provider = Slate.create({
     deleteIssue,
     messageTidy
   ],
-  triggers: []
+  triggerGroups: [jobEvents],
+  triggers: [jobStatusChanged]
 });

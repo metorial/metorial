@@ -213,6 +213,7 @@ export type LookerScheduledPlan = LookerWriteScheduledPlan & {
   title?: string | null;
   next_run_at?: string | null;
   last_run_at?: string | null;
+  last_run_status?: string | null;
 };
 
 export type LookerAlertDestination = {

@@ -115,6 +115,13 @@ export class QdrantCloudClient {
     return response.data;
   }
 
+  async listClusterAlerts(clusterId: string): Promise<unknown> {
+    let response = await this.http.get(
+      `/api/monitoring/v1/accounts/${this.accountPath}/cluster/${encodeURIComponent(clusterId)}/alerts`
+    );
+    return response.data;
+  }
+
   async createCluster(params: {
     name: string;
     cloudProviderId: string;

@@ -11,6 +11,8 @@ import {
   listTags,
   searchCoins
 } from './tools';
+import { coinListed, coinListings } from './triggers/listings';
+
 export let provider = Slate.create({
   spec,
   tools: [
@@ -24,5 +26,6 @@ export let provider = Slate.create({
     listReferenceCurrencies,
     listTags
   ],
-  triggers: []
+  triggerGroups: [coinListings],
+  triggers: [coinListed]
 });

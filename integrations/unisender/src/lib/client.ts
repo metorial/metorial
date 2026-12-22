@@ -571,43 +571,6 @@ export class UnisenderClient {
     return this.call('listTemplates', params || {});
   }
 
-  // === Webhooks ===
-
-  async setHook(params: {
-    url: string;
-    event_format?: string;
-    single_event?: number;
-    max_parallel?: number;
-    status?: string;
-    events?: Record<string, string>;
-  }): Promise<{ id: number }> {
-    let formattedParams: Record<string, any> = {
-      url: params.url,
-      event_format: params.event_format,
-      single_event: params.single_event,
-      max_parallel: params.max_parallel,
-      status: params.status
-    };
-
-    if (params.events) {
-      for (let [key, value] of Object.entries(params.events)) {
-        formattedParams[`events[${key}]`] = value;
-      }
-    }
-
-    return this.call('setHook', formattedParams);
-  }
-
-  async listHooks(): Promise<
-    Array<{ id: number; url: string; event_format: string; status: string; events: any }>
-  > {
-    return this.call('listHooks');
-  }
-
-  async removeHook(hookId: number): Promise<void> {
-    return this.call('removeHook', { id: hookId });
-  }
-
   // === Sender Verification ===
 
   async validateSender(email: string): Promise<any> {

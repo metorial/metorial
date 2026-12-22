@@ -42,6 +42,8 @@ import {
   verifyMemberLogin,
   whoAmI
 } from './tools';
+import { leads, members } from './triggers';
+
 export let provider = Slate.create({
   spec,
   tools: [
@@ -86,5 +88,6 @@ export let provider = Slate.create({
     searchCategories,
     unsubscribeMember
   ],
-  triggers: []
+  triggerGroups: [leads.group, members.group],
+  triggers: [leads.trigger, members.trigger]
 });

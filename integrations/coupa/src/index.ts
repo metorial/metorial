@@ -28,6 +28,7 @@ import {
   updateSupplier,
   updateUser
 } from './tools';
+import { invoiceChanges, purchaseOrderChanges } from './triggers';
 export let provider = Slate.create({
   spec,
   tools: [
@@ -58,5 +59,6 @@ export let provider = Slate.create({
     searchReceipts,
     createReceipt
   ],
-  triggers: []
+  triggerGroups: [purchaseOrderChanges.group, invoiceChanges.group],
+  triggers: [purchaseOrderChanges.trigger, invoiceChanges.trigger]
 });

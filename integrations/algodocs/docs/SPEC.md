@@ -18,3 +18,10 @@ Use discovery tools before uploading. Processing is asynchronous: poll extracted
 Classifier failures remain visible in the original `data` object. `extractorId` and `pageNumber` are returned only when present. Download links come from extraction results; no expiry is assumed.
 
 [Official API reference](https://api.algodocs.com/) documents authentication, endpoint contracts, response samples, and supported formats. Dashboard-only workflows are outside this API surface.
+
+## Events
+
+Both sources are checked every 15 minutes; the first check only records a starting point.
+
+- Agent run finished: a run ends as success, warning, failed, or stopped. Only the newest 200 runs are read per check.
+- Document data extracted: new extracted records from any extractor, for documents uploaded within the last 24 hours of the previous check.

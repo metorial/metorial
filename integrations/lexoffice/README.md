@@ -28,4 +28,6 @@ Legacy properties unsupported by the current API remain visible for compatibilit
 
 Money is never rounded to fit a response. Unsafe numeric values fail validation. get_payment additionally exposes openAmountExact and omits the numeric companion when an exact decimal string exceeds the safe numeric range. A balanced payment amount alone does not prove that a voucher was paid.
 
+Enable New Invoice Observed with a Lexware connection that can read its organization profile and [voucher list](https://developers.lexware.io/docs/#voucherlist-endpoint). It checks for newly created sales invoices, including drafts, about every 15 minutes. It does not send existing history, contact changes, or invoice status transitions. Use the invoice ID to retrieve current details. See the [trigger specification](docs/SPEC.md#invoice-observation) for polling and catch-up limits.
+
 Official documentation: https://developers.lexware.io/docs/ and https://developers.lexware.io/cookbooks/public-api/.

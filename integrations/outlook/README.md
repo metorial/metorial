@@ -2,6 +2,16 @@
 
 Send, read, reply to, forward, and manage email messages in user mailboxes. Organize messages into folders, apply categories, flags, and importance levels. Manage file and item attachments. Create, update, delete, and respond to calendar events and meetings. Find available meeting times, manage attendees, handle recurrence, and work with shared or delegated calendars. Create, read, update, and delete contacts, organize them into contact folders, and manage contact photos. Manage tasks and task lists via Microsoft To Do, including due dates, reminders, recurrence, and checklist items. Support for Focused Inbox, @-mentions, mail tips, send-on-behalf, and send-as capabilities.
 
+## Triggers
+
+Enable **Inbox Message Added or Changed** or **Inbox Message Removed** on your
+Outlook connection. Both check your Inbox every 15 minutes using
+[Microsoft Graph message delta](https://learn.microsoft.com/en-us/graph/delta-query-messages)
+and start with a baseline, so existing mail is not replayed. Events include a
+message ID, Inbox folder ID, and mailbox ID, plus available details such as
+subject and sender. A removal can be a move or a deletion. See the [event
+examples and ID rules](docs/SPEC.md#events).
+
 ## Tools
 
 ### Create Contact

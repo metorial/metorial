@@ -22,6 +22,39 @@ Use an API key generated in Clockify Profile Settings. Requests authenticate wit
 
 List tools expose explicit pagination where the provider supports it. Counts describe the returned page unless a tool explicitly returns a total. Billing, expense, and time-off operations require the provider's relevant plan and user permissions.
 
-## Scope
+## Events
 
-The integration does not register event subscriptions. Provider behavior has not been exercised against live credentials as part of this refresh.
+Enable `time_entry_changed` and select a workspace accessible to the Clockify
+API key in its configured data region. Workspace discovery and polling use
+the connection's region, fall back to a legacy stored region, then to the
+global endpoint. No webhook setup is needed. The
+workspace webhook API documents a reusable [token sent in the request header](https://docs.clockify.me/#tag/Webhooks/operation/createWebhook),
+not a per-delivery body signature or timestamp. The `time_entry_changes`
+group instead polls the experimental [Clockify Entity Changes API](https://docs.clockify.me/#tag/Entity-Changes:-Use-cases)
+for created and updated `TIME_ENTRY` records every 15 minutes.
+
+The first poll establishes a baseline without replaying history. Later
+windows overlap by two minutes and cover at most one new hour during
+catch-up. Each poll reads up to five pages of 100 records across both feeds.
+Full pages, including pages of changes from the same second, are followed by
+another page in this poll or the next. The time checkpoint advances only
+after a short or empty page confirms the end of each feed. If Clockify
+repeats a page or fails a read, the poll fails and retries from the last
+saved page. The upstream lists are not snapshots; concurrent edits can
+affect page ordering. Deletions and intermediate edits are not delivered.
+The experimental upstream endpoint and workspace API permissions apply.
+
+Event type `time_entry.changed` uses `workspaceId:entryId:updatedAt` as its
+ID, shared by duplicate observations of a revision. Example output:
+
+```json
+{
+  "workspaceId": "64a687e29ae1f428e7ebe303",
+  "entryId": "65df50f5d2dd8f23a685374e",
+  "createdAt": "2025-05-19T04:51:10Z",
+  "updatedAt": "2025-05-21T04:44:20Z",
+  "description": "Planning",
+  "userId": null,
+  "projectId": null
+}
+```

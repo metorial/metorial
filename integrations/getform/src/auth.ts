@@ -1,5 +1,6 @@
 import { createApiServiceError, SlateAuth } from 'slates';
 import { z } from 'zod';
+import { signingSecret, webhookFingerprint } from './lib/webhook-identity';
 
 export let auth = SlateAuth.create()
   .output(
@@ -8,7 +9,8 @@ export let auth = SlateAuth.create()
         .string()
         .describe(
           'API key for the Forminit API (X-API-Key header) or legacy Getform API token (query parameter).'
-        )
+        ),
+      webhookFingerprint: z.string().optional()
     })
   )
   .addTokenAuth({
@@ -20,6 +22,11 @@ export let auth = SlateAuth.create()
         .string()
         .describe(
           'Your Forminit API key or legacy Getform form-specific API token. Generate from Account -> API Tokens in the Forminit dashboard, or find under Form Settings in the Getform dashboard.'
+        ),
+      webhookSigningSecret: signingSecret
+        .optional()
+        .describe(
+          'Optional: the signing secret from the Forminit workflow step you want to receive events from.'
         )
     }),
     getOutput: async ctx => {
@@ -29,7 +36,10 @@ export let auth = SlateAuth.create()
       }
       return {
         output: {
-          token
+          token,
+          ...(ctx.input.webhookSigningSecret
+            ? { webhookFingerprint: webhookFingerprint(ctx.input.webhookSigningSecret) }
+            : {})
         }
       };
     }

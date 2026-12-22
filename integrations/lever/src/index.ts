@@ -19,6 +19,7 @@ import {
   updateContactTool,
   updateOpportunityTool
 } from './tools';
+import { opportunityCreated, opportunityEvents } from './triggers/opportunities';
 export let provider = Slate.create({
   spec,
   tools: [
@@ -40,7 +41,8 @@ export let provider = Slate.create({
     manageRequisitionTool,
     updateContactTool
   ],
-  triggers: [],
+  triggerGroups: [opportunityEvents],
+  triggers: [opportunityCreated],
   health: {
     publicCheck: createPublicHealthCheck({
       probes: [

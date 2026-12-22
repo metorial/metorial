@@ -76,6 +76,11 @@ export class Client {
     return Array.isArray(response.data.data) ? response.data.data : [];
   }
 
+  async listAccountPage(limit: number, offset: number): Promise<unknown> {
+    let response = await this.axios.get('/api/v3/accounts/', { params: { limit, offset } });
+    return response.data;
+  }
+
   async getAccount(): Promise<any> {
     let accountId = await this.getAccountId();
     let response = await this.axios.get(`/api/v2/accounts/${accountId}/`);
@@ -385,6 +390,15 @@ export class Client {
       { params }
     );
     return response.data.data;
+  }
+
+  async listWebhookPage(limit: number, offset: number): Promise<unknown> {
+    let accountId = await this.getAccountId();
+    let response = await this.axios.get(
+      `/api/v3/accounts/${accountId}/webhooks/subscriptions`,
+      { params: { limit, offset } }
+    );
+    return response.data;
   }
 
   async getWebhook(webhookId: string): Promise<any> {

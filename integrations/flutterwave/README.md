@@ -12,6 +12,14 @@ Bill payments currently support Nigerian billers (`NG`). Confirm cable and utili
 
 Legacy input/output keys remain available. Transaction listing requires explicit `from` and `to` dates at invocation. `paymentType` has no documented v3 listing filter and fails with remediation rather than silently ignoring it. Bill `customer` maps to `customer_id`; `type` remains a descriptive label, and unsupported recurring schedules are rejected. Reusable card credentials are withheld from the retained optional `cardToken` field.
 
+## Events
+
+Enable `payment_succeeded` (`payments`) with an API v3 Secret Key and matching
+environment. The trigger checks
+[recent v3 transactions](https://developer.flutterwave.com/api/transactions/get-all-transactions)
+every 15 minutes without registering a webhook. A stable delivery ID joins
+environment and transaction ID. See [the example and limits](docs/SPEC.md#payment-events).
+
 ## License
 
 Licensed under the [FSL-1.1](https://github.com/metorial/metorial-platform/blob/dev/LICENSE).

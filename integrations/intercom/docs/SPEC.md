@@ -1,4 +1,4 @@
-Let me get the complete list of webhook topics and OAuth scopes.# Slates Specification for Intercom
+# Intercom Integration Specification
 
 ## Overview
 
@@ -128,6 +128,36 @@ Export workspace data in bulk. Also supports reporting dataset exports to replic
 Manage email subscription types that contacts can opt in or out of.
 
 ## Events
+
+Enable callbacks for the workspace. Complete setup with its workspace ID and the installed
+app's client secret before saving the endpoint in [Developer Hub → Configure → Webhooks](https://developers.intercom.com/docs/webhooks/setting-up-webhooks).
+In addition to the topic permission below, the connection needs `read_single_admin` or
+`read_admins` to resolve its workspace ID through [`/me`](https://developers.intercom.com/docs/references/rest-api/api.intercom.io/admins/identifyadmin).
+Intercom configures one endpoint on an app and sends notifications from every workspace
+where that app is installed. This registration accepts only the workspace selected during
+setup, so use a separate Developer Hub app and endpoint for each workspace you want to monitor.
+A single app shared across multiple workspaces cannot monitor all of them through one registration.
+
+| Trigger | Intercom topics | App permission |
+| --- | --- | --- |
+| `conversation_created` | `conversation.user.created`, `conversation.admin.single.created` | Read conversations |
+| `conversation_replied` | `conversation.user.replied`, `conversation.admin.replied`, `conversation.operator.replied` | Read conversations |
+| `conversation_closed` | `conversation.admin.closed` | Read conversations |
+| `ticket_created` | `ticket.created` | Read tickets |
+
+The event type is the Intercom topic. The ID is `<workspaceId>:<notificationId>` and stays
+the same when Intercom retries a delivery. Signed deliveries older than 24 hours from the
+first send attempt are ignored; if there is no attempt timestamp, the notification creation
+time is used.
+
+Example output: `{"workspaceId":"a86dr8yl","topic":"conversation.admin.closed","conversationId":"147","state":"closed","open":false,"occurredAt":1715937890}`.
+Conversation events can include the title, admin and team assignments, and source author ID.
+Ticket events provide the ticket API ID, display number, state, category, and assignee IDs
+when included by Intercom. See the [provider topic and payload reference](https://developers.intercom.com/docs/references/2.15/webhooks/webhook-models).
+
+### Provider event catalog
+
+The following describes Intercom's broader catalog. Only the topics in the table above are enabled by this integration.
 
 Webhooks are a way to access real-time notifications about events that happen in your Intercom workspace. You can create a webhook subscription within your Intercom app by choosing the topics you want to be notified about and providing an endpoint URL where you want the notifications to be sent.
 

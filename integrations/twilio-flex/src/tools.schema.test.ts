@@ -3,6 +3,8 @@ import { z } from 'zod';
 import { provider } from './index';
 import legacy from './legacy-contract.json';
 
+const registeredTools = provider.actions.filter(action => action.type === 'tool');
+
 const shape = z
   .object({
     type: z.unknown().optional(),
@@ -33,9 +35,9 @@ function compatible(before: unknown, after: unknown) {
   for (const key of next.required ?? []) expect(old.required ?? []).toContain(key);
 }
 describe('Twilio Flex input schemas and released contracts', () => {
-  it('registers exactly eighteen unique public keys and no triggers', () => {
-    expect(provider.actions).toHaveLength(18);
-    expect(new Set(provider.actions.map(a => a.key)).size).toBe(18);
+  it('registers exactly eighteen unique public keys', () => {
+    expect(registeredTools).toHaveLength(18);
+    expect(new Set(registeredTools.map(a => a.key)).size).toBe(18);
   });
   it.each(provider.actions)('serializes a top-level object: $key', tool => {
     const schema = z.toJSONSchema(tool.inputSchema, { unrepresentable: 'any' });

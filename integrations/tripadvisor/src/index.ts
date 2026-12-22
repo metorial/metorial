@@ -14,6 +14,7 @@ import {
   searchNearbyLocations,
   sendReviewRequest
 } from './tools';
+import { reviewEvents, reviewPublished } from './triggers';
 
 export let provider = Slate.create({
   spec,
@@ -31,5 +32,6 @@ export let provider = Slate.create({
     listLocationMappings,
     listReviewRequests
   ],
-  triggers: []
+  triggerGroups: [reviewEvents],
+  triggers: [reviewPublished]
 });

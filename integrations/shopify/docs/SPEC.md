@@ -1,6 +1,6 @@
 Now let me fetch the webhook topics reference page to get a full list of webhook categories:The webhook page didn't render the full list of topics. Let me search for a more complete list:Now I have comprehensive information. Let me compile the specification.
 
-# Slates Specification for Shopify
+# Shopify Integration Specification
 
 ## Overview
 
@@ -93,6 +93,49 @@ Manage product listings and publications across multiple sales channels. Support
 Support for company profiles, company locations, catalogs with custom pricing, and B2B-specific order workflows (available on Shopify Plus).
 
 ## Events
+
+### Available triggers
+
+Enable **Product Created** on an OAuth or Admin API token connection with product-read access (`read_products` or its write equivalent). No webhook configuration is required. The first successful scan starts tracking without replaying older products. Subsequent scans run every 15 minutes, waiting at least five minutes for Shopify's product search to index each time window.
+
+The event type is `product.created`. The event ID combines the store ID and product ID, so the same product creation has the same ID on retry. Products removed before a scan or indexed after their window closes can be missed. Updates and deletes are not events, and the details are a snapshot at scan time, not necessarily the original values. Large backlogs may take multiple polls.
+
+```json
+{
+  "shopId": "gid://shopify/Shop/123",
+  "shopDomain": "example.myshopify.com",
+  "productId": "456",
+  "productGid": "gid://shopify/Product/456",
+  "title": "Board",
+  "handle": "board",
+  "status": "ACTIVE",
+  "createdAt": "2026-12-21T17:10:00.000Z"
+}
+```
+
+See Shopify's official [products query](https://shopify.dev/docs/api/admin-graphql/latest/queries/products) and [Product fields](https://shopify.dev/docs/api/admin-graphql/latest/objects/Product).
+
+Enable **Order Created** on a connection with `read_orders` (or `write_orders`). Because orders are [protected customer data](https://shopify.dev/docs/apps/launch/protected-customer-data), the Shopify app also needs protected customer data access. It works like Product Created: a 15-minute scan with a five-minute indexing delay and no backfill. The event type is `order.created` and the event ID combines the store and order IDs. It returns the order number, total, currency, payment and fulfillment status at scan time, and whether it is a test order, with no customer details. Payment that happens later is not reported, and orders imported with a creation date before the current scan window are missed.
+
+```json
+{
+  "shopId": "gid://shopify/Shop/123",
+  "shopDomain": "example.myshopify.com",
+  "orderId": "789",
+  "orderGid": "gid://shopify/Order/789",
+  "name": "#1001",
+  "createdAt": "2026-12-21T17:10:00.000Z",
+  "financialStatus": "PAID",
+  "fulfillmentStatus": "UNFULFILLED",
+  "totalAmount": "25.00",
+  "currencyCode": "USD",
+  "test": false
+}
+```
+
+See Shopify's official [orders query](https://shopify.dev/docs/api/admin-graphql/latest/queries/orders).
+
+### Provider event reference
 
 Webhooks are divided by topic. Shopify provides webhook topics covering nearly every event in a store's lifecycle. Webhooks can be delivered to HTTPS endpoints, Google Pub/Sub, or Amazon EventBridge. Shopify recommends using Google Pub/Sub whenever possible.
 

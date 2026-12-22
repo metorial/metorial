@@ -21,6 +21,13 @@ import {
   sendMessage,
   whoAmI
 } from './tools';
+import {
+  capturedFormCreated,
+  capturedFormEvents,
+  conversationCreated,
+  conversationEvents
+} from './triggers/events';
+
 export let provider = Slate.create({
   spec,
   tools: [
@@ -44,5 +51,6 @@ export let provider = Slate.create({
     listCampaigns,
     whoAmI
   ],
-  triggers: []
+  triggerGroups: [conversationEvents, capturedFormEvents],
+  triggers: [conversationCreated, capturedFormCreated]
 });

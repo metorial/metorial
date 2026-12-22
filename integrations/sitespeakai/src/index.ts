@@ -14,6 +14,7 @@ import {
   listUpdatedAnswers,
   queryChatbot
 } from './tools';
+import { leadActivity, leadCaptured } from './triggers/leads';
 
 export let provider = Slate.create({
   spec,
@@ -31,5 +32,6 @@ export let provider = Slate.create({
     getAccount,
     getAnalytics
   ],
-  triggers: []
+  triggerGroups: [leadActivity],
+  triggers: [leadCaptured]
 });

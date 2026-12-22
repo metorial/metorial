@@ -21,8 +21,11 @@ import {
   textToSpeech,
   voiceChanger
 } from './tools';
+import { voiceLibraryEvents, voiceLibraryRemoval } from './triggers/voice-library';
 export let provider = Slate.create({
   spec,
+  triggerGroups: [voiceLibraryEvents],
+  triggers: [voiceLibraryRemoval],
   tools: [
     textToSpeech,
     speechToText,
@@ -44,7 +47,6 @@ export let provider = Slate.create({
     getHistoryAudio,
     getAccount
   ],
-  triggers: [],
   health: {
     publicCheck: createPublicHealthCheck({
       probes: [

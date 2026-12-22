@@ -89,7 +89,29 @@ Manage users, groups, roles, and policies that control access to AWS resources. 
 
 ## Events
 
-AWS supports event-driven architectures primarily through **Amazon EventBridge**, which serves as the central event bus.
+### CloudWatch Alarm State Changed
+
+Enable `cloudwatch_alarm_state_changed` in the `cloudwatch_alarm_events` group using AWS access keys or temporary STS credentials with `cloudwatch:DescribeAlarmHistory`. The account is resolved with [STS GetCallerIdentity](https://docs.aws.amazon.com/STS/latest/APIReference/API_GetCallerIdentity.html). Select an exact metric alarm name (discover it with Manage CloudWatch → List Alarms), or leave it blank for all metric alarms in the connected account and region. No webhook or infrastructure setup is required.
+
+The trigger checks [`StateUpdate` history](https://docs.aws.amazon.com/AmazonCloudWatch/latest/APIReference/API_DescribeAlarmHistory.html) every 15 minutes. It excludes composite and log alarms, contributor changes, and alarm configuration changes. The first check only records a starting point and reports no transitions. Later checks overlap by 15 minutes for late arrivals, advance through at most one hour of backlog at a time, and look back at most 29 days. History visible only after its overlap may be missed. If a window exceeds 10 pages of 100 records, the check reports what it read and resumes from the last transition. It fails without committing progress only when that cannot move forward; use a narrower alarm selection.
+
+Event type: `alarm.state_changed`. Its stable ID is derived from the account, region, alarm name, and CloudWatch's transition timestamp, also used to suppress repeats across polls. State and reason fields are omitted if CloudWatch does not supply recognizable details.
+
+```json
+{
+  "accountId": "123456789012",
+  "region": "us-east-1",
+  "alarmName": "myalarm",
+  "previousState": "ALARM",
+  "state": "OK",
+  "occurredAt": "2014-04-09T18:59:06.442Z",
+  "summary": "Alarm updated from ALARM to OK"
+}
+```
+
+### Other AWS event sources
+
+AWS supports other event-driven architectures through **Amazon EventBridge**. The following AWS sources are not covered by this trigger.
 
 ### AWS Service Events via EventBridge
 

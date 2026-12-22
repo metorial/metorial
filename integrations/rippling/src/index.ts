@@ -21,6 +21,15 @@ import {
   pushCandidate,
   updateGroup
 } from './tools';
+import {
+  appEmployeeUpdated,
+  employeeAppAccessGranted,
+  employeeAppAccessRemoved,
+  employeeHired,
+  employeeTerminated,
+  workforce
+} from './triggers/workforce';
+
 export let provider = Slate.create({
   spec,
   tools: [
@@ -44,7 +53,14 @@ export let provider = Slate.create({
     getCurrentUser,
     listCustomFields
   ],
-  triggers: [],
+  triggerGroups: [workforce],
+  triggers: [
+    employeeHired,
+    employeeTerminated,
+    employeeAppAccessGranted,
+    employeeAppAccessRemoved,
+    appEmployeeUpdated
+  ],
   health: {
     publicCheck: createPublicHealthCheck({
       probes: [

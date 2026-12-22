@@ -1,6 +1,7 @@
 {
   "name": "@metorial/curated",
   "description": "Manage Curated newsletters, including publication discovery, issue content and statistics, draft creation and deletion, collected links, email subscribers, and category discovery. Publishing issues requires the Curated web interface.",
+  "timeout": 900,
   "categories": ["crm-and-sales-tools", "document-processing", "email-and-messaging"],
   "skills": [
     "discover publication IDs",

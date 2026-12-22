@@ -56,6 +56,17 @@ Create and drop PostgreSQL views or materialized views, and refresh materialized
 
 Update rows in a PostgreSQL table based on a WHERE condition. Specify the columns to update and their new values. Supports returning updated rows and allows complex WHERE conditions.
 
+## Events
+
+Enable **Row Appended** (`row_appended`, group `append_only_rows`) and select
+the schema, table, and single-column `bigint` primary key of an append-only
+table. New rows must become visible in increasing key order. The first
+successful check records the latest key without replaying old rows.
+Later checks run every 15 minutes and report the database, schema, table,
+key column and row ID. A replay keeps the same event ID for that source and
+row key. See [the specification](docs/SPEC.md#events) for an example and
+important limits, including [PostgreSQL sequence behavior](https://www.postgresql.org/docs/18/functions-sequence.html).
+
 ## License
 
 This integration is licensed under the [FSL-1.1](https://github.com/metorial/metorial-platform/blob/dev/LICENSE).

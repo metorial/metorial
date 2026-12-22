@@ -27,6 +27,46 @@ File-based source creation requires uploading bytes with `get_upload_url` first.
 
 Question history preserves its string fields for deleted records by returning empty question/answer strings alongside the optional `deleted` flag; nondeleted content is preserved. Arbitrary metadata values are serialized to strings to retain the existing metadata field type. Nullable optional response values are omitted.
 
+## Events
+
+The [Webhooks API](https://docsbot.ai/documentation/developer/webhooks-api)
+creates and removes a subscription per bot. Connect as a DocsBot bot owner or
+admin, use `list_teams` and `list_bots` to find the corresponding IDs, and add
+the bot's signing key from **Configure → Webhooks** to the connection. DocsBot
+does not return that key when creating a subscription. Up to 25 bot signing
+keys can be supplied per connection. Bots without a signing key do not
+subscribe. If a signing key changes, update the connection's key and
+recreate the callback registration.
+
+| Trigger | DocsBot event |
+| --- | --- |
+| `lead_created` | `lead.created` |
+| `deep_research_done` | `deep_research.done` |
+| `conversation_escalated` | `conversation.escalated` (confirmed conversation escalation, not intent or a question-level escalation) |
+| `conversation_rated` | `conversation.rated` |
+
+DocsBot does not publish a delivery ID or an attempt timestamp for these
+events. The signature covers the event's occurrence time; deliveries older
+than 24 hours or more than five minutes ahead are ignored. IDs are derived from
+the bot, event type, entity, and occurrence details where needed. A lead
+uses its `createdAt` so a deleted lead [captured again](https://docsbot.ai/documentation/developer/leads-api)
+under the same conversation ID is a separate occurrence. The output preserves
+the documented entity data, for example:
+
+```json
+{
+  "teamId": "team_123",
+  "botId": "bot_123",
+  "entityId": "conversation_123",
+  "occurredAt": "2026-02-10T14:30:00.000Z",
+  "entity": {
+    "id": "conversation_123",
+    "createdAt": "2026-02-10T14:30:00.000Z",
+    "metadata": { "name": "Jane Doe", "email": "jane@example.com" }
+  }
+}
+```
+
 ## Official documentation
 
 - [Authentication](https://docsbot.ai/documentation/developer/authentication)

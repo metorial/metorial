@@ -57,15 +57,18 @@ Opsgenie also documents integration management, contacts, notification rules, fo
 
 ## Events
 
-OpsGenie supports outbound webhooks for alert activity through its Webhook Integration.
+Enable the `alert_created` callback in the `alert_events` group with an API key that has read access to [account information](https://docs.opsgenie.com/docs/account-api) (configuration access) and [List Alerts](https://docs.opsgenie.com/docs/alert-api#list-alerts). Select the account's US or EU region. No webhook configuration is needed.
 
-### Alert Activity Webhooks
+The `alert.created` event represents the creation of a new alert record. Example output:
 
-Opsgenie can call a web-accessible URL endpoint (webhooks) and pass alert activity data. You configure mappings that define which alert actions trigger a POST to your URL.
+```json
+{
+  "alertId": "70413a06-38d6-4c85-92b8-5ebc900d42e2",
+  "createdAt": "2017-03-21T20:32:52.353Z",
+  "message": "Our servers are in danger",
+  "alias": "event_573",
+  "priority": "P4"
+}
+```
 
-Supported alert actions that can trigger webhooks:
-
-- The "action" field value can be "Create", "Acknowledge", "AddNote", "AssignOwnership", "Close", "Delete", or name of a custom action.
-- Additional actions include "a tag is added to the alert" and "a custom action is executed on alert", which allow filtering by specific tag values or custom action names.
-
-Webhook data includes alert activity (create, acknowledge, etc.) as well as a subset of the alert fields (alert ID, username, alias, entity, user ID) as part of the HTTP request payload (JSON). Sending alert description and alert details is only available for Create and Custom actions. Custom headers can be added to webhook calls. The webhook integration is configured through Settings > Integrations in the OpsGenie UI.
+The stable event ID uses the region, account, and provider alert ID. Repeated occurrences of the same alert and later status changes do not emit events; message and priority reflect when the alert was read. The first check establishes a starting point without replaying older alerts. Each subsequent check uses [creation-time search ranges](https://support.atlassian.com/opsgenie/docs/search-queries-for-alerts/) at a 15-minute minimum interval and leaves a five-minute indexing delay. Unread ranges resume on later checks; if a single millisecond fills an entire page, the check reports an error instead of skipping that range. Deleted, expired, or late-indexed alerts may be missed, and recovery after an outage is limited to alerts still visible in the account's search results.

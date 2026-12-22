@@ -42,6 +42,7 @@ import {
   updateUserTool,
   uploadFileTool
 } from './tools';
+import { filesystemEvents, filesystemTriggers } from './triggers';
 export let provider = Slate.create({
   spec,
   tools: [
@@ -86,5 +87,6 @@ export let provider = Slate.create({
     createAuditReportTool,
     getAuditReportTool
   ],
-  triggers: []
+  triggerGroups: [filesystemEvents],
+  triggers: filesystemTriggers
 });

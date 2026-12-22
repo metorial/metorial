@@ -140,6 +140,14 @@ Update immutable tag settings for a Docker Hub repository.
 
 Validate an immutable tag regex rule for a Docker Hub repository and return repository tags that match the rule.
 
+## Events
+
+Enable **Docker Hub Tag Pushed** for an organization namespace. The connection must be able to view that organization's [activity log](https://docs.docker.com/admin/organization/activity-logs/). The first check starts tracking without replaying history. Later checks run every 15 minutes using the [Docker Hub audit log API](https://docs.docker.com/reference/api/hub/latest/operations/AuditLogs_ListAuditLogs/).
+
+Example: `{"account":"docker","repository":"docker/example","actor":"docker","timestamp":"2021-02-19T01:34:35Z","tag":"latest","digest":"sha256:c1ae9c435032a276f80220c7d9b40f76266bbe79243d34f9cda30b76fe114dfa"}`
+
+Docker supplies no audit event ID. Push records with identical organization, repository, actor, timestamp, tag, and digest are reported once. Records outside Docker's three-month retention or indexed too late can be missed.
+
 ## License
 
 This integration is licensed under the [FSL-1.1](https://github.com/metorial/metorial-platform/blob/dev/LICENSE).

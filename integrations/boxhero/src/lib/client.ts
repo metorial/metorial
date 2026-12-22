@@ -204,6 +204,25 @@ export class Client {
     return { ...page, items, raw: page };
   }
 
+  async listTransactionSummaries(cursor?: string) {
+    return parseResponse(
+      pageResponse(
+        z
+          .object({
+            id: providerId,
+            type: z.string(),
+            transaction_time: z.string(),
+            created_at: z.string()
+          })
+          .passthrough()
+      ),
+      await this.request('get', '/transactions', {
+        params: this.pagination({ limit: 100, cursor })
+      }),
+      'transaction page'
+    );
+  }
+
   async getTransaction(transactionId: number, revision?: number) {
     validateId(transactionId, 'transactionId');
     let response = parseResponse(

@@ -519,10 +519,19 @@ export class Client {
   async listBroadcasts(params?: {
     perPage?: number;
     after?: string;
+    status?: 'completed';
+    sentAfter?: string;
+    sentBefore?: string;
+    slim?: boolean;
   }): Promise<{ broadcasts: Broadcast[]; pagination: PaginationInfo }> {
-    let query: Record<string, string> = {};
-    if (params?.perPage) query.per_page = String(params.perPage);
-    if (params?.after) query.after = params.after;
+    let query = {
+      per_page: params?.perPage ? String(params.perPage) : undefined,
+      after: params?.after || undefined,
+      status: params?.status,
+      sent_after: params?.sentAfter,
+      sent_before: params?.sentBefore,
+      slim: params?.slim
+    };
 
     let response = await this.http.get('/broadcasts', { params: query });
     return response.data as { broadcasts: Broadcast[]; pagination: PaginationInfo };

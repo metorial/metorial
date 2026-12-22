@@ -31,6 +31,32 @@ BART serializes XML attributes with an `@` prefix and may wrap text in `#cdata-s
 
 No downloads, write operations, webhooks, or polling triggers are exposed. Holiday and special-notice legacy commands were deprecated in June 2020 and are not offered.
 
+## Triggers
+
+Enable `service_advisory_published` in `service_advisories` on a connection with
+a BART API key. No station selection or webhook is needed. The
+[current advisory API](https://api.bart.gov/docs/bsa/bsa.aspx) is checked every
+15 minutes for `DELAY` and `EMERGENCY` messages. The first check only records the
+messages already active and reports none of them. The BART advisory ID deduplicates messages while active and
+for up to seven days after last sighting (up to 1,000 remembered IDs).
+Edits, removals, elevator summaries, and advisories that disappear between
+checks do not produce events.
+
+Example `service_advisory.published` output:
+
+```json
+{
+  "advisoryId": "112978",
+  "station": "BART",
+  "advisoryType": "DELAY",
+  "description": "BART is running round-the-clock service.",
+  "posted": "Wed Aug 28 2013 10:44 PM PDT",
+  "expires": "Thu Dec 31 2037 11:59 PM PST"
+}
+```
+
+`smsText`, `posted`, and `expires` are included when BART supplies them.
+
 ## Official references
 
 - [Legacy API overview](https://api.bart.gov/docs/overview/index.aspx)

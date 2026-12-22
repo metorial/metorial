@@ -30,6 +30,14 @@ import {
   updateEndpoint,
   updatePod
 } from './tools';
+import {
+  auditActionRecorded,
+  auditLogs,
+  pods,
+  podTriggers,
+  queuedPodResolved,
+  queuedPods
+} from './triggers';
 
 export let provider = Slate.create({
   spec,
@@ -63,5 +71,6 @@ export let provider = Slate.create({
     listContainerRegistryAuths,
     manageContainerRegistryAuth
   ],
-  triggers: []
+  triggerGroups: [pods, queuedPods, auditLogs],
+  triggers: [...podTriggers, queuedPodResolved, auditActionRecorded]
 });

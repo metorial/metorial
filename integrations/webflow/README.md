@@ -2,6 +2,21 @@
 
 Manage Webflow sites, CMS content, ecommerce, and operational site data programmatically. List and inspect sites, custom domains, pages, CMS collections and items, form submissions, comments, components, custom code, ecommerce products and orders, inventory, membership users, assets, and webhooks. Create, update, delete, publish, or transition supported resources through the current Webflow Data API.
 
+## Events
+
+Enable **CMS Item Created**, then select a site and CMS collection. The
+connection needs site discovery (`sites:read`) and CMS read access (`cms:read`).
+The event checks the [CMS item list](https://developers.webflow.com/data/reference/cms/collection-items/staged-items/list-items)
+every 15 minutes. It does not report earlier items or items deleted before a check.
+
+Example: `{"siteId":"580e63e98c9a982ac9b8b741","collectionId":"63692ab61fb2852f582ba8f5","itemId":"62b720ef280c7a7a3be8cabe","cmsLocaleId":"66f6e966c9e1dc700a857ca3","createdOn":"2022-06-25T14:51:27.809Z","isDraft":false,"isArchived":false}`.
+The site, collection, and item IDs identify repeated results.
+
+**Form Submission Received** needs a site selection, `sites:read` and
+`forms:read`. It checks every 15 minutes for submissions made after activation
+on any form of the site and includes the submitted values, except password
+fields. Large submission histories delay delivery.
+
 ## Tools
 
 ### Get Collection

@@ -28,6 +28,7 @@ import {
   validateAddressTool,
   verifyEventTool
 } from './tools';
+import { geofenceEvent, radarEvents, tripEvent } from './triggers/events';
 export let provider = Slate.create({
   spec,
   tools: [
@@ -58,5 +59,6 @@ export let provider = Slate.create({
     trackUserTool,
     getContextTool
   ],
-  triggers: []
+  triggerGroups: [radarEvents],
+  triggers: [geofenceEvent, tripEvent]
 });

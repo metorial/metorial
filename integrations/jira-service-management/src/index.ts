@@ -22,6 +22,7 @@ import {
   searchUsersTool,
   updateIssueTool
 } from './tools';
+import { requestCreated, requestEvents, requestUpdated } from './triggers/requests';
 export let provider = Slate.create({
   spec,
   tools: [
@@ -46,7 +47,8 @@ export let provider = Slate.create({
     listProjectsTool,
     searchUsersTool
   ],
-  triggers: [],
+  triggerGroups: [requestEvents],
+  triggers: [requestCreated, requestUpdated],
   health: {
     publicCheck: createPublicHealthCheck({
       probes: [

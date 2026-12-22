@@ -119,6 +119,8 @@ export class V0CurrentClient {
   async list(params: {
     limit?: number;
     cursor?: string;
+    orderBy?: 'createdAt' | 'updatedAt';
+    orderDirection?: 'asc' | 'desc';
     authorId?: string;
     vercelProjectId?: string;
     metadata?: Record<string, string>;

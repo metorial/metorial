@@ -17,6 +17,7 @@ import {
   queryRecords,
   updateRecord
 } from './tools';
+import { incidentCreated, incidentEvents } from './triggers';
 export let provider = Slate.create({
   spec,
   tools: [
@@ -36,5 +37,6 @@ export let provider = Slate.create({
     manageAttachment,
     importData
   ],
-  triggers: []
+  triggerGroups: [incidentEvents],
+  triggers: [incidentCreated]
 });

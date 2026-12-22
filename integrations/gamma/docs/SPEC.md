@@ -4,7 +4,7 @@ Gamma creates presentations, documents, social posts, and webpages from text or 
 
 ## Authentication
 
-Configure an API key from [Settings > API Keys](https://gamma.app/settings/api-keys). Requests authenticate with `X-API-KEY` at `https://public-api.gamma.app/v1.0`. API keys require Pro, Ultra, Teams, or Business access. Gamma also documents OAuth, but this integration currently exposes API key authentication. No current-user or userinfo endpoint is documented.
+Configure an API key from [Settings > API Keys](https://gamma.app/settings/api-keys). Requests authenticate with `X-API-KEY` at `https://public-api.gamma.app/v1.0`. API keys are available on all plans unless restricted by a workspace administrator. Gamma also documents OAuth, but this integration currently exposes API key authentication. [GET /me](https://developers.gamma.app/workspace/get-me) identifies the document event's workspace and user.
 
 ## Tools
 
@@ -25,9 +25,39 @@ Poll about every five seconds until completion or failure. Generation responses 
 
 Search returns up to 25 hits and has no documented cursor. Template search returns separate workspace and explore collections; only eligible workspace IDs can be used for template generation. Pagination cursors from themes and folders can be null on the last page and are normalized to an omitted optional cursor.
 
+## Events
+
+Enable `gamma_created` in the `documents` group with a connected key for the
+workspace you want to monitor. There is no webhook to configure. The first
+successful check establishes the start time without replaying older documents.
+Later checks read [the document list](https://developers.gamma.app/management/list-gammas),
+with a five-minute visibility delay and at most one 50-item page per 15-minute
+check. Busy workspaces can take several checks to finish one window. The poller
+keeps the original window and cursor until it reaches the end or older records;
+a failed read does not advance it. The event ID uses the workspace and document
+IDs. For example, `gamma.created` can return:
+
+```json
+{
+  "workspaceId": "workspace_abc123",
+  "gammaId": "file_abc123",
+  "title": "My Presentation",
+  "url": "https://gamma.app/docs/My-Presentation-abc123",
+  "createdTime": "2026-04-23T16:24:33.000Z",
+  "updatedTime": "2026-04-23T17:08:12.000Z"
+}
+```
+
+Only regular documents visible to the key in the listing are covered. Templates,
+edits, archives, deletions, and generation-job results are excluded. Documents
+archived or hidden before they can be listed, or not yet visible when their
+window is read, can be missed. Signed thumbnails and export links are excluded.
+This group needs a callback runtime that preserves polling checkpoints.
+[Gamma documents that it has no webhooks](https://developers.gamma.app/reference/common-feature-requests).
+
 ## Scope and verification
 
-This refresh does not add multi-page generation, agent edits, standalone images, management writes, exports of existing documents, or analytics. Those are separately documented capabilities beyond the focused generation and discovery workflow. No events or webhooks are configured. Local build verification does not establish live-provider correctness or downloadable-file delivery.
+This integration does not add multi-page generation, agent edits, standalone images, management writes, exports of existing documents, or analytics. Those are separately documented capabilities beyond the focused generation and discovery workflow. Document event delivery was not verified against a live callback environment.
 
 ## Official API documentation
 

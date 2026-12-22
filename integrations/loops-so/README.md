@@ -8,6 +8,16 @@ Published-template discovery preserves the provider's supported deprecated `/tra
 
 Email attachments use the original base64 input fields and require provider enablement. The complete JSON send request must be smaller than 4 MB. This integration does not download or export files.
 
+## Events
+
+In Loops Settings → Webhooks for the connected team, enter the registration
+URL with delivery off. Use the signing secret Loops provides to finish
+registration before enabling delivery or sending a test. Select mailing-list
+subscribe and unsubscribe events to receive the contact, mailing list, and
+event time. Loops allows one endpoint per account.
+See the [setup steps](docs/SPEC.md#mailing-list-events) and the
+[Loops webhook reference](https://loops.so/docs/webhooks).
+
 ## License
 
 This integration is licensed under the [FSL-1.1](https://github.com/metorial/metorial-platform/blob/dev/LICENSE).

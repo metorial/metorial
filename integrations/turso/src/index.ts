@@ -25,8 +25,10 @@ import {
   unarchiveGroup,
   updateDatabaseConfiguration
 } from './tools';
+import { auditEvents, auditLogCreated } from './triggers/audit-events';
 export let provider = Slate.create({
   spec,
+  triggerGroups: [auditEvents],
   tools: [
     getCurrentUser,
     listOrganizations,
@@ -52,7 +54,7 @@ export let provider = Slate.create({
     manageApiTokens,
     listAuditLogs
   ],
-  triggers: [],
+  triggers: [auditLogCreated],
   health: {
     publicCheck: createPublicHealthCheck({
       probes: [

@@ -9,6 +9,8 @@ import {
   webSearch
 } from './tools';
 
+import { researchEvents, researchFinished } from './triggers/research';
+
 export let provider = Slate.create({
   spec,
   tools: [
@@ -19,5 +21,6 @@ export let provider = Slate.create({
     getResearch,
     listResearch
   ],
-  triggers: []
+  triggerGroups: [researchEvents],
+  triggers: [researchFinished]
 });

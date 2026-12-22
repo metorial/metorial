@@ -15,6 +15,8 @@ import {
   updateMember,
   verifyToken
 } from './tools';
+import { memberstackEvents, memberstackTriggers } from './triggers/events';
+
 export let provider = Slate.create({
   spec,
   toolCategories,
@@ -32,5 +34,6 @@ export let provider = Slate.create({
     manageDataRecord,
     verifyToken
   ],
-  triggers: []
+  triggerGroups: [memberstackEvents],
+  triggers: memberstackTriggers
 });

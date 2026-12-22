@@ -1,6 +1,10 @@
 import { SlateTool } from 'slates';
 import { z } from 'zod';
-import { PineconeAssistantClient, PineconeControlPlaneClient } from '../lib/client';
+import {
+  type AssistantOperationModel,
+  PineconeAssistantClient,
+  PineconeControlPlaneClient
+} from '../lib/client';
 import { pineconeServiceError } from '../lib/errors';
 import { spec } from '../spec';
 
@@ -151,22 +155,14 @@ export let manageAssistantFilesTool = SlateTool.create(spec, {
       multimodal: file.multimodal
     });
 
-    let toOperationOutput = (operation: {
-      id: string;
-      operation_type?: string;
-      file_id?: string;
-      status?: string;
-      created_on?: string;
-      percent_complete?: number;
-      error_message?: string;
-    }) => ({
+    let toOperationOutput = (operation: AssistantOperationModel) => ({
       operationId: operation.id,
       operationType: operation.operation_type,
-      fileId: operation.file_id,
+      fileId: operation.file_id ?? undefined,
       status: operation.status,
       createdOn: operation.created_on,
       percentComplete: operation.percent_complete,
-      errorMessage: operation.error_message
+      errorMessage: operation.error_message ?? undefined
     });
 
     if (ctx.input.action === 'list') {

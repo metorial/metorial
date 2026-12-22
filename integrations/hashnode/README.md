@@ -10,6 +10,8 @@ Pages use opaque native cursors: at most 100 items, or 50 drafts. Series reads i
 
 Post and draft deletion are native soft deletion. ID reads, caches, feeds, delivery and history can retain effects; deletion is not erasure. No upload, export, generated-file or scheduling capability is provided. Image and profile URLs are metadata.
 
+Enable Post Events by configuring a signed webhook in the dashboard of an owned Hashnode Pro publication. The setup prompts for the publication ID and signing secret. Select Post Published, Post Updated, and Post Deleted. These events identify the publication and post, for example `{"publicationId":"65a965a9f60adbf4aeebde2f","postId":"65b7f792400f6e60e52d0bf2","post":{"id":"65b7f792400f6e60e52d0bf2"}}`. Retries share the same event ID; Hashnode retries up to three times. See [Hashnode webhooks](https://docs.hashnode.com/blogs/blog-dashboard/webhooks).
+
 See [API contract](docs/SPEC.md) for official sources and retained-effect limits.
 
 ## License

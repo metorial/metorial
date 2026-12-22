@@ -17,6 +17,8 @@ import {
   stopLeadInCampaign,
   toggleCampaignStatus
 } from './tools';
+import { engagementEvents, engagementTriggers } from './triggers/engagement';
+import { aiDraftAwaitingReview, reviewTasks } from './triggers/review';
 export let provider = Slate.create({
   spec,
   tools: [
@@ -36,5 +38,6 @@ export let provider = Slate.create({
     getLinkedInAccounts,
     getStats
   ],
-  triggers: []
+  triggerGroups: [reviewTasks, engagementEvents],
+  triggers: [aiDraftAwaitingReview, ...engagementTriggers]
 });

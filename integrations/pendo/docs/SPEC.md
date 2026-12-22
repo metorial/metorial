@@ -1,4 +1,4 @@
-# Slates Specification for Pendo
+# Pendo Integration Specification
 
 ## Overview
 
@@ -67,14 +67,23 @@ Track Events use matching data domains:
 - Pendo's segment upload API creates API-managed segments from visitor IDs at
   `/segment/upload`. Account IDs are not accepted by that endpoint.
 - Segment visitor export is asynchronous: start the export, poll status, then
-  retrieve CSV results. CSV results are returned through a Slate attachment.
+  download the CSV results.
 - Metadata bulk updates use `/metadata/:kind/custom/value?create=true` with the
   documented array body shape.
 - Aggregation pipelines must begin with a `source` step.
 
 ## Events
 
-Pendo webhooks can notify Slate about events such as guide display, track event
-received, NPS survey displayed/submitted, poll displayed/submitted, visitor
-created, account created, and visitor email unsubscribe. Webhooks are configured
-in Pendo under Settings > Integrations > Webhooks.
+**Visitor First Seen** (`visitor.first_seen`) uses the visitors aggregation in
+the [Pendo Engage API reference](https://engageapi.pendo.io/) to watch the
+connected subscription. Enable it with an integration key that can run read
+aggregations; no webhook setup is required. The first run records a starting
+time without backfill. Each output is keyed by visitor ID and the first
+captured activity timestamp in that subscription.
+
+Example: `{"visitorId":"exampleVisitor","firstSeenAt":"2023-04-05T19:16:58.840Z"}`.
+
+Checks run every 15 minutes. A one-hour processing allowance precedes
+completed windows; unusually late or deleted records may be missed. Busy
+windows are split across checks, and an overfull single millisecond fails
+without moving the checkpoint. Profile changes and repeat visits are not events.

@@ -6,6 +6,10 @@ Read image metadata and available media-size details, export image details and E
 
 Connect through OAuth 1.0a with read-only, read-and-add, or full permissions, or supply an existing consumer key/secret and access token/secret. Access tokens do not expire unless revoked. The connection has no additional configuration fields.
 
+## Triggers
+
+**New Album Image** checks a selected album (by album key) every 15 minutes and reports photos and videos added to it, including items moved or collected into the album. The first check only records what is already there. Items added and removed between two checks are not reported, and albums with more than 10,000 items are not supported.
+
 ## License
 
 This integration is licensed under the [FSL-1.1](https://github.com/metorial/metorial-platform/blob/dev/LICENSE).

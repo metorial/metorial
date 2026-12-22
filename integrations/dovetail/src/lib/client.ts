@@ -259,6 +259,7 @@ export class Client {
       titleContains?: string;
       titleEqualTo?: string;
       createdAfter?: string;
+      createdAtOrAfter?: string;
       createdBefore?: string;
       sort?: string;
     }
@@ -271,6 +272,8 @@ export class Client {
     if (params?.titleContains) queryParams['filter[title][contains]'] = params.titleContains;
     if (params?.titleEqualTo) queryParams['filter[title][equal_to]'] = params.titleEqualTo;
     if (params?.createdAfter) queryParams['filter[created_at][gt]'] = params.createdAfter;
+    if (params?.createdAtOrAfter)
+      queryParams['filter[created_at][gte]'] = params.createdAtOrAfter;
     if (params?.createdBefore) queryParams['filter[created_at][lt]'] = params.createdBefore;
     if (params?.sort) queryParams.sort = params.sort;
 
@@ -497,6 +500,8 @@ export class Client {
       folderId?: string;
       titleContains?: string;
       titleEqualTo?: string;
+      createdAtOrAfter?: string;
+      createdBefore?: string;
       sort?: string;
       userId?: string;
     }
@@ -508,6 +513,9 @@ export class Client {
     if (params?.folderId) queryParams['filter[folder_id]'] = params.folderId;
     if (params?.titleContains) queryParams['filter[title][contains]'] = params.titleContains;
     if (params?.titleEqualTo) queryParams['filter[title][equal_to]'] = params.titleEqualTo;
+    if (params?.createdAtOrAfter)
+      queryParams['filter[created_at][gte]'] = params.createdAtOrAfter;
+    if (params?.createdBefore) queryParams['filter[created_at][lt]'] = params.createdBefore;
     if (params?.sort) queryParams.sort = params.sort;
 
     let response = await this.axios.get(

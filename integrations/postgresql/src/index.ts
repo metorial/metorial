@@ -15,6 +15,8 @@ import {
   selectQuery,
   updateRows
 } from './tools';
+import { appendOnlyRows, rowAppended } from './triggers/append-only-rows';
+
 export let provider = Slate.create({
   spec,
   tools: [
@@ -32,5 +34,6 @@ export let provider = Slate.create({
     manageSchemas,
     manageViews
   ],
-  triggers: []
+  triggerGroups: [appendOnlyRows],
+  triggers: [rowAppended]
 });

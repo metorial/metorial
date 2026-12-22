@@ -2,10 +2,12 @@ import { describeMcpCompatibleToolSchemas } from '@slates/test';
 import { describe, expect, it } from 'vitest';
 import { provider } from './index';
 
+const registeredTools = provider.actions.filter(action => action.type === 'tool');
+
 describeMcpCompatibleToolSchemas('DocuSeal input schemas', provider.actions);
 describe('DocuSeal public compatibility', () => {
   it('retains fifteen keys and two approved additions', () => {
-    expect(provider.actions.map(action => action.key).sort()).toEqual([
+    expect(registeredTools.map(action => action.key).sort()).toEqual([
       'archive_submission',
       'archive_template',
       'clone_template',
@@ -24,7 +26,7 @@ describe('DocuSeal public compatibility', () => {
       'update_submitter',
       'update_template'
     ]);
-    for (const action of provider.actions)
+    for (const action of registeredTools)
       expect(`docuseal-${action.key}`.length).toBeLessThan(60);
   });
   for (const [key, input] of [

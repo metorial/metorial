@@ -26,6 +26,7 @@ import {
   transferResource,
   updateWorkflow
 } from './tools';
+import { workflowRuns, workflowRunTriggers } from './triggers/workflow-runs';
 export let provider = Slate.create({
   spec,
   tools: [
@@ -54,5 +55,6 @@ export let provider = Slate.create({
     sourceControlPull,
     generateAudit
   ],
-  triggers: []
+  triggerGroups: [workflowRuns],
+  triggers: workflowRunTriggers
 });

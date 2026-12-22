@@ -278,6 +278,17 @@ export class SeqeraClient {
     return { workflow: data.workflow, progress: data.progress };
   }
 
+  async listWorkflowEventsPage(params: {
+    search: string;
+    max: number;
+    offset: number;
+  }): Promise<unknown> {
+    let response = await this.axios.get('/workflow', {
+      params: this.wsParams({ ...params, includeTotalSize: true })
+    });
+    return response.data;
+  }
+
   async launchWorkflow(launch: SeqeraLaunchRequest): Promise<{ workflowId: string }> {
     let response = await this.axios.post(
       '/workflow/launch',

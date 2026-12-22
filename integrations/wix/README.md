@@ -14,6 +14,17 @@ API Key and OAuth App Credentials remain available. OAuth App Credentials is the
 
 Provider references: [external install flow](https://dev.wix.com/docs/build-apps/launch-your-app/app-distribution/install-your-app/set-up-the-external-install-flow), [signed app instances](https://dev.wix.com/docs/build-apps/develop-your-app/auth/app-instances/about-app-instances), and [OAuth tokens](https://dev.wix.com/docs/build-apps/develop-your-app/auth/authenticate-using-oauth).
 
+## Events
+
+Enable **Order Created** for a Wix site connection with **Read Orders** access.
+Use OAuth (Site Owner) or a site-scoped API key. The event checks
+[Wix order search](https://dev.wix.com/docs/api-reference/business-solutions/e-commerce/orders/search-orders)
+every 15 minutes without replaying older orders. It does not report orders
+that never become searchable.
+
+Example: `{"orderId":"43e92791-45f1-452b-ac5c-85233300255e","createdDate":"2026-11-01T00:05:00.000Z","status":"APPROVED"}`.
+The order ID and connection's site or installation identify repeat results.
+
 ## Tools
 
 ### Get Catalog Version

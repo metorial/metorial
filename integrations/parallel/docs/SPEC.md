@@ -51,6 +51,21 @@ Alpha endpoints remain reachable and documented. Their output string, status spe
 
 The separate GA Monitor API supports additional features such as snapshot monitors and processor selection. Those features are not exposed by these Alpha-compatible tools.
 
+## Events
+
+Connect with your Parallel API key. Polls run every 15 minutes using authenticated reads; they do not create runs or change webhook configuration.
+
+| Trigger | Select | Result and delivery limits |
+| --- | --- | --- |
+| `monitor_event_detected`, `monitor_execution_completed`, `monitor_execution_failed` | One accessible monitor from the picker | The first check starts at the head of the [GA monitor event log](https://docs.parallel.ai/monitor-api/monitor-events). Later checks report detected changes (event-stream and snapshot), completions without changes, and failures. IDs use the provider's event ID (a digest of the record when it is null) or the completion/failure timestamp. A check reads up to ten pages of 100 records; Parallel retains roughly 300 recent executions. If the last event has aged out, the check reports the events still listed and continues from the newest one. |
+| `task_group_run_finished` | A Task Group ID from [Create Task Group](https://docs.parallel.ai/api-reference/tasks/create-task-group) | Reads the [resumable Task Group event stream](https://docs.parallel.ai/api-reference/tasks/stream-task-group-events) from the beginning, then from the last event ID. Reports completed, failed, and cancelled runs without retrieving their inputs or outputs. A check reads up to ten seconds, 250 events, or two MiB. Complete frames resume after an intentional limit; a transport or provider error does not advance the checkpoint. |
+
+For example, `monitor.event.detected` includes `monitorId`, `eventKind: "snapshot"`, `eventGroupId`, `occurredAt` when present, and the original event, including its changed and previous outputs.
+
+A `task_group.run.completed` event returns the Task Group ID, Task Run ID, processor, status, modification time when available, and the provider event ID. The combination of group ID and event ID identifies the event on replay.
+
+Parallel's [webhook setup](https://docs.parallel.ai/resources/webhook-setup) uses an account-wide signing secret; existing API-key connections do not supply a webhook credential or a signed app-level routing identity. The read-only sources work without sharing that secret or replacing any monitor's webhook.
+
 ## Official references
 
 - [Current API schema](https://docs.parallel.ai/docs-latest-openapi.json)

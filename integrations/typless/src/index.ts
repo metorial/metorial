@@ -13,6 +13,7 @@ import {
   manageUserProfile,
   startTraining
 } from './tools';
+import { extractionEvents, extractionFinished } from './triggers';
 
 export let provider = Slate.create({
   spec,
@@ -29,5 +30,6 @@ export let provider = Slate.create({
     addTrainingDocument,
     getCurrentUser
   ],
-  triggers: []
+  triggerGroups: [extractionEvents],
+  triggers: [extractionFinished]
 });

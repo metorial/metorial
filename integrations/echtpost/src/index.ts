@@ -20,6 +20,7 @@ import {
   updateGroup,
   whoAmI
 } from './tools';
+import { cardEvents, cardSent } from './triggers/card-events';
 
 export let provider = Slate.create({
   spec,
@@ -43,5 +44,6 @@ export let provider = Slate.create({
     getCard,
     cancelCard
   ],
-  triggers: []
+  triggerGroups: [cardEvents],
+  triggers: [cardSent]
 });

@@ -32,6 +32,8 @@ import {
   search,
   summarize
 } from './tools';
+import { dataCreation, docCreation } from './triggers/creation';
+
 export let provider = Slate.create({
   spec,
   tools: [
@@ -66,5 +68,6 @@ export let provider = Slate.create({
     importFile,
     getFile
   ],
-  triggers: []
+  triggerGroups: [dataCreation.group, docCreation.group],
+  triggers: [dataCreation.trigger, docCreation.trigger]
 });

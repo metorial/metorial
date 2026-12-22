@@ -1,6 +1,6 @@
 import { SlateTool } from 'slates';
 import { z } from 'zod';
-import { FingertipClient } from '../lib/client';
+import { rejectFingertipOperation } from '../lib/retirement';
 import { spec } from '../spec';
 
 let analyticsMetricSchema = z.object({
@@ -20,10 +20,10 @@ let storeSummaryItemSchema = z.object({
 export let getSiteAnalytics = SlateTool.create(spec, {
   name: 'Get Site Analytics',
   key: 'get_site_analytics',
-  description: `Retrieve comprehensive analytics for a site including views, clicks, traffic sources, device/browser breakdowns, geographic data, and optionally store/e-commerce metrics.`,
-  tags: {
-    readOnly: true
-  }
+  description:
+    'DEPRECATED — Fingertip closed on May 1, 2026. This operation is unavailable; the tool is retained only for compatibility.',
+  instructions: ['Fingertip has closed. Do not use this tool for new workflows.'],
+  tags: { readOnly: true, deprecated: true }
 })
   .input(
     z.object({
@@ -88,16 +88,5 @@ export let getSiteAnalytics = SlateTool.create(spec, {
         .optional()
     })
   )
-  .handleInvocation(async ctx => {
-    let client = new FingertipClient(ctx.auth.token);
-    let analytics = await client.getSiteAnalytics(ctx.input.siteId, {
-      period: ctx.input.period,
-      includeStore: ctx.input.includeStore
-    });
-
-    return {
-      output: analytics,
-      message: `Analytics for period **${ctx.input.period ?? '30d'}**: **${analytics.totalViews}** views, **${analytics.totalClicks}** clicks.`
-    };
-  })
+  .handleInvocation(async () => rejectFingertipOperation())
   .build();

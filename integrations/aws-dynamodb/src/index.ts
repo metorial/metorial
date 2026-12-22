@@ -25,6 +25,8 @@ import {
   updateItem,
   updateTable
 } from './tools';
+import { itemInserted, itemModified, itemRemoved, streamItems } from './triggers';
+
 export let provider = Slate.create({
   spec,
   tools: [
@@ -52,7 +54,8 @@ export let provider = Slate.create({
     describeBackup,
     restoreTableFromBackup
   ],
-  triggers: [],
+  triggerGroups: [streamItems],
+  triggers: [itemInserted, itemModified, itemRemoved],
   health: {
     publicCheck: createPublicHealthCheck({
       probes: [

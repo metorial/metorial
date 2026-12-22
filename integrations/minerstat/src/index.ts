@@ -14,6 +14,8 @@ import {
   manageTagsTool,
   manageWorkerTool
 } from './tools';
+import { workerEvents, workerStatusChanged } from './triggers/workers';
+
 export let provider = Slate.create({
   spec,
   tools: [
@@ -30,5 +32,6 @@ export let provider = Slate.create({
     manageCustomersTool,
     manageClockTuneTool
   ],
-  triggers: []
+  triggerGroups: [workerEvents],
+  triggers: [workerStatusChanged]
 });

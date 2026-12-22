@@ -4,6 +4,8 @@ import { z } from 'zod';
 import { provider } from './index';
 import original from './legacy-schemas.json';
 
+const registeredTools = provider.actions.filter(action => action.type === 'tool');
+
 const object = (value: unknown) => z.record(z.string(), z.unknown()).parse(value);
 function preserve(previous: unknown, current: unknown, input: boolean) {
   const before = object(previous),
@@ -40,14 +42,13 @@ it.each(Object.entries(original))('preserves the original %s contract', (key, sc
 });
 it('retains 18 legacy keys and only two approved essentials', () => {
   expect(Object.keys(original)).toHaveLength(18);
-  expect(provider.actions).toHaveLength(20);
+  expect(registeredTools).toHaveLength(20);
   expect(
-    provider.actions
+    registeredTools
       .filter(action => !Object.keys(original).includes(action.key))
       .map(action => action.key)
       .sort()
   ).toEqual(['download_asset', 'get_shared_slice']);
-  expect(provider.triggerGroups).toHaveLength(0);
-  for (const action of provider.actions)
+  for (const action of registeredTools)
     expect(`prismic-${action.key}`.length).toBeLessThan(60);
 });

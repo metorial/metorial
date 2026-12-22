@@ -29,6 +29,7 @@ import {
   updateUserAliases,
   viewNotifications
 } from './tools';
+import { messageDeliveryProblem, messageEngagement, messageEvents } from './triggers';
 export let provider = Slate.create({
   spec,
   tools: [
@@ -60,7 +61,8 @@ export let provider = Slate.create({
     exportData,
     getExportFileUrl
   ],
-  triggers: [],
+  triggerGroups: [messageEvents],
+  triggers: [messageEngagement, messageDeliveryProblem],
   health: {
     publicCheck: createPublicHealthCheck({
       probes: [

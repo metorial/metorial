@@ -11,3 +11,7 @@ This integration is licensed under the [FSL-1.1](https://github.com/metorial/met
 <div align="center">
   <sub>Built with ❤️ by <a href="https://metorial.com">Metorial</a></sub>
 </div>
+
+## Triggers
+
+**Conversion Created** and **Affiliate Created** check for new records every 15 minutes. The first check only records what already exists. Each check reads at most 1,000 records.

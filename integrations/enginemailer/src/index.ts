@@ -17,6 +17,7 @@ import {
   tagSubscriber,
   untagSubscriber
 } from './tools';
+import { emailEvents, emailTriggers } from './triggers/email-trigger-group';
 export let provider = Slate.create({
   spec,
   tools: [
@@ -36,5 +37,6 @@ export let provider = Slate.create({
     listSubcategories,
     listCustomFields
   ],
-  triggers: []
+  triggerGroups: [emailEvents],
+  triggers: emailTriggers
 });

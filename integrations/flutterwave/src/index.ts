@@ -20,6 +20,7 @@ import {
   resolveBankAccount,
   verifyTransaction
 } from './tools';
+import { paymentSucceeded, payments } from './triggers/payments';
 export let provider = Slate.create({
   spec,
   tools: [
@@ -42,7 +43,8 @@ export let provider = Slate.create({
     getVirtualAccount,
     getBillPayment
   ],
-  triggers: [],
+  triggerGroups: [payments],
+  triggers: [paymentSucceeded],
   health: {
     publicCheck: createPublicHealthCheck({
       probes: [

@@ -32,6 +32,7 @@ import {
   updateWebhook,
   updateWorkspace
 } from './tools';
+import { rowEvents, rowTriggers } from './triggers/rows';
 export let provider = Slate.create({
   spec,
   tools: [
@@ -66,5 +67,6 @@ export let provider = Slate.create({
     listAttachments,
     downloadAttachment
   ],
-  triggers: []
+  triggerGroups: [rowEvents],
+  triggers: rowTriggers
 });

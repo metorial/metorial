@@ -108,6 +108,22 @@ Update a saved Jira JQL filter's name, description, query, or favourite state.
 
 Update time spent, start time, or comment for an existing Jira issue worklog.
 
+## Triggers
+
+Jira Issue Activity is an admin webhook for internal use on your own Jira
+Cloud site. It requires a classic (unscoped) API token for an account with
+the global **Administer Jira** permission. The signed webhook is registered
+automatically on the connected site. This trigger does not support OAuth 2.0
+(3LO) or scoped API tokens. Hosted third-party apps must not collect
+customer API tokens for this trigger; see
+[Atlassian’s guidance](https://developer.atlassian.com/cloud/jira/platform/basic-auth-for-rest-apis/#overview).
+
+`issue_created` and `issue_updated` report only issues the connected account
+can read, with the issue ID, key, URL, and available project, status, and
+change details (for example, `issueId: "99291"`, `issueKey: "JRA-20002"`).
+Delivery retries reuse the event ID. See
+[Jira admin webhooks](https://developer.atlassian.com/cloud/jira/platform/webhooks/#secure-admin-webhooks).
+
 ## License
 
 This integration is licensed under the [FSL-1.1](https://github.com/metorial/metorial-platform/blob/dev/LICENSE).

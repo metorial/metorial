@@ -2,7 +2,7 @@
 
 ## Scope
 
-Eleven tools cover contact create/update/find/delete, mailing-list subscriptions, property and published-template discovery, event submission, transactional sends, connected-team verification and read-only contact suppression. Campaign/content/workflow authoring, suppression removal and property-definition creation are outside this scope. No incoming trigger or webhook registration is provided.
+Eleven tools cover contact create/update/find/delete, mailing-list subscriptions, property and published-template discovery, event submission, transactional sends, connected-team verification and read-only contact suppression. Campaign/content/workflow authoring, suppression removal and property-definition creation are outside this scope. Incoming mailing-list events use a manually configured webhook.
 
 ## Authentication
 
@@ -23,6 +23,35 @@ Property dictionaries cannot replace reserved identifiers, event/subscription fi
 The published-template tool retains the documented deprecated `/transactional` GET route rather than silently including draft/content resources from `/transactional-emails`. It returns one page, with integer page size 10–50, nextCursor and hasMore derived from continuation. Follow-up calls preserve page size and cursor. Template IDs, names and variable names retain their original output fields. [Supported legacy listing](https://loops.so/docs/api-reference/list-transactional-emails-v1), [distinct current content listing](https://loops.so/docs/api-reference/list-transactional-emails).
 
 Optional email file inputs retain filename/contentType/base64 content and map content to the provider's `data` field. Attachments require account enablement. The whole JSON request, including encoded bytes, must be smaller than 4 MB. No file bytes, credential headers or download URLs are returned. [Email attachments](https://loops.so/docs/transactional/attachments).
+
+## Mailing list events
+
+1. Start a webhook registration for the connected team to get the destination URL.
+2. In Loops Settings → Webhooks for the team that issued the connected API key,
+   enter that URL with the endpoint toggled off. Loops provides the signing secret
+   for that endpoint. Do not send a test yet or overwrite an endpoint still in use.
+3. Submit the secret to finish registration. The destination cannot accept a
+   test or event until then. Enable the Loops endpoint and select
+   `contact.mailingList.subscribed` and/or `contact.mailingList.unsubscribed`.
+4. Send a test from Loops. A verified `testing.testEvent` returns
+   `{"ok":true,"eventName":"testing.testEvent"}` and does not trigger a callback.
+   Check the response body in Loops' Messages view to confirm verification.
+
+If Loops requires a successful test before showing the secret, stop and contact
+Loops support; registration cannot be completed in that order.
+
+These events include a mailing list ID that can be matched against the
+[lists accessible to the connected API key](https://loops.so/docs/api-reference/list-mailing-lists).
+Account-wide contact and email event families do not consistently carry
+such an identifier and are not exposed.
+
+Example: `{"contactId":"cm4ittmhq0011ow9h6fb460yw","email":"test@example.com","userId":null,"mailingListId":"cm4ittp2k000l12j3lgrzvlxt","mailingList":{"id":"cm4ittp2k000l12j3lgrzvlxt","name":"Product news","description":null,"isPublic":true},"occurredAt":"2024-12-17T09:00:00.000Z"}`.
+The signed `Webhook-Id` supplies the stable event and deduplication ID. The
+signed request timestamp must be within five minutes. Loops allows one endpoint
+per account and sends at most 10 events per second. It expects a 2xx response
+within 15 seconds, tries up to eight times over about 28 hours, and disables an
+endpoint after five days of continuous failure. When double opt-in is enabled,
+contact events wait for confirmation. See the [provider reference](https://loops.so/docs/webhooks).
 
 ## Errors and verification
 

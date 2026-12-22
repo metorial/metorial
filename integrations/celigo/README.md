@@ -16,6 +16,10 @@ Job downloads require an exact file ID discovered from `get_job`, or select the 
 
 Configuration deletes are soft and retain resources in the recycle bin for 30 days. Access removal is irreversible. State deletion, error resolution and cleanup do not undo jobs, external data changes, emails, copied dependencies or historical activity. Ambiguous write failures carry safe resource/name recovery context where available; do not blindly repeat creation, invitation or execution requests.
 
+## Events
+
+Flow Job Created watches new parent flow jobs through the [Jobs API](https://developer.celigo.com/api/api-reference/monitoring/jobs). Use a token authorized to list jobs for the connected account and environment; no webhook setup is needed. The 15-minute poll emits the job and flow IDs, optional integration ID, creation time, and status when read. See the [event specification](docs/SPEC.md) for limits.
+
 ## License
 
 This integration is licensed under the [FSL-1.1](https://github.com/metorial/metorial-platform/blob/dev/LICENSE).

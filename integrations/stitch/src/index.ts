@@ -27,8 +27,12 @@ import {
   updateStreamSelection,
   validateData
 } from './tools';
+import { extractionFinished, replicationEvents, streamLoaded } from './triggers';
+
 export let provider = Slate.create({
   spec,
+  triggerGroups: [replicationEvents],
+  triggers: [extractionFinished, streamLoaded],
   tools: [
     listSources,
     getSource,
@@ -55,6 +59,5 @@ export let provider = Slate.create({
     validateData,
     getImportStatus,
     getFileUrl
-  ],
-  triggers: []
+  ]
 });

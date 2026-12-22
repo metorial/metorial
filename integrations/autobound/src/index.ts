@@ -9,6 +9,7 @@ import {
   importCampaignContact,
   listSignalTypes
 } from './tools';
+import { alertEvents, alertSignalReceived } from './triggers/alert-signals';
 export let provider = Slate.create({
   spec,
   tools: [
@@ -20,5 +21,6 @@ export let provider = Slate.create({
     getAccount,
     listSignalTypes
   ],
-  triggers: []
+  triggerGroups: [alertEvents],
+  triggers: [alertSignalReceived]
 });

@@ -31,6 +31,8 @@ import {
   updateService,
   updateUser
 } from './tools';
+import { scanEvents, scanReceived } from './triggers';
+
 export let provider = Slate.create({
   spec,
   tools: [
@@ -64,5 +66,6 @@ export let provider = Slate.create({
     listScanUploads,
     updateQuestion
   ],
-  triggers: []
+  triggerGroups: [scanEvents],
+  triggers: [scanReceived]
 });

@@ -30,3 +30,7 @@ does not list the existing forum-write, supporter-write, and direct suggestion-D
 routes. They are retained for compatibility; availability must be confirmed for the
 connected account. No webhooks, uploads, public-comment writes, feature linking, or
 team/account administration tools are registered.
+
+## Events
+
+Triggers for new suggestions, new comments, and new NPS ratings, checked every 15 minutes. Only records created after the first check are reported; suggestions and comments already marked spam or deleted are skipped. Edits and status changes are not reported.

@@ -10,6 +10,12 @@ A Bot API Token connection targets the bot that owns the token and supports bot-
 
 API access must be enabled for the Botsonic account. See the official [REST API guide](https://docs.botsonic.com/docs/rest-api) and [API keys guide](https://docs.botsonic.com/docs/your-api-keys).
 
+## Events
+
+Enable `conversation_created`, `conversation_updated`, `message_created`, or `form_submitted`. A Bot API Token watches its own bot; with an account key, select `botId` from `list_bots` and supply `workspaceId` if required. New activity is checked every 15 minutes using the [conversation history API](https://docs.botsonic.com/reference/get_all_conversations_v1_business_bot_data_conversations_all_get).
+
+Events include stable bot and chat IDs plus timestamps. A message adds `messageId` and `text`; a form adds `formId`, `submissionId`, and the submitted fields visible in the conversation. IDs deduplicate repeated reads. The first poll does not replay history, and individual intermediate updates may not be visible. See [the API specification](./docs/SPEC.md#events).
+
 ## License
 
 This integration is licensed under the [FSL-1.1](https://github.com/metorial/metorial-platform/blob/dev/LICENSE).

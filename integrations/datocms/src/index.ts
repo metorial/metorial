@@ -20,6 +20,8 @@ import {
   searchSite,
   updateRecord
 } from './tools';
+import { contentEvents, contentTriggers } from './triggers/content-events';
+
 export let provider = Slate.create({
   spec,
   tools: [
@@ -42,5 +44,6 @@ export let provider = Slate.create({
     searchSite,
     getSiteInfo
   ],
-  triggers: []
+  triggerGroups: [contentEvents],
+  triggers: contentTriggers
 });

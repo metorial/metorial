@@ -700,7 +700,7 @@ export class Client {
     );
     return response.data;
   }
-  private nextCursor(nextLink: string | null, path: string): string | null {
+  private nextCursor(nextLink: string | null, path: string, shape = /^\d+$/): string | null {
     if (nextLink === null) return null;
     let url: URL;
     try {
@@ -716,7 +716,7 @@ export class Client {
     )
       return invalidInput('UptimeRobot returned an unexpected pagination link.');
     let cursor = url.searchParams.get('cursor');
-    if (!cursor || !/^\d+$/.test(cursor))
+    if (!cursor || !shape.test(cursor))
       return invalidInput('UptimeRobot returned an invalid pagination cursor.');
     return cursor;
   }
@@ -814,6 +814,7 @@ export class Client {
   async listIncidents(
     params: {
       cursor?: string;
+      limit?: number;
       monitor_id?: number;
       monitor_name?: string;
       started_after?: string;
@@ -821,8 +822,14 @@ export class Client {
       status?: 'open';
     } = {}
   ) {
-    if (params.cursor !== undefined && !/^\d+$/.test(params.cursor))
-      invalidInput('cursor must be a numeric cursor returned by the previous page.');
+    const cursorShape = /^[A-Za-z0-9_-]+$/;
+    if (params.cursor !== undefined && !cursorShape.test(params.cursor))
+      invalidInput('Use the incident cursor returned by the previous page.');
+    if (
+      params.limit !== undefined &&
+      (!Number.isInteger(params.limit) || params.limit < 1 || params.limit > 200)
+    )
+      invalidInput('limit must be between 1 and 200.');
     if (params.monitor_id !== undefined) positiveId(params.monitor_id, 'monitorId');
     for (let value of [params.started_after, params.started_before])
       if (
@@ -841,6 +848,9 @@ export class Client {
       await this.currentRequest('GET', '/incidents', undefined, params),
       'incidents'
     );
-    return { incidents: page.data, nextCursor: this.nextCursor(page.nextLink, '/incidents') };
+    return {
+      incidents: page.data,
+      nextCursor: this.nextCursor(page.nextLink, '/incidents', cursorShape)
+    };
   }
 }

@@ -102,6 +102,22 @@ export let createSalesforceClient = (clientConfig: SalesforceClientConfig) => {
 
     // --- sObject CRUD ---
 
+    getUpdatedRecordIds: async (objectType: string, start: string, end: string) => {
+      let response = await http.get(
+        `/sobjects/${encodePathSegment(objectType, 'objectType')}/updated/`,
+        { params: { start, end } }
+      );
+      return response.data as unknown;
+    },
+
+    getRecordCollection: async (objectType: string, ids: string[], fields: string[]) => {
+      let response = await http.get(
+        `/composite/sobjects/${encodePathSegment(objectType, 'objectType')}`,
+        { params: { ids: ids.join(','), fields: fields.join(',') } }
+      );
+      return response.data as unknown;
+    },
+
     getRecord: async (objectType: string, recordId: string, fields?: string[]) => {
       let params: Record<string, string> = {};
       if (fields && fields.length > 0) {

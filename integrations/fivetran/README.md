@@ -10,7 +10,11 @@ Connections may be created paused with manual scheduling. Incremental sync, forc
 
 Transformation configuration uses current dbt Core or Quickstart formats. dbt Core configuration contains `project_id`, `name` and `steps`; Quickstart configuration uses a package and connection dependencies. `type` is optional when the configuration identifies it unambiguously. Legacy dbt Cloud or Coalesce payloads are not accepted by this endpoint. Native schedules use INTEGRATED, INTERVAL, CRON or TIME_OF_DAY; lowercase historical values are normalized. Transformations can execute warehouse commands and incur costs.
 
-Webhook subscriptions may be account- or group-scoped. Inactive subscriptions can be inspected and edited before enabling notification delivery. No automatic event subscriptions are provided by this integration.
+Webhook management tools support account- or group-scoped subscriptions. Inactive subscriptions can be inspected and edited before enabling notification delivery.
+
+## Connection sync events
+
+Enable Connection Sync Events with an API key that can read the connection's sync history and pick the connection to watch. Choose `sync_completed`, `sync_failed`, or `sync_canceled`. The integration checks [Fivetran sync history](https://fivetran.com/docs/developer-resources/rest-api/api-reference/connections/retrieve-connection-sync-history) every 15 minutes. Events carry the sync ID, connection ID, outcome, timestamps, and stage metrics; no webhook configuration is required.
 
 [Official API documentation](https://fivetran.com/docs/developer-resources/rest-api/api-reference)
 

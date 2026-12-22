@@ -12,14 +12,15 @@ There are two levels of authentication depending on the API being used:
 
 1. **Stats API (read-only, aggregated data):** Only the `Api-Key` header is required. For this API, you need to be authenticated with an API key. If your website is public, you can get the JSON data without credentials.
 
-2. **Export API and Admin API (raw data and account management):** Both the `Api-Key` and `User-Id` headers are required. The User-Id starts with `sa_user_id_...` and is found in your account settings.
+2. **Export API (raw data):** Authenticate with `Api-Key`; `User-Id` is optional.
+3. **Admin API (account management):** Both headers are required. Your account settings show the `sa_user_id_...` value.
 
 **Required headers:**
 
 | Header    | Format                                            | Required For                                        |
 | --------- | ------------------------------------------------- | --------------------------------------------------- |
 | `Api-Key` | `sa_api_key_xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx` | Stats API (private websites), Export API, Admin API |
-| `User-Id` | `sa_user_id_00000000-0000-0000-0000-000000000000` | Export API, Admin API                               |
+| `User-Id` | `sa_user_id_00000000-0000-0000-0000-000000000000` | Admin API (optional for Export API)                 |
 
 Both credentials are available in the [Simple Analytics account settings](https://simpleanalytics.com/account).
 
@@ -66,7 +67,23 @@ Manage websites tracked in your Simple Analytics account via the Admin API.
 
 ## Events
 
-This integration exposes analytics event counts; it does not register webhook triggers. The reviewed API documentation does not describe a public identity endpoint or general website update/delete endpoints.
+Enable `custom_event_recorded` (`custom_event.recorded`) for the hostname configured on your connection.
+Use an API key that can use the site's [Export API](https://docs.simpleanalytics.com/api/export-data-points).
+
+The trigger checks the previous hour every 15 minutes using UTC hourly
+exports. It may deliver records from before activation within that hour.
+Rows that become visible more than an hour after their recorded time and
+rows outside the window after an outage are not recovered. Robot traffic
+follows the export's default exclusion. Each hourly response is limited to
+2 MiB and a poll is limited to 1,000 events. A poll that exceeds either limit
+fails without delivering a partial batch; regular exports are unaffected.
+IDs derive from the hostname, timestamp, page path, page-load ID, event name, export UUID, and
+occurrence number because export UUIDs alone are not unique.
+
+Example custom event output:
+`{"hostname":"example.com","occurredAt":"2026-12-21T23:55:20.200Z","path":"/","pageLoadId":"928e4f2f-1f16-4900-9ad8-0a1965e689a3","eventName":"popup_show"}`.
+Pageviews do not emit events. The public API reference does not describe
+website-management webhooks or a website change feed.
 
 ## Official API References
 

@@ -9,3 +9,7 @@ This integration is licensed under the [FSL-1.1](https://github.com/metorial/met
 <div align="center">
   <sub>Built with ❤️ by <a href="https://metorial.com">Metorial</a></sub>
 </div>
+
+## Triggers
+
+**Form Submitted** polls every 15 minutes (Answers v5, Beta) for new submissions across all forms. The API key user needs export permission. Submissions created before the trigger was enabled, or synced more than 7 days after creation, are not reported.

@@ -74,6 +74,23 @@ export class Client {
     return this.unwrap(response.data);
   }
 
+  async listAnswersSince(params: {
+    since: string;
+    start: string;
+    end: string;
+    limit: number;
+  }) {
+    let response = await this.axios.get('/v5/answers', {
+      params: {
+        ...params,
+        date_modified: true,
+        order_date: true,
+        custom_fields: 'answers_data_in_array'
+      }
+    });
+    return this.unwrap(response.data);
+  }
+
   async getAnswersDetailed(params: {
     formId?: string;
     userId?: string;

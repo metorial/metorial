@@ -33,3 +33,7 @@ X operations require the optional `twitterApiKey` and `twitterApiSecret` connect
 ## Provider limits
 
 Published Instagram and TikTok posts cannot be deleted through Ayrshare. Facebook image stories must be deleted manually. Messaging must be activated for the account and user profile; Facebook and Instagram conversations must be initiated by the correspondent. Profile management requires an eligible Business plan. RSS auto-posting to X ended on March 31, 2026; other platforms remain supported. Media uploads accept the existing Base64 Data URI input, are limited to 30 MB, and are retained for 90 days. Successful pre-publication validation does not guarantee social networks will accept a post.
+
+## Events
+
+The **Scheduled Post Processed**, **Message Received** and **Comment Received** triggers use signed webhooks that are created and removed automatically. Ayrshare allows one webhook per event type and one signing secret per profile, so setup stops if existing webhooks would be affected. Messages (and Facebook comments) require the Messaging Add-On.

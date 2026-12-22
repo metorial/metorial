@@ -1,4 +1,4 @@
-import { createAxios } from '@slates/provider';
+import { createAxios, getResponseHeaderValue } from '@slates/provider';
 import { herokuApiError } from './errors';
 import type {
   HerokuAccount,
@@ -269,6 +269,15 @@ export class Client {
   async listApps(): Promise<HerokuApp[]> {
     let response = await this.axios.get('/apps');
     return (response.data as any[]).map(mapApp);
+  }
+
+  async listWebhookAppsPage(range: string) {
+    let response = await this.axios.get<unknown>('/apps', { headers: { Range: range } });
+    return {
+      apps: response.data,
+      nextRange: getResponseHeaderValue(response.headers, 'next-range'),
+      partial: response.status === 206
+    };
   }
 
   async getApp(appIdOrName: string): Promise<HerokuApp> {
@@ -875,6 +884,20 @@ export class Client {
       headers: HEROKU_WEBHOOK_HEADERS
     });
     return (response.data as any[]).map(mapWebhook);
+  }
+
+  async listAppWebhookIdentities(appId: string) {
+    let response = await this.axios.get<unknown>(
+      `/apps/${encodeURIComponent(appId)}/webhooks`,
+      {
+        headers: { ...HEROKU_WEBHOOK_HEADERS, Range: 'id ..; max=1000;' }
+      }
+    );
+    return {
+      hooks: response.data,
+      partial:
+        response.status === 206 || !!getResponseHeaderValue(response.headers, 'next-range')
+    };
   }
 
   async createWebhook(

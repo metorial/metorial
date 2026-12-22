@@ -3,10 +3,12 @@ import { describe, expect, it } from 'vitest';
 import { z } from 'zod';
 import { provider } from './index';
 
+const registeredTools = provider.actions.filter(action => action.type === 'tool');
+
 describeMcpCompatibleToolSchemas('StatusCake input schemas', provider.actions);
 describe('StatusCake retained contracts', () => {
   it('retains all original keys and keeps IDs short', () => {
-    const keys = provider.actions.map(action => action.key);
+    const keys = registeredTools.map(action => action.key);
     const families = [
       'uptime_test',
       'pagespeed_test',

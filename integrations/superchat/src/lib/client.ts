@@ -27,6 +27,7 @@ export class SuperchatClient {
   constructor(config: { token: string }) {
     this.axios = createAuthenticatedAxios({
       baseURL: 'https://api.superchat.com/v1.0',
+      allowAbsoluteUrls: false,
       authHeader: { name: 'X-API-KEY', value: config.token },
       errorMapping: {
         mapAxiosError: error => ({
@@ -529,6 +530,11 @@ export class SuperchatClient {
 
   // ─── Webhooks ───
 
+  async getWebhookWorkspace(): Promise<unknown> {
+    let response = await this.axios.get('/me');
+    return response.data?.workspace;
+  }
+
   async createWebhook(
     targetUrl: string,
     events: Array<{ type: string; filters?: Record<string, any>[] }>
@@ -568,7 +574,10 @@ export class SuperchatClient {
   }
 
   async deleteWebhook(webhookId: string) {
-    let response = await this.axios.delete(`/webhooks/${webhookId}`);
+    if (!/^wh_[A-Za-z0-9]+$/.test(webhookId)) {
+      throw createApiServiceError('Provide a valid Superchat webhook subscription ID.');
+    }
+    let response = await this.axios.delete(`/webhooks/${encodeURIComponent(webhookId)}`);
     return response.data;
   }
 }

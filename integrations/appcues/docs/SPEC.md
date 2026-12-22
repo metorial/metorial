@@ -97,6 +97,14 @@ Download screenshots of draft flows and experiences as a ZIP file.
 
 ## Events
 
+### Integration triggers
+
+For `experience_events`, an admin prepares webhooks in Appcues Studio for classic Web Flows (started, completed, skipped, button clicked, and form submitted), Checklists (shown, item completed, completed, and skipped), or classic NPS (score and feedback). Enter the Appcues account ID and webhook signing secret and finish the receiver setup before saving or testing the provider webhook. Repeat for additional experience types using the same destination and signing secret. Disable or delete the webhooks in Studio when disconnecting.
+
+The connection's API credentials must be able to [list classic flows](https://api.appcues.com/v2/docs#list-flows) for the configured Appcues account and region before the connection can receive events. An empty flow list is valid.
+
+Outputs include `eventId`, `accountId`, `userId`, `groupId`, `experienceId`, `itemId`, `timestamp`, and the `payload`. For example, `checklist.item.completed` includes the checklist as `experienceId` and the completed `itemId`. Deliveries are deduplicated by Appcues event name and ID together, because different event types can use the same ID. Only signed deliveries within five minutes are accepted. Appcues does not document retries on this page. See [Appcues Webhooks](https://docs.appcues.com/integration-extras/webhooks-management).
+
 Appcues supports outbound webhooks that push event data in real-time to a configured endpoint URL. You can subscribe to one or more core Appcues events and send information about that event to a different tool of your choice as soon as it occurs. Webhooks are created and managed by Admins in Appcues Studio under Settings > Integrations > Webhooks.
 
 Webhooks can be configured to fire on all occurrences of selected event types, or filtered to only fire when events occur on specific flows or experiences. Webhook payloads can be secured using an account secret key, which generates `X-Apc-Signature` (HMAC SHA256) and `X-Apc-Timestamp` headers for verification.

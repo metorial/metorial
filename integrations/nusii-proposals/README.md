@@ -4,6 +4,10 @@ Create, send, track, and manage business proposals for freelancers and agencies.
 
 See the [API capability guide](docs/SPEC.md) for authentication, pagination, and compatibility details.
 
+## Events
+
+Reports proposals that are sent, viewed, accepted, or rejected. The webhook is created and removed automatically; Nusii allows up to 20 webhooks per account and does not retry failed deliveries. Deliveries are authenticated by a private receiver URL because Nusii does not sign them.
+
 ## License
 
 This integration is licensed under the [FSL-1.1](https://github.com/metorial/metorial-platform/blob/dev/LICENSE).

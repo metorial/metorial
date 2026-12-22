@@ -27,6 +27,10 @@ Use the returned `nextPageToken` and omit `startAt` to fetch the next page effic
 
 Service desk `size` is the number of entries on the returned page. Existing `total` output names are retained for compatibility and described accordingly. Organization member reads use `start` and `limit`; a returned member page is not the entire organization. Request listing exposes `start`, `limit`, `size`, and `isLastPage` directly.
 
+## Events
+
+`request_created` and `request_updated` check every 15 minutes for requests in all service desks the connection can see, using Jira issue search ordered by update time. No setup is needed. Several changes to one request between checks produce one event with its latest state.
+
 ## Provider references
 
 - [JSM REST API](https://developer.atlassian.com/cloud/jira/service-desk/rest/intro/)

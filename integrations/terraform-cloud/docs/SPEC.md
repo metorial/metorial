@@ -1,8 +1,14 @@
 # HCP Terraform integration specification
 
-Version 0.3.1 exposes 42 REST API v2 tools. All 38 historical tool keys and field types remain available; four tools add account/organization discovery and workspace-grant discovery/revocation. Tool schemas are top-level objects. There are no registered event triggers. Workspace run-trigger configuration is an ordinary API capability.
+The integration exposes 42 REST API v2 tools. All 38 historical tool keys and field types remain available; four tools add account/organization discovery and workspace-grant discovery/revocation. Tool schemas are top-level objects. Workspace run-trigger configuration is an ordinary API capability, separate from the event watch.
 
 The [README](../README.md) lists the complete public tool surface, authentication, permissions, paging and effects. The selected HTTPS `/api/v2` connection origin is used for all authenticated requests, including account discovery. A stored legacy configuration API URL remains readable for existing connections. The configured organization is optional; explicit organizationName inputs take precedence for organization-scoped operations.
+
+## Events
+
+Select one workspace by ID and enable the desired events in `workspace_runs`. For non-speculative runs, `run_completed` matches `applied` and `planned_and_finished`; `run_terminated` matches `errored`, `discarded`, `canceled` and `force_canceled`. The watch uses the [Runs API](https://developer.hashicorp.com/terraform/cloud-docs/api-docs/run#list-runs-in-a-workspace) default operation filter, which excludes `plan_only`. It also ignores rows marked `plan-only`, even if their status would otherwise qualify. Local executions, health assessments and intermediate statuses are not covered. The connection needs workspace **Read runs**; no notification administration permission is needed. [Workspace webhook creation](https://developer.hashicorp.com/terraform/cloud-docs/api-docs/notification-configurations/workspace) requires the receiving URL to respond before the notification can be enabled, so the watch uses run history.
+
+Example: `{"workspaceId":"ws-example","runId":"run-example","status":"applied","createdAt":"2026-12-21T07:00:00Z","message":"Deploy demo"}`. IDs combine workspace, run and status. The first 15-minute poll records existing terminal run IDs without replay; later polls report new terminal runs in the first 300 matching results. Saved polling state is required. Older runs outside that history may be missed during a busy period or outage.
 
 ## API contracts
 

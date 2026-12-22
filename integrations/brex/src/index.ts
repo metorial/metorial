@@ -21,6 +21,7 @@ import {
   manageVendor,
   updateExpense
 } from './tools';
+import { cardTransactionSettled, cardTransactions } from './triggers/card-transactions';
 export let provider = Slate.create({
   spec,
   tools: [
@@ -44,7 +45,8 @@ export let provider = Slate.create({
     listAccounts,
     listDepartmentsLocations
   ],
-  triggers: [],
+  triggerGroups: [cardTransactions],
+  triggers: [cardTransactionSettled],
   health: {
     publicCheck: createPublicHealthCheck({
       probes: [

@@ -6,6 +6,11 @@ const nn = z.number().nullable().optional();
 const nb = z.boolean().nullable().optional();
 const json = z.record(z.string(), z.unknown());
 export const receipt = z.object({ request_id: str });
+export const transferEventsResponse = receipt.extend({
+  transfer_events: z
+    .array(z.object({ event_id: z.number().int().nonnegative() }).passthrough())
+    .max(500)
+});
 export const balance = z.object({
   available: z.number().nullable(),
   current: z.number().nullable(),

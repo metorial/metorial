@@ -15,6 +15,7 @@ import {
   search,
   searchDrive
 } from './tools';
+import { listEvents, listItemChanged, listItemDeleted } from './triggers';
 export let provider = Slate.create({
   spec,
   tools: [
@@ -32,7 +33,8 @@ export let provider = Slate.create({
     manageColumns,
     getContentTypes
   ],
-  triggers: [],
+  triggerGroups: [listEvents],
+  triggers: [listItemChanged, listItemDeleted],
   health: {
     publicCheck: createPublicHealthCheck({
       probes: [

@@ -88,6 +88,22 @@ Every VM mutation returns:
 
 The result message directs callers to `get_zone_operation`. Poll that tool with the mutation's zone and `operationName` until `status` is `DONE`. The polling output includes operation progress, target, timestamps, warnings, structured errors, and HTTP failure details. A completed operation with errors is a failed mutation and must not be treated as success.
 
+## Events
+
+Enable `operation_completed` (Operation Completed) on a connection with the
+project ID and `compute.globalOperations.list`. It reads
+[globalOperations.aggregatedList](https://cloud.google.com/compute/docs/reference/rest/v1/globalOperations/aggregatedList)
+for global, regional, and zonal `DONE` operations. The event describes the
+operation outcome, not the current state of its target.
+
+Example: `{"projectId":"my-project","scope":"zones/us-central1-c","operationId":"3216798767364213712","operationName":"systemevent-123","operationType":"compute.instances.migrateOnHostMaintenance","completedAt":"2026-12-21T18:00:00Z","status":"succeeded"}`.
+The stable event ID is `projectId/scope/operationId:completed`. The first poll
+starts without historical replay. Subsequent 15-minute polls allow two minutes
+for visibility and resume paginated scans. Late-visible records, early
+deletions, and outages longer than Google's
+[one-hour minimum retention](https://cloud.google.com/compute/docs/instances/viewing-compute-operations#operation_retention_period)
+can cause gaps.
+
 ## Read Projections and Pagination
 
 Basic-info tools deliberately project stable identity and lifecycle fields instead of returning unbounded provider payloads. Detailed template, reservation, attached-disk, and operation tools preserve richer documented structures where downstream inspection needs them. Every list tool that maps to a plain Compute Engine list endpoint — including `list_machine_types`, `list_accelerator_types`, and `list_managed_instances` — accepts `pageSize` and `pageToken`, fetches a single provider page per call, and exposes its returned collection plus `nextPageToken`. These list tools also accept an optional `filter` input passed through verbatim as the Compute Engine `filter` query parameter (for example `status = RUNNING` or `name eq '^web-.*'`).

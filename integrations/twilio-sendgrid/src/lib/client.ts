@@ -12,6 +12,7 @@ export class Client {
 
     this.http = createAxios({
       baseURL,
+      allowAbsoluteUrls: false,
       headers: {
         Authorization: `Bearer ${config.token}`,
         'Content-Type': 'application/json'
@@ -483,6 +484,11 @@ export class Client {
   }
 
   // ---- Event Webhook ----
+
+  async getWebhookAccount() {
+    let response = await this.http.get('/user/username');
+    return response.data;
+  }
 
   async listEventWebhooks(includeAccountStatusChange?: boolean) {
     let response = await this.http.get('/user/webhooks/event/settings/all', {

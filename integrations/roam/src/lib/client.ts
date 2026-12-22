@@ -101,6 +101,7 @@ type Receipt = {
   location?: { 'parent-uid': string; order: number | string };
 };
 export type WriteResult = { success: boolean; targetUid: string; verified: boolean };
+export const QUERY_DEADLINE = 'roam_query_deadline_exceeded';
 const selector =
   '[:block/uid :node/title :block/string :block/open :block/heading :block/text-align :block/children-view-type :block/order {:block/_children [:block/uid]} {:block/children [:block/uid :block/order]}]';
 export class RoamClient {
@@ -167,6 +168,19 @@ export class RoamClient {
         url = target.toString();
         continue;
       }
+      // The Backend API reports its 20-second query limit as HTTP 500 with
+      // this message marker. Other 500s and transport timeouts remain failures.
+      if (
+        route === 'q' &&
+        response.status === 500 &&
+        record(response.data) &&
+        typeof response.data.message === 'string' &&
+        response.data.message.includes(' took too long to run')
+      )
+        throw createApiServiceError('Roam exceeded its 20-second query deadline.', {
+          reason: QUERY_DEADLINE,
+          upstreamStatus: response.status
+        });
       if (response.status !== 200)
         throw apiError({ response: { status: response.status } }, route === 'write');
       assertNoAuthenticationData(response.data, this.token);

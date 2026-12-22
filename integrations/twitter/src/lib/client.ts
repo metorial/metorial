@@ -1,5 +1,5 @@
 import { createAxios } from '@slates/provider';
-import { twitterApiError } from './errors';
+import { twitterApiError, twitterServiceError } from './errors';
 
 let createTwitterClient = (token: string) => {
   return createAxios({
@@ -211,6 +211,26 @@ export class TwitterClient {
         until_id: params?.untilId,
         start_time: params?.startTime,
         end_time: params?.endTime
+      }
+    });
+    return response.data;
+  }
+
+  async listMentionPosts(
+    userId: string,
+    params: { startTime: string; endTime: string; paginationToken?: string }
+  ) {
+    if (!/^[0-9]{1,19}$/.test(userId)) {
+      throw twitterServiceError('The X user ID must be a decimal string.');
+    }
+    // Omit expansions: X bills by resource returned, and the callback only needs Post fields.
+    let response = await this.api.get(`/users/${userId}/mentions`, {
+      params: {
+        'tweet.fields': 'author_id,conversation_id,created_at',
+        max_results: 100,
+        start_time: params.startTime,
+        end_time: params.endTime,
+        pagination_token: params.paginationToken
       }
     });
     return response.data;

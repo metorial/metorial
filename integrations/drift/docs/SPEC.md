@@ -104,6 +104,22 @@ GDPR and SCIM APIs are documented by Drift, but they are admin-oriented and are 
 
 Drift supports webhooks that deliver real-time event notifications via HTTP POST requests to a configured URL. Webhooks are configured in the app settings on dev.drift.com, where you provide a request URL and choose the events to subscribe to. A Verification Token is provided under App Credentials to verify that data sent to your endpoint is actually from Drift.
 
+### Supported Triggers
+
+Install the Drift app with `conversation_read`, supply its Verification Token
+and the organization ID from **Get Token Info**, then save the callback URL in
+the app's **Events** section. The [webhook reference](https://devdocs.drift.com/docs/webhook-events-1)
+defines `new_conversation` (visitor-started) and `new_message`.
+
+Example output: `{"orgId":"123","conversationId":"3782727146","messageId":"55555","messageType":"chat","createdAt":1686303243300}`.
+The organization, event type and provider resource ID identify events and
+deduplicate retries. [64-bit message IDs](https://devdocs.drift.com/docs/message-model)
+are returned as exact decimal strings. Drift configures one Request URL per
+app, and each registration accepts only the configured organization. Delivery
+uses Drift's bearer token, not a signature or replay timestamp. Drift does not
+publish a numeric acknowledgement deadline or retry guarantee for subscription
+events. There is no historical backfill.
+
 ### Conversation Events
 
 - **New Conversation** (`new_conversation`): Fires when a site visitor starts a new conversation (not bot-initiated). Requires `conversation_read` scope.

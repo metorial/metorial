@@ -36,10 +36,14 @@ Program webhook listing documents a limit and event filter instead of a cursor, 
 
 Creating an offer requires `startDate`. Link the offer's locations separately using `manage_offer_locations` or `link_all_offer_locations`. Maximum reward maps to `type.maxRewardAmount`. Offer deletion supports self-sourced publisher offers; Marketplace and content-provider offers are not deletable. Bulk location linking is asynchronous: an accepted request is not proof that all locations are linked. Verify with `list_offer_locations`.
 
-Webhook destinations must use HTTPS. Brand consent and offer-location events are account-scoped; program events use the supplied program. Individual webhook read/update/delete operations use `/hooks/{hookId}`. A partial webhook update first reads the current event or URL because Fidel's update endpoint requires both fields. These tools manage external subscriptions; they do not expose inbound event triggers.
+Webhook destinations must use HTTPS. Brand consent and offer-location events are account-scoped; program events use the supplied program. Individual webhook read/update/delete operations use `/hooks/{hookId}`. A partial webhook update first reads the current event or URL because Fidel's update endpoint requires both fields. These tools manage external subscriptions; inbound events are described under Events.
 
 ## Compatibility notes
 
 Some original fields remain for compatibility even where the current official request schema omits them. `update_brand.name` and `create_location.geolocation` are retained as legacy inputs and forwarded, with no claim that the current API supports them. Original program inputs on account-level resource operations remain required context; the documented route uses the resource ID. Test transaction currency is derived from the location, and its legacy currency/program fields are not sent as unsupported request fields.
 
 For endpoint schemas and network restrictions, use the [official API reference](https://reference.fidel.uk/llms.txt), [cards guide](https://docs.fidelapi.com/docs/select/cards), [offers guide](https://docs.fidelapi.com/docs/select/offers), and [webhook guide](https://docs.fidelapi.com/docs/select/webhooks).
+
+## Events
+
+Webhooks are created automatically for each program: `transaction.auth`, `transaction.clearing`, `transaction.refund` (Card Transaction) and `card.linked` (Card Linked). Deliveries are verified with each webhook secret and deduplicated by message ID. Fidel allows at most 10 URLs per event and program. See [Fidel webhooks](https://docs.fidelapi.com/docs/select/webhooks).

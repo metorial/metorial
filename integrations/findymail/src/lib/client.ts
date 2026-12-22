@@ -165,6 +165,37 @@ export class FindymailClient {
     return res.data;
   }
 
+  async listSignals(params: {
+    dateFrom: string;
+    dateTo: string;
+    page: number;
+    perPage: number;
+  }) {
+    // Signal matches can contain private contact data. Keep response bodies out of traces.
+    let response = await this.http.get<ArrayBuffer>('/signals', {
+      responseType: 'arraybuffer',
+      validateStatus: () => true,
+      params: {
+        date_from: params.dateFrom,
+        date_to: params.dateTo,
+        page: params.page,
+        per_page: params.perPage
+      }
+    });
+    if (response.status !== 200) {
+      throw createApiServiceError('Findymail could not read signal matches.', {
+        upstreamStatus: response.status
+      });
+    }
+    try {
+      return JSON.parse(
+        new TextDecoder('utf-8', { fatal: true }).decode(response.data)
+      ) as unknown;
+    } catch {
+      throw createApiServiceError('Findymail returned invalid JSON for signal matches.');
+    }
+  }
+
   async listContacts(params: { listId: string }) {
     let res = await this.http.get<SavedContacts>(
       `/contacts/get/${encodeURIComponent(params.listId)}`

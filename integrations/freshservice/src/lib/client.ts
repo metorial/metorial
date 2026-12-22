@@ -1,4 +1,4 @@
-import { createAxios } from 'slates';
+import { createAxios, getResponseHeaderValue } from 'slates';
 import { freshserviceApiError, freshserviceServiceError } from './errors';
 
 export interface ClientConfig {
@@ -300,7 +300,7 @@ export class Client {
   }
 
   async listTickets(
-    pagination?: PaginationParams,
+    pagination?: PaginationParams & { requireTickets?: boolean },
     filter?: string,
     orderBy?: string,
     orderType?: string,
@@ -316,9 +316,13 @@ export class Client {
     if (include) params.include = include;
     if (updatedSince) params.updated_since = updatedSince;
     let response = await this.axios.get('/tickets', { params });
+    if (pagination?.requireTickets && !Array.isArray(response.data?.tickets)) {
+      throw freshserviceServiceError('Freshservice response did not contain a ticket list.');
+    }
     return {
       tickets: response.data.tickets || [],
-      total: response.headers?.['x-total-count']
+      total: response.headers?.['x-total-count'],
+      hasNext: Boolean(getResponseHeaderValue(response.headers, 'link'))
     };
   }
 

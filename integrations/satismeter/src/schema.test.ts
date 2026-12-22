@@ -5,6 +5,8 @@ import { provider } from './index';
 import legacy from './legacy-schemas.json';
 import { spec } from './spec';
 
+const registeredTools = provider.actions.filter(action => action.type === 'tool');
+
 const object = (value: unknown) => z.record(z.string(), z.unknown()).parse(value);
 function preserve(previous: unknown, current: unknown, input: boolean) {
   const before = object(previous),
@@ -34,11 +36,10 @@ it.each(Object.entries(legacy))('retains original %s contracts', (key, schemas) 
 });
 it('keeps ten original keys and only two approved essentials', () => {
   expect(Object.keys(legacy)).toHaveLength(10);
-  expect(provider.actions).toHaveLength(12);
-  expect(new Set(provider.actions.map(item => item.key)).size).toBe(12);
-  for (const action of provider.actions)
+  expect(registeredTools).toHaveLength(12);
+  expect(new Set(registeredTools.map(item => item.key)).size).toBe(12);
+  for (const action of registeredTools)
     expect(`satismeter-${action.key}`.length).toBeLessThan(60);
-  expect(provider.triggerGroups).toHaveLength(0);
 });
 it('retains stored project configuration without requiring an opaque ID', () => {
   expect(z.toJSONSchema(spec.configSchema).properties).toEqual({});

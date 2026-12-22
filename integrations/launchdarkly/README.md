@@ -99,3 +99,7 @@ This integration is licensed under the [FSL-1.1](https://github.com/metorial/met
 <div align="center">
   <sub>Built with ❤️ by <a href="https://metorial.com">Metorial</a></sub>
 </div>
+
+## Triggers
+
+**Feature Flag Changed** uses a signed webhook that is created and removed automatically for flag changes in every project and environment of the account. The access token needs permission to create webhooks. LaunchDarkly retries a failed delivery once and does not guarantee delivery or order.

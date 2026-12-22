@@ -159,6 +159,7 @@ export class EodhdClient {
     to?: string;
     limit?: number;
     offset?: number;
+    direction?: 0 | 1;
   }) {
     let response = await this.http.get('/news', {
       params: this.params({
@@ -167,7 +168,8 @@ export class EodhdClient {
         from: options?.from,
         to: options?.to,
         limit: options?.limit,
-        offset: options?.offset
+        offset: options?.offset,
+        direction: options?.direction
       })
     });
     return response.data;

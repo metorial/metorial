@@ -10,6 +10,13 @@ Send documents and templates for electronic signature, place signer form fields,
 - OAuth requests use PKCE and `offline_access` for token refresh. Existing OAuth connections may need to reconnect to grant `BoldSign.Users.Read` before calling `list_users`.
 - The EU API endpoint is `https://api-eu.boldsign.com`.
 
+## Document events
+
+Enable `document_completed`, `document_declined`, `document_revoked`, or
+`document_expired` with a connection that can list documents. The integration
+checks visible documents every 15 minutes without requiring a webhook. See
+the [event output and polling limits](docs/SPEC.md#document-events) and
+[BoldSign's document status reference](https://developers.boldsign.com/how-to-guides/track-the-esignature-document-based-on-status).
 
 ## License
 

@@ -4,6 +4,14 @@ Track time spent on tasks and projects with Toggl Track. Create, inspect, update
 
 Authentication uses the Toggl Track API token from your profile. No workspace ID is required at connection setup. Existing connections retain their saved workspace default when available.
 
+## Events
+
+Enable **Time Entry Changed** to watch the connected user's time entries every
+15 minutes using the [Toggl Track API](https://engineering.toggl.com/docs/track/api/time_entries/).
+This does not watch other workspace members' changes. If Toggl returns its
+1,000-entry limit, that poll reports a coverage gap and restarts tracking
+from the current time.
+
 ## License
 
 This integration is licensed under the [FSL-1.1](https://github.com/metorial/metorial-platform/blob/dev/LICENSE).

@@ -21,8 +21,12 @@ import {
   sendVerification,
   verifyCode
 } from './tools';
+import { messageEvents, triggers } from './triggers';
+
 export let provider = Slate.create({
   spec,
+  triggerGroups: [messageEvents],
+  triggers,
   tools: [
     sendMessage,
     getMessage,
@@ -44,7 +48,6 @@ export let provider = Slate.create({
     getFax,
     getFileUrl
   ],
-  triggers: [],
   health: {
     publicCheck: createPublicHealthCheck({
       probes: [

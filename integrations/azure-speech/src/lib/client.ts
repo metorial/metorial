@@ -226,7 +226,7 @@ export class SpeechToTextClient {
     }
   }
 
-  async listTranscriptions(params?: { skip?: number; top?: number }) {
+  async listTranscriptions(params?: { skip?: number; top?: number; filter?: string }) {
     let axios = createAxios({
       baseURL: this.cognitiveBaseUrl,
       allowAbsoluteUrls: false
@@ -237,7 +237,8 @@ export class SpeechToTextClient {
         params: {
           'api-version': SPEECH_TO_TEXT_API_VERSION,
           ...(params?.skip !== undefined ? { skip: params.skip } : {}),
-          ...(params?.top !== undefined ? { top: params.top } : {})
+          ...(params?.top !== undefined ? { top: params.top } : {}),
+          ...(params?.filter !== undefined ? { filter: params.filter } : {})
         },
         headers: this.headers
       });

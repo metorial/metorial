@@ -17,6 +17,8 @@ import {
   sendEmail,
   sendTemplateEmail
 } from './tools';
+import { bounceEvents, emailBounced } from './triggers/bounce-events';
+
 export let provider = Slate.create({
   spec,
   tools: [
@@ -36,7 +38,8 @@ export let provider = Slate.create({
     getServer.build(),
     manageWebhooks.build()
   ],
-  triggers: [],
+  triggerGroups: [bounceEvents],
+  triggers: [emailBounced],
   health: {
     publicCheck: createPublicHealthCheck({
       probes: [

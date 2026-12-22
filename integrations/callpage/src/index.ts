@@ -28,6 +28,7 @@ import {
   upsertSmsTemplate,
   upsertVoiceMessage
 } from './tools';
+import { callEvents, callTriggers } from './triggers/calls';
 export let provider = Slate.create({
   spec,
   tools: [
@@ -58,5 +59,6 @@ export let provider = Slate.create({
     upsertVoiceMessage,
     resetVoiceMessage
   ],
-  triggers: []
+  triggerGroups: [callEvents],
+  triggers: [...callTriggers]
 });

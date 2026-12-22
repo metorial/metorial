@@ -32,6 +32,7 @@ import {
   updateObjective,
   updateStory
 } from './tools';
+import { storyCreated, storyEvents, storyUpdated } from './triggers';
 export let provider = Slate.create({
   spec,
   tools: [
@@ -66,7 +67,8 @@ export let provider = Slate.create({
     getDocument,
     updateDocument
   ],
-  triggers: [],
+  triggerGroups: [storyEvents],
+  triggers: [storyCreated, storyUpdated],
   health: {
     publicCheck: createPublicHealthCheck({
       probes: [

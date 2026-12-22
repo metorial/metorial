@@ -13,6 +13,8 @@ import {
   manageUser,
   manageWarehouse
 } from './tools';
+import { taskRunFinished, taskRuns } from './triggers/task-runs';
+
 export let provider = Slate.create({
   spec,
   tools: [
@@ -28,5 +30,6 @@ export let provider = Slate.create({
     manageTask,
     manageGrant
   ],
-  triggers: []
+  triggerGroups: [taskRuns],
+  triggers: [taskRunFinished]
 });

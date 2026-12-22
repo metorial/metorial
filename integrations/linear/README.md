@@ -60,6 +60,18 @@ Searches Linear issues using text/vector similarity search. Returns matching iss
 
 Updates an existing Linear issue. Supports changing title, description, priority, assignee, workflow state, labels, estimates, due dates, project, cycle, and parent issue. You can also archive or unarchive issues.
 
+## Triggers
+
+Subscribing to Team Issue Activity requires a workspace administrator’s
+personal API key with Admin permission or an OAuth connection with the
+`admin` scope. Enter the personal API key as-is, without `Bearer`; that
+prefix is only for OAuth access tokens. A signed webhook is registered
+automatically for each accessible team. `issue_created`,
+`issue_updated`, and `issue_comment_created` return the workspace, team, and
+issue IDs; issue updates include previous values when Linear supplies them,
+and new comments include `commentId` and `commentBody`.
+The event ID is the [Linear delivery UUID](https://linear.app/developers/webhooks#payload).
+
 ## License
 
 This integration is licensed under the [FSL-1.1](https://github.com/metorial/metorial-platform/blob/dev/LICENSE).

@@ -20,6 +20,7 @@ import {
   getFileOperation,
   uploadFile
 } from './tools/file-transfer';
+import { folderEvents, folderTriggers } from './triggers/folder';
 export let provider = Slate.create({
   spec,
   tools: [
@@ -40,5 +41,6 @@ export let provider = Slate.create({
     getFileOperation,
     getCurrentUser
   ],
-  triggers: []
+  triggerGroups: [folderEvents],
+  triggers: folderTriggers
 });

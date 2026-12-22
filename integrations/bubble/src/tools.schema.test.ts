@@ -3,6 +3,8 @@ import { z } from 'zod';
 import { provider } from './index';
 import legacy from './legacy-contract.json';
 
+const registeredTools = provider.actions.filter(action => action.type === 'tool');
+
 const schema = z
   .object({
     type: z.unknown().optional(),
@@ -34,8 +36,8 @@ function compatible(before: unknown, after: unknown) {
 }
 describe('Bubble tool schemas and legacy contracts', () => {
   it('registers exactly ten unique public keys', () => {
-    expect(provider.actions).toHaveLength(10);
-    expect(new Set(provider.actions.map(a => a.key)).size).toBe(10);
+    expect(registeredTools).toHaveLength(10);
+    expect(new Set(registeredTools.map(a => a.key)).size).toBe(10);
   });
   it.each(provider.actions)('serializes an object input: $key', tool => {
     const schema = z.toJSONSchema(tool.inputSchema, { unrepresentable: 'any' });

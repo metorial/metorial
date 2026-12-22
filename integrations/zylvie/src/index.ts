@@ -16,6 +16,7 @@ import {
   verifyLicenseKey,
   verifySubscription
 } from './tools';
+import { newLead, newSale, storeEvents } from './triggers/sales';
 export let provider = Slate.create({
   spec,
   tools: [
@@ -34,5 +35,6 @@ export let provider = Slate.create({
     getCouponEligibility,
     grantCouponEligibility
   ],
-  triggers: []
+  triggerGroups: [storeEvents],
+  triggers: [newSale!, newLead!]
 });

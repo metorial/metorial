@@ -13,3 +13,7 @@ This integration is licensed under the [FSL-1.1](https://github.com/metorial/met
 <div align="center">
   <sub>Built with ❤️ by <a href="https://metorial.com">Metorial</a></sub>
 </div>
+
+## Triggers
+
+**Letter Status Changed** polls every 15 minutes for processing and delivery status changes on letters created in the last 30 days (up to 1,000 letters). Postcards and checks are not covered because DocuPost offers no list endpoint for them.

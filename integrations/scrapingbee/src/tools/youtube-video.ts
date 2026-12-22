@@ -75,4 +75,5 @@ export let youtubeVideo = SlateTool.create(spec, {
       },
       message: `Retrieved YouTube video details for **${ctx.input.videoId}** (${parts.join(', ')}).`
     };
-  });
+  })
+  .build();

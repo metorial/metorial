@@ -1,6 +1,7 @@
 {
   "name": "@metorial/bolna",
   "description": "Create and manage Voice AI agents, place and cancel queued calls, manage CSV calling batches, and ingest public URLs into knowledge bases. Inspect execution transcripts, costs, logs, and downloadable recordings. Discover phone numbers, configure inbound assignments, list voice providers and models, and check account balance and concurrency.",
+  "timeout": 400,
   "categories": [
     "apis-and-http-requests",
     "email-and-messaging",

@@ -1,4 +1,4 @@
-import { createAxios } from 'slates';
+import { createApiServiceError, createAxios } from 'slates';
 
 export class AzureDevOpsClient {
   private axios: ReturnType<typeof createAxios>;
@@ -120,6 +120,29 @@ export class AzureDevOpsClient {
       { query: wiql },
       { params: query }
     );
+    return response.data;
+  }
+
+  async listWorkItemRevisions(
+    project: string | undefined,
+    cursor: { startDateTime: string } | { continuationToken: string }
+  ): Promise<unknown> {
+    if (
+      !/^[a-z0-9][a-z0-9-]*$/i.test(this.organization) ||
+      (project && (/[/\\\p{Cc}]/u.test(project) || project === '.' || project === '..'))
+    ) {
+      throw createApiServiceError('Invalid Azure DevOps organization or project.');
+    }
+    let prefix = project ? `/${encodeURIComponent(project)}` : '';
+    let response = await this.axios.get(`${prefix}/_apis/wit/reporting/workitemrevisions`, {
+      params: {
+        'api-version': '7.1',
+        $maxPageSize: 200,
+        fields:
+          'System.Title,System.State,System.TeamProject,System.WorkItemType,System.ChangedDate',
+        ...cursor
+      }
+    });
     return response.data;
   }
 

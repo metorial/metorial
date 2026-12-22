@@ -8,6 +8,10 @@ Bulk imports are asynchronous. Use `get_contact_import_status` with the `asyncSe
 
 Segment lists and membership reads support pages of up to 500 entries. Call `list_segments` to discover segment IDs. Prepared-message sends accept up to 1,000 recipients; each queued recipient has its own request ID for `get_message_status`. Direct SMS sends require `text` and `from`; `templateId` uses a prepared SMS message and its configured sender unless `from` overrides it. A successful send queues the message and does not confirm delivery.
 
+## Triggers
+
+Triggers: message_activity and subscription_changed. Manual setup: add a webhook data export in eSputnik with the URL and secret header shown during trigger setup. Only activity after setup is delivered.
+
 ## License
 
 This integration is licensed under the [FSL-1.1](https://github.com/metorial/metorial-platform/blob/dev/LICENSE).

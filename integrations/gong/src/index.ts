@@ -27,6 +27,7 @@ import {
   unassignProspectFromFlow,
   updateMeeting
 } from './tools';
+import { callRecordingAvailable, gongCallEvents } from './triggers/calls-trigger-group';
 export let provider = Slate.create({
   spec,
   tools: [
@@ -56,7 +57,8 @@ export let provider = Slate.create({
     getCrmData,
     getCrmMetadata
   ],
-  triggers: [],
+  triggerGroups: [gongCallEvents],
+  triggers: [callRecordingAvailable],
   health: {
     publicCheck: createPublicHealthCheck({
       probes: [

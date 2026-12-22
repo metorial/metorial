@@ -4,7 +4,7 @@ import { provider } from '../index';
 
 describeMcpCompatibleToolSchemas('Breathe HR', provider.actions);
 describe('retained schema contracts', () => {
-  it('retains every existing public key without triggers', () => {
+  it('retains every existing public key', () => {
     expect(
       provider.actions
         .filter(action => action.type === 'tool')
@@ -34,7 +34,6 @@ describe('retained schema contracts', () => {
         'manage_leave_request'
       ].sort()
     );
-    expect(provider.actions.filter(action => action.type === 'trigger')).toHaveLength(0);
   });
   it('preserves legacy optional fields and branch actions', () => {
     const tool = (key: string) =>

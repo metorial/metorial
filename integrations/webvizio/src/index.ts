@@ -13,6 +13,7 @@ import {
   updateProject,
   updateTask
 } from './tools';
+import { feedbackEvents, newComment, newTask } from './triggers/feedback';
 export let provider = Slate.create({
   spec,
   tools: [
@@ -28,5 +29,6 @@ export let provider = Slate.create({
     findComment,
     deleteComment
   ],
-  triggers: []
+  triggerGroups: [feedbackEvents],
+  triggers: [newTask, newComment]
 });

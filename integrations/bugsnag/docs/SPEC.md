@@ -19,6 +19,23 @@ The connection is verified against the documented accessible-organizations endpo
 
 ## Supported workflows
 
+The `error_events` polling source runs `error_occurred` for individual error
+events in one selected project. Use `list_organizations` and `list_projects`
+to locate a project the personal token can read. The output contains
+`projectId`, `eventId`, `errorId`, `receivedAt`, `exceptionClass`, `message`,
+`severity`, `releaseStage`, and `unhandled`. For example, an event with ID
+`5642494942656e7eac000004` in project `515fb9337c1074f6fd000003` from
+`api.bugsnag.com` maps to `error.occurred` with ID
+`api.bugsnag.com:515fb9337c1074f6fd000003:5642494942656e7eac000004`.
+
+The first poll establishes a baseline without replaying history. Subsequent
+polls run every 15 minutes, read provider pages in bounded time windows with a
+two-minute visibility delay, and require durable checkpoints. Events visible
+only after their window closes, dropped by provider sampling, or past retention
+are not recovered. The [Data Access reference](https://developer.smartbear.com/bugsnag/docs/data-access)
+documents search; the separate [forwarding webhook](https://docs.bugsnag.com/product/integrations/data-forwarding/webhook/)
+does not document sender authentication and is not used.
+
 | Workflow | Tools |
 | --- | --- |
 | Discover organization and project IDs | `list_organizations`, `get_organization`, `list_projects`, `get_project` |

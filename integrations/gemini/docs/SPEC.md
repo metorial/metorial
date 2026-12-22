@@ -34,11 +34,35 @@ The integration uses a Google AI Studio API key sent as the `x-goog-api-key` req
 
 ## Triggers
 
-The Gemini Developer API does not provide provider-native webhook subscriptions. The integration does not model any Gemini-specific events.
+Enable a trigger with a Gemini Developer API key that has permission to
+manage project webhooks. The integration creates a
+[static project webhook](https://aistudio.google.com/docs/webhooks)
+using that key and removes it when no longer needed.
+
+- **Batch Finished** (`batch_finished`): `batch.succeeded`, `batch.failed`, `batch.expired`.
+- **Video Generated** (`video_generated`): `video.generated`.
+
+The event type is the provider's event name. Retried deliveries share their
+signed delivery ID, which is used as the event ID and for deduplication.
+Output contains `jobId`, `eventType`, `occurredAt`, and, when provided,
+`outputFileUri`, `fileName`, `errorCode`, or `errorMessage`. Example:
+
+```json
+{
+  "jobId": "batch_123456",
+  "eventType": "batch.succeeded",
+  "occurredAt": "2026-01-22T12:00:00Z",
+  "outputFileUri": "gs://my-bucket/results.jsonl"
+}
+```
+
+Batch events cover jobs started elsewhere in the connected project. Events
+do not submit jobs or download results. Batch cancellation is not listed as
+a supported subscription in the [webhook API reference](https://aistudio.google.com/api-reference/webhooks).
 
 ## API Coverage Notes
 
-Current high-value API coverage is focused on the public Gemini Developer API methods most useful for workflow automation: models, content generation, embeddings, tokens, files, image and Veo video generation, and explicit caching. Tuning, Live API, Batch API, file search stores, music generation, Veo reference-image/video-extension workflows, and Vertex AI-only workflows are intentionally not covered here because they require separate auth, specialized resources, or a different API surface.
+Current high-value tool coverage is focused on the public Gemini Developer API methods most useful for workflow automation: models, content generation, embeddings, tokens, files, image and Veo video generation, and explicit caching. No tools manage batch jobs; those jobs can be observed through Batch Finished. Tuning, Live API, file search stores, music generation, Veo reference-image/video-extension workflows, and Vertex AI-only workflows are not covered here.
 
 Veo uses the Gemini Developer API `v1beta` surface and the same `x-goog-api-key` authentication as other tools. `generate_video` sends `POST /v1beta/models/{veo-model}:predictLongRunning`; `get_video_operation` sends `GET /v1beta/{operationName}`. Current Veo controls include aspect ratio, supported duration and resolution combinations (Veo 3.1 durations 4, 6, or 8 seconds; Veo 2 durations 5-8 seconds), person-generation policy, seed, optional negative prompt, and optional inline start/end frames. Model availability, billing, quotas, regional person-generation policies, and supported combinations remain provider-enforced.
 

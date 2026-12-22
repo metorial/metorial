@@ -19,6 +19,10 @@ The current public API overview documents the account request at
 contracts require your organization's interactive V2 API reference. Existing
 workspace routes are retained for compatibility.
 
+## Events
+
+`document_generated` uses a [WebHook delivery](https://help.docupilot.app/deliveries/webhook) configured per template. Finish callback setup, then add the URL and the instructed headers in Docupilot. The delivery must include a unique merge ID supplied with your input data. The event returns the workspace, merge ID, and filename; document contents are not included. Delivery is best effort, and documents over the 2 MiB request limit cannot trigger it.
+
 ## License
 
 This integration is licensed under the [FSL-1.1](https://github.com/metorial/metorial-platform/blob/dev/LICENSE).

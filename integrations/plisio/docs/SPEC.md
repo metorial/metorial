@@ -77,7 +77,7 @@ Retrieve the list of currently supported cryptocurrencies and their details.
 
 ## Events
 
-Plisio supports webhook-style callbacks for invoice status updates. Callbacks target the merchant's own endpoint; this integration has no registered event triggers.
+Plisio supports webhook-style callbacks for invoice status updates. The **Payment Status Updated** trigger receives these callbacks. Setup is manual: set the Status URL in Plisio API settings to the receive URL with `json=true`, and provide the secret key so each callback's `verify_hash` can be checked. Invoices with their own callback URL are not delivered to the Status URL.
 
 ### Invoice Status Callbacks
 

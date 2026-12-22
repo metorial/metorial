@@ -129,6 +129,10 @@ Install and uninstall libraries and get the status of libraries on a cluster.
 
 ## Events
 
+Enable **Job Run Started** for a job ID discovered with **List Jobs**. Use workspace credentials with permission to view the job and list its runs. The integration uses the read-only [Jobs Runs API](https://docs.databricks.com/api/jobs/v2/list-runs.md) at 15-minute intervals and does not create notification destinations.
+
+Example: `{"workspace":"https://example.cloud.databricks.com","jobId":"11223344","runId":"123","runName":"Example","runUrl":null,"startedAt":"2022-01-18T16:00:00.001Z"}`. Workspace, job ID, and run ID identify retries. Only newly started saved-job runs with a recorded start time are included; the start can reflect cluster provisioning. The first check starts a checkpoint without replaying older runs. Records visible more than two minutes late and those outside the [60-day run history](https://docs.databricks.com/aws/en/jobs/monitor) may be missed. The following subsections describe separate Databricks notification capabilities.
+
 ### Workspace Model Registry Webhooks
 
 Webhooks enable you to listen for Workspace Model Registry events so your integrations can automatically trigger actions. You can use webhooks to automate and integrate your machine learning pipeline with existing CI/CD tools and workflows. For example, you can trigger CI builds when a new model version is created or notify your team members through Slack each time a model transition to production is requested.

@@ -17,6 +17,8 @@ import {
   searchApisAndDomains,
   updateApiSettings
 } from './tools';
+import { apiVersionEvents, apiVersionTriggers } from './triggers/api-versions';
+
 export let provider = Slate.create({
   spec,
   tools: [
@@ -36,5 +38,6 @@ export let provider = Slate.create({
     cloneDefinitionVersion,
     downloadDefinition
   ],
-  triggers: []
+  triggerGroups: [apiVersionEvents],
+  triggers: apiVersionTriggers
 });

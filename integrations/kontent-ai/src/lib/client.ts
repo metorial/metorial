@@ -563,6 +563,29 @@ export class ManagementClient {
     await this.axios.put(`/webhooks/${webhookId}/disable`);
   }
 
+  async listDeliveryWebhooks(): Promise<unknown> {
+    let response = await this.axios.get('/webhooks-vnext');
+    return response.data;
+  }
+
+  async createDeliveryWebhook(data: {
+    name: string;
+    url: string;
+    secret: string;
+    enabled: boolean;
+    delivery_triggers: object;
+  }): Promise<unknown> {
+    let response = await this.axios.post('/webhooks-vnext', data);
+    return response.data;
+  }
+
+  async deleteDeliveryWebhook(webhookId: string): Promise<void> {
+    if (!/^[\da-f]{8}-(?:[\da-f]{4}-){3}[\da-f]{12}$/i.test(webhookId)) {
+      throw createApiServiceError('The Kontent.ai webhook ID is invalid.');
+    }
+    await this.axios.delete(`/webhooks-vnext/${webhookId}`);
+  }
+
   // ─── Environment info ───
 
   async getEnvironment(): Promise<Environment> {

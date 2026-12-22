@@ -9,10 +9,12 @@ import {
   webhookTools,
   webTools
 } from './tools';
+import { monitorChangeDetected, monitorChanges } from './triggers/monitor-changes';
 
 export const provider = Slate.create({
   spec,
-  triggers: [],
+  triggerGroups: [monitorChanges],
+  triggers: [monitorChangeDetected],
   tools: [
     ...webTools,
     ...intelligenceTools,

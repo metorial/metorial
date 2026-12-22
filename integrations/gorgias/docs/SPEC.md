@@ -43,6 +43,52 @@ conditions/actions inputs remain in the schema and report a remediation error.
 Macro actions accept provider `type`, `name`, `title`, and `arguments`; `args`
 remains an alias for `arguments`.
 
+## Events
+
+The `ticket_webhooks` group automatically creates HTTPS
+[HTTP integrations](https://developers.gorgias.com/reference/create-integration)
+for the connected account. Use an account owner/admin API key or an OAuth
+connection with `account:read`, `integrations:read`, and `integrations:write`
+and permission to manage integrations. Each notification type has its own HTTP
+integration; Gorgias does not allow assignment or status updates to be combined
+with other types. The supported provider topics are `ticket-created`,
+`ticket-updated`, `ticket-self-unsnoozed`, `ticket-assignment-updated`,
+`ticket-status-updated`, and `ticket-handed-over`. Trigger keys replace hyphens
+with underscores. Handover requires the corresponding Gorgias feature setup.
+
+The notifications contain `account`, `topic`, `ticketId`, and `occurredAt`.
+For example, `ticket_created` for ticket 987 maps to `ticket.created` with
+`output.ticketId: 987`. HTTP integration templates do not return a delivery ID,
+so deduplication uses the account, topic, and ticket ID, plus the ticket's
+update timestamp for non-creation events. Updates with the same timestamp may
+coalesce. Ticket timestamps over 24 hours old or more than five minutes ahead
+are ignored. These are [best-effort deliveries](https://docs.gorgias.com/en-US/connect-external-apps-to-gorgias-and-create-sidebar-widgets-81822):
+Gorgias waits five seconds, may
+retry an unreachable endpoint up to three times, and does not retry error
+responses or header-authenticated read timeouts. Per-integration HTTPS header
+authentication is used; the secret is not in the notification payload.
+
+The `account_activity` group reads the [event log](https://developers.gorgias.com/reference/list-events)
+with account read access and `events:read` for OAuth. It polls every 15 minutes
+from an initial baseline, with a 30-second holdback and a five-minute reread for
+log rows that appear late. The six provider topics
+served by `ticket_webhooks` are omitted. Each polling window covers up to one
+hour and at most ten 100-row pages. Failed or incomplete reads do not advance
+the persistent checkpoint.
+
+| Trigger | Provider event families |
+| --- | --- |
+| `ticket_activity` | `ticket-*` except `ticket-message-*` and the six HTTP topics |
+| `ticket_message_events` | `ticket-message-*` |
+| `customer_events` | `customer-*` |
+| `satisfaction_survey_events` | `satisfaction-survey-*` |
+| `facebook_events` | `facebook-*` |
+
+Activity includes `account`, `eventId`, `eventType`, `occurredAt`, associated
+object and user IDs where available, and the original event. For example, a
+`ticket-closed` event with event ID 1234 maps to `gorgias.ticket-closed` with
+`output.eventId: 1234`. Deduplication uses the account and provider event ID.
+
 ## Sources
 
 - [OAuth2 setup](https://developers.gorgias.com/docs/set-up-oauth2-app-store)

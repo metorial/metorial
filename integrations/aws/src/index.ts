@@ -11,6 +11,7 @@ import {
   manageSqsTool,
   manageStsTool
 } from './tools';
+import { cloudWatchAlarmEvents, cloudWatchAlarmStateChanged } from './triggers';
 
 export let provider = Slate.create({
   spec,
@@ -25,5 +26,6 @@ export let provider = Slate.create({
     manageSqsTool,
     manageStsTool
   ],
-  triggers: []
+  triggerGroups: [cloudWatchAlarmEvents],
+  triggers: [cloudWatchAlarmStateChanged]
 });

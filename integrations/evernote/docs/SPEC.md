@@ -78,6 +78,24 @@ The API supports both personal and business accounts, with some additional capab
 
 ## Events
 
+### Note Changed
+
+Enable `note_changed` with a valid access token entered via Developer Token
+authentication and the personal Evernote NoteStore URL. Evernote
+[restricts new developer tokens](https://dev.evernote.com/doc/articles/dev_tokens.php).
+The first check records the account update sequence without replaying existing
+notes. Subsequent 15-minute checks read the
+[filtered NoteStore sync feed](https://dev.evernote.com/doc/reference/NoteStore.html#Fn_NoteStore_getFilteredSyncChunk).
+
+Example: `{"noteId":"f041a490-2f8d-4c33-9022-59e371fb4c53","notebookId":"bfa00c27-77d4-45ef-be98-d3b96ba7dc33","updateSequenceNumber":43,"updatedAtMs":1767261600000,"title":"Project notes","active":true}`.
+The account, note ID and update sequence identify a repeat. Returned versions
+can include notes in the trash but not permanent deletions; intermediate
+edits can coalesce. Linked and Business notebooks are not watched. If
+Evernote requires a full resync, watching restarts from the current state;
+changes in between are not reported.
+
+### Provider Webhooks
+
 Evernote supports webhooks for receiving real-time notifications about changes in user accounts.
 
 ### Note Change Notifications

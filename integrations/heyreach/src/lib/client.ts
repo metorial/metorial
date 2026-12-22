@@ -1,4 +1,4 @@
-import { buildApiServiceError, createAuthenticatedAxios } from 'slates';
+import { buildApiServiceError, createApiServiceError, createAuthenticatedAxios } from 'slates';
 
 export interface LeadInput {
   profileUrl: string;
@@ -50,15 +50,6 @@ export interface CreateWebhookParams {
   campaignIds?: number[];
 }
 
-export interface UpdateWebhookParams {
-  webhookId: number;
-  webhookName?: string;
-  webhookUrl?: string;
-  eventType?: string;
-  isActive?: boolean;
-  campaignIds?: number[];
-}
-
 export class Client {
   private http: ReturnType<typeof createAuthenticatedAxios>;
 
@@ -82,6 +73,25 @@ export class Client {
   }
 
   // ============ Campaigns ============
+
+  async listOpenMessageTasks(page: number): Promise<unknown> {
+    let response = await this.http.get<ArrayBuffer>('/message_tasks/List', {
+      params: { status: 'Open', kind: 'AiMessageReview', page, size: 100 },
+      // Decode only after the SDK has recorded the response metadata.
+      responseType: 'arraybuffer',
+      maxRedirects: 0,
+      validateStatus: () => true
+    });
+    if (response.status < 200 || response.status >= 300)
+      throw createApiServiceError('Unable to list HeyReach review tasks.', {
+        upstreamStatus: response.status
+      });
+    try {
+      return JSON.parse(new TextDecoder('utf-8', { fatal: true }).decode(response.data));
+    } catch {
+      throw createApiServiceError('HeyReach returned invalid review-task JSON.');
+    }
+  }
 
   async getAllCampaigns(params?: GetCampaignsParams): Promise<any> {
     let response = await this.http.post('/campaign/GetAll', {
@@ -261,40 +271,28 @@ export class Client {
 
   // ============ Webhooks ============
 
-  async createWebhook(params: CreateWebhookParams): Promise<any> {
-    let response = await this.http.post('/webhook/Create', {
+  async createWebhook(params: CreateWebhookParams): Promise<unknown> {
+    let response = await this.http.post('/webhooks/CreateWebhook', {
       webhookName: params.webhookName,
       webhookUrl: params.webhookUrl,
       eventType: params.eventType,
-      campaignIds: params.campaignIds
+      campaignIds: params.campaignIds ?? []
     });
     return response.data;
   }
 
-  async getAllWebhooks(limit?: number, offset?: number): Promise<any> {
-    let response = await this.http.post('/webhook/GetAll', {
-      limit: limit ?? 50,
-      offset: offset ?? 0
+  async getAllWebhooks(limit = 100, offset = 0): Promise<unknown> {
+    let response = await this.http.post('/webhooks/GetAllWebhooks', {
+      limit,
+      offset,
+      includeCustomHeaders: false
     });
     return response.data;
   }
 
-  async getWebhookById(webhookId: number): Promise<any> {
-    let response = await this.http.get('/webhook/GetById', {
+  async deleteWebhook(webhookId: number): Promise<void> {
+    await this.http.delete('/webhooks/DeleteWebhook', {
       params: { webhookId }
     });
-    return response.data;
-  }
-
-  async updateWebhook(params: UpdateWebhookParams): Promise<any> {
-    let response = await this.http.post('/webhook/Update', params);
-    return response.data;
-  }
-
-  async deleteWebhook(webhookId: number): Promise<any> {
-    let response = await this.http.delete('/webhook/Delete', {
-      params: { webhookId }
-    });
-    return response.data;
   }
 }

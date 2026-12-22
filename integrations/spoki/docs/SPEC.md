@@ -36,6 +36,39 @@ with no assertion that the endpoints were removed. The contact `tags` and
 `lists` write fields and contact-list search filters also require live
 verification. This refresh has no live-provider verification.
 
+## Message events
+
+Enable callbacks on a connection using an active Spoki API key for one account.
+The connection uses that key to create two HTTPS V2 webhooks for the account
+and removes them when the final subscriber disconnects. Setup reuses a unique
+active V2 hook with a signing secret for the same account, URL, and event,
+including after a lost creation response. If setup fails partway through, it
+attempts to remove hooks newly created in that attempt. V1 hooks, payload
+expansions, and other event families are not configured.
+
+| Trigger | Provider event |
+| --- | --- |
+| `message_received` | `message.inbound` |
+| `message_sent` | `message.outbound` |
+
+These are message notifications, including provider updates, not a history
+backfill. For example, an inbound event returns `accountId: 456`,
+`messageId: "b78213e075564866807dbd1780eaa09d"`,
+`chatId: "6490641ba9a049f49f95f1561c9bbe3c"`, a Unix timestamp in seconds,
+and `message` with the provider's nested data, such as `preview.body`.
+The event ID combines the account, event type and Spoki `event_uuid`, which is
+also used to deduplicate retries for 24 hours. Updates with the same provider
+event ID are treated as the same event. The five-minute signature tolerance
+applies to the signed delivery timestamp. Spoki retries unsuccessful
+deliveries with backoff; these events have not been verified against a live
+account.
+
+- [V2 message payloads](https://documenter.getpostman.com/view/21611004/UzBqnPvF#4cd930ef-9847-f8e3-c777-a0c9c74d91fd)
+- [Create a webhook](https://documenter.getpostman.com/view/21611004/UzBqnPvF#24636aae-68e8-497d-81a9-0727fb4c4403)
+- [List webhooks](https://documenter.getpostman.com/view/21611004/UzBqnPvF#966164e0-f7bf-4705-ad2e-cafc8ea973d2)
+- [Signature verification](https://documenter.getpostman.com/view/21611004/UzBqnPvF#90e16d10-0213-035d-45a2-1e39550ca4ce)
+- [Retries and delivery diagnostics](https://spoki.com/en/blog/spoki-webhooks-v2-secure-observable-integrations)
+
 ## Official documentation
 
 - [API collection](https://documenter.getpostman.com/view/21611004/UzBqnPvF)

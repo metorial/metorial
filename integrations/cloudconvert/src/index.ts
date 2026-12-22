@@ -19,6 +19,7 @@ import {
   optimizeFile,
   processPdf
 } from './tools';
+import { jobEvents, jobTriggers } from './triggers/jobs';
 export let provider = Slate.create({
   spec,
   tools: [
@@ -40,5 +41,6 @@ export let provider = Slate.create({
     deleteJob,
     downloadJobFiles
   ],
-  triggers: []
+  triggerGroups: [jobEvents],
+  triggers: jobTriggers
 });

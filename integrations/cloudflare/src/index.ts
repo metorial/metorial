@@ -21,8 +21,15 @@ import {
   queryAnalyticsTool,
   updateZoneSettingsTool
 } from './tools';
+import {
+  pagesDeploymentEvents,
+  pagesDeploymentFailed,
+  pagesDeploymentSucceeded
+} from './triggers';
 export let provider = Slate.create({
   spec,
+  triggerGroups: [pagesDeploymentEvents],
+  triggers: [pagesDeploymentSucceeded, pagesDeploymentFailed],
   tools: [
     listDnsRecordsTool,
     manageDnsRecordTool,
@@ -44,7 +51,6 @@ export let provider = Slate.create({
     manageStreamTool,
     manageNotificationsTool
   ],
-  triggers: [],
   health: {
     publicCheck: createPublicHealthCheck({
       probes: [

@@ -54,6 +54,16 @@ their provider payloads and availability could not be confirmed in this refresh.
 Their HTTP failures use the same structured API error handling as documented
 routes, and creation does not claim success without a returned resource ID.
 
+## Events
+
+Enable `time_entry_changed` (`time_entry.changed`) with your TimeCamp API token. The `time_entries` group uses [the official v3 time-entry list](https://developer.timecamp.com/reference/dist/api-prod.yaml) every 15 minutes for the token owner's entries dated UTC yesterday through tomorrow, inclusive. The first successful scan saves a baseline without emitting. Subsequent scans emit when an entry is new to the snapshot or its revision changes.
+
+The event and deduplication ID is the JSON pair `[entryId, revision]`. When available, `revision` is the provider's `last_modify`, returned as `lastModified` without an assumed time zone. If the timestamp is absent, `lastModified` is `null`, and the revision is `snapshot:` plus a stable fingerprint of the work date, start and end times, duration, billable status, task ID, and entry description.
+
+Example output: `{"entryId":"1","userId":"1","taskId":"1","taskName":"First task","date":"2022-01-01","lastModified":"2022-01-01 14:28:30","durationSeconds":4210,"billable":true}`.
+
+This observer requires durable polling state. It does not report deletions, backdated changes outside the date window, or intermediate revisions between polls. Changes with the same provider timestamp or identical fingerprint cannot be distinguished; returning to a previous fingerprint can be deduplicated. Scans over 2,000 entries fail without advancing state. TimeCamp offers [custom webhooks](https://marketplace.timecamp.com/en/custom-webhooks) by request, without a standard event or delivery contract.
+
 ## Sources
 
 - [Official API reference](https://developer.timecamp.com/)

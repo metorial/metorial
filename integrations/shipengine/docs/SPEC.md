@@ -14,6 +14,14 @@ Shipment updates preserve other documented writable fields and shipping-address 
 
 Native exact string IDs, money amounts/currencies and paging counts are preserved. Omitted/null metadata remains absent; no zero amount or USD currency is invented. Monetary JSON values that would lose semantic precision fail safely; exponent/trailing-zero equivalents remain accepted. Old label sort ship_date and service-point radiusUnit mi remain recognized inputs with truthful runtime refusal because current endpoints do not support them.
 
-Carrier-account administration, LTL freight, sales-order imports and event subscriptions are not exposed. Legacy event handlers and trigger-only helpers have been removed without replacement.
+Carrier-account administration, LTL freight and sales-order imports are not exposed.
+
+## Package tracking events
+
+Enable `tracking_updated` in `tracking_events` with a production API key and a public HTTPS callback. The [webhook API](https://docs.shipstation.com/apis/shipengine/openapi/webhooks/create_webhook) registers `track` automatically. ShipStation allows one tracking webhook per account; existing hooks are not changed, so consolidate or remove a conflicting hook yourself before enabling a new destination. A replacement production key on the same host can remove a hook only when it can read back the exact saved registration. A replacement key's initial not-found response cannot confirm removal.
+
+An `API_TRACK` update yields tracking number, status, carrier status and scans, for example `{ "trackingNumber": "1234567890", "statusCode": "DE", "scans": [{ "occurred_at": "2026-12-21T15:00:00Z", "status_code": "DE" }] }`. The event ID is derived from the tracking number, status, delivery dates and scan identifiers because the [tracking payload](https://docs.shipstation.com/apis/shipengine/docs/reference/webhooks-schemas) has no separate event ID.
+
+[Provider delivery](https://docs.shipstation.com/apis/shipengine/docs/guides/webhooks) uses RSA-SHA256 plus a per-hook verification header. Key refreshes share one in-flight request and have a 30-second cooldown; during that interval a missing key is a retryable delivery failure. Notifications without tracking data are ignored. Carrier updates can take hours; the provider expects acknowledgement within ten seconds and makes at most three attempts. Dropped events cannot be replayed.
 
 Sources: [current official API reference](https://docs.shipstation.com/apis/shipengine/openapi), [authentication](https://docs.shipstation.com/apis/shipengine/docs/guides/auth), [sandbox](https://docs.shipstation.com/apis/shipengine/docs/getting-started/sandbox), [label download](https://docs.shipstation.com/apis/shipengine/docs/labels/downloading), [manifest creation](https://docs.shipstation.com/apis/shipengine/docs/reference/create-manifest), [pickups](https://docs.shipstation.com/apis/shipengine/docs/shipping/pickups).

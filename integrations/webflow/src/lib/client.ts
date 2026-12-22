@@ -104,7 +104,14 @@ export class WebflowClient {
 
   async listCollectionItems(
     collectionId: string,
-    params: { offset?: number; limit?: number; sortBy?: string; sortOrder?: string } = {}
+    params: {
+      offset?: number;
+      limit?: number;
+      sortBy?: string;
+      sortOrder?: string;
+      'createdOn[gte]'?: string;
+      'createdOn[lte]'?: string;
+    } = {}
   ): Promise<any> {
     let response = await this.http.get(`/collections/${collectionId}/items`, { params });
     return response.data;
@@ -198,6 +205,14 @@ export class WebflowClient {
 
   async getForm(formId: string): Promise<any> {
     let response = await this.http.get(`/forms/${formId}`);
+    return response.data;
+  }
+
+  async listSiteFormSubmissions(
+    siteId: string,
+    params: { offset?: number; limit?: number } = {}
+  ): Promise<any> {
+    let response = await this.http.get(`/sites/${siteId}/form_submissions`, { params });
     return response.data;
   }
 

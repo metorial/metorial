@@ -6,6 +6,8 @@ Create an API key under **Account → API keys** in EchtPost. Sandbox keys keep 
 
 List tools return one page with pagination metadata. Inline recipients need a last name, street, postal code, city, and two-letter country code. The scheduled date controls printing, so allow additional postal transit time. Templates supply the postcard text and design; this integration does not create custom artwork or custom-content cards.
 
+Enable **Postcard Sent** with a live API key to receive a notification when EchtPost marks a card as sent. It does not confirm delivery to the recipient. Sandbox cards do not produce events. See the [event setup and output](docs/SPEC.md#events).
+
 See the [API reference](https://api.echtpost.de/v2/docs) and [integration specification](docs/SPEC.md).
 
 ## License

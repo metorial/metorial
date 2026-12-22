@@ -48,6 +48,19 @@ This integration pins monday.com API requests to the current stable `2026-04` ve
 - `send_notification`: Send a notification linked to an item or board target.
 - `get_activity_logs`: Read board activity logs.
 
+## Board activity events
+
+Enable Board Item Created or Board Column Value Changed and select one
+accessible board by ID (use List Boards). A personal API token or OAuth
+connection with `boards:read` and `account:read` works.
+
+The [board activity log](https://developer.monday.com/api-reference/reference/activity-logs)
+is checked every 15 minutes after activation, without historical backfill.
+For example: `{"activityId":"824","event":"create_pulse","boardId":"1234567890","accountId":"531","entity":"pulse","data":"{}"}`.
+The account, board, and log ID form a stable event ID. Creation can include
+subitems. Activity outside the available history, or not yet indexed when
+its time window is read, can be missed.
+
 ## License
 
 This integration is licensed under the [FSL-1.1](https://github.com/metorial/metorial-platform/blob/dev/LICENSE).

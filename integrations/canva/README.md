@@ -12,4 +12,8 @@ Export Design and Get Export Job return downloadable files while preserving `dow
 
 Brand template access and autofill depend on the user’s plan and template dataset. Autofill checks current dataset keys and types before creating a design. Design links, comment text and signed file URLs are intentional user outcomes. Deleting a folder moves owned contents to Trash and relocates other users’ contents; it does not prove permanent erasure.
 
-No triggers are registered. Native API calls, preview availability, plan entitlements, live file downloads and rotating-token renewal have not been exercised against a provider account in this refresh.
+## Design events
+
+Enable `design_created` or `design_updated` on an OAuth connection with `design:meta:read`. The integration checks [List designs](https://www.canva.dev/docs/apps/rest-apis/reference/designs/list-designs/) about every 15 minutes; no Canva webhook setup is needed. Events report the design ID, optional title, and Canva creation and modification times, with no history replay when first enabled. Multiple changes between checks can collapse into the latest visible modification.
+
+Native API calls, live event delivery, preview availability, plan entitlements, live file downloads and rotating-token renewal have not been exercised against a provider account in this refresh.

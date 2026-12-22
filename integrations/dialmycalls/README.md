@@ -15,3 +15,7 @@ This integration is licensed under the [FSL-1.1](https://github.com/metorial/met
 <div align="center">
   <sub>Built with ❤️ by <a href="https://metorial.com">Metorial</a></sub>
 </div>
+
+## Triggers
+
+The Text Received trigger checks for new incoming texts every 15 minutes. No setup is needed. Texts that already exist when the trigger is enabled are not reported. All stored incoming texts are read on each check, up to 5,000.

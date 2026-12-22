@@ -4,6 +4,8 @@ Manage fundraising campaigns, donations, and supporter relationships for chariti
 
 Connect with a Raisely campaign private key. Use `list_campaigns` to discover campaign UUIDs and the corresponding list tools to discover record UUIDs. Request private custom fields only when needed and permitted by the connection.
 
+Enable campaign events for donations, recurring gifts, fundraising profiles and badges, supporters, orders, or profile posts. A campaign private key must be able to manage webhooks for the selected campaign. Webhooks are managed automatically. Events carry Raisely's event UUID and the affected resource; deliveries may arrive out of order. See [Raisely's event reference](https://developers.raisely.com/docs/available-events).
+
 ## License
 
 This integration is licensed under the [FSL-1.1](https://github.com/metorial/metorial-platform/blob/dev/LICENSE).

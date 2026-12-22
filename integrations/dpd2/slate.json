@@ -1,6 +1,7 @@
 {
   "name": "@metorial/dpd2",
   "description": "Read paged storefront, product, purchase, customer and subscriber data from DPD (Digital Product Delivery), verify notifications and subscription status, check API credentials, and submit acknowledged purchase reactivation with an exact readback. Reactivation can retain access, email and fulfillment effects.",
+  "timeout": 900,
   "categories": [
     "document-processing",
     "e-commerce-and-retail",

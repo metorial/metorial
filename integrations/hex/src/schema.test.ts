@@ -5,6 +5,8 @@ import { provider } from './index';
 import legacy from './legacy-schemas.json';
 import { spec } from './spec';
 
+const registeredTools = provider.actions.filter(action => action.type === 'tool');
+
 describeMcpCompatibleToolSchemas('Hex input schemas', provider.actions);
 const record = (value: unknown) => z.record(z.string(), z.unknown()).parse(value);
 const canonical = (value: unknown): unknown =>
@@ -96,9 +98,9 @@ it.each(
   );
 });
 it('retains raw keys, short production IDs and legacy authentication/configuration', () => {
-  expect(provider.actions).toHaveLength(24);
-  expect(new Set(provider.actions.map(action => action.key)).size).toBe(24);
-  for (const action of provider.actions) expect(`hex-${action.key}`.length).toBeLessThan(60);
+  expect(registeredTools).toHaveLength(24);
+  expect(new Set(registeredTools.map(action => action.key)).size).toBe(24);
+  for (const action of registeredTools) expect(`hex-${action.key}`.length).toBeLessThan(60);
   const stored = { token: 'schema-only-token' };
   expect(spec.authSchema.parse(stored)).toEqual(stored);
   const deployment = { baseUrl: 'https://eu.hex.tech' };

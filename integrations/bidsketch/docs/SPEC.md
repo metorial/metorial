@@ -22,6 +22,12 @@ The documented proposal section and fee collections omit app URLs. Those list ou
 
 Sending proposals, changing acceptance/status, downloading PDFs, and an identity endpoint are not documented API capabilities. No event triggers are exposed.
 
+## Events
+
+Reports proposals that a client views, accepts, or declines. Webhooks are created and removed automatically and require an Admin API token. Deliveries are authenticated by a private receiver URL because Bidsketch does not sign them.
+
+Reference: [Bidsketch webhooks](https://github.com/Bidsketch/bidsketch-api/blob/master/sections/webhooks.md).
+
 ## Official references
 
 - [API documentation and authentication](https://github.com/Bidsketch/bidsketch-api)

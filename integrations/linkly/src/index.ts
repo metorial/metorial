@@ -14,6 +14,8 @@ import {
   manageWebhooks,
   updateLink
 } from './tools';
+import { workspaceEvents, workspaceTriggers } from './triggers/events';
+
 export let provider = Slate.create({
   spec,
   tools: [
@@ -30,5 +32,6 @@ export let provider = Slate.create({
     listWorkspaces,
     listDomains
   ],
-  triggers: []
+  triggerGroups: [workspaceEvents],
+  triggers: [...workspaceTriggers]
 });

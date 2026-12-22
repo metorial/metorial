@@ -8,6 +8,8 @@ import {
   updateLicenseUsage,
   verifyLicense
 } from './tools';
+import { storeEvents, storeTriggers } from './triggers/events';
+
 export let provider = Slate.create({
   spec,
   tools: [
@@ -18,5 +20,6 @@ export let provider = Slate.create({
     manageLicense,
     updateLicenseUsage
   ],
-  triggers: []
+  triggerGroups: [storeEvents],
+  triggers: storeTriggers
 });

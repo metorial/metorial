@@ -176,6 +176,17 @@ export class Client {
     return this.listPage('/projects', params, { includeAllFields: true });
   }
 
+  async listProjectsUpdatedInWindow(from: number, until: number) {
+    return this.listPage(
+      '/projects',
+      { limit: 100 },
+      {
+        'updatedAt.ge': from,
+        'updatedAt.lt': until
+      }
+    );
+  }
+
   async getProject(projectId: number) {
     let res = await this.axios.get(`/projects/${projectId}`, {
       params: { includeAllFields: true }

@@ -16,6 +16,7 @@ import {
   sendEmail,
   updateObject
 } from './tools';
+import { objectCreated, objectEvents } from './triggers';
 export let provider = Slate.create({
   spec,
   tools: [
@@ -34,5 +35,6 @@ export let provider = Slate.create({
     getTableSchema,
     manageRelations
   ],
-  triggers: []
+  triggerGroups: [objectEvents],
+  triggers: [objectCreated]
 });

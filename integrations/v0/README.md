@@ -10,6 +10,10 @@ v0 deprecates projects and deployment inspection in favor of chat metadata and t
 
 Create an API key in [v0 settings](https://v0.app/settings). Your account must have API access and enough credits for generation. See the [API migration guide](https://v0.app/docs/api/v2/guides/migrating-from-v1-to-v2) and [integration specification](docs/SPEC.md).
 
+## Events
+
+Enable `chat_created` on an API-key connection to watch for new v2 chats visible to that key. The event uses the chat ID and includes the author, creation time, privacy, and title or Vercel project ID when present. It checks [the v2 chat list](https://v0.app/docs/api/v2/reference/chats/list-chats) about every 15 minutes; chats deleted or made inaccessible before a check can be missed.
+
 ## License
 
 This integration is licensed under the [FSL-1.1](https://github.com/metorial/metorial-platform/blob/dev/LICENSE).

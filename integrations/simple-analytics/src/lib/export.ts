@@ -66,15 +66,12 @@ export let buildExportQuery = (params: ExportParams) => {
 };
 
 export let getExportDownloadDetails = (config: ClientConfig, params: ExportParams) => {
-  if (!config.userId) {
-    throw createApiServiceError(
-      'User-Id is required for the Export API. Please provide your Simple Analytics User ID in the authentication settings.'
-    );
-  }
-
   return {
     url: 'https://simpleanalytics.com/api/export/datapoints',
-    headers: { 'Api-Key': config.token, 'User-Id': config.userId },
+    headers: {
+      'Api-Key': config.token,
+      ...(config.userId ? { 'User-Id': config.userId } : {})
+    },
     query: buildExportQuery(params)
   };
 };
@@ -84,7 +81,9 @@ export let exportDataPoints = async (config: ClientConfig, params: ExportParams)
   let response = await client.get('/api/export/datapoints', {
     params: buildExportQuery(params)
   });
-  let rawData = Array.isArray(response.data) ? response.data : response.data?.data;
+  let rawData = Array.isArray(response.data)
+    ? response.data
+    : (response.data?.datapoints ?? response.data?.data);
   let parsed = z.array(z.record(z.string(), z.unknown())).safeParse(rawData);
   if (!parsed.success) {
     throw createApiServiceError(

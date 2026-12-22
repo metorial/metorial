@@ -20,6 +20,7 @@ import {
   updateMedia,
   uploadMedia
 } from './tools';
+import { draftEvents, draftPublished } from './triggers';
 export let provider = Slate.create({
   spec,
   tools: [
@@ -42,5 +43,6 @@ export let provider = Slate.create({
     replyToCommentThread,
     resolveCommentThread
   ],
-  triggers: []
+  triggerGroups: [draftEvents],
+  triggers: [draftPublished]
 });

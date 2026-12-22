@@ -8,6 +8,12 @@ Use a deployment deploy key or a Convex OAuth application token. Project OAuth l
 
 All deployment API requests use the `Convex` authorization prefix for these administrative credentials. They are not user JWTs. `get_deployment_info` identifies the configured cloud deployment and its team/project, or reports a self-hosted deployment without inventing cloud identifiers.
 
+## Events
+
+Enable **Deployment Audit Logged** for the connected Convex deployment on [Professional or another plan with deployment audit history](https://docs.convex.dev/dashboard/deployments/history). The deploy key or OAuth token needs [`deployment:auditLog:view`](https://docs.convex.dev/team-management/role-actions#data-plane-and-runtime); this watch does not require deployment data-view access. It checks the [deployment audit API](https://docs.convex.dev/deployment-api/list-audit-log-events) about every 15 minutes and warns if the checkpoint expires and polling resumes from a newer one. It does not configure a webhook or report function executions. See [events and fields](docs/SPEC.md#events).
+
+## Tools
+
 | Tool | Outcome |
 | --- | --- |
 | `run_query` | Read the result of a deployed query. |

@@ -1,4 +1,4 @@
-import { createAxios } from 'slates';
+import { createApiServiceError, createAxios, getResponseHeaderValue } from 'slates';
 import { flattenSentryErrorResponse } from './errors';
 
 export type SentryRegion = 'us' | 'de';
@@ -98,6 +98,62 @@ export class Client {
   async listProjects(params?: { cursor?: string }) {
     let response = await this.http.get(`/organizations/${this.orgSlug}/projects/`, { params });
     return response.data;
+  }
+
+  async listServiceHookProjects(cursor?: string) {
+    let response = await this.http.get(`/organizations/${this.orgSlug}/projects/`, {
+      params: { cursor, per_page: 100, collapse: 'latestDeploys' }
+    });
+    return {
+      data: response.data as unknown,
+      link: getResponseHeaderValue(response.headers, 'link')
+    };
+  }
+
+  async getCurrentCredentials(): Promise<unknown> {
+    const response = await this.http.get('/', { baseURL: 'https://sentry.io/api/0' });
+    return response.data;
+  }
+
+  private serviceHooksPath(organizationId: string, projectId: string, hookId?: string) {
+    if (
+      !/^\d+$/.test(organizationId) ||
+      !/^\d+$/.test(projectId) ||
+      (hookId !== undefined && !/^[a-f0-9]{32}$/.test(hookId))
+    ) {
+      throw createApiServiceError('Invalid Sentry service hook identifiers.', {
+        reason: 'sentry_service_hook_identifiers_invalid'
+      });
+    }
+    const path = `/projects/${organizationId}/${projectId}/hooks/`;
+    return hookId ? `${path}${hookId}/` : path;
+  }
+
+  async createServiceHook(
+    organizationId: string,
+    projectId: string,
+    url: string,
+    events: string[]
+  ): Promise<unknown> {
+    const response = await this.http.post(this.serviceHooksPath(organizationId, projectId), {
+      url,
+      events
+    });
+    return response.data;
+  }
+
+  async listServiceHooks(organizationId: string, projectId: string, cursor?: string) {
+    const response = await this.http.get(this.serviceHooksPath(organizationId, projectId), {
+      params: { cursor }
+    });
+    return {
+      data: response.data as unknown,
+      link: getResponseHeaderValue(response.headers, 'link')
+    };
+  }
+
+  async deleteServiceHook(organizationId: string, projectId: string, hookId: string) {
+    await this.http.delete(this.serviceHooksPath(organizationId, projectId, hookId));
   }
 
   async getProject(projectSlug: string) {

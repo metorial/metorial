@@ -483,6 +483,44 @@ export class EmeliaClient {
     return res.data.activities ?? res.data;
   }
 
+  async listCampaignReplyActivity(campaignId: string, page: number): Promise<unknown> {
+    return this.readTriggerJson(
+      `/advanced/campaigns/${encodeURIComponent(campaignId)}/activities`,
+      { page, types: 'MAIL_REPLIED,LINKEDIN_REPLIED' }
+    );
+  }
+
+  listTriggerCampaigns(): Promise<unknown> {
+    return this.readTriggerJson('/advanced/campaigns');
+  }
+
+  private async readTriggerJson(path: string, params?: Record<string, string | number>) {
+    let response = await this.axios.get<ArrayBuffer>(path, {
+      params,
+      // Do not hand private campaign data to the HTTP trace serializer.
+      responseType: 'arraybuffer',
+      maxRedirects: 0,
+      validateStatus: () => true
+    });
+    if (response.status < 200 || response.status >= 300)
+      throw createApiServiceError('Unable to read Emelia campaign data.', {
+        upstreamStatus: response.status
+      });
+    let data: unknown;
+    try {
+      data = JSON.parse(new TextDecoder('utf-8', { fatal: true }).decode(response.data));
+    } catch {
+      throw createApiServiceError('Emelia returned invalid campaign JSON.');
+    }
+    if (
+      data &&
+      typeof data === 'object' &&
+      (('success' in data && data.success === false) || ('error' in data && data.error))
+    )
+      throw createApiServiceError('Emelia rejected the campaign request.');
+    return data;
+  }
+
   async getAdvancedCampaignStatistics(campaignId: string) {
     let res = await this.axios.get('/stats/advanced', { params: { campaignId } });
     return res.data;

@@ -19,6 +19,7 @@ import {
   manageTool,
   manageWorkflow
 } from './tools';
+import { callEnded, callEvents } from './triggers/call-events';
 
 export let provider = Slate.create({
   spec,
@@ -41,7 +42,8 @@ export let provider = Slate.create({
     downloadCallArtifact,
     manageFile
   ],
-  triggers: [],
+  triggerGroups: [callEvents],
+  triggers: [callEnded],
   health: {
     publicCheck: createPublicHealthCheck({
       probes: [

@@ -3,9 +3,11 @@ import { expect, test } from 'vitest';
 import { z } from 'zod';
 import { provider } from './index';
 
+const registeredTools = provider.actions.filter(action => action.type === 'tool');
+
 describeMcpCompatibleToolSchemas('Later tool input schemas', provider.actions);
 test('preserves legacy keys and marks semantic replacements deprecated', () => {
-  const keys = provider.actions.map(action => action.key);
+  const keys = registeredTools.map(action => action.key);
   expect(keys).toHaveLength(7);
   expect(new Set(keys).size).toBe(7);
   expect(keys).toEqual(

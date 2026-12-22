@@ -44,6 +44,19 @@ Get or set the IAM policy for a Cloud Function. Use this to control who can invo
 
 Update an existing Cloud Function's configuration. Modify runtime settings, memory, timeout, environment variables, labels, description, scaling limits, ingress/egress settings, and more. Only the fields you provide will be updated. Returns a long-running operation.
 
+## Events
+
+Enable **Function Operation Completed** on a connection with a project ID,
+one region, and `cloudfunctions.operations.list`. It reports a final result
+for Cloud Functions API v2 create, update, and delete operations, including
+failures and cancellations. It does not report function invocations.
+
+Example: `{"operationName":"projects/my-project/locations/us-central1/operations/123","functionName":"projects/my-project/locations/us-central1/functions/hello","action":"create","status":"succeeded","completedAt":"2026-12-21T18:00:00Z"}`.
+The stable event ID is `operationName:completed`. The first poll starts
+tracking without historical replay; subsequent polls run every 15 minutes.
+Operations no longer listed by Google can be missed.
+See [Cloud Functions v2 operations.list](https://cloud.google.com/functions/docs/reference/rest/v2/projects.locations.operations/list).
+
 ## License
 
 This integration is licensed under the [FSL-1.1](https://github.com/metorial/metorial-platform/blob/dev/LICENSE).

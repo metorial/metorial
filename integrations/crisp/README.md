@@ -92,6 +92,21 @@ Update a conversation's metadata, state, routing assignment, inbox, or block sta
 
 Update an existing contact profile in the Crisp CRM. Change email, nickname, phone, segments, custom data, and subscription status in a single call.
 
+## Triggers
+
+Connect a Crisp website subscribed to your Marketplace plugin. Configure a signed
+[Plugin Hook](https://docs.crisp.chat/guides/web-hooks/plugin-hooks/) with message
+read permission and finish setup with the website ID and signing secret before
+saving the callback URL in Crisp. Select `message:send` (Visitor Message) or
+`message:received` (Operator Message).
+
+Example: `{"websiteId":"42286ab3-b29a-4fde-8538-da0ae501d825","conversationId":"session_36ba3566-9651-4790-afc8-ffedbccc317f","fingerprint":"163239614854320","sender":"user","messageType":"text","timestamp":1632396148646}`.
+The website, event, conversation and fingerprint identify retries. Unsigned
+Website Hooks are not supported; signed deliveries outside a 15-minute window
+are rejected. One registration accepts one website, even if the plugin serves
+others. Crisp expects an immediate HTTP 200; slow responses can trigger retries,
+and exhausted retries can lose events. There is no historical backfill.
+
 ## License
 
 This integration is licensed under the [FSL-1.1](https://github.com/metorial/metorial-platform/blob/dev/LICENSE).

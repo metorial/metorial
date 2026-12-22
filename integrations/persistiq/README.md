@@ -4,6 +4,10 @@ Manage sales outreach prospects, campaigns, and sending mailboxes. Create leads 
 
 Campaign deletion remains a compatibility tool; the current public API reference does not document that endpoint. Its provider support is unverified.
 
+## Events
+
+Enable **Activity Recorded** on an API-key connection to check the PersistIQ activity feed every 15 minutes. Existing webhook settings are unchanged. See [events and limits](docs/SPEC.md#events).
+
 ## License
 
 This integration is licensed under the [FSL-1.1](https://github.com/metorial/metorial-platform/blob/dev/LICENSE).

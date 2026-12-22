@@ -39,6 +39,37 @@ export const deploymentInfoSchema = z.object({
   projectSlug: z.string().nullish(),
   reference: z.string().nullish()
 });
+const auditActor = z.discriminatedUnion('kind', [
+  z.object({ kind: z.literal('system') }),
+  z.object({ kind: z.literal('member'), member_id: z.number().int().nonnegative() }),
+  z.object({
+    kind: z.literal('token'),
+    token_id: z.number().int().nonnegative(),
+    member_id: z.number().int().nonnegative().nullish(),
+    client_id: z.string().nullish()
+  })
+]);
+const auditLogPage = z.object({
+  items: z
+    .array(
+      z.object({
+        actor: auditActor,
+        action: z.string().min(1),
+        createTime: z.number().int().nonnegative(),
+        metadata: z.json()
+      })
+    )
+    .max(100),
+  pagination: z.object({ hasMore: z.boolean(), nextCursor: z.string().min(1).nullish() })
+});
+export const auditLogEntry = auditLogPage.shape.items.element;
+export const auditLogsTooOld = 'AuditLogsTooOld';
+export const auditRetentionDays = (message: string) => {
+  const days = Number(
+    /Audit logs are only available for the last (\d+) days\.$/.exec(message)?.[1]
+  );
+  return Number.isSafeInteger(days) && days > 0 ? days : undefined;
+};
 
 export const deploymentOrigin = (value: string) => {
   let url: URL;
@@ -138,8 +169,24 @@ export class ConvexClient {
           providerLabel: 'Convex',
           reason: 'convex_api_error',
           parent: {},
-          extractMessage: () =>
-            'Check deployment access, required plan and request fields. No request was automatically retried.'
+          extractUpstreamCode: (_error, response, helpers) => {
+            const body = response?.data;
+            if (helpers.isRecord(body) && body.code === auditLogsTooOld)
+              return auditLogsTooOld;
+          },
+          extractResponse: (error, helpers) => helpers.getResponseWithBody(error),
+          extractMessage: (error, helpers) => {
+            const body = helpers.getResponseWithBody(error)?.data;
+            if (
+              helpers.isRecord(body) &&
+              body.code === auditLogsTooOld &&
+              typeof body.message === 'string'
+            ) {
+              const days = auditRetentionDays(body.message);
+              if (days) return `Audit logs are only available for the last ${days} days.`;
+            }
+            return 'Check deployment access, required plan and request fields. No request was automatically retried.';
+          }
         })
     });
   }
@@ -194,6 +241,13 @@ export class ConvexClient {
     )
       throw createApiServiceError('Convex returned incomplete cloud deployment identity.');
     return info;
+  }
+  async listAuditLogEvents(params: { from: number; cursor?: string; limit: number }) {
+    return this.parse(
+      auditLogPage,
+      (await this.http.get('/api/v1/list_audit_log_events', { params: pickDefined(params) }))
+        .data
+    );
   }
   async listSnapshot(
     params: { tableName?: string; cursor?: string; snapshotId?: string } = {}

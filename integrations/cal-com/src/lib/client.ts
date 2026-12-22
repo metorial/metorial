@@ -344,8 +344,10 @@ export class Client {
 
   // Webhooks (User-level)
 
-  async listWebhooks() {
-    return await this.request<any[]>('list webhooks', () => this.http.get('/webhooks'));
+  async listWebhooks(params?: { take: number; skip: number }) {
+    return await this.request<any[]>('list webhooks', () =>
+      this.http.get('/webhooks', { params })
+    );
   }
 
   async getWebhook(webhookId: number) {
@@ -364,7 +366,7 @@ export class Client {
     );
   }
 
-  async deleteWebhook(webhookId: number) {
+  async deleteWebhook(webhookId: number | string) {
     return await this.request<any>('delete webhook', () =>
       this.http.delete(`/webhooks/${webhookId}`)
     );

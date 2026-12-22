@@ -16,6 +16,7 @@ import {
   verifyNotification,
   verifySubscriber
 } from './tools';
+import { purchaseCreated, purchaseEvents } from './triggers';
 export let provider = Slate.create({
   spec,
   tools: [
@@ -34,5 +35,6 @@ export let provider = Slate.create({
     verifySubscriber,
     verifyNotification
   ],
-  triggers: []
+  triggerGroups: [purchaseEvents],
+  triggers: [purchaseCreated]
 });

@@ -17,8 +17,18 @@ export class SmartsheetClient {
 
   // ── Sheets ────────────────────────────────────────────────
 
-  async listSheets(params?: { pageSize?: number; page?: number; includeAll?: boolean }) {
-    let response = await this.api.get('/sheets', { params });
+  async listSheets(params?: {
+    pageSize?: number;
+    page?: number;
+    includeAll?: boolean;
+    modifiedSince?: string;
+  }) {
+    let response = await this.api.get('/sheets', {
+      params,
+      ...(params?.includeAll && params.modifiedSince
+        ? { maxContentLength: 4 * 1024 * 1024 }
+        : {})
+    });
     return response.data;
   }
 

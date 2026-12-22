@@ -12,6 +12,7 @@ import {
   manageIamPolicy,
   updateFunction
 } from './tools';
+import { functionOperationCompleted, functionOperationEvents } from './triggers/operations';
 export let provider = Slate.create({
   spec,
   tools: [
@@ -26,7 +27,8 @@ export let provider = Slate.create({
     manageIamPolicy,
     getOperation
   ],
-  triggers: [],
+  triggerGroups: [functionOperationEvents],
+  triggers: [functionOperationCompleted],
   health: {
     publicCheck: createPublicHealthCheck({
       probes: [

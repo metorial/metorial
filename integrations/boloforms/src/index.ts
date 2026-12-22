@@ -8,6 +8,8 @@ import {
   sendTemplate,
   voidDocument
 } from './tools';
+import { formResponseSubmitted, formResponses } from './triggers/form-responses';
+
 export let provider = Slate.create({
   spec,
   tools: [
@@ -18,5 +20,6 @@ export let provider = Slate.create({
     sendReminder,
     voidDocument
   ],
-  triggers: []
+  triggerGroups: [formResponses],
+  triggers: [formResponseSubmitted]
 });

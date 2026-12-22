@@ -29,6 +29,8 @@ import {
   updateLabelTool,
   updateProjectTool
 } from './tools';
+import { linearEvents, linearTriggers } from './triggers/events';
+
 export let provider = Slate.create({
   spec,
   tools: [
@@ -60,7 +62,8 @@ export let provider = Slate.create({
     listUsersTool,
     listWorkflowStatesTool
   ],
-  triggers: [],
+  triggerGroups: [linearEvents],
+  triggers: linearTriggers,
   health: {
     publicCheck: createPublicHealthCheck({
       probes: [

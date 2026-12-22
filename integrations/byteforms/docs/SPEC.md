@@ -42,3 +42,20 @@ ByteForms documents API failures as an object containing `message` and
 `status: "fail"`. HTTP failures, unsuccessful response envelopes, and malformed
 collection responses produce a structured service error. Empty credentials and
 form IDs are rejected before sending a request.
+
+## Events
+
+Enable `form_responses` with your existing account API key and select the
+numeric form ID from `list_forms` as a string. `response_created` emits
+`response.created` from the [Responses API](https://forms.bytesuite.io/docs/api):
+
+```json
+{"formId":"1","responseId":1,"createdAt":"2024-04-15T17:36:40.577929Z","response":{"Field_key":"Field_Value"}}
+```
+
+Best-effort polling scans up to three 50-record pages every 15 minutes
+using the provider's `after` cursor and a one-hour overlap. The form ID
+and response ID deduplicate overlapping observations. Deleted rows are
+ignored. The API does not expose a completion flag or native webhook
+lifecycle; this observes visible response records. Outages and bursts
+can cause misses; cursors are not saved and there is no backfill.

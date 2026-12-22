@@ -66,6 +66,8 @@ Trigger a live item skill through its webhook endpoint by sending any JSON objec
 
 ## Events
 
-The provider does not support events.
+`record_created` checks every 15 minutes for new contacts, companies and custom object records (up to 20 object types), starting from the time it is turned on. Item offers no outbound webhooks, so edits and deletions are not reported. See the [list objects reference](https://docs.item.app/api-reference/objects/list-objects-or-fetch-by-id).
+
+The provider does not send events.
 
 item exposes a webhook endpoint for **triggering** skills, but the official API docs do not describe outbound webhook subscriptions, event streams, or polling-specific change feeds intended for receiving provider events. The published OpenAPI document declares only the object, view, batch, schema, user, and skill-webhook paths, with no subscription-management operations.

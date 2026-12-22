@@ -225,6 +225,7 @@ export class Client {
     scheduleId: string,
     params?: {
       from?: string;
+      to?: string;
       slot?: boolean;
       limit?: number;
       offset?: number;
@@ -235,6 +236,7 @@ export class Client {
       {
         params: {
           from: params?.from,
+          to: params?.to,
           slot: params?.slot ? 'true' : undefined,
           limit: params?.limit,
           offset: params?.offset

@@ -12,6 +12,8 @@ import {
   sendSurveyEmail,
   upsertCustomer
 } from './tools';
+import { responseEvents, responseReceived, responseUpdated } from './triggers/responses';
+
 export let provider = Slate.create({
   spec,
   tools: [
@@ -26,5 +28,6 @@ export let provider = Slate.create({
     getTeamMember,
     listTeamMembers
   ],
-  triggers: []
+  triggerGroups: [responseEvents],
+  triggers: [responseReceived, responseUpdated]
 });

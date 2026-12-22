@@ -2,6 +2,10 @@
 
 Search tracks, artists, albums and playlists; read authenticated account context; manage playlists, track/album library and following; inspect listening history and control supported playback devices. Endpoint access depends on application quota mode and retained access. See [the specification](docs/SPEC.md) for explicit current/legacy selection and prerequisites. Playlist history is retained after unfollowing.
 
+## Events
+
+Enable `track_played` with a Spotify OAuth connection that grants `user-read-recently-played`. It checks your listening history every 15 minutes or more and reports new tracks with play time and context. It does not report podcast episodes or replay history from before activation. See [Recently Played Tracks](https://developer.spotify.com/documentation/web-api/reference/get-recently-played) and [the event contract](docs/SPEC.md).
+
 ## Tools
 
 ### Control Playback

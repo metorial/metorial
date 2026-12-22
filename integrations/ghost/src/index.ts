@@ -20,9 +20,11 @@ import {
   manageTag,
   manageWebhook
 } from './tools';
+import { posts, postTriggers } from './triggers/posts';
 export let provider = Slate.create({
   spec,
-  triggers: [],
+  triggerGroups: [posts],
+  triggers: postTriggers,
   tools: [
     getCurrentContext,
     getResource,

@@ -238,6 +238,19 @@ export class RedditAdsClient {
       {}
     );
   }
+  statusHistory(input: {
+    startTime: string;
+    endTime: string;
+    pageSize: number;
+    nextUrl?: string;
+  }) {
+    return this.page(
+      `/ad_accounts/${this.account()}/history`,
+      input,
+      {},
+      { start_time: input.startTime, end_time: input.endTime, change_types: ['STATUS'] }
+    );
+  }
   pixels(input: Row) {
     return this.page(`/ad_accounts/${this.account()}/pixels`, input);
   }

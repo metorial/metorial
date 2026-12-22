@@ -112,6 +112,28 @@ Log call notes and send call notifications for VoIP integrations.
 
 ## Events
 
+### Integration triggers
+
+Enable `lead_added`, `lead_status_changed`, `contact_added`, or `task_completed`
+on an OAuth or long-lived token connection. These check the authenticated
+[event log](https://developers.kommo.com/reference/events-list) every 15 minutes
+using the [documented types](https://developers.kommo.com/reference/events-types).
+They start at activation and see only records visible to the connected user.
+The poll uses a one-minute visibility delay and catches up in one-hour or
+smaller windows; changes indexed later than that delay can be missed.
+Kommo's event ID identifies the delivery and is reused for deduplication.
+
+Example output:
+
+```json
+{"eventId":"event_1","entityId":42,"entityType":"lead","accountId":123,"createdBy":17,"createdAt":"2026-01-02T03:04:05.000Z","valueBefore":[{"lead_status":{"id":141,"pipeline_id":432}}],"valueAfter":[{"lead_status":{"id":142,"pipeline_id":432}}]}
+```
+
+### Provider webhook catalog
+
+The standard CRM webhook reference does not specify signed deliveries, so
+these triggers use the authenticated event log.
+
 Kommo supports webhooks — notifications to third-party applications about events that have occurred. Webhooks can be configured via account settings or via the API, and require an Advanced or Enterprise plan for API-based management.
 
 Webhooks allow users to subscribe to certain events (such as a contact change or a new task), either manually or via API. When such an event occurs, the user receives the event context.

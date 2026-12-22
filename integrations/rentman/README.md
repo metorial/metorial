@@ -4,6 +4,8 @@ Manage rental projects, equipment inventory, crew availability, contacts, appoin
 
 The API uses a user-specific Bearer token from Rentman's Configuration > Account > Integrations. Calls inherit the token owner's permissions. See the [official API documentation](https://api.rentman.net/) for supported fields and access requirements.
 
+Events: changes to projects, contacts, quotes, contracts and invoices. Connect a webhook in Rentman and enter its token in the webhook setup and in the connection.
+
 ## License
 
 This integration is licensed under the [FSL-1.1](https://github.com/metorial/metorial-platform/blob/dev/LICENSE).

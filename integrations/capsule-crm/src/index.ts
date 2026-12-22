@@ -31,8 +31,12 @@ import {
   updateProject,
   updateTask
 } from './tools';
+import { capsuleRecords, capsuleTriggers } from './triggers/records';
+
 export let provider = Slate.create({
   spec,
+  triggerGroups: [capsuleRecords],
+  triggers: capsuleTriggers,
   tools: [
     listParties,
     getCurrentUser,
@@ -64,7 +68,6 @@ export let provider = Slate.create({
     listPipelines,
     listUsers
   ],
-  triggers: [],
   health: {
     publicCheck: createPublicHealthCheck({
       probes: [

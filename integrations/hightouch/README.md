@@ -1,5 +1,13 @@
 # Hightouch
 
+## Sync alert callbacks
+
+Enable the **Sync Alerts** callback group and complete its webhook setup. In
+Hightouch, advanced alerting must be enabled. Add a Webhook recipient in
+**Integrations > Alerting > Recipients**, then set its severity and destinations
+or select it on individual syncs. Use an API key that can read the syncs.
+See the [event details](docs/SPEC.md).
+
 Manage sources, destinations, models and syncs in the workspace authorized by a Hightouch API key. Submit syncs and sequences, inspect run history, and remove models or sync configurations.
 
 ## Authentication

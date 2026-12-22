@@ -1,4 +1,4 @@
-import { buildApiServiceError, createAuthenticatedAxios } from 'slates';
+import { buildApiServiceError, createApiServiceError, createAuthenticatedAxios } from 'slates';
 
 export interface HarvestClientConfig {
   token: string;
@@ -23,6 +23,62 @@ export interface PaginatedResponse<T> {
   perPage: number;
 }
 
+const timeEntryChangePageSize = 2000;
+
+export function parseTimeEntryChangeLink(next: string, updatedSince: string) {
+  const invalid = () =>
+    createApiServiceError('Harvest returned an invalid time entry pagination link.');
+  let url: URL;
+  try {
+    url = new URL(next, 'https://api.harvestapp.com');
+  } catch {
+    throw invalid();
+  }
+  if (
+    url.origin !== 'https://api.harvestapp.com' ||
+    url.pathname !== '/v2/time_entries' ||
+    url.username ||
+    url.password ||
+    url.hash
+  )
+    throw invalid();
+
+  const params = url.searchParams;
+  for (const key of params.keys()) {
+    if (
+      !['page', 'cursor', 'ref', 'per_page', 'updated_since'].includes(key) ||
+      params.getAll(key).length !== 1
+    )
+      throw invalid();
+  }
+  const since = params.get('updated_since');
+  const pageSize = params.get('per_page');
+  if (
+    (since !== null && Date.parse(since) !== Date.parse(updatedSince)) ||
+    (pageSize !== null && pageSize !== String(timeEntryChangePageSize))
+  )
+    throw invalid();
+
+  const cursor = params.get('cursor');
+  const page = params.get('page');
+  if (cursor === null ? page === null : page !== null) throw invalid();
+  if (
+    (cursor !== null && (!cursor || /\s/.test(cursor))) ||
+    (page !== null && (!/^[1-9]\d*$/.test(page) || !Number.isSafeInteger(Number(page))))
+  )
+    throw invalid();
+
+  // Follow the provider's page or cursor, but keep the original filter even when
+  // Harvest omits it from a pagination link.
+  params.set('updated_since', updatedSince);
+  params.set('per_page', String(timeEntryChangePageSize));
+  return {
+    params,
+    page: page === null ? null : Number(page),
+    key: cursor === null ? `page:${page}` : `cursor:${cursor}`
+  };
+}
+
 export class HarvestClient {
   private api;
 
@@ -41,6 +97,14 @@ export class HarvestClient {
   }
 
   // --- Time Entries ---
+
+  async listTimeEntryChanges(updatedSince: string, next: string | null): Promise<unknown> {
+    const params =
+      next === null
+        ? { updated_since: updatedSince, per_page: timeEntryChangePageSize }
+        : parseTimeEntryChangeLink(next, updatedSince).params;
+    return (await this.api.get('/time_entries', { params })).data;
+  }
 
   async listTimeEntries(params?: {
     userId?: number;

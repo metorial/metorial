@@ -403,37 +403,39 @@ export class Client {
 
   // ── Responses ──
 
-  async listResponses(
-    surveyId: string,
-    params?: {
-      page?: number;
-      perPage?: number;
-      startCreatedAt?: string;
-      endCreatedAt?: string;
-      startModifiedAt?: string;
-      endModifiedAt?: string;
-      status?: string;
-      sortBy?: string;
-      sortOrder?: string;
-    }
-  ) {
-    this.query({ page: params?.page, per_page: params?.perPage });
-    let query: Record<string, string> = {};
-    if (params?.page !== undefined) query.page = String(params.page);
-    if (params?.perPage !== undefined) query.per_page = String(params.perPage);
-    if (params?.startCreatedAt !== undefined) query.start_created_at = params.startCreatedAt;
-    if (params?.endCreatedAt !== undefined) query.end_created_at = params.endCreatedAt;
-    if (params?.startModifiedAt !== undefined)
-      query.start_modified_at = params.startModifiedAt;
-    if (params?.endModifiedAt !== undefined) query.end_modified_at = params.endModifiedAt;
-    if (params?.status !== undefined) query.status = params.status;
-    if (params?.sortBy !== undefined) query.sort_by = params.sortBy;
-    if (params?.sortOrder !== undefined) query.sort_order = params.sortOrder;
+  async listResponses(surveyId: string) {
+    // Unlike the collector list, the survey response list only provides references.
+    return this.paged(
+      z.object({ id: nativeId, href: z.url() }),
+      `/v3/surveys/${this.resourceId(surveyId)}/responses`,
+      {}
+    );
+  }
 
+  async listCollectorResponses(
+    collectorId: string,
+    params: { page: number; perPage: number; startCreatedAt?: string; endCreatedAt?: string }
+  ) {
     return this.paged(
       responseSchema,
-      `/v3/surveys/${this.resourceId(surveyId)}/responses`,
-      query
+      `/v3/collectors/${this.resourceId(collectorId)}/responses`,
+      this.query({
+        page: params.page,
+        per_page: params.perPage,
+        start_created_at: params.startCreatedAt,
+        end_created_at: params.endCreatedAt,
+        sort_by: 'date_modified',
+        sort_order: 'ASC'
+      })
+    );
+  }
+
+  async getCollectorResponse(collectorId: string, responseId: string) {
+    return this.exact(
+      responseSchema,
+      'GET',
+      `/v3/collectors/${this.resourceId(collectorId)}/responses/${this.resourceId(responseId)}`,
+      responseId
     );
   }
 

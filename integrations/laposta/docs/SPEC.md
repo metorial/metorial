@@ -73,6 +73,8 @@ Retrieve performance statistics for sent campaigns, including sent/accepted coun
 
 ## Events
 
+Triggers report subscribers added, updated, and removed. Webhooks for each list are registered and removed automatically and deliveries are signature-verified. Changes made through the Laposta API are not reported unless Laposta support enables this for the account.
+
 Laposta supports **webhooks** for subscriber-related events. Webhooks are configured per list and fire when subscriber data changes within Laposta (e.g., via forms or the UI). By default, changes made through the API do not trigger webhooks, but this can be enabled by contacting Laposta.
 
 ### Subscriber Subscribed

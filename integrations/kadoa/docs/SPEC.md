@@ -2,7 +2,7 @@
 
 ## Authentication
 
-Connect with your workspace API key from Settings > General. Requests use the `x-api-key` header. The connection has no additional configuration fields.
+Connect with a [team API key](https://docs.kadoa.com/docs/api-keys.md). Requests use the `x-api-key` header. The connection has no additional configuration fields.
 
 ## Supported workflows
 

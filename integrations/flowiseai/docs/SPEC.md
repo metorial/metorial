@@ -19,7 +19,27 @@ Document-store ingestion accepts JSON loader and component configuration. Use an
 
 Older response fields that describe JSON strings continue to return JSON strings when the provider supplies parsed objects. List tools preserve array-based responses and expose pagination metadata on current servers. Assistant listing supports a type filter and does not use pagination.
 
-There is no current-user endpoint in the documented public API. The integration does not register events or webhooks.
+There is no current-user endpoint in the documented public API.
+
+## Chat message events
+
+Use `list_chatflows` to choose a chatflow the connected API key can read, then
+enable `user_message_created` or `flow_reply_created`. The connection also
+needs permission to read that flow's [chat messages](https://docs.flowiseai.com/api-reference/chat-message):
+the [server route](https://github.com/FlowiseAI/Flowise/blob/main/packages/server/src/routes/chat-messages/index.ts)
+accepts chatflow or agentflow view/update permission.
+These events come from stored messages, not prediction response streaming or a
+Flowise outbound webhook. Polling needs a saved checkpoint and runs every 15
+minutes. The first poll sets a baseline without replaying earlier messages.
+Subsequent polls read up to an hour per checkpoint, with a one-minute settling
+delay and up to two minutes of overlap for late writes. Deleted messages and
+writes that arrive after the overlap can be missed. Windows with more than
+1,000 messages are retried at a shorter duration before the checkpoint advances.
+Dense history can shorten the overlap. Incomplete responses or a window
+still over the limit at minimum duration fail.
+
+The event ID is `<chatflowId>:<messageId>` for deduplication. Example output:
+`{"chatflowId":"d290f1ee-6c54-4b01-90e6-d701748f0852","messageId":"d290f1ee-6c54-4b01-90e6-d701748f0851","chatId":"chat12345","createdAt":"2024-08-24T14:15:22Z","content":"Hello, how can I help you today?"}`.
 
 ## Official references
 

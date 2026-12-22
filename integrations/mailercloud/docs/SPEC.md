@@ -69,9 +69,9 @@ The API allows programmatic creation and management of webhooks. Mailercloud web
 
 You can retrieve account and plan information via the API (e.g., current subscription plan details).
 
-## Events
+## Marketing webhook management
 
-Mailercloud supports webhooks that send real-time HTTP POST notifications to a specified URL when specific email events occur.
+The [marketing webhook API](https://apidoc.mailercloud.com/guides/webhooks) sends real-time HTTP POST notifications to a specified URL. Delivery signatures are not documented for marketing webhooks, so they are not used as an event source by this integration.
 
 Webhooks can be triggered by the following triggered events: campaign_sent, campaign_opened, campaign_clicked, campaign_error, spam, unsubscribe and hard_bounce. The manage_webhook tool retains the shorter send/open/click/fail/bounce inputs and translates them to the provider event names.
 
@@ -105,6 +105,13 @@ Triggered when an email bounces (hard or soft bounce), indicating the recipient'
 
 **Configuration:** When creating a webhook, you specify the target URL and which event types to listen for. In the event of a webhook delivery failure, a retry mechanism is activated. The system will automatically attempt to resend the webhook payload up to three times. Retries are triggered when the response is not 200, 201, or 204, or in cases of timeouts. The retry time interval is 10 seconds between each attempt.
 
+## Transactional email events
+
+Under **Transactional → Settings → Webhooks**, create a webhook using the callback URL and enable **Payload signing**. Mailercloud shows the signing secret after creation. Enter it in the webhook setup and on the Mailercloud connection before sending sample data or starting production sends; the callback rejects requests until setup is complete. Disable or delete the webhook in Mailercloud to stop delivery.
+
+The [signed transactional webhook](https://help.mailercloud.com/en/articles/221-webhooks-in-api-platform) receives `Sent`, `Delivered`, `Opened`, `Clicked`, `Bounced`, `Spam`, `Unsubscribed`, and `Reject` events for Email API and SMTP sends. Opens and clicks require provider tracking to be enabled as applicable. Mailercloud retries failed deliveries; signatures outside the five-minute clock tolerance are rejected.
+
+Example (abridged): `{"id":"<event-id>","requestId":"<request-id>","event":"Delivered","messageId":"CASE123-8f3a2c","email":"recipient@example.org","occurredAt":1759310648,"details":{"custom":{"case_id":"C-9981"}}}`. The event ID combines the message, recipient, event type, underlying event timestamp and any clicked URL, so retries with a new request ID are deduplicated. Identical occurrences within the same second may be coalesced.
 
 ## API References
 

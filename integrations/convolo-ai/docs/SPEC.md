@@ -11,11 +11,11 @@ Convolo AI uses API keys for authentication. Two credentials are required:
 - **Widget Key**: Identifies the specific widget (call configuration) being used. Found in the Convolo dashboard under Convolo Leads > Widgets > Settings, on the Main tab.
 - **API Key**: Found on the Integrations tab of the widget settings. If the API key field is empty, click the "Generate API KEY" button.
 
-Both keys are passed as query parameters or in the request body for each API call. For the **Speed To Lead™** API, the base URL is `https://app.convolo.ai/rest/v1/ext/add_call_api/` (also available at `https://app.brightcall.ai/rest/v1/ext/add_call_api/`), with `widget_key` and `api_key` as parameters.
+For Speed To Lead™ call creation, the base URL is `https://app.convolo.ai/rest/v1/ext/add_call_api/` (also available at `https://app.brightcall.ai/rest/v1/ext/add_call_api/`), with `widget_key` and `api_key` in the request body or query.
 
 For the **Power Dialer™** API, a separate API key is used as a query parameter (`api-key`) with the base URL `https://api.dialer.brightcall.ai/api/v3/`.
 
-For the **Speed To Lead™ reporting** API, the API key is passed as a query parameter to the endpoint `https://api.leads.convolo.ai/api/v2/`.
+The Speed To Lead™ completion trigger uses the account API key in the `api-key` header at `https://api.leads.convolo.ai/api/v2/`. The existing report tool retains its legacy query-parameter behavior.
 
 ## Features
 
@@ -61,24 +61,41 @@ Calls and call statistics data can be retrieved from the Power Dialer product.
 
 ## Events
 
-Convolo AI supports webhooks for both its Speed To Lead™ and Power Dialer™ products.
+| Trigger | Setup | Output |
+| --- | --- | --- |
+| `speed_to_lead_call_completed` | Add a Brightcall account API key from General settings with Speed To Lead Calls and Leads read (`s2l.calls:read`). Uses `end_call` rows from [call reports](https://help.brightcall.ai/en/articles/8613115-getting-calls-reports-via-api) for the connected widget. | `callId`, `widgetKey`, `status`, `endedAt`, and `durationSeconds` when available. |
+| `speed_to_lead_lead_created` | Same account key and report as call completion. Uses `lead_created` rows with a non-null `lead.lead_id` and a creation timestamp, as defined in the [external API reference](https://app.brightcall.ai/brightcall-external-api/). | `leadId`, `widgetKey`, and `createdAt`; no lead contact details. |
+| `dialer_call_reported` | Add the optional Power Dialer API key to the connection for [call reports](https://help.brightcall.ai/en/articles/9867171-getting-dialer-calls-reports-via-api). | `callId`, `sessionId`, `timestamp`, `callType`, `state`, and available `durationSeconds` or `projectId`. |
 
-### Speed To Lead™ Webhook Events
+Both groups check reports every 15 minutes. A check reads up to five pages of
+500 records, saves the next page, and resumes with the same UTC date range and
+event-time cutoff. The time checkpoint advances only after the scan completes.
+Speed To Lead uses `widget_ids` if the account key also has `s2l.widgets:read`
+and the connected widget is found in one lookup of the first 100 widgets.
+Rows are always filtered by the connected widget key.
 
-Webhooks are configured per widget under the Integrations tab. There are two types of webhook events: those sent when a call has started (`start_call`) and when a call is completed (`end_call`).
+The first scan looks back one hour; subsequent scans overlap by an hour and
+recover up to 48 hours of history. Brightcall describes report exports as
+catch-up sources; it does not guarantee a stable snapshot across pages.
+Changing rows, late reports, or backlogs past these limits can cause missed
+events. A lead already represented as `end_call` will not produce a
+lead-created event from that row. Requires a deployment that preserves
+polling checkpoints.
 
-- **start_call**: Sent when a call to a lead is initiated. Includes lead details and custom parameters.
-- **end_call**: Sent when a call is completed. Includes call status, duration, agent and lead information, recording link, and custom parameters.
+Event IDs combine the event type (`speed_to_lead.call_completed`,
+`speed_to_lead.lead_created`, or `dialer.call_reported`) with the corresponding
+stable call or lead ID. For example:
 
-### Power Dialer™ Webhook Events
+```json
+{
+  "callId": "ea5cb446b310dc4a372cc569e6f20f4c",
+  "widgetKey": "13fc906a55865f5b86b2d1239573353b",
+  "status": "answered",
+  "endedAt": "2026-01-20T07:49:55.000Z",
+  "durationSeconds": 17
+}
+```
 
-There are different events for each call: "callStarted", "callRinging", "callAnswered", "callEnded", and "webphoneSummary".
-
-- **callStarted**: Sent when a call is initiated, with CRM data shown to the agent.
-- **callRinging**: Sent when the phone is ringing, with CRM data shown to the agent. You can respond with CRM contact data to display to the agent.
-- **callAnswered**: Sent when the call is answered, but often not processed.
-- **callEnded**: Sent when the call ends, and call data is sent to the CRM. Includes call duration, caller ID, and other call details.
-- **webphoneSummary**: Sent after the call ends and the agent selects the call outcome, but it might not be triggered if no outcome is chosen. This event sends outcome details to the CRM. Includes AI summary and transcript if enabled.
-- **SMS events**: Can optionally be enabled to also receive webhook notifications for SMS events.
-
-Dialer webhooks can be configured with a "Use routes" option to send each event type to a separate URL endpoint, or all events to a single endpoint with an `eventType` parameter. It is not possible to subscribe to only one event type; all events are pushed to the specified endpoint and must be filtered on the receiving side. Multiple webhook connectors can be configured simultaneously.
+The [Speed To Lead](https://help.brightcall.ai/en/articles/8617489-getting-call-data-from-api)
+and [Power Dialer](https://help.brightcall.ai/en/articles/9859531-brightcall-dialer-api)
+webhook guides do not document a signature or equivalent sender verification.

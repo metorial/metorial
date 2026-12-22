@@ -195,8 +195,15 @@ export class Client {
     };
   }
 
+  private enrichmentPath(requestId: string) {
+    if (!requestId || requestId === '.' || requestId === '..') {
+      throw createApiServiceError('Provide the request ID returned by BetterContact.');
+    }
+    return `/async/${encodeURIComponent(requestId)}`;
+  }
+
   async getEnrichmentResults(requestId: string): Promise<EnrichmentResultResponse> {
-    let response = await this.axios.get(`/async/${encodeURIComponent(requestId)}`);
+    let response = await this.axios.get(this.enrichmentPath(requestId));
     let data = isApiErrorRecord(response.data) ? response.data : {};
     let status =
       typeof data.status === 'string'

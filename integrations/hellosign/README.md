@@ -2,6 +2,14 @@
 
 Send documents for electronic signature via email or embedded signing flows. Create and manage reusable signature templates with merge fields and signer roles. Embed signing experiences directly into applications via iframes. Track signature request status through lifecycle events (sent, viewed, signed, declined, expired). Bulk send template-based requests to multiple signers. Manage teams, accounts, and API apps. Create unclaimed drafts for embedded requesting workflows. Configure webhooks for real-time signature event notifications. Send faxes and manage fax lines. Generate reports on signature request activity. Supports signer authentication via access codes and SMS PIN, document form fields, CC recipients, and white-label branding.
 
+## Signature request triggers
+
+Enable the Signature Request Created callback using an API key or OAuth with
+account and signature request access. It checks for newly created requests
+visible to the connected Dropbox Sign account every 15 minutes.
+See the [signature request reference](https://developers.hellosign.com/api/reference/operation/signatureRequestList/)
+and [output and polling details](docs/SPEC.md#integration-triggers).
+
 ## Tools
 
 ### Download Files

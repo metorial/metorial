@@ -24,6 +24,8 @@ import {
   updateProject,
   updateTask
 } from './tools';
+import { taskCreated, taskEvents, taskUpdated } from './triggers/tasks';
+
 export let provider = Slate.create({
   spec,
   tools: [
@@ -50,5 +52,6 @@ export let provider = Slate.create({
     createColumn,
     updateColumn
   ],
-  triggers: []
+  triggerGroups: [taskEvents],
+  triggers: [taskCreated, taskUpdated]
 });

@@ -1,6 +1,6 @@
 Now let me get the full list of webhook event types:Now I have enough information to write the specification.
 
-# Slates Specification for Zendesk
+# Zendesk Integration Specification
 
 ## Overview
 
@@ -127,6 +127,32 @@ Create and manage outbound webhooks that send HTTP requests to external services
 Native integration API for connecting Zendesk tickets with JIRA issues.
 
 ## Events
+
+Enable callbacks using a Zendesk administrator's API token or **OAuth 2.0 (Ticket Events)**.
+For the event-specific OAuth method, allow and select `webhooks:read`, `webhooks:write`,
+`users:read`, and `tickets:read` in your OAuth setup. Zendesk uses the webhook scopes for
+discovery and signing-secret lookup, and for creation and deletion, respectively. The other
+scopes identify the administrator and enable ticket event access. OAuth permission grants
+are checked before webhook activation. The ordinary OAuth method does not request these
+webhook permissions and is not eligible for callbacks.
+
+The event-specific OAuth method supports the get/list tools for tickets and users and the
+list tool for ticket comments. Other tools require ordinary OAuth or an API token.
+
+The [Webhooks API](https://developer.zendesk.com/api-reference/webhooks/webhooks-api/webhooks/)
+creates and removes a shared subscription for the connected Zendesk account. No separate
+ticket trigger or automation is required. See [Zendesk OAuth scopes](https://developer.zendesk.com/api-reference/ticketing/oauth/grant_type_tokens/).
+
+| Trigger | Native Zendesk event | Output |
+| --- | --- | --- |
+| `ticket_created` | `zen:event-type:ticket.created` | Ticket ID, subject, status, and available routing/relationship IDs |
+| `ticket_status_changed` | `zen:event-type:ticket.status_changed` | Ticket fields and previous/current status |
+| `ticket_comment_added` | `zen:event-type:ticket.comment_added` | Ticket fields, comment and author IDs, comment text, and public/private flag |
+
+Example comment output: `{"accountId":"18501212","ticketId":"342757","commentId":"8659716089999","authorId":"8659716080510","body":"Conversation with Visitor 49333687","isPublic":false,"occurredAt":"2025-01-15T06:13:26Z"}`.
+The ID is `<accountId>:<eventId>` from the [Zendesk ticket event payload](https://developer.zendesk.com/api-reference/webhooks/event-types/ticket-events/)
+and does not change on retry. Only these three native events are enabled; the sections
+below describe additional provider capabilities.
 
 Webhooks let you build or set up integrations that subscribe to certain activity in Zendesk Support, Guide, Gather, and Messaging. When this activity occurs, Zendesk sends a HTTP request to the webhook's configured URL. For example, you can configure a webhook to send requests when a user is deleted or a new ticket is created.
 

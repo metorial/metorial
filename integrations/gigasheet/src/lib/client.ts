@@ -851,6 +851,17 @@ export class GigasheetClient {
     return response.data;
   }
 
+  async listSheetAuditWindow(
+    handle: string,
+    query: { Start: string; End: string; Page: number; PageSize: number }
+  ): Promise<unknown> {
+    if (!/^[a-f0-9_]{1,128}$/.test(handle)) {
+      throw createApiServiceError('Provide a valid Gigasheet sheet handle.');
+    }
+    let response = await this.axios.post(`/datasets/${handle}/activity/search`, query);
+    return response.data;
+  }
+
   async getActivityCount(handle: string): Promise<Record<string, unknown>> {
     let response = await this.axios.post(`/datasets/${handle}/activity/count`);
     return response.data;

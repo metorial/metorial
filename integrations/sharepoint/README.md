@@ -10,6 +10,12 @@ SharePoint uses both Microsoft Graph and SharePoint REST APIs. Graph-backed tool
 
 Custom Microsoft Entra applications must configure delegated permissions for both API resources. In addition to the Microsoft Graph permissions shown during connection setup, add the SharePoint delegated `AllSites.Manage` permission and grant tenant consent when required. Microsoft Graph `Sites.Manage.All` does not replace SharePoint `AllSites.Manage` because access tokens are issued for a specific API resource. Reconnect SharePoint after adding or changing either resource's permissions.
 
+## Triggers
+
+Enable callbacks on a connected work or school account, select the SharePoint site and list or document library, then choose **SharePoint List Item Added or Changed** or **SharePoint List Item Removed**. The selected list is checked every 15 minutes using the [Microsoft Graph list delta feed](https://learn.microsoft.com/en-us/graph/api/listitem-delta?view=graph-rest-1.0); existing items are not replayed on activation.
+
+Events include the site, list, and item IDs and any available item metadata. The feed reports latest item states, not every edit. See [trigger details and examples](./docs/SPEC.md#triggers).
+
 ## Tools
 
 ### Get Content Types

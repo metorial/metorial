@@ -25,3 +25,9 @@ Category writes use `goal_target_date`, never deprecated `goal_target_month`. `g
 Creating accounts, payees, categories, or groups is retained. Bank import applies to all linked accounts in the selected budget and may change matching/history. Provider record output is not a downloadable export. Legacy triggers are removed.
 
 Official contract: [API guide and changelog](https://api.ynab.com/), [current API reference](https://api.ynab.com/v1), [live OpenAPI v1.87.0](https://api.ynab.com/papi/open_api_spec.yaml). The official SDK schema lagged at v1.85.0 during this refresh; the live schema is authoritative for the newer goal fields.
+
+## Transaction change events
+
+The `transaction_changes` group exposes `transaction_changed`. Select an actual budget ID from List Budgets; the default and last-used aliases cannot anchor a cursor. The first call to the [transaction delta endpoint](https://api.ynab.com/#delta-requests) seeds the server cursor. Every 15 minutes, later calls pass the last cursor with a fixed `since_date` of `1900-01-01` to avoid a moving default window. A failed or invalid response does not advance the cursor. Durable polling state is required.
+
+The output includes `budgetId`, `transactionId`, `accountId`, `date`, `amountMilliunits` (for example `-32000`), optional payee/category IDs, and `deleted`. `transaction.changed` covers additions and updates; `transaction.deleted` covers deletion tombstones. The budget ID, transaction ID, and returned server cursor identify the observation. The source delivers the provider's latest delta representation of each transaction, not each intermediate edit.

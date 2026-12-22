@@ -8,6 +8,10 @@ Current extraction results retain the provider's original values, including null
 
 See the [official API documentation](https://typless.gitbook.io/typlessapi/api-docs/api-schema) and [integration specification](docs/SPEC.md) for supported operations and legacy limitations.
 
+## Triggers
+
+Extraction Finished (`extraction_finished`) polls every 15 minutes for asynchronous extractions awaiting retrieval, successful or failed. Extractions retrieved by another process before a check, or expired, are not reported. Fetch the result with `get_extraction_data`.
+
 ## License
 
 This integration is licensed under the [FSL-1.1](https://github.com/metorial/metorial-platform/blob/dev/LICENSE).

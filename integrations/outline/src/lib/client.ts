@@ -58,7 +58,11 @@ export class Client {
     this.token = identifier(config.token, 'API token');
   }
   async post(endpoint: string, data: Record<string, unknown> = {}) {
-    requireValue(/^[a-z]+\.[a-z_]+$/.test(endpoint), 'Unsupported Outline operation.');
+    requireValue(
+      /^[a-z]+\.[a-z_]+$/.test(endpoint) ||
+        /^webhookSubscriptions\.(list|create|delete)$/.test(endpoint),
+      'Unsupported Outline operation.'
+    );
     assertNoCredential(data, this.token);
     let response: { status: number; data: unknown };
     try {

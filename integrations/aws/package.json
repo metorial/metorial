@@ -19,11 +19,11 @@
     "@lowerdeck/error": "^1.1.0",
     "@slates/aws-sdk-http-handler": "1.0.0-rc.5",
     "@types/node": "^20",
-    "slates": "1.0.0-rc.17",
+    "slates": "1.0.0-rc.37",
     "zod": "^4.2"
   },
   "devDependencies": {
     "typescript": "^5"
   },
-  "version": "0.2.2"
+  "version": "0.2.3"
 }

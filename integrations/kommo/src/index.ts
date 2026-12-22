@@ -30,8 +30,12 @@ import {
   updateLeadTool,
   updateTaskTool
 } from './tools';
+import { kommoEvents, kommoTriggers } from './triggers/events';
+
 export let provider = Slate.create({
   spec,
+  triggerGroups: [kommoEvents],
+  triggers: kommoTriggers,
   tools: [
     listLeadsTool,
     getLeadTool,
@@ -61,6 +65,5 @@ export let provider = Slate.create({
     listEventsTool,
     listIncomingLeadsTool,
     manageIncomingLeadTool
-  ],
-  triggers: []
+  ]
 });

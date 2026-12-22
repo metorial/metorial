@@ -1,4 +1,5 @@
 import { describeMcpCompatibleToolSchemas } from '@slates/test';
+import { getDiscoveryInputSchema } from 'slates';
 import { expect, it } from 'vitest';
 import { auth } from './auth';
 import { config } from './config';
@@ -26,11 +27,12 @@ function compatible(before: unknown, after: unknown) {
     } else expect(c[k]).toEqual(v);
   }
 }
-describeMcpCompatibleToolSchemas('Softr tool input schemas', provider.actions);
+const tools = provider.actions.filter(action => action.type === 'tool');
+describeMcpCompatibleToolSchemas('Softr tool input schemas', tools);
 it.each(
   Object.entries(legacy)
 )('preserves genuine legacy %s inputs and output field types', (key, schemas) => {
-  const action = provider.actions.find(a => a.key === key);
+  const action = tools.find(a => a.key === key);
   expect(action).toBeDefined();
   if (!action?.outputSchema) return;
   compatible(
@@ -44,11 +46,10 @@ it.each(
 });
 it('retains fifteen legacy keys plus exactly two approved additions', () => {
   expect(Object.keys(legacy)).toHaveLength(15);
-  expect(provider.actions.map(a => a.key).sort()).toEqual(
+  expect(tools.map(a => a.key).sort()).toEqual(
     [...Object.keys(legacy), 'list_table_views', 'manage_user_lifecycle'].sort()
   );
-  expect(provider.triggerGroups).toHaveLength(0);
-  for (const a of provider.actions) expect(`softr-${a.key}`.length).toBeLessThan(60);
+  for (const a of tools) expect(`softr-${a.key}`.length).toBeLessThan(60);
   expect(auth.authStack.map(a => a.key)).toEqual(['api_key']);
 });
 it('retains genuine stored app domains without duplicate setup properties', () => {
@@ -58,5 +59,7 @@ it('retains genuine stored app domains without duplicate setup properties', () =
   const method = auth.authStack[0];
   expect(method?.inputSchema).toBeDefined();
   if (method?.inputSchema)
-    expect(z.toJSONSchema(method.inputSchema).properties).toHaveProperty('domain');
+    expect(z.toJSONSchema(getDiscoveryInputSchema(method)).properties).toHaveProperty(
+      'domain'
+    );
 });

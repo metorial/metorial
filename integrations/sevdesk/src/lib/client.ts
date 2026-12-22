@@ -12,6 +12,13 @@ export let sevdeskDateToTimestamp = (date: string, field: string) => {
   return timestamp / 1000;
 };
 
+export interface RecordWindow {
+  createAfter?: number;
+  createBefore?: number;
+  updateAfter?: number;
+  updateBefore?: number;
+}
+
 export class SevdeskClient {
   private axios;
 
@@ -31,6 +38,21 @@ export class SevdeskClient {
   }
 
   // ── Contacts ──────────────────────────────────────────────────────────
+
+  async listRecordWindow(
+    resource: 'Contact' | 'Invoice',
+    window: RecordWindow
+  ): Promise<unknown> {
+    let response = await this.axios.get(resource === 'Contact' ? '/Contact' : '/Invoice', {
+      params: {
+        ...window,
+        limit: 1000,
+        countAll: true,
+        ...(resource === 'Contact' ? { depth: 1 } : { showAll: true })
+      }
+    });
+    return response.data;
+  }
 
   async listContacts(params?: {
     depth?: number;

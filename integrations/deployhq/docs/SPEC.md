@@ -77,6 +77,11 @@ Deployments can be rolled back to a previous revision, allowing quick recovery f
 
 ## Events
 
+
+### Available trigger
+
+**Deployment Finished** polls every 15 minutes for deployments that completed or failed. Accounts with more than 30 projects are checked in rotating batches, so events can take several polls to appear. Each check reads the 50 latest deployments of a project.
+
 DeployHQ supports outbound webhook notifications via its **HTTP POST integration** and other notification integrations. These are configured per-project under Integrations.
 
 ### Deployment Lifecycle Events

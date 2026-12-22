@@ -26,8 +26,12 @@ import {
   getUnifiedSnapshot,
   searchTickers
 } from './tools';
+import { marketNews, newsArticlePublished } from './triggers/market-news';
+
 export let provider = Slate.create({
   spec,
+  triggerGroups: [marketNews],
+  triggers: [newsArticlePublished],
   tools: [
     getCorporateActions,
     getFinancialStatements,
@@ -53,6 +57,5 @@ export let provider = Slate.create({
     getSplitsDividends,
     getUnifiedSnapshot
   ],
-  toolCategories,
-  triggers: []
+  toolCategories
 });

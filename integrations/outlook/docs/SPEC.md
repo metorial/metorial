@@ -1,4 +1,4 @@
-# Slates Specification for Microsoft Outlook
+# Microsoft Outlook Integration Specification
 
 ## Overview
 
@@ -87,35 +87,43 @@ Exchange Online provides mailbox permissions that allow a user to send mail that
 
 ## Events
 
-Microsoft Outlook supports webhook-based change notifications via the Microsoft Graph subscriptions API.
+Enable one or both **Inbox Changes** triggers on an Outlook connection. The
+signed-in user's Inbox is discovered automatically using existing delegated
+`User.Read` and `Mail.ReadWrite` permissions. The group checks every 15 minutes
+using the [Microsoft Graph message delta API](https://learn.microsoft.com/en-us/graph/delta-query-messages).
 
-The Microsoft Graph API lets you subscribe to changes to a resource—including creation, update, or deletion of the resource—and receive notifications via webhooks. A subscription specifies the desired types of changes to monitor for a specific resource.
+| Trigger | Event type | Meaning |
+| --- | --- | --- |
+| `inbox_message_changed` | `message.changed` | A message was added to Inbox or changed there. Graph does not distinguish the two in this feed. |
+| `inbox_message_removed` | `message.removed` | A message left Inbox. This can be a move or a deletion; a removal is not proof of permanent deletion. |
 
-### Message Changes
+Example `message.changed` output:
 
-Subscribe to notifications when messages are created, updated, or deleted in a user's mailbox or specific folder (e.g., Inbox).
+```json
+{
+  "mailboxId": "41d683cb-1d92-4f4f-bbf3-8aedc6dd0f17",
+  "folderId": "AQMkADNkNAAAgEMAAAA",
+  "messageId": "AAMkADNkNAAASq35xAAA=",
+  "conversationId": "AAQkADNkNA",
+  "subject": "Holiday hours update",
+  "sender": { "emailAddress": { "name": "Dana Swope", "address": "danas@contoso.com" } },
+  "isRead": true,
+  "receivedDateTime": "2026-10-25T18:39:42Z"
+}
+```
 
-- **Resource examples**: `users/{id}/messages`, `users/{id}/mailFolders('Inbox')/messages`
-- **Change types**: `created`, `updated`, `deleted`
-- You can optionally specify in the subscription request to encrypt and include as part of a notification the resource data that has changed.
+`mailboxId`, `folderId`, and `messageId` are always present. Graph may include
+`lastModifiedDateTime`, `webLink`, and the other message fields shown above.
+Removal events typically include only IDs and `removalReason`, when available.
+Event IDs are deterministic by mailbox, folder, message, change family, and
+revision (for changes). A read or unread transition can have its own event ID
+even when Graph leaves the message revision unchanged. Recent identical read
+observations are suppressed; retrying the same checkpoint reproduces the same
+IDs. Graph message IDs are case-sensitive and can change when a message moves.
 
-### Calendar Event Changes
-
-Subscribe to notifications when calendar events are created, updated, or deleted.
-
-- **Resource examples**: `users/{id}/events`, `users/{id}/calendars/{id}/events`
-- **Change types**: `created`, `updated`, `deleted`
-
-### Contact Changes
-
-You can subscribe to changes in Outlook contact, event, or message resources.
-
-- **Resource examples**: `users/{id}/contacts`
-- **Change types**: `created`, `updated`, `deleted`
-
-### General Considerations
-
-- There is a maximum limit of 1000 active subscriptions for Outlook resources per mailbox for all applications.
-- Subscriptions have a maximum expiration time and must be renewed before they expire.
-- The Microsoft Graph REST API can deliver change notifications to clients through various endpoints, including webhooks, Event Hubs, and Event Grid.
-- Outlook change notifications support delegated and application permission scopes. Delegated permission supports subscribing to items in folders in only the signed-in user's mailbox.
+The first completed sync establishes a baseline without replaying older messages.
+Busy Inboxes may need several checks to finish the baseline or catch up. The
+triggers depend on saved checkpoints; if Graph invalidates a checkpoint, they
+establish a fresh baseline without backfill. Intermediate revisions may be
+coalesced by Graph; other folders, shared mailboxes, calendars, contacts, and
+tasks are not watched.

@@ -10,6 +10,7 @@ import {
   listEndpoints,
   listInstances
 } from './tools';
+import { sessionErrorEvents, sessionErrorRecorded } from './triggers/session-errors';
 
 export let provider = Slate.create({
   spec,
@@ -23,5 +24,6 @@ export let provider = Slate.create({
     filesUpload,
     ...generatedTools
   ],
-  triggers: []
+  triggerGroups: [sessionErrorEvents],
+  triggers: [sessionErrorRecorded]
 });

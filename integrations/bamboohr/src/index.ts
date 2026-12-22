@@ -41,6 +41,8 @@ import {
   uploadFile,
   upsertTableRow
 } from './tools';
+import { employeeCreated, employeeDeleted, employeeEvents } from './triggers/employees';
+
 export let provider = Slate.create({
   spec,
   tools: [
@@ -84,5 +86,6 @@ export let provider = Slate.create({
     listResources,
     downloadFile
   ],
-  triggers: []
+  triggerGroups: [employeeEvents],
+  triggers: [employeeCreated, employeeDeleted]
 });

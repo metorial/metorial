@@ -32,6 +32,13 @@ Amounts remain signed integer minor units. Returned fractions or amounts outside
 
 Request `expand: ["receipts"]` to obtain receipt IDs and known downloadable file counts. `download_expense_receipt` selects the exact expense/receipt/file index and returns a downloadable file. Signed provider S3 GET links expire after 15 minutes and are refreshed from the same identifiers; earlier signed expiry is respected. The API token is never sent to S3. Receipt uploads and purchase creation are outside this tool set.
 
+## Events
+
+Enable `card_transaction_settled` (`card_transactions`) with a connection that
+can identify its user and read [settled card transactions](https://developer.brex.com/openapi/transactions_api/transactions/listprimarycardtransactions).
+The trigger checks every 15 minutes without a webhook. The transaction ID is
+the delivery ID; see [the output and polling limits](docs/SPEC.md#settled-card-transactions).
+
 ## Verification limits
 
 The private suite uses a dedicated synthetic account, independent identity/readback and preregistered cleanup. Synthetic user/vendor provisioning requires explicit effects and retained-history gates; existing synthetic memo changes restore exact original state. It never initiates real payments, provisions real cards, archives shared budgets, sends unsolicited invitations or makes purchases. Missing credentials are a setup limitation and do not disable the entire suite. Local schema/protocol checks do not establish provider acceptance, financial effects, deployed file delivery or cleanup against a real account.

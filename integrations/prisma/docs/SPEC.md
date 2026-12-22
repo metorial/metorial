@@ -4,7 +4,7 @@ This integration targets the supported Prisma Postgres Management API at `https:
 
 ## Authentication
 
-[Authentication](https://www.prisma.io/docs/rest-api/authentication) supports nonexpiring workspace service tokens from Console Settings → Service Tokens and confidential OAuth clients at `https://auth.prisma.io/authorize` and `/token`. Request `workspace:admin` for resource management and `offline_access` for refresh. Confidential clients use a client secret; PKCE is optional for them. Refresh tokens rotate, and the connection stores the latest returned token. `get_current_user` reads `/me` to identify the actual user, workspace, and credential type.
+[Authentication](https://www.prisma.io/docs/rest-api/authentication) supports workspace service tokens from Console Settings → Service Tokens and confidential OAuth clients at `https://auth.prisma.io/authorize` and `/token`. Service tokens expire after 90 days by default; their expiry is configurable. Request `workspace:admin` for resource management and `offline_access` for refresh. Confidential clients use a client secret; PKCE is optional for them. Refresh tokens rotate, and the connection stores the latest returned token. `get_current_user` reads `/me` to identify the actual user, workspace, and credential type.
 
 ## Supported tools
 

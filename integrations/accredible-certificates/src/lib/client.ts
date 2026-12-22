@@ -302,6 +302,24 @@ export class Client {
     };
   }
 
+  async searchCredentialChangesPage(input: {
+    fromDate: string;
+    beforeDate: string;
+    groupId?: string;
+    cursor: string | null;
+  }): Promise<unknown> {
+    let response = await this.ax.post('/v2/credentials/search', {
+      query: pickDefined({
+        'updated_at[gte]': input.fromDate,
+        'updated_at[lt]': input.beforeDate,
+        'group.id': input.groupId
+      }),
+      sort: { id: 'asc' },
+      page: input.cursor === null ? { from: 0, size: 50 } : { cursor: input.cursor, size: 50 }
+    });
+    return response.data;
+  }
+
   private groupInput(input: CreateGroupInput | UpdateGroupInput) {
     return pickDefined({
       name: input.name,

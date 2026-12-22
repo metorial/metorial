@@ -651,9 +651,10 @@ export class Client {
     return this.listResponse(response.data, 'datasources');
   }
 
-  async getDatasourceInstance(instanceId: string) {
+  async getDatasourceInstance(instanceId: string, clientId?: string) {
     let response = await this.axios.get(`/datasource-instances/${pathId(instanceId)}`, {
-      headers: this.headers
+      headers: this.headers,
+      ...(clientId === undefined ? {} : { params: { client_id: clientId } })
     });
     return response.data?.data;
   }

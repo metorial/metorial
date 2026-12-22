@@ -2,11 +2,21 @@ import {
   buildApiServiceError,
   createApiServiceError,
   createAuthenticatedAxios,
+  createHmacSignature,
   normalizeOAuthTokenResponse,
   SlateAuth
 } from 'slates';
 import { z } from 'zod';
 import { Client } from './lib/client';
+
+// Opaque routing proof: the manual setup must supply the very credential used
+// for OAuth, not merely assert a matching Client ID. Never persist its secret here.
+export let todoistWebhookAppBinding = (clientId: string, clientSecret: string) =>
+  createHmacSignature({
+    secret: clientSecret,
+    payload: `todoist-webhook-app:${clientId}`,
+    digest: 'hex'
+  });
 
 let authAxios = createAuthenticatedAxios({
   baseURL: 'https://api.todoist.com',
@@ -31,7 +41,8 @@ export let auth = SlateAuth.create()
     z.object({
       token: z.string(),
       refreshToken: z.string().optional(),
-      expiresAt: z.string().optional()
+      expiresAt: z.string().optional(),
+      webhookAppBinding: z.string().optional()
     })
   )
   .addOauth({
@@ -80,6 +91,7 @@ export let auth = SlateAuth.create()
       return {
         output: {
           ...tokens,
+          webhookAppBinding: todoistWebhookAppBinding(ctx.clientId, ctx.clientSecret),
           // Legacy apps have long-lived tokens and a compatibility expires_in without refresh tokens.
           expiresAt: tokens.refreshToken ? tokens.expiresAt : undefined
         }
@@ -107,6 +119,7 @@ export let auth = SlateAuth.create()
       return {
         output: {
           ...ctx.output,
+          webhookAppBinding: todoistWebhookAppBinding(ctx.clientId, ctx.clientSecret),
           ...normalizeOAuthTokenResponse(response.data, {
             providerLabel: 'Todoist',
             operation: 'refresh',

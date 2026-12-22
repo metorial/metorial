@@ -26,6 +26,33 @@ Authenticated requests require a signature that you create by using your access 
 **Access control:**
 AWS Identity and Access Management (IAM) is used to control who can be authenticated and authorized to use Amazon SNS resources. IAM policies define which actions (e.g., `sns:Publish`, `sns:Subscribe`, `sns:CreateTopic`) a principal is allowed to perform. SNS also supports resource-based policies on topics to control cross-account access.
 
+## Triggers
+
+Enable **SNS Topic Message Published**. Complete the callback setup with the
+ARN of one owned, standard SNS topic. Only one manual registration applies
+to a given connection. Once it is active, subscribe the supplied HTTPS URL
+in SNS with raw delivery disabled. Creating the subscription requires
+`sns:Subscribe`; the connection needs `sns:ListTopics` and
+`sns:GetTopicAttributes`. Discovery supports up to ten pages (100 topics
+per page) in the connected region. The endpoint verifies and confirms SNS's
+request asynchronously. Verify a confirmed subscription in SNS and delete
+it in SNS when it is no longer needed.
+
+Automatic registration isn't supported: [SNS posts a confirmation when
+`Subscribe` is called](https://docs.aws.amazon.com/sns/latest/dg/SendMessageToHttp.prepare.html),
+before the automatic callback URL can serve it.
+[`ReturnSubscriptionArn`](https://docs.aws.amazon.com/sns/latest/api/API_Subscribe.html)
+returns the pending subscription ARN, not its confirmation token. A rejected
+delivery may not be retried: [SNS only retries HTTP 429 and 5xx
+responses](https://docs.aws.amazon.com/sns/latest/dg/sns-message-delivery-retries.html).
+
+Example: `{"topicArn":"arn:aws:sns:us-west-2:123456789012:MyTopic","messageId":"22b80b92-fdea-4c2c-8f9d-bdfb0c7bf324","subject":"My First Message","message":"Hello world!","publishedAt":"2012-05-02T00:54:06.655Z"}`.
+The stable event ID combines the topic ARN and the signed SNS message ID.
+Confirmation traffic and duplicate deliveries do not create new events.
+Notifications older than 24 hours, unsigned fields, historical replay, and
+FIFO topics are not supported. See [HTTPS notification format](https://docs.aws.amazon.com/sns/latest/dg/http-notification-json.html)
+and [subscription confirmation](https://docs.aws.amazon.com/sns/latest/dg/SendMessageToHttp.confirm.html).
+
 ## Features
 
 ### Topic Management

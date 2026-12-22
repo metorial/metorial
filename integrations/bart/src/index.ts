@@ -10,6 +10,7 @@ import {
   getSystemStatus,
   planTrip
 } from './tools';
+import { serviceAdvisories, serviceAdvisoryPublished } from './triggers';
 
 export let provider = Slate.create({
   spec,
@@ -23,5 +24,6 @@ export let provider = Slate.create({
     getSystemStatus,
     getSchedule
   ],
-  triggers: []
+  triggerGroups: [serviceAdvisories],
+  triggers: [serviceAdvisoryPublished]
 });

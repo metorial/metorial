@@ -9,6 +9,10 @@ Create, read, update, and delete WordPress posts and pages. Manage media library
 
 The connection itself identifies the site, so no separate site configuration is needed.
 
+## Events
+
+The **Post Published** trigger needs no post ID: it reports every post published on the connected site. Posts published with a backdated time more than a day old are not reported.
+
 ## Tools
 
 ### List Posts

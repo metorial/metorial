@@ -14,6 +14,7 @@ import {
   taskCreateSchema,
   taskDeleteSchema,
   taskListSchema,
+  taskOutcomeListSchema,
   taskRetentionSchema,
   taskStatusSchema
 } from './types';
@@ -160,9 +161,16 @@ export class Client {
     return this.read(taskCreateSchema, response.data);
   }
 
-  async getTaskStatus(taskId: string): Promise<TaskStatus> {
+  async getTaskOutcome(taskId: string): Promise<TaskStatus> {
+    if (taskId === '.' || taskId === '..') {
+      throw createApiServiceError('Enter a valid conversion task ID.');
+    }
     let response = await this.axios.get(`/tasks/${this.pathId(taskId, 'taskId')}`);
-    let status = this.read(taskStatusSchema, response.data, true);
+    return this.read(taskStatusSchema, response.data, true);
+  }
+
+  async getTaskStatus(taskId: string): Promise<TaskStatus> {
+    let status = await this.getTaskOutcome(taskId);
     if (status.status === 'SUCCESS' && !status.file_id) {
       throw createApiServiceError(
         'Conversion Tools reported success without a result file ID.'
@@ -174,6 +182,11 @@ export class Client {
   async listTasks(status?: string) {
     let response = await this.axios.get('/tasks', { params: { status } });
     return this.read(taskListSchema, response.data).data;
+  }
+
+  async listTaskOutcomes() {
+    let response = await this.axios.get('/tasks');
+    return this.read(taskOutcomeListSchema, response.data).data;
   }
 
   async updateTaskRetention(taskId: string, retentionMode: 'standard_24h' | 'ttl_15m') {

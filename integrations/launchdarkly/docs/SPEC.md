@@ -86,7 +86,7 @@ LaunchDarkly's webhooks allow you to build your own integrations that subscribe 
 - If LaunchDarkly receives a non-2xx response to a webhook POST, it will retry the delivery one time. Webhook delivery is not guaranteed. If you build an integration on webhooks, make sure it is tolerant of delivery failures.
 - Webhooks may not be delivered in chronological order. We recommend using the payload's "date" field as a timestamp to reorder webhooks as they are received.
 
-This integration does not register triggers. Use Query Audit Log to inspect change history.
+**Feature Flag Changed** uses a signed webhook that is created and removed automatically for flag changes in every project and environment of the account. The access token needs permission to create webhooks. LaunchDarkly retries a failed delivery once and does not guarantee delivery or order.
 
 ## Official API references
 

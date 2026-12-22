@@ -1,6 +1,7 @@
 {
   "name": "@metorial/campayn",
   "description": "Manage contact lists, add and update subscribers with detailed profile information, and unsubscribe contacts. List email campaigns or look up a campaign by its ID, and access campaign reports filtered by date range. Retrieve web sign-up forms for contact lists.",
+  "timeout": 300,
   "categories": ["crm-and-sales-tools", "email-and-messaging"],
   "skills": [
     "manage contact lists",

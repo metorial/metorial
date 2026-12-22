@@ -62,4 +62,8 @@ Pause or resume chasing for a single invoice, all invoices of a customer, or the
 
 ## Events
 
-No event subscriptions are implemented. Push updated records into Chaser and request organisation synchronisation when required.
+Enable `invoice_payments` with the connected organisation's Chaser API key and secret. The [OpenAPI definition](https://openapi.chaserhq.com/docs/json) documents `GET /v1/invoices` (filtered by `status` and `fully_paid_date`). It does not document a webhook.
+
+The supported event is `invoice_paid`. Example output: `{"organisationId":"org-1","invoiceId":"inv-42","invoiceNumber":"INV-42","customerExternalId":"customer-7","date":"2026-09-22T10:01:00Z","details":{"amountPaid":65,"currencyCode":"GBP"}}`. The optional `customerExternalId` identifies the customer in the source system; it is not a Chaser contact ID.
+
+Checks run every 15 minutes and require durable checkpoints. The first check establishes a baseline without emitting old events. Checks overlap by 24 hours to catch late records within that period and use stable per-invoice fingerprints to deduplicate. Partial payments and records backdated outside the window are not reported. Each check reads at most 2,500 matching invoices and leaves the checkpoint unchanged if it cannot read the full result.

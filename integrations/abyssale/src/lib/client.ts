@@ -77,6 +77,14 @@ export class AbyssaleClient {
     };
   }
 
+  async getSigningSecret(): Promise<string> {
+    let response = await this.axios.get('/signing-secret');
+    let secret = response.data?.secret;
+    if (typeof secret !== 'string' || !secret)
+      throw createApiServiceError('Abyssale did not return a webhook signing secret.');
+    return secret;
+  }
+
   async getWorkspace() {
     return (await this.axios.post<{ company?: string; version?: string }>('/auth')).data;
   }

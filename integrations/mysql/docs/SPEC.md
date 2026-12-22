@@ -81,6 +81,27 @@ MySQL offers the Binlog for efficiently and safely replicating data between diff
 
 ## Events
 
+### Row Appended
+
+Enable the event on a MySQL 8 connection with `SELECT` access to an existing
+unpartitioned InnoDB table. Select the table and its single-column `BIGINT`
+primary key in the connected database. Database, table, and column names
+must use letters, digits, or underscores and start with a letter or underscore.
+The trigger uses a [bounded primary-index read](https://dev.mysql.com/doc/refman/8.4/en/order-by-optimization.html)
+and returns new row IDs, not column contents.
+
+Example `row.appended` output:
+`{"database":"app","table":"events","keyColumn":"event_id","rowId":"18446744073709551601"}`.
+The event ID combines the server and selected table/key identity with the row ID.
+IDs are decimal strings, so large unsigned values are not rounded.
+
+Use only a table that already retains append-only rows and makes commits
+visible in increasing key order. [Auto-increment alone does not ensure this](https://dev.mysql.com/doc/refman/8.4/en/innodb-auto-increment-handling.html).
+Late commits behind the checkpoint are missed. The first poll skips existing
+rows; later 15-minute polls read up to 500 IDs. Outage recovery depends on rows
+remaining in the table. Updates, deletions, and table replacement are not
+supported; re-enable the event after moving to another server.
+
 MySQL does not natively support webhooks or HTTP-based event subscriptions. However, it provides a built-in mechanism for streaming data change events via the **Binary Log (binlog)** replication protocol, which serves as a purpose-built change data capture mechanism.
 
 ### Binary Log (Binlog) Replication Stream

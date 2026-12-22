@@ -81,7 +81,33 @@ Download uploaded files and attachments from submissions. Manage file uploads.
 
 ## Events
 
-JotForm supports webhooks that send HTTP POST notifications to a specified URL when certain events occur on a form.
+### Form Submission Created
+
+Enable the trigger and choose a form from the connected Jotform account. Use a
+read-access API key and the account's API region. No webhook setup is needed.
+The trigger emits `submission.created` for new submissions.
+
+```json
+{
+  "submissionId": "6246813579000012345",
+  "formId": "251234567890123",
+  "createdAt": "2026-01-14 08:36:06",
+  "status": "ACTIVE",
+  "answers": {
+    "4": { "text": "Session", "answer": "Morning" }
+  }
+}
+```
+
+The event ID and duplicate key combine the API region, account, form ID, and
+submission ID. `createdAt` is the timestamp from Jotform's API (EST).
+The first check establishes a baseline; subsequent checks run every 15
+minutes, with a two-minute settling delay. Answers and status reflect what
+Jotform returns at read time. Edits do not create new events. Submissions
+deleted or not visible before their check completes may be missed.
+
+See [Form Submissions](https://www.jotform.com/developers/api/form-submissions/)
+and [List Forms](https://www.jotform.com/developers/api/list-forms/).
 
 ### Form Submission
 

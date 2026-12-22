@@ -6,6 +6,10 @@ Connect with an API key from **Settings > API keys** and the store subdomain (th
 
 See the [API guide](docs/SPEC.md) for tool coverage and provider references.
 
+## Triggers
+
+Triggers cover order, product, customer and subscriber activity. Configure one signed webhook per event under Settings > Webhooks, each with its own signing secret entered during setup; enable the new hook structure for order events. The store must support signed webhooks.
+
 ## License
 
 This integration is licensed under the [FSL-1.1](https://github.com/metorial/metorial-platform/blob/dev/LICENSE).

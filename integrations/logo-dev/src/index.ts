@@ -9,6 +9,7 @@ import {
   lookupBrand,
   searchBrands
 } from './tools';
+import { brandEvents, brandIndexed, brandUpdated } from './triggers/brand-events';
 
 export let provider = Slate.create({
   spec,
@@ -21,5 +22,6 @@ export let provider = Slate.create({
     getFileUrl
   ],
   toolCategories,
-  triggers: []
+  triggerGroups: [brandEvents],
+  triggers: [brandUpdated, brandIndexed]
 });

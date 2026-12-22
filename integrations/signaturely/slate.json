@@ -1,6 +1,7 @@
 {
   "name": "@metorial/signaturely",
   "description": "Create electronic signature requests from existing templates, find documents and signer IDs, download document PDFs, send signing reminders, and inspect the connected account.",
+  "timeout": 750,
   "categories": ["document-processing", "legal-and-compliance"],
   "skills": [
     "send signature requests",

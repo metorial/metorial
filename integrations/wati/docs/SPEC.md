@@ -1,6 +1,4 @@
-The page content was cut off. Let me get more details on the authentication.Now I have enough information to write the specification.
-
-# Slates Specification for Wati
+# Wati API specification
 
 ## Overview
 
@@ -82,6 +80,61 @@ Send order detail messages, update order statuses, and retrieve order and paymen
 ### Webhook Management
 
 Create and configure webhooks programmatically via the API, specifying callback URLs and which events to subscribe to.
+
+## Inbound WhatsApp trigger
+
+Enable `message_received` on a connection using the Global
+(`https://live-mt-server.wati.io`) or EU (`https://eu-api.wati.io`) REST host. The
+workspace token needs `api` or the channel-read (`channelsv3:read` or
+`wati_integration:read`), `webhooks:read`, `webhooks:create`, and `webhooks:write`
+permissions. Eligible channels, trial limits, and workspace webhook quotas are
+enforced by Wati. Subscriptions are created and removed automatically for
+discovered WhatsApp numbers with explicit Wati channel IDs. If a number is
+removed first, cleanup can still remove a retained subscription by its ID after
+checking its callback URL. A missing subscription is confirmed with an
+unfiltered list of subscriptions visible to the workspace token, including
+disconnected accounts. Shared sandbox numbers, legacy/default-only WhatsApp
+setup, other channels, status events, and Astra voice are not included.
+
+The trigger handles Wati's `message` event with `owner: false`. Deliveries are
+authenticated using a dedicated verification token in the HTTPS callback URL,
+not the workspace API token. The channel ID is checked, or the configured
+business number when Wati sends a null channel ID. Wati may deliver out of
+order or repeat events. Deduplication uses the channel and Wati message IDs
+for 24 hours; this callback protocol does not sign a delivery timestamp.
+Disabling the callback does not replay missed messages.
+
+Example abbreviated output:
+
+```json
+{
+  "channelId": "65b761a8e46b7808776e19b6",
+  "conversationId": "68c8d56157578adb12ada249",
+  "messageId": "69282478274a880fe782b2d9",
+  "messageType": "text",
+  "createdAt": "2025-11-27T10:14:16.6268572Z",
+  "text": "hello",
+  "message": {
+    "eventType": "message",
+    "id": "69282478274a880fe782b2d9",
+    "conversationId": "68c8d56157578adb12ada249",
+    "created": "2025-11-27T10:14:16.6268572Z",
+    "owner": false,
+    "type": "text",
+    "text": "hello",
+    "channelPhoneNumber": "17435002445"
+  }
+}
+```
+
+See [webhook setup and migration](https://docs.wati.io/reference/webhook-migration-guide),
+[channel discovery](https://docs.wati.io/reference/channels_getchannels),
+[subscription creation](https://docs.wati.io/reference/createwebhooks),
+[subscription read](https://docs.wati.io/reference/getwebhook),
+[subscription listing](https://docs.wati.io/reference/listwebhooks),
+[subscription removal](https://docs.wati.io/reference/deletewebhook),
+[callback token setup](https://docs.wati.io/reference/vercel-chat-sdk), and the
+[inbound WhatsApp payload](https://docs.wati.io/reference/message-received).
 
 ## Events
 

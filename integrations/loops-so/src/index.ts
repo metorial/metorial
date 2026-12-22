@@ -13,8 +13,11 @@ import {
   sendTransactionalEmail,
   updateContact
 } from './tools';
+import { mailingListEvents, mailingListTriggers } from './triggers';
 export let provider = Slate.create({
   spec,
+  triggerGroups: [mailingListEvents],
+  triggers: mailingListTriggers,
   tools: [
     createContact,
     checkContactSuppression,
@@ -28,7 +31,6 @@ export let provider = Slate.create({
     listContactProperties,
     listTransactionalEmails
   ],
-  triggers: [],
   health: {
     publicCheck: createPublicHealthCheck({
       probes: [

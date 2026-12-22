@@ -2,7 +2,9 @@ import {
   buildApiServiceError,
   createApiServiceError,
   createAuthenticatedAxios,
+  getUpstreamErrorStatus,
   isApiErrorRecord,
+  parseWithServiceError,
   pickDefined
 } from 'slates';
 import { z } from 'zod';
@@ -71,6 +73,41 @@ let apiErrors: Record<string, string> = {
 
 let nullableString = (value: unknown) => (typeof value === 'string' ? value : null);
 let nullableBoolean = (value: unknown) => (typeof value === 'boolean' ? value : null);
+
+export const scheduleIdSchema = z.number().int().positive();
+export const runIdSchema = z.number().int().positive();
+export const maxScheduleRuns = 20;
+const scheduleSchema = z.object({
+  id: scheduleIdSchema,
+  name: z.string()
+});
+const scheduleListSchema = z.object({ schedules: z.array(scheduleSchema) });
+const count = z.number().int().nonnegative();
+export const scheduleRunCountsSchema = z.object({
+  total: count,
+  valid: count,
+  invalid: count,
+  risky: count,
+  unknown: count
+});
+export const scheduleRunCreditsSchema = z.object({ charged: count, needed: count.nullable() });
+export const scheduledForSchema = z.string().datetime({ offset: true });
+const scheduleRunSchema = z
+  .object({
+    id: runIdSchema,
+    scheduledFor: scheduledForSchema,
+    listId: z.number().int().positive().nullable(),
+    status: z.string().min(1),
+    counts: scheduleRunCountsSchema.nullable(),
+    credits: scheduleRunCreditsSchema
+  })
+  .refine(run => run.status !== 'completed' || (run.listId !== null && run.counts !== null));
+const scheduleRunsSchema = z.object({
+  runs: z
+    .array(scheduleRunSchema)
+    .max(maxScheduleRuns)
+    .refine(runs => new Set(runs.map(run => run.id)).size === runs.length)
+});
 
 export class Client {
   private http: ReturnType<typeof createAuthenticatedAxios>;
@@ -261,6 +298,50 @@ export class Client {
       );
     }
     return parsed.data;
+  }
+
+  private async readScheduleData(url: string) {
+    // Schedule listings can include a private webhook URL. Keep response bodies out of traces.
+    const response = await this.http
+      .get<ArrayBuffer>(url, {
+        responseType: 'arraybuffer',
+        timeout: 30000
+      })
+      .catch(error => {
+        throw createApiServiceError('EmailListVerify schedule request failed.', {
+          upstreamStatus: getUpstreamErrorStatus(error)
+        });
+      });
+    try {
+      return JSON.parse(
+        new TextDecoder('utf-8', { fatal: true }).decode(response.data)
+      ) as unknown;
+    } catch {
+      throw createApiServiceError('EmailListVerify returned invalid schedule JSON.');
+    }
+  }
+
+  async listSchedules() {
+    const body = await this.readScheduleData('/schedules');
+    return parseWithServiceError(
+      scheduleListSchema,
+      body,
+      'EmailListVerify returned an invalid schedule list.'
+    ).schedules;
+  }
+
+  async listScheduleRuns(id: number) {
+    const scheduleId = parseWithServiceError(
+      scheduleIdSchema,
+      id,
+      'Invalid EmailListVerify schedule ID.'
+    );
+    const body = await this.readScheduleData(`/schedules/${scheduleId}/runs`);
+    return parseWithServiceError(
+      scheduleRunsSchema,
+      body,
+      'EmailListVerify returned an invalid schedule run list.'
+    ).runs;
   }
 
   async getCredits() {

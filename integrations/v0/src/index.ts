@@ -30,6 +30,7 @@ import {
 } from './tools';
 import { currentTools } from './tools/current-chat';
 import { versionTools } from './tools/versions';
+import { chatCreated, chatEvents } from './triggers/chat-events';
 export let provider = Slate.create({
   spec,
   tools: [
@@ -62,5 +63,6 @@ export let provider = Slate.create({
     assignProjectToChatTool,
     getAccountInfoTool
   ],
-  triggers: []
+  triggerGroups: [chatEvents],
+  triggers: [chatCreated]
 });

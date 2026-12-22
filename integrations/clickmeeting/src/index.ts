@@ -26,6 +26,7 @@ import {
   updateConference,
   uploadFile
 } from './tools';
+import { registrationCreated, registrationEvents } from './triggers';
 
 export let provider = Slate.create({
   spec,
@@ -55,5 +56,6 @@ export let provider = Slate.create({
     listAccountRecordings,
     uploadFile
   ],
-  triggers: []
+  triggerGroups: [registrationEvents],
+  triggers: [registrationCreated]
 });

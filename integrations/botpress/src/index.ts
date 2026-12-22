@@ -21,6 +21,8 @@ import {
   manageUserTool,
   sendMessageTool
 } from './tools';
+import { botActivity, botActivityTriggers } from './triggers/bot-activity';
+
 export let provider = Slate.create({
   spec,
   tools: [
@@ -44,5 +46,6 @@ export let provider = Slate.create({
     listBotIssuesTool,
     listIntegrationsTool
   ],
-  triggers: []
+  triggerGroups: [botActivity],
+  triggers: botActivityTriggers
 });

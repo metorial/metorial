@@ -28,4 +28,12 @@ Contact search uses a zero-based page index. Its optional date range defaults fr
 - Create job messages and replies. An optional new-message subject is prepended to its message text.
 - Retrieve users, company settings, and lead history.
 
-This integration currently registers 25 tools and no event triggers. Scheduled reports, measurements, and webhook subscription management are not exposed as tools.
+This integration registers 25 tools. Scheduled reports, measurements, and webhook subscription management are not exposed as tools.
+
+## Events
+
+Enable **Job Changes** with a location API key that can list jobs. `job_created` uses `CreatedDate` and `job_updated` uses `ModifiedDate` in separate [Get Jobs](https://apidocs.acculynx.com/reference/getjobs) scans every 15 minutes. The first check starts tracking without replaying older records.
+
+Outputs include `jobId`, `change`, ISO timestamps `createdAt` and `updatedAt`, and available `jobName`, `jobNumber`, and `milestone` fields (for example `jobNumber: "JK-2964"`, `milestone: "Prospect"`). The event ID combines the job ID, change type, and corresponding timestamp and is used to suppress overlap duplicates.
+
+Events reflect the latest visible job version; they do not capture deletions or every intermediate edit. Each window reads at most one hour of backlog plus a 15-minute overlap. After 20 page requests or mid-scan throttling, the next poll resumes the same window and rechecks the previous boundary record. Because AccuLynx only offers date-level filtering and mutable record offsets, a moved boundary restarts that scan; sustained changes or unstable ordering of tied timestamps can delay progress. AccuLynx [documents webhook subscriptions](https://apidocs.acculynx.com/docs/webhooks-listener-documentation), but does not publish an inbound signature contract.

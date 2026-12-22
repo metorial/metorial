@@ -43,9 +43,12 @@ import {
   updateProduct,
   updateTicket
 } from './tools';
+import { salesmateRecordEvents, salesmateTriggers } from './triggers/records';
 
 export let provider = Slate.create({
   spec,
+  triggerGroups: [salesmateRecordEvents],
+  triggers: salesmateTriggers,
   tools: [
     createContact,
     getContact,
@@ -87,6 +90,5 @@ export let provider = Slate.create({
     getCurrentUser,
     getModuleId,
     listNotes
-  ],
-  triggers: []
+  ]
 });

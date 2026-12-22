@@ -7,9 +7,21 @@ import {
   getCurrentContext,
   requestAxios
 } from 'slates';
+import { z } from 'zod';
 import { type AuthMode, connection, type GhostAuth, siteUrl } from './connection';
 import { generateGhostJwt, validateAdminKey } from './jwt';
 import { invalid, malformed, object, one, resourceId, rows } from './schemas';
+
+const missingWebhook = z.object({
+  errors: z.tuple([
+    z.object({
+      type: z.literal('NotFoundError'),
+      message: z
+        .string()
+        .regex(/^(Webhook not found\.?|Resource not found error, cannot delete webhook\.)$/)
+    })
+  ])
+});
 export const segment = (id: string) => {
   if (!resourceId.safeParse(id).success) throw invalid('Provide an exact native ID or slug.');
   return encodeURIComponent(id);
@@ -118,7 +130,8 @@ export class GhostAdminClient {
       method: 'GET' | 'POST' | 'PUT' | 'DELETE',
       path: string,
       body?: unknown,
-      params?: Record<string, unknown>
+      params?: Record<string, unknown>,
+      confirmMissingWebhook = false
     ) => {
       if (
         isContent &&
@@ -157,7 +170,16 @@ export class GhostAdminClient {
       guardCredentials(body, secrets);
       const response = await requestAxios(
         `${method} request`,
-        () => client.request<unknown>({ method, url: path, data: body, params: query }),
+        () =>
+          client.request<unknown>({
+            method,
+            url: path,
+            data: body,
+            params: query,
+            ...(confirmMissingWebhook
+              ? { validateStatus: status => status === 204 || status === 404 }
+              : {})
+          }),
         error => {
           guardCredentials(getCurrentContext().getHttpTraces(), secrets);
           return adaptError(error, `${method} request`);
@@ -165,6 +187,16 @@ export class GhostAdminClient {
       );
       guardCredentials(response.data, secrets);
       guardCredentials(getCurrentContext().getHttpTraces(), secrets);
+      if (confirmMissingWebhook && response.status === 404) {
+        // The authenticated Ghost controller returns 403 for a hook owned by a
+        // different integration; the native, resource-specific 404 confirms absence.
+        if (
+          !/^v\d+\.\d+$/.test(String(response.headers['content-version'] ?? '')) ||
+          !missingWebhook.safeParse(response.data).success
+        )
+          throw invalid('Ghost did not confirm that the webhook is absent.');
+        return { ...response, data: {} as Record<string, any> };
+      }
       const expectedStatus = method === 'DELETE' ? 204 : method === 'POST' ? 201 : 200;
       if (response.status !== expectedStatus) throw malformed();
       if (method === 'DELETE') {
@@ -200,7 +232,8 @@ export class GhostAdminClient {
         request('POST', path, body, opts?.params),
       put: (path: string, body: unknown, opts?: { params?: Record<string, unknown> }) =>
         request('PUT', path, body, opts?.params),
-      delete: (path: string) => request('DELETE', path)
+      delete: (path: string, confirmMissingWebhook?: boolean) =>
+        request('DELETE', path, undefined, undefined, confirmMissingWebhook)
     };
   }
   // ─── Posts ──────────────────────────────────────────────────────
@@ -574,9 +607,9 @@ export class GhostAdminClient {
     return response.data;
   }
 
-  async deleteWebhook(webhookId: string) {
+  async deleteWebhook(webhookId: string, confirmMissing = false) {
     let client = await this.http();
-    await client.delete(`/webhooks/${segment(webhookId)}/`);
+    await client.delete(`/webhooks/${segment(webhookId)}/`, confirmMissing);
   }
 }
 export const getClient = (

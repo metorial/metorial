@@ -183,7 +183,9 @@ export class Client {
       requireRecord(data, 'API response').Response,
       'response data'
     );
-    if (!Array.isArray(response[key])) {
+    let empty = response[key] === undefined && (response.Pages as any)?.Total === 0;
+    let items: any = empty ? [] : response[key];
+    if (!Array.isArray(items)) {
       throw createApiServiceError(`SmugMug returned an invalid ${key} collection.`, {
         reason: 'invalid_response'
       });
@@ -200,12 +202,12 @@ export class Client {
         });
       }
     }
-    for (let item of response[key]) {
+    for (let item of items) {
       requireRecord(item, `${key} item`);
       for (let field of required) requireString(item[field], `${key}.${field}`);
     }
     return {
-      items: response[key],
+      items,
       pages: { total: pages.Total, start: pages.Start, count: pages.Count }
     };
   }

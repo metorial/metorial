@@ -2,7 +2,7 @@
 
 ## Overview
 
-Formsite is an online form and survey builder that allows users to create web forms for data collection, including order forms with payment processing. It provides a REST API (v2) for programmatic read-only access to form definitions and submission results, along with webhook support for real-time notifications.
+Formsite is an online form and survey builder that allows users to create web forms for data collection, including order forms with payment processing. Its REST API (v2) reads form definitions and submission results and manages webhooks.
 
 ## Authentication
 
@@ -62,11 +62,25 @@ Create, list, update, and delete webhooks for a specific form via the API. Webho
 
 ## Events
 
-Formsite supports webhooks that can be managed via the API.
+Enable `form_results` with a Professional account's existing API token, server,
+and user directory. The integration discovers forms and automatically maintains
+one HTTPS webhook per subscribed form target. The only event is
+`result_completed`, mapped as `result.completed`. For example:
 
-### Result Completed
+```json
+{"formDir":"form123","resultId":"123000","result":{"id":"123000","date_finish":"2019-06-01T17:13:50Z","items":[{"id":"100","position":0,"value":"text answer"}]}}
+```
 
-A webhook will post to its URL each time a form result is completed, using the same data format as Get Results. Currently, the only supported event type for webhooks is "result_completed".
+Each result in the [documented webhook payload](https://support.formsite.com/hc/en-us/articles/46181026038931-API#get-webhooks)
+keeps its answer data and metadata. IDs combine the server, account directory,
+form directory, and result ID. Repeated deliveries use the same ID; duplicate
+suppression is limited to 24 hours. Formsite echoes a unique per-hook handshake
+key in the payload. It does not document request signing, a replay timestamp,
+or a delivery retry guarantee. There is no backfill; a `410` removes the hook
+upstream. The API limits the entire account to 50 calls per minute and 10,000
+per day.
 
-- **Handshake key**: An optional shared secret string that is included in the webhook payload for verification purposes.
-- The webhook payload contains the full result data (submission answers, metadata) in the same format as the Results API response.
+Registration checks the form's webhook inventory before writing. If the
+callback URL is already in use, it leaves the existing webhook untouched.
+Formsite does not document conditional creation, so avoid configuring the
+same URL concurrently.

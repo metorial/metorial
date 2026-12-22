@@ -29,6 +29,16 @@ Mural descriptions cannot be updated through this public API. Workspace invitati
 
 Pagination uses provider `next` cursors, exposed as `nextToken`; reuse the same page limit when continuing. Search sends the query through the documented `q` parameter.
 
+## Mural events
+
+Enable `mural_created` or `mural_updated` and select a workspace. Use public Mural OAuth with `murals:read` to read canvases, `workspaces:read` to list workspace choices, and `identity:read` to identify the connected user. Only murals the user owns or belongs to are visible to the [workspace list endpoint](https://developers.mural.co/public/reference/getworkspacemurals). No provider subscription setup is needed.
+
+```json
+{"muralId":"workspace1234/1607726805633","workspaceId":"workspace1234","roomId":"1234","title":"Planning","createdOn":"2026-01-01T10:06:00.000Z","updatedOn":"2026-01-01T10:12:00.000Z"}
+```
+
+`mural.created` is keyed by mural ID; `mural.updated` adds the last modification time. The first run starts tracking without replaying older records. Polling runs every 15 minutes, leaves two minutes for provider visibility, and reads only the first 100 canvases per sort (newest creation and newest modification). Older canvases displaced by activity or outages may be missed. Multiple edits can appear as one update, and deletions or individual widget edits are not delivered. Persistent polling state is required.
+
 ## Verification limits
 
-The refresh is based on public provider documentation and a local package build. No authenticated provider calls, live E2E runs, evals, or trigger changes were performed. The existing `get_chat_history` tool is retained for compatibility; its endpoint is absent from the current public reference, so availability remains unverified.
+The existing `get_chat_history` tool is retained for compatibility; its endpoint is absent from the current public reference, so availability remains unverified.

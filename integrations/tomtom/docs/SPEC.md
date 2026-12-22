@@ -74,14 +74,10 @@ TomTom's Notifications API is intended to manage communication from Maps APIs to
 
 ## Events
 
-TomTom supports event-driven notifications through its **Notifications API** combined with the **Geofencing API**.
+Enable **Traffic Stats Jobs** (`traffic_stats_jobs`) to watch jobs in the account.
 
-### Geofence Transition Alerts
+Use a TomTom MOVE API key that has [Traffic Stats access](https://docs.tomtom.com/traffic-stats/documentation/product-information/introduction). The group uses [Search Jobs](https://docs.tomtom.com/traffic-stats/documentation/api/search-jobs) every 15 minutes. It does not create, confirm, or cancel jobs. `traffic_stats_job.completed` reports `DONE`; `traffic_stats_job.unsuccessful` reports `ERROR`, `REJECTED`, or `CANCELLED`. Example: `{ "jobId": "123", "jobType": "Route Analysis", "name": "London A501 weekdays", "state": "DONE", "createdAt": "2018-01-02T10:22:33Z", "completedAt": "2018-01-02T11:28:22Z" }`.
 
-When a driver enters or exits a geofence, it can trigger an alert, sending a notification to the assigned notification group. The Notifications API allows managing communications, sending out alerts via email or webhooks.
+Existing terminal jobs are ignored on activation. Events are identified by job ID and terminal state. Polling searches an overlapping window to allow for delayed indexing and can recover up to 24 hours after an interruption. If the UTC date-range query exceeds ten pages of 100 results, the poll fails instead of advancing the checkpoint.
 
-- Configure alerts on geofences to fire when tracked objects enter, exit, or dwell within a defined area.
-- Alerts are delivered to **contact groups** that can include webhook URLs and email addresses.
-- Current limits include 20 webhook addresses per Contact Group.
-- The application sends a POST request to a specified URL containing details of the event.
-- Webhooks include contextual data from the triggering service (e.g., object ID, fence ID, transition details).
+The [Notifications API](https://docs.tomtom.com/notifications-api/documentation/product-information/introduction), [Geofencing transitions](https://docs.tomtom.com/geofencing-api/documentation/transitions-service/transitions-service), and [Location History](https://docs.tomtom.com/location-history-api/documentation/product-information/introduction) are scheduled for decommissioning on January 31, 2027, without a recommended migration path. They are not event sources.

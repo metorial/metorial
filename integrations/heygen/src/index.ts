@@ -27,6 +27,7 @@ import {
   translateVideo,
   uploadAsset
 } from './tools';
+import { workspaceEvents, workspaceTriggers } from './triggers/workspace-events';
 
 export let provider = Slate.create({
   spec,
@@ -57,5 +58,6 @@ export let provider = Slate.create({
     getFileUrl,
     listTalkingPhotos
   ],
-  triggers: []
+  triggerGroups: [workspaceEvents],
+  triggers: workspaceTriggers
 });

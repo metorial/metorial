@@ -1,6 +1,6 @@
 Now let me check if Pinecone has OAuth support since the API spec references an `oauth_2025-04.oas.yaml` file:Now I have enough information to create the specification. Let me compile everything.
 
-# Slates Specification for Pinecone
+# Pinecone Specification
 
 ## Overview
 
@@ -93,4 +93,37 @@ Manage organizational resources programmatically, including projects, API keys, 
 
 ## Events
 
-The provider does not support events. Pinecone does not offer webhooks or purpose-built event subscription mechanisms through its API.
+Enable **Assistant File Operation Completed** or **Assistant File Operation
+Failed** with an `assistantName` from the connected project. A project API key
+must be able to [describe that assistant](https://docs.pinecone.io/reference/api/2026-04/assistant/describe_assistant)
+and read its [operation history](https://docs.pinecone.io/reference/api/2026-04/assistant/list_operations).
+Use a new callback if the assistant is deleted and recreated.
+
+The events (`assistant.file_operation.completed` and
+`assistant.file_operation.failed`) report terminal upload, upsert, metadata
+update, and delete operations. Each event ID and retry deduplication key
+identifies the assistant instance, operation ID and final status.
+
+```json
+{
+  "assistantName": "example-assistant",
+  "operationId": "op-5555-eeee-9999",
+  "operationType": "upload_file",
+  "fileId": "invalid-file",
+  "status": "Failed",
+  "createdAt": "2025-10-01T11:30:00.000Z",
+  "completedAt": "2025-10-01T11:32:00.000Z",
+  "errorMessage": "File processing failed: unsupported file format."
+}
+```
+
+The first successful check records a starting point without replaying prior
+operations. Checks run every 15 minutes and read at most five 100-row pages
+before resuming on the next check. A 30-minute overlap catches recently
+visible results without assuming a page order. An exceptionally large
+history reaching the 512-page scan limit reports an error without advancing;
+busy histories can also exceed the 4,000 remembered event IDs, relying on
+retry deduplication for repeat observations. Pinecone only retains finished
+operations for 30 days and does not guarantee a fixed snapshot across pages,
+so results may be missed after long outages or delays in listing. This does
+not cover vector record changes.

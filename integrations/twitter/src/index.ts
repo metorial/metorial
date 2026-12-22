@@ -19,6 +19,7 @@ import {
   sendDirectMessage,
   uploadMedia
 } from './tools';
+import { mentionsTimeline, newMention } from './triggers';
 export let provider = Slate.create({
   spec,
   tools: [
@@ -40,7 +41,8 @@ export let provider = Slate.create({
     manageReplyVisibility,
     uploadMedia
   ],
-  triggers: [],
+  triggerGroups: [mentionsTimeline],
+  triggers: [newMention],
   health: {
     publicCheck: createPublicHealthCheck({
       probes: [

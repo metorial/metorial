@@ -50,8 +50,7 @@ Access tokens expire after 1 week. To obtain long-lived access, request the `off
 - `workspaces:read` / `workspaces:write` — Read/manage workspaces
 - `offline` — Required to receive a refresh token
 
-**Base URL:** `https://api.typeform.com/`
-If the account is configured for the EU Data Center, use `https://api.eu.typeform.com` or `https://api.typeform.eu`.
+**Base URL:** `https://api.typeform.com` (US) or `https://api.eu.typeform.com` (legacy EU). Both accept the same OAuth tokens and personal access tokens. The new EU data center (`https://api.typeform.eu`, EU2) uses separate credentials and endpoints and is not supported.
 
 ## Features
 
@@ -99,19 +98,18 @@ Retrieve form-level and individual question-level insights for a given form.
 
 ## Events
 
-Typeform supports webhooks that can be configured per form.
+Enable **Form responses** to subscribe automatically to forms the connection can access, using `forms:read`, `webhooks:read`, and `webhooks:write` permissions. Partial events are enabled for forms with an active Partial Submit Point at subscription time. Recreate a form's subscription if you add its first Partial Submit Point later. Discovery checks up to 2,000 forms per scan.
+
+Subscription and cleanup use the form's [Responses Data Center](https://www.typeform.com/developers/get-started/responses-data-center/) (US or legacy EU), even if it differs from the connection's Forms API base URL.
 
 ### Form Response Submitted
 
-The primary webhook event is a new response submission. When a new submission comes in, a notification containing the response data is immediately sent to the configured destination URL. The webhook payload includes the full response data: form definition, answers, hidden fields, calculated scores, variables, and payment information (if applicable).
-
-- Webhooks are configured per form using a unique tag name.
-- Payloads can be signed with HMAC SHA256 using a shared secret for verification.
-- SSL certificate verification can be enabled or disabled.
-- Multiple webhooks can be attached to a single form.
+`response_submitted` listens for `form_response` when a respondent completes a form.
 
 ### Partial Response
 
-Webhooks can be triggered upon a full form submission or a partial response. The `form_response_partial` event type can be subscribed to when creating a webhook, enabling notifications when respondents partially complete a form without finishing it.
+`response_partially_submitted` listens for `form_response_partial` when a respondent reaches a Partial Submit Point, even if they later submit the form.
 
-- Event types are configured via the `event_types` object when creating/updating a webhook (e.g., `{"form_response_partial": true}`).
+Both events return `eventId`, `formId`, `responseId`, `formTitle`, available timestamps and response URL, `answers`, and the full `response` object. For example, a completed response may include `formId: "lT4Z3j"`, `responseId: "a3a12ec67a1365927098a606107fac15"`, and `submittedAt: "2018-01-18T18:17:02Z"`. The event ID is Typeform's `event_id`, distinct from the response ID shared across stages. Retries reuse the event ID. The signed request has no delivery timestamp, so an older submission timestamp does not make a retry invalid.
+
+See Typeform's [example payload](https://www.typeform.com/developers/webhooks/example-payload/), [form settings](https://www.typeform.com/developers/create/reference/retrieve-form/), [webhook settings](https://www.typeform.com/developers/webhooks/reference/create-or-update-webhook/), and [signature reference](https://www.typeform.com/developers/webhooks/secure-your-webhooks/).

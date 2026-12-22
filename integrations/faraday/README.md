@@ -18,6 +18,10 @@ Connect with an API key from the Faraday dashboard Settings page. `get_account` 
 
 [API reference](https://faraday.ai/docs/reference) · [Lookup API](https://faraday.ai/docs/features/lookup-api)
 
+## Events
+
+Get notified when a resource finishes updating or errors, and when the Pixel identifies a website visitor. Webhooks are set up automatically.
+
 ## License
 
 This integration is licensed under the [FSL-1.1](https://github.com/metorial/metorial-platform/blob/dev/LICENSE).

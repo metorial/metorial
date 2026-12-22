@@ -8,6 +8,8 @@ Payroll calculation and submission, contractor payment creation and cancellation
 
 Payroll requests return asynchronous acceptance, not a completed calculation or payment. Check `get_payroll` and review its processing status before taking another action. Contractor cancellation succeeds only after Gusto acknowledges it and the exact payment is no longer readable. Writes are never automatically retried.
 
+Enable Regular Payroll Processed on a company connection granted `payrolls:read` to hear when a regular payroll first appears as processed. The first check establishes a baseline. This is not a payment confirmation; see the [polling limits](docs/SPEC.md#payroll-events).
+
 Employment changes must return the requested employee, effective date and supplied settings before they are reported as scheduled. Older OAuth connections that lack their original redirect URI must reconnect before refreshing their token.
 
 Legacy tool keys and input types remain available. Unsupported payroll status filters and the undocumented `recurringChildSupport` field return actionable validation errors rather than silently changing meaning. Decimal strings remain exact; unsafe numeric monetary values are rejected. Form outputs contain metadata only.

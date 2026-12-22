@@ -39,6 +39,8 @@ import {
   updateTagTool,
   updateVersionTool
 } from './tools';
+import { issueEvents, issueTriggers } from './triggers/issues';
+
 export let provider = Slate.create({
   spec,
   tools: [
@@ -80,5 +82,6 @@ export let provider = Slate.create({
     listOrgMembersTool,
     listProjectMembersTool
   ],
-  triggers: []
+  triggerGroups: [issueEvents],
+  triggers: issueTriggers
 });

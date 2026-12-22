@@ -3,7 +3,7 @@ import { createAxios, SlateAuth, type SlateAuthWithOauth } from 'slates';
 import { z } from 'zod';
 import { datadogApiError, datadogServiceError } from './lib/errors';
 
-const siteSchema = z.enum([
+export const siteSchema = z.enum([
   'datadoghq.com',
   'us3.datadoghq.com',
   'us5.datadoghq.com',

@@ -43,7 +43,36 @@ Completed video/translation status tools provide downloadable media and subtitle
 
 ## Event handling
 
-This integration does not register video triggers. Poll the status tools for asynchronous results. Provider webhooks remain available outside this tool surface through [HeyGen's webhook API](https://developers.heygen.com/docs/webhooks).
+The `workspace_events` group creates a signed HTTPS subscription when a trigger
+is enabled on a connection using a HeyGen API key with `webhooks:write` (which
+also grants readback). OAuth connections do not register this group. Removing the
+last subscription removes its endpoint.
+
+If a create response is lost, the retry uses the same receive URL and
+[HeyGen's 24-hour idempotency window](https://www.heygen.com/docs/reference/create-webhook-endpoint.md)
+to recover the original signing secret, then checks that the endpoint still
+exists. Re-enabling after successful removal uses a new receive URL. After the
+idempotency window, an existing URL can return a conflict and its secret cannot
+be recovered from the endpoint list. If this happens, check the exact endpoint
+in HeyGen before removing it and retrying.
+
+The trigger keys are formed from the supported event families: `avatar_video`,
+`avatar_video_gif`, `avatar_video_caption`, `video_translate`, `video_agent`,
+`personalized_video`, `instant_avatar`, `photo_avatar_generation`,
+`photo_avatar_train`, `photo_avatar_add_motion`, `proofread_creation`,
+`live_avatar`, `hyperframes_video`, `ai_clipping`, `filler_word_removal`,
+`batch`, `video_generation`, `video_delivery`, and `podcast`, each with the
+`_event` suffix. For example, `avatar_video_event` can emit
+`{"eventId":"4b1f0c9e2a7d4e3f8c6b5a4d3e2f1a0b","eventType":"avatar_video.success","resourceId":"video-123","eventData":{"video_id":"video-123"}}`.
+
+The stable HeyGen event ID is used for deduplication. Delivery is at least once
+and may arrive out of order. HeyGen retries for about 35 seconds and allows
+manual resend for 30 days; a resend beyond the 24-hour deduplication window may
+emit again. HeyGen does not send a signed timestamp. Download URLs can expire;
+use the corresponding status tool to fetch current links. Unsigned per-request
+callbacks are not used. See the [event catalog](https://www.heygen.com/docs/webhook-events),
+[endpoint lifecycle and verification](https://www.heygen.com/docs/webhooks), and
+[delivery details](https://www.heygen.com/docs/webhook-retries).
 
 ## Deliberate boundaries
 

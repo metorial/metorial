@@ -38,6 +38,7 @@ import {
   uploadVersion,
   uploadWorkerModule
 } from './tools';
+import { workerDeploymentCreated, workerDeployments } from './triggers';
 export let provider = Slate.create({
   spec,
   tools: [
@@ -78,7 +79,8 @@ export let provider = Slate.create({
     queryTelemetry,
     listTelemetryKeys
   ],
-  triggers: [],
+  triggerGroups: [workerDeployments],
+  triggers: [workerDeploymentCreated],
   health: {
     publicCheck: createPublicHealthCheck({
       probes: [

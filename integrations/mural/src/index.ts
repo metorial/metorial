@@ -39,6 +39,8 @@ import {
   updateTagTool,
   updateWidgetTool
 } from './tools';
+import { muralActivity, muralCreated, muralUpdated } from './triggers/mural-activity';
+
 export let provider = Slate.create({
   spec,
   tools: [
@@ -80,7 +82,8 @@ export let provider = Slate.create({
     managePrivateModeTool,
     getChatHistoryTool
   ],
-  triggers: [],
+  triggerGroups: [muralActivity],
+  triggers: [muralCreated, muralUpdated],
   health: {
     publicCheck: createPublicHealthCheck({
       probes: [

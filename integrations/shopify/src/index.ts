@@ -24,6 +24,7 @@ import {
   updateCustomer,
   updateProduct
 } from './tools';
+import { orderCreated, orderEvents, productCreated, productEvents } from './triggers';
 export let provider = Slate.create({
   spec,
   tools: [
@@ -50,7 +51,8 @@ export let provider = Slate.create({
     managePages,
     manageMetafields
   ],
-  triggers: [],
+  triggerGroups: [productEvents, orderEvents],
+  triggers: [productCreated, orderCreated],
   health: {
     publicCheck: createPublicHealthCheck({
       probes: [

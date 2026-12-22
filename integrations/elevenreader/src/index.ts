@@ -26,6 +26,7 @@ import {
   speechToTextTool,
   textToSpeechTool
 } from './tools';
+import { dubbingEvents, dubbingFinished } from './triggers/dubbing';
 export let provider = Slate.create({
   spec,
   tools: [
@@ -54,5 +55,6 @@ export let provider = Slate.create({
     listPronunciationDictionariesTool
   ],
   toolCategories,
-  triggers: []
+  triggerGroups: [dubbingEvents],
+  triggers: [dubbingFinished]
 });

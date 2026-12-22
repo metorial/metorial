@@ -76,6 +76,23 @@ Update attributes of an existing SNS subscription. Configure filter policies, ra
 
 Update attributes and/or tags of an SNS topic. Set any combination of display name, delivery policy, access policy, encryption, tracing, FIFO throughput/archive settings, and tags.
 
+## Triggers
+
+Enable **SNS Topic Message Published** with a same-region AWS connection that
+can call `sns:ListTopics` and `sns:GetTopicAttributes`. Save the callback setup
+with one standard topic ARN and wait until it is active before creating the
+HTTPS subscription in SNS. Only one registration applies to each connection.
+Use the supplied URL, keep raw delivery off, and verify that SNS confirms
+the subscription. Delete that SNS subscription when you disable notifications.
+
+Setup is manual because [SNS sends its confirmation as soon as you subscribe](https://docs.aws.amazon.com/sns/latest/dg/SendMessageToHttp.prepare.html).
+The endpoint must already be active; returning a pending subscription ARN
+doesn't deliver or replace the confirmation token.
+
+Example: `{"topicArn":"arn:aws:sns:us-west-2:123456789012:MyTopic","messageId":"22b80b92-fdea-4c2c-8f9d-bdfb0c7bf324","message":"Hello world!","publishedAt":"2012-05-02T00:54:06.655Z"}`.
+The topic ARN and SNS message ID identify retries. FIFO topics, historical
+replay, and unsigned attributes aren't supported. See [HTTPS notifications](https://docs.aws.amazon.com/sns/latest/dg/http-notification-json.html).
+
 ## License
 
 This integration is licensed under the [FSL-1.1](https://github.com/metorial/metorial-platform/blob/dev/LICENSE).

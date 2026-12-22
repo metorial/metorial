@@ -70,6 +70,8 @@ Attach arbitrary key-value meta data to affiliates, customers, and conversions. 
 
 ## Events
 
+**Conversion Created** and **Affiliate Created** check for new records every 15 minutes. The first check only records what already exists. Each check reads at most 1,000 records.
+
 Tapfiliate offers a very flexible webhook system as part of its Triggers feature. Triggers let you perform actions when certain events happen in the platform, such as automating the approval of affiliates, commissions, or generation of payouts. Webhooks are configured in the Tapfiliate dashboard under Settings > Trigger emails & webhooks.
 
 ### Affiliate Events

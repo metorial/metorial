@@ -68,6 +68,37 @@ export class ShopifyClient {
 
   // ---- Products ----
 
+  async listProductsCreatedInWindow(filter: string) {
+    let response = await this.http.post('/graphql.json', {
+      query: `query CreatedProducts($filter: String!) {
+        shop { id myshopifyDomain }
+        products(first: 100, sortKey: ID, query: $filter) {
+          nodes { id title handle status createdAt }
+          pageInfo { hasNextPage }
+        }
+      }`,
+      variables: { filter }
+    });
+    return response.data as unknown;
+  }
+
+  async listOrdersCreatedInWindow(filter: string) {
+    let response = await this.http.post('/graphql.json', {
+      query: `query CreatedOrders($filter: String!) {
+        shop { id myshopifyDomain }
+        orders(first: 100, sortKey: ID, query: $filter) {
+          nodes {
+            id name createdAt test displayFinancialStatus displayFulfillmentStatus
+            currentTotalPriceSet { shopMoney { amount currencyCode } }
+          }
+          pageInfo { hasNextPage }
+        }
+      }`,
+      variables: { filter }
+    });
+    return response.data as unknown;
+  }
+
   async listProducts(params?: {
     limit?: number;
     sinceId?: string;

@@ -19,6 +19,8 @@ import {
   updateCredential,
   updateGroup
 } from './tools';
+import { credentialEvents, credentialTriggers } from './triggers/credential-events';
+
 export let provider = Slate.create({
   spec,
   tools: [
@@ -40,5 +42,6 @@ export let provider = Slate.create({
     listCredentialInteractions,
     createCredentialInteraction
   ],
-  triggers: []
+  triggerGroups: [credentialEvents],
+  triggers: credentialTriggers
 });

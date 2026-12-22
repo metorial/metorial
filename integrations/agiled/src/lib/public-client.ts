@@ -55,6 +55,31 @@ export class PublicClient {
     return response.data.data;
   }
 
+  async createWebhookSubscription(
+    body: { target_url: string; events: string[]; description: string },
+    idempotencyKey: string
+  ): Promise<unknown> {
+    let response = await this.axios.post('/webhook-subscriptions', body, {
+      headers: { 'Idempotency-Key': idempotencyKey }
+    });
+    return response.data?.data;
+  }
+
+  async listWebhookSubscriptions(): Promise<Record<string, unknown>[]> {
+    let response = await this.axios.get('/webhook-subscriptions');
+    let data: unknown = response.data?.data;
+    if (!Array.isArray(data) || !data.every(isApiErrorRecord)) {
+      throw createApiServiceError('Agiled returned an invalid webhook list.', {
+        reason: 'agiled_invalid_response'
+      });
+    }
+    return data;
+  }
+
+  async deleteWebhookSubscription(subscriptionId: string): Promise<void> {
+    await this.axios.delete(`/webhook-subscriptions/${encodeURIComponent(subscriptionId)}`);
+  }
+
   async list(
     resource: 'accounts' | 'time-entries',
     params: Record<string, string | number | undefined>

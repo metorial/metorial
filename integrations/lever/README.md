@@ -24,6 +24,12 @@ Interview actions require the opportunity and acting-user IDs. They do not creat
 
 File downloads use exact opportunity and file IDs. This integration does not upload files, submit applications, edit feedback forms, configure webhooks, manage approval chains, or expose payroll, EEO, diversity surveys or audit administration. EU data-center redirects and deployed file delivery have not been verified; authenticated HTTP redirects are rejected.
 
-See the [supported API contracts](docs/SPEC.md), [Lever API documentation](https://hire.lever.co/developer/documentation) and [OAuth guide](https://hire.lever.co/developer/oauth).
+Enable `opportunity_created` callbacks on a connection that can list
+opportunities. The callback polls the connected account about every 15
+minutes, does not backfill, and reports the opportunity and contact IDs
+with the current stage. Confidential opportunities and records deleted
+before the poll are not captured.
+
+See the [supported API contracts](docs/SPEC.md), [Lever opportunity list](https://hire.lever.co/developer/documentation#list-all-opportunities) and [OAuth guide](https://hire.lever.co/developer/oauth).
 
 This integration is licensed under the [FSL-1.1](https://github.com/metorial/metorial-platform/blob/dev/LICENSE).

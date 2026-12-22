@@ -37,6 +37,12 @@ import {
   updateRepositoryVisibilityTool,
   uploadFileTool
 } from './tools';
+import {
+  discussionChanged,
+  discussionCommentChanged,
+  hubEvents,
+  repositoryContentChanged
+} from './triggers/hub-events';
 export let provider = Slate.create({
   spec,
   tools: [
@@ -76,7 +82,8 @@ export let provider = Slate.create({
     runInferenceTool,
     getUserInfoTool
   ],
-  triggers: [],
+  triggerGroups: [hubEvents],
+  triggers: [repositoryContentChanged, discussionChanged, discussionCommentChanged],
   health: {
     publicCheck: createPublicHealthCheck({
       probes: [

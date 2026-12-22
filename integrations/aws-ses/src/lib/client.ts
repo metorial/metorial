@@ -1,5 +1,5 @@
-import { createAxios } from 'slates';
-import { awsSesApiError, requireAwsSesRegion } from './errors';
+import { createApiServiceError, createAxios } from 'slates';
+import { awsSesApiError, awsSesErrorMapping, requireAwsSesRegion } from './errors';
 import { signRequest } from './signing';
 
 export interface SesClientConfig {
@@ -54,6 +54,39 @@ export class SesClient {
     this.baseUrl = `https://email.${region}.amazonaws.com`;
   }
 
+  async getCallerAccountId(): Promise<string> {
+    // GetCallerIdentity needs no additional IAM grant.
+    // https://docs.aws.amazon.com/STS/latest/APIReference/API_GetCallerIdentity.html
+    const url = `https://sts.${this.config.region}.amazonaws.com/`;
+    const body = 'Action=GetCallerIdentity&Version=2011-06-15';
+    const headers = await signRequest({
+      ...this.config,
+      method: 'POST',
+      service: 'sts',
+      url,
+      body,
+      headers: { 'content-type': 'application/x-www-form-urlencoded' }
+    });
+    let data: unknown;
+    try {
+      ({ data } = await createAxios({
+        baseURL: url,
+        maxRedirects: 0,
+        errorMapping: awsSesErrorMapping
+      }).post('/', body, { headers }));
+    } catch (error) {
+      throw awsSesApiError(error, 'STS GetCallerIdentity');
+    }
+    const accountId =
+      typeof data === 'string'
+        ? /<GetCallerIdentityResult>[\s\S]*?<Account>(\d{12})<\/Account>[\s\S]*?<\/GetCallerIdentityResult>/.exec(
+            data
+          )?.[1]
+        : undefined;
+    if (!accountId) throw createApiServiceError('AWS STS did not return a caller account ID.');
+    return accountId;
+  }
+
   private async request<T = any>(
     method: string,
     path: string,
@@ -91,7 +124,7 @@ export class SesClient {
     });
 
     try {
-      let ax = createAxios({ baseURL: this.baseUrl });
+      let ax = createAxios({ baseURL: this.baseUrl, errorMapping: awsSesErrorMapping });
       let response = await ax.request({
         method,
         url: requestPath,

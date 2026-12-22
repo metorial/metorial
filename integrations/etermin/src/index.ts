@@ -25,6 +25,13 @@ import {
   updateContact,
   updateService
 } from './tools';
+import {
+  appointmentCreated,
+  appointmentDeleted,
+  appointmentEvents,
+  appointmentModified
+} from './triggers/appointment-events';
+
 export let provider = Slate.create({
   spec,
   tools: [
@@ -52,5 +59,6 @@ export let provider = Slate.create({
     listVouchers,
     getCompanyInfo
   ],
-  triggers: []
+  triggerGroups: [appointmentEvents],
+  triggers: [appointmentCreated, appointmentModified, appointmentDeleted]
 });

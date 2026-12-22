@@ -486,8 +486,10 @@ export class Client {
 
   // ---- Webhooks ----
 
-  async listWebhooks() {
-    let response = await this.http.get('/account/web_hooks');
+  async listWebhooks(page = 1) {
+    let response = await this.http.get('/account/web_hooks', {
+      params: { page, per_page: 100 }
+    });
     return response.data;
   }
 

@@ -82,6 +82,14 @@ Return the Jenkins identity visible to the authenticated API token.
 
 Return controller, queue, node, and executor status from Jenkins HTTP APIs.
 
+## Events
+
+Enable `build_completed` and select a job's full name, such as `team/pipeline`.
+The connected API token needs Overall/Read and Job/Read. The job's 20 most
+recent builds are checked every 15 minutes; no plugin is required.
+See the [event output and polling limits](docs/SPEC.md#build-events) and the
+[Jenkins Remote Access API](https://www.jenkins.io/doc/book/using/remote-access-api/).
+
 ## License
 
 This integration is licensed under the [FSL-1.1](https://github.com/metorial/metorial-platform/blob/dev/LICENSE).

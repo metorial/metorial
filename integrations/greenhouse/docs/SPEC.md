@@ -10,4 +10,34 @@ Writes validate required v3 payloads and resource ownership. Candidate responses
 
 File discovery excludes signed download URLs from ordinary metadata. Downloads verify application ownership, then provide the provider file URL without forwarding OAuth credentials. Renewal refetches the same file ID and application binding after the documented seven-day URL lifetime.
 
-No triggers are registered. No recruiting administration, hiring, offer approval, interview scheduling, candidate merging, anonymization or onboarding capability is advertised.
+## Interview event callbacks
+
+The `interview_events` manual group maps Greenhouse's `interview_scheduled`
+action to `interview_scheduled_or_updated`. Scope the callback to the intended
+authorized connection's organization ID, client ID and token subject (if
+present), shown by `get_current_context`. Save setup before a Greenhouse
+operator with **Manage and configure webhooks** creates and tests the webhook
+in Dev Center. Delete it there when no longer needed. The
+[Harvest webhook API](https://harvestdocs.greenhouse.io/reference/post_v3-webhooks)
+is partner-only and the integration does not request its management grants.
+
+The [Recruiting Webhooks reference](https://developers.greenhouse.io/webhooks.html#interview-scheduled-or-updated)
+documents the signed organization ID; it must match the registration and the
+connection. Matching also requires the connection's client ID and token
+subject to match the saved recipient. Signed setup pings acknowledge the saved
+endpoint without emitting events. An active webhook is not proof of delivery
+because rejected requests can still be acknowledged. Confirm that a test
+interview reaches the intended recipient. All-day interviews retain
+`allDayStartOn` and `allDayEndOn` as calendar dates, even when the timed fields
+are null. Example mapped output:
+
+```json
+{"organizationId":"123456","deliveryId":"example-delivery","interviewId":"31087450","applicationId":"71980812","startsAt":"2026-11-02T15:00:00.000Z","interview":{"id":31087450,"application_id":71980812,"starts_at":"2026-11-02T15:00:00.000Z"}}
+```
+
+The event ID is a digest of the signed body so changing the unsigned delivery
+header does not defeat deduplication. Greenhouse provides no signed delivery
+time, so identical payloads are deduplicated only within the callback's
+24-hour window. Greenhouse documents up to seven attempts over about 15 hours.
+Interviewer-only changes and interview cancellation or deletion are not covered
+by the scheduled-or-updated event.

@@ -18,6 +18,10 @@ Legacy user timezone, existing-user email changes, team description, interview t
 - [Official machine-readable Swagger reference](https://www.hackerrank.com/apidoc)
 - [API overview and token setup](https://support.hackerrank.com/articles/2067417637-api-overview)
 
+## Events
+
+Triggers for completed candidate tests and ended interviews, checked every 15 minutes.
+
 ## License
 
 This integration is licensed under the [FSL-1.1](https://github.com/metorial/metorial-platform/blob/dev/LICENSE).

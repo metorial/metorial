@@ -1,4 +1,53 @@
-# Slates Specification for Customer.io
+# Customer.io Specification
+
+## Email Delivery Trigger
+
+1. Start receiver setup for **Email Sent or Delivered** (`email_delivery`) and
+   copy its HTTPS URL. Do not link the callback connection yet.
+2. [Create a reporting webhook](https://docs.customer.io/integrations/api/app/createwebhook/)
+   with that exact URL, `disabled: true`, `with_content: false`, and events
+   `email_sent` and `email_delivered`. Use
+   [List reporting webhooks](https://docs.customer.io/integrations/api/app/listwebhooks/)
+   with the workspace App API credentials and region you will link to verify the URL and ID.
+3. In **Integrations → Reporting Webhooks**, copy that webhook's individual
+   signing key. Finish receiver setup with the ID, key, and region. Link
+   the callback connection only after the provider webhook and receiver setup are saved.
+4. Once the callback connection is active, enable the reporting webhook and
+   generate a fresh email event. Confirm that the trigger receives it; an HTTP
+   acknowledgment does not prove that the event reached a callback.
+
+Each connection uses one receiver per trigger group. Link only the matching
+workspace and receiver; multiple receivers do not combine deliveries. If
+the connection was linked too early, or the webhook was replaced or its URL
+changed, verify the exact URL and ID in Customer.io, update the receiver setup,
+then unlink and relink the callback connection before testing a new event.
+Relinking refreshes the saved webhook match. A list containing only unrelated
+webhooks cannot confirm that this receiver is linked correctly.
+
+[Customer.io allows four seconds for a 2xx response](https://docs.customer.io/integrations/data-out/connections/webhooks/#send-rate-timeouts-and-failures).
+Use a receiver deployment that can acknowledge requests within that deadline;
+its own longer timeout does not extend Customer.io's deadline.
+
+Example output:
+
+```json
+{
+  "eventId": "01ASDG7S9P6MAZPTJ78JND9GDC",
+  "deliveryId": "SA13dk35ja7s8d9kja3s2dASdasd==",
+  "metric": "delivered",
+  "timestamp": 1234567890,
+  "campaignId": 1424,
+  "actionId": 12042,
+  "identifiers": { "id": "0200102" },
+  "recipient": "test@example.com"
+}
+```
+
+Retries reuse the provider event ID within the reporting webhook. Sent and
+delivered are separate events even when they have the same delivery ID.
+Delivery is subject to Customer.io's retry schedule and retention: there is no
+historical replay, and the request signature must be within five minutes of
+receipt. Remove the reporting webhook in Customer.io when you no longer need it.
 
 ## Overview
 

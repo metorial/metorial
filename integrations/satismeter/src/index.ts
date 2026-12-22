@@ -14,6 +14,7 @@ import {
   updateUnsubscribesTool,
   upsertUserTool
 } from './tools';
+import { responseEvents, responseRecorded } from './triggers/responses';
 export let provider = Slate.create({
   spec,
   tools: [
@@ -30,5 +31,6 @@ export let provider = Slate.create({
     getUnsubscribesTool,
     updateUnsubscribesTool
   ],
-  triggers: []
+  triggerGroups: [responseEvents],
+  triggers: [responseRecorded]
 });

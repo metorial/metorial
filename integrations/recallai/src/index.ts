@@ -21,6 +21,8 @@ import {
   sendChatMessageTool,
   updateBotTool
 } from './tools';
+import { botStatus, botStatusTriggers } from './triggers/bot-status';
+
 export let provider = Slate.create({
   spec,
   tools: [
@@ -44,5 +46,6 @@ export let provider = Slate.create({
     downloadRecordingTool,
     getFileUrl
   ],
-  triggers: []
+  triggerGroups: [botStatus],
+  triggers: botStatusTriggers
 });

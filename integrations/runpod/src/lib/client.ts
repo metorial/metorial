@@ -324,6 +324,31 @@ export class RunPodClient {
     );
   }
 
+  async listPodEventPage(cursor?: string): Promise<unknown> {
+    return this.request('get', '/pods', undefined, {
+      cursor,
+      limit: 500,
+      includeClusterPods: true
+    });
+  }
+
+  async listQueuedPodEventPage(cursor?: string): Promise<unknown> {
+    return this.request('get', '/queued-pods', undefined, { cursor, limit: 500 });
+  }
+
+  async listAuditEventPage(
+    startTime: string,
+    endTime: string,
+    cursor?: string
+  ): Promise<unknown> {
+    return this.request('get', '/audit-logs', undefined, {
+      startTime,
+      endTime,
+      cursor,
+      limit: 200
+    });
+  }
+
   async getPod(
     podId: string,
     _params?: {

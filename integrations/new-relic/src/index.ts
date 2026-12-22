@@ -12,6 +12,7 @@ import {
   runNrqlQuery,
   searchEntities
 } from './tools';
+import { issueActivated, issueClosed, issueEvents } from './triggers/issue-events';
 export let provider = Slate.create({
   spec,
   tools: [
@@ -26,7 +27,8 @@ export let provider = Slate.create({
     manageEntityTags,
     ingestData
   ],
-  triggers: [],
+  triggerGroups: [issueEvents],
+  triggers: [issueActivated, issueClosed],
   health: {
     publicCheck: createPublicHealthCheck({
       probes: [

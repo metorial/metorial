@@ -8,6 +8,10 @@ Call `list_apps` with an Organization API Key to discover App IDs, then pass `ap
 
 Exports can take time to generate; their download URLs may return 404 until ready. They expire after three days. Reopening an expired downloadable export requests current data with the original filters.
 
+## Triggers
+
+Message Opened or Clicked and Message Failed or Unsubscribed through OneSignal Event Streams (a paid-plan add-on may apply). Setup gives the URL, authorization header, and JSON body to paste; OneSignal does not guarantee delivery order.
+
 ## License
 
 This integration is licensed under the [FSL-1.1](https://github.com/metorial/metorial-platform/blob/dev/LICENSE).

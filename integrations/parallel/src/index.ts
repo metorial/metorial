@@ -16,6 +16,14 @@ import {
   manageMonitor,
   webSearch
 } from './tools';
+import {
+  monitorEventDetected,
+  monitorEvents,
+  monitorExecutionCompleted,
+  monitorExecutionFailed
+} from './triggers/monitor-events';
+import { taskGroupEvents, taskGroupRunFinished } from './triggers/task-group-events';
+
 export let provider = Slate.create({
   spec,
   tools: [
@@ -34,5 +42,11 @@ export let provider = Slate.create({
     extendFindall,
     getFindallSchema
   ],
-  triggers: []
+  triggerGroups: [monitorEvents, taskGroupEvents],
+  triggers: [
+    monitorEventDetected,
+    monitorExecutionCompleted,
+    monitorExecutionFailed,
+    taskGroupRunFinished
+  ]
 });

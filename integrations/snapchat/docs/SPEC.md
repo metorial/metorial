@@ -102,6 +102,21 @@ Read and update existing Snap Pixels for tracking website events. Pixel creation
 
 ## Events
 
-The official Snapchat Ads API does not appear to have native webhook functionality. The search results do not contain any direct information about webhooks specifically for the Snapchat Ads API.
+Enable **Snapchat Lead Submitted** using an Organization Admin’s OAuth
+connection with `snapchat-marketing-api`. Eligible lead forms under the admin’s
+ad accounts are discovered automatically and registered for future submissions.
+Snapchat allows one webhook per form: a form with a webhook pointing somewhere
+else cannot be registered. Large account sets may exceed the discovery budget.
 
-The provider does not support webhooks or built-in event subscriptions. The Conversions API is designed for _sending_ events to Snapchat (not receiving them). There is no purpose-built polling mechanism for receiving real-time notifications about campaign changes, lead submissions, or other platform activity.
+`lead.submitted` returns the lead ID, account, form, campaign, ad and ad squad
+IDs, submission time, optional lead preference, and the answers present on
+the form. For example:
+`{"leadId":"6ed7a5e5-d6db-4aa4-b141-e0def7bce05c","formId":"21d3409e-8ae4-4417-9a89-9208f6c17bea","submittedAt":"2024-05-18T00:36:03.718Z","answers":{"first_name":"John"}}`.
+The event ID is the lead ID; delivery is deduplicated by ad account, form, and
+lead ID. Production deliveries must be signed by Snap and identify the
+registered account and form. The signed request time must be within five
+minutes. Existing submissions are not reported. Snap’s
+[test payload](https://developers.snap.com/marketing-api/Ads-API/lead-generation-ads#dummy-data-sent-with-test-event)
+uses fixed dummy IDs and an ISO submission timestamp. Signed test deliveries
+receive HTTP 200 without creating a lead event. See
+[Lead Generation Ads](https://developers.snap.com/marketing-api/Ads-API/lead-generation-ads#webhook-integrations).

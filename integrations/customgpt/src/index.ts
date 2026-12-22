@@ -21,6 +21,15 @@ import {
   sendMessage,
   updateAgent
 } from './tools';
+import {
+  conversationEvents,
+  conversationStarted,
+  leadCaptured,
+  leadEvents,
+  messageEvents,
+  messageSent
+} from './triggers/agent-events';
+
 export let provider = Slate.create({
   spec,
   tools: [
@@ -44,5 +53,6 @@ export let provider = Slate.create({
     getCitation,
     getAccountInfo
   ],
-  triggers: []
+  triggerGroups: [conversationEvents, messageEvents, leadEvents],
+  triggers: [conversationStarted, messageSent, leadCaptured]
 });

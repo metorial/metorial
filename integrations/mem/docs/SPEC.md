@@ -17,4 +17,14 @@ Content bounds, UTC offsets, safe integers and exact UUID locators are validated
 
 Current documentation: [authentication](https://docs.mem.ai/api-reference/overview/authentication), [changelog](https://docs.mem.ai/api-reference/overview/changelog), [note updates](https://docs.mem.ai/api-reference/notes/update-note), [note paging](https://docs.mem.ai/api-reference/notes/list-notes), [search snapshots](https://docs.mem.ai/api-reference/notes/search-notes), [collection move](https://docs.mem.ai/api-reference/collections/move-note), [Mem It](https://docs.mem.ai/api-reference/mem-it/mem-it), and [rate limits](https://docs.mem.ai/api-reference/overview/rate-limits).
 
-Historical 11 tool keys and their input/output fields remain compatible; three tools are additive. There are no triggers or file-output tools. Private live verification requires an independently pinned key and synthetic sentinel note, explicit record access, isolated synthetic writes, and positive ownership before cleanup. Offline fixtures prove wiring and refusal behavior, not provider acceptance, atomic isolation or quota reversal.
+Historical 11 tool keys and their input/output fields remain compatible; three tools are additive. There are no file-output tools. Private live verification requires an independently pinned key and synthetic sentinel note, explicit record access, isolated synthetic writes, and positive ownership before cleanup. Offline fixtures prove wiring and refusal behavior, not provider acceptance, atomic isolation or quota reversal.
+
+## Note changes
+
+The `notes` / `note_changed` trigger uses the public [List Notes API](https://docs.mem.ai/api-reference/notes/list-notes) and a [Mem API key](https://docs.mem.ai/api-reference/overview/authentication). The [public API index](https://docs.mem.ai/llms.txt) does not publish an event feed or webhook contract. The poll starts at activation and reads up to four pages of 100 each 15 minutes; it resumes any unfinished window with the same filters and cursor. The upper time bound is at least two minutes behind current time and a window spans at most one day.
+
+Deployment requires durable per-registration polling state for the time checkpoint and in-progress cursor. Do not enable the trigger on deployments that discard polling state: each poll would reset its starting time and emit nothing.
+
+Note ID and update timestamp identify the latest visible version. Rapid edits can coalesce; deleted/inaccessible notes, edits not yet visible when their time range closes, and intermediate versions are not recoverable. The poll shares Mem's [API request limits](https://docs.mem.ai/api-reference/overview/rate-limits) of 100 per minute and 4,000 per day.
+
+Example `note.changed` output: `{"noteId":"018f8d0d-5a3c-7afc-8321-2f6f6e0fefab","title":"Weekly Planning","collectionIds":["59508b41-8770-4855-aa37-302b1e09aee7"],"createdAt":"2025-05-01T10:05:45Z","updatedAt":"2025-05-04T14:20:11Z"}`

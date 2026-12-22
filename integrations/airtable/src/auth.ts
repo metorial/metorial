@@ -38,6 +38,7 @@ type AirtableAuthOutput = {
   token: string;
   refreshToken?: string;
   expiresAt?: string;
+  webhookClientId?: string;
 };
 
 type AirtableOAuthRefreshContext = {
@@ -81,7 +82,8 @@ export let auth = SlateAuth.create()
     z.object({
       token: z.string(),
       refreshToken: z.string().optional(),
-      expiresAt: z.string().optional()
+      expiresAt: z.string().optional(),
+      webhookClientId: z.string().optional()
     })
   )
   .addOauth({
@@ -201,7 +203,8 @@ export let auth = SlateAuth.create()
         output: {
           token: data.access_token,
           refreshToken: data.refresh_token,
-          expiresAt: tokenExpiresAt(data.expires_in)
+          expiresAt: tokenExpiresAt(data.expires_in),
+          webhookClientId: ctx.clientId
         }
       };
     },
@@ -241,7 +244,8 @@ export let auth = SlateAuth.create()
         output: {
           token: data.access_token,
           refreshToken: data.refresh_token || ctx.output.refreshToken,
-          expiresAt: tokenExpiresAt(data.expires_in)
+          expiresAt: tokenExpiresAt(data.expires_in),
+          webhookClientId: ctx.clientId
         }
       };
     },

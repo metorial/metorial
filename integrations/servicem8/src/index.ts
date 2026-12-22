@@ -21,6 +21,11 @@ import {
   updateClient,
   updateJob
 } from './tools';
+import {
+  accountEvents,
+  clientNameChanged,
+  jobStatusChanged
+} from './triggers/account-events-trigger-group';
 export let provider = Slate.create({
   spec,
   tools: [
@@ -44,5 +49,6 @@ export let provider = Slate.create({
     recordPayment,
     listJobActivities
   ],
-  triggers: []
+  triggerGroups: [accountEvents],
+  triggers: [jobStatusChanged, clientNameChanged]
 });

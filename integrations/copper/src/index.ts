@@ -47,8 +47,12 @@ import {
   updateProject,
   updateTask
 } from './tools';
+import { crmEvents, crmTriggers } from './triggers';
+
 export let provider = Slate.create({
   spec,
+  triggerGroups: [crmEvents],
+  triggers: crmTriggers,
   tools: [
     createPerson,
     getPerson,
@@ -96,7 +100,6 @@ export let provider = Slate.create({
     createRelatedItem,
     deleteRelatedItem
   ],
-  triggers: [],
   health: {
     publicCheck: createPublicHealthCheck({
       probes: [

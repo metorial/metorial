@@ -18,6 +18,7 @@ import {
   listZaps,
   testActionStep
 } from './tools';
+import { triggers, zapActivity } from './triggers';
 export let provider = Slate.create({
   spec,
   tools: [
@@ -38,5 +39,6 @@ export let provider = Slate.create({
     getZapRuns,
     createWorkflowStep
   ],
-  triggers: []
+  triggerGroups: [zapActivity],
+  triggers
 });

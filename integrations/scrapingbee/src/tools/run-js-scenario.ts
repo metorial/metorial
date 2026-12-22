@@ -76,4 +76,5 @@ export let runJsScenario = SlateTool.create(spec, {
       },
       message: `Executed ${ctx.input.instructions.length} instruction(s) on **${ctx.input.url}** and retrieved ${contentStr.length} characters of content.`
     };
-  });
+  })
+  .build();

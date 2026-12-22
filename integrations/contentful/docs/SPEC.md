@@ -10,4 +10,8 @@ Release.v1 creation translates the existing entity array into native `entities.i
 
 Download requires an exact asset ID and locale, verifies native space/asset CDN path binding, and delivers only a public processed original. Secure/embargoed assets require a separate delivery configuration. No fabricated expiry or file renewal is exposed. CMA user identity comes only from `/users/me`; Delivery/Preview keys do not imply a user identity.
 
-See the README for credential setup, OAuth callback compatibility, retained effects, and current official sources. Legacy webhook-only client methods were unused and removed; no replacement triggers were introduced.
+See the README for credential setup, OAuth callback compatibility, retained effects, and current official sources.
+
+`content_events` uses the [CMA webhook lifecycle](https://www.contentful.com/developers/docs/references/content-management-api/webhooks/) for one dedicated webhook per space and connection. The saved definition is confirmed by its exact ID, target space, URL, event topics and active flag. The receiver checks the per-hook secret header, saved webhook name and space. Example asset metadata: `{ "id": "<Contentful idempotency key>", "kind": "Asset", "action": "publish", "spaceId": "spaceId", "environmentId": "master", "resourceId": "assetId" }`; `payload` contains the provider entity. See [setup, event keys and delivery behavior](../README.md#content-events).
+
+If creation fails before its result is known, cleanup reads only the definition ID generated for that attempt with the same management credentials. It deletes only on an exact match for the ID, space, generated name and callback URL. The original error still applies. If the definition is not visible during that read or cleanup fails, check Contentful's webhook settings for a leftover definition. Later registration attempts use new IDs and do not search for or delete older hooks.

@@ -25,6 +25,7 @@ import {
   testWebhookTool,
   triggerJobRunTool
 } from './tools';
+import { jobRunEvents, triggers } from './triggers';
 export let provider = Slate.create({
   spec,
   tools: [
@@ -52,7 +53,8 @@ export let provider = Slate.create({
     testWebhookTool,
     manageWebhookTool
   ],
-  triggers: [],
+  triggerGroups: [jobRunEvents],
+  triggers,
   health: {
     publicCheck: createPublicHealthCheck({
       probes: [

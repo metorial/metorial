@@ -36,6 +36,7 @@ import {
   updateDeployment,
   updateModel
 } from './tools';
+import { predictionFinished, runEvents, trainingFinished } from './triggers/run-events';
 export let provider = Slate.create({
   spec,
   tools: [
@@ -74,7 +75,8 @@ export let provider = Slate.create({
     getWebhookSigningSecret,
     getAccount
   ],
-  triggers: [],
+  triggerGroups: [runEvents],
+  triggers: [predictionFinished, trainingFinished],
   health: {
     publicCheck: createPublicHealthCheck({
       probes: [

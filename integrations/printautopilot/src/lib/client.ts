@@ -83,12 +83,26 @@ export class Client {
     );
   }
 
-  async getPrintJobs() {
+  async getPrintJobs(options?: { omitResponseBodyFromTrace?: boolean }) {
     let response = await requestAxiosData(
       'list print jobs',
-      () => this.api.get('/print-jobs'),
+      () =>
+        this.api.get(
+          '/print-jobs',
+          options?.omitResponseBodyFromTrace ? { responseType: 'arraybuffer' } : undefined
+        ),
       mapApiError
     );
+    if (options?.omitResponseBodyFromTrace) {
+      // Axios tracing omits binary bodies; decode only after the trace has been recorded.
+      try {
+        response = JSON.parse(new TextDecoder('utf-8', { fatal: true }).decode(response));
+      } catch {
+        throw createApiServiceError('PrintAutopilot returned invalid print-job JSON.', {
+          reason: 'printautopilot_invalid_response'
+        });
+      }
+    }
     if (Array.isArray(response)) return response;
     if (isApiErrorRecord(response) && Array.isArray(response.data)) return response.data;
     throw createApiServiceError('PrintAutopilot returned an unexpected print-job list.', {

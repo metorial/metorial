@@ -10,6 +10,10 @@ Reminder tools remain available for existing reminder IDs and are marked depreca
 
 Contact creation can merge a duplicate person in the background. Supplied arrays replace existing values, and removing a group removes its custom field values. Notes containing user mentions can send notifications. Deletion is permanent; use controlled records when testing these operations. See [API behavior and tool coverage](docs/SPEC.md).
 
+## Events
+
+Enable Person Changed, Company Changed, or Deal Changed on a connection whose workspace API key can manage webhooks. Folk sends create, update and delete events without manual webhook setup. Deal Changed watches the exact `Deals` custom object type. See the [event contract](docs/SPEC.md#events) for key-rotation cleanup and the [Folk event reference](https://developer.folk.app/webhooks/events-and-payloads).
+
 ## License
 
 This integration is licensed under the [FSL-1.1](https://github.com/metorial/metorial-platform/blob/dev/LICENSE).

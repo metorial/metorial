@@ -19,10 +19,28 @@ Document submission uses a separate **queue API token**, supplied as `printQueue
 
 The existing tool keys and input field types remain available. The document submission API does not support batching PDFs. The published reference does not document pagination, queue discovery, identity, or full print-history retrieval. The `check-version` route is explicitly restricted to the provider's own client and is not exposed.
 
-## Sources and verification limits
+## Events
 
-- [Provider website](https://printautopilot.com/) links to the API reference and describes connection tokens, queue API tokens, and Windows/macOS clients.
-- [Provider-linked Postman API reference](https://documenter.getpostman.com/view/1334461/TW6wJonb).
-- [Public collection backing the reference](https://documenter.gw.postman.com/api/collections/1334461/TW6wJonb?segregateAuth=true&versionTag=latest).
+**Document Observed in Print Queue** uses the desktop connection token and
+checks the queue every 15 minutes. Its first successful snapshot, even if
+empty, establishes a baseline without emitting events. A later, newly
+observed document emits `document.queued`, for example with
+`queueId: 2`, `documentId: 3`, `printerId: 5`, `fileName: "test-document.pdf"`,
+and `paperSize: "A4"`. The event ID is `<queue ID>:<document ID>`; events do
+not include the PDF.
 
-The public collection was published in 2021 and remains linked from the current website. Documentation review and local build verification do not establish live API or physical-printing behavior.
+The API shows at most five waiting documents per queue. When credits run
+out, it returns an empty array without removing pending documents. An empty
+response leaves the saved checkpoint unchanged after baseline, even if
+credits are exhausted for more than seven days. When documents are visible
+again, their IDs take priority in the 5,000-entry checkpoint; absent IDs
+expire after seven days on a nonempty snapshot. A previously observed ID
+can be reported again if it was expired or dropped to fit that limit.
+Documents never seen while hidden can be reported when they become visible.
+Documents that come and go between checks can be missed; leaving the queue
+is not evidence that printing succeeded.
+
+## Sources
+
+- [PrintAutopilot API reference](https://printautopilot.com/docs/api)
+- [Current OpenAPI specification](https://printautopilot.com/docs/openapi.yaml)

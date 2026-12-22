@@ -8,6 +8,12 @@ Alert channels can notify external recipients. Active exclusions can discard log
 
 API reference: [Mezmo Log Analysis API](https://docs.mezmo.com/log-analysis-api). This integration does not expose telemetry pipeline or organization membership management.
 
+Enable `view_alerted` in `view_alerts` to receive [Mezmo webhook alerts](https://docs.mezmo.com/docs/webhook-alert-integration).
+Use a connection with view read access and follow setup for one Log Analysis
+view per receiver. Complete setup before saving or testing the URL in Mezmo,
+and choose the alert threshold and timing in that view. Remove the alert
+destination in Mezmo when you stop using it.
+
 ## License
 
 This integration is licensed under the [FSL-1.1](https://github.com/metorial/metorial-platform/blob/dev/LICENSE).

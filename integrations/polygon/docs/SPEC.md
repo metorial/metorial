@@ -70,6 +70,16 @@ construct the response, not necessarily returned bars.
 REST access does not implement WebSocket subscriptions, placing trades, or
 flat-file downloads. The provider's streaming APIs are separate capabilities.
 
+## Stock news events
+
+Enable `market_news` with a Massive API key that can read the [Stocks News API](https://massive.com/docs/rest/stocks/news). Leave the ticker blank for the whole feed or enter one case-sensitive ticker (for example `UBS`). `news_article_published` emits newly observed articles published after activation. Output includes the provider article ID, title, source link, UTC publication time, publisher, and related tickers:
+
+```json
+{"articleId":"8ec638777ca03b553ae516761c2a22ba2fdd2f37befae3ab6fdab74e9e5193eb","title":"Markets are underestimating Fed cuts: UBS","articleUrl":"https://uk.investing.com/news/stock-market-news/markets-are-underestimating-fed-cuts-ubs-3559968","publishedAt":"2024-06-24T18:33:53Z","publisher":"Investing.com","tickers":["UBS"]}
+```
+
+Polls run every 15 minutes; the provider describes the data as updated hourly. Large windows resume from a saved cursor. The poll overlaps publication times by six hours to find delayed items and catches up at most 48 hours after an outage; anything outside those windows can be missed. The provider article ID is the stable deduplication key. Durable polling state is required.
+
 ## Official references
 
 - [REST quickstart and authentication](https://massive.com/docs/rest/quickstart)

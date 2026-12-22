@@ -86,6 +86,14 @@ Manage organization settings, team members, roles, and sub-organizations. Segmen
 
 ## Events
 
+`build_events` automatically registers the `build_started` trigger for each discovered build profile. Use a Personal Access Key or API Key with build-profile read and notification management access (typically Owner or Manager). Discovery reads up to ten pages of 100 profiles; there is no manual webhook setup.
+
+The [documented Build Started payload](https://docs.appcircle.io/account/my-organization/notifications/webhooks) maps to `build.started`, for example `{"action":"Build|BuildStart","profileId":"7f17fdb4-46e7-40c3-a01d-1ef18de06890","taskId":"9e3c7dcd-d292-4144-9844-ca07df6a8924","deliveryId":"ee81f55b-fd14-4f95-9e1f-f5bce3ad29e4"}`. The delivery ID is the event and duplicate-suppression key. The output also includes the organization, timestamp, available build/commit/branch IDs, and links. The signed timestamp must be within ten minutes; the zero build ID in a start event is omitted in favor of the task ID. Notifications are registered and inspected through the [webhook API](https://api.appcircle.io/openapi/modules/webhook).
+
+Removing a subscription can delete its webhook even if the build profile is gone, provided the key can still read and delete the matching webhook. Appcircle's list API has no documented organization filter or scope marker, so a `404` does not confirm removal.
+
+The other event names below are Appcircle capabilities, not currently exposed as triggers: the public delivery example only specifies the wire action and item shape for Build Started.
+
 Appcircle will notify external services via webhooks when a certain event occurs. When the events you specified happen, it sends a POST request in JSON format to the URLs you provide. Multiple webhooks can be created for different events and build profiles.
 
 Webhooks are configured per organization under **My Organization > Notifications > Webhooks**. Each webhook can be scoped to specific event types and optionally to a specific profile. A shared secret can be set for HMAC-SHA256 payload verification via the `ac_signature` header.

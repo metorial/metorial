@@ -273,6 +273,16 @@ export class Client {
     return this.readItem(response.data, 'submission');
   }
 
+  async getFormSubmission(formId: string, submissionId: string): Promise<Submission> {
+    if (!/^[A-Za-z0-9_-]+$/.test(formId) || !/^[A-Za-z0-9_-]+$/.test(submissionId)) {
+      throw createApiServiceError('Provide a valid Paperform form and submission ID.');
+    }
+    let response = await this.axios.get(
+      `/forms/${encodeURIComponent(formId)}/submissions/${encodeURIComponent(submissionId)}`
+    );
+    return this.readItem(response.data, 'submission');
+  }
+
   async deleteSubmission(submissionId: string): Promise<void> {
     await this.axios.delete(`/submissions/${encodeURIComponent(submissionId)}`);
   }

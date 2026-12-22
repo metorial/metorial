@@ -33,6 +33,7 @@ import {
   syncContact,
   updateWebhook
 } from './tools';
+import { cardEvents, cardTriggers } from './triggers/events';
 export let provider = Slate.create({
   spec,
   tools: [
@@ -68,5 +69,6 @@ export let provider = Slate.create({
     sendInvitation,
     manageInvitation
   ],
-  triggers: []
+  triggerGroups: [cardEvents],
+  triggers: cardTriggers
 });

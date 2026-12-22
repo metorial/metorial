@@ -55,3 +55,7 @@ No tools here generate downloadable files. Rate limits, credits, endpoint availa
 - [Signal types](https://autobound-api.readme.io/reference/listsignaltypes)
 - [Account details](https://autobound-api.readme.io/reference/getaccount)
 - [Insights retirement announcement](https://autobound-api.readme.io/changelog/generate-insights-api-retires-move-to-the-signal-api)
+
+## Events
+
+The **Alert Signal Received** trigger checks the alerts of your Signal API workspace every 15 minutes and reports the signals of new sends. Create the alerts in Autobound first. It requires a Signal API key. Autobound only keeps the last 50 sends of an alert available. Workspaces with many alerts are covered over several checks.

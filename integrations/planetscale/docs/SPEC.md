@@ -75,6 +75,10 @@ Manage deploy requests, safe migrations, branch promotion, branch schema, and de
 
 ## Events
 
+Enable **Branch Ready** on a PlanetScale connection whose database administrator credentials can list databases and read/write webhooks. Use OAuth organization grants `read_databases` and `write_databases`, or service token grants `read_database` and `write_database`. An available webhook slot is required for each discovered database. PlanetScale allows five slots per database and may disable repeatedly failing endpoints.
+
+The trigger handles only [`branch.ready`](https://planetscale.com/docs/api/webhook-events#branch-ready). Example: `{"organization":"myorg","database":"example_database","databaseId":"34rbgzmvgb9m","branchId":"ecrmjy2f4a5o","branchName":"dev","readyAt":"2023-10-25T16:54:39.000Z"}`. Organization, immutable database ID, and immutable branch ID identify retries. There is no history replay; deliveries outside a 15-minute window are rejected. The following subsections describe PlanetScale's broader webhook catalog, not events exposed as triggers here.
+
 Webhooks in PlanetScale allow you to trigger an HTTP POST callback to a configured URL when specific events happen within your PlanetScale organization. Webhooks can be used to build integrations, such as notifications, and automate workflows.
 
 Webhooks are configured per database and deliver signed payloads (SHA-256 HMAC via `X-PlanetScale-Signature` header).

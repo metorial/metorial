@@ -87,11 +87,12 @@ export class CoinbaseClient {
 
   async listTransactions(
     accountId: string,
-    params?: { limit?: number; startingAfter?: string }
+    params?: { limit?: number; startingAfter?: string; order?: 'asc' | 'desc' }
   ): Promise<any> {
     let query: Record<string, string> = {};
     if (params?.limit) query.limit = String(params.limit);
     if (params?.startingAfter) query.starting_after = params.startingAfter;
+    if (params?.order) query.order = params.order;
     let qs = new URLSearchParams(query).toString();
     let url = qs
       ? `/accounts/${accountId}/transactions?${qs}`

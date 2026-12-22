@@ -20,6 +20,27 @@ Planyo uses **API Key** authentication. All API calls must include an `api_key` 
 
 The API key must be kept secret and should never be used in client-side code.
 
+## Reservation events
+
+Enable the relevant event on an API-key connection that can call `get_site_info`
+and `get_reservation_actions`. A metasite key needs the site's ID. The
+[action log](https://www.planyo.com/api.php?topic=get_reservation_actions) is read
+in the site's time zone about every 15 minutes; the
+[callback payload](https://www.planyo.com/faq.php?q=222) has no documented signature.
+
+Supported [action codes](https://www.planyo.com/api.php?istype=1&topic=EventType)
+are confirmation (1, 3), cancellation (2, 4, 5, 14), and modification (13, 18).
+For example, `reservation.modified` can return `reservationId: "123"`,
+`resourceId: "456"`, `siteId: "44"`, `actionCode: 13`,
+`localTime: "2026-12-21 12:50:30"`, and `timeZone: "Europe/Zurich"`.
+The log has no action ID. A keyed fingerprint distinguishes actions that
+differ only in their comment; comment text is not included in the event.
+Rows with identical fingerprints count as one action. Reconnecting with a
+different API key can change event IDs. The first check only records a starting
+point and reports nothing. Saved windows overlap for delayed visibility; the API exposes no
+paging for this log. A window over the integration's 10,000-row limit is
+not marked complete.
+
 ## Features
 
 ### Reservation Management

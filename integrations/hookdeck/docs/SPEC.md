@@ -105,7 +105,50 @@ Events can be viewed, inspected, filtered, sorted, and retried via the API. Cust
 
 ## Events
 
-Hookdeck supports webhook notifications that can be sent to a Hookdeck Source when specific events occur within your project.
+Enable **Gateway Event Created** to watch one Hookdeck Event Gateway project
+for `event.created` events. Use a project API key with `gateway.events.read`;
+project-wide webhook notifications do not have to be enabled or changed.
+
+```json
+{
+  "eventId": "evt_EKbUbpGzNMIdfqnXzA",
+  "projectId": "tm_lbhzBKgFOUnB",
+  "connectionId": "web_FMKlTwAoGFRu",
+  "sourceId": "src_qa5626p6y5o79b",
+  "destinationId": "des_TU9ioCk5EHUU",
+  "requestId": "req_fpSzYE7G0Op42UkKvFOB",
+  "status": "SUCCESSFUL",
+  "createdAt": "2026-01-14T13:36:06.415Z"
+}
+```
+
+The event ID and duplicate key are `projectId:eventId`. The first poll sets a
+baseline. The trigger checks every 15 minutes with a two-minute settling
+delay, resuming unfinished cursor pages. A request can produce more than one
+event on different connections. `status` is the state at read time, not a
+transition. The trigger does not include request bodies or report retries or
+ignored requests. Events no longer within
+[plan retention](https://hookdeck.com/docs/hookdeck-basics#data-retention) and
+those indexed after their window closes can be missed.
+
+See [Hookdeck event retrieval](https://hookdeck.com/docs/api#retrieve-events)
+and [API key scopes](https://hookdeck.com/docs/platform/api-keys).
+
+#### API version and upgrade
+
+The trigger uses the dated `2026-09-01` Events API for both polling and
+project lookup. Hookdeck supports dated versions for up to one year;
+`2025-07-01` is outside that window. Existing triggers upgrade automatically
+without changing the connection: completed windows stay completed, and any
+unfinished window restarts without its old cursor. Previously reported events
+in that window keep their IDs and can repeat if the 24-hour deduplication
+window has passed.
+
+Existing tools still use the connection's saved API version (default
+`2025-07-01`). No tool setting needs to change to upgrade the trigger.
+Moving destination and connection tools to `2026-09-01` requires separate
+compatibility work: destination rate limits now use `config.delivery_policy`.
+See [Hookdeck's version and migration notes](https://hookdeck.com/docs/api#changelog).
 
 ### Issue Notifications
 

@@ -265,12 +265,16 @@ export class Client {
   async searchResponses(params?: {
     startDate?: string;
     endDate?: string;
+    modifiedStartDate?: string;
+    modifiedEndDate?: string;
     page?: number;
     pageSize?: number;
   }): Promise<PaginatedResponse<SurveyResponse>> {
     let body = pickDefined({
       start_date: this.dateFilter(params?.startDate),
-      end_date: this.dateFilter(params?.endDate, true)
+      end_date: this.dateFilter(params?.endDate, true),
+      modified_start_date: this.dateFilter(params?.modifiedStartDate),
+      modified_end_date: this.dateFilter(params?.modifiedEndDate, true)
     });
 
     let response = await this.axios.post('/responses/search', body, {

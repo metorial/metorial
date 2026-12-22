@@ -164,7 +164,14 @@ export class ExperimentationClient {
   // Change History
   async listChangeHistory(
     projectId: number,
-    params?: { page?: number; per_page?: number; start_date?: string; end_date?: string }
+    params?: {
+      page?: number;
+      per_page?: number;
+      start_time?: string;
+      end_time?: string;
+      start_date?: string;
+      end_date?: string;
+    }
   ) {
     let response = await this.axios.get('/changes', {
       params: { project_id: projectId, ...params }

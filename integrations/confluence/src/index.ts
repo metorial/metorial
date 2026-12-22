@@ -35,6 +35,8 @@ import {
   updatePage,
   uploadAttachment
 } from './tools';
+import { pageEvents, pageTriggers } from './triggers/page-events';
+
 export let provider = Slate.create({
   spec,
   tools: [
@@ -72,7 +74,8 @@ export let provider = Slate.create({
     setPageProperty,
     deletePageProperty
   ],
-  triggers: [],
+  triggerGroups: [pageEvents],
+  triggers: pageTriggers,
   health: {
     publicCheck: createPublicHealthCheck({
       probes: [

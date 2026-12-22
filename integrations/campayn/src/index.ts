@@ -13,6 +13,7 @@ import {
   unsubscribeContact,
   updateContact
 } from './tools';
+import { contactCreated, contactEvents } from './triggers/contacts';
 export let provider = Slate.create({
   spec,
   tools: [
@@ -28,5 +29,6 @@ export let provider = Slate.create({
     listForms,
     getForm
   ],
-  triggers: []
+  triggerGroups: [contactEvents],
+  triggers: [contactCreated]
 });

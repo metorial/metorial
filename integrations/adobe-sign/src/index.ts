@@ -27,6 +27,7 @@ import {
   updateWebFormState,
   uploadDocument
 } from './tools';
+import { accountAgreements, accountAgreementTriggers } from './triggers/account-agreements';
 export let provider = Slate.create({
   spec,
   tools: [
@@ -56,5 +57,6 @@ export let provider = Slate.create({
     getUser,
     listUsers
   ].map(action => action.build()) as any,
-  triggers: []
+  triggerGroups: [accountAgreements],
+  triggers: accountAgreementTriggers
 });

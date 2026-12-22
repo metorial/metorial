@@ -27,6 +27,7 @@ import {
   updateMessage,
   uploadFile
 } from './tools';
+import { messageEvents, newMessage } from './triggers/messages';
 export let provider = Slate.create({
   spec,
   tools: [
@@ -56,5 +57,6 @@ export let provider = Slate.create({
     manageUserGroups,
     sendInvitation
   ],
-  triggers: []
+  triggerGroups: [messageEvents],
+  triggers: [newMessage]
 });

@@ -24,7 +24,7 @@ export let deleteTranscription = SlateTool.create(spec, {
     })
   )
   .handleInvocation(async ctx => {
-    let client = new Client({ token: ctx.auth.token });
+    let client = new Client(ctx.auth);
 
     ctx.info('Deleting transcription...');
     await client.deleteTranscription(ctx.input.transcriptionId);

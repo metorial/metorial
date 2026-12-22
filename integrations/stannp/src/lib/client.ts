@@ -18,7 +18,7 @@ let getBaseUrl = (region: Region): string => {
 export class Client {
   private axios: ReturnType<typeof createAuthenticatedAxios>;
 
-  constructor(config: { token: string; region: Region }) {
+  constructor(config: { token: string; region: Region; useKeyHeader?: boolean }) {
     if (typeof config.token !== 'string' || !config.token.trim()) {
       throw createApiServiceError('A Stannp API key is required. Reconnect with a valid key.');
     }
@@ -41,10 +41,9 @@ export class Client {
           }
         }),
       baseURL: getBaseUrl(config.region),
-      auth: {
-        username: config.token,
-        password: ''
-      }
+      ...(config.useKeyHeader
+        ? { authHeader: { name: 'Key', value: config.token }, maxRedirects: 0 }
+        : { auth: { username: config.token, password: '' } })
     });
     this.axios.interceptors.response.use(response => {
       if (isApiErrorRecord(response.data) && response.data.success === false) {

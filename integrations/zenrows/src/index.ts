@@ -11,6 +11,7 @@ import {
   scrapeZillow,
   searchGoogle
 } from './tools';
+import { batchRunEvents, batchRunFinished } from './triggers/batch-run-events';
 
 export let provider = Slate.create({
   spec,
@@ -25,5 +26,6 @@ export let provider = Slate.create({
     extractUrl,
     listExtractDomains
   ],
-  triggers: []
+  triggerGroups: [batchRunEvents],
+  triggers: [batchRunFinished]
 });

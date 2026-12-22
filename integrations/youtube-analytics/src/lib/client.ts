@@ -1,4 +1,5 @@
-import { createApiServiceError, createAxios } from 'slates';
+import { createApiServiceError, createAxios, parseWithServiceError } from 'slates';
+import { z } from 'zod';
 
 let analyticsAxios = createAxios({
   baseURL: 'https://youtubeanalytics.googleapis.com/v2',
@@ -7,6 +8,11 @@ let analyticsAxios = createAxios({
 
 let reportingAxios = createAxios({
   baseURL: 'https://youtubereporting.googleapis.com/v1',
+  allowAbsoluteUrls: false
+});
+
+const channelAxios = createAxios({
+  baseURL: 'https://www.googleapis.com/youtube/v3',
   allowAbsoluteUrls: false
 });
 
@@ -129,6 +135,21 @@ export class YouTubeAnalyticsClient {
 
   private authHeaders() {
     return { Authorization: `Bearer ${this.token}` };
+  }
+
+  async getOwnChannelId(): Promise<string> {
+    const response = await channelAxios.get('/channels', {
+      params: { part: 'id', mine: true },
+      headers: this.authHeaders()
+    });
+    const channel = parseWithServiceError(
+      z.object({
+        items: z.tuple([z.object({ id: z.string().regex(/^UC[A-Za-z0-9_-]{22}$/) })])
+      }),
+      response.data,
+      'Connect to a single YouTube channel before watching reports.'
+    );
+    return channel.items[0].id;
   }
 
   // --- YouTube Analytics API ---

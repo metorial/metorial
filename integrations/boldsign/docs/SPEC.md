@@ -93,36 +93,33 @@ Create organization-level custom form fields that can be reused across documents
 
 Track every action taken on a document with a detailed, tamper-proof audit log for full transparency. Audit trails can be downloaded separately or combined with the signed document.
 
-## Events
+## Document events
 
-BoldSign supports webhooks for real-time event notifications. BoldSign supports two types of webhooks: App-Level and Account-Level. App-Level Webhooks trigger events for documents sent using a specific OAuth application. They are tied directly to the OAuth app, ensuring precise event tracking for that application. Account-Level Webhooks trigger events for all documents across the account (web app and API). You can subscribe to individual events or all events. Webhook payloads are signed with HMAC-SHA256 for verification.
+Enable `document_completed`, `document_declined`, `document_revoked`, or
+`document_expired` with a US or EU connection that can list documents. This
+uses the authenticated [My Documents list](https://developers.boldsign.com/documents/list-documents/).
+BoldSign's [webhook setup](https://developers.boldsign.com/webhooks/setting-webhook)
+requires URL verification before it exposes the endpoint's signing secret, so
+no webhook setup is required for these events.
 
-Optionally, you can enable "Listen to Team user's events" to receive notifications for events triggered by team members.
+The first poll establishes a baseline. Subsequent 15-minute polls look back
+up to 24 hours for activity since activation, scanning at most 20 pages of 100
+documents without advancing an incomplete scan. A saved checkpoint is required.
+`activityAt` is the latest document activity timestamp, not necessarily the
+time of the status transition. These events observe current status, so they
+cannot recover intermediate changes, deleted documents, or activity outside
+the lookback. The event ID combines region, document ID, and status; repeated
+observations are suppressed within the window. Later activity can surface the
+same terminal status again after its prior observation ages out.
 
-### Document Lifecycle Events
+```json
+{
+  "region": "us",
+  "documentId": "755195d8-xxxx-xxxx-xxxx-88ff77d35419",
+  "title": "Agreement",
+  "status": "Completed",
+  "activityAt": "2026-12-21T18:00:00.000Z"
+}
+```
 
-- **Sent**: Triggered when a document has been successfully created and sent for signature.
-- **SendFailed**: Triggered when document sending fails during async processing.
-- **Signed**: Triggered when one of the signers has completed signing their portion.
-- **Completed**: Triggered when all recipients have completed signing.
-- **Declined**: Triggered when a signer declines the document.
-- **Revoked**: Triggered when the sender revokes/cancels the document.
-- **Reassigned**: Triggered when a signer reassigns the document to another person.
-- **Expired**: Triggered when the document's signing period has expired.
-- **Viewed**: Triggered when a document is viewed by a recipient.
-- **Edited**: Triggered when a document is edited.
-
-### Authentication & Delivery Events
-
-- **Authentication Failed**: Triggered when a signer fails identity authentication when trying to access a document.
-- **Delivery Failed**: Triggered when email delivery fails for a recipient.
-
-### Identity Verification Events
-
-- **Identity Verification Initiated**: Triggered when an identity verification process is started.
-
-### Template Events
-
-- **TemplateCreated**: Triggered when a template is successfully created.
-- **TemplateCreateFailed**: Triggered when template creation fails during async processing.
-- **Template Edited**: Triggered when a template is edited.
+See the [BoldSign status reference](https://developers.boldsign.com/how-to-guides/track-the-esignature-document-based-on-status).

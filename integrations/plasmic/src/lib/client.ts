@@ -2,11 +2,16 @@ import {
   buildApiServiceError,
   createApiServiceError,
   createAxios,
+  requestAxios,
   requestAxiosData
 } from 'slates';
 
 let codegenAxios = createAxios({ baseURL: 'https://codegen.plasmic.app/api/v1' });
+let codegenOriginAxios = createAxios({ baseURL: 'https://codegen-origin.plasmic.app/api/v1' });
 let studioAxios = createAxios({ baseURL: 'https://studio.plasmic.app/api/v1' });
+
+export const projectIdPattern = /^[A-Za-z0-9_-]{1,128}$/;
+
 let projectError = (error: unknown, operation: string) =>
   buildApiServiceError(error, {
     providerLabel: 'Plasmic',
@@ -129,6 +134,34 @@ export class ProjectClient {
         ),
       projectError
     );
+  }
+
+  async getPublishedVersionSnapshot(): Promise<unknown> {
+    if (!projectIdPattern.test(this.projectId)) {
+      throw createApiServiceError('Provide a valid Plasmic project ID.');
+    }
+    // This is the read-only request behind `plasmic info --json`.
+    const response = await requestAxios<unknown>(
+      'read published versions',
+      () =>
+        codegenOriginAxios.post(
+          `/projects/${this.projectId}/code/meta`,
+          {},
+          {
+            headers: this.readHeaders,
+            timeout: 15_000,
+            maxContentLength: 1024 * 1024,
+            maxRedirects: 0
+          }
+        ),
+      projectError
+    );
+    if (response.status !== 200) {
+      throw createApiServiceError(
+        'Plasmic did not return a complete project version snapshot.'
+      );
+    }
+    return response.data;
   }
 
   async updateProject(params: {

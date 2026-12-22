@@ -15,6 +15,7 @@ import {
   searchJobsTool,
   updateJobTool
 } from './tools';
+import { jobStatus, jobStatusUpdated } from './triggers/job-status';
 export let provider = Slate.create({
   spec,
   tools: [
@@ -32,5 +33,6 @@ export let provider = Slate.create({
     listDepotsTool,
     listRoutesTool
   ],
-  triggers: []
+  triggerGroups: [jobStatus],
+  triggers: [jobStatusUpdated]
 });

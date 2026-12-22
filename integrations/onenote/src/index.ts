@@ -16,6 +16,7 @@ import {
   searchPages,
   updatePageContent
 } from './tools';
+import { pageChanged, pageEvents } from './triggers';
 
 export let provider = Slate.create({
   spec,
@@ -35,7 +36,8 @@ export let provider = Slate.create({
     searchPages,
     copyContent
   ],
-  triggers: [],
+  triggerGroups: [pageEvents],
+  triggers: [pageChanged],
   health: {
     publicCheck: createPublicHealthCheck({
       probes: [

@@ -383,6 +383,19 @@ export class AutoboundClient {
     return response.data;
   }
 
+  async listAlerts(): Promise<unknown> {
+    let response = await this.signalsAxios.get('/alerts', { headers: this.signalHeaders() });
+    return response.data;
+  }
+
+  async getAlertSignals(alertId: string, after?: string): Promise<unknown> {
+    let response = await this.signalsAxios.get(
+      `/alerts/${encodeURIComponent(alertId)}/signals`,
+      { headers: this.signalHeaders(), params: { after, limit: 500 } }
+    );
+    return response.data;
+  }
+
   async getAccount(): Promise<Record<string, any>> {
     let response = await this.signalsAxios.get('/account', { headers: this.signalHeaders() });
     return response.data;

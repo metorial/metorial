@@ -22,10 +22,12 @@ import {
   updateCollection,
   upsertPoints
 } from './tools';
+import { clusterAlertFiring, clusterAlertResolved, clusterAlerts } from './triggers';
 
 export let provider = Slate.create({
   spec,
-  triggers: [],
+  triggerGroups: [clusterAlerts],
+  triggers: [clusterAlertFiring, clusterAlertResolved],
   tools: [
     listCollections,
     getCollection,

@@ -1,4 +1,4 @@
-# Slates Specification for Hugging Face
+# Hugging Face Integration Specification
 
 ## Overview
 
@@ -98,26 +98,22 @@ Users can curate collections of related models, datasets, and Spaces into organi
 
 ## Events
 
-Hugging Face supports webhooks that send HTTP POST requests to a configured target URL when events occur on watched repositories.
+Connect using a User Access Token that can manage webhooks. OAuth connections are not supported
+for these triggers because they do not request `webhooks`. Enable a trigger to watch the user's personal
+namespace. Organizations and other users' namespaces are not watched.
 
-Webhooks allow you to listen for new changes on specific repos or to all repos belonging to particular users/organizations you're interested in following. Webhooks are configured in user settings by specifying target repositories, a target URL, and an optional secret. If you set a secret for your Webhook, it will be sent along as an `X-Webhook-Secret` HTTP header on every request.
+- **Repository Content Changed** (`repo.content`, `update`): Git ref changes or bucket file changes.
+  The Hub may truncate large bucket changes and reports `updatedFilesTruncated` when it does.
+- **Discussion Changed** (`discussion`): discussion or pull request creation, update, or deletion.
+- **Discussion Comment Changed** (`discussion.comment`): comment creation and updates, including
+  visibility changes. The output includes comment identifiers and visibility, not comment text.
 
-### Repository Events (`repo`)
+The event ID is the Hub's `Webhook-Id`. Retries reuse it and are deduplicated per registered hook
+for 24 hours. Deliveries are unordered, limited to 1,000 per hook per 24 hours by default, and
+authenticated by the Hub's secret header, which does not include a signed timestamp. See the
+[event reference](https://huggingface.co/docs/hub/webhooks) and
+[registration guide](https://huggingface.co/docs/huggingface_hub/guides/webhooks).
 
-Global lifecycle events on repositories: create, delete, update, and move. Applies to models, datasets, and Spaces.
-
-### Repository Content Events (`repo.content`)
-
-Triggered on content changes such as new commits, tags, or branches. Also triggers on new pull requests due to newly created references. Payload includes `updatedRefs` with old and new commit SHAs for each changed reference.
-
-### Repository Configuration Events (`repo.config`)
-
-Triggered when repository settings change, such as visibility (public/private) or storage backend configuration. Payload includes `updatedConfig` with the changed settings.
-
-### Discussion Events (`discussion`)
-
-Triggered when a discussion or pull request is created, updated (title or status change), deleted, or merged. The payload indicates whether the discussion is a pull request via the `isPullRequest` field.
-
-### Comment Events (`discussion.comment`)
-
-Triggered when a comment is created, updated, or hidden on a discussion or pull request. Payload includes the comment content, author, and visibility state.
+```json
+{"deliveryId":"delivery-123","repoId":"6366c000a2abcdf2fd69a080","repoName":"some-user/some-repo","repoType":"model","repoUrl":"https://huggingface.co/some-user/some-repo","scope":"repo.content","updatedRefs":[{"ref":"refs/heads/main","oldSha":null,"newSha":"575db8b7a51b6f85eb06eee540738584589f131c"}]}
+```

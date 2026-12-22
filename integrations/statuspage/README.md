@@ -23,6 +23,10 @@ The page's `url` setting is the company website linked from its logo. The status
 
 See the [official API reference](https://developer.statuspage.io/) for permissions and provider limits.
 
+## Events
+
+Enable **Incident Update Posted** and select a page using the ID from `list_pages`. It checks the authorized page every 15 minutes for new incident messages. Existing history is not replayed, and edits to an already reported message do not fire a new event. For the output and scan limits, see the [event specification](docs/SPEC.md#events).
+
 ## License
 
 This integration is licensed under the [FSL-1.1](https://github.com/metorial/metorial-platform/blob/dev/LICENSE).

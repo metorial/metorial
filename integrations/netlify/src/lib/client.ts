@@ -1,4 +1,4 @@
-import { createAxios } from '@slates/provider';
+import { createAxios, getResponseHeaderValue } from '@slates/provider';
 import { netlifyApiError } from './errors';
 
 export class Client {
@@ -30,6 +30,14 @@ export class Client {
       }
     });
     return response.data;
+  }
+
+  async listWebhookSitesPage(page: number) {
+    let response = await this.api.get<unknown>('/sites', { params: { page, per_page: 100 } });
+    return {
+      sites: response.data,
+      hasNext: /;\s*rel="next"/i.test(getResponseHeaderValue(response.headers, 'link') ?? '')
+    };
   }
 
   async getSite(siteId: string) {
@@ -402,6 +410,16 @@ export class Client {
     return response.data;
   }
 
+  async listSiteHookIdentities(siteId: string, page = 1) {
+    let response = await this.api.get<unknown>('/hooks', {
+      params: { site_id: siteId, page, per_page: 100 }
+    });
+    return {
+      hooks: response.data,
+      partial: /;\s*rel="next"/i.test(getResponseHeaderValue(response.headers, 'link') ?? '')
+    };
+  }
+
   async getHook(hookId: string) {
     let response = await this.api.get(`/hooks/${hookId}`);
     return response.data;
@@ -413,7 +431,7 @@ export class Client {
     event: string;
     data: Record<string, any>;
   }) {
-    let response = await this.api.post('/hooks', body);
+    let response = await this.api.post('/hooks', body, { params: { site_id: body.site_id } });
     return response.data;
   }
 
@@ -426,8 +444,8 @@ export class Client {
     await this.api.delete(`/hooks/${hookId}`);
   }
 
-  async listHookTypes() {
-    let response = await this.api.get('/hooks/types');
+  async listHookTypes(siteId?: string) {
+    let response = await this.api.get('/hooks/types', { params: { site_id: siteId } });
     return response.data;
   }
 

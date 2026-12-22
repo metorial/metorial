@@ -14,6 +14,12 @@ import {
   submitDocument,
   updateDocument
 } from './tools';
+import {
+  salesInvoiceCancelled,
+  salesInvoiceCreated,
+  salesInvoiceEvents,
+  salesInvoiceSubmitted
+} from './triggers/sales-invoice-events';
 export let provider = Slate.create({
   spec,
   tools: [
@@ -30,5 +36,6 @@ export let provider = Slate.create({
     getReport,
     countDocuments
   ],
-  triggers: []
+  triggerGroups: [salesInvoiceEvents],
+  triggers: [salesInvoiceCreated, salesInvoiceSubmitted, salesInvoiceCancelled]
 });

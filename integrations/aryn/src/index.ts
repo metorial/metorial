@@ -21,6 +21,16 @@ import {
   updateDocset,
   updateDocumentProperties
 } from './tools';
+import {
+  addDocumentTaskFeed,
+  partitionTaskFeed
+} from './triggers/async-task-events-trigger-group';
+import {
+  docsetCreated,
+  docsetEvents,
+  documentAdded,
+  documentEvents
+} from './triggers/storage-events-trigger-group';
 
 export let provider = Slate.create({
   spec,
@@ -45,5 +55,16 @@ export let provider = Slate.create({
     runQuery,
     generateQueryPlan
   ],
-  triggers: []
+  triggerGroups: [
+    docsetEvents,
+    documentEvents,
+    partitionTaskFeed.group,
+    addDocumentTaskFeed.group
+  ],
+  triggers: [
+    docsetCreated,
+    documentAdded,
+    partitionTaskFeed.trigger,
+    addDocumentTaskFeed.trigger
+  ]
 });

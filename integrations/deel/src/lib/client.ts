@@ -50,7 +50,8 @@ export class Client {
     method: 'GET' | 'POST' | 'PATCH' | 'DELETE',
     url: string,
     data?: Record<string, unknown>,
-    params?: DeelParameters
+    params?: DeelParameters,
+    flatBody = false
   ) {
     let result = await requestAxiosData<unknown>(
       `${method} request`,
@@ -59,7 +60,7 @@ export class Client {
           method,
           url,
           params,
-          ...(data === undefined ? {} : { data: { data } })
+          ...(data === undefined ? {} : { data: flatBody ? data : { data } })
         }),
       deelError
     );
@@ -81,6 +82,21 @@ export class Client {
         { reason: 'unsafe_response', parent: {} }
       );
     return result;
+  }
+  getWebhookOrganization() {
+    return this.request('GET', '/organizations');
+  }
+  listWebhooks(params?: DeelParameters) {
+    return this.request('GET', '/webhooks', undefined, params);
+  }
+  createWebhook(data: Record<string, unknown>) {
+    return this.request('POST', '/webhooks', data, undefined, true);
+  }
+  getWebhook(webhookId: string) {
+    return this.request('GET', `/webhooks/${encodeURIComponent(webhookId)}`);
+  }
+  deleteWebhook(webhookId: string) {
+    return this.request('DELETE', `/webhooks/${encodeURIComponent(webhookId)}`);
   }
   listContracts(params?: DeelParameters) {
     return this.request('GET', '/contracts', undefined, params);

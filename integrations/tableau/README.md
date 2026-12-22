@@ -2,6 +2,15 @@
 
 Manage Tableau Cloud and Tableau Server resources programmatically through the Tableau REST API. Query and manage workbooks, data sources, views, custom views, flows, users, groups, projects, permissions, favorites, collections, jobs, and data-driven alerts. Export views as CSV, PNG, or PDF. Authentication supports Tableau personal access tokens, username/password sign-in, and connected-app or unified-access-token JWT sign-in.
 
+## Triggers
+
+Enable the extract refresh triggers on a Tableau site administrator connection. Connected-app or unified-access-token JWTs also require `tableau:jobs:read`. The connection checks the signed-in site every 15 minutes using [Query Jobs](https://help.tableau.com/current/api/rest_api/en-us/REST/rest_api_ref_jobs_tasks_and_schedules.htm#query_jobs); no webhook setup is needed.
+
+- `extract_refresh_succeeded` — `extract.refresh.succeeded`
+- `extract_refresh_failed` — `extract.refresh.failed`
+
+Events include the Tableau site ID, background job ID, refresh type, status, and job timestamps. The site and job identify repeats. See [the specification](docs/SPEC.md#events) for an example and retention limits.
+
 ## Tools
 
 ### Get Site Info

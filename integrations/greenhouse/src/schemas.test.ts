@@ -4,6 +4,8 @@ import { z } from 'zod';
 import { provider } from './index';
 import legacySchemas from './legacy-input-schemas.json';
 
+const registeredTools = provider.actions.filter(action => action.type === 'tool');
+
 const legacy = [
   'list_candidates',
   'get_candidate',
@@ -28,7 +30,7 @@ const legacy = [
 describeMcpCompatibleToolSchemas('Greenhouse input schemas', provider.actions);
 describe('Greenhouse preserved surface', () => {
   it('preserves all legacy keys with bounded additions and reserved renewal', () => {
-    expect(provider.actions.map(action => action.key).sort()).toEqual(
+    expect(registeredTools.map(action => action.key).sort()).toEqual(
       [
         ...legacy,
         'get_current_context',
@@ -41,7 +43,7 @@ describe('Greenhouse preserved surface', () => {
     expect(provider.actions.every(action => `greenhouse-${action.key}`.length < 60)).toBe(
       true
     );
-    expect(provider.actions.filter(action => action.type !== 'tool')).toEqual([]);
+    expect(registeredTools.filter(action => action.type !== 'tool')).toEqual([]);
   });
   for (const key of legacy)
     it(`preserves legacy ${key} field contracts`, () => {

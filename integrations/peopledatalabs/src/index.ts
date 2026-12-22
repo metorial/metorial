@@ -17,6 +17,7 @@ import {
   searchCompany,
   searchPerson
 } from './tools';
+import { personChangelogEvents, personUpdated } from './triggers/person-changelog';
 
 export let provider = Slate.create({
   spec,
@@ -37,5 +38,6 @@ export let provider = Slate.create({
     bulkEnrichPerson,
     bulkEnrichCompany
   ],
-  triggers: []
+  triggerGroups: [personChangelogEvents],
+  triggers: [personUpdated]
 });

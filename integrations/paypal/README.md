@@ -2,6 +2,12 @@
 
 Process payments, manage orders, and handle financial transactions through PayPal. Create and capture checkout orders with immediate or deferred payment flows. Issue full or partial refunds and void authorizations. Create and manage recurring subscriptions with billing plans, pricing tiers, and trial periods. Send and track invoices, record payments and refunds against them. Send batch payouts to multiple recipients via email, phone, or PayPal ID. View and resolve customer disputes by providing evidence or accepting claims. Save payment methods to a vault for returning customers. Search transaction history for reconciliation and reporting. Add shipment tracking to captured payments. Manage catalog products, onboard merchants via partner referrals, and look up currency exchange rates.
 
+## Events
+
+Enable Payment Capture Completed for a connected PayPal REST app. The app must have webhook access and a free webhook slot. Registration is automatic and receives only `PAYMENT.CAPTURE.COMPLETED` from that app and environment, not payment activity across the merchant account. An event contains the capture ID, amount and currency, and the order ID when supplied. Retries reuse the same environment-, app-, and event-scoped ID.
+
+See the [output example](docs/SPEC.md#available-trigger) and [PayPal event reference](https://developer.paypal.com/api/rest/webhooks/event-names/).
+
 ## Tools
 
 ### Add Tracking

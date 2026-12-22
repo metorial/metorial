@@ -1,4 +1,9 @@
-import { createAxios, getOAuthExpiresAtFromExpiresIn, isApiErrorRecord } from 'slates';
+import {
+  createAxios,
+  getOAuthExpiresAtFromExpiresIn,
+  getResponseHeaderValue,
+  isApiErrorRecord
+} from 'slates';
 import {
   apiOrigin,
   credentialVariants,
@@ -134,14 +139,18 @@ export class Client {
       data?: unknown;
       headers?: Record<string, string>;
       responseType?: 'text';
-    } = {}
+    } = {},
+    requireSnapshot = false
   ): Promise<unknown> {
-    try {
-      let r = await this.axios.request({ method, url: path, ...options });
-      return r.data;
-    } catch (error) {
+    let response = await this.axios.request({ method, url: path, ...options }).catch(error => {
       throw upstream(error, method === 'get' ? 'read' : 'write', false);
-    }
+    });
+    if (
+      requireSnapshot &&
+      getResponseHeaderValue(response.headers, 'X-SF-Paging') !== 'snapshot'
+    )
+      throw invalid('SAP did not provide snapshot pagination for job information.');
+    return response.data;
   }
   async getMetadata(entitySet?: string): Promise<{ entities: EntityMetadata[]; url: string }> {
     let path = entitySet ? `/${identifier(entitySet)}/$metadata` : '/$metadata';
@@ -351,7 +360,30 @@ export class Client {
     this.bind(r, m, keys);
     return r;
   }
+  async listJobRecordChanges(from: Date, through: Date, nextPage?: string): Promise<Page> {
+    if (nextPage !== undefined) return this.queryCollection('EmpJob', { nextPage }, true);
+    const literal = (date: Date) =>
+      `datetimeoffset'${date.toISOString().replace('.000Z', 'Z')}'`;
+    return this.queryCollection(
+      'EmpJob',
+      {
+        select: 'userId,startDate,seqNumber,lastModifiedDateTime',
+        // SAP treats timestamp-first effective-dated comparisons as row filters.
+        filter: `${literal(from)} lt lastModifiedDateTime and ${literal(through)} ge lastModifiedDateTime`,
+        fromDate: '1900-01-01',
+        toDate: '9999-12-31'
+      },
+      true
+    );
+  }
   async queryEntities(name: string, options: QueryOptions = {}): Promise<Page> {
+    return this.queryCollection(name, options);
+  }
+  private async queryCollection(
+    name: string,
+    options: QueryOptions,
+    snapshot = false
+  ): Promise<Page> {
     let m = await this.entity(name);
     let params = this.params(options, m);
     let path = `/${name}`;
@@ -372,9 +404,14 @@ export class Client {
           );
       if (options.skip !== undefined) throw invalid('Do not combine nextPage with skip.');
       path = `${url.pathname.slice('/odata/v2'.length)}${url.search}`;
+      if (snapshot && !url.searchParams.has('$skiptoken'))
+        throw invalid('SAP returned a non-snapshot continuation for job information.');
       params = {};
+    } else if (snapshot) {
+      params.paging = 'snapshot';
+      params.customPageSize = '100';
     }
-    let data = await this.request('get', path, { params });
+    let data = await this.request('get', path, { params }, snapshot && !options.nextPage);
     if (
       !isApiErrorRecord(data) ||
       !isApiErrorRecord(data.d) ||

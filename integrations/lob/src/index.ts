@@ -43,6 +43,8 @@ import {
   verifyInternationalAddress,
   verifyUSAddress
 } from './tools';
+import { mailpieceEvents, mailpieceTriggers } from './triggers/mailpiece-events';
+
 export let provider = Slate.create({
   spec,
   tools: [
@@ -87,6 +89,7 @@ export let provider = Slate.create({
     updateCampaign,
     sendCampaign,
     deleteCampaign
-  ] as any,
-  triggers: []
+  ].map(action => ('build' in action ? action.build() : action)),
+  triggerGroups: [mailpieceEvents],
+  triggers: mailpieceTriggers
 });

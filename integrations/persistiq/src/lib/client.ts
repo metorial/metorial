@@ -99,6 +99,36 @@ export class Client {
     return result;
   }
 
+  async listEvents(params: {
+    start_at: string;
+    end_at: string;
+    page: number;
+  }): Promise<unknown> {
+    let response = await this.axios.get<ArrayBuffer>('/events', {
+      params,
+      // The SDK records metadata before we decode the private event body.
+      responseType: 'arraybuffer',
+      maxRedirects: 0,
+      validateStatus: () => true
+    });
+    if (response.status < 200 || response.status >= 300)
+      throw createApiServiceError('Unable to list PersistIQ activity.', {
+        upstreamStatus: response.status
+      });
+    let result: unknown;
+    try {
+      result = JSON.parse(new TextDecoder('utf-8', { fatal: true }).decode(response.data));
+    } catch {
+      throw createApiServiceError('PersistIQ returned invalid activity JSON.');
+    }
+    if (result && typeof result === 'object') {
+      let envelope = result as Envelope;
+      if (envelope.status === 'error' || envelope.error || envelope.errors?.length)
+        throw createApiServiceError('PersistIQ rejected the activity request.');
+    }
+    return result;
+  }
+
   listLeads(
     options: {
       page?: number;

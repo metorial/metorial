@@ -46,4 +46,12 @@ If the upload times out or its outcome is ambiguous, inspect the known session, 
 
 ## Scope
 
-This release uses existing KSeF tokens and online FA(3) sessions. It does not issue tokens, generate invoice XML, manage certificates or permissions, perform batch or offline submission, generate QR codes, create bulk exports, or register events. The integration has no personal-profile tool because this KSeF flow does not expose a suitable self/profile endpoint; connection status reports the configured taxpayer context and effective limits instead.
+This release uses existing KSeF tokens and online FA(3) sessions. It does not issue tokens, generate invoice XML, manage certificates or permissions, perform batch or offline submission, generate QR codes, or create bulk exports. The integration has no personal-profile tool because this KSeF flow does not expose a suitable self/profile endpoint; connection status reports the configured taxpayer context and effective limits instead.
+
+## Triggers
+
+The `invoices` group polls read-only invoice metadata for a selected `subjectType`: seller (`Subject1`), buyer (`Subject2`), third party (`Subject3`), or authorized party (`SubjectAuthorized`). Enable `invoice_registered` with a KSeF token that grants `InvoiceRead` in the desired environment and taxpayer context. Each subscription starts at activation; select a separate role to watch another perspective.
+
+`invoice.registered` carries the KSeF number, issuer number, issue and permanent-storage dates, seller NIP, gross amount, currency, invoice type, and watched role. Example: `{"ksefNumber":"5555555555-20250828-010080615740-E4","invoiceNumber":"FA/1","issueDate":"2025-08-27","permanentStorageDate":"2025-08-28T09:23:01.388123Z","sellerNip":"5555555555","grossAmount":43370.57,"currency":"PLN","invoiceType":"Vat","subjectType":"Subject2"}`. Use the KSeF number to retrieve the XML; it is also the event ID and deduplication key.
+
+Checks run approximately every 15 minutes. Results are limited to the provider's [completeness watermark](https://github.com/CIRFMF/ksef-docs/blob/main/pobieranie-faktur/hwm.md), so new invoices may take longer. If a check fails, it retries from the last fully read window. Catch-up scans up to one day at a time and may narrow dense windows; windows that cannot be read within the paging budget raise an error without skipping invoices. This requires a runtime that persists polling checkpoints. No push delivery or pre-activation backfill is provided. See [the metadata API](https://api-test.ksef.mf.gov.pl/docs/v2/index.html).

@@ -24,6 +24,8 @@ import {
   updateResult,
   updateVisitor
 } from './tools';
+import { formSubmitted, submissions } from './triggers/submissions';
+
 export let provider = Slate.create({
   spec,
   tools: [
@@ -50,5 +52,6 @@ export let provider = Slate.create({
     signOn,
     parkData
   ],
-  triggers: []
+  triggerGroups: [submissions],
+  triggers: [formSubmitted]
 });

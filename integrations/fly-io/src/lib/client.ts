@@ -1,5 +1,5 @@
 import { createAxios } from 'slates';
-import { flyIoApiError } from './errors';
+import { flyIoApiError, flyIoServiceError } from './errors';
 
 export class FlyClient {
   private axios;
@@ -247,7 +247,10 @@ export class FlyClient {
     let response = await this.axios.get(`/v1/apps/${appName}/machines/${machineId}/events`, {
       params
     });
-    return (response.data || []).map(mapMachineEvent);
+    if (!Array.isArray(response.data)) {
+      throw flyIoServiceError('Fly.io returned an invalid Machine event list.');
+    }
+    return response.data.map(mapMachineEvent);
   }
 
   async listMachineProcesses(

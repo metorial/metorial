@@ -8,6 +8,10 @@ Ticket creation requires the `message` field for the first plain-text message. P
 
 See the [official HelpDesk API reference](https://api.helpdesk.com/docs).
 
+## Ticket events
+
+Enable `ticket_created` on an existing OAuth or personal-access-token connection with access to one HelpDesk license. Polling runs every 15 minutes and starts without historical backfill. It covers the regular tickets folder and reports the ticket, team, license, subject, status, and creation time. See [event limits and an example](docs/SPEC.md#ticket-events).
+
 ## License
 
 This integration is licensed under the [FSL-1.1](https://github.com/metorial/metorial-platform/blob/dev/LICENSE).

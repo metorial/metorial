@@ -75,18 +75,12 @@ Harness the power of AI image generation and turn text to image by providing a t
 
 ### Scope and Documentation Limits
 
-The public REST reference has no API-key profile, self, or current-account endpoint, so this integration does not invent an identity operation. The integration covers one product and does not split endpoint families into selectable products. The media replacement-upload endpoint is not exposed because its official curl example uses multipart `upload` while its request-body table says `file`; this needs provider clarification. Webhook client methods are retained, but no trigger lifecycle is advertised or implemented.
+The public REST reference has no API-key profile, self, or current-account endpoint, so this integration does not invent an identity operation. The integration covers one product and does not split endpoint families into selectable products. The media replacement-upload endpoint is not exposed because its official curl example uses multipart `upload` while its request-body table says `file`; this needs provider clarification.
 
 Official API reference: https://dynapictures.com/docs/
 
 ## Events
 
-DynaPictures supports webhooks for event-driven notifications.
+- **Template Image Created** (`template_images` / `template_image_created`): enable the event with an API key that can see the templates and turn on **Sync to Zapier** for each eligible template. [DynaPictures `NEW_IMAGE` webhooks](https://dynapictures.com/docs/#webhooks) are registered and removed automatically per template. DynaPictures documents neither payload signing nor replay or retry guarantees; keep the private delivery URL confidential. Event IDs combine template and image IDs to deduplicate repeat deliveries.
 
-### New Image Generated
-
-Subscribe to be notified when a new image is generated from a specific template. When the event fires, DynaPictures sends a POST request to the specified target URL containing the generated image details (image URL, thumbnail URLs, metadata, dimensions).
-
-- **Event type:** `NEW_IMAGE`
-- **Required parameters:** target URL, event type, and the template ID to scope the subscription to a specific template.
-- Webhooks can be unsubscribed by sending a DELETE request with the same parameters used during subscription.
+Template-image output includes the generated image ID, template ID, image URL, optional thumbnails and metadata, and dimensions. A multipage notification emits one event per page and includes the page index when present. For example: `{"imageId":"c13bd141c7","templateId":"debcaw6f99","imageUrl":"https://api.dynapictures.com/images/d12fb6f526/e26ca071c7.png","width":1000,"height":1500}`.

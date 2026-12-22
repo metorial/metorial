@@ -27,7 +27,40 @@ The batch `updateExisting` and `appendTags` options retain their existing defaul
 
 HTTP and network failures are converted to user-facing service errors, retaining available upstream status and provider body details. Explicit boolean `success: false` responses are also treated as failures; numeric batch success counts remain data. Write responses confirm request processing, not campaign delivery or eventual automation execution.
 
-No file download/export tools or outgoing-webhook triggers are registered. Personalized coupons require a discount endpoint implemented by the merchant for Remarkety to call; this integration does not create that endpoint.
+No file download/export tools are registered. Personalized coupons require a discount endpoint implemented by the merchant for Remarkety to call; this integration does not create that endpoint.
+
+## Engagement events
+
+Ask Remarkety Support to enable the [Outgoing Webhooks beta](https://support.remarkety.com/hc/en-us/articles/360000906486-Outgoing-Webhooks). Complete event setup with the same Store ID as the connection and the webhook shared secret before saving or testing any URL in Remarkety. In **Settings > Outgoing Webhooks**, assign the supplied private HTTPS URL to its exact topic; each topic gets its own URL. Remove those endpoints in Remarkety when you no longer want events.
+
+| Topics | Event keys |
+| --- | --- |
+| `email/sent`, `email/delivered`, `email/opened`, `email/clicked` | `email_sent`, `email_delivered`, `email_opened`, `email_clicked` |
+| `email/bounced`, `email/spam`, `email/unsubscribed` | `email_bounced`, `email_reported_as_spam`, `email_unsubscribed` |
+| `newsletter/subscribed` | `newsletter_subscribed` |
+| `sms/sent`, `sms/clicked`, `sms/unsubscribed` | `sms_sent`, `sms_clicked`, `sms_unsubscribed` |
+| `email-suppression/added`, `email-suppression/removed` | `email_suppression_added`, `email_suppression_removed` |
+
+Each event includes `storeId`, `occurredAt`, nullable `email`, `phoneNumber`, `campaignId`, and `messageId`, plus the original documented fields under `data`. For example:
+
+```json
+{
+  "storeId": "store-a",
+  "occurredAt": "2026-12-21T12:50:00Z",
+  "email": "recipient@example.com",
+  "phoneNumber": null,
+  "campaignId": "13118",
+  "messageId": "5acf31d0b22410.937575625acf31d0b",
+  "data": {
+    "timestamp": "2026-12-21T12:50:00Z",
+    "email": "recipient@example.com",
+    "campaign_id": 13118,
+    "umk": "5acf31d0b22410.937575625acf31d0b"
+  }
+}
+```
+
+Remarkety [documents](https://docs-api-v1.remarkety.com/#receiving-events) a five-second acknowledgement target and retries for up to two hours. The receiver accepts signed event times up to two hours and five minutes old and five minutes ahead of its clock. It deduplicates identical signed bodies for each topic; no provider delivery ID is available. `sms/replied` and other deliveries without a signed timestamp are not supported. Sent and delivered topics can burst to hundreds of requests per second during bulk campaigns. No authenticated webhook delivery was verified.
 
 ## Official documentation and verification limits
 

@@ -23,6 +23,7 @@ import {
   updateSubmission,
   updateWebhook
 } from './tools';
+import { submissionReceived, submissions } from './triggers/submissions';
 export let provider = Slate.create({
   spec,
   tools: [
@@ -48,5 +49,6 @@ export let provider = Slate.create({
     updateWebhook,
     deleteWebhook
   ],
-  triggers: []
+  triggerGroups: [submissions],
+  triggers: [submissionReceived]
 });

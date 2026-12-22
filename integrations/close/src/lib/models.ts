@@ -155,6 +155,7 @@ export const userSchema = z.object({
   date_created: text
 });
 export const meSchema = userSchema.extend({
+  organization_id: id.nullish(),
   email_accounts: z
     .array(
       z.object({

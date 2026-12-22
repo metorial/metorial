@@ -1,5 +1,31 @@
 # Stitch integration API scope
 
+## Replication events
+
+Enable `replication_events` with a Connect account token in the account's
+region. The account ID is discovered from the connection when available.
+`extraction_finished` polls the
+[latest completed extraction per source](https://www.stitchdata.com/docs/developers/stitch-connect/api#list-last-extractions)
+and returns the stable job name, source ID, start and completion times,
+and exit codes. A nonzero phase exit code indicates failure; all-zero codes
+indicate success. Otherwise the outcome is `unknown`. Example fields:
+`{"sourceId":233312,"status":"succeeded","completedAt":"2020-06-19T15:09:43Z"}`.
+
+`stream_loaded` polls the [latest load per stream](https://www.stitchdata.com/docs/developers/stitch-connect/api#list-last-loads-for-account)
+and emits only when the last successful batch advances, e.g.
+`{"sourceName":"heroku_1","streamName":"customers","loadedAt":"2020-06-23T15:14:59Z"}`.
+Event IDs combine account and region with job name or stream and load time.
+Polling does not replay reports from before activation. Each feed independently
+reads up to ten 100-record pages per 15-minute poll, resumes at the next page
+on the following poll, and returns to page one at the end of its scan. If a
+page fails, fully processed pages and the other feed can still advance;
+the failed page is retried. The jobs API shares a limit of 30 requests per
+10 minutes. Larger accounts take multiple polls per scan, and mutable page
+order can shift records between requests. Polling cannot recover overwritten
+or expired reports. The
+[post-load webhook](https://www.stitchdata.com/docs/developers/webhooks/post-load-webhooks#security)
+does not document a signature or secret header.
+
 This integration targets Stitch Data, the Qlik/Talend data pipeline product. The current developer documentation supports Connect and Import APIs. The deprecated Connect.js browser library is outside this integration's scope.
 
 ## Credentials and region

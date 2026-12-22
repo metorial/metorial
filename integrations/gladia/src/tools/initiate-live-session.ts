@@ -64,7 +64,12 @@ export let initiateLiveSession = SlateTool.create(spec, {
         .describe(
           'Maximum utterance duration in seconds before forced finalization (default: 5)'
         ),
-      region: z.string().optional().describe('Processing region (e.g., "eu-west", "us-west")'),
+      region: z
+        .string()
+        .optional()
+        .describe(
+          'Optional Classic processing region ("eu-west" or "us-west"). For Gladia Connect, omit it or specify the connected workspace region ("eu1" or "us1").'
+        ),
 
       languages: z
         .array(z.string())
@@ -145,7 +150,7 @@ export let initiateLiveSession = SlateTool.create(spec, {
     })
   )
   .handleInvocation(async ctx => {
-    let client = new Client({ token: ctx.auth.token });
+    let client = new Client(ctx.auth);
 
     if (
       (ctx.input.realtimeTranslationTargetLanguages !== undefined ||
@@ -173,9 +178,6 @@ export let initiateLiveSession = SlateTool.create(spec, {
     let bitDepth = ctx.input.bitDepth ?? (encoding === 'wav/pcm' ? 16 : 8);
     if (![8, 16, 24, 32].includes(bitDepth) || (encoding !== 'wav/pcm' && bitDepth !== 8)) {
       throw createApiServiceError('Use 8, 16, 24, or 32 bit PCM, or 8 bit A-law/µ-law.');
-    }
-    if (ctx.input.region && !['eu-west', 'us-west'].includes(ctx.input.region)) {
-      throw createApiServiceError('region must be eu-west or us-west.');
     }
     if (ctx.input.callbackMethod === 'PUT') {
       throw createApiServiceError(

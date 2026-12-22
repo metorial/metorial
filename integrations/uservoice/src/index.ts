@@ -24,6 +24,8 @@ import {
   updateSuggestion,
   updateSuggestionStatus
 } from './tools';
+import { feedbackEvents, feedbackTriggers } from './triggers/events';
+
 export let provider = Slate.create({
   spec,
   tools: [
@@ -50,5 +52,6 @@ export let provider = Slate.create({
     addNote,
     importExternalUsers
   ],
-  triggers: []
+  triggerGroups: [feedbackEvents],
+  triggers: [...feedbackTriggers]
 });

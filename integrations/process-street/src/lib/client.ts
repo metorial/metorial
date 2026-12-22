@@ -30,9 +30,15 @@ export class Client {
     workflowId?: string;
     status?: string;
     cursor?: string;
+    updatedDateFrom?: string;
   }) {
     let response = await this.axios.get('/workflow-runs/list', {
-      params: { workflowId: params.workflowId, status: params.status, _: params.cursor }
+      params: {
+        workflowId: params.workflowId,
+        status: params.status,
+        _: params.cursor,
+        updatedDateFrom: params.updatedDateFrom
+      }
     });
     return response.data;
   }

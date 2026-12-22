@@ -1,4 +1,4 @@
-# Slates Specification for SendGrid
+# SendGrid Integration Specification
 
 ## Overview
 
@@ -70,6 +70,12 @@ Create and manage subusers within a parent account. When making a call on behalf
 SendGrid's Inbound Parse Webhook allows you to receive emails that get automatically broken apart by SendGrid and then sent to a URL of your choosing. SendGrid will grab the content, attachments, and the headers from any email it receives for your specified hostname. Requires MX record configuration pointing to SendGrid.
 
 ## Events
+
+### Email Reported as Spam trigger
+
+Enable `email_reported_as_spam` on a connection that can read the account username and [spam reports](https://www.twilio.com/docs/sendgrid/api-reference/spam-reports-api/retrieve-all-spam-reports) in its configured region. It polls every 15 minutes without registering webhooks or altering settings.
+
+Example: `{"recipient":"user1@example.com","reportedAt":"2015-09-30T22:12:21.000Z"}`. The event and retry key use the account, region, recipient, and provider creation second; identical same-second reports coalesce. It starts at activation and includes only retained, visible reports from participating providers. Reports added after a range has been scanned can be missed; a full one-second result page stalls polling rather than silently skipping records.
 
 SendGrid supports two webhook mechanisms for receiving events:
 

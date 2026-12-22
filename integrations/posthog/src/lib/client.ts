@@ -708,6 +708,42 @@ export class PostHogClient {
     return this.privatePost(this.envPath('/query/', 'run a query'), { query }, 'run query');
   }
 
+  // https://posthog.com/docs/api/hog-functions
+  async listHogFunctions(params: QueryParams) {
+    return this.privateGet(
+      this.projectPath('/hog_functions/', 'list destinations'),
+      'list destinations',
+      { params }
+    );
+  }
+
+  async createWebhookDestination(body: JsonRecord) {
+    return this.privatePost(
+      this.projectPath('/hog_functions/', 'create destination'),
+      body,
+      'create destination'
+    );
+  }
+
+  async enableWebhookDestination(id: string) {
+    return this.privatePatch(
+      this.projectPath(`/hog_functions/${encodeURIComponent(id)}/`, 'enable destination'),
+      {
+        enabled: true
+      },
+      'enable destination'
+    );
+  }
+
+  async removeWebhookDestination(id: string) {
+    // https://posthog.com/docs/api/hog-functions#delete-hog-functions
+    return this.privatePatch(
+      this.projectPath(`/hog_functions/${encodeURIComponent(id)}/`, 'remove destination'),
+      { deleted: true },
+      'remove destination'
+    );
+  }
+
   // Event Definitions
 
   async listEventDefinitions(params?: {

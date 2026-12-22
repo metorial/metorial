@@ -104,6 +104,23 @@ Access system status information about the WooCommerce installation, including e
 
 ## Events
 
+Enable **Order Created** on an HTTPS store connection with a Read/Write
+WooCommerce key whose user can manage webhooks and view
+[System Status](https://developer.woocommerce.com/docs/apis/rest-api/v3/system-status/).
+Use the HTTPS base URL that serves the WooCommerce API. Registration reads the
+WordPress home URL from the store to verify the notification source; it does not
+send credentials to that home URL. The home URL may use HTTP or differ from
+the API base. If the home URL changes, recreate the event registration.
+Enabling this event subscribes to
+[`order.created`](https://developer.woocommerce.com/docs/apis/rest-api/v3/webhooks/)
+automatically. Example:
+`{"storeUrl":"https://shop.example.com","orderId":727,"orderNumber":"727","status":"processing","currency":"USD","total":"29.35","createdAt":"2017-03-22T19:28:02.000Z"}`.
+The store URL and signed order ID identify the event on retries. WooCommerce's
+signature covers the body but supplies no signed send timestamp. Delivery
+depends on store background processing; no history is replayed. If WooCommerce
+disables the webhook after delivery failures, fix the failure and re-enable it
+in the WooCommerce webhook settings.
+
 WooCommerce supports webhooks that send HTTP POST requests to a configured delivery URL when specific events occur in the store.
 
 ### Coupon Events

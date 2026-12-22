@@ -35,4 +35,8 @@ Row lists retain Baserow's total `count`, nullable `next`/`previous` URLs, and c
 
 View types, field options, batch limits, and structural permissions can vary by instance version and plan. The generic settings records accept provider-documented options; the server validates type-specific settings. File upload returns the provider file reference, including the stored `name` needed for subsequent row updates. It does not export or download file contents. Self-hosted file URL access and expiry depend on the instance's secure file serving or storage configuration.
 
-Webhook registration, event subscriptions, workspaces/database creation, application builders, administration, paid-only expansion, and file download/export are not exposed as tools.
+Workspaces/database creation, application builders, administration, paid-only expansion, and file download/export are not exposed as tools.
+
+## Events
+
+Row Created, Row Updated and Row Deleted use webhooks registered automatically for each table. This requires the JWT (email and password) connection; database tokens cannot manage webhooks. Deliveries are verified with a secret header, and webhooks are removed when events are turned off.

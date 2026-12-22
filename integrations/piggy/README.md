@@ -4,6 +4,8 @@ Manage Piggy (Leat) loyalty contacts, identifiers, rewards, promotions, vouchers
 
 Connect with a Personal Access Token from a Private App in the business dashboard. Existing client-credentials OAuth connections remain supported. A default shop is optional; use `list_shops` to discover shops and provide a shop UUID with operations that need one.
 
+Triggers report new contacts and received loyalty credits. Webhook subscriptions are set up automatically, unless the account already has a subscription for that event.
+
 See [API coverage and usage](docs/SPEC.md) for available operations and provider constraints.
 
 ## License

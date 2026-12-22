@@ -74,3 +74,26 @@ EspoCRM removes the generated temporary file after one hour; the tool retrieves
 its contents immediately for download.
 
 See the [attachment API](https://docs.espocrm.com/development/api/attachment/).
+
+## Events
+
+Enable the `record_events` group using an API User with Webhooks scope and
+read access to the relevant entities. The API creates one HTTPS webhook per
+available entity and action, using that API User’s record permissions. Confirm
+that **Process Webhook Queue** is enabled under Administration > Scheduled
+Jobs. Check that the instance can reach the HTTPS callback URL.
+
+`account_changed`, `contact_changed`, `lead_changed`, and `opportunity_changed`
+cover creation, update, and deletion. An example output is
+`{"entity":"Account","action":"update","recordId":"someId",
+"record":{"id":"someId","name":"Updated name"}}`. EspoCRM sends batches,
+normally on a five-minute schedule; update records can contain only changed
+fields. The signed request has no timestamp or delivery ID. The hook ID,
+batch digest, and record position identify an event and deduplicate exact
+retries within 24 hours. Independent deliveries with byte-identical batches
+also coalesce within that window because they cannot be distinguished from
+retries. Changed batch composition can produce different IDs. EspoCRM does
+not provide a signed freshness bound for older replays.
+
+See the [webhook lifecycle and protocol](https://docs.espocrm.com/administration/webhooks/)
+and [API authentication](https://docs.espocrm.com/development/api/#authentication).

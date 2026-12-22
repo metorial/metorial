@@ -2,6 +2,10 @@
 
 Collect, organize, and prioritize user feedback and feature requests. Create, update, and manage feedback posts on boards with voting, comments, and status tracking. Manage users, companies, categories, tags, and changelog entries. List sales opportunities linked to feedback posts. Use AI-powered Autopilot to extract feature requests from text content.
 
+## Events
+
+Enable Post Changed and follow the setup instructions in Canny's [API & Webhooks settings](https://help.canny.io/en/articles/4195400-the-canny-api). Use the API key and signing secret from the same workspace to authorize its boards. Renaming the workspace does not require reconfiguration.
+
 ## Tools
 
 ### Change Post Status

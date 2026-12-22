@@ -1,6 +1,7 @@
 {
   "name": "@metorial/wordpress",
   "description": "Create, read, update, and delete WordPress posts and pages. Manage media library items, comments, categories, tags, site users, site metadata, editable site settings, content search, and WordPress.com site statistics. Supports WordPress.com hosted sites via OAuth and self-hosted WordPress sites via application passwords.",
+  "timeout": 300,
   "categories": ["apis-and-http-requests", "document-processing", "news-and-media"],
   "skills": [
     "create and manage posts",

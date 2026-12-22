@@ -31,6 +31,7 @@ import {
   updateContact,
   updateThread
 } from './tools';
+import { contactCreated, productlaneEvents, threadCreated } from './triggers/events';
 
 export let provider = Slate.create({
   spec,
@@ -65,5 +66,6 @@ export let provider = Slate.create({
     getWorkspace,
     listUsers
   ],
-  triggers: []
+  triggerGroups: [productlaneEvents],
+  triggers: [threadCreated, contactCreated]
 });

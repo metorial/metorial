@@ -18,6 +18,16 @@ Create, retrieve, and delete connectors. Create, read, update, and delete tags, 
 
 Invite 1 to 20 users by email, list board members with pagination, update member roles, and remove members. Tags and members return next offsets when more results exist.
 
+## Board events
+
+Enable `board_created` or `board_updated` using Miro OAuth with `boards:read`. The connection's authorized team determines the boards watched; no team selection, webhook setup, or Enterprise audit log scope is needed. Miro [retired experimental webhooks](https://developers.miro.com/changelog/removed-experimental-webhooks-support), so the events use the [board list](https://developers.miro.com/reference/get-boards-1) and its [board timestamps](https://developers.miro.com/reference/board-model).
+
+```json
+{"boardId":"uXjVOVq0ioE=","teamId":"3074457362577833142","name":"Planning","createdAt":"2026-01-01T10:06:00Z","modifiedAt":"2026-01-01T10:12:00Z"}
+```
+
+`board.created` uses the board ID; `board.updated` uses the board ID and its modification timestamp. Events are based on visible boards that include the relevant timestamps. Polling starts without backfilling, runs every 15 minutes, and leaves two minutes for provider visibility. Each poll reads only the 50 newest results per sort (creation and modification). Busy teams or lengthy outages can push records past those slices. Edits between reads may collapse into one update; deleted or inaccessible boards and individual canvas actions do not produce events. Persistent polling state is required.
+
 ## Official references
 
 - [OAuth authorization and refresh](https://developers.miro.com/docs/getting-started-with-oauth)

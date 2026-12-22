@@ -28,6 +28,7 @@ import {
   pageScreen,
   trackEvent
 } from './tools';
+import { auditEventRecorded, auditTrail } from './triggers/audit-trail';
 export let provider = Slate.create({
   spec,
   tools: [
@@ -58,7 +59,8 @@ export let provider = Slate.create({
     listAuditEvents
   ],
   toolCategories,
-  triggers: [],
+  triggerGroups: [auditTrail],
+  triggers: [auditEventRecorded],
   health: {
     publicCheck: createPublicHealthCheck({
       probes: [

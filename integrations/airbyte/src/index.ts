@@ -38,6 +38,7 @@ import {
   updateTagTool,
   updateWorkspaceTool
 } from './tools';
+import { syncJobEvents, triggers } from './triggers';
 
 export let provider = Slate.create({
   spec,
@@ -78,7 +79,8 @@ export let provider = Slate.create({
     updateTagTool,
     deleteTagTool
   ],
-  triggers: [],
+  triggerGroups: [syncJobEvents],
+  triggers,
   health: {
     publicCheck: createPublicHealthCheck({
       probes: [

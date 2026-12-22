@@ -54,6 +54,20 @@ export let taskDetailSchema = z
   })
   .passthrough();
 export let taskListSchema = z.object({ error, data: z.array(taskDetailSchema) }).passthrough();
+// Polling must also accept older rows without retention or cleanup metadata.
+export let taskOutcomeListSchema = z.object({
+  data: z.array(
+    z.object({
+      id: z.string().min(1),
+      type: z.string().min(1),
+      status: taskDetailSchema.shape.status,
+      error: error.optional(),
+      dateCreated: z.string().nullish(),
+      dateFinished: z.unknown(),
+      fileResult: z.object({ id: z.string().min(1) }).nullish()
+    })
+  )
+});
 export let taskRetentionSchema = z
   .object({
     error,

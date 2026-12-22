@@ -9,10 +9,13 @@ import {
   listStories,
   search
 } from './tools';
+import { itemMatched, keywordMatches } from './triggers/events';
+
 export let provider = Slate.create({
   spec,
   tools: [getItem, getUser, listStories, search, getCommentTree, getUpdates, getMaxItemId],
-  triggers: [],
+  triggerGroups: [keywordMatches],
+  triggers: [itemMatched],
   health: {
     publicCheck: createPublicHealthCheck({
       probes: [

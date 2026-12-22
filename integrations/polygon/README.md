@@ -24,6 +24,8 @@ has been sunset by the provider.
 These tools use REST requests. WebSocket streaming, trading, and flat-file
 exports are not implemented.
 
+Enable stock news events with a Massive API key and optionally select one stock ticker. See the [event format and delivery limits](docs/SPEC.md#stock-news-events).
+
 ## License
 
 This integration is licensed under the [FSL-1.1](https://github.com/metorial/metorial-platform/blob/dev/LICENSE).

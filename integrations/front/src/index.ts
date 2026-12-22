@@ -47,6 +47,7 @@ import {
   updateTag,
   updateTeammate
 } from './tools';
+import { activityEvents, activityTriggers } from './triggers';
 
 export let provider = Slate.create({
   spec,
@@ -96,7 +97,8 @@ export let provider = Slate.create({
     getKnowledgeBaseContent.build(),
     listEvents.build()
   ],
-  triggers: [],
+  triggerGroups: [activityEvents],
+  triggers: activityTriggers,
   health: {
     publicCheck: createPublicHealthCheck({
       probes: [

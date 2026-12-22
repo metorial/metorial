@@ -60,6 +60,12 @@ Get, replace, or delete tags on an object or object version.
 
 Upload a text object with optional content type, storage class, encryption header, ACL, tags, and custom metadata.
 
+## Triggers
+
+Enable **S3 Object Version Created** (`object_version_created`) or **S3 Delete Marker Created** (`object_delete_marker_created`) for an existing versioned general-purpose bucket in the connection's region. Select its name, owner AWS account ID, and a narrow, non-empty object key prefix. The connection needs `s3:GetBucketVersioning` and `s3:ListBucketVersions`. The trigger never changes bucket settings or notifications.
+
+The triggers compare [S3 version listings](https://docs.aws.amazon.com/AmazonS3/latest/API/API_ListObjectVersions.html) every 15 minutes. The first check records the start time and reports nothing. Later checks report new versions and delete markers with the bucket, object key, version ID, and last-modified time. IDs are stable for each version or marker. Permanent deletions and versions removed before a check cannot be observed. See the [event contract](docs/SPEC.md#object-version-events) for examples, how large prefixes are read over several checks, and which late versions are not reported.
+
 ## License
 
 This integration is licensed under the [FSL-1.1](https://github.com/metorial/metorial-platform/blob/dev/LICENSE).

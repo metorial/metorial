@@ -3,6 +3,8 @@ import { expect, it } from 'vitest';
 import { z } from 'zod';
 import { provider } from './index';
 
+const registeredTools = provider.actions.filter(action => action.type === 'tool');
+
 describeMcpCompatibleToolSchemas('Fivetran tool input schemas', provider.actions);
 it('retains original tool keys and production ID lengths', () => {
   const original = [
@@ -49,7 +51,7 @@ it('retains original tool keys and production ID lengths', () => {
     'update_webhook',
     'delete_webhook'
   ];
-  const keys = provider.actions.map(action => action.key);
+  const keys = registeredTools.map(action => action.key);
   expect(keys).toEqual(expect.arrayContaining(original));
   for (const key of keys) expect(`fivetran-${key}`.length).toBeLessThan(60);
 });

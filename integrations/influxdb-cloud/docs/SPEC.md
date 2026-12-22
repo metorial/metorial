@@ -29,3 +29,7 @@ Telegraf reads explicitly request JSON because the endpoint otherwise defaults t
 Permissions, quotas, retention restrictions, and feature availability depend on the configured deployment and token. Monitoring tools inspect existing resources; they do not claim to create checks, notification endpoints, or rules. DBRP mappings support existing v1-compatible clients; there is no InfluxQL query tool here. No user administration, paid-plan expansion, or product migration is implied.
 
 See the [authentication reference](https://docs.influxdata.com/influxdb/cloud/api/authentication/), [annotated CSV error format](https://docs.influxdata.com/influxdb/cloud/reference/syntax/annotated-csv/#errors), and [Cloud limits](https://docs.influxdata.com/influxdb/cloud/account-management/limits/).
+
+## Events
+
+`check_status_changed` reads the statuses that monitoring checks write to the `_monitoring` bucket every 15 minutes and reports level changes (for example ok to crit, and recovery). Changes that revert between two checks are still reported. The first run only records current levels. The token needs read access to `_monitoring`; choose an organization ID if the token can access several.

@@ -27,6 +27,8 @@ import {
   updateBoardMember,
   updateTag
 } from './tools';
+import { boardActivity, boardCreated, boardUpdated } from './triggers/board-activity';
+
 export let provider = Slate.create({
   spec,
   tools: [
@@ -56,7 +58,8 @@ export let provider = Slate.create({
     updateBoardMember,
     removeBoardMember
   ],
-  triggers: [],
+  triggerGroups: [boardActivity],
+  triggers: [boardCreated, boardUpdated],
   health: {
     publicCheck: createPublicHealthCheck({
       probes: [

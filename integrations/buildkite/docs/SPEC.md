@@ -32,4 +32,24 @@ Connect with a personal API access token. Authentication identifies its owner th
 
 `create_annotation` creates or appends a build annotation. `list_annotations` returns rendered HTML and IDs for readback. `delete_annotation` deletes an annotation by UUID. Read operations require `read_builds`; mutations require `write_builds`. See the [Annotations API](https://buildkite.com/docs/apis/rest-api/annotations).
 
-There are no event subscriptions in this integration.
+## Build events
+
+Enabling `build_scheduled`, `build_running`, or `build_finished` creates one
+HTTPS notification service for each eligible non-archived pipeline. The token
+needs `read_organizations`, `read_pipelines`, `read_notification_services`, and
+`write_notification_services` in addition to `read_user` for the connection.
+Buildkite requires organization administrator access unless Manage Notification
+Services is enabled for members. See the [Notification Services API](https://buildkite.com/docs/apis/rest-api/organizations/notification-services)
+and [build webhook event reference](https://buildkite.com/docs/apis/webhooks/pipelines/build-events).
+
+Events include the build and pipeline IDs, the pipeline-local build number, state,
+branch, URL, timestamps, blocked status, and cancellation reason. The event ID combines the build UUID,
+event name, phase timestamp and whether the completion was blocked. Buildkite
+sends no delivery UUID; repeated updates with identical phase fields collapse
+together. Fast transitions can make the payload's state newer than the phase
+that triggered it. Buildkite does not send webhooks for the final update of an
+overdue blocked build. Requests outside the five-minute signature window
+are rejected, and there is no backfill. Discovery is limited to 50 organization
+and pipeline steps per refresh.
+
+Example (fields omitted for brevity): `{"event":"build.finished","pipelineSlug":"pipeline","buildNumber":42,"state":"passed","branch":"main","url":"https://buildkite.com/acme/pipeline/builds/42","finishedAt":"2026-07-01T10:01:00Z","blocked":false,"cancelReason":null}`.

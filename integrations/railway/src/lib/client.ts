@@ -88,7 +88,7 @@ export class Client {
 
   async getProjectToken(): Promise<any> {
     let data = await this.graphql<{ projectToken: any }>(
-      `query { projectToken { id name projectId environmentId project { name } environment { name } } }`
+      `query { projectToken { id name projectId environmentId project { name workspaceId } environment { name } } }`
     );
     return data.projectToken;
   }
@@ -130,7 +130,7 @@ export class Client {
       `
       query($id: String!) {
         project(id: $id) {
-          id name description createdAt updatedAt
+          id name description workspaceId createdAt updatedAt
           services { edges { node { id name icon createdAt projectId } } }
           environments { edges { node { id name createdAt } } }
         }
@@ -346,7 +346,12 @@ export class Client {
   // ─── Deployments ───
 
   async listDeployments(
-    input: { projectId?: string; serviceId?: string; environmentId?: string },
+    input: {
+      projectId?: string;
+      serviceId?: string;
+      environmentId?: string;
+      includeDeleted?: boolean;
+    },
     first: number = 10,
     after?: string
   ): Promise<{ deployments: any[]; nextCursor: string | null }> {
@@ -368,11 +373,14 @@ export class Client {
     `,
       { input, first, after }
     );
+    let { edges, pageInfo } = data.deployments;
+    if (pageInfo.hasNextPage && !pageInfo.endCursor)
+      throw railwayServiceError(
+        'Railway did not return a cursor for the next deployment page.'
+      );
     return {
-      deployments: data.deployments.edges.map(e => e.node),
-      nextCursor: data.deployments.pageInfo.hasNextPage
-        ? data.deployments.pageInfo.endCursor
-        : null
+      deployments: edges.map(e => e.node),
+      nextCursor: pageInfo.hasNextPage ? pageInfo.endCursor : null
     };
   }
 

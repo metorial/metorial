@@ -22,6 +22,7 @@ import {
   upsertInvoice,
   upsertOverpayment
 } from './tools';
+import { invoicePaid, invoicePayments } from './triggers/invoice-events-trigger-group';
 
 export let provider = Slate.create({
   spec,
@@ -47,5 +48,6 @@ export let provider = Slate.create({
     setInvoiceChasing,
     setOrganisationChasing
   ],
-  triggers: []
+  triggerGroups: [invoicePayments],
+  triggers: [invoicePaid]
 });

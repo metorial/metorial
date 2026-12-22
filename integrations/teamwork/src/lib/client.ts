@@ -690,6 +690,11 @@ export class TeamworkClient {
     return response.data;
   }
 
+  async getActivityAccount(): Promise<unknown> {
+    let response = await this.axios.get('/account.json');
+    return response.data;
+  }
+
   // ── Webhooks ──────────────────────────────────────────────
 
   async listWebhooks() {
@@ -722,6 +727,23 @@ export class TeamworkClient {
   }
 
   // ── Activity / Latest Activity ────────────────────────────
+
+  async listProjectActivityWindow(params: {
+    startDate: string;
+    endDate: string;
+    pageSize: number;
+  }): Promise<unknown> {
+    let response = await this.axios.get('/projects/api/v3/latestactivity.json', {
+      params: {
+        ...params,
+        activityTypes: 'project',
+        orderBy: 'id',
+        orderMode: 'asc',
+        page: 1
+      }
+    });
+    return response.data;
+  }
 
   async getLatestActivity(params?: {
     page?: number;

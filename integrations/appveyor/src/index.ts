@@ -17,6 +17,8 @@ import {
   manageUsers,
   startBuild
 } from './tools';
+import { buildEvents, buildFailure, buildSuccess } from './triggers';
+
 export let provider = Slate.create({
   spec,
   tools: [
@@ -36,5 +38,6 @@ export let provider = Slate.create({
     manageRoles,
     encryptValue
   ],
-  triggers: []
+  triggerGroups: [buildEvents],
+  triggers: [buildSuccess, buildFailure]
 });

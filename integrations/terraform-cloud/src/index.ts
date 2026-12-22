@@ -46,8 +46,10 @@ import {
   listOrganizationsTool,
   listTeamWorkspaceAccessTool
 } from './tools/discovery';
+import { runCompleted, runTerminated, workspaceRuns } from './triggers/workspace-runs';
 export let provider = Slate.create({
   spec,
+  triggerGroups: [workspaceRuns],
   tools: [
     getCurrentUserTool,
     listOrganizationsTool,
@@ -92,7 +94,7 @@ export let provider = Slate.create({
     createRunTriggerTool,
     deleteRunTriggerTool
   ],
-  triggers: [],
+  triggers: [runCompleted, runTerminated],
   health: {
     publicCheck: createPublicHealthCheck({
       probes: [

@@ -64,3 +64,7 @@ compatibility and is not evidence of support by Resistant AI.
 - [Delete a submission](https://developers.resistant.ai/api-reference/delete-submission-%5Beu-1%5D)
 - [Polling](https://developers.resistant.ai/receiving-results/polling)
 - [Limits and quotas](https://developers.resistant.ai/support/limit-and-quotas)
+
+## Events
+
+The Adaptive Decision Finished trigger receives signed webhooks from Resistant Documents. Resistant AI must enable webhooks for your account (this needs an agreement and may involve a fee) and configures the provided URL. Enter the signing secret in the webhook setup and in the optional Webhook Signing Secret field of the Resistant Documents connection. Fraud, quality and classification results are not sent by webhook.

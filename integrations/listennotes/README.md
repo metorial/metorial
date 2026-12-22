@@ -4,6 +4,8 @@ Search podcasts and episodes, retrieve detailed metadata and available transcrip
 
 Use an API key from the [Listen Notes API Dashboard](https://www.listennotes.com/api/dashboard/). Search pagination limits and some metadata fields depend on your plan. Playlist writes require ownership by the API admin account. The optional test server returns synthetic data.
 
+Enable **Podcast Episode Published** on a production connection and select a podcast ID from `search_podcasts`. The watch checks for new indexed episodes every eight hours. See [event limits](docs/SPEC.md#events).
+
 See [the API specification](docs/SPEC.md) and [official documentation](https://www.listennotes.com/api/docs/) for capabilities and limits.
 
 ## License

@@ -13,6 +13,8 @@ import {
   manageWorkspace,
   updateAccount
 } from './tools';
+import { liveContainerVersion, liveVersionChanged } from './triggers';
+
 export let provider = Slate.create({
   spec,
   tools: [
@@ -28,7 +30,8 @@ export let provider = Slate.create({
     manageFolder,
     manageUserPermission
   ],
-  triggers: [],
+  triggerGroups: [liveContainerVersion],
+  triggers: [liveVersionChanged],
   health: {
     publicCheck: createPublicHealthCheck({
       probes: [

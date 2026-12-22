@@ -1,6 +1,7 @@
 {
   "name": "@metorial/talenthr",
   "description": "Manage TalentHR employee profiles, hiring, organizational structure, time-off requests, and applicant tracking. Discover employees and job positions, inspect calendar absences and leave budgets, and approve or reject leave requests.",
+  "timeout": 300,
   "categories": ["hr-and-recruiting"],
   "skills": [
     "hire employees",

@@ -6,6 +6,10 @@ Use a secret API key for management operations. Card enrollment additionally nee
 
 The integration also supports card metadata updates, offer activation and location checks, and missing transaction investigations. See [the integration reference](docs/SPEC.md) for supported operations and pagination.
 
+## Events
+
+Card transaction and card linked triggers for your programs. Webhooks are set up automatically.
+
 ## License
 
 This integration is licensed under the [FSL-1.1](https://github.com/metorial/metorial-platform/blob/dev/LICENSE).

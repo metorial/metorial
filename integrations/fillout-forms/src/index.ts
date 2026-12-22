@@ -8,6 +8,7 @@ import {
   listForms,
   listSubmissions
 } from './tools';
+import { formSubmissions, submissionFinished } from './triggers';
 export let provider = Slate.create({
   spec,
   tools: [
@@ -18,5 +19,6 @@ export let provider = Slate.create({
     createSubmission,
     deleteSubmission
   ],
-  triggers: []
+  triggerGroups: [formSubmissions],
+  triggers: [submissionFinished]
 });

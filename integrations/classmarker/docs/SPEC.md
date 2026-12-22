@@ -27,10 +27,14 @@ Provider failures can arrive with HTTP 200 and `status: error`. Both those failu
 
 ## Scope
 
-No account/self endpoint, exam creation/deletion, question deletion, access-list discovery beyond assigned links, or webhook registration endpoint is documented in the API reference. Question-level exam responses and category result breakdowns belong to webhook payloads and are not advertised by the results tool. No triggers are registered.
+No account/self endpoint, exam creation/deletion, question deletion, access-list discovery beyond assigned links, or webhook registration endpoint is documented in the API reference. Question-level exam responses and category result breakdowns belong to webhook payloads and are not advertised by the results tool.
 
 ## Official references
 
 - [API reference](https://www.classmarker.com/online-testing/docs/api/): authentication, results, access lists, categories, questions, and errors.
 - [Provider client examples](https://github.com/classmarker/api-client): creation and update workflows. The API reference curl examples identify the question paths where isolated HTTP headings contain typographical errors.
 - [Webhooks reference](https://www.classmarker.com/online-testing/docs/webhooks/): distinguishes the richer event data from polled results.
+
+## Triggers
+
+Exam result triggers for group and link assignments use a ClassMarker webhook you create under My Account > Webhooks / API Keys. Enter its secret phrase during setup, then set the callback URL with Verify on Save and select the webhook on each assignment.

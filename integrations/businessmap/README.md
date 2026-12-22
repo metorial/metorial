@@ -21,4 +21,12 @@ per state per page; `includeArchived` combines active and archived pages.
 `null` to clear a value. Relationship `linkType` values remain 0=relative,
 1=predecessor, and 2=successor.
 
-[Official API documentation](https://demo.kanbanize.com/openapi)
+## Events
+
+Enable `board_events` with an API key that can manage webhooks. Hooks are
+created automatically on accessible active Kanban boards for `card_changed`,
+`comment_changed`, `subtask_changed`, and `board_changed`. An event may return
+`{"boardId":1,"cardId":2,"userId":3,"company":"MyCompany"}`.
+Businessmap does not supply delivery IDs; duplicate deliveries can be reported
+separately. See the [event reference](https://knowledgebase.businessmap.io/hc/en-us/articles/360015393251-Businessmap-Webhooks)
+and [API documentation](https://demo.kanbanize.com/openapi).

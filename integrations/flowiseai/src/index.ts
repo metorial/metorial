@@ -40,6 +40,7 @@ import {
   upsertDocumentStore,
   upsertVectorData
 } from './tools';
+import { chatMessages, chatMessageTriggers } from './triggers/chat-messages';
 
 export let provider = Slate.create({
   spec,
@@ -83,5 +84,6 @@ export let provider = Slate.create({
     getUpsertHistory,
     ping
   ],
-  triggers: []
+  triggerGroups: [chatMessages],
+  triggers: chatMessageTriggers
 });

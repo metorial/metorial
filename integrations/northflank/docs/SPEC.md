@@ -99,6 +99,33 @@ Manage VCS (version control) provider integrations, list repositories and branch
 
 ## Events
 
+### Job Run Triggers
+
+Enable `job_run_succeeded` or `job_run_failed` in `job_runs` with a
+`projectId` and `jobId` from `list_projects` and `list_resources`. For an
+organization token, also select its `teamId` from `list_teams`.
+[Get Job](https://northflank.com/docs/v1/api/project/jobs/get-job) and
+[Get Job Runs](https://northflank.com/docs/v1/api/project/jobs/get-job-runs)
+require **Project > Jobs > General > Read**. Example output:
+`{"projectId":"default-project","jobId":"example-job","runId":"d34582a4-35bd-4c71-8e7c-e36999b88723","status":"SUCCESS"}`.
+
+The first successful identity check establishes a baseline. Each 15-minute
+poll reads up to ten pages of 100 runs, then resumes from the saved cursor
+on the next poll if more pages remain. Large histories can take multiple
+polls. The trigger checks all pages, using `concludedAt` to select
+`SUCCESS` and `FAILED` runs in a fixed completion window; an old run that
+finishes recently is eligible regardless of its position in the history.
+The time window advances only after the final page. Run IDs are stable
+across retries. A one-minute settlement delay gives recent completions
+time to appear. Runs the provider removes before they are read, or publishes
+after their window has been scanned, can be missed.
+
+The trigger rejects a reused job slug if its permanent UID has changed.
+Create a new trigger to watch the replacement. Older checkpoints without a
+UID establish a new baseline. No webhook registration or job changes are required.
+
+### Provider Webhook Support
+
 Northflank supports webhook-based notifications for platform events.
 
 ### Webhook Notifications
@@ -106,7 +133,7 @@ Northflank supports webhook-based notifications for platform events.
 You can create a webhook notification integration to send events to a HTTP endpoint for processing. This can be a powerful tool for automating workflows involving Northflank, especially when combined with the Northflank API.
 
 - You can select the types of event you want to receive notifications about and choose to only receive notifications about events in specific projects.
-- You can add a secret to your webhook to ensure the request originated from your Northflank notification integration.
+- [Northflank webhook notifications](https://northflank.com/docs/v1/application/observe/configure-notification-integrations#webhook-notifications) document a static token header, not a signed timestamp. The job run triggers do not use this delivery mode.
 - Webhook notification integrations can be created, read, updated, and deleted via the API.
 
 ### Event Categories

@@ -54,7 +54,11 @@ Link pushes need a URL; file pushes need the file name, MIME type, and URL.
 MMS files need both MIME type and file URL. Text records expire after one hour,
 including sent records. Clipboard sharing resolves the sender's user ID from
 the connected account. This integration does not implement encrypted clipboard
-messages, notification mirroring, or a realtime event trigger.
+messages, notification mirroring, or realtime event delivery.
+
+## Events
+
+New Push (polled every 15 minutes): notes, links, and files that appear on the account after the trigger is enabled, including pushes you send. The first check only sets the starting point. Deleted pushes are not reported.
 
 ## Official API references
 

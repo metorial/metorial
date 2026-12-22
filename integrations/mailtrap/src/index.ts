@@ -17,6 +17,8 @@ import {
   sendBulkEmail,
   sendTransactionalEmail
 } from './tools';
+import { sendingEvents, sendingTriggers } from './triggers/sending';
+
 export let provider = Slate.create({
   spec,
   tools: [
@@ -36,7 +38,8 @@ export let provider = Slate.create({
     listContacts,
     listSandboxInboxes
   ],
-  triggers: [],
+  triggerGroups: [sendingEvents],
+  triggers: sendingTriggers,
   health: {
     publicCheck: createPublicHealthCheck({
       probes: [

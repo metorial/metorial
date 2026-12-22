@@ -22,6 +22,10 @@ Estimate and invoice creation require a numeric `status` and at least one `items
 
 List tools default to 25 records and accept `from` as a non-negative offset and `size` from 1 to 200. Repeat requests with increasing offsets to retrieve more records. For queries exceeding 10,000 records, follow [JobNimbus's filtering guidance](https://support.jobnimbus.com/how-do-i-create-an-integration-using-jobnimbuss-open-api).
 
+## Events
+
+Enable **Contact and Job Changes** with a JobNimbus API key whose access profile can read contacts and jobs. Events are checked every 15 minutes; the first check starts tracking without sending historical records. See [event outputs and limits](docs/SPEC.md#events).
+
 ## API documentation
 
 The [JobNimbus Open API guide](https://support.jobnimbus.com/how-do-i-create-an-integration-using-jobnimbuss-open-api) links to the [official public API collection](https://documenter.getpostman.com/view/3919598/S11PpG4x). The integration uses the API key's Bearer authentication and the documented `api1` routes, including `v2` estimate and invoice routes.

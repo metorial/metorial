@@ -2,6 +2,18 @@
 
 Manage customer support conversations, customers, and knowledge base content. Create, update, assign, and close conversations across shared mailboxes. Add replies, notes, phone and chat logs, and file attachments to conversations, and download files attached to conversation threads. Create and manage customer profiles with contact details. Organize customers into companies/organizations. Browse tags, teams, and users, and run or toggle workflows. Create and update knowledge base articles, collections, and categories via the Docs API. Access support reporting including conversation volume, response times, user productivity, and customer satisfaction ratings.
 
+## Events
+
+Enable **Conversation Created** on a Help Scout Inbox API connection with
+inbox and webhook-management access. Webhooks are set up automatically for
+eligible inboxes; there is no historical backfill.
+
+Example: `{"conversationId":14,"mailboxId":13,"number":7,"subject":"Help","status":"closed","createdAt":"2012-03-15T22:46:22Z"}`.
+
+Retries use the same event ID for a conversation in its originating inbox.
+Only creations are reported; replies and status changes are not covered.
+See the [Help Scout webhook reference](https://developer.helpscout.com/webhooks/).
+
 ## Tools
 
 ### Add Thread

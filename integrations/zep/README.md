@@ -9,3 +9,7 @@ This integration is licensed under the [FSL-1.1](https://github.com/metorial/met
 <div align="center">
   <sub>Built with ❤️ by <a href="https://metorial.com">Metorial</a></sub>
 </div>
+
+## Triggers
+
+The Episode Processed and Batch Ingestion Completed triggers receive signed Zep Cloud webhooks. In the Zep Dashboard, add an endpoint for the project of the connected API key with the provided URL, subscribe to `episode.processed` and `ingest.batch.completed`, and enter the endpoint signing secret. Zep does not send a completion event for batches that end as failed.

@@ -8,9 +8,7 @@ export let auth = SlateAuth.create()
       userId: z
         .string()
         .optional()
-        .describe(
-          'Simple Analytics User ID (sa_user_id_...), required for Export and Admin APIs'
-        )
+        .describe('Simple Analytics User ID (sa_user_id_...), required for the Admin API')
     })
   )
   .addTokenAuth({
@@ -26,7 +24,7 @@ export let auth = SlateAuth.create()
         .string()
         .optional()
         .describe(
-          'Your Simple Analytics User ID starting with sa_user_id_... (required for Export and Admin APIs)'
+          'Your Simple Analytics User ID starting with sa_user_id_... (required for the Admin API)'
         )
     }),
 

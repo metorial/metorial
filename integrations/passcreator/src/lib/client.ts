@@ -66,6 +66,11 @@ export class Client {
     return `${url.pathname}${url.search}`;
   }
 
+  async getWebhookPublicKey(): Promise<unknown> {
+    let response = await this.axios.get('/api/hook/publickey');
+    return response.data;
+  }
+
   async listPassesPage(nextPageUrl: string): Promise<any> {
     let response = await this.axios.get(this.passPagePath(nextPageUrl));
     return response.data;

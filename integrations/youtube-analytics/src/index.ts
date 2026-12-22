@@ -9,6 +9,7 @@ import {
   manageReportingJobs,
   queryAnalytics
 } from './tools';
+import { bulkReportAvailable, reportEvents } from './triggers/reports';
 export let provider = Slate.create({
   spec,
   tools: [
@@ -20,7 +21,8 @@ export let provider = Slate.create({
     listReportTypes,
     downloadBulkReport
   ],
-  triggers: [],
+  triggerGroups: [reportEvents],
+  triggers: [bulkReportAvailable],
   health: {
     publicCheck: createPublicHealthCheck({
       probes: [

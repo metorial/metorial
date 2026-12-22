@@ -1,6 +1,8 @@
 import { SlateTool } from 'slates';
 import { z } from 'zod';
 import { Client } from '../lib/client';
+import { docsumoServiceError } from '../lib/errors';
+import { webhookRecipientId } from '../lib/webhook-recipient';
 import { spec } from '../spec';
 
 let documentTypeSchema = z.object({
@@ -18,7 +20,16 @@ export let getAccountInfo = SlateTool.create(spec, {
     readOnly: true
   }
 })
-  .input(z.object({}))
+  .input(
+    z.object({
+      includeWebhookRecipient: z
+        .boolean()
+        .optional()
+        .describe(
+          'Include the recipient ID needed to set up a document webhook for this connection.'
+        )
+    })
+  )
   .output(
     z.object({
       userId: z.string().describe('Docsumo user ID'),
@@ -26,15 +37,27 @@ export let getAccountInfo = SlateTool.create(spec, {
       fullName: z.string().describe('Account full name'),
       monthlyDocCurrent: z.number().describe('Documents processed in the current cycle'),
       monthlyDocLimit: z.number().describe('Monthly document processing limit'),
-      documentTypes: z.array(documentTypeSchema).describe('Active document types')
+      documentTypes: z.array(documentTypeSchema).describe('Active document types'),
+      webhookRecipientId: z
+        .string()
+        .optional()
+        .describe('Webhook recipient ID for this connection’s API key and Docsumo user')
     })
   )
   .handleInvocation(async ctx => {
     let client = new Client({ token: ctx.auth.token });
     let account = await client.getAccountInfo();
+    if (ctx.input.includeWebhookRecipient && !account.userId) {
+      throw docsumoServiceError('Docsumo did not return a user ID for webhook setup.');
+    }
 
     return {
-      output: account,
+      output: {
+        ...account,
+        ...(ctx.input.includeWebhookRecipient
+          ? { webhookRecipientId: webhookRecipientId(ctx.auth.token, account.userId) }
+          : {})
+      },
       message: `Docsumo account **${account.email}** has processed ${account.monthlyDocCurrent}/${account.monthlyDocLimit} monthly document(s).`
     };
   })

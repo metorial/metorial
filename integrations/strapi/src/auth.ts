@@ -12,8 +12,10 @@ import {
   token,
   version
 } from './lib/connection';
+import { webhookSecret } from './lib/webhook-identity';
 
 const instanceFields = {
+  webhookSecret: webhookSecret.optional(),
   baseUrl: z
     .string()
     .optional()
@@ -35,6 +37,7 @@ const instanceFields = {
 };
 const outputSchema = z.object({
   token: z.string(),
+  webhookSecret: webhookSecret.optional(),
   baseUrl: z.string().optional(),
   apiVersion: z.enum(['4', '5']).optional(),
   authMode: z.enum(['api_token', 'jwt_login']).optional(),
@@ -91,6 +94,7 @@ export const auth = SlateAuth.create()
       output: connection(
         {
           token: token(ctx.input.token),
+          webhookSecret: ctx.input.webhookSecret,
           baseUrl:
             ctx.input.baseUrl ??
             (typeof ctx.config?.baseUrl === 'string' ? ctx.config.baseUrl : undefined),
@@ -152,6 +156,7 @@ export const auth = SlateAuth.create()
       const refreshToken = mode === 'refresh' ? token(body.refreshToken) : undefined;
       const output: AuthOutput = {
         token: jwt,
+        webhookSecret: ctx.input.webhookSecret,
         baseUrl: url,
         apiVersion: version(ctx.input.apiVersion),
         mediaOrigins: origins(ctx.input.mediaOrigins),

@@ -24,6 +24,8 @@ import {
   upsertProfile,
   whoAmI
 } from './tools';
+import { surveyEvents, surveySubmitted } from './triggers/events';
+
 export let provider = Slate.create({
   spec,
   tools: [
@@ -50,5 +52,6 @@ export let provider = Slate.create({
     manageWebhooks,
     listTags
   ],
-  triggers: []
+  triggerGroups: [surveyEvents],
+  triggers: [surveySubmitted]
 });

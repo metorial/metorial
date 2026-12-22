@@ -14,6 +14,8 @@ import {
   updateParticipant,
   updateParticipantStatus
 } from './tools';
+import { guests, guestUpdated } from './triggers/guests';
+
 export let provider = Slate.create({
   spec,
   tools: [
@@ -30,5 +32,6 @@ export let provider = Slate.create({
     manageContact,
     updateParticipantStatus
   ],
-  triggers: []
+  triggerGroups: [guests],
+  triggers: [guestUpdated]
 });

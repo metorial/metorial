@@ -10,17 +10,17 @@ Connection setup does not require an opaque dataset ID. Use `list_datasets` to d
 
 ## Tools
 
-| Key | Purpose | Provider operation |
-| --- | --- | --- |
-| `get_leads` | Filter and paginate identified leads | `GET /v1/leads` |
-| `get_lead_details` | Retrieve a lead and optionally a page of its sessions | `GET /v1/leads/{leadId}` and `GET /v1/leads/sessions` |
-| `ip_lookup` | Identify the company and location associated with an IP | `GET /v1/ip-lookup` |
-| `domain_lookup` | Enrich a clean domain with company data | `GET /v1/domain-lookup` |
-| `track_event` | Submit behavioral events and profile properties | `GET https://log.leadboxer.com/` |
-| `manage_lead_tags` | Add, remove, or replace a lead’s tags | Retained legacy compatibility route: `GET https://kibana.leadboxer.com/api/management/update_lead_tags`; runtime support is unverified |
-| `list_datasets` | Discover accessible datasets and their names | `GET /v1/users/datasets` |
-| `get_lead_events` | Retrieve events for a session | `GET /v1/leads/events` |
-| `email_lookup` | Enrich a work email with professional profile data | `POST /v1/email-lookup` |
+| Key                | Purpose                                                 | Provider operation                                                                                                                     |
+| ------------------ | ------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------- |
+| `get_leads`        | Filter and paginate identified leads                    | `GET /v1/leads`                                                                                                                        |
+| `get_lead_details` | Retrieve a lead and optionally a page of its sessions   | `GET /v1/leads/{leadId}` and `GET /v1/leads/sessions`                                                                                  |
+| `ip_lookup`        | Identify the company and location associated with an IP | `GET /v1/ip-lookup`                                                                                                                    |
+| `domain_lookup`    | Enrich a clean domain with company data                 | `GET /v1/domain-lookup`                                                                                                                |
+| `track_event`      | Submit behavioral events and profile properties         | `GET https://log.leadboxer.com/`                                                                                                       |
+| `manage_lead_tags` | Add, remove, or replace a lead’s tags                   | Retained legacy compatibility route: `GET https://kibana.leadboxer.com/api/management/update_lead_tags`; runtime support is unverified |
+| `list_datasets`    | Discover accessible datasets and their names            | `GET /v1/users/datasets`                                                                                                               |
+| `get_lead_events`  | Retrieve events for a session                           | `GET /v1/leads/events`                                                                                                                 |
+| `email_lookup`     | Enrich a work email with professional profile data      | `POST /v1/email-lookup`                                                                                                                |
 
 ## Read workflows
 
@@ -41,6 +41,16 @@ Email enrichment sends email and optional name/company hints in a JSON POST body
 Event tracking uses dataset `si`, title `ti`, and the documented `json` return format. User, session, and event identifiers may be supplied through `leadboxerUserId`, `sessionId`, and `eventId`. Custom property names must be ASCII and cannot override dedicated routing or response-format parameters. The existing `rawResponse` is returned unchanged, and plain event-ID responses are also exposed as `eventId`.
 
 The existing tag tool retains its legacy route and action inputs for compatibility. An older indexed official guide documents the legacy add/remove parameters and action omission as overwrite; its current runtime support has not been verified. The current official guide documents authenticated `PUT /v1/management/lead-tags` as replacement of the complete tag list. It explains adding or removing a tag by reading the current tags and submitting a revised list. That workflow has not been substituted for the existing tool in this refresh.
+
+## Events
+
+Connect an API key with access to the dataset and save the account email for dataset discovery. Select a dataset and enable `lead_created` for first-seen leads or `lead_activity` for changes in a lead's latest activity. Both use the [Retrieve Leads API](https://developers.leadboxer.com/reference/users) and the [Lead object](https://developers.leadboxer.com/docs/lead-object). For example, a new lead can return `leadId: "1768893018512.909399862"`, `occurredAt: 1768893018512` (Unix milliseconds), the dataset ID, and the original lead record.
+
+The trigger starts at activation and checks every 15 minutes with a one-hour overlap. First-seen events are deduplicated by dataset and lead; activity also includes the latest activity timestamp in its identity. Several actions by one lead between polls can collapse into a single observation: individual sessions and raw events require lead/session lookups.
+
+Each poll reads up to 100 pages of 100 rows for each of the `first_session_unix_timestamp` and `eventEsTimestamp` searches. That limit includes all rows in the provider's date-level results, even if the exact time check excludes them. Larger searches keep the most recently active leads and skip the rest. The [provider's pagination tokens](https://developers.leadboxer.com/reference/users) expire after 10 minutes, so they cannot be resumed on the next 15-minute poll. Durable polling state is required.
+
+LeadBoxer [offers webhooks on request](https://www.leadboxer.com/developers), but does not publish a registration, signing, or delivery contract for them.
 
 ## Official documentation
 

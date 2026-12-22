@@ -4,6 +4,7 @@ import {
   createAxios,
   requestAxiosData
 } from 'slates';
+import type { GladiaApiRegion } from '../auth';
 import type {
   ListTranscriptionsParams,
   ListTranscriptionsResponse,
@@ -15,13 +16,25 @@ import type {
   UploadResponse
 } from './types';
 
+const regionalHosts = {
+  eu: 'https://eu.api.gladia.io',
+  us: 'https://us.api.gladia.io'
+} as const;
+
 export class Client {
   private axios;
+  private readonly apiRegion: GladiaApiRegion | undefined;
 
-  constructor(params: { token: string }) {
+  constructor(params: { token: string; apiRegion?: GladiaApiRegion }) {
+    let region = params.apiRegion;
+    if (region !== undefined && region !== 'eu' && region !== 'us') {
+      throw createApiServiceError('Select a supported Gladia Connect workspace region.');
+    }
+    this.apiRegion = region;
     this.axios = createAxios({
-      baseURL: 'https://api.gladia.io',
+      baseURL: region === undefined ? 'https://api.gladia.io' : regionalHosts[region],
       timeout: 60000,
+      maxRedirects: 0,
       headers: {
         'x-gladia-key': params.token,
         'Content-Type': 'application/json'
@@ -59,6 +72,19 @@ export class Client {
     params: LiveSessionRequestParams
   ): Promise<LiveSessionInitResponse> {
     let { region, ...body } = params;
+    if (region && this.apiRegion) {
+      // On Connect the host selects the region; older callers may still pass
+      // a region hint, but it must agree with the connected workspace.
+      const allowed = [this.apiRegion, `${this.apiRegion}1`, `${this.apiRegion}-west`];
+      if (!allowed.includes(region.toLowerCase())) {
+        throw createApiServiceError(
+          'The live session region must match the Gladia Connect workspace.'
+        );
+      }
+      region = undefined;
+    } else if (region && !['eu-west', 'us-west'].includes(region)) {
+      throw createApiServiceError('region must be eu-west or us-west.');
+    }
     return this.request<LiveSessionInitResponse>('initiate live session', () =>
       this.axios.post('/v2/live', body, { params: { region } })
     );

@@ -23,6 +23,7 @@ type HubSpotOAuthTokenResponse = {
 
 type HubSpotTokenMetadata = {
   active?: boolean;
+  app_id?: string | number;
   user_id?: string | number;
   user?: string;
   hub_id?: string | number;
@@ -41,7 +42,7 @@ type OAuthVariant = {
 
 let formHeaders = { 'Content-Type': 'application/x-www-form-urlencoded' };
 let SECONDS_TO_MS = 1000;
-let HUBSPOT_DEVELOPER_PLATFORM_OAUTH_METHOD_ID = 'developer_platform_oauth';
+export const HUBSPOT_DEVELOPER_PLATFORM_OAUTH_METHOD_ID = 'developer_platform_oauth';
 
 let uniqueScopes = (scopes: string[]) => [...new Set(scopes)];
 
@@ -148,6 +149,7 @@ let tokenResultFromResponse = (
       token: data.access_token,
       refreshToken: data.refresh_token ?? fallbackRefreshToken,
       expiresAt,
+      appId: metadata?.app_id == null ? undefined : String(metadata.app_id),
       hubId: hubId == null ? undefined : String(hubId),
       userId: userId == null ? undefined : String(userId),
       user: metadata?.user ?? data.user,
@@ -301,6 +303,7 @@ export let auth = SlateAuth.create()
       token: z.string(),
       refreshToken: z.string().optional(),
       expiresAt: z.string().optional(),
+      appId: z.string().optional(),
       hubId: z.string().optional(),
       userId: z.string().optional(),
       user: z.string().optional(),

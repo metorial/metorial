@@ -69,7 +69,40 @@ Users can analyze document collections using a Deep Analytics Workspace. It supp
 
 ## Events
 
-This integration does not expose event subscriptions. The plan-execution tool can collect Aryn's streaming query events into a single result when summaries are requested.
+Events use the connected API key and region, polling every 15 minutes:
+
+- `docset_events` → `docset_created` scans the [DocSet list](https://docs.aryn.ai/api-reference/docset/list-docsets).
+- `document_events` → `document_added` scans the [document list](https://docs.aryn.ai/api-reference/document/list-docs) for one selected DocSet. Use `list_docsets` to find its ID.
+- `partition_task_events` → `partition_task_finished` watches the
+  [partition task list](https://docs.aryn.ai/api-reference/partition/list-async-tasks).
+- `add_document_task_events` → `add_document_task_finished` watches the
+  [add-document task list](https://docs.aryn.ai/api-reference/document/list-async-tasks-for-add-doc).
+
+Storage events start after the first poll and overlap by one hour. Each
+check reads up to ten pages and saves the next provider token when needed.
+Only a completed scan advances its time checkpoint. A rejected token can
+restart the same scan without replaying already reported IDs. Aryn does not
+document stable ordering, snapshot consistency, cursor lifetime, or a
+creation-time filter contract for these lists. New or deleted rows can
+shift an in-progress scan; overlap helps, but rows removed before polling
+or missed until after the overlap can be lost. Stable IDs are arrays
+encoded as JSON: `[accountId, docsetId]` and `[accountId, docsetId, documentId]`.
+Example `document.added` output:
+`{"accountId":"account-1","docsetId":"docset-1","documentId":"doc-1","name":"report.pdf","createdAt":"2026-12-21T12:00:00Z","sizeBytes":123,"contentType":"application/pdf"}`.
+
+The task-list feeds use the connection's existing bearer key and require
+no task ID. They report `done`, `abort`, or `cancel` for tasks visible to
+that key after the first snapshot. `done` is a terminal state, not a
+guarantee that parsing succeeded. The lists have no completion timestamp,
+cursor, or documented terminal-state retention. The guides describe
+pending-task listings, so terminal states may never appear, especially for
+fast jobs or during outages. This is a best-effort observation, not an
+audit stream. An event ID combines task type, task ID, and terminal status;
+seen IDs are retained while visible and for 48 hours after last observation.
+For example:
+`{"taskType":"partition","taskId":"aryn:t-47gpd3604e5tz79z1jro5fc","status":"done","observedAt":"2026-12-21T12:15:00Z"}`.
+The add-document event also carries `docsetId` when Aryn supplies a concrete
+path instead of the documented path template.
 
 ## Tool Coverage
 

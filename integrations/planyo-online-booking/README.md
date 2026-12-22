@@ -9,6 +9,12 @@ Create, modify, confirm, cancel, and delete reservations for bookable resources.
 
 For `reservation_action` with action `Verify`, supply `verificationCode`. A custom reservation price cannot be combined with a voucher code.
 
+## Reservation events
+
+Enable Reservation Confirmed, Reservation Cancelled, or Reservation Modified
+with an API key that can read the [reservation action log](https://www.planyo.com/api.php?topic=get_reservation_actions).
+Events are checked about every 15 minutes. See [event details](docs/SPEC.md#reservation-events).
+
 ## License
 
 This integration is licensed under the [FSL-1.1](https://github.com/metorial/metorial-platform/blob/dev/LICENSE).

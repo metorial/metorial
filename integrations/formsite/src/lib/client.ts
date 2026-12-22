@@ -3,6 +3,7 @@ import {
   createApiServiceError,
   createAuthenticatedAxios,
   getResponseHeaderValue,
+  isApiErrorRecord,
   pickDefined
 } from 'slates';
 
@@ -148,6 +149,7 @@ export class FormsiteClient {
     }
     this.axios = createAuthenticatedAxios({
       baseURL: `https://${server}.formsite.com/api/v2/${encodeURIComponent(userDir)}`,
+      allowAbsoluteUrls: false,
       timeout: 30_000,
       authHeader: { value: `bearer ${config.token.trim()}` },
       errorAdapter: error =>
@@ -162,7 +164,13 @@ export class FormsiteClient {
 
   async listForms(): Promise<FormsiteForm[]> {
     let response = await this.axios.get<{ forms: ApiForm[] }>('/forms');
-    let forms = response.data.forms || [];
+    let forms = response.data?.forms;
+    if (
+      !Array.isArray(forms) ||
+      !forms.every(form => isApiErrorRecord(form) && typeof form.directory === 'string')
+    ) {
+      throw createApiServiceError('Formsite did not return a valid form list.');
+    }
     return forms.map(form => this.normalizeForm(form));
   }
 
@@ -297,7 +305,20 @@ export class FormsiteClient {
     let response = await this.axios.get<{ webhooks: ApiWebhook[] }>(
       `${this.formPath(formDir)}/webhooks`
     );
-    let webhooks = response.data.webhooks || [];
+    let webhooks = response.data?.webhooks;
+    if (
+      !Array.isArray(webhooks) ||
+      !webhooks.every(
+        webhook =>
+          isApiErrorRecord(webhook) &&
+          typeof webhook.url === 'string' &&
+          webhook.url.length > 0 &&
+          typeof webhook.event === 'string' &&
+          (webhook.handshake_key == null || typeof webhook.handshake_key === 'string')
+      )
+    ) {
+      throw createApiServiceError('Formsite did not return a valid webhook list.');
+    }
     return webhooks.map(webhook => this.normalizeWebhook(webhook));
   }
 
@@ -320,8 +341,13 @@ export class FormsiteClient {
       undefined,
       { params: query }
     );
-    let webhook = response.data.webhook;
-    if (!webhook) {
+    let webhook = response.data?.webhook;
+    if (
+      !isApiErrorRecord(webhook) ||
+      typeof webhook.url !== 'string' ||
+      typeof webhook.event !== 'string' ||
+      (webhook.handshake_key != null && typeof webhook.handshake_key !== 'string')
+    ) {
       throw createApiServiceError('Formsite did not return the created or updated webhook.');
     }
     return this.normalizeWebhook(webhook);

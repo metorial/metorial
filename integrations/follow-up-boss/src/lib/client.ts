@@ -309,8 +309,8 @@ export class Client {
 
   // ===== Webhooks =====
 
-  async listWebhooks() {
-    let response = await this.axios.get('/webhooks');
+  async listWebhooks(params?: PaginationParams & { event?: string; sort?: string }) {
+    let response = await this.axios.get('/webhooks', { params });
     return response.data;
   }
 

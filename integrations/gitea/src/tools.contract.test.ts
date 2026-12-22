@@ -4,10 +4,12 @@ import { z } from 'zod';
 import { provider } from './index';
 import { createPullRequestReview, downloadFile, getFileContent, searchRepos } from './tools';
 
+const registeredTools = provider.actions.filter(action => action.type === 'tool');
+
 describeMcpCompatibleToolSchemas('Gitea tool input schemas', provider.actions);
 it('preserves legacy file reading and registers downloadable file replacement', () => {
-  expect(provider.actions).toContain(getFileContent);
-  expect(provider.actions).toContain(downloadFile);
+  expect(registeredTools).toContain(getFileContent);
+  expect(registeredTools).toContain(downloadFile);
   expect(getFileContent.key).toBe('get_file_content');
   expect(getFileContent.tags).toMatchObject({ deprecated: true });
   expect(
@@ -16,7 +18,7 @@ it('preserves legacy file reading and registers downloadable file replacement', 
 });
 
 it('preserves numeric field types and accepts zero for the unused review side', () => {
-  for (const tool of provider.actions) {
+  for (const tool of registeredTools) {
     if (tool.key !== 'delete_team')
       expect(JSON.stringify(z.toJSONSchema(tool.inputSchema)), tool.key).not.toContain(
         '"type":"integer"'

@@ -2,6 +2,8 @@ import { describeMcpCompatibleToolSchemas } from '@slates/test';
 import { describe, expect, it } from 'vitest';
 import { provider } from './index';
 
+const registeredTools = provider.actions.filter(action => action.type === 'tool');
+
 describeMcpCompatibleToolSchemas('Documenso input schemas', provider.actions);
 const legacy = [
   'find_envelopes',
@@ -19,12 +21,12 @@ const legacy = [
 ];
 describe('Documenso compatibility contracts', () => {
   it('preserves twelve released keys and adds only consolidated PDF delivery', () => {
-    expect(provider.actions.map(a => a.key).sort()).toEqual(
+    expect(registeredTools.map(a => a.key).sort()).toEqual(
       [...legacy, 'download_envelope_file'].sort()
     );
   });
   it('keeps production identifiers below sixty characters', () => {
-    for (const a of provider.actions) expect(`documenso-${a.key}`.length).toBeLessThan(60);
+    for (const a of registeredTools) expect(`documenso-${a.key}`.length).toBeLessThan(60);
   });
   it.each(['list', 'create', 'update', 'delete'])('preserves folder action %s', action =>
     expect(

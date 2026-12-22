@@ -4,6 +4,8 @@ import { config } from './config';
 import { provider, z } from './index';
 import legacySchemas from './legacy-schemas.json';
 
+const registeredTools = provider.actions.filter(action => action.type === 'tool');
+
 const legacy = [
   'get_post',
   'list_posts',
@@ -23,12 +25,11 @@ const action = (key: string) => provider.actions.find(item => item.key === key)!
 describeMcpCompatibleToolSchemas('Hashnode tool inputs', provider.actions);
 describe('Hashnode compatibility and deprecation contracts', () => {
   it('retains all thirteen legacy keys and only adds owned-publication discovery', () =>
-    expect(provider.actions.map(item => item.key).sort()).toEqual(
+    expect(registeredTools.map(item => item.key).sort()).toEqual(
       [...legacy, 'list_publications'].sort()
     ));
   it('keeps every public tool ID below sixty characters', () => {
-    for (const item of provider.actions)
-      expect(`hashnode-${item.key}`.length).toBeLessThan(60);
+    for (const item of registeredTools) expect(`hashnode-${item.key}`.length).toBeLessThan(60);
   });
   it('preserves a parsed saved hostname while allowing identity without a publication', () => {
     expect(config.configSchema.parse({ publicationHost: 'blog.hashnode.dev' })).toEqual({

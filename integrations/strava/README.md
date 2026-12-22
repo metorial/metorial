@@ -6,6 +6,10 @@ Permissions depend on the scopes the athlete grants. Private routes and segments
 
 See [the API specification](docs/SPEC.md) for scope requirements, pagination, and compatibility details.
 
+## Events
+
+`activity_created` checks the connected athlete every hour and needs `activity:read` or `activity:read_all`. The first check only sets a baseline. Activities uploaded more than 7 days after they started are not detected. Strava rate limits are shared by all users of one API application, which limits how many connections can be watched.
+
 ## License
 
 This integration is licensed under the [FSL-1.1](https://github.com/metorial/metorial-platform/blob/dev/LICENSE).

@@ -20,6 +20,7 @@ import {
   manageVoucher,
   updateContact
 } from './tools';
+import { invoiceObserved, invoices } from './triggers/invoices';
 export let provider = Slate.create({
   spec,
   tools: [
@@ -42,7 +43,8 @@ export let provider = Slate.create({
     downloadDocument,
     listReferenceData
   ],
-  triggers: [],
+  triggerGroups: [invoices],
+  triggers: [invoiceObserved],
   health: {
     publicCheck: createPublicHealthCheck({
       probes: [

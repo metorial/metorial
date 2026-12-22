@@ -112,6 +112,9 @@ export class RetellClient {
   listCalls(data: RetellRecord) {
     return this.request<RetellPage>('list calls', 'post', '/v3/list-calls', data);
   }
+  listChats(data: RetellRecord) {
+    return this.request<RetellPage>('list chats', 'post', '/v3/list-chats', data);
+  }
   deleteCall(callId: string) {
     return this.request<void>(
       'delete call',

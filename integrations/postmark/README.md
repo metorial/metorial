@@ -2,6 +2,12 @@
 
 Send transactional and broadcast emails via API with support for HTML, plain text, attachments, and batch sending. Create and manage reusable email templates with dynamic variables. Track email delivery, opens, link clicks, bounces, and spam complaints. Manage message streams to separate transactional and broadcast emails. Search and retrieve sent and received message details. Handle bounce management and reactivate bounced addresses. Manage suppression lists for inactive recipients. Process inbound emails with parsing and routing rules. Configure webhooks for delivery events, bounces, opens, clicks, and spam complaints. Manage sending domains, sender signatures, DNS verification, and DKIM keys. Retrieve aggregate sending statistics filtered by date and tag. Manage servers and account-level settings.
 
+## Outbound bounce trigger
+
+Enable Outbound Email Bounced with a Postmark Server API Token. It reads new bounce records on the server's default transactional stream (`outbound`) every 15 minutes without changing any settings. It excludes spam complaints, does not backfill before activation, and can only report records that are still retained and available before their time range is scanned.
+
+Example: `{"bounceId":692560173,"messageId":"2c1b63fe-43f2-4db5-91b0-8bdfa44a9316","recipient":"recipient@example.com","bounceType":"HardBounce","streamId":"outbound","bouncedAt":"2026-12-21T18:00:00Z"}`. The server, stream, and bounce ID identify both the event and any retries. See the [Bounce API](https://postmarkapp.com/developer/api/bounce-api#bounces).
+
 ## Tools
 
 ### Get Bounces

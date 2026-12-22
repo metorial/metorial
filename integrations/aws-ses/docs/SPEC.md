@@ -31,6 +31,25 @@ AWS SES uses standard AWS authentication mechanisms. All API requests must be si
 
 - SES also supports sending email via SMTP. SMTP credentials are derived from IAM credentials but are distinct — you must generate SMTP credentials from the SES console or convert IAM credentials using a specific algorithm. The SMTP endpoint follows the format `email-smtp.{region}.amazonaws.com` on port 587 (STARTTLS) or 465 (TLS Wrapper).
 
+## Triggers
+
+Enable **Suppressed Address Observed** using a connection that grants
+`ses:ListSuppressedDestinations` on the regional account-level list. The AWS
+account is verified using STS; no additional IAM grant is required for that call.
+
+The trigger reports recently dated `BOUNCE` and `COMPLAINT` entries, for
+example `{"accountId":"123456789012","region":"us-east-1","emailAddress":"recipient@example.com","reason":"BOUNCE","lastUpdatedAt":"2020-04-10T21:03:05.000Z"}`.
+The event ID hashes the AWS account, region, exact case-sensitive address,
+reason, and last update time. The first poll sets a baseline; later polls run at
+15-minute intervals and look back an extra 15 minutes for late results.
+The source is a current list with AWS date filters, not an event log:
+removals, overwritten entries, some updates to older entries, tenant lists,
+and individual message delivery events aren't captured. If a scan exceeds
+its 5,000 overlap and in-progress event IDs, polling reports an error without
+advancing past unread entries. See
+[ListSuppressedDestinations](https://docs.aws.amazon.com/ses/latest/APIReference-V2/API_ListSuppressedDestinations.html)
+and [account-level suppression](https://docs.aws.amazon.com/ses/latest/dg/sending-email-suppression-list.html).
+
 ## Features
 
 ### Email Sending

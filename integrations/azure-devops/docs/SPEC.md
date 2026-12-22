@@ -1,6 +1,4 @@
-Now let me get the full list of service hook events:Now I have comprehensive information. Let me compile the specification.
-
-# Slates Specification for Azure DevOps
+# Azure DevOps Integration Specification
 
 ## Overview
 
@@ -114,6 +112,26 @@ Programmatically create, manage, and query service hook subscriptions to integra
 Manage access control lists (ACLs), security namespaces, and permissions for users and groups across organizations, projects, and individual resources.
 
 ## Events
+
+Enable callbacks on a connection with Azure Boards read access. `work_item_created`
+reports revision 1; `work_item_updated` reports later revisions, not individual
+field changes. The configured project scopes the feed; without one, the
+organization feed covers work items visible to the connection. The integration
+reads the [reporting revision feed](https://learn.microsoft.com/en-us/rest/api/azure/devops/wit/reporting-work-item-revisions?view=azure-devops-rest-7.1)
+every 15 minutes, saves its watermark, and catches up in bounded batches.
+Historical revisions before activation and deleted work items are not reported.
+
+Example `work_item.updated` output, with event ID `fabrikam:3:8`:
+
+```json
+{"organization":"fabrikam","project":"Fabrikam-Fiber-Git","workItemId":3,"revision":8,"title":"Review technician invoices","state":"Done","workItemType":"Product Backlog Item","changedAt":"2015-06-23T18:25:16.137Z"}
+```
+
+### Other Azure DevOps events
+
+The Service Hooks events below are provider capabilities, not integration
+triggers. Azure DevOps documents HTTPS Basic authentication for Service Hooks
+without a signed request body or replay timestamp.
 
 Azure DevOps supports webhooks via its **Service Hooks** mechanism. Webhooks provide a way to send a JSON representation of an Azure DevOps event to any service that has a public endpoint. Subscriptions can be created through the UI or programmatically via the REST API. Only HTTPS endpoints are supported. HTTP has the potential to send private data unencrypted. You must use HTTPS for basic authentication on a webhook.
 

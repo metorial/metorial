@@ -1,6 +1,6 @@
 Now let me get details on the OAuth scopes and webhook event details:Now I have enough information to write the specification.
 
-# Slates Specification for Sentry
+# Sentry Integration Specification
 
 ## Overview
 
@@ -113,32 +113,28 @@ Access AI-powered features including listing AI models, retrieving AI-generated 
 
 ## Events
 
-Sentry supports webhooks via its Integration Platform. Webhooks are configured when creating an internal or public integration under **Settings > Developer Settings**. You provide a webhook URL and select which event types to subscribe to. Webhook payloads are signed using HMAC-SHA256 with your integration's Client Secret for verification.
+Enable `project_service_hook_events` on a user-backed connection for the correct Sentry organization and region. Eligible projects are discovered automatically. The connection needs organization read and project read/write/admin access, and Sentry must enable the `servicehooks` project feature. An organization-only token cannot create a hook on behalf of a user.
 
-### Installation
+The `event_created` trigger emits `event.created` when Sentry processes a new issue event. It does not expose alert rules firing, issue status changes, or Sentry-app installation webhooks.
 
-Fires when a Sentry integration (public app) is installed or uninstalled by a user. Useful for tracking which organizations have your integration active.
+Example event output:
 
-### Issue Alerts
+```json
+{
+  "organizationId": "4",
+  "projectId": "5236886",
+  "projectSlug": "prime-mover",
+  "projectName": "Prime Mover",
+  "issueId": "1341191803",
+  "shortId": "PRIME-MOVER-1",
+  "issueUrl": "https://example.sentry.io/organizations/example/issues/1341191803/",
+  "eventId": "9999aaaaca8b46d797c23c6077c6ff01",
+  "eventUrl": "https://example.sentry.io/organizations/example/issues/1341191803/events/9999aaaaca8b46d797c23c6077c6ff01/",
+  "dateCreated": "2020-06-17T22:26:56.098086Z",
+  "platform": "javascript"
+}
+```
 
-Fires when an issue alert rule is triggered. Contains the event that triggered the rule, the associated issue, and the rule label. Only available for integrations that have been configured as an alert rule action.
+Event IDs combine region, organization, project, and the Sentry event ID. The same issue can have multiple distinct events. Sentry signs the body with a per-hook secret and sends the timestamp in a separate, unsigned header. Redeliveries use the same event ID.
 
-### Metric Alerts
-
-Fires when a metric alert rule changes state (e.g., from normal to warning or critical, or back to resolved). Contains the alert rule details and current status.
-
-### Issues
-
-Fires when an issue is created, resolved, assigned, ignored, or archived. Provides the issue data and the action that was taken.
-
-### Comments
-
-Fires when a comment is created, updated, or deleted on an issue. Contains the comment content and associated issue information.
-
-### Errors
-
-Fires when a new error event is received by Sentry. Contains the error event payload including exception data, stack trace, and contextual information.
-
-### Seer
-
-Fires for events related to Sentry's AI-powered analysis features.
+Provider reference: [register a project service hook](https://docs.sentry.io/api/projects/register-a-new-service-hook/) and [service hook delivery format](https://github.com/getsentry/sentry/blob/ab5f24687319a7abb9d0b23378feb3a7e0b00254/src/sentry/sentry_apps/tasks/service_hooks.py).

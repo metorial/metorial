@@ -1,4 +1,4 @@
-import { createApiServiceError, SlateTool } from 'slates';
+import { SlateTool } from 'slates';
 import { z } from 'zod';
 import { Client } from '../lib/client';
 import { spec } from '../spec';
@@ -17,7 +17,7 @@ export let getProject = SlateTool.create(spec, {
       workspaceId: z
         .string()
         .optional()
-        .describe('Workspace ID (uses config workspace if not provided)')
+        .describe('Optional. Must match the workspace of the API key.')
     })
   )
   .output(
@@ -28,22 +28,16 @@ export let getProject = SlateTool.create(spec, {
       color: z.string().nullable().describe('Project color'),
       icon: z.string().nullable().describe('Project icon'),
       state: z.string().nullable().describe('Project state'),
-      progress: z.number().nullable().describe('Progress percentage (0-100)'),
-      upvotes: z.number().describe('Number of upvotes'),
+      progress: z.number().nullable().describe('Project progress'),
+      upvotes: z.number().optional().describe('No longer returned. Use list_upvotes.'),
       importanceScore: z.number().describe('Importance score'),
       createdAt: z.string().describe('Creation timestamp')
     })
   )
   .handleInvocation(async ctx => {
-    let workspaceId = ctx.input.workspaceId || ctx.config.workspaceId;
-    if (!workspaceId) {
-      throw createApiServiceError(
-        'workspaceId is required. Provide it in the input or set it in the config.'
-      );
-    }
-
     let client = new Client({ token: ctx.auth.token });
-    let p = await client.getProject(workspaceId, ctx.input.projectId);
+    await client.workspaceId(ctx.input.workspaceId);
+    let p = await client.getProject(ctx.input.projectId);
 
     return {
       output: {
@@ -54,9 +48,8 @@ export let getProject = SlateTool.create(spec, {
         icon: p.icon ?? null,
         state: p.state ?? null,
         progress: p.progress ?? null,
-        upvotes: p.upvotes ?? 0,
-        importanceScore: p.importanceScore ?? 0,
-        createdAt: p.createdAt
+        importanceScore: p.total_score ?? 0,
+        createdAt: p.created_at
       },
       message: `Retrieved project **${p.name}** (${p.id}).`
     };

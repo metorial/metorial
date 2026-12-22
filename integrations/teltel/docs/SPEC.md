@@ -62,6 +62,8 @@ Redirect incoming calls based on custom logic executed on your own server. When 
 
 ## Events
 
+Triggers: sms_received and call_completed. No setup needed. The integration checks every 15 minutes. Calls that started more than 6 hours before they ended can be missed.
+
 TelTel supports webhooks and WebSocket events for real-time notifications.
 
 ### Call Event Webhooks

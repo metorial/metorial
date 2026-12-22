@@ -36,6 +36,49 @@ Existing tool keys and field types are preserved. The legacy `get_order.business
 
 The ticket read tools expose current `checkIn`, check-in history, event date, associated order reference, currency, seating, question answers, and timestamps. Scanning messages may contain HTML and are returned as provided by Humanitix.
 
+## Events
+
+The [Humanitix webhook guide](https://humanitix.stoplight.io/docs/humanitix-public-api/webhooks)
+requires the Insiders webhooks feature and console access to **Account >
+Advanced > Webhooks**. Configure the receiving URL there and copy its `whsec_`
+signing secret. Use the same private pairing token in webhook setup and in
+the API Key connection for the same account. Finish setup before testing or
+enabling deliveries. Check for exactly HTTP **204 No Content** in the test
+delivery log before enabling; a 200 does not confirm the signature. During
+secret rotation use a provider overlap and keep the pairing token unchanged.
+
+Supported [alpha API events](https://api.humanitix.com/v1/alpha/documentation/json):
+`order.completed`, `order.refunded`, `ticket.created`, `ticket.cancelled`,
+`ticket.checked_in`, `ticket.checked_out`, `event.created`, `event.published`,
+and `event.unpublished`. Trigger keys replace the dot with an underscore.
+`webhook.test` confirms reception without emitting a trigger event.
+
+The event ID is the signed `webhook-id`. Retries and resends reuse it; delivery
+can be out of order and the provider retries for up to three days (nine
+attempts). The downstream duplicate window is 24 hours, so later resends may
+reappear. The account has up to five endpoints. `occurredAt` comes from the
+event's timestamp; the signed attempt time is checked separately (five
+minutes). The provider payload under `data` is a snapshot, not the current
+resource. Order-backed events omit `eventId` if the provider order doesn't
+specify it. A completed invoice order may still be unpaid; check
+`data.order.invoice.paid`.
+
+```json
+{
+  "deliveryId": "179313a0-f9b4-5f38-83bc-eb5467b052ca",
+  "occurredAt": "2026-11-20T03:04:05.678Z",
+  "eventId": "5ac598ccd8fe7c0c0f212e2a",
+  "orderId": "5ac599d1a488620e6cd01d87",
+  "data": {
+    "order": {
+      "_id": "5ac599d1a488620e6cd01d87",
+      "eventId": "5ac598ccd8fe7c0c0f212e2a",
+      "invoice": { "paid": false }
+    }
+  }
+}
+```
+
 ## Limits
 
 Tags may require activation by Humanitix support; see the [official tag guide](https://help.humanitix.com/en/articles/9997955-how-to-create-tags-for-your-event). Global event discovery requires special Humanitix permission and is not exposed here. The beta check-in-count endpoint is not exposed. The public OpenAPI specification has no current-account/profile endpoint.

@@ -2,6 +2,12 @@
 
 Track, manage, and resolve application errors and performance issues. List, query, and bulk-update issues and error events with filters like status, assignment, and tags. Create and manage releases, associate commits, and upload source maps. Configure issue alert rules and metric alert rules with notification actions. Set up cron monitors to detect missed or failed scheduled jobs. Build custom dashboards with configurable widgets. Run ad-hoc Discover queries across errors and transactions for performance analysis. Manage organizations, teams, projects, and members. Provision users via SCIM. Access session replay data.
 
+## Triggers
+
+Enable `event_created` on a user-backed connection for the correct Sentry organization and region. Eligible projects are discovered automatically. The user must be able to administer the projects, the connection must have organization read and project read/write/admin access, and Sentry must enable the `servicehooks` feature on the projects.
+
+The [project service hook](https://docs.sentry.io/api/projects/register-a-new-service-hook/) emits `event.created` when Sentry processes a new issue event. The output includes project, issue, and event IDs and links. Repeated deliveries use the same event ID within a project. See [the specification](docs/SPEC.md#events) for an example.
+
 ## Tools
 
 ### Discover Query

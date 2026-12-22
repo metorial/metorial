@@ -22,9 +22,27 @@ All twelve tools are read-only. API access and historical conversion availabilit
 
 The existing cryptocurrency listings and quotes workflows retain their V1/V2 endpoints and established currency-keyed quote objects. CoinMarketCap documents V3 quote arrays and richer tag objects as potentially incompatible. Exchange metadata uses the documented `/v1/exchange/info` endpoint.
 
+## New cryptocurrency listings
+
+Enable the `cryptocurrency_listings` group on a production connection with a
+Startup, Growth, Professional, or Enterprise key. `cryptocurrency_listed`
+produces `cryptocurrency.listed` events based on the [Listings New](https://coinmarketcap.com/api/documentation/pro-api-reference/cryptocurrency#operation/getV1CryptocurrencyListingsNew)
+feed. Example output:
+`{"id":1,"symbol":"BTC","name":"Bitcoin","slug":"bitcoin","dateAdded":"2013-04-28T00:00:00.000Z"}`.
+
+The first successful check records a baseline and produces no notifications.
+Checks run every 15 minutes and read the newest 250 results per check at one
+API credit per full response. CoinMarketCap says a newly added asset usually
+appears within 10 minutes. A row without `date_added` remains eligible if
+CoinMarketCap later provides a date within the listing window. Rows that roll
+out of the window between checks can be missed; this is not a historical
+backfill or a live price stream. The event ID uses the stable CMC
+cryptocurrency ID, not its symbol.
+
 ## Reference
 
 - [Official API reference](https://coinmarketcap.com/api/documentation/pro-api-reference)
 - [Authentication](https://coinmarketcap.com/api/documentation/guides/authentication)
 - [Response conventions](https://coinmarketcap.com/api/documentation/guides/standards-and-conventions)
 - [Errors and limits](https://coinmarketcap.com/api/documentation/guides/errors-and-rate-limits)
+- [WebSocket API](https://coinmarketcap.com/api/websocket/)

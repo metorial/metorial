@@ -1,4 +1,4 @@
-import { createAxios } from 'slates';
+import { buildApiServiceError, createApiServiceError, createAxios } from 'slates';
 
 export class FigmaClient {
   private api: ReturnType<typeof createAxios>;
@@ -11,6 +11,7 @@ export class FigmaClient {
 
     this.api = createAxios({
       baseURL: 'https://api.figma.com',
+      allowAbsoluteUrls: false,
       headers: isPersonalAccessToken
         ? { 'X-Figma-Token': token }
         : { Authorization: `Bearer ${token}` }
@@ -20,11 +21,35 @@ export class FigmaClient {
   // ── Users ──
 
   async getMe(): Promise<any> {
-    let response = await this.api.get('/v1/me');
-    return response.data;
+    try {
+      let response = await this.api.get('/v1/me');
+      return response.data;
+    } catch (error) {
+      throw buildApiServiceError(error, {
+        providerLabel: 'Figma',
+        operation: 'get current user',
+        reason: 'figma_current_user_error'
+      });
+    }
   }
 
   // ── Files ──
+
+  async getFileMetadata(fileKey: string): Promise<unknown> {
+    if (!/^[A-Za-z0-9]{1,128}$/.test(fileKey)) {
+      throw createApiServiceError('Invalid Figma file or branch key.');
+    }
+    try {
+      let response = await this.api.get(`/v1/files/${encodeURIComponent(fileKey)}/meta`);
+      return response.data;
+    } catch (error) {
+      throw buildApiServiceError(error, {
+        providerLabel: 'Figma',
+        operation: 'get file metadata',
+        reason: 'figma_file_metadata_error'
+      });
+    }
+  }
 
   async getFile(
     fileKey: string,

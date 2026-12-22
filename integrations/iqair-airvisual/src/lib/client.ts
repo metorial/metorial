@@ -173,6 +173,16 @@ export class Client {
     return this.getObservation('/city', { city, state, country });
   }
 
+  async getCityPollutionSnapshot(
+    country: string,
+    state: string,
+    city: string
+  ): Promise<unknown> {
+    this.validateNames({ country, state, city });
+    // Pollution can be unpublished for a particular hour, independently of weather.
+    return this.get('/city', { city, state, country });
+  }
+
   async getNearestCity(lat?: number, lon?: number): Promise<CityData> {
     this.validateCoordinates(lat, lon);
     return this.getObservation('/nearest_city', { lat, lon });

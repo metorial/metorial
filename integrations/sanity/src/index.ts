@@ -11,6 +11,7 @@ import {
   queryDocuments,
   uploadAsset
 } from './tools';
+import { documentEvents, documentTriggers } from './triggers/documents-trigger-group';
 export let provider = Slate.create({
   spec,
   tools: [
@@ -24,7 +25,8 @@ export let provider = Slate.create({
     getCurrentUser,
     downloadAsset
   ],
-  triggers: [],
+  triggerGroups: [documentEvents],
+  triggers: documentTriggers,
   health: {
     publicCheck: createPublicHealthCheck({
       probes: [

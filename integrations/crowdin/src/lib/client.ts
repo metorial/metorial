@@ -675,6 +675,18 @@ export class CrowdinClient {
     await this.axios.delete(`/projects/${projectId}/webhooks/${webhookId}`);
   }
 
+  async listAccountWebhooks(params?: { limit?: number; offset?: number }) {
+    return (await this.axios.get('/webhooks', { params })).data;
+  }
+
+  async createAccountWebhook(body: Parameters<CrowdinClient['createWebhook']>[1]) {
+    return (await this.axios.post('/webhooks', body)).data.data;
+  }
+
+  async deleteAccountWebhook(webhookId: number) {
+    await this.axios.delete(`/webhooks/${webhookId}`);
+  }
+
   // --- Screenshots ---
 
   async listScreenshots(projectId: number, params?: { limit?: number; offset?: number }) {

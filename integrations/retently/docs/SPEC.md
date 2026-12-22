@@ -26,4 +26,8 @@ Customer and feedback date bounds are exact UTC instants and accept calendar dat
 
 ## Limits
 
-The provider documents 150 requests per minute. This integration exposes no webhook triggers. Historical imports currently cover primary score/comment and customer profile metadata; additional question answers and filter-based snapshot backfills are outside this tool surface.
+The provider documents 150 requests per minute. Historical imports currently cover primary score/comment and customer profile metadata; additional question answers and filter-based snapshot backfills are outside this tool surface.
+
+## Events
+
+**Survey Response Received** checks for new responses every 15 minutes. The first check only records what already exists. Responses are matched by creation date with a 24-hour look-back, so backdated imports are not reported.

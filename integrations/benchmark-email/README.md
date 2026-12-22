@@ -4,6 +4,8 @@ Manage campaigns and subscribers in Benchmark Email Classic using its REST API v
 
 This connection uses `https://clientapi.benchmarkemail.com` and the `AuthToken` header. The newer Benchmark Email platform at `benchmarkemail.io` uses a separate API and API-key format.
 
+Select a Classic contact list to detect contacts that become visible between 15-minute scans. The first scan establishes the baseline without sending events. See the [integration reference](docs/SPEC.md) for limits.
+
 ## License
 
 This integration is licensed under the [FSL-1.1](https://github.com/metorial/metorial-platform/blob/dev/LICENSE).

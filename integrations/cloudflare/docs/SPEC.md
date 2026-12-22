@@ -1,4 +1,4 @@
-# Slates Specification for Cloudflare
+# Cloudflare Integration Specification
 
 ## Overview
 
@@ -98,7 +98,29 @@ Manage account members, roles, and invitations. Configure account-level settings
 
 ## Events
 
-Cloudflare supports webhook-based notifications through its Notifications system. Professional and higher plans can use webhooks. Webhooks are configured as destinations, and notification policies define which alert types trigger delivery to those destinations.
+### Integration triggers
+
+Select an account ID and Pages project name when enabling `pages_deployment_succeeded`
+or `pages_deployment_failed`. Use a Cloudflare token that can list the account and read
+the selected Pages project and its deployment history, or use a Global API Key.
+`pages.deployment.succeeded` means the deploy stage succeeded; `pages.deployment.failed`
+reports a terminal failure at any stage. Canceled or skipped builds are not reported.
+
+Example output:
+`{"accountId":"023e105f4ecef8ad9ca31a8372d0c353","projectId":"7b162ea7-7367-4d67-bcde-1160995d5","projectName":"example","deploymentId":"f64788e9-fccd-4d4a-a28a-cb84f88f6","status":"succeeded","environment":"production","completedAt":"2026-09-10T00:01:00.000Z","stage":"deploy","url":"https://example.pages.dev","branch":"main","commitHash":"a1b2c3"}`.
+The stable event ID combines account, project, deployment, and outcome.
+
+The check runs every 15 minutes and considers deployments that finished within
+the previous hour, among the first 250 rows from Cloudflare. Observations across
+overlapping checks use the same event IDs. This is a recent observer, not a
+historical replay: deployments outside those pages or missed during a longer outage
+are not recovered. See the [Cloudflare deployment list reference](https://developers.cloudflare.com/api/pages/deployments/methods/list/).
+
+### Cloudflare Notifications capabilities
+
+Cloudflare supports webhook destinations on all plans. Notification policies select
+alert types and destinations. These provider capabilities are separate from the
+Pages deployment triggers described above.
 
 If you use a service that is not covered by Cloudflare's currently available webhooks, you can configure your own, and enter a valid webhook URL. Built-in webhook integrations are available for Slack, Google Chat, Discord, Microsoft Teams, PagerDuty, DataDog, OpsGenie, Splunk, and ServiceNow.
 

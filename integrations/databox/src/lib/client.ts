@@ -511,6 +511,24 @@ export class Client {
       )
     };
   }
+  async getDatasetIngestionMetadata(datasetId: string, scope: Scope = {}) {
+    if (this.apiVersion !== 'v2')
+      throw createApiServiceError('Dataset ingestion metadata requires Databox API v2.');
+    const { body } = await this.request('get', `/v2/datasets/${this.datasetId(datasetId)}`, {
+      headers: this.headers(scope)
+    });
+    const dataset = this.parse(
+      z.object({
+        id: safeId,
+        name: z.string(),
+        ingestionSupported: z.boolean()
+      }),
+      this.data(body)
+    );
+    if (String(dataset.id) !== datasetId)
+      throw createApiServiceError('Databox returned a different dataset than requested.');
+    return dataset;
+  }
   async getDatasetData(datasetId: string, params: Scope & Paging = {}) {
     if (this.apiVersion !== 'v2')
       throw createApiServiceError(

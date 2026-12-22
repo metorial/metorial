@@ -194,12 +194,20 @@ export class TimelyClient {
     offset?: number;
     order?: string;
     filter?: string;
+    state?: 'all' | 'active' | 'archived';
+    relation?: 'all' | 'assigned' | 'created';
+    updatedAfter?: string;
+    totals?: boolean;
   }): Promise<any[]> {
     let queryParams: Record<string, string> = {};
     if (params?.limit) queryParams.limit = String(params.limit);
     if (params?.offset) queryParams.offset = String(params.offset);
     if (params?.order) queryParams.order = params.order;
     if (params?.filter) queryParams.filter = params.filter;
+    if (params?.state) queryParams.state = params.state;
+    if (params?.relation) queryParams.relation = params.relation;
+    if (params?.updatedAfter) queryParams.updated_after = params.updatedAfter;
+    if (params?.totals !== undefined) queryParams.totals = String(params.totals);
 
     let res = await http.get(this.url('/projects'), {
       headers: this.headers,

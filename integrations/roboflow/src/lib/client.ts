@@ -88,11 +88,11 @@ export class RoboflowClient {
     return response.data;
   }
 
-  async getProject(workspaceId: string, projectId: string) {
+  async getProject(workspaceId: string, projectId: string, options?: { fresh: boolean }) {
     let response = await this.api.get(
       `/${encodeURIComponent(workspaceId)}/${this.projectSlug(projectId, workspaceId)}`,
       {
-        params: this.params()
+        params: this.params(options?.fresh ? { nocache: true } : {})
       }
     );
     return response.data;
@@ -286,6 +286,18 @@ export class RoboflowClient {
   }
 
   // ---- Training ----
+
+  async listTrainings(
+    workspaceId: string,
+    projectId: string,
+    version: number
+  ): Promise<unknown> {
+    let response = await this.api.get(
+      `/${encodeURIComponent(workspaceId)}/${this.projectSlug(projectId, workspaceId)}/${version}/v2/trainings`,
+      { params: this.params({ nocache: true }), maxRedirects: 0 }
+    );
+    return response.data;
+  }
 
   async trainModel(
     workspaceId: string,

@@ -34,6 +34,16 @@ The Master API Key is available only when Team Edition (TE) is ON, including pri
 
 The platform utilizes the endpoint `api.reply.io` and offers two versions of the API: V1 and V2, each with unique functionalities. Both versions can be used in tandem. A newer V3 is also available for webhook management.
 
+## Inbox events
+
+The `inbox_events` group supports `inbound_email`. Enable it with a V3 key that grants `inbox:read`, acting as the owner of the monitored threads. Reply's [webhook creation](https://docs.reply.io/api-reference/webhooks/create-a-webhook-subscription) and [delivery payload](https://docs.reply.io/webhook-event-payloads) references do not document a signature or delivery authentication, so the callback uses the authenticated [thread filter](https://docs.reply.io/api-reference/inbox/filter-inbox-threads) and [message listing](https://docs.reply.io/api-reference/inbox/list-messages-in-an-inbox-thread).
+
+Polls start from activation without backfilling, run every 15 minutes, and overlap the prior 30 minutes. Events carry `userId`, nullable `teamId`, `threadId`, `messageId`, `receivedAt`, nullable `contactId`, `sequenceId`, `from` and `subject`, and recipients `to`. For example, `threadId: 58217` can carry `messageId: "<def456@northwind.example>"` and `subject: "Re: Pricing for Q3 rollout"`. The event ID combines team, user, thread and message ID.
+
+Each check makes at most 60 inbox requests. Larger windows can deliver events in several checks: the scan resumes at the saved thread and oldest-first message offsets, with the original time bounds, and the completed timestamp advances only after the window drains. A detected shift at a thread page boundary restarts that window; an upstream error preserves the last saved progress. A deleted contact can still produce an event with `contactId: null`.
+
+This is a best-effort inbox observation, not Reply's `email_replied` event. Late-indexed email older than the overlap, messages without a usable ID or date, and deleted or inaccessible threads may be missed. Offset pagination is not a fixed snapshot; threads whose last activity changes during a scan can move between windows. Reply applies [per-user rate limits](https://docs.reply.io/api-reference/rate-limits).
+
 ## Features
 
 ### Sequence (Campaign) Management

@@ -57,13 +57,26 @@ ProxiedMail provides a built-in webhook receiver that gives you a unique webhook
 
 ## Events
 
-ProxiedMail supports webhook/callback notifications for incoming emails.
+Enable `email_received` in the `received_emails` group and select a
+[proxy binding](https://docs.proxiedmail.com/docs/endpoints/getproxybindings/)
+with `is_browsable` enabled. The watch uses the connection's API token to
+[list received emails](https://docs.proxiedmail.com/docs/endpoints/receivedemailslinks/)
+every 15 minutes. It does not change forwarding, browsing, or callback
+settings. Enable browsing before the messages arrive.
 
-### Incoming Email Callback
+The first successful read records already processed messages. Later reads
+report a message once it is processed, including one that was still processing
+at the first read. The `email.received` event contains the proxy binding and
+received-email IDs, sender, recipient, subject, attachment count, and creation
+time. For example:
+`{"proxyBindingId":"C6C4C547-6000-0000-00000BAE","receivedEmailId":"81F8AD00-0000-0000-00003CC8","subject":"hihihi","attachmentsCount":0}`.
+The event ID is scoped to the binding and message. Use Get Received Email with
+the received-email ID to retrieve the body and files.
 
-ProxiedMail provides webhooks/callbacks for received emails. The backend calls the specified URL immediately after a new email is received.
-
-- A callback URL is configured per proxy email when creating or updating it.
-- The webhook payload includes all information about the email including subject, sender, recipient, body (plain and HTML), headers, and attachments.
-- Each proxy email can have one callback URL. When an email arrives at that proxy address, ProxiedMail sends an HTTP POST to the configured URL with the full email payload as JSON.
-- Webhooks also work with custom domain proxy emails.
+The watch requires saved polling state and keeps the newest 1,000 processed
+message identities. Older or late-processed messages outside that boundary may
+be missed. ProxiedMail does not document pagination or retention for this list;
+messages that disappear before they can be read are not recoverable. The
+[provider's separate email callback](https://proxiedmail.com/en/webhook-on-email)
+does not document a receiver-verifiable signature or signing key, so this
+watch does not use or overwrite that callback.

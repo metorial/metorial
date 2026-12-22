@@ -18,6 +18,7 @@ import {
   manageSlotReservation,
   updateEventType
 } from './tools';
+import { bookingEvents, bookingTriggers } from './triggers';
 export let provider = Slate.create({
   spec,
   tools: [
@@ -38,7 +39,8 @@ export let provider = Slate.create({
     listCalendars,
     getBusyTimes
   ],
-  triggers: [],
+  triggerGroups: [bookingEvents],
+  triggers: bookingTriggers,
   health: {
     publicCheck: createPublicHealthCheck({
       probes: [

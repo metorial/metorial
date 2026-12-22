@@ -24,6 +24,8 @@ import {
   updatePrintJob,
   updateRecipient
 } from './tools';
+import { letterEvents, letterUpdated } from './triggers/letter-events';
+
 export let provider = Slate.create({
   spec,
   tools: [
@@ -50,5 +52,6 @@ export let provider = Slate.create({
     updateRecipient,
     deleteRecipient
   ],
-  triggers: []
+  triggerGroups: [letterEvents],
+  triggers: [letterUpdated]
 });

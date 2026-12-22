@@ -12,6 +12,10 @@ import {
   transcribeAudio,
   updateRecognizer
 } from './tools';
+import {
+  batchTranscriptionCompleted,
+  batchTranscriptionEvents
+} from './triggers/batch-transcriptions';
 
 export let provider = Slate.create({
   spec,
@@ -27,7 +31,8 @@ export let provider = Slate.create({
     synthesizeSpeech,
     listVoices
   ],
-  triggers: [],
+  triggerGroups: [batchTranscriptionEvents],
+  triggers: [batchTranscriptionCompleted],
   health: {
     publicCheck: createPublicHealthCheck({
       probes: [

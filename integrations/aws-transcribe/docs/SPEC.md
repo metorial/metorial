@@ -79,7 +79,7 @@ HealthScribe APIs are outside the current high-value batch transcription scope f
 
 ## Events
 
-AWS Transcribe supports event-driven notifications through Amazon EventBridge. This integration exposes a polling trigger for terminal transcription job states rather than provisioning EventBridge rules.
+AWS Transcribe supports event-driven notifications through Amazon EventBridge. This integration exposes no triggers and does not provision EventBridge rules.
 
 ### Transcription Job State Changes
 

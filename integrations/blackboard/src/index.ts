@@ -52,6 +52,8 @@ import {
   updateUser,
   whoAmI
 } from './tools';
+import { assessmentActivity, assignmentActivity, caliper } from './triggers/caliper';
+
 export let provider = Slate.create({
   spec,
   tools: [
@@ -106,5 +108,6 @@ export let provider = Slate.create({
     createCalendarItem,
     listTerms
   ],
-  triggers: []
+  triggerGroups: [caliper],
+  triggers: [assignmentActivity, assessmentActivity]
 });

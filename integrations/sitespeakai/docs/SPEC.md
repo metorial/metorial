@@ -27,4 +27,8 @@ Analytics defaults to the past 30 days through today. The API caps the date rang
 
 ## References and availability
 
-See the [official API reference](https://sitespeak.ai/docs/api-reference/introduction) and [analytics reference](https://sitespeak.ai/docs/api-reference/analytics/get-analytics) for current contracts. The provider also documents [agency APIs and signed outbound webhooks](https://sitespeak.ai/docs/agency/webhooks); this integration has no event subscriptions or agency-management tools.
+See the [official API reference](https://sitespeak.ai/docs/api-reference/introduction) and [analytics reference](https://sitespeak.ai/docs/api-reference/analytics/get-analytics) for current contracts. The provider also documents [agency APIs and signed outbound webhooks](https://sitespeak.ai/docs/agency/webhooks); those agency features are not covered by this integration.
+
+## Events
+
+The Lead Captured trigger checks every chatbot in the account for new leads every 15 minutes. No setup is needed. Leads that already exist when the trigger is enabled are not reported, and only the first 100 chatbots are checked.

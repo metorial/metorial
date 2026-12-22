@@ -2,6 +2,14 @@
 
 Create, send, track, and electronically sign documents such as proposals, contracts, and quotes. Generate documents programmatically from templates or public PDF URLs, populate them with dynamic data (tokens, fields, recipients, pricing tables, text blocks, tables, and images), and manage the core document lifecycle. Inspect templates, content library items, contacts, recipients, folders, forms, workspace members, and CRM links.
 
+## Document triggers
+
+Enable the document state changed callback with a PandaDoc API key or OAuth
+connection allowed to manage webhooks in its active workspace. It automatically
+subscribes to document status changes in that workspace.
+See the [webhook reference](https://developers.pandadoc.com/reference/webhooks-overview)
+and [output and delivery details](docs/SPEC.md#integration-triggers).
+
 ## Tools
 
 ### Create Document Link

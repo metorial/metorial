@@ -15,6 +15,10 @@ import {
   searchLists,
   updateContact
 } from './tools';
+import {
+  transactionalEvents,
+  transactionalTriggers
+} from './triggers/transactional-trigger-group';
 export let provider = Slate.create({
   spec,
   tools: [
@@ -32,5 +36,6 @@ export let provider = Slate.create({
     getAccountPlan,
     manageWebhook
   ],
-  triggers: []
+  triggerGroups: [transactionalEvents],
+  triggers: transactionalTriggers
 });

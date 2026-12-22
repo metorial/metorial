@@ -4,9 +4,10 @@ import { typeformApiError } from './errors';
 export class TypeformClient {
   private axios: ReturnType<typeof createAxios>;
 
-  constructor(config: { token: string; baseUrl: string }) {
+  constructor(config: { token: string; baseUrl: string; maxRedirects?: number }) {
     this.axios = createAxios({
       baseURL: config.baseUrl,
+      maxRedirects: config.maxRedirects,
       headers: {
         Authorization: `Bearer ${config.token}`,
         'Content-Type': 'application/json'

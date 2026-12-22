@@ -21,6 +21,19 @@ Both tools retain their existing input names and field types. Their output healt
 
 ## Practical coverage and limits
 
-The [current API index](https://getprospect.com/api-docs) additionally documents structured people/company search, enrichment, saves, blocklists, jobs, and webhooks. Those features require separate contracts and are outside this targeted refresh. No triggers or downloadable-file tools were added.
+The [current API index](https://getprospect.com/api-docs) additionally documents structured people/company search, enrichment, saves, blocklists, and jobs. Those management operations are outside the tools listed above.
+
+## Events
+
+Enable the desired workspace event using a GetProspect API key. The connection checks the workspace via [Get Current User](https://getprospect.com/api-docs/me) and [creates a signed HTTPS subscription](https://getprospect.com/api-docs/webhooks-create). GetProspect allows 25 active webhooks and up to 10 deliveries per second per workspace. Webhooks cost no credits, have no historical replay, and can stop if the creating key or user is removed.
+
+| Event | Output (in addition to `eventId` and `occurredAt`) |
+| --- | --- |
+| `person.saved` | `personId`, `person`, `listIds`, `savedAt` |
+| `person.email_found` | `personId`, `person` |
+| `company.saved` | `companyId`, `company`, `listIds`, `savedAt` |
+| `job.finished` | `jobId`, `jobType`, `status`, `job`, `links` |
+
+For example, `person.saved` includes `eventId: "evt_6702a1b2c3d4e5f607182931"` and `personId: "64f1a2b3c4d5e6f7a8b9c0d1"`. The event ID is stable across delivery retries. GetProspect requires acknowledgment within 10 seconds and can retry transient failures six times, with the last retry after 24 hours. Test events acknowledge the connection without producing a workspace event. Sequence events are not enabled because their event body fields are not documented in the event reference.
 
 This refresh was verified locally by building the integration; no authenticated provider calls, live E2E suites, or tool-use evals were run.

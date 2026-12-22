@@ -1,8 +1,28 @@
-# Slates Specification for Okta
+# Okta Integration Specification
 
 ## Overview
 
 Okta is a cloud-based identity and access management (IAM) platform that provides user authentication, authorization, and user lifecycle management. It offers APIs for managing users, groups, applications, policies, multi-factor authentication, and OAuth 2.0/OpenID Connect authorization servers. Okta serves as a centralized identity provider for organizations to secure access to their applications and APIs.
+
+## Administrative events
+
+Enable the Administrative Lifecycle group on an Okta OAuth connection with
+`okta.logs.read` and an admin role authorized to read the System Log, or an
+SSWS API token with equivalent role access. Use the same HTTPS organization
+origin for the connection and OAuth. No hook setup is needed.
+
+User lifecycle covers `user.lifecycle.create`, `.activate`, `.deactivate`,
+`.suspend`, `.unsuspend`, and `.delete.completed`. Group membership covers
+`group.user_membership.add` and `.remove`. Only successful outcomes are emitted.
+Example output:
+`{"eventId":"f1d0b993-cc19-11ed-a688-db22c99ef6c4","published":"2026-12-21T00:00:00Z","eventType":"group.user_membership.add","userIds":["00uExample"],"groupIds":["00gExample"]}`.
+
+The organization and event UUID together identify retries. Polling starts
+at activation without backfill, follows ingestion-order cursors every 15
+minutes, and may deliver events out of published-time order. Each run reads
+up to four pages and resumes from the returned continuation; events outside
+90-day retention cannot be recovered. See [System Log polling](https://developer.okta.com/docs/reference/system-log-query/#polling-requests)
+and the [event catalog](https://developer.okta.com/docs/reference/api/event-types/).
 
 ## Authentication
 

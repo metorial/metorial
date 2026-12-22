@@ -20,6 +20,7 @@ import {
   manageCustomAudience,
   sendConversionEvents
 } from './tools';
+import { statusChanged, statusHistory } from './triggers/status-history';
 export let provider = Slate.create({
   spec,
   tools: [
@@ -42,5 +43,6 @@ export let provider = Slate.create({
     manageAudienceUsers,
     sendConversionEvents
   ],
-  triggers: []
+  triggerGroups: [statusHistory],
+  triggers: [statusChanged]
 });

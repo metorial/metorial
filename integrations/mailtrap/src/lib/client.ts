@@ -412,6 +412,41 @@ export class MailtrapClient {
     });
   }
 
+  async listSendingWebhooks(): Promise<unknown> {
+    let response = await generalApi.get('/api/webhooks', { headers: this.headers() });
+    return response.data;
+  }
+
+  async createSendingWebhook(webhook: {
+    url: string;
+    sending_stream: 'transactional' | 'bulk';
+    domain_id: number;
+    event_types: string[];
+  }): Promise<unknown> {
+    let response = await generalApi.post(
+      '/api/webhooks',
+      {
+        webhook: {
+          ...webhook,
+          webhook_type: 'email_sending',
+          payload_format: 'json',
+          active: true
+        }
+      },
+      { headers: this.authHeaders() }
+    );
+    return response.data;
+  }
+
+  async getSendingWebhook(id: number): Promise<unknown> {
+    let response = await generalApi.get(`/api/webhooks/${id}`, { headers: this.headers() });
+    return response.data;
+  }
+
+  async deleteSendingWebhook(id: number): Promise<void> {
+    await generalApi.delete(`/api/webhooks/${id}`, { headers: this.headers() });
+  }
+
   // ─── Suppressions ────────────────────────────────────────────────
 
   async listSuppressions(params?: {

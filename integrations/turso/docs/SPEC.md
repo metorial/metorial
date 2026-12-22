@@ -24,7 +24,13 @@ All 21 original tool keys and supported inputs remain. Two additions provide use
 
 Current creation responses provide only `Name`, `DbId`, `Hostname`. Other database responses and group responses can omit legacy fields such as regions, server version, archive/sleep/schema/ATTACH status. Existing output field names and types remain, but omitted provider fields are optional. No false state or region list is manufactured. Optional invoice dates/PDF URLs account for unpaid/upcoming invoice responses. Subscription objects map their name/plan into the existing subscription string.
 
-The database HTTP API (`/v2/pipeline`, `/v1/upload`, `/dump`) uses database-host URLs and SQL tokens; these operations are outside this control-plane integration's 23-tool scope. Invoice tools return metadata/permalinks, not a generated/downloaded file. There are no triggers.
+The database HTTP API (`/v2/pipeline`, `/v1/upload`, `/dump`) uses database-host URLs and SQL tokens; these operations are outside this control-plane integration's 23-tool scope. Invoice tools return metadata/permalinks, not a generated/downloaded file.
+
+## Events
+
+Select one organization from List Organizations and enable `audit_events` → `audit_log_created`. The [Platform audit API](https://docs.turso.tech/api-reference/audit-logs/list) requires Scaler or higher and an [organization token with audit access](https://docs.turso.tech/api-reference/authentication#organization-scoped-tokens-with-scopes): `org:read` and an admin/owner issuer. Group-scoped Platform and database SQL credentials cannot read this feed.
+
+Example: `{"organizationSlug":"demo","code":"db-create","message":"","origin":"cli","author":"iku","createdAt":"2026-12-21T07:00:00Z","data":{}}`. The first poll starts the watch without replaying history. Subsequent 15-minute polls use a two-minute ingestion delay, up to one hour of overlap, and saved state. An event ID hashes the normalized entry and organization because Turso supplies no unique ID; identical entries coalesce. The watch scans at most 20 pages of 100 per poll. If it cannot cover the full window, it emits the entries read, warns with the bounds of the potentially unread interval, and advances to the new high-water mark. If the overlap would hold more than 2,000 IDs, it warns and shortens the late-arrival window. Upstream errors and invalid responses do not advance state. Offset paging and unavailable audit history can still cause omissions during high activity or outages. This feed does not watch database rows.
 
 Resource responses must identify the requested database, group, member or token before completion is reported. Malformed Unicode identifiers fail validation before a request. Error messages redact the connection token and supplied dump URL; HTTP status and a valid numeric or HTTP-date Retry-After remain available without retaining raw requests, response bodies or arbitrary headers.
 

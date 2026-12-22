@@ -8,6 +8,10 @@ Call `get_brands` and `get_job_types` to discover exact names and IDs before cre
 
 Contact and financial filters are applied across the relevant API collections before pagination. Large accounts may require many requests. Job creation can create the job, contact link, and event in separate requests; if a later request fails, the error identifies the created job so it can be inspected before retrying.
 
+## Triggers
+
+The **Job Created**, **Contact Created** and **Payment Created** triggers check for new records every 15 minutes. They require the API Key (Public API V2) authentication method. Records that existed when the trigger was enabled are not reported.
+
 ## License
 
 This integration is licensed under the [FSL-1.1](https://github.com/metorial/metorial-platform/blob/dev/LICENSE).

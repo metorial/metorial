@@ -131,6 +131,28 @@ export class Client {
     return this.requireResource(response.data, ['id']);
   }
 
+  async listTriggerWebhooks(): Promise<unknown> {
+    let response = await this.axios.get<unknown>('/webhooks');
+    return response.data;
+  }
+
+  async saveTriggerWebhook(params: {
+    id?: string;
+    url: string;
+    type: string;
+    status: 'ENABLED';
+  }): Promise<unknown> {
+    let response = await this.axios.post<unknown>('/webhooks', params);
+    return response.data;
+  }
+
+  async deleteTriggerWebhook(id: string): Promise<unknown> {
+    let response = await this.axios.delete<unknown>(
+      `/webhooks/${requireId(id, 'Webhook ID')}`
+    );
+    return response.data;
+  }
+
   // ── Items ─────────────────────────────────────────────────
 
   async listItems(

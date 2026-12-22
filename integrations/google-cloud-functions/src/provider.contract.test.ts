@@ -26,12 +26,11 @@ describe('google-cloud-functions provider contract', () => {
         'manage_iam_policy',
         'get_operation'
       ],
-      triggerIds: [],
-      authMethodIds: ['google_oauth', 'service_account'],
-      triggers: []
+      triggerIds: ['function_operation_completed'],
+      authMethodIds: ['google_oauth', 'service_account']
     });
 
-    expect(contract.actions).toHaveLength(10);
+    expect(contract.tools).toHaveLength(10);
 
     let expectedScopes = {
       list_functions: googleCloudFunctionsActionScopes.listFunctions,

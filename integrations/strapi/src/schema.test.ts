@@ -6,6 +6,8 @@ import { config } from './config';
 import { provider } from './index';
 import legacy from './legacy-schemas.json';
 
+const registeredTools = provider.actions.filter(action => action.type === 'tool');
+
 const object = (value: unknown) => z.record(z.string(), z.unknown()).parse(value);
 function compatible(before: unknown, after: unknown, input: boolean) {
   const previous = object(before),
@@ -38,15 +40,14 @@ it.each(Object.entries(legacy))('preserves legacy %s contracts', (key, value) =>
 });
 it('retains twelve keys plus two approved public capabilities and one reserved renewal', () => {
   expect(Object.keys(legacy)).toHaveLength(12);
-  expect(provider.actions).toHaveLength(15);
+  expect(registeredTools).toHaveLength(15);
   expect(
-    provider.actions
+    registeredTools
       .filter(tool => !(tool.key in legacy))
       .map(tool => tool.key)
       .sort()
   ).toEqual(['download_media', 'get_current_user', 'metorial$getFileUrl']);
-  for (const tool of provider.actions) expect(`strapi-${tool.key}`.length).toBeLessThan(60);
-  expect(provider.triggerGroups).toHaveLength(0);
+  for (const tool of registeredTools) expect(`strapi-${tool.key}`.length).toBeLessThan(60);
   expect(auth.authStack.map(method => method.key)).toEqual(['api_token', 'jwt_login']);
 });
 it('preserves legacy instance settings without duplicate setup fields', () => {

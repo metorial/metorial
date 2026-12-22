@@ -10,6 +10,10 @@ Regional replicas, Multi-DB Schemas and ATTACH are retained for eligible existin
 
 Current API responses may omit older database/group status fields. Those fields are returned only when the provider supplies them; missing status is not inferred. Database creation can return only its name, ID and hostname. Invoice metadata contains the provider PDF link when available.
 
+## Events
+
+Select an organization and enable **Audit Log Entry Created** for new [Platform audit log](https://docs.turso.tech/api-reference/audit-logs/list) entries. On Scaler or above, use an organization Platform token with `org:read` minted by an admin or owner. This is a 15-minute watch, not a row-change notification. If activity exceeds the scan budget, the watch sends the entries it read, warns about the unread gap, and continues. See [event fields and limits](docs/SPEC.md#events).
+
 ## License
 
 This integration is licensed under the [FSL-1.1](https://github.com/metorial/metorial-platform/blob/dev/LICENSE).

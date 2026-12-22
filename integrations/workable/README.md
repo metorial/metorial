@@ -56,6 +56,14 @@ List, get, create, update, approve, or reject requisitions. Requisitions represe
 
 List time-off categories, view time-off requests, create new requests, and check time-off balances. Use this to manage employee leave and absences in Workable HR.
 
+## Candidate events
+
+Enable the `candidate_created` callback on a connection with `r_candidates`.
+The callback polls the connected Workable account about every 15 minutes,
+without historical backfill. It returns the candidate ID, current stage, and
+associated job when available. It cannot see candidates deleted before polling
+or guarantee delivery for records indexed late. See [Workable's candidate list](https://workable.readme.io/reference/job-candidates-index).
+
 ## License
 
 This integration is licensed under the [FSL-1.1](https://github.com/metorial/metorial-platform/blob/dev/LICENSE).

@@ -93,13 +93,9 @@ Add and manage comments on various entities (projects, contacts, etc.).
 
 ## Events
 
-MOCO supports webhooks. Events in MOCO can be assigned subscriptions, and whenever an event triggers, MOCO sends an HTTPS POST payload to the webhook's configured URL with an HMAC SHA256 signature.
+`account_project_changed` and `deal_changed` (`account_records` group) report projects and deals created or updated anywhere in the account. [Account webhooks](https://docs.mocoapp.com/api/docs/v1) for `Project` and `Deal` (`create`, `update`) are registered automatically and removed on disable; the API key needs permission to manage webhooks. The API does not return MOCO's signing key, so each webhook URL carries a generated secret. Delivery order is not guaranteed.
 
-Webhooks can be managed via the web UI or the API. Each webhook subscription is configured with a **target** (entity type) and an **event** (action type).
-
-Available event types include: `create`, `update`, `delete`, `archive`, and more.
-
-The following target entities are supported for webhook subscriptions:
+The following subsections describe the webhook capabilities MOCO offers; only project and deal creation and updates are subscribed.
 
 ### Activity
 

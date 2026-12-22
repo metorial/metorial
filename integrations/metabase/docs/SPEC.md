@@ -1,5 +1,25 @@
 # Metabase Integration Specification
 
+## Question alert events
+
+Enable the `alerts` callback group with a Metabase administrator or Settings
+permission. It creates a private-credential HTTPS destination through the
+[channel API](https://www.metabase.com/docs/latest/api/channel). Open each
+saved question alert in Metabase and select the new **Question Alerts (…)**
+destination. The integration does not overwrite your alert rules or schedules.
+Removing the callback deactivates the destination; Metabase removes its alert
+associations and may stop alerts for which it was the only destination.
+
+`alert_fired` delivers the [question alert payload](https://www.metabase.com/docs/latest/configuring-metabase/webhooks#webhook-payload)
+with alert and question IDs, creator, question link, send time and result
+columns and rows. Example fields:
+`{"alertId":14,"questionId":108,"results":{"cols":["count"],"rows":[[346]]}}`.
+Test notifications do not emit events; the encoded visualization is omitted.
+The stable event ID combines alert ID, question ID and send time. Webhook
+authentication uses a destination-specific bearer token, not a signed body;
+delivery deduplication is limited to 24 hours. Large alerts may exceed the
+2 MiB receive limit. Dashboard subscriptions are not supported.
+
 ## Overview
 
 Metabase is an open-source business intelligence and analytics platform. You can use Metabase to ask questions about your data, or embed Metabase in your app to let your customers explore their data on their own. It connects to databases like MySQL, PostgreSQL, MongoDB, and many others, enabling users to build charts, dashboards, and run queries without writing SQL.

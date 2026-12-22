@@ -3,6 +3,8 @@ import { describe, expect, it } from 'vitest';
 import { z } from 'zod';
 import { provider } from './index';
 
+const registeredTools = provider.actions.filter(action => action.type === 'tool');
+
 describeMcpCompatibleToolSchemas('Buildkite tool input schemas', provider.actions);
 describe('Buildkite retained tool contracts', () => {
   it('retains legacy log inspection alongside the file download replacement', () => {
@@ -29,7 +31,7 @@ describe('Buildkite retained tool contracts', () => {
     });
   });
   it('preserves numeric inputs as JSON Schema numbers', () => {
-    for (const action of provider.actions) {
+    for (const action of registeredTools) {
       if (action.type !== 'tool') continue;
       const fields = z.toJSONSchema(action.inputSchema).properties ?? {};
       for (const key of ['page', 'perPage', 'buildNumber'])

@@ -1,4 +1,4 @@
-# Slates Specification for HubSpot
+# HubSpot Specification
 
 ## Overview
 
@@ -123,7 +123,29 @@ Bulk import records into the CRM or export CRM data. Supports all CRM object typ
 
 ## Events
 
-HubSpot supports webhooks for real-time event notifications. HubSpot supports webhooks two ways: the "Send a webhook" workflow action (Operations Hub Professional/Enterprise) and the Webhooks API for developer apps.
+The `crm_events` webhook group provides `contact_changed`, `company_changed`,
+and `deal_changed`. Connect with **OAuth (Developer Platform / CLI App)** and
+the corresponding CRM object read scopes. Older developer platform connections
+obtain the app ID on refresh; reconnect if necessary.
+
+Enter the numeric app ID and client secret and complete setup **before**
+deploying. Set `config.settings.targetUrl` to the supplied HTTPS URL in the
+[app project's webhook configuration](https://developers.hubspot.com/docs/apps/developer-platform/add-features/configure-webhooks).
+Add active entries in `config.subscriptions.crmObjects` for `contact`,
+`company`, or `deal`. Supported events are `object.creation`,
+`object.deletion`, and `object.propertyChange` (one subscription per watched
+property). Only [valid v3 signatures](https://developers.hubspot.com/docs/apps/developer-platform/build-apps/authentication/request-validation)
+from the configured app are accepted. Each event is routed to connections for
+the matching app and HubSpot account.
+
+Example `deal.propertyChange` output:
+`{"appId":"54321","portalId":"62515","objectId":"123","objectType":"deal","objectTypeId":"0-3","subscriptionId":"12345","eventId":"1","subscriptionType":"object.propertyChange","occurredAt":"2026-01-20T12:17:00.000Z","propertyName":"dealstage","propertyValue":"closedwon"}`.
+
+Event IDs combine app, account, subscription, event, object, occurrence time
+and property details because HubSpot's `eventId` is not guaranteed to be
+unique. Retries reuse the same ID; delivery order is not guaranteed.
+
+The following other HubSpot event mechanisms are not provided here.
 
 ### Webhooks API (Developer/Public Apps)
 
@@ -144,7 +166,6 @@ You create one or more subscriptions that tell HubSpot which events your app wan
 
 - A target HTTPS URL must be provided where HubSpot will POST event payloads (JSON)
 - Webhook settings can be cached for up to five minutes, so changes may take up to five minutes to take effect.
-- Webhooks aren't available on free or starter tiers.
 
 ### Webhooks Journal API (V4)
 

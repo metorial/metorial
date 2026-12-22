@@ -16,6 +16,8 @@ Use an IAM access token for new management connections. Existing service-key con
 
 Exports accept time range, query, hosts, apps, levels, size, and ordering. Put tag conditions in the query. For ingestion file metadata, use `meta.file`.
 
+To receive alerts from a saved view, enable `log_alert_received` and follow the [webhook setup](docs/SPEC.md#log-alert-events) before saving or testing the URL in Mezmo.
+
 ## Verification
 
 An active private live suite covers all registered tools with owned-resource readback and cleanup. Paid ingestion, notification configuration, account-wide controls, and archive changes require explicit test fixtures. See [API specification](docs/SPEC.md) for API boundaries and sources.

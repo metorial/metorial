@@ -4,6 +4,7 @@ import { mongodbApiError, mongodbServiceError } from './errors';
 
 let ATLAS_API_VERSION = '2025-03-12';
 let ACCEPT_HEADER = `application/vnd.atlas.${ATLAS_API_VERSION}+json`;
+let PROJECT_ACTIVITY_ACCEPT = 'application/vnd.atlas.2023-01-01+json';
 let ATLAS_API_PREFIX = '/api/atlas/v2';
 let BASE_URL = 'https://cloud.mongodb.com';
 
@@ -12,6 +13,14 @@ type AtlasAuthConfig = {
   authMethod: string;
   publicKey?: string;
   privateKey?: string;
+};
+
+// Keeps a tool value inside its own path segment.
+let segment = (value: string) => {
+  if (!value || value === '.' || value === '..') {
+    throw mongodbServiceError('IDs and names must not be empty, "." or "..".');
+  }
+  return encodeURIComponent(value);
 };
 
 let appendParam = (params: URLSearchParams, key: string, value: unknown) => {
@@ -46,13 +55,6 @@ let appendParamsToUrl = (url: string, params?: Record<string, unknown>) => {
   return queryString ? `${path}?${queryString}` : path;
 };
 
-let requestUri = (url: string) => {
-  if (!/^https?:\/\//i.test(url)) return url;
-
-  let parsed = new URL(url);
-  return `${parsed.pathname}${parsed.search}`;
-};
-
 export class AtlasClient {
   private axios;
   private authConfig: AtlasAuthConfig;
@@ -64,37 +66,39 @@ export class AtlasClient {
       baseURL: BASE_URL
     });
 
-    this.axios.interceptors.request.use((config: any) => {
+    this.axios.interceptors.request.use(config => {
       let url = normalizeAtlasUrl(String(config.url || ''));
       url = appendParamsToUrl(url, config.params);
 
       config.url = url;
       config.params = undefined;
-      config.headers = {
-        ...config.headers,
-        Accept: ACCEPT_HEADER,
-        'Content-Type': 'application/json'
-      };
+      config.headers.set(
+        'Accept',
+        config.headers.get('Accept') === PROJECT_ACTIVITY_ACCEPT
+          ? PROJECT_ACTIVITY_ACCEPT
+          : ACCEPT_HEADER
+      );
+      config.headers.set('Content-Type', 'application/json');
 
       if (this.authConfig.authMethod === 'oauth') {
-        config.headers.Authorization = `Bearer ${this.authConfig.token}`;
+        config.headers.set('Authorization', `Bearer ${this.authConfig.token}`);
+      } else if (this.authConfig.authMethod === 'digest') {
+        // Digest is bound to this exact request target.
+        config.maxRedirects = 0;
+        if (!config.headers.has('Authorization')) {
+          // Keep the handshake 401 available before the SDK maps Axios failures.
+          let validateStatus = config.validateStatus;
+          config.validateStatus = status =>
+            status === 401 || (validateStatus?.(status) ?? (status >= 200 && status < 300));
+        }
       }
 
       return config;
     });
 
     this.axios.interceptors.response.use(
-      (response: any) => response,
-      async (error: any) => {
-        let response = error?.response;
-        let config = error?.config;
-
-        if (
-          this.authConfig.authMethod === 'digest' &&
-          response?.status === 401 &&
-          config &&
-          !config.__mongodbDigestRetry
-        ) {
+      async response => {
+        if (this.authConfig.authMethod === 'digest' && response.status === 401) {
           try {
             let publicKey = this.authConfig.publicKey;
             let privateKey = this.authConfig.privateKey;
@@ -105,10 +109,9 @@ export class AtlasClient {
               );
             }
 
-            let wwwAuthenticate =
-              response.headers?.['www-authenticate'] ??
-              response.headers?.get?.('www-authenticate');
-            let challenge = parseDigestChallenge(String(wwwAuthenticate || ''));
+            let challenge = parseDigestChallenge(
+              String(response.headers['www-authenticate'] || '')
+            );
 
             if (!challenge) {
               throw mongodbServiceError(
@@ -116,25 +119,32 @@ export class AtlasClient {
               );
             }
 
-            let method = String(config.method || 'GET').toUpperCase();
-            config.__mongodbDigestRetry = true;
-            config.headers = {
-              ...config.headers,
-              Authorization: buildDigestHeader({
-                method,
-                uri: requestUri(String(config.url || '')),
+            let { config } = response;
+            let target = new URL(this.axios.getUri(config));
+            config.headers.set(
+              'Authorization',
+              buildDigestHeader({
+                method: String(config.method || 'GET').toUpperCase(),
+                uri: `${target.pathname}${target.search}`,
                 username: publicKey,
                 password: privateKey,
                 challenge
               })
-            };
+            );
 
-            return await this.axios.request(config);
+            return await this.axios.request({
+              ...config,
+              validateStatus: this.axios.defaults.validateStatus
+            });
           } catch (digestError) {
             throw mongodbApiError(digestError, 'digest authentication');
           }
         }
 
+        return response;
+      },
+      error => {
+        let config = error?.config;
         throw mongodbApiError(
           error,
           `${String(config?.method || 'request').toUpperCase()} ${String(config?.url || '')}`
@@ -151,7 +161,7 @@ export class AtlasClient {
   }
 
   async getOrganization(orgId: string) {
-    let response = await this.axios.get(`/orgs/${orgId}`);
+    let response = await this.axios.get(`/orgs/${segment(orgId)}`);
     return response.data;
   }
 
@@ -166,12 +176,12 @@ export class AtlasClient {
     orgId: string,
     params?: { itemsPerPage?: number; pageNum?: number }
   ) {
-    let response = await this.axios.get(`/orgs/${orgId}/groups`, { params });
+    let response = await this.axios.get(`/orgs/${segment(orgId)}/groups`, { params });
     return response.data;
   }
 
   async getProject(projectId: string) {
-    let response = await this.axios.get(`/groups/${projectId}`);
+    let response = await this.axios.get(`/groups/${segment(projectId)}`);
     return response.data;
   }
 
@@ -185,49 +195,55 @@ export class AtlasClient {
   }
 
   async deleteProject(projectId: string) {
-    let response = await this.axios.delete(`/groups/${projectId}`);
+    let response = await this.axios.delete(`/groups/${segment(projectId)}`);
     return response.data;
   }
 
   // ==================== Clusters ====================
 
   async listClusters(projectId: string, params?: { itemsPerPage?: number; pageNum?: number }) {
-    let response = await this.axios.get(`/groups/${projectId}/clusters`, { params });
+    let response = await this.axios.get(`/groups/${segment(projectId)}/clusters`, { params });
     return response.data;
   }
 
   async getCluster(projectId: string, clusterName: string) {
-    let response = await this.axios.get(`/groups/${projectId}/clusters/${clusterName}`);
+    let response = await this.axios.get(
+      `/groups/${segment(projectId)}/clusters/${segment(clusterName)}`
+    );
     return response.data;
   }
 
   async createCluster(projectId: string, data: Record<string, any>) {
-    let response = await this.axios.post(`/groups/${projectId}/clusters`, data);
+    let response = await this.axios.post(`/groups/${segment(projectId)}/clusters`, data);
     return response.data;
   }
 
   async updateCluster(projectId: string, clusterName: string, data: Record<string, any>) {
     let response = await this.axios.patch(
-      `/groups/${projectId}/clusters/${clusterName}`,
+      `/groups/${segment(projectId)}/clusters/${segment(clusterName)}`,
       data
     );
     return response.data;
   }
 
   async deleteCluster(projectId: string, clusterName: string) {
-    let response = await this.axios.delete(`/groups/${projectId}/clusters/${clusterName}`);
+    let response = await this.axios.delete(
+      `/groups/${segment(projectId)}/clusters/${segment(clusterName)}`
+    );
     return response.data;
   }
 
   // ==================== Flex Clusters ====================
 
   async listFlexClusters(projectId: string) {
-    let response = await this.axios.get(`/groups/${projectId}/flexClusters`);
+    let response = await this.axios.get(`/groups/${segment(projectId)}/flexClusters`);
     return response.data;
   }
 
   async getFlexCluster(projectId: string, clusterName: string) {
-    let response = await this.axios.get(`/groups/${projectId}/flexClusters/${clusterName}`);
+    let response = await this.axios.get(
+      `/groups/${segment(projectId)}/flexClusters/${segment(clusterName)}`
+    );
     return response.data;
   }
 
@@ -237,13 +253,15 @@ export class AtlasClient {
     projectId: string,
     params?: { itemsPerPage?: number; pageNum?: number }
   ) {
-    let response = await this.axios.get(`/groups/${projectId}/databaseUsers`, { params });
+    let response = await this.axios.get(`/groups/${segment(projectId)}/databaseUsers`, {
+      params
+    });
     return response.data;
   }
 
   async getDatabaseUser(projectId: string, authDb: string, username: string) {
     let response = await this.axios.get(
-      `/groups/${projectId}/databaseUsers/${authDb}/${username}`
+      `/groups/${segment(projectId)}/databaseUsers/${segment(authDb)}/${segment(username)}`
     );
     return response.data;
   }
@@ -262,7 +280,7 @@ export class AtlasClient {
       deleteAfterDate?: string;
     }
   ) {
-    let response = await this.axios.post(`/groups/${projectId}/databaseUsers`, data);
+    let response = await this.axios.post(`/groups/${segment(projectId)}/databaseUsers`, data);
     return response.data;
   }
 
@@ -273,7 +291,7 @@ export class AtlasClient {
     data: Record<string, any>
   ) {
     let response = await this.axios.patch(
-      `/groups/${projectId}/databaseUsers/${authDb}/${username}`,
+      `/groups/${segment(projectId)}/databaseUsers/${segment(authDb)}/${segment(username)}`,
       data
     );
     return response.data;
@@ -281,7 +299,7 @@ export class AtlasClient {
 
   async deleteDatabaseUser(projectId: string, authDb: string, username: string) {
     let response = await this.axios.delete(
-      `/groups/${projectId}/databaseUsers/${authDb}/${username}`
+      `/groups/${segment(projectId)}/databaseUsers/${segment(authDb)}/${segment(username)}`
     );
     return response.data;
   }
@@ -292,13 +310,15 @@ export class AtlasClient {
     projectId: string,
     params?: { itemsPerPage?: number; pageNum?: number }
   ) {
-    let response = await this.axios.get(`/groups/${projectId}/accessList`, { params });
+    let response = await this.axios.get(`/groups/${segment(projectId)}/accessList`, {
+      params
+    });
     return response.data;
   }
 
   async getIpAccessListEntry(projectId: string, entryValue: string) {
     let response = await this.axios.get(
-      `/groups/${projectId}/accessList/${encodeURIComponent(entryValue)}`
+      `/groups/${segment(projectId)}/accessList/${segment(entryValue)}`
     );
     return response.data;
   }
@@ -313,13 +333,13 @@ export class AtlasClient {
       deleteAfterDate?: string;
     }>
   ) {
-    let response = await this.axios.post(`/groups/${projectId}/accessList`, entries);
+    let response = await this.axios.post(`/groups/${segment(projectId)}/accessList`, entries);
     return response.data;
   }
 
   async deleteIpAccessListEntry(projectId: string, entryValue: string) {
     let response = await this.axios.delete(
-      `/groups/${projectId}/accessList/${encodeURIComponent(entryValue)}`
+      `/groups/${segment(projectId)}/accessList/${segment(entryValue)}`
     );
     return response.data;
   }
@@ -330,12 +350,14 @@ export class AtlasClient {
     projectId: string,
     params?: { status?: string; itemsPerPage?: number; pageNum?: number }
   ) {
-    let response = await this.axios.get(`/groups/${projectId}/alerts`, { params });
+    let response = await this.axios.get(`/groups/${segment(projectId)}/alerts`, { params });
     return response.data;
   }
 
   async getAlert(projectId: string, alertId: string) {
-    let response = await this.axios.get(`/groups/${projectId}/alerts/${alertId}`);
+    let response = await this.axios.get(
+      `/groups/${segment(projectId)}/alerts/${segment(alertId)}`
+    );
     return response.data;
   }
 
@@ -347,7 +369,10 @@ export class AtlasClient {
       acknowledgementComment?: string;
     }
   ) {
-    let response = await this.axios.patch(`/groups/${projectId}/alerts/${alertId}`, data);
+    let response = await this.axios.patch(
+      `/groups/${segment(projectId)}/alerts/${segment(alertId)}`,
+      data
+    );
     return response.data;
   }
 
@@ -357,17 +382,21 @@ export class AtlasClient {
     projectId: string,
     params?: { itemsPerPage?: number; pageNum?: number }
   ) {
-    let response = await this.axios.get(`/groups/${projectId}/alertConfigs`, { params });
+    let response = await this.axios.get(`/groups/${segment(projectId)}/alertConfigs`, {
+      params
+    });
     return response.data;
   }
 
   async getAlertConfiguration(projectId: string, alertConfigId: string) {
-    let response = await this.axios.get(`/groups/${projectId}/alertConfigs/${alertConfigId}`);
+    let response = await this.axios.get(
+      `/groups/${segment(projectId)}/alertConfigs/${segment(alertConfigId)}`
+    );
     return response.data;
   }
 
   async createAlertConfiguration(projectId: string, data: Record<string, any>) {
-    let response = await this.axios.post(`/groups/${projectId}/alertConfigs`, data);
+    let response = await this.axios.post(`/groups/${segment(projectId)}/alertConfigs`, data);
     return response.data;
   }
 
@@ -377,7 +406,7 @@ export class AtlasClient {
     data: Record<string, any>
   ) {
     let response = await this.axios.put(
-      `/groups/${projectId}/alertConfigs/${alertConfigId}`,
+      `/groups/${segment(projectId)}/alertConfigs/${segment(alertConfigId)}`,
       data
     );
     return response.data;
@@ -385,7 +414,7 @@ export class AtlasClient {
 
   async deleteAlertConfiguration(projectId: string, alertConfigId: string) {
     let response = await this.axios.delete(
-      `/groups/${projectId}/alertConfigs/${alertConfigId}`
+      `/groups/${segment(projectId)}/alertConfigs/${segment(alertConfigId)}`
     );
     return response.data;
   }
@@ -398,7 +427,7 @@ export class AtlasClient {
     params?: { itemsPerPage?: number; pageNum?: number }
   ) {
     let response = await this.axios.get(
-      `/groups/${projectId}/clusters/${clusterName}/backup/snapshots`,
+      `/groups/${segment(projectId)}/clusters/${segment(clusterName)}/backup/snapshots`,
       { params }
     );
     return response.data;
@@ -406,7 +435,7 @@ export class AtlasClient {
 
   async getBackupSnapshot(projectId: string, clusterName: string, snapshotId: string) {
     let response = await this.axios.get(
-      `/groups/${projectId}/clusters/${clusterName}/backup/snapshots/${snapshotId}`
+      `/groups/${segment(projectId)}/clusters/${segment(clusterName)}/backup/snapshots/${segment(snapshotId)}`
     );
     return response.data;
   }
@@ -420,7 +449,7 @@ export class AtlasClient {
     }
   ) {
     let response = await this.axios.post(
-      `/groups/${projectId}/clusters/${clusterName}/backup/snapshots`,
+      `/groups/${segment(projectId)}/clusters/${segment(clusterName)}/backup/snapshots`,
       data
     );
     return response.data;
@@ -432,7 +461,7 @@ export class AtlasClient {
     params?: { itemsPerPage?: number; pageNum?: number }
   ) {
     let response = await this.axios.get(
-      `/groups/${projectId}/clusters/${clusterName}/backup/restoreJobs`,
+      `/groups/${segment(projectId)}/clusters/${segment(clusterName)}/backup/restoreJobs`,
       { params }
     );
     return response.data;
@@ -452,7 +481,7 @@ export class AtlasClient {
     }
   ) {
     let response = await this.axios.post(
-      `/groups/${projectId}/clusters/${clusterName}/backup/restoreJobs`,
+      `/groups/${segment(projectId)}/clusters/${segment(clusterName)}/backup/restoreJobs`,
       data
     );
     return response.data;
@@ -460,7 +489,7 @@ export class AtlasClient {
 
   async getBackupSchedule(projectId: string, clusterName: string) {
     let response = await this.axios.get(
-      `/groups/${projectId}/clusters/${clusterName}/backup/schedule`
+      `/groups/${segment(projectId)}/clusters/${segment(clusterName)}/backup/schedule`
     );
     return response.data;
   }
@@ -471,7 +500,7 @@ export class AtlasClient {
     data: Record<string, any>
   ) {
     let response = await this.axios.patch(
-      `/groups/${projectId}/clusters/${clusterName}/backup/schedule`,
+      `/groups/${segment(projectId)}/clusters/${segment(clusterName)}/backup/schedule`,
       data
     );
     return response.data;
@@ -487,9 +516,17 @@ export class AtlasClient {
       maxDate?: string;
       itemsPerPage?: number;
       pageNum?: number;
-    }
+    },
+    boundedActivityRead = false
   ) {
-    let response = await this.axios.get(`/groups/${projectId}/events`, { params });
+    let response = await this.axios.get(`/groups/${segment(projectId)}/events`, {
+      params,
+      ...(boundedActivityRead && {
+        headers: { Accept: PROJECT_ACTIVITY_ACCEPT },
+        maxContentLength: 2 * 1024 * 1024,
+        timeout: 7500
+      })
+    });
     return response.data;
   }
 
@@ -503,25 +540,27 @@ export class AtlasClient {
       pageNum?: number;
     }
   ) {
-    let response = await this.axios.get(`/orgs/${orgId}/events`, { params });
+    let response = await this.axios.get(`/orgs/${segment(orgId)}/events`, { params });
     return response.data;
   }
 
   async getProjectEvent(projectId: string, eventId: string) {
-    let response = await this.axios.get(`/groups/${projectId}/events/${eventId}`);
+    let response = await this.axios.get(
+      `/groups/${segment(projectId)}/events/${segment(eventId)}`
+    );
     return response.data;
   }
 
   // ==================== Third-Party Integrations ====================
 
   async listThirdPartyIntegrations(projectId: string) {
-    let response = await this.axios.get(`/groups/${projectId}/integrations`);
+    let response = await this.axios.get(`/groups/${segment(projectId)}/integrations`);
     return response.data;
   }
 
   async getThirdPartyIntegration(projectId: string, integrationType: string) {
     let response = await this.axios.get(
-      `/groups/${projectId}/integrations/${integrationType}`
+      `/groups/${segment(projectId)}/integrations/${segment(integrationType)}`
     );
     return response.data;
   }
@@ -533,16 +572,19 @@ export class AtlasClient {
       secret?: string;
     }
   ) {
-    let response = await this.axios.post(`/groups/${projectId}/integrations/WEBHOOK`, {
-      type: 'WEBHOOK',
-      ...data
-    });
+    let response = await this.axios.post(
+      `/groups/${segment(projectId)}/integrations/WEBHOOK`,
+      {
+        type: 'WEBHOOK',
+        ...data
+      }
+    );
     return response.data;
   }
 
   async deleteThirdPartyIntegration(projectId: string, integrationType: string) {
     let response = await this.axios.delete(
-      `/groups/${projectId}/integrations/${integrationType}`
+      `/groups/${segment(projectId)}/integrations/${segment(integrationType)}`
     );
     return response.data;
   }
@@ -553,12 +595,14 @@ export class AtlasClient {
     projectId: string,
     params?: { providerName?: string; itemsPerPage?: number; pageNum?: number }
   ) {
-    let response = await this.axios.get(`/groups/${projectId}/peers`, { params });
+    let response = await this.axios.get(`/groups/${segment(projectId)}/peers`, { params });
     return response.data;
   }
 
   async getNetworkPeeringConnection(projectId: string, peerId: string) {
-    let response = await this.axios.get(`/groups/${projectId}/peers/${peerId}`);
+    let response = await this.axios.get(
+      `/groups/${segment(projectId)}/peers/${segment(peerId)}`
+    );
     return response.data;
   }
 
@@ -566,7 +610,7 @@ export class AtlasClient {
 
   async listPrivateEndpoints(projectId: string, cloudProvider: string) {
     let response = await this.axios.get(
-      `/groups/${projectId}/privateEndpoint/${cloudProvider}/endpointService`
+      `/groups/${segment(projectId)}/privateEndpoint/${segment(cloudProvider)}/endpointService`
     );
     return response.data;
   }
@@ -580,14 +624,14 @@ export class AtlasClient {
     collectionName: string
   ) {
     let response = await this.axios.get(
-      `/groups/${projectId}/clusters/${clusterName}/search/indexes/${dbName}/${collectionName}`
+      `/groups/${segment(projectId)}/clusters/${segment(clusterName)}/search/indexes/${segment(dbName)}/${segment(collectionName)}`
     );
     return response.data;
   }
 
   async getSearchIndex(projectId: string, clusterName: string, indexId: string) {
     let response = await this.axios.get(
-      `/groups/${projectId}/clusters/${clusterName}/search/indexes/${indexId}`
+      `/groups/${segment(projectId)}/clusters/${segment(clusterName)}/search/indexes/${segment(indexId)}`
     );
     return response.data;
   }
@@ -604,7 +648,7 @@ export class AtlasClient {
     }
   ) {
     let response = await this.axios.post(
-      `/groups/${projectId}/clusters/${clusterName}/search/indexes`,
+      `/groups/${segment(projectId)}/clusters/${segment(clusterName)}/search/indexes`,
       data
     );
     return response.data;
@@ -617,7 +661,7 @@ export class AtlasClient {
     data: Record<string, any>
   ) {
     let response = await this.axios.patch(
-      `/groups/${projectId}/clusters/${clusterName}/search/indexes/${indexId}`,
+      `/groups/${segment(projectId)}/clusters/${segment(clusterName)}/search/indexes/${segment(indexId)}`,
       data
     );
     return response.data;
@@ -625,7 +669,7 @@ export class AtlasClient {
 
   async deleteSearchIndex(projectId: string, clusterName: string, indexId: string) {
     let response = await this.axios.delete(
-      `/groups/${projectId}/clusters/${clusterName}/search/indexes/${indexId}`
+      `/groups/${segment(projectId)}/clusters/${segment(clusterName)}/search/indexes/${segment(indexId)}`
     );
     return response.data;
   }
@@ -633,13 +677,13 @@ export class AtlasClient {
   // ==================== Custom Database Roles ====================
 
   async listCustomDatabaseRoles(projectId: string) {
-    let response = await this.axios.get(`/groups/${projectId}/customDBRoles/roles`);
+    let response = await this.axios.get(`/groups/${segment(projectId)}/customDBRoles/roles`);
     return response.data;
   }
 
   async getCustomDatabaseRole(projectId: string, roleName: string) {
     let response = await this.axios.get(
-      `/groups/${projectId}/customDBRoles/roles/${roleName}`
+      `/groups/${segment(projectId)}/customDBRoles/roles/${segment(roleName)}`
     );
     return response.data;
   }
@@ -655,13 +699,16 @@ export class AtlasClient {
       inheritedRoles?: Array<{ db: string; role: string }>;
     }
   ) {
-    let response = await this.axios.post(`/groups/${projectId}/customDBRoles/roles`, data);
+    let response = await this.axios.post(
+      `/groups/${segment(projectId)}/customDBRoles/roles`,
+      data
+    );
     return response.data;
   }
 
   async deleteCustomDatabaseRole(projectId: string, roleName: string) {
     let response = await this.axios.delete(
-      `/groups/${projectId}/customDBRoles/roles/${roleName}`
+      `/groups/${segment(projectId)}/customDBRoles/roles/${segment(roleName)}`
     );
     return response.data;
   }
@@ -672,7 +719,7 @@ export class AtlasClient {
     projectId: string,
     params?: { itemsPerPage?: number; pageNum?: number }
   ) {
-    let response = await this.axios.get(`/groups/${projectId}/processes`, { params });
+    let response = await this.axios.get(`/groups/${segment(projectId)}/processes`, { params });
     return response.data;
   }
 
@@ -688,7 +735,7 @@ export class AtlasClient {
     }
   ) {
     let response = await this.axios.get(
-      `/groups/${projectId}/processes/${processId}/measurements`,
+      `/groups/${segment(projectId)}/processes/${segment(processId)}/measurements`,
       { params }
     );
     return response.data;
@@ -707,7 +754,7 @@ export class AtlasClient {
     }
   ) {
     let response = await this.axios.get(
-      `/groups/${projectId}/processes/${processId}/disks/${partitionName}/measurements`,
+      `/groups/${segment(projectId)}/processes/${segment(processId)}/disks/${segment(partitionName)}/measurements`,
       { params }
     );
     return response.data;
@@ -719,7 +766,7 @@ export class AtlasClient {
     params?: { itemsPerPage?: number; pageNum?: number }
   ) {
     let response = await this.axios.get(
-      `/groups/${projectId}/processes/${processId}/databases`,
+      `/groups/${segment(projectId)}/processes/${segment(processId)}/databases`,
       { params }
     );
     return response.data;
@@ -728,7 +775,7 @@ export class AtlasClient {
   // ==================== Maintenance Windows ====================
 
   async getMaintenanceWindow(projectId: string) {
-    let response = await this.axios.get(`/groups/${projectId}/maintenanceWindow`);
+    let response = await this.axios.get(`/groups/${segment(projectId)}/maintenanceWindow`);
     return response.data;
   }
 
@@ -740,14 +787,17 @@ export class AtlasClient {
       autoDeferOnceEnabled?: boolean;
     }
   ) {
-    let response = await this.axios.patch(`/groups/${projectId}/maintenanceWindow`, data);
+    let response = await this.axios.patch(
+      `/groups/${segment(projectId)}/maintenanceWindow`,
+      data
+    );
     return response.data;
   }
 
   // ==================== Encryption at Rest ====================
 
   async getEncryptionAtRest(projectId: string) {
-    let response = await this.axios.get(`/groups/${projectId}/encryptionAtRest`);
+    let response = await this.axios.get(`/groups/${segment(projectId)}/encryptionAtRest`);
     return response.data;
   }
 
@@ -757,17 +807,19 @@ export class AtlasClient {
     orgId: string,
     params?: { itemsPerPage?: number; pageNum?: number }
   ) {
-    let response = await this.axios.get(`/orgs/${orgId}/invoices`, { params });
+    let response = await this.axios.get(`/orgs/${segment(orgId)}/invoices`, { params });
     return response.data;
   }
 
   async getOrganizationInvoice(orgId: string, invoiceId: string) {
-    let response = await this.axios.get(`/orgs/${orgId}/invoices/${invoiceId}`);
+    let response = await this.axios.get(
+      `/orgs/${segment(orgId)}/invoices/${segment(invoiceId)}`
+    );
     return response.data;
   }
 
   async getPendingInvoice(orgId: string) {
-    let response = await this.axios.get(`/orgs/${orgId}/invoices/pending`);
+    let response = await this.axios.get(`/orgs/${segment(orgId)}/invoices/pending`);
     return response.data;
   }
 }

@@ -17,6 +17,7 @@ import {
   manageTeamTool,
   updateIssueTool
 } from './tools';
+import { eventCreated, projectServiceHookEvents } from './triggers';
 export let provider = Slate.create({
   spec,
   tools: [
@@ -36,7 +37,8 @@ export let provider = Slate.create({
     getOrganizationTool,
     listMembersTool
   ],
-  triggers: [],
+  triggerGroups: [projectServiceHookEvents],
+  triggers: [eventCreated],
   health: {
     publicCheck: createPublicHealthCheck({
       probes: [

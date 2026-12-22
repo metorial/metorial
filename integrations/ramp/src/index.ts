@@ -20,6 +20,7 @@ import {
   manageSpendProgram,
   manageUser
 } from './tools';
+import { cardTransactionRecorded, cardTransactions } from './triggers/card-transactions';
 export let provider = Slate.create({
   spec,
   tools: [
@@ -42,5 +43,6 @@ export let provider = Slate.create({
     listVendors,
     listEntities
   ],
-  triggers: []
+  triggerGroups: [cardTransactions],
+  triggers: [cardTransactionRecorded]
 });

@@ -19,6 +19,8 @@ Returned monitor information excludes API keys, heartbeat ping URLs, HTTP authen
 
 List tools expose pagination. Continue legacy lists with `offset` and `limit`; continue current monitor and incident lists with `nextCursor`, preserving the filters. Incidents are read-only; deleting a monitor permanently removes its history.
 
+Enable [incident events](docs/SPEC.md#incident-events) with a Current API Token to receive incident starts and resolutions without changing monitor notification settings.
+
 Status-page creation requires selected monitor IDs, or an explicit choice to include every monitor. Contact creation may send an activation notification. The retained legacy SMS contact choice returns an unsupported-operation error because SMS contact creation is deprecated. Maintenance windows require a supported paid plan.
 
 ## API documentation

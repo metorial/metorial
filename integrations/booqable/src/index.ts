@@ -31,6 +31,8 @@ import {
   updateOrder,
   updateProduct
 } from './tools';
+import { booqableEvents, booqableTriggers } from './triggers/events';
+
 export let provider = Slate.create({
   spec,
   tools: [
@@ -64,5 +66,6 @@ export let provider = Slate.create({
     manageCoupons,
     sendEmail
   ],
-  triggers: []
+  triggerGroups: [booqableEvents],
+  triggers: booqableTriggers
 });

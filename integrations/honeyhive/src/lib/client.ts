@@ -1,14 +1,18 @@
 import { buildApiServiceError, createApiServiceError, createAuthenticatedAxios } from 'slates';
 
+export const resolveDataPlaneUrl = (url: string) => {
+  const normalized = url.replace(/\/+$/, '');
+  return normalized === 'https://api.honeyhive.ai'
+    ? 'https://api.dp1.us.honeyhive.ai'
+    : normalized;
+};
+
 export class Client {
   private axios: ReturnType<typeof createAuthenticatedAxios>;
 
   constructor(config: { token: string; serverUrl: string }) {
     this.axios = createAuthenticatedAxios({
-      baseURL:
-        config.serverUrl.replace(/\/$/, '') === 'https://api.honeyhive.ai'
-          ? 'https://api.dp1.us.honeyhive.ai'
-          : config.serverUrl,
+      baseURL: resolveDataPlaneUrl(config.serverUrl),
       authHeader: { value: `Bearer ${config.token}` },
       timeout: 30_000,
       errorAdapter: error =>
@@ -18,6 +22,25 @@ export class Client {
           reason: 'honeyhive_api_error'
         })
     });
+  }
+
+  async searchProjectSessions(
+    projectId: string,
+    page: number,
+    from: string,
+    to: string
+  ): Promise<unknown> {
+    let response = await this.axios.post(
+      `/v1/projects/${encodeURIComponent(projectId)}/events/search`,
+      {
+        filters: [{ field: 'event_type', value: 'session', operator: 'is', type: 'string' }],
+        dateRange: { start_time: from, end_time: to },
+        limit: 100,
+        page
+      },
+      { timeout: 5000, maxRedirects: 0, maxContentLength: 4 * 1024 * 1024 }
+    );
+    return response.data;
   }
 
   // ── Sessions ──

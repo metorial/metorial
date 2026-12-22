@@ -2,6 +2,17 @@
 
 Interact with TikTok's consumer and business API ecosystems. Authenticate users via TikTok Login Kit, retrieve user profile information (display name, avatar, bio, follower counts), and query video metadata (views, likes, comments, shares). Post videos and photos to TikTok, manage content publishing workflows, and embed TikTok videos on websites. Create and manage advertising campaigns, ad groups, and ads through TikTok Ads Manager. Build and manage audiences for ad targeting, run ad performance reports, and manage creative assets and product catalogs. Access the Creator Marketplace API for influencer marketing and boosted content. Query public video and comment data for research purposes using filters like hashtag, keyword, region, and date range. Track conversions via the Events API by sharing marketing data from servers, websites, or CRMs. Manage business messaging for real-time user engagement and transfer user data via the Data Portability API.
 
+## Events
+
+Enable **Public TikTok Video Posted** on a TikTok consumer connection with
+`video.list` and `user.info.basic`. The first check establishes a baseline.
+Later checks run every 15 minutes; private, deleted, or older posts that become
+public later may not be detected.
+`video.posted` returns the video ID, connected user’s app-specific ID, posting
+time, and title and share URL when available. For example:
+`{"openId":"723f24d7-e717-40f8-a2b6-cb8464cd23b4","videoId":"12345123451234512345","postedAt":"2026-12-21T18:05:00.000Z","title":"Video Title"}`.
+Delivery is deduplicated by account and video ID. See [List Videos](https://developers.tiktok.com/doc/tiktok-api-v2-video-list/).
+
 ## Tools
 
 ### Create Ad Group

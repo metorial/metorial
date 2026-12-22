@@ -2,6 +2,28 @@
 
 Manage incidents, services, and on-call schedules for infrastructure and application incident response. Create, acknowledge, escalate, and resolve incidents. Configure escalation policies, on-call rotations, and event orchestration rules. Ingest alerts and change events from monitoring tools via the Events API. Manage users, teams, contact methods, and notification rules. Access incident analytics and audit trails. Configure maintenance windows, business services, custom fields, and incident workflows.
 
+## Incident events
+
+Enable incident callbacks on a PagerDuty connection in the account's US or EU region. Webhook subscriptions are created for discovered services the connection can manage. Use a write-capable REST API key with webhook-management permissions, or scoped OAuth with `services.read`, `incidents.read`, and `webhook_subscriptions.read` / `webhook_subscriptions.write`. Manager permissions may be limited to particular teams.
+
+Supported events: `incident.triggered`, `incident.acknowledged`, and `incident.resolved`. Example output:
+
+```json
+{
+  "eventId": "5ac64822-4adc-4fda-ade0-410becf0de4f",
+  "occurredAt": "2020-10-02T18:45:22.169Z",
+  "incidentId": "PGR0VU2",
+  "serviceId": "PF9KMXH",
+  "incidentNumber": 2,
+  "title": "A little bump in the road",
+  "status": "triggered",
+  "urgency": "high",
+  "incidentUrl": "https://acme.pagerduty.com/incidents/PGR0VU2"
+}
+```
+
+PagerDuty's event ID identifies the transition, not the incident. Retries reuse it and are deduplicated for 24 hours within the service subscription. No earlier incidents are replayed. Discovery scans up to 1,000 services; PagerDuty limits each service to ten subscriptions and can drop deliveries after extended failures. Events more than seven days old are rejected. See the [V3 event reference](https://developer.pagerduty.com/docs/webhooks/v3-overview/) and [delivery behavior](https://docs.pagerduty.com/developer/webhook-behavior).
+
 ## Tools
 
 ### Create Incident

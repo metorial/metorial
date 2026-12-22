@@ -22,3 +22,9 @@ Sending requires one email or one to ten recipient records. Existing recipient p
 Existing tool keys, input scalar types, optionality, and enum values are retained. Optional `raw` results preserve provider metadata and null values. Summary fields that the relevant provider response omits or returns null are omitted; they do not become invented values. Other missing required response data raises a clear error.
 
 The legacy account-wide line-item request remains available for compatibility, but its route and response are absent from the current public reference. Section-specific line-item listing is documented and nonpaginated. The integration exposes no webhook triggers and no PDF export/download endpoint.
+
+## Events
+
+Reports proposals that are sent, viewed, accepted, or rejected. The webhook is created and removed automatically; Nusii allows up to 20 webhooks per account and does not retry failed deliveries. Deliveries are authenticated by a private receiver URL because Nusii does not sign them.
+
+Reference: [Nusii webhooks](https://developer.nusii.com/#webhooks).

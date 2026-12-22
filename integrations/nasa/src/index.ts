@@ -23,6 +23,14 @@ import {
   searchNasaMedia,
   searchTle
 } from './tools';
+import {
+  apodEntries,
+  astronomyPicturePublished,
+  naturalEventDetected,
+  naturalEvents,
+  spaceWeatherNotificationPublished,
+  spaceWeatherNotifications
+} from './triggers';
 
 export let provider = Slate.create({
   spec,
@@ -49,5 +57,10 @@ export let provider = Slate.create({
     lookupSmallBody
   ],
   toolCategories,
-  triggers: []
+  triggerGroups: [apodEntries, naturalEvents, spaceWeatherNotifications],
+  triggers: [
+    astronomyPicturePublished,
+    naturalEventDetected,
+    spaceWeatherNotificationPublished
+  ]
 });

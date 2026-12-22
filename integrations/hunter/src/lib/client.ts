@@ -323,6 +323,15 @@ export class Client {
       sending_status: filterValues(params.sendingStatus, 'sending status')
     });
   }
+  async listRecentlyCreatedLeads(fromDate: string, toDate: string, offset: number) {
+    return this.request('get', '/leads', {
+      'created_at[from]': fromDate,
+      'created_at[to]': toDate,
+      sort: 'oldest',
+      limit: 1000,
+      offset
+    });
+  }
   async getLead(leadId: number) {
     const result = await this.request('get', `/leads/${id(leadId)}`);
     entity(result.data, leadId);

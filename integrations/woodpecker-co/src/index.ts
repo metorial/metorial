@@ -23,6 +23,7 @@ import {
   updateProspectStatus,
   whoAmI
 } from './tools';
+import { inboxEvents, inboxMessageReceived } from './triggers/inbox';
 export let provider = Slate.create({
   spec,
   tools: [
@@ -48,5 +49,6 @@ export let provider = Slate.create({
     listUsers,
     whoAmI
   ],
-  triggers: []
+  triggerGroups: [inboxEvents],
+  triggers: [inboxMessageReceived]
 });

@@ -83,6 +83,18 @@ Manage business accounts, including member access, asset permissions, and shared
 
 ## Events
 
-The official Pinterest API does not have native webhook support. The API documentation focuses on RESTful endpoints for managing pins, boards, users, and other Pinterest objects.
+Enable **Pinterest Campaign Created** and select an ad account from **List Ad
+Accounts**. The account connection needs `ads:read` and Owner, Admin, Analyst,
+or Campaign Manager access.
 
-The provider does not support events.
+The first check records the highest visible campaign ID without replaying
+existing campaigns. Subsequent 15-minute checks read campaigns in descending
+ID order, resuming after at most four pages per check. Newly visible campaigns
+must have IDs above the saved baseline; a campaign removed before a check or
+one that becomes visible late with an older ID can be missed. Changes to
+existing campaigns are not events.
+
+`campaign.created` carries `{"adAccountId":"549755885175","campaignId":"549755885176","name":"ACME Tools","status":"ACTIVE","createdAt":"2015-05-27T16:39:04.000Z"}`.
+The event ID is the campaign ID, and delivery is deduplicated by ad account and
+campaign ID. See [List campaigns](https://developers.pinterest.com/docs/api/v5/campaigns-list/)
+and [Pagination](https://developers.pinterest.com/docs/reference/pagination/).

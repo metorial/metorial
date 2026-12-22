@@ -30,6 +30,8 @@ import {
   transferLicenses,
   validateLicensee
 } from './tools';
+import { shopTransactionChanged, transactionEvents } from './triggers';
+
 export let provider = Slate.create({
   spec,
   tools: [
@@ -62,5 +64,6 @@ export let provider = Slate.create({
     listTransactions,
     getTransaction
   ],
-  triggers: []
+  triggerGroups: [transactionEvents],
+  triggers: [shopTransactionChanged]
 });

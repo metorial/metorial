@@ -22,6 +22,15 @@ import {
   manageWorkspaceTool,
   runMonitorTool
 } from './tools';
+import {
+  auditEventRecorded,
+  auditEvents,
+  collectionEvents,
+  collectionUpdated,
+  monitorEvents,
+  monitorRunCompleted
+} from './triggers/events';
+
 export let provider = Slate.create({
   spec,
   tools: [
@@ -46,7 +55,8 @@ export let provider = Slate.create({
     manageTagsTool,
     createWebhookTool
   ],
-  triggers: [],
+  triggerGroups: [auditEvents, monitorEvents, collectionEvents],
+  triggers: [auditEventRecorded, monitorRunCompleted, collectionUpdated],
   health: {
     publicCheck: createPublicHealthCheck({
       probes: [

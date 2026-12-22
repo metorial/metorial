@@ -24,3 +24,27 @@ File upsert accepts either a byte size for a subsequent PUT upload, or UTF-8 con
 Bot source-code deployment, arbitrary action execution, account billing/member administration, and platform event subscriptions are outside this integration's tool surface.
 
 Official API contracts: [Admin](https://botpress.com/docs/api-reference/admin-api/getting-started/), [Runtime](https://botpress.com/docs/api-reference/runtime-api/getting-started/), [Tables](https://botpress.com/docs/api-reference/tables-api/getting-started/), [Files](https://botpress.com/docs/api-reference/files-api/getting-started/), and [Authentication](https://botpress.com/docs/api-reference/authentication/).
+
+## Bot activity events
+
+Select one bot discovered with `list_bots`. The connected personal access token
+must have access to the bot's Runtime API. `conversation_created` and
+`message_created` check the Runtime API's
+[conversations](https://botpress.com/docs/api-reference/runtime-api/openapi/listConversations/)
+and [messages](https://botpress.com/docs/api-reference/runtime-api/openapi/listMessages/)
+across the bot's integrations. No Chat integration webhook is changed or
+required; the separate [Chat API webhook](https://botpress.com/docs/api-reference/chat-api/introduction/)
+is scoped to the Chat integration.
+
+The first poll establishes a baseline without replaying old activity. Later
+checks run every 15 minutes using a saved checkpoint, one-minute settling delay,
+and up to two minutes of overlap for late data. Deleted activity and late writes
+beyond the overlap can be missed. Windows cover at most one hour, 20 pages per
+endpoint, and 2,000 events. Reaching a page or event limit shortens the
+window before the checkpoint advances. Dense history can shorten the overlap.
+A window still over the limit at minimum duration fails.
+
+Event IDs combine bot ID, event type and provider resource ID. A message output
+includes the provider message ID, bot ID, conversation ID, creation time,
+direction, type and payload. For example:
+`{"id":"message-1","botId":"bot-1","conversationId":"conversation-1","createdAt":"2025-01-15T12:00:00Z","direction":"incoming","type":"text","payload":{"text":"Hello"}}`.

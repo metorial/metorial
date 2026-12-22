@@ -200,11 +200,12 @@ export interface AssistantFileModel {
 export interface AssistantOperationModel {
   id: string;
   operation_type?: string;
-  file_id?: string;
+  file_id?: string | null;
   status?: string;
   created_on?: string;
+  completed_on?: string | null;
   percent_complete?: number;
-  error_message?: string;
+  error_message?: string | null;
 }
 
 export class PineconeControlPlaneClient {
@@ -901,11 +902,19 @@ export class PineconeAssistantClient {
 
   async listOperations(
     assistantName: string,
-    params?: { status?: string; operationType?: string }
-  ): Promise<{ operations: AssistantOperationModel[] }> {
+    params?: {
+      status?: string;
+      operationType?: string;
+      limit?: number;
+      paginationToken?: string;
+    }
+  ): Promise<{ operations: AssistantOperationModel[]; pagination?: { next: string } | null }> {
     let queryParams = new URLSearchParams();
     if (params?.status) queryParams.append('status', params.status);
     if (params?.operationType) queryParams.append('operation_type', params.operationType);
+    if (params?.limit !== undefined) queryParams.append('limit', String(params.limit));
+    if (params?.paginationToken)
+      queryParams.append('pagination_token', params.paginationToken);
     let suffix = queryParams.size > 0 ? `?${queryParams.toString()}` : '';
 
     return await this.request('list assistant operations', () =>

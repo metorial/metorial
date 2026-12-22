@@ -1,6 +1,23 @@
-import { buildApiServiceError, createAuthenticatedAxios } from 'slates';
+import { buildApiServiceError, createApiServiceError, createAuthenticatedAxios } from 'slates';
 
-let BASE_URL = 'https://productlane.com/api/v1';
+const BASE_URL = 'https://productlane.com/api/v2';
+const MAX_PAGES = 50;
+
+export type Page<T = any> = {
+  data: T[];
+  page: { cursor: string | null; has_more: boolean; limit: number };
+};
+
+export const newKeyHint =
+  'Productlane removed API v1 and its keys. Create a new API key (it starts with pl_v2_) under Settings → Integrations → API and reconnect.';
+
+// Encoding leaves "." and ".." intact, and an empty ID would address the whole collection.
+const segment = (id: string) => {
+  if (id === '' || id === '.' || id === '..') {
+    throw createApiServiceError(`"${id}" is not a valid Productlane record ID.`);
+  }
+  return encodeURIComponent(id);
+};
 
 export class Client {
   private axios;
@@ -8,378 +25,174 @@ export class Client {
   constructor(config: { token: string }) {
     this.axios = createAuthenticatedAxios({
       baseURL: BASE_URL,
+      allowAbsoluteUrls: false,
       authHeader: { value: `Bearer ${config.token}` },
       errorAdapter: error =>
         buildApiServiceError(error, {
           providerLabel: 'Productlane',
           reason: 'productlane_api_error',
-          nestedKeys: ['errors', 'issues']
+          nestedKeys: ['error', 'details'],
+          extractResponse: (e, helpers) => helpers.getResponseWithBody(e),
+          extractUpstreamCode: (_e, response) => (response?.data as any)?.error?.code,
+          extractMessage: (e, helpers) => {
+            const code = (helpers.getResponseWithBody(e)?.data as any)?.error?.code;
+            return code === 'unsupported_key_version' ? newKeyHint : undefined;
+          }
         })
     });
   }
 
+  private async get<T = any>(path: string, params?: Record<string, unknown>): Promise<T> {
+    return (await this.axios.get(path, { params })).data;
+  }
+
+  private async post<T = any>(path: string, body: unknown): Promise<T> {
+    return (await this.axios.post(path, body)).data;
+  }
+
+  private async patch<T = any>(path: string, body: unknown): Promise<T> {
+    return (await this.axios.patch(path, body)).data;
+  }
+
+  private async remove<T = any>(path: string): Promise<T> {
+    return (await this.axios.delete(path)).data;
+  }
+
+  private async listAll<T = any>(path: string, params: Record<string, unknown>) {
+    const rows: T[] = [];
+    let cursor: string | undefined;
+    for (let i = 0; i < MAX_PAGES; i++) {
+      const result = await this.get<Page<T>>(path, { ...params, limit: 200, cursor });
+      rows.push(...result.data);
+      if (!result.page.has_more || !result.page.cursor) return rows;
+      cursor = result.page.cursor;
+    }
+    throw createApiServiceError('Productlane returned too many records to list at once.');
+  }
+
+  // The API key determines the workspace; a different requested ID is rejected.
+  async workspaceId(requested?: string): Promise<string> {
+    const me = await this.get<{ workspace_id: string }>('/me');
+    if (requested && requested !== me.workspace_id) {
+      throw createApiServiceError(
+        `The API key belongs to workspace ${me.workspace_id}, not ${requested}. Omit workspaceId or connect a key from that workspace.`
+      );
+    }
+    return me.workspace_id;
+  }
+
   // ── Companies ──
 
-  async listCompanies(params?: {
-    skip?: number;
-    take?: number;
-    domain?: string;
-    name?: string;
-  }) {
-    let response = await this.axios.get('/companies', { params });
-    return response.data;
+  listCompanies(params: Record<string, unknown>) {
+    return this.get<Page>('/companies', params);
   }
 
-  async getCompany(companyId: string) {
-    let response = await this.axios.get(`/companies/${encodeURIComponent(companyId)}`);
-    return response.data;
+  getCompany(id: string) {
+    return this.get(`/companies/${segment(id)}`);
   }
 
-  async createCompany(data: {
-    name: string;
-    domain?: string;
-    segments?: string[];
-    domains?: string[];
-    autoAdd?: boolean;
-    externalIds?: string[];
-    size?: number | null;
-    revenue?: number | null;
-    tierId?: string | null;
-    tierName?: string | null;
-    statusId?: string | null;
-    statusName?: string | null;
-    statusColor?: string | null;
-  }) {
-    let response = await this.axios.post('/companies', data);
-    return response.data;
+  createCompany(data: Record<string, unknown>) {
+    return this.post('/companies', data);
   }
 
-  async updateCompany(
-    companyId: string,
-    data: {
-      name?: string;
-      domains?: string[];
-      autoAdd?: boolean;
-      externalIds?: string[];
-      size?: number | null;
-      revenue?: number | null;
-      tierId?: string | null;
-      tierName?: string | null;
-      statusId?: string | null;
-      statusName?: string | null;
-      statusColor?: string | null;
-    }
-  ) {
-    let response = await this.axios.patch(`/companies/${encodeURIComponent(companyId)}`, data);
-    return response.data;
+  updateCompany(id: string, data: Record<string, unknown>) {
+    return this.patch(`/companies/${segment(id)}`, data);
   }
 
-  async deleteCompany(companyId: string) {
-    let response = await this.axios.delete(`/companies/${encodeURIComponent(companyId)}`);
-    return response.data;
+  deleteCompany(id: string) {
+    return this.remove(`/companies/${segment(id)}`);
   }
 
   // ── Contacts ──
 
-  async listContacts(params?: {
-    skip?: number;
-    take?: number;
-    email?: string;
-    companyId?: string;
-  }) {
-    let response = await this.axios.get('/contacts', { params });
-    return response.data;
+  listContacts(params: Record<string, unknown>) {
+    return this.get<Page>('/contacts', params);
   }
 
-  async getContact(contactId: string) {
-    let response = await this.axios.get(`/contacts/${encodeURIComponent(contactId)}`);
-    return response.data;
+  getContact(id: string) {
+    return this.get(`/contacts/${segment(id)}`);
   }
 
-  async createContact(data: {
-    email: string;
-    name?: string;
-    companyId?: string;
-    companyName?: string;
-    companyExternalId?: string;
-  }) {
-    let response = await this.axios.post('/contacts', data);
-    return response.data;
+  createContact(data: Record<string, unknown>) {
+    return this.post('/contacts', data);
   }
 
-  async updateContact(
-    contactId: string,
-    data: {
-      name?: string;
-      email?: string;
-      companyId?: string;
-      companyName?: string;
-      companyExternalId?: string;
-    }
-  ) {
-    let response = await this.axios.patch(`/contacts/${encodeURIComponent(contactId)}`, data);
-    return response.data;
+  updateContact(id: string, data: Record<string, unknown>) {
+    return this.patch(`/contacts/${segment(id)}`, data);
   }
 
-  async deleteContact(contactId: string) {
-    let response = await this.axios.delete(`/contacts/${encodeURIComponent(contactId)}`);
-    return response.data;
+  deleteContact(id: string) {
+    return this.remove(`/contacts/${segment(id)}`);
   }
 
-  // ── Threads (Insights / Feedback) ──
+  // ── Threads ──
 
-  async listThreads(params?: {
-    skip?: number;
-    take?: number;
-    state?: string;
-    issueId?: string;
-    projectId?: string;
-  }) {
-    let response = await this.axios.get('/threads', { params });
-    return response.data;
+  listThreads(params: Record<string, unknown>) {
+    return this.get<Page>('/threads', params);
   }
 
-  async getThread(threadId: string, includeConversation?: boolean) {
-    let response = await this.axios.get(`/threads/${encodeURIComponent(threadId)}`, {
-      params: includeConversation ? { includeConversation: 'true' } : undefined
-    });
-    return response.data;
-  }
-
-  async createThread(data: {
-    text: string;
-    painLevel: string;
-    contactEmail: string;
-    title?: string;
-    state?: string;
-    origin?: string;
-    contactName?: string;
-    assigneeId?: string;
-    projectId?: string;
-    issueId?: string;
-    companyId?: string;
-    createdAt?: string;
-    updatedAt?: string;
-    notify?: { slack?: boolean; email?: boolean };
-  }) {
-    let response = await this.axios.post('/threads', data);
-    return response.data;
-  }
-
-  async updateThread(
-    threadId: string,
-    data: {
-      text?: string;
-      title?: string;
-      painLevel?: string;
-      state?: string;
-      assigneeId?: string | null;
-      projectId?: string;
-      contactId?: string;
-      companyId?: string;
-      tagIds?: string[];
-      notify?: { slack?: boolean; email?: boolean };
-      updatedAt?: string;
-    }
-  ) {
-    let response = await this.axios.patch(`/threads/${encodeURIComponent(threadId)}`, data);
-    return response.data;
-  }
-
-  async sendThreadMessage(
-    threadId: string,
-    data: {
-      content: string;
-      cc?: Array<{ name: string; email: string; mailboxHash: string }>;
-      bcc?: Array<{ name: string; email: string; mailboxHash: string }>;
-      channelId?: string;
-    }
-  ) {
-    let response = await this.axios.post(
-      `/threads/${encodeURIComponent(threadId)}/messages`,
-      data
+  getThread(id: string, includeConversation?: boolean) {
+    return this.get(
+      `/threads/${segment(id)}`,
+      includeConversation ? { expand: 'messages,comments' } : undefined
     );
-    return response.data;
   }
 
-  async createPortalFeedback(data: {
-    workspaceId: string;
-    text: string;
-    painLevel: 'UNKNOWN' | 'LOW' | 'MEDIUM' | 'HIGH';
-    email: string;
-    projectId?: string;
-    notify?: { slack?: boolean; email?: boolean };
-  }) {
-    let response = await this.axios.post('/feedback', data);
-    return response.data;
+  createThread(data: Record<string, unknown>) {
+    return this.post('/threads', data);
   }
 
-  // ── Portal: Projects ──
-
-  async listProjects(workspaceId: string, params?: { language?: string }) {
-    let response = await this.axios.get(`/projects/${encodeURIComponent(workspaceId)}`, {
-      params
-    });
-    return response.data;
+  updateThread(id: string, data: Record<string, unknown>) {
+    return this.patch(`/threads/${segment(id)}`, data);
   }
 
-  async getProject(workspaceId: string, projectId: string) {
-    let response = await this.axios.get(
-      `/projects/${encodeURIComponent(workspaceId)}/${encodeURIComponent(projectId)}`
-    );
-    return response.data;
+  sendThreadMessage(id: string, data: Record<string, unknown>) {
+    return this.post(`/threads/${segment(id)}/messages`, data);
   }
 
-  // ── Portal: Issues ──
+  // ── Roadmap ──
 
-  async listIssues(workspaceId: string, params?: { language?: string }) {
-    let response = await this.axios.get(`/issues/${encodeURIComponent(workspaceId)}`, {
-      params
-    });
-    return response.data;
+  listProjects() {
+    return this.listAll('/projects', { visibility: 'visible' });
   }
 
-  async getIssue(workspaceId: string, issueId: string) {
-    let response = await this.axios.get(
-      `/issues/${encodeURIComponent(workspaceId)}/${encodeURIComponent(issueId)}`
-    );
-    return response.data;
+  getProject(id: string) {
+    return this.get(`/projects/${segment(id)}`);
   }
 
-  // ── Portal: Upvotes ──
-
-  async createUpvote(data: { email: string; issueId?: string; projectId?: string }) {
-    let response = await this.axios.post('/portal/upvotes', data);
-    return response.data;
-  }
-
-  async getUpvotes(params?: { skip?: number; take?: number }) {
-    let response = await this.axios.get('/portal/upvotes', { params });
-    return response.data;
-  }
-
-  async deleteUpvote(upvoteId: string) {
-    let response = await this.axios.delete(`/portal/upvotes/${encodeURIComponent(upvoteId)}`);
-    return response.data;
+  listIssues() {
+    return this.listAll('/issues', { visibility: 'visible' });
   }
 
   // ── Changelogs ──
 
-  async listChangelogs(
-    workspaceId: string,
-    params?: { language?: string; skip?: number; take?: number }
-  ) {
-    let response = await this.axios.get(`/changelogs/${encodeURIComponent(workspaceId)}`, {
-      params
-    });
-    return response.data;
+  listChangelogs(params: Record<string, unknown>) {
+    return this.get<Page>('/changelogs', params);
   }
 
-  async getChangelog(workspaceId: string, changelogId: string) {
-    let response = await this.axios.get(
-      `/changelogs/${encodeURIComponent(workspaceId)}/${encodeURIComponent(changelogId)}`
-    );
-    return response.data;
+  getChangelog(id: string) {
+    return this.get(`/changelogs/${segment(id)}`);
   }
 
-  async createChangelog(data: {
-    title: string;
-    content: string;
-    date?: string;
-    published?: boolean;
-    language?: string;
-  }) {
-    let response = await this.axios.post('/changelogs', data);
-    return response.data;
+  createChangelog(data: Record<string, unknown>) {
+    return this.post('/changelogs', data);
   }
 
-  async updateChangelog(
-    changelogId: string,
-    data: {
-      title?: string;
-      content?: string;
-      date?: string;
-      published?: boolean;
-      archived?: boolean;
-    }
-  ) {
-    let response = await this.axios.patch(
-      `/changelogs/${encodeURIComponent(changelogId)}`,
-      data
-    );
-    return response.data;
+  updateChangelog(id: string, data: Record<string, unknown>) {
+    return this.patch(`/changelogs/${segment(id)}`, data);
   }
 
-  async deleteChangelog(changelogId: string) {
-    let response = await this.axios.delete(`/changelogs/${encodeURIComponent(changelogId)}`);
-    return response.data;
+  deleteChangelog(id: string) {
+    return this.remove(`/changelogs/${segment(id)}`);
   }
 
-  // ── Workspaces ──
+  // ── Workspace ──
 
-  async getWorkspace(workspaceId: string) {
-    let response = await this.axios.get(`/workspaces/${encodeURIComponent(workspaceId)}`);
-    return response.data;
+  getWorkspaceSettings() {
+    return this.get('/settings/workspace');
   }
 
-  // ── Users ──
-
-  async listUsers() {
-    let response = await this.axios.get('/users');
-    return response.data;
-  }
-
-  // ── Documentation Articles ──
-
-  async listArticles(
-    workspaceId: string,
-    params?: { language?: string; groupId?: string; skip?: number; take?: number }
-  ) {
-    let response = await this.axios.get(`/docs/articles/${encodeURIComponent(workspaceId)}`, {
-      params
-    });
-    return response.data;
-  }
-
-  async getArticle(workspaceId: string, articleId: string) {
-    let response = await this.axios.get(
-      `/docs/articles/${encodeURIComponent(workspaceId)}/${encodeURIComponent(articleId)}`
-    );
-    return response.data;
-  }
-
-  async createArticle(data: {
-    title: string;
-    content: string;
-    groupId: string;
-    summary?: string;
-    published?: boolean;
-    language?: string;
-  }) {
-    let response = await this.axios.post('/docs/articles', data);
-    return response.data;
-  }
-
-  async updateArticle(
-    articleId: string,
-    data: {
-      title?: string;
-      content?: string;
-      summary?: string;
-      published?: boolean;
-      archived?: boolean;
-      showOnHomePage?: boolean;
-    }
-  ) {
-    let response = await this.axios.patch(
-      `/docs/articles/${encodeURIComponent(articleId)}`,
-      data
-    );
-    return response.data;
-  }
-
-  async deleteArticle(articleId: string) {
-    let response = await this.axios.delete(`/docs/articles/${encodeURIComponent(articleId)}`);
-    return response.data;
+  listMembers() {
+    return this.listAll('/members', {});
   }
 }

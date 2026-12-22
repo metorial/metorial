@@ -13,6 +13,10 @@ Four MCP-only orchestration helpers are intentionally not published because Moth
 
 Native Dive create/update operations store code but cannot reproduce the MCP server's code-validation and automatic data-flow analysis. The mutation response calls out that limitation.
 
+## Database snapshot events
+
+Enable `snapshot_created` on an access-token connection to watch for new snapshots in MotherDuck's [database snapshot catalog](https://motherduck.com/docs/sql-reference/motherduck-sql-reference/md_information_schema/database_snapshots/). The integration checks visible snapshots about every 15 minutes without modifying the database. It reports snapshot and database IDs, names, creation time, and owner ID. There is no initial backfill, and snapshots removed by retention before a check cannot be reported.
+
 ## License
 
 This integration is licensed under the [FSL-1.1](https://github.com/metorial/metorial-platform/blob/dev/LICENSE).

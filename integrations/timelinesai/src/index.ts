@@ -14,6 +14,7 @@ import {
   reactToMessage,
   sendMessage
 } from './tools';
+import { chatCreated, messageReceived, workspaceEvents } from './triggers/events';
 export let provider = Slate.create({
   spec,
   tools: [
@@ -30,5 +31,6 @@ export let provider = Slate.create({
     manageWebhooks,
     reactToMessage
   ],
-  triggers: []
+  triggerGroups: [workspaceEvents],
+  triggers: [messageReceived, chatCreated]
 });

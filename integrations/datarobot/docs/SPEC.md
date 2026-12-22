@@ -37,3 +37,9 @@ Official references, checked 2026-10-15:
 - [Batch predictions](https://docs.datarobot.com/en/docs/api/reference/public-api/batch_predictions.html)
 - [Service health](https://docs.datarobot.com/en/docs/api/reference/public-api/observability_service_health.html), [accuracy](https://docs.datarobot.com/en/docs/api/reference/public-api/observability_accuracy.html), and [drift](https://docs.datarobot.com/en/docs/api/reference/public-api/observability_drift.html)
 - [Official Python SDK 3.20.0 distribution](https://pypi.org/project/datarobot/3.20.0/) for prediction server, feature-list/blueprint, and registration request/response behavior where the current REST pages are incomplete
+
+## Events
+
+### Available trigger
+
+**Batch Prediction Finished** polls every 15 minutes for batch prediction jobs that completed, failed, or were aborted. It covers jobs created in the last 7 days, up to 2,000 per poll. Jobs that finish more than 7 days after creation are not reported.

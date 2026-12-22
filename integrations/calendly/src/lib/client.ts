@@ -1,5 +1,5 @@
 import { createAxios } from '@slates/provider';
-import { calendlyApiError } from './errors';
+import { calendlyApiError, calendlyServiceError } from './errors';
 
 export interface PaginationParams {
   count?: number;
@@ -583,7 +583,11 @@ export class Client {
   }
 
   async deleteWebhookSubscription(webhookUri: string): Promise<void> {
-    let uuid = this.extractUuid(webhookUri);
+    const uuid =
+      /^https:\/\/api\.calendly\.com\/webhook_subscriptions\/([A-Za-z0-9_-]+)$/.exec(
+        webhookUri
+      )?.[1];
+    if (!uuid) throw calendlyServiceError('Invalid Calendly webhook subscription URI.');
     await this.axios.delete(`/webhook_subscriptions/${uuid}`);
   }
 
@@ -604,9 +608,7 @@ export class Client {
 
     let response = await this.axios.get('/webhook_subscriptions', { params: query });
     return {
-      collection: (response.data.collection || []).map((e: any) =>
-        mapKeys(e)
-      ) as WebhookSubscription[],
+      collection: mapKeys(response.data.collection) as WebhookSubscription[],
       pagination: mapKeys(response.data.pagination) as PaginationResult
     };
   }

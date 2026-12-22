@@ -28,6 +28,11 @@ import {
   refreshDatasource,
   updateDashboard
 } from './tools';
+import {
+  dataSourceRefreshEvents,
+  dataSourceRefreshTriggers
+} from './triggers/data-source-refresh-events';
+
 export let provider = Slate.create({
   spec,
   tools: [
@@ -58,5 +63,6 @@ export let provider = Slate.create({
     managePublishedLink,
     getProfile
   ],
-  triggers: []
+  triggerGroups: [dataSourceRefreshEvents],
+  triggers: dataSourceRefreshTriggers
 });

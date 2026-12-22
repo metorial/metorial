@@ -12,4 +12,8 @@ Native list metadata must agree with the returned page; incomplete pages are ref
 
 Number Insight is scheduled to sunset February 4, 2027. Its advanced statuses 43–45 are partial results. Consult the [transition notice](https://developer.vonage.com/de/api/number-insight?source=number-insight) before migrating to Identity Insights. Sender onboarding, channel provisioning, 10DLC, regional restrictions, verification pricing and account permissions apply.
 
-No video API, native exports, generic OAuth, current-user endpoint, or trigger registrations are included. There are no automatic retries or invented undo guarantees. Permanent application deletion, number release, messages, live call control, verifications and account transfers have external or retained effects. After an uncertain request, inspect the exact native resource and billing before retrying.
+No video API, native exports, generic OAuth or current-user endpoint are included. There are no automatic tool retries or invented undo guarantees. Permanent application deletion, number release, messages, live call control, verifications and account transfers have external or retained effects. After an uncertain request, inspect the exact native resource and billing before retrying.
+
+## Messages events
+
+**Message Received** and **Message Status Changed** require the application JWT connection and a dedicated Messages application. In callback setup, provide the application ID, its account API key and the separate dashboard signature secret. Finish setup before putting the same HTTPS URL into both the Inbound and Status URL fields. This does not receive legacy SMS or account-level callbacks. See [Vonage webhook setup](https://developer.vonage.com/en/messages/code-snippets/configure-webhooks).

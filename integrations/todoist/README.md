@@ -72,6 +72,16 @@ Create a task using Todoist's natural language parsing. Automatically extracts p
 
 Update an existing task's properties including content, description, labels, priority, due date, deadline, duration, and assignee.
 
+## Events
+
+Enable `task_events` and connect with OAuth using your Todoist app. Complete
+webhook setup with that app's Client ID and Client Secret before saving the
+provided HTTPS URL in the [Todoist App Management Console](https://app.todoist.com/app_console).
+Select `item:added`, `item:updated`, `item:deleted`, `item:completed`, and
+`item:uncompleted` for creation, update, deletion, completion, and reopening.
+An event can include `{"taskId":"6XR4GqQQCW6Gv9h4","projectId":"6XR4H993xv8H5qCR","userId":"2671355"}`.
+Todoist uses the same delivery ID for retries. See the [webhook reference](https://developer.todoist.com/api/v1/#tag/Webhooks).
+
 ## License
 
 This integration is licensed under the [FSL-1.1](https://github.com/metorial/metorial-platform/blob/dev/LICENSE).

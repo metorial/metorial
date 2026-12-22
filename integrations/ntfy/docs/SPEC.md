@@ -1,6 +1,6 @@
 # Ntfy Integration Specification
 
-Ntfy publishes push notifications to named topics on ntfy.sh or a self-hosted server. This integration exposes four tools and no triggers.
+Ntfy publishes push notifications to named topics on ntfy.sh or a self-hosted server. This integration exposes four tools and one polling trigger.
 
 ## Connection
 
@@ -22,6 +22,10 @@ Polling defaults to the provider's complete cached replay. Pass the previous mes
 File URLs in notification metadata remain unchanged. This integration publishes external file references and reads notification metadata; it does not upload, download, generate, or renew files. Uploaded ntfy files can expire permanently, and external file availability is controlled by their host.
 
 A publish acknowledgement confirms provider acceptance; device display and subscriber delivery depend on client connectivity and settings. Email, phone calls, cache retention, replay limits, and scheduling limits depend on server configuration or account tier. HTTP and transport failures use structured service errors with provider status/code/message when available. Requests time out after 30 seconds and are not automatically retried.
+
+## Events
+
+New Topic Message (polled every 15 minutes) for one selected topic. The first check only sets the starting point. The server must keep messages cached longer than the polling interval; very large backlogs are limited by the server to the newest messages.
 
 ## Official sources
 

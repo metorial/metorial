@@ -44,6 +44,10 @@ Create a managed vector store for uploading, chunking, and searching files. Vect
 
 Classify text against OpenAI's content policy categories. Returns flagged status and per-category scores for hate, harassment, self-harm, sexual, and violence content. Useful for filtering harmful content in user-generated input.
 
+## Events
+
+Enable **Background Response Finished**, **Batch Finished**, or **Fine-Tuning Job Finished** with an OpenAI API key that has **List models: Read** (`api.model.read`) for connection validation and **Webhooks: Read and Write** in the project. Set the **OpenAI Project ID** before enabling events so cleanup retries can verify that the endpoint is gone. See the [event format and cleanup behavior](docs/SPEC.md#events) and [OpenAI's webhook reference](https://developers.openai.com/api/reference/resources/webhooks/).
+
 ## License
 
 This integration is licensed under the [FSL-1.1](https://github.com/metorial/metorial-platform/blob/dev/LICENSE).

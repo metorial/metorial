@@ -16,8 +16,11 @@ import {
   updateNotebookTool,
   updateNoteTool
 } from './tools';
+import { noteChanged, noteChanges } from './triggers/note-changes';
 export let provider = Slate.create({
   spec,
+  triggerGroups: [noteChanges],
+  triggers: [noteChanged],
   tools: [
     listNotebooksTool,
     createNotebookTool,
@@ -33,6 +36,5 @@ export let provider = Slate.create({
     listSavedSearchesTool,
     manageTagTool,
     copyNoteTool
-  ],
-  triggers: []
+  ]
 });

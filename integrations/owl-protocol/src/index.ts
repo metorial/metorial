@@ -20,6 +20,12 @@ import {
   updateToken,
   updateTokenTemplate
 } from './tools';
+import {
+  projectContractAdded,
+  projectRecords,
+  projectUserAdded
+} from './triggers/project-records-trigger-group';
+
 export let provider = Slate.create({
   spec,
   tools: [
@@ -42,5 +48,6 @@ export let provider = Slate.create({
     getContract,
     listUserTokens
   ],
-  triggers: []
+  triggerGroups: [projectRecords],
+  triggers: [projectUserAdded, projectContractAdded]
 });

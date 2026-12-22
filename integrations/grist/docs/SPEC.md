@@ -89,6 +89,8 @@ You can retrieve information about the current user and delete user accounts. Th
 
 Grist supports outgoing webhooks that notify external services when data changes in a document.
 
+The `row_added` and `row_updated` triggers register these webhooks automatically for every table in documents the connected user owns (up to 200 documents), each with its own secret Authorization header. Registering requires owner access, and self-hosted servers must allow the receiving domain (`ALLOWED_WEBHOOK_DOMAINS`). Grist sends no delivery ID, so an edit that returns a row to an identical earlier state within 24 hours is not delivered again.
+
 ### Row Added
 
 Triggers when new rows are added to a specified table. The webhook payload contains a JSON array of the newly added row data.

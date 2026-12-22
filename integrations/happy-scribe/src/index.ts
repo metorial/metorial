@@ -20,6 +20,8 @@ import {
   listTranscriptions,
   updateTranscription
 } from './tools';
+import { meetingEvents, meetingResultsReady, meetingStatusChanged } from './triggers/meetings';
+
 export let provider = Slate.create({
   spec,
   tools: [
@@ -42,5 +44,6 @@ export let provider = Slate.create({
     listGlossaries,
     listStyleGuides
   ],
-  triggers: []
+  triggerGroups: [meetingEvents],
+  triggers: [meetingResultsReady, meetingStatusChanged]
 });

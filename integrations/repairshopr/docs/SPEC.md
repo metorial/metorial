@@ -48,6 +48,10 @@ compatibility, with provider acceptance unverified. Invoice creation documents
 required; supply these fields even though the existing tool schemas retain their
 optional status for compatibility.
 
+## Events
+
+`ticket_created` (`new_tickets` group) polls [the ticket list](https://api-docs.repairshopr.com) every 15 minutes with `created_after` set one day behind the last completed check and reports tickets whose ID is higher than any seen before. The first check only records a starting point. Each check reads up to 10 pages of 25; a longer list continues on the next check. Needs the Tickets - List/Search permission.
+
 ## Official sources
 
 - [API documentation](https://api-docs.repairshopr.com/)

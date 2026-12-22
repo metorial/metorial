@@ -3,6 +3,8 @@ import { z } from 'zod';
 import { provider } from './index';
 import legacy from './legacy-schemas.json';
 
+const registeredTools = provider.actions.filter(action => action.type === 'tool');
+
 type Schema = {
   type?: unknown;
   enum?: unknown[];
@@ -53,9 +55,8 @@ describe('Aircall schema contracts', () => {
   }
   it('retains fourteen legacy keys, seventeen public keys and one reserved renewal key', () => {
     expect(Object.keys(legacy)).toHaveLength(14);
-    expect(provider.actions).toHaveLength(18);
-    expect(provider.actions.filter(a => !a.key.startsWith('metorial$'))).toHaveLength(17);
-    expect(provider.triggerGroups).toHaveLength(0);
+    expect(registeredTools).toHaveLength(18);
+    expect(registeredTools.filter(a => !a.key.startsWith('metorial$'))).toHaveLength(17);
   });
   it('supports safe legacy and exact call identifiers without top-level unions', () => {
     const schema = provider.actions.find(a => a.key === 'get_call')!.inputSchema;

@@ -64,6 +64,24 @@ Retrieve information about the authenticated user's account, including name, ema
 
 ## Events
 
+### File Changed
+
+Enable `file_changed` with an account granting `files.metadata.read` and
+`account_info.read`. The provider root is recursive and limited to the
+connected app’s access; separate team namespaces are not watched. The first
+check stores the current cursor and later checks run every 15 minutes.
+
+Example: `{"accountId":"dbid:example","fileId":"id:example","revision":"a1c10ce0dd78","name":"Notes.txt","path":"/Notes.txt","pathLower":"/notes.txt","serverModified":"2026-01-01T10:00:00Z"}`.
+The event ID combines account, file ID, revision and paths. This reports file
+metadata returned by the change feed, not separate create/update/move actions
+or deletions; it does not report folders or sharing-only changes. Repeated
+versions and paths can coalesce. If Dropbox invalidates the cursor, watching
+restarts from the current state; changes in between are not reported.
+See the [Dropbox cursor contract](https://raw.githubusercontent.com/dropbox/dropbox-api-spec/main/files.stone)
+and [file metadata guide](https://developers.dropbox.com/dbx-file-access-guide).
+
+### Provider Webhooks
+
 Dropbox supports webhooks for real-time notifications of file changes.
 
 ### User File Change Notifications

@@ -1,14 +1,12 @@
-Now I have enough information to compile the specification.
-
-# Slates Specification for Twitter/X
+# Twitter/X Integration Specification
 
 ## Overview
 
-Twitter/X is a social media platform for public microblogging, direct messaging, and real-time public conversation. The X API (v2) provides programmatic access to read and publish posts, manage users and relationships, search content, access trends, handle direct messages, and stream real-time data. Access is available through tiered plans (Free, Basic, Pro, Enterprise) with varying levels of functionality and usage limits.
+Twitter/X is a social media platform for public microblogging, direct messaging, and real-time public conversation. The X API (v2) provides programmatic access to read and publish posts, manage users and relationships, search content, access trends, handle direct messages, and stream real-time data. The [X API pricing reference](https://docs.x.com/x-api/getting-started/pricing) describes pay-per-usage access and credit limits.
 
 ## Authentication
 
-The X API v2 supports three authentication methods:
+This integration supports two authentication methods:
 
 ### 1. OAuth 2.0 Authorization Code Flow with PKCE (Recommended)
 
@@ -46,18 +44,10 @@ Scopes allow you to set granular access for your App so that your App only has t
 - `mute.read` – Read mutes
 - `mute.write` – Mute/unmute users
 
-By default, the access token you create through the Authorization Code Flow with PKCE will only stay valid for two hours unless you've used the `offline.access` scope. Refresh tokens remain valid for six months.
+Access tokens from the Authorization Code Flow with PKCE expire after two hours
+by default. Request `offline.access` to obtain a refresh token for ongoing access.
 
-### 2. OAuth 1.0a (User Context)
-
-All write actions and all reading of protected data using the Twitter API require OAuth 1.0a, and the Access Tokens must belong to the owning user. This is a 3-legged OAuth flow.
-
-- **Credentials required:** API Key (Consumer Key), API Secret (Consumer Secret), Access Token, Access Token Secret
-- All four credentials can be generated in the Developer Portal under the "Keys and Tokens" tab for your app.
-- If you are making a request on behalf of another user, you can obtain these Access Tokens via the 3-legged OAuth flow.
-- Uses HMAC-SHA1 signature method.
-
-### 3. OAuth 2.0 Bearer Token (App-Only)
+### 2. OAuth 2.0 Bearer Token (App-Only)
 
 OAuth 2.0 Bearer Token allows you to make API requests on behalf of your Twitter developer App. This authentication method is also sometimes referred to as "application-only authentication" because the credentials you send as part of the request give the API context about your developer App.
 
@@ -126,34 +116,38 @@ Upload images, videos, and GIFs for attaching to posts. Media is uploaded separa
 
 ## Events
 
-The X API supports real-time event delivery through the **Account Activity API**, which uses webhooks.
+Enable `new_mention` in the `mentions_timeline` group for an OAuth 2.0 user
+connection with `tweet.read` and `users.read`. No account ID selection is needed:
+the account is resolved from the connection. App-only tokens cannot enable this
+callback. The first check starts a baseline without replaying older posts.
 
-### Account Activity (Webhook-based)
+Event type: `mention.created`. The event ID combines the mentioned user ID and
+the original Post ID from X's edit history (or the current Post ID if no
+history is returned). `postId` identifies the observed version of the post.
+Polling occurs every 15 minutes, with a two-minute indexing delay and
+15-minute overlap. The overlap suppresses repeated observations of the same
+post.
 
-The Account Activity API (AAA) provides a way to receive real-time events related to X user accounts via webhooks. By subscribing specific user accounts to a pre-configured webhook, your application can be notified of various activities such as Posts, Direct Messages, Likes, Follows, Blocks, and more, from one or more of your owned or subscribed accounts through a single connection.
+Example output:
 
-Events delivered include:
+```json
+{
+  "postId": "1234567890123456789",
+  "originalPostId": "1234567890123456789",
+  "mentionedUserId": "2244994945",
+  "authorId": "1111111111",
+  "conversationId": "1234567890123456789",
+  "createdAt": "2026-10-12T12:05:10.000Z",
+  "postUrl": "https://x.com/i/status/1234567890123456789"
+}
+```
 
-- **Post events:** Post creation, deletion by subscribed users
-- **Engagement events:** Likes (favorites), retweets, quote tweets on subscribed user content
-- **Mention events:** @mentions and replies involving subscribed users
-- **Direct Message events:** Messages sent and received by subscribed users
-- **Relationship events:** Follows, unfollows, blocks, unblocks, mutes, unmutes
-- **Subscription revoke events:** When a user revokes app authorization
+The callback uses the [mentions timeline](https://docs.x.com/x-api/users/get-mentions),
+which includes replies and quote Posts when X returns them. It does not report
+direct messages, deletions, or edits as distinct event types. X exposes only the
+[most recent 800 mentions](https://docs.x.com/x-api/posts/timelines/introduction);
+gaps are possible after outages, heavy activity, or late indexing. A failed
+check does not advance its checkpoint. Reads can incur [X API charges](https://docs.x.com/x-api/getting-started/pricing).
 
-Setup requirements:
-
-- To receive Account Activity events, you must register a webhook with a publicly accessible HTTPS URL.
-- The Account Activity API challenge response check is a security feature put in place to ensure that the Account Activity API's activities are being sent to the proper developer. X will automatically send a CRC to your webhook URL once every 24 hours.
-- Your app must have "Read, Write, and Access direct messages" permissions enabled.
-- Account Activity API v2 currently does not support User Auth 2.0. OAuth 1.0a is required for webhook management.
-- Available on Premium (sandbox with limited subscriptions) and Enterprise tiers. Enterprise supports thousands of account subscriptions per webhook.
-
-### Filtered Stream (Streaming-based)
-
-While not a traditional webhook, the Filtered Stream provides a persistent HTTP streaming connection that delivers matching posts in near real-time. You define rules (up to 1,000) and receive posts as they are published.
-
-- Rules are defined using a query language with boolean operators for keywords, users, hashtags, language, location, etc.
-- Rules can be added or removed without disconnecting the stream.
-- Requires OAuth 2.0 Bearer Token (app-only) authentication.
-- Available on paid tiers only.
+X's [Activity API webhooks](https://docs.x.com/x-api/webhooks/introduction)
+and filtered HTTP stream are not used by this callback.

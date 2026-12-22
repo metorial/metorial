@@ -1,4 +1,4 @@
-# Slates Specification for PostgreSQL
+# PostgreSQL Specification
 
 ## Overview
 
@@ -87,7 +87,40 @@ Copy data in bulk using the `COPY` command, which supports CSV and binary format
 
 ## Events
 
-PostgreSQL provides two built-in mechanisms for event-driven data capture:
+Enable `row_appended` in the `append_only_rows` group. Select the exact schema,
+table and key column names (ASCII letters, digits and underscores; first
+character cannot be a digit). The connection needs `SELECT` on the key of
+an ordinary, non-partitioned table with a single-column `bigint` primary key.
+Inherited child rows are not read. No SQL or changes to the database are
+required to configure this trigger.
+
+The first successful check records the latest key (or an empty table) without
+emitting historical rows. Subsequent 15-minute checks read up to 100 keys in
+ascending order from the last successfully delivered page. The
+[primary-key index](https://www.postgresql.org/docs/18/indexes-ordering.html)
+supports the ordered read. The event type is `row.appended`, and the event ID
+is stable for the connection's database identity, selection, and key value.
+The output contains the key, not the contents of the row:
+
+```json
+{
+  "database": "application",
+  "schema": "public",
+  "table": "event_log",
+  "keyColumn": "id",
+  "rowId": "9007199254740993"
+}
+```
+
+Use an append-only log where rows remain readable until processed and become
+visible in increasing key order. A [PostgreSQL sequence](https://www.postgresql.org/docs/18/functions-sequence.html)
+alone does not ensure commit order with concurrent transactions. Changing
+visibility rules, inserting lower keys later, backfilling, truncating, or
+reusing keys can cause missed events. This trigger is not change data
+capture and does not report updates or deletions. Reset the trigger if the
+watched table is replaced.
+
+The following built-in PostgreSQL change mechanisms are not used by this trigger:
 
 ### LISTEN/NOTIFY
 

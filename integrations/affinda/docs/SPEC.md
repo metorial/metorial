@@ -1,4 +1,4 @@
-# Slates Specification for Affinda
+# Affinda Integration Specification
 
 ## Overview
 
@@ -69,14 +69,12 @@ Batch update or modify multiple document annotations in a single request, allowi
 
 ## Events
 
-Affinda supports webhooks (called "resthooks") for event-driven integrations. Webhooks allow extracted data to be pushed to you when an event occurs (e.g., document parsed or document validated), instead of having to constantly poll the API.
+Enable **Document Created** (`document_created` in `document_events`) and select a workspace ID from **List Workspaces**. The API key must be able to read both the workspace and its documents in the configured region.
 
-Webhooks can be created at an Organization or Workspace level. Subscriptions are created via the API by specifying a target URL, an event type, and an organization or workspace identifier. Webhook payloads include an `X-Hook-Signature` header for verification using SHA256 signing with a configurable signature key.
+The trigger uses the [document list](https://docs.affinda.com/api-reference/documents/get-list-of-all-documents) and the [workspace identity](https://docs.affinda.com/api-reference/workspaces/get-specific-workspace). The event type is `document.created`. Example output:
 
-### Document Parse Completed
+```json
+{"region":"global","organizationIdentifier":"org123","workspaceIdentifier":"mEFayXdO","documentIdentifier":"abcdXYZ","createdAt":"2026-12-21T18:00:00Z","fileName":"invoice.pdf"}
+```
 
-Triggered when a document has finished being parsed by the AI model. The event name is `document.parse.completed`. The payload contains document metadata (identifier, file info, workspace, collection) which can be used to retrieve the full parsed data.
-
-### Document Validate Completed
-
-Triggered when a document has been validated, either automatically via rules or manually by a user. The event name is `document.validate.completed`. In some cases this will be when the document is finished parsing, but in other use cases this may be when the document has been validated.
+The ID combines region, organization, workspace, document ID, and creation time; a retry uses the same ID. The first successful poll establishes the starting time without historical events. Polls run every 15 minutes with a 15-minute settling delay and resume after at most four list pages. Offset shifts cause the unfinished window to be rescanned, so sustained churn can delay delivery; retries outside the 24-hour deduplication window can be delivered again. Documents deleted or expired before they are listed, or first made visible after their window closes, cannot be recovered. The trigger does not report parsing or validation.

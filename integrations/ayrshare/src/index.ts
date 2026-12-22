@@ -26,6 +26,12 @@ import {
   uploadMedia,
   validatePost
 } from './tools';
+import {
+  commentReceived,
+  messageReceived,
+  scheduledPostProcessed,
+  socialEvents
+} from './triggers/social-events';
 export let provider = Slate.create({
   spec,
   tools: [
@@ -54,7 +60,8 @@ export let provider = Slate.create({
     getFeeds,
     deleteFeed
   ],
-  triggers: [],
+  triggerGroups: [socialEvents],
+  triggers: [scheduledPostProcessed, messageReceived, commentReceived],
   health: {
     publicCheck: createPublicHealthCheck({
       probes: [

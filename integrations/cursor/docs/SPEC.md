@@ -35,6 +35,36 @@ The existing `launch_agent`, `get_agent`, `list_agents`, `follow_up_agent`, `sto
 
 `get_audit_logs` exposes event metadata and pagination. `set_user_spend_limit` accepts whole-dollar nonnegative limits or null and reports provider error outcomes as errors. `remove_team_member` requires exactly one email or encoded ID. Repository blocklist writes replace the supplied repositories' patterns; other entries are untouched.
 
+## Team audit events
+
+Connect an Enterprise Team Admin API key with access to
+[Get Audit Logs](https://cursor.com/docs/account/teams/admin-api#get-audit-logs).
+The key selects the team; no team ID or webhook setup is needed. Supported
+[provider event types](https://cursor.com/docs/enterprise/compliance-and-monitoring#event-types):
+
+| Trigger | Provider events |
+| --- | --- |
+| `audit_authentication` | `login`, `logout` |
+| `audit_membership` | `add_user`, `remove_user`, `update_user_role` |
+| `audit_api_key` | `team_api_key`, `user_api_key`, `api_key` |
+
+Events use the provider's audit ID for deduplication and return team, time,
+type, and applicable details such as the actor, outcome, and target role:
+
+```json
+{"id":"3b6d2c1e-5f8a-4a0b-9c7d-1e2f3a4b5c6d","teamId":12345,"timestamp":"2024-01-15T10:15:00.000Z","eventType":"login","actor":"developer@company.com","application":"cursor","success":true}
+```
+
+The first check establishes a baseline. Each 15-minute check reads a closed
+time window ending at least two minutes ago. Late writes after that window
+closes can be missed. Windows cover at most a day and 5,000 records. Dense
+windows are retried at a shorter duration without advancing the checkpoint;
+failed or incomplete windows do not advance it either. Cursor limits
+audit reads to 20 requests per minute per team. Organization-wide audit feeds
+are not included. The separate
+[audit webhook delivery](https://cursor.com/docs/enterprise/compliance-and-monitoring#streaming-audit-logs)
+is configured by provider support and does not document request verification.
+
 ## Deliberate limits
 
-No editor-internal chat, completion, or local VS Code endpoints are exposed. Cloud Agents are agent workflows rather than a general chat-completion API. Worker orchestration, Origin beta APIs, specialist analytics, directory/billing groups, and preview bulk administration are outside this refresh. No triggers are registered.
+No editor-internal chat, completion, or local VS Code endpoints are exposed. Cloud Agents are agent workflows rather than a general chat-completion API. Worker orchestration, Origin beta APIs, specialist analytics, directory/billing groups, and preview bulk administration are outside this refresh.

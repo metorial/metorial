@@ -29,6 +29,14 @@ import {
   updateContact,
   updateFund
 } from './tools';
+import {
+  contactCreated,
+  events,
+  recurringPlanChanged,
+  refundCreated,
+  ticketCreated,
+  transactionSucceeded
+} from './triggers/events';
 export let provider = Slate.create({
   spec,
   tools: [
@@ -60,5 +68,12 @@ export let provider = Slate.create({
     listCampaignMembers,
     listCampaignTeams
   ],
-  triggers: []
+  triggerGroups: [events],
+  triggers: [
+    transactionSucceeded,
+    contactCreated,
+    ticketCreated,
+    refundCreated,
+    recurringPlanChanged
+  ]
 });

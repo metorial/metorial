@@ -57,8 +57,37 @@ published in the reviewed API reference. Vehicle transport and field mappings
 are documented in Detrack's official PHP v2 client; that repository is archived,
 so current runtime support needs a live-account check.
 
+## Triggers
+
+The `job_status` group receives the [documented Detrack v2 job push](https://help.detrack.com/en/articles/6553300-how-to-setup-webhooks-in-detrack).
+Enable `job_status_updated` (`job.status_updated`) and complete manual setup
+before saving the URL in **Integrations > Webhook**. Use an account administrator
+and a connected Detrack API key authorized for every job sent to the webhook.
+Select **Custom Headers** and set `X-Detrack-Webhook-Secret` to the generated
+secret and `X-Detrack-Key-Fingerprint` to the lowercase SHA-256 digest of that
+exact API key (no trailing newline). Do not send the API key as a webhook header.
+Enable the desired delivery and collection status triggers; leave separate
+driver assignment-only delivery disabled. Remove the URL and these headers
+in Detrack when disconnecting, and repeat setup after an API key rotation.
+
+The output includes the job ID, D.O. number, date, delivery or collection
+type, reported statuses, assignee, reason, and latest available milestone,
+for example `{"jobId":"6253e449366df67ff7e75590","doNumber":"Test1","jobDate":"2022-04-11","jobType":"Delivery","status":"dispatched","trackingStatus":"Out for delivery"}`.
+`recordedAt` prefers the provider's update timestamp when present. Without
+it, completed, partially completed, and failed jobs use their proof-of-delivery
+time or matching milestone; heading notifications use the separate delivery
+or collection heading timestamp. Other updates fall back to milestone or
+job creation time.
+The webhook does not publish an event ID or a signed replay timestamp. The
+event ID uses the job, reported status, assignment and available timestamps;
+indistinguishable repeated snapshots are collapsed within the 24-hour
+duplicate suppression window. Only v2 job push bodies are supported. There is
+no polling backfill; Detrack shows delivery status and permits reposts in the
+job dashboard.
+
 ## References
 
+- [Current Detrack API v2 reference](https://detrack.mintlify.app/)
 - [Official API v2 reference](https://detrackapiv2.docs.apiary.io/)
 - [API job fields and descriptions](https://help.detrack.com/en/articles/6126913-detrack-api-job-fields-and-descriptions)
 - [Official PHP client](https://github.com/detrack/detrack-core-php)

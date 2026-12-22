@@ -1,4 +1,4 @@
-# Slates Specification for Twilio SendGrid
+# Twilio SendGrid Integration Specification
 
 ## Overview
 
@@ -110,6 +110,14 @@ Manage subusers for organizational separation of sending. The on-behalf-of heade
 Create and manage API keys with granular permission scopes. API Keys may be assigned certain permissions, or scopes, that limit which API endpoints they are able to access. Manage teammate access to your account.
 
 ## Events
+
+### Email delivery triggers
+
+Enable `email_delivered` for `delivered` or `email_delivery_failed` for `bounce` and `dropped`. Use an API key with permission to read the account username and manage Event Webhooks in the configured region. A free webhook slot is required. A separate [signed Event Webhook](https://www.twilio.com/docs/sendgrid/for-developers/tracking-events/getting-started-event-webhook-security-features) is created; other webhooks and tracking settings are unchanged.
+
+Example output: `{"eventId":"rWVYmVk90MjZJ9iohOBa3w==","status":"delivered","recipient":"recipient@example.com","occurredAt":"2026-12-21T18:00:00Z"}`. A message ID and failure reason are included if supplied. The event identity and retry key include account, region, and `sg_event_id`. Events are not backfilled, and stale signatures are rejected. See SendGrid's [event payloads](https://www.twilio.com/docs/sendgrid/for-developers/tracking-events/event).
+
+SendGrid [retries delivery for up to 24 hours](https://www.twilio.com/docs/sendgrid/for-developers/tracking-events/getting-started-event-webhook#retry-logic). The five-minute replay window uses the [signed request header](https://www.twilio.com/docs/sendgrid/for-developers/tracking-events/getting-started-event-webhook-security-features#verify-the-signature), not the event time. SendGrid does not document whether it refreshes that header on each retry. A retry sent with an older signature can be rejected even during the provider's retry period.
 
 SendGrid provides two types of webhooks for receiving event data:
 

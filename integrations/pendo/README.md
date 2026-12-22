@@ -112,6 +112,18 @@ Create or update custom metadata fields on a visitor record in Pendo. If the vis
 
 Verify the configured Pendo integration key and return Pendo's key capability details, including write access when provided by the API.
 
+## Events
+
+Enable **Visitor First Seen** with a Pendo Engage integration key that can
+read aggregations. The event watches the key's subscription for first
+captured activity, without historical backfill. The visitor ID and first
+activity time identify the event.
+
+Example: `{"visitorId":"exampleVisitor","firstSeenAt":"2023-04-05T19:16:58.840Z"}`.
+Checks run every 15 minutes with a one-hour processing allowance. Late-arriving
+records, profile edits, and visits from already-known visitors are not reported.
+See the visitors source in the [Pendo Engage API reference](https://engageapi.pendo.io/).
+
 ## License
 
 This integration is licensed under the [FSL-1.1](https://github.com/metorial/metorial-platform/blob/dev/LICENSE).

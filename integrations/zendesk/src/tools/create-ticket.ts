@@ -1,5 +1,6 @@
 import { SlateTool } from '@slates/provider';
 import { z } from 'zod';
+import { standardZendeskToolAuthMethods } from '../auth';
 import { ZendeskClient } from '../lib/client';
 import { spec } from '../spec';
 
@@ -12,6 +13,7 @@ export let createTicket = SlateTool.create(spec, {
     readOnly: false
   }
 })
+  .authMethods(standardZendeskToolAuthMethods)
   .input(
     z.object({
       subject: z.string().describe('The subject/title of the ticket'),

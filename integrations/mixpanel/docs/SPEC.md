@@ -6,6 +6,14 @@ Now I have comprehensive information about Mixpanel. Let me compile the specific
 
 Mixpanel is a product analytics platform that tracks user interactions with web and mobile applications. It provides APIs for ingesting event data, managing user and group profiles, querying analytics reports (funnels, retention, segmentation), and exporting raw data. Mixpanel also supports identity management, data governance (GDPR), data pipelines to warehouses, and feature flags.
 
+## Cohort membership events
+
+The `cohort_membership` group uses [Mixpanel cohort sync webhooks](https://docs.mixpanel.com/docs/cohort-sync/webhooks). A paid plan and a service account with project access are required. Link one webhook registration to that connection for both membership triggers. Save setup with the project ID, one cohort ID, and a unique password, and wait for the registration to be active before saving or testing the provider destination. In Data → Destinations, create a Webhook destination with the provided URL and Basic Authentication (username `mixpanel`, same password), then schedule recurring sync only for the selected cohort.
+
+The callback acknowledges valid pages with `{"action":"add_members","status":"success"}` (echoing the supplied action). Authenticated sync requests with a recognized action but invalid content or identity get the corresponding 400 or 403 and a JSON `failure` acknowledgement with that action and `error.code`/`error.message`. Unauthenticated or unrecognizable requests do not receive a Mixpanel success acknowledgement.
+
+`cohort_members_added` and `cohort_members_removed` emit nonempty incremental pages only. Example output: `{"projectId":"1","cohortId":"1000","cohortName":"Trial","syncId":"sync-42","page":1,"totalPages":1,"distinctIds":["user-21"]}`. IDs combine project, cohort, sync session, action, and one-based page. Mixpanel does not sign the body or provide a delivery timestamp. The 30-minute sync can coalesce transitions. Mixpanel may pause on non-transient errors; for transient failures it retries five times over 60 seconds before waiting for the next sync. Confirm the first delivery is acknowledged before relying on changes. Rebuilt diffs can repeat users; after the three-day snapshot expires, a full refresh does not generate change events. Disconnect the provider destination to stop delivery.
+
 ## Authentication
 
 Mixpanel uses two primary authentication methods depending on the API being accessed:

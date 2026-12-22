@@ -120,6 +120,14 @@ Update a Fly Machine's configuration. Requires the full config object (partial u
 
 Block until a Fly Machine reaches a specific state. Useful for orchestrating machine lifecycle operations where you need to wait for a transition to complete.
 
+## Events
+
+Enable **Fly Machine Started** or **Fly Machine Exited** for an app and Machine ID. Use a token that can read the Machine and the public Machines API endpoint, `https://api.machines.dev`.
+
+Example: `{"appName":"example-app","machineId":"3d8d344b17d089","eventId":"01ARZ3NDEKTSV4RRFFQ69G5FAV","status":"started","source":"flyd","timestamp":1698719726615}`
+
+The first check does not replay history. Checks run every 15 minutes and deduplicate by app, Machine, and Fly event ULID. At most [50 recent Machine events](https://docs.fly.io/api/machines/machines/list-events) are available per check; busy Machines or outages can leave gaps.
+
 ## License
 
 This integration is licensed under the [FSL-1.1](https://github.com/metorial/metorial-platform/blob/dev/LICENSE).

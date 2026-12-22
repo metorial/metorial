@@ -20,13 +20,29 @@ Multilingual agents require the explicit `languages` locale array; single-langua
 
 ## Boundaries
 
-Chat/SMS, custom telephony import, conversation-flow authoring, voice cloning, simulation testing, and knowledge-source mutation are provider capabilities outside this integration's current tool surface. Event subscriptions are not exposed.
+Chat/SMS tools, custom telephony import, conversation-flow authoring, voice cloning, simulation testing, and knowledge-source mutation are outside this integration's current tool surface.
+
+## Events
+
+Enable the desired callbacks on a connection whose Retell key has [Monitor → History Read](https://docs.retellai.com/accounts/manage-api-keys). No Retell webhook settings need to change. Retell's agent webhook setting replaces any existing agent endpoint and suppresses account-level delivery. Its signatures use the workspace's designated API key, so these callbacks instead read authenticated history.
+
+| Group | Callback keys |
+| --- | --- |
+| `call_history` | `call_started`, `call_ended`, `call_analyzed` |
+| `chat_history` | `chat_started`, `chat_ended`, `chat_analyzed` |
+
+Started callbacks report records with a provider start timestamp, excluding calls that never connected. They may first be observed after the session has already ended. Ended callbacks report terminal records with a provider end timestamp. Analyzed callbacks include `analysis` once it is present in history. Output includes `sessionId`, `agentId`, `status`, provider timestamps in Unix milliseconds when available, and optional `disconnectionReason`. Example: `{"sessionId":"call_123","agentId":"agent_123","status":"ended","endedAt":1797890400000}`. IDs are the dotted event type and session ID, such as `call.ended:call_123`.
+
+The first poll establishes a baseline without replaying prior events. Each scan covers up to one hour of new history and overlaps the prior hour for delayed records and analysis. Busy windows can span multiple polls, reporting successfully read pages as they go and finishing both timestamp filters before moving the window forward. Failed polls do not advance progress. Missing timestamps, analysis arriving outside the overlap, and provider deletions or retention can prevent delivery. Very high volumes can cause duplicate reports after the 24-hour deduplication period. Live transcript updates and individual transfer legs are not emitted. The dashboard-only alerting webhooks use the same designated signing API key and do not have a public incident history API.
 
 ## Official references
 
 - [API documentation index](https://docs.retellai.com/llms.txt)
 - [Voice agent listing](https://docs.retellai.com/api-references/list-agents)
 - [Call listing](https://docs.retellai.com/api-references/list-calls)
+- [Chat listing](https://docs.retellai.com/api-references/list-chats)
+- [Webhook delivery and signature requirements](https://docs.retellai.com/features/secure-webhook)
+- [Dashboard alert rules](https://docs.retellai.com/features/alerting-overview)
 - [Browser call creation](https://docs.retellai.com/api-references/create-web-call)
 - [Retell LLM creation](https://docs.retellai.com/api-references/create-retell-llm)
 - [Knowledge base creation](https://docs.retellai.com/api-references/create-knowledge-base)

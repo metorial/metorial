@@ -12,7 +12,9 @@ Invoice `send` emails recipients; `markAsSent` activates accounting recognition 
 
 `delete` on accounting resources sets inactive/deleted visibility and retains history. Project/time/tax removal follows their documented delete APIs. A removal acknowledgment without resource data exposes the previously read resource and `readbackRequired`, and does not claim independent cleanup verification. Read back exact state before retrying an uncertain write.
 
-FreshBooks refresh tokens rotate and are single-use. New connections save the original redirect URI; legacy connections missing it must reconnect. No webhook/trigger functionality or financial-report/export breadth is advertised.
+FreshBooks refresh tokens rotate and are single-use. New connections save the original redirect URI; legacy connections missing it must reconnect.
+
+Enable Invoice Changed and select an accounting account returned by `get_identity`. The connection needs invoice read access. Polling runs every 15 minutes and starts with a silent baseline. After an interruption, large date ranges are caught up in smaller windows; polling cannot pass a single date with more than 2,000 matching invoices. Each event identifies a visible new or revised invoice; intermediate edits and deletions are not guaranteed. See the [trigger specification](docs/SPEC.md#invoice-change-events).
 
 ## License
 

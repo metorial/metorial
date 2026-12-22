@@ -1,13 +1,15 @@
 import { SlateTool } from 'slates';
 import { z } from 'zod';
-import { FingertipClient } from '../lib/client';
+import { rejectFingertipOperation } from '../lib/retirement';
 import { spec } from '../spec';
 
 export let listFormTemplates = SlateTool.create(spec, {
   name: 'List Form Templates',
   key: 'list_form_templates',
-  description: `List form templates for a site. Form templates define the structure and fields of forms that collect visitor submissions.`,
-  tags: { readOnly: true }
+  description:
+    'DEPRECATED — Fingertip closed on May 1, 2026. This operation is unavailable; the tool is retained only for compatibility.',
+  instructions: ['Fingertip has closed. Do not use this tool for new workflows.'],
+  tags: { readOnly: true, deprecated: true }
 })
   .input(
     z.object({
@@ -45,46 +47,16 @@ export let listFormTemplates = SlateTool.create(spec, {
       endCursor: z.string().optional()
     })
   )
-  .handleInvocation(async ctx => {
-    let client = new FingertipClient(ctx.auth.token);
-    let result = await client.listFormTemplates({
-      siteId: ctx.input.siteId,
-      search: ctx.input.search,
-      cursor: ctx.input.cursor,
-      pageSize: ctx.input.pageSize,
-      sortBy: ctx.input.sortBy,
-      sortDirection: ctx.input.sortDirection
-    });
-
-    let formTemplates = result.items.map(ft => ({
-      formTemplateId: ft.id,
-      slug: ft.slug,
-      title: ft.title,
-      description: ft.description,
-      status: ft.status,
-      responseCount: ft.responseCount,
-      siteId: ft.siteId,
-      createdAt: ft.createdAt,
-      updatedAt: ft.updatedAt
-    }));
-
-    return {
-      output: {
-        formTemplates,
-        total: result.total,
-        hasNextPage: result.pageInfo.hasNextPage,
-        endCursor: result.pageInfo.endCursor
-      },
-      message: `Found **${result.total}** form template(s). Returned ${formTemplates.length} on this page.`
-    };
-  })
+  .handleInvocation(async () => rejectFingertipOperation())
   .build();
 
 export let listFormResponses = SlateTool.create(spec, {
   name: 'List Form Responses',
   key: 'list_form_responses',
-  description: `List form submission responses for a specific form template. Each response represents data submitted by a site visitor.`,
-  tags: { readOnly: true }
+  description:
+    'DEPRECATED — Fingertip closed on May 1, 2026. This operation is unavailable; the tool is retained only for compatibility.',
+  instructions: ['Fingertip has closed. Do not use this tool for new workflows.'],
+  tags: { readOnly: true, deprecated: true }
 })
   .input(
     z.object({
@@ -105,23 +77,5 @@ export let listFormResponses = SlateTool.create(spec, {
       endCursor: z.string().optional()
     })
   )
-  .handleInvocation(async ctx => {
-    let client = new FingertipClient(ctx.auth.token);
-    let result = await client.listFormResponses({
-      formTemplateId: ctx.input.formTemplateId,
-      siteId: ctx.input.siteId,
-      cursor: ctx.input.cursor,
-      pageSize: ctx.input.pageSize
-    });
-
-    return {
-      output: {
-        responses: result.items,
-        total: result.total,
-        hasNextPage: result.pageInfo.hasNextPage,
-        endCursor: result.pageInfo.endCursor
-      },
-      message: `Found **${result.total}** form response(s). Returned ${result.items.length} on this page.`
-    };
-  })
+  .handleInvocation(async () => rejectFingertipOperation())
   .build();

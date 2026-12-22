@@ -69,10 +69,14 @@ export class MailchimpClient {
 
   // ─── Lists (Audiences) ─────────────────────────────────────
 
-  async getLists(params?: { count?: number; offset?: number }) {
+  async getLists(params?: { count?: number; offset?: number; fields?: string }) {
     let response = await this.axios.get('/lists', {
       headers: this.headers,
-      params: { count: params?.count ?? 100, offset: params?.offset ?? 0 }
+      params: {
+        count: params?.count ?? 100,
+        offset: params?.offset ?? 0,
+        fields: params?.fields
+      }
     });
     return response.data;
   }
@@ -115,6 +119,59 @@ export class MailchimpClient {
         ...(params?.sinceLastChanged ? { since_last_changed: params.sinceLastChanged } : {})
       }
     });
+    return response.data;
+  }
+
+  async getAudienceSubscriptionMembers(
+    listId: string,
+    params: {
+      count: number;
+      offset: number;
+      since: string;
+      filter:
+        | { kind: 'opt_in'; before: string }
+        | { kind: 'unsubscribe'; changedAfter: string; changedBefore: string };
+    }
+  ): Promise<unknown> {
+    let response = await this.axios.get(`/lists/${safeSegment(listId)}/members`, {
+      headers: this.headers,
+      params: {
+        count: params.count,
+        offset: params.offset,
+        fields:
+          'list_id,total_items,members.list_id,members.id,members.contact_id,members.email_address,members.email_type,members.status,members.timestamp_opt,members.merge_fields' +
+          (params.filter.kind === 'unsubscribe' ? ',members.last_changed' : ''),
+        ...(params.filter.kind === 'opt_in'
+          ? {
+              status: 'subscribed',
+              since_timestamp_opt: params.since,
+              before_timestamp_opt: params.filter.before,
+              sort_field: 'timestamp_opt',
+              sort_dir: 'ASC'
+            }
+          : {
+              status: 'unsubscribed',
+              unsubscribed_since: params.since,
+              since_last_changed: params.filter.changedAfter,
+              before_last_changed: params.filter.changedBefore
+            })
+      }
+    });
+    return response.data;
+  }
+
+  async getMemberUnsubscribeActivity(listId: string, memberId: string): Promise<unknown> {
+    let response = await this.axios.get(
+      `/lists/${safeSegment(listId)}/members/${safeSegment(memberId)}/activity`,
+      {
+        headers: this.headers,
+        params: {
+          action: 'unsub',
+          fields:
+            'list_id,email_id,total_items,activity.action,activity.timestamp,activity.campaign_id'
+        }
+      }
+    );
     return response.data;
   }
 

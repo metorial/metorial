@@ -21,3 +21,23 @@ Thirteen tools preserve the twelve original keys and add organization discovery.
 GraphQL partial/error envelopes and typed mutation failures never report success. Transport errors retain only validated numeric HTTP status and a static remediation; raw response text and transport ancestry are discarded. Redirects are disabled, requests are bounded by timeouts, path IDs are encoded, and mutations are not automatically retried. File URLs are inputs consumed by Buffer, not downloaded tool outputs.
 
 The private suite uses independent fixed-host identity/readback and preregistered owned-draft cleanup. Queue, publishing and legacy schedule effects require explicit isolated fixture authorization. Published posts/history are retained only under an irreversible-effect gate, without a fabricated deletion or cleanup claim. Live verification is separate from static checks.
+
+## Post events
+
+Enable `post_created` on a current GraphQL connection with
+[`account:read` and `posts:read`](https://developers.buffer.com/guides/authentication.html#scopes).
+It polls [accessible organizations](https://developers.buffer.com/examples/get-organizations.html)
+and uses the documented [`createdAt` filter](https://developers.buffer.com/guides/efficient-api-usage.html)
+and [post cursors](https://developers.buffer.com/examples/get-paginated-posts.html).
+It emits `post.created`; the event ID combines organization and post ID.
+Example: `{"organizationId":"org-id","postId":"post-id","channelId":"channel-id","channelService":"linkedin","status":"draft","text":"Example","createdAt":"2026-01-01T00:00:00Z"}`.
+
+Polling runs every 15 minutes with a two-minute visibility delay and no
+historical events on activation. Each poll reads up to 20 pages and resumes
+the same creation window on the next run when more pages remain. The next
+window starts only after all still-accessible organizations from the current
+window have been scanned; newly accessible organizations join the next window.
+Posts deleted before observation or visible only after their window closes
+can be missed. Publication events are not inferred from `createdAt` or
+scheduled `dueAt`; the [post filters](https://developers.buffer.com/reference.html)
+do not document a `sentAt` window. Legacy REST connections must reconnect.

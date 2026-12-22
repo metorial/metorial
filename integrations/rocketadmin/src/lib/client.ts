@@ -13,6 +13,10 @@ export type RocketadminAuth = {
   baseUrl?: string;
 };
 
+export const hasRocketadminSession = (auth: RocketadminAuth) =>
+  auth.authType === 'session' ||
+  (auth.authType === undefined && auth.token.split('.').length === 3);
+
 type JsonRecord = Record<string, unknown>;
 type Query = Record<string, unknown>;
 
@@ -114,15 +118,16 @@ export class RocketadminClient {
   private axios: ReturnType<typeof createAuthenticatedAxios>;
   private authType: 'api_key' | 'session';
   private isHosted: boolean;
+  readonly baseUrl: string;
 
   constructor(config: RocketadminAuth & { masterPassword?: string }) {
     if (!config.token || /[\r\n;]/.test(config.token)) {
       throw createApiServiceError('Reconnect with valid Rocketadmin credentials.');
     }
     // Older stored connections contain only token; session credentials are JWTs.
-    this.authType =
-      config.authType ?? (config.token.split('.').length === 3 ? 'session' : 'api_key');
+    this.authType = hasRocketadminSession(config) ? 'session' : 'api_key';
     let baseUrl = normalizeBaseUrl(config.baseUrl);
+    this.baseUrl = baseUrl;
     this.isHosted = new URL(baseUrl).origin === 'https://app.rocketadmin.com';
     this.axios = createAuthenticatedAxios({
       baseURL: baseUrl,

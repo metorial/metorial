@@ -1,10 +1,5 @@
 import { badRequestError, ServiceError } from '@lowerdeck/error';
-
-type ErrorResponse = {
-  status?: number;
-  statusText?: string;
-  data?: unknown;
-};
+import { getApiErrorResponseWithBody, getUpstreamErrorStatus } from 'slates';
 
 let isRecord = (value: unknown): value is Record<string, unknown> =>
   typeof value === 'object' && value !== null;
@@ -39,7 +34,7 @@ let collectMessages = (value: unknown, messages: string[]) => {
 };
 
 let extractDbtCloudMessage = (error: unknown) => {
-  let response = isRecord(error) ? (error.response as ErrorResponse | undefined) : undefined;
+  let response = getApiErrorResponseWithBody(error);
   let data = response?.data ?? (isRecord(error) ? error.data : undefined);
   let messages: string[] = [];
 
@@ -62,8 +57,8 @@ export let dbtCloudServiceError = (message: string) =>
 export let dbtCloudApiError = (error: unknown, operation = 'request') => {
   if (error instanceof ServiceError) return error;
 
-  let response = isRecord(error) ? (error.response as ErrorResponse | undefined) : undefined;
-  let status = response?.status;
+  let response = getApiErrorResponseWithBody(error);
+  let status = getUpstreamErrorStatus(error);
   let statusLabel =
     status !== undefined
       ? `HTTP ${status}${response?.statusText ? ` ${response.statusText}` : ''}: `

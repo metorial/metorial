@@ -91,6 +91,10 @@ Fired when an SSL certificate that was approaching expiration has been renewed. 
 
 Fired when the APDEX score drops more than 30% below the lowest value of the previous 5 hours. Includes the percentage drop and recent hourly APDEX metrics.
 
+## Triggers
+
+Check Down, Check Recovered, and Certificate or Domain Alert (invalid or expiring certificate, expiring domain). A webhook recipient is created automatically and selected on all existing checks, and removed on cleanup. It requires the read and write API key. Checks created later may need the recipient selected in Updown.io. Deliveries are unsigned and are verified with a secret token in the receiver URL.
+
 ## Response and API Notes
 
 - `get_check` optionally includes last-hour `metrics` and recent `results`.

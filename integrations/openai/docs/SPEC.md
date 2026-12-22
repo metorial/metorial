@@ -89,19 +89,35 @@ Admin and Audit Log APIs allow customers to programmatically administer their or
 
 ## Events
 
-OpenAI supports webhooks for receiving notifications about asynchronous operations. You configure a name for the endpoint, a public URL to a server you control, and one or more event types to subscribe to. When they occur, OpenAI will send an HTTP POST request to the URL specified. Webhooks are configured per-project. After creating a new webhook, you'll receive a signing secret to use for server-side verification of incoming webhook requests. Webhooks follow the standard-webhooks specification.
+Enable any trigger with an OpenAI API key and a project role with these
+[permissions](https://developers.openai.com/api/docs/guides/rbac):
+
+- **List models: Read** (`api.model.read`): connection validation calls `GET /v1/models`.
+- **Webhooks: Read and Write**: discovery and cleanup read endpoints; registration
+  and removal write them.
+
+Set **OpenAI Project ID** to the ID in the OpenAI project settings before enabling
+events. The integration uses that ID to create and remove the endpoint, and
+to verify an ambiguous `404` by listing endpoints in the same project.
+If the endpoint was created without an explicit project ID, removal still works
+when OpenAI returns the matching endpoint. A `404` in that case cannot establish
+which project's endpoints were queried, so cleanup remains unconfirmed. Check the
+original project's webhook settings and remove the endpoint there if it is still
+present. Changing the project ID later does not retroactively identify an
+existing registration. See the [OpenAI webhook reference](https://developers.openai.com/api/reference/resources/webhooks/).
 
 ### Background Response Events
 
-Notifications for background (async) model responses:
+**Background Response Finished** (`background_response_finished`):
 
 - `response.completed` — Sent when a background response has been completed.
 - `response.failed` — Sent when a background response has failed.
+- `response.incomplete` — Sent when a background response stops before completion.
 - `response.cancelled` — Sent when a background response has been cancelled.
 
 ### Batch Events
 
-Notifications for batch API job lifecycle changes:
+**Batch Finished** (`batch_finished`):
 
 - `batch.completed` — Sent when a batch API request has been completed.
 - `batch.failed` — Sent when a batch API request has failed.
@@ -110,19 +126,24 @@ Notifications for batch API job lifecycle changes:
 
 ### Fine-Tuning Job Events
 
-Notifications for fine-tuning job lifecycle changes:
+**Fine-Tuning Job Finished** (`fine_tuning_job_finished`):
 
 - `fine_tuning.job.succeeded` — Sent when a fine-tuning job has succeeded.
 - `fine_tuning.job.failed` — Sent when a fine-tuning job has failed.
 - `fine_tuning.job.cancelled` — Sent when a fine-tuning job has been cancelled.
 
-### Eval Run Events
+The event type and event ID come from OpenAI's payload. Retried requests
+reuse the signed delivery ID for deduplication. Use the `resourceId` with
+Get Response, Get Batch, or Get Fine-Tuning Job to fetch details. Example:
 
-Notifications for evaluation run lifecycle changes:
+```json
+{
+  "eventId": "evt_685343a1381c819085d44c354e1b330e",
+  "resourceId": "resp_abc123",
+  "createdAt": 1750287018,
+  "eventType": "response.completed"
+}
+```
 
-- `eval.run.succeeded` — Sent when an eval run has succeeded.
-- `eval.run.canceled` — Sent when an eval run has been canceled.
-
-### Realtime Call Events
-
-- `realtime.call.incoming` — Sent when Realtime API receives an incoming SIP call. Includes the call ID and SIP headers from the invite.
+`createdAt` is Unix time in seconds. Other OpenAI events, including
+evaluation, realtime call, and organization notifications, are not subscribed.

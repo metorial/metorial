@@ -52,6 +52,15 @@ Send a push notification or data message via Firebase Cloud Messaging (FCM). Tar
 
 Publish an updated Firebase Remote Config template or roll back to a previous version. When publishing, provide the full template with parameters, conditions, and the current ETag. Use the "Get Remote Config" tool first to retrieve the current ETag.
 
+## Triggers
+
+Enable **Remote Config Version Changes** on a Google OAuth connection for your Firebase project. It checks the client-side template every 15 minutes using [Remote Config version history](https://firebase.google.com/docs/reference/remote-config/rest/v1/projects.remoteConfig/listVersions). The connection needs permission to read that history.
+
+- **Remote Config Published** (`remote_config_published`): a regular or forced publish.
+- **Remote Config Rolled Back** (`remote_config_rolled_back`): a rollback created a new version.
+
+An event can include `projectId: "example-project"`, `versionNumber: "42"`, `updateTime: "2026-03-16T13:00:00Z"` and `updateType: "ROLLBACK"`, with `rollbackSource: "39"` for a rollback. The event ID (`example-project:firebase:42`) identifies that version and is reused on retry. The first check records the current version without replaying older versions; later checks can recover only versions still retained by Firebase.
+
 ## License
 
 This integration is licensed under the [FSL-1.1](https://github.com/metorial/metorial-platform/blob/dev/LICENSE).

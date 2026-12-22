@@ -10,6 +10,8 @@ import {
   searchKnowledgeGraph,
   webSearch
 } from './tools';
+import { jobCompleted, jobEvents } from './triggers/job-events';
+
 export let provider = Slate.create({
   spec,
   tools: [
@@ -22,5 +24,6 @@ export let provider = Slate.create({
     getAccount,
     webSearch
   ],
-  triggers: []
+  triggerGroups: [jobEvents],
+  triggers: [jobCompleted]
 });

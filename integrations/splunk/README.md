@@ -48,6 +48,12 @@ Execute an SPL (Search Processing Language) query against Splunk. Supports both 
 
 Send one or more events to Splunk via the HTTP Event Collector (HEC). Supports JSON-formatted events with optional metadata (host, source, sourcetype, index, timestamp). Requires an HEC token configured in authentication settings.
 
+## Events
+
+Enable **Alert Fired** for an exact saved search (owner, app and name). Turn on **Add to Triggered Alerts** in Splunk and use a management connection with access to server information and [fired alert instances](https://help.splunk.com/en/splunk-enterprise/rest-api-reference/10.0/search-endpoints/search-endpoint-descriptions#alerts%2Ffired_alerts%2F%7Bname%7D).
+
+Example: `{"owner":"nobody","app":"search","searchName":"MyAlert","alertId":"rt_scheduler_fire_1351181987","searchId":"rt_scheduler_search","triggeredAt":1351181987,"alertType":"real time","severity":3}`. Retries reuse the server, namespace and fired-alert record ID. Polling starts without backfill, checks every 15 minutes or more, and reads every retained record of the selected search, up to 10,000. Outages, restart or short retention can hide records.
+
 ## License
 
 This integration is licensed under the [FSL-1.1](https://github.com/metorial/metorial-platform/blob/dev/LICENSE).

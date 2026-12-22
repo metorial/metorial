@@ -26,6 +26,10 @@ The current Mode API does not provide general report or dataset creation in this
 
 [Official Mode API reference](https://mode.com/developer/api-reference/introduction/).
 
+## Events
+
+Enable **Report Run Finished** on a paid Mode workspace connection and select its report token from List Reports. It polls [report runs](https://mode.com/developer/api-reference/analytics/report-runs/) every 15 minutes using the connected API token and secret. It reports final runs with a completion time, without historical backfill.
+
 ## License
 
 [FSL-1.1](https://github.com/metorial/metorial-platform/blob/dev/LICENSE)

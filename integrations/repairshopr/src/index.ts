@@ -53,6 +53,7 @@ import {
   updateTicket,
   whoAmI
 } from './tools';
+import { newTickets, ticketCreated } from './triggers/tickets';
 export let provider = Slate.create({
   spec,
   tools: [
@@ -108,5 +109,6 @@ export let provider = Slate.create({
     createClockEntry,
     updateClockEntry
   ],
-  triggers: []
+  triggerGroups: [newTickets],
+  triggers: [ticketCreated]
 });

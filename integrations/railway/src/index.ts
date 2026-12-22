@@ -50,6 +50,7 @@ import {
   updateServiceTool,
   updateVolumeTool
 } from './tools';
+import { deploymentCreated, deploymentEvents } from './triggers/deployments';
 export let provider = Slate.create({
   spec,
   tools: [
@@ -102,7 +103,8 @@ export let provider = Slate.create({
     createTcpProxyTool,
     deleteTcpProxyTool
   ],
-  triggers: [],
+  triggerGroups: [deploymentEvents],
+  triggers: [deploymentCreated],
   health: {
     publicCheck: createPublicHealthCheck({
       probes: [

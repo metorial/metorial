@@ -45,6 +45,16 @@ export class Client {
     return response.data;
   }
 
+  async listEventLogs(
+    params: Pick<ListParams, 'cursor' | 'take' | 'order'>
+  ): Promise<unknown> {
+    let response = await this.axios.get('/event/log/list', {
+      baseURL: 'https://api.chatbotkit.com/api/v1',
+      params
+    });
+    return response.data;
+  }
+
   // ---- Bots ----
 
   async listBots(params?: ListParams): Promise<ListResponse<any>> {

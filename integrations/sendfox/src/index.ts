@@ -26,6 +26,9 @@ import {
   updateCampaign,
   updateContact
 } from './tools';
+import { contactCreated, contacts } from './triggers/contacts';
+import { transactionalEvents, transactionalTriggers } from './triggers/transactional';
+
 export let provider = Slate.create({
   spec,
   tools: [
@@ -54,5 +57,6 @@ export let provider = Slate.create({
     listForms,
     getAccount
   ],
-  triggers: []
+  triggerGroups: [transactionalEvents, contacts],
+  triggers: [...transactionalTriggers, contactCreated]
 });

@@ -34,7 +34,15 @@ The legacy `update_project.ontology` input remains in the schema for compatibili
 
 ## Events
 
-No event triggers are exposed. Provider callbacks remain available through task and batch input fields. Scale documents the `scale-callback-auth` header for receivers that the customer manages; this integration does not receive those requests.
+| Group | Trigger | Example output |
+| --- | --- | --- |
+| `task_outcomes` | `task_completed` | `{"taskId":"576c41bf13e36b0600b02b34","taskType":"categorization","project":null,"batch":null,"uniqueId":null,"completedAt":"2026-12-21T08:30:00Z","response":{"category":"red"}}` |
+
+Use the connected live or test key. The task watch can cover the key's entire scope or one project from List Projects. It uses the [task completion-time filters](https://api-reference.scale.com/docs/api-reference/tasks) and deduplicates by task ID and completion time, so a recalled task can complete again. No past events are replayed on activation. A ten-minute overlap handles late indexing. A window with more than 1,000 completions is narrowed and continued by later polls; records no longer visible on the API cannot be recovered.
+
+The watch runs every 15 minutes and requires a durable checkpoint. Live delivery has not been verified.
+
+Task and batch creation still accept externally managed callback URLs. Scale's `scale-callback-auth` identifies the sender using a dashboard key, but the documented [callback payload](https://api-reference.scale.com/docs/api-reference/callbacks) does not identify the account or live/test environment for safe connection routing. The documented default URL is a team setting, not a per-connection subscription API. The polling group does not claim to observe callback-only errors, audit changes, or recalls as separate events.
 
 ## Official sources
 

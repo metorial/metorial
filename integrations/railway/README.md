@@ -2,6 +2,19 @@
 
 Deploy and manage web applications, databases, and infrastructure on Railway's cloud platform. Create and configure projects, services, environments, and deployments. Manage environment variables, custom domains, persistent storage volumes, and database services (PostgreSQL, MySQL, MongoDB, Redis).
 
+## Deployment events
+
+Enable **Deployment Created** for a Railway project, service, and environment
+that your token or Railway login can read. A project token may watch only its
+own project and environment. The 15-minute poll starts with a baseline and
+does not replay older deployments or report status changes.
+
+Example: `{"workspaceId":"workspace-id","projectId":"project-id","serviceId":"service-id","environmentId":"environment-id","deploymentId":"deployment-id","createdAt":"2026-12-21T18:51:08.920Z"}`.
+The workspace, project, and deployment IDs identify each creation. Heavy
+deployment histories can take multiple polls; records removed from
+[Railway deployment history](https://docs.railway.com/guides/manage-deployments#list-deployments)
+before they are read cannot be reported.
+
 ## Tools
 
 ### Get Current User

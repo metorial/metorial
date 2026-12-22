@@ -124,7 +124,12 @@ export class Client {
   private async request(
     method: 'GET' | 'POST' | 'PUT' | 'DELETE',
     path: string,
-    options: { data?: Data; params?: Data } = {}
+    options: {
+      data?: Data;
+      form?: URLSearchParams;
+      params?: Data;
+      webhookMetadata?: boolean;
+    } = {}
   ) {
     for (const source of [options.data, options.params])
       for (const [key, value] of Object.entries(source ?? {}))
@@ -138,7 +143,10 @@ export class Client {
         this.axios.request<unknown>({
           method,
           url: path,
-          data: options.data ? pickDefined(options.data) : undefined,
+          data: options.form ?? (options.data ? pickDefined(options.data) : undefined),
+          headers: options.form
+            ? { 'Content-Type': 'application/x-www-form-urlencoded' }
+            : undefined,
           params: options.params ? pickDefined(options.params) : undefined,
           paramsSerializer: { indexes: false }
         }),
@@ -153,7 +161,28 @@ export class Client {
         );
       return undefined;
     }
-    return this.publicMetadata(response.data);
+    // Webhook lifecycle code compares these credentials internally; never return
+    // this unsanitized response from a tool.
+    return options.webhookMetadata ? response.data : this.publicMetadata(response.data);
+  }
+  async getWebhookTeam() {
+    return this.one(z.object({ id, name: z.string().optional() }), 'GET', '/team');
+  }
+  async createWebhook(callbackUrl: string, callbackToken: string, eventType: string) {
+    return this.request('POST', '/webhook_subscriptions', {
+      form: new URLSearchParams({
+        callback_url: callbackUrl,
+        callback_token: callbackToken,
+        event_type: eventType
+      }),
+      webhookMetadata: true
+    });
+  }
+  async listWebhooks() {
+    return this.request('GET', '/webhook_subscriptions', { webhookMetadata: true });
+  }
+  async deleteWebhook(subscriptionId: number) {
+    await this.request('DELETE', `/webhook_subscriptions/${this.identifier(subscriptionId)}`);
   }
   private async one<S extends z.ZodType>(
     schema: S,

@@ -1,6 +1,6 @@
 Now I have enough information to write the specification.
 
-# Slates Specification for Facebook
+# Facebook Integration Specification
 
 ## Overview
 
@@ -85,42 +85,21 @@ Search for places, pages, and other public objects within the Facebook social gr
 
 ## Events
 
-Facebook supports **Webhooks** for real-time event notifications. There are many types of objects in the Facebook Social Graph, such as User objects and Page objects, so whenever you configure a Webhook you must first choose an object type. Since different objects have different fields, you must then subscribe to specific fields for that object type.
+### New Page Post (`new_page_post`)
 
-Webhook setup requires providing a **Callback URL** (HTTPS with valid TLS/SSL) and a **Verify Token**.
+Enable the trigger on a Facebook connection with `pages_show_list`, `pages_read_engagement`, and `pages_read_user_content`. Every 15 minutes, it discovers Pages for which the connection can obtain a Page access token and checks their [published posts](https://developers.facebook.com/docs/graph-api/reference/page/published_posts/). It emits `page.post.published` only for new posts on those Pages, not comments, visitor posts, edits, or personal timeline posts. No webhook setup is needed. At most 100 managed Pages are watched; further Pages are skipped with a warning.
 
-### Page Events
+The first check for each Page sets a silent baseline. Subsequent checks overlap by one hour to catch late listings and remember IDs across that overlap. The ID is `<pageId>:<postId>`. Example output:
 
-Subscribe to changes on Facebook Pages. Available fields include:
+```json
+{
+  "pageId": "1353269864728879",
+  "pageName": "Example Page",
+  "postId": "1353269864728879_2191966997525824",
+  "publishedAt": "2026-12-10T16:24:04.000Z",
+  "message": "A new update",
+  "permalink": "https://www.facebook.com/1353269864728879/posts/2191966997525824"
+}
+```
 
-- **feed:** Notifications for new posts, comments, reactions, and shares on the Page.
-- **messages / messaging_postbacks:** Notifications when users send messages to the Page via Messenger, or interact with message buttons.
-- **leadgen:** Notifications when new leads are generated from Lead Ads associated with the Page.
-- **ratings / reviews:** Notifications about Page ratings and reviews.
-- **mention:** Notifications when the Page is mentioned.
-
-Requires the Page to install the app via the `/{page-id}/subscribed_apps` endpoint with a Page access token.
-
-### User Events
-
-Subscribe to changes on User objects for app users. Available fields include:
-
-- **photos:** Notifications when a user uploads a new photo.
-- **email:** Notifications when a user changes their email address.
-- **friends:** Notifications about changes to a user's friend list (limited to app users).
-- **feed:** Notifications about changes to a user's feed.
-
-### Permissions Events
-
-Subscribe to changes in app permissions granted by users. Notifies when users grant or revoke permissions for the app.
-
-### Application Events
-
-Subscribe to application-level events such as:
-
-- **order_status:** Notifications for in-app purchases, refunds, or chargebacks.
-- **subscription_started / subscription_renewal_success:** Notifications for subscription lifecycle events.
-
-### Instagram Events
-
-Subscribe to Instagram-related changes (when using the Instagram Graph API through a Facebook App), such as comments and mentions on Instagram Business/Creator accounts.
+`message` and `permalink` are optional. Polling needs durable checkpoints and makes at most 300 listing requests per check. It cannot observe posts Meta omits or removes before a check, or posts indexed too late for the one-hour overlap. Meta limits the number of published posts the API can return.

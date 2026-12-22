@@ -1,5 +1,6 @@
-import { createApiServiceError, SlateAuth } from 'slates';
+import { SlateAuth } from 'slates';
 import { z } from 'zod';
+import { rejectFingertipOperation } from './lib/retirement';
 
 export let auth = SlateAuth.create()
   .output(
@@ -9,23 +10,14 @@ export let auth = SlateAuth.create()
   )
   .addTokenAuth({
     type: 'auth.token',
-    name: 'API Key',
+    name: 'API Key (Retired)',
     key: 'api_key',
     inputSchema: z.object({
-      apiKey: z.string().describe('Existing Fingertip API key')
+      apiKey: z
+        .string()
+        .describe(
+          'Legacy Fingertip API key. Fingertip has closed; new connections are unavailable.'
+        )
     }),
-    getOutput: async ctx => {
-      let token = ctx.input.apiKey.trim();
-      if (!token) {
-        throw createApiServiceError('A Fingertip API key is required.', {
-          reason: 'fingertip_missing_api_key'
-        });
-      }
-
-      return {
-        output: {
-          token
-        }
-      };
-    }
+    getOutput: async () => rejectFingertipOperation()
   });

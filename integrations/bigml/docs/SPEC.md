@@ -22,6 +22,12 @@ Resource creation and training can be asynchronous. Output status codes and mess
 
 A completed batch prediction can be downloaded as CSV through `download_batch_prediction`. The download uses BigML's authenticated GET endpoint and the connection's current credentials. No expiry is invented for this stable resource endpoint.
 
+## Events
+
+Checks every 15 minutes for models, ensembles, regressions, deepnets, time series, clusters, anomaly detectors, OptiMLs, evaluations, batch predictions, and WhizzML executions that finished or failed. The first check only records a starting point. Only resources created in the last 3 days are followed.
+
+Reference: [Listing and filtering resources](https://bigml.com/api/requests).
+
 ## Official references
 
 - [Authentication](https://bigml.com/api/authentication.md), [organizations](https://bigml.com/api/organizations.md), [requests and pagination](https://bigml.com/api/requests.md), [response and error format](https://bigml.com/api/responses.md), [status codes](https://bigml.com/api/status_codes.md).
@@ -30,4 +36,4 @@ A completed batch prediction can be downloaded as CSV through `download_batch_pr
 - [Clusters](https://bigml.com/api/clusters.md), [anomalies](https://bigml.com/api/anomalies.md), [OptiML](https://bigml.com/api/optimls.md), [associations](https://bigml.com/api/associations.md), [topic models](https://bigml.com/api/topic_models.md), [PCA](https://bigml.com/api/pcas.md), [projects](https://bigml.com/api/projects.md), [scripts](https://bigml.com/api/whizzml_scripts.md), [executions](https://bigml.com/api/whizzml_executions.md).
 - [Official Python SDK at commit 73c97000235fda8ca988f20df5c57fdf4bf2f40f](https://github.com/bigmlcom/python/blob/73c97000235fda8ca988f20df5c57fdf4bf2f40f/bigml/api.py) documents retired development mode, account status, and its alternate `query_total` count field. [Its connection implementation](https://github.com/bigmlcom/python/blob/73c97000235fda8ca988f20df5c57fdf4bf2f40f/bigml/bigmlconnection.py) confirms organization/project request scoping and the account status GET request.
 
-No triggers are registered. This refresh does not assert webhook lifecycle support or provider runtime verification.
+BigML webhooks can only be set on a single resource when it is created, so the resource trigger polls instead.

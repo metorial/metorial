@@ -85,6 +85,49 @@ Objects can be encrypted at rest using AWS-managed keys (SSE-S3), AWS KMS keys (
 
 ## Events
 
+### Object Version Events
+
+Enable `object_version_created` or `object_delete_marker_created` in the `object_version_events` group. Select an existing general-purpose bucket in the connection's region, its 12-digit owner account ID, and a narrow, non-empty object key prefix. Use List Buckets to find the bucket name. The AWS access keys or temporary STS credentials need `s3:GetBucketVersioning` and `s3:ListBucketVersions`. The trigger verifies the expected owner on both read-only requests and requires versioning to remain enabled.
+
+Every 15 minutes, the trigger reads [`ListObjectVersions`](https://docs.aws.amazon.com/AmazonS3/latest/API/API_ListObjectVersions.html), including noncurrent versions and delete markers. The first check records the start time and reports nothing. Later checks report versions and markers whose last-modified time is after that start and within 24 hours before the previous complete check. The stable event ID is derived from the owner, region, bucket, decoded object key, version ID, and event type.
+
+One check reads at most 20 pages of 1,000 entries. A larger listing is continued on the following checks, so events under a prefix with more than 20,000 versions can take several intervals to appear. S3 lists by key and not by time, so a narrow prefix gives the fastest results. A version with an older last-modified time is not reported, for example a multipart upload that took more than 24 hours or a replicated object that kept its source time. Up to 5,000 reported entries are remembered; with more than that inside the look-back period, the period is shortened and such late entries can be missed sooner.
+
+Listings are not an atomic history: a version or marker removed before it is observed can be missed. Unversioned `null` IDs, permanent deletions, and changes that do not add a version or delete marker produce no event. The trigger does not configure S3 Event Notifications.
+
+Event type `object.version_created`, example output:
+
+```json
+{
+  "bucketName": "watch-bucket",
+  "bucketOwnerAccountId": "123456789012",
+  "region": "us-east-1",
+  "objectKey": "incoming/report.csv",
+  "versionId": "3/L4kqtJl40Nr8X8gdRQBpUMLUo",
+  "lastModified": "2009-10-12T17:50:30.000Z",
+  "isLatest": false,
+  "sizeBytes": 434234,
+  "eTag": "fba9dede5f27731c9771645a39863328",
+  "storageClass": "STANDARD"
+}
+```
+
+Event type `object.delete_marker_created`, example output:
+
+```json
+{
+  "bucketName": "watch-bucket",
+  "bucketOwnerAccountId": "123456789012",
+  "region": "us-east-1",
+  "objectKey": "incoming/report.csv",
+  "versionId": "03jpff543dhffds434rfdsFDN943fdsFkdmqnh892",
+  "lastModified": "2009-11-12T17:50:30.000Z",
+  "isLatest": true
+}
+```
+
+### AWS notification destinations
+
 You can use the Amazon S3 Event Notifications feature to receive notifications when certain events happen in your S3 bucket. You add a notification configuration that identifies the events to publish and the destinations where to send the notifications.
 
 Event notifications are designed to be delivered at least once. Typically, they are delivered in seconds but can sometimes take a minute or longer.

@@ -6,6 +6,8 @@ import legacyInputs from './legacy-input-contracts.json';
 import legacyOutputs from './legacy-output-contracts.json';
 import { spec } from './spec';
 
+const registeredTools = provider.actions.filter(action => action.type === 'tool');
+
 describeMcpCompatibleToolSchemas('ZoomInfo input schemas', provider.actions);
 const canonical = (value: unknown): unknown => {
   if (Array.isArray(value)) return value.map(canonical);
@@ -47,9 +49,9 @@ it.each(Object.entries(legacyOutputs))('preserves historical %s output', (key, s
   );
 });
 it('keeps tool inventory, auth keys and stored config contracts', () => {
-  expect(provider.actions).toHaveLength(15);
-  expect(new Set(provider.actions.map(action => action.key)).size).toBe(15);
-  for (const action of provider.actions)
+  expect(registeredTools).toHaveLength(15);
+  expect(new Set(registeredTools.map(action => action.key)).size).toBe(15);
+  for (const action of registeredTools)
     expect(`zoominfo-${action.key}`.length).toBeLessThan(60);
   expect(spec.authSchema.parse({ token: 'schema-only-token' })).toEqual({
     token: 'schema-only-token'

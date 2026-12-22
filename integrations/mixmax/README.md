@@ -10,6 +10,10 @@ The Contacts API is deprecated but currently documented as functional. Contact c
 
 See the [API reference](https://developer.mixmax.com/reference/getting-started-with-the-api) for permissions, limits, and provider-specific behavior.
 
+## Message events
+
+Enable the Message Sent and Message Received callbacks with a personal token on a paid Mixmax plan. The connection creates signed Mixmax Rules automatically. See [message payloads](https://success.mixmax.com/en/articles/8066486-mixmax-webhook-event-structure) and [delivery behavior](https://developer.mixmax.com/reference/rules-and-webhooks-guide).
+
 ## License
 
 This integration is licensed under the [FSL-1.1](https://github.com/metorial/metorial-platform/blob/dev/LICENSE).

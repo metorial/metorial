@@ -19,6 +19,8 @@ import {
   manageTranslationsTool,
   translationStatusTool
 } from './tools';
+import { accountEvents, crowdinTriggers, projectEvents } from './triggers/events';
+
 export let provider = Slate.create({
   spec,
   tools: [
@@ -40,5 +42,6 @@ export let provider = Slate.create({
     manageTasksTool,
     listMembersTool
   ],
-  triggers: []
+  triggerGroups: [projectEvents, accountEvents],
+  triggers: crowdinTriggers
 });

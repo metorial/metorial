@@ -628,12 +628,20 @@ export class Client {
     return this.get('/webhook/list-events', { projectId });
   }
 
-  async listWebhookTypes(): Promise<LeigaResponse<any[]>> {
-    return this.get('/webhook/list-types');
+  async listWebhookTypes(projectId?: number): Promise<LeigaResponse<any[]>> {
+    return this.get('/webhook/list-types', { projectId });
   }
 
   async queryWebhooks(projectId: number): Promise<LeigaResponse<any[]>> {
     return this.get('/webhook/list', { projectId });
+  }
+
+  async listProjectWebhookPage(projectId: number, pageNumber: number, pageSize: number) {
+    return this.post<LeigaResponse<unknown>>('/webhook/page', {
+      projectId,
+      pageNumber,
+      pageSize
+    });
   }
 
   async createWebhook(data: {
@@ -643,6 +651,7 @@ export class Client {
     projectId: number;
     eventIds: number[];
     url: string;
+    signature?: string;
   }): Promise<LeigaResponse<any>> {
     return this.post('/webhook/add', data);
   }

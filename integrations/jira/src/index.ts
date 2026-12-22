@@ -35,6 +35,8 @@ import {
   updateVersionTool,
   updateWorklogTool
 } from './tools';
+import { jiraEvents, jiraTriggers } from './triggers/events';
+
 export let provider = Slate.create({
   spec,
   tools: [
@@ -72,7 +74,8 @@ export let provider = Slate.create({
     getTransitionsTool,
     listSitesTool
   ],
-  triggers: [],
+  triggerGroups: [jiraEvents],
+  triggers: jiraTriggers,
   health: {
     publicCheck: createPublicHealthCheck({
       probes: [

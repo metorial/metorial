@@ -14,6 +14,15 @@ List tools support PostgREST filters, sorting, and pagination with at most 1000 
 
 API documentation: [Bookingmood API reference](https://www.bookingmood.com/en-GB/api-reference).
 
+## Booking events
+
+Enable Booking Created or Booking Updated with a Bookingmood API key that has
+`organization:read`, `bookings:read`, and `webhooks:write` (or full access).
+The webhook is managed automatically. Events include the booking and
+organization IDs, the current booking, and the previous booking when available.
+Bookingmood retries with the same event ID and may deliver events out of order.
+See the [webhook guide](https://www.bookingmood.com/en-US/docs/developers/webhooks).
+
 ## License
 
 This integration is licensed under the [FSL-1.1](https://github.com/metorial/metorial-platform/blob/dev/LICENSE).

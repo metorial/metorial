@@ -43,3 +43,7 @@ For legacy synchronous extraction, the provider's exact-route tutorial explicitl
 - [Dataset building](https://typless.gitbook.io/typlessapi/typless/training/building-a-dataset)
 - [Data extraction](https://typless.gitbook.io/typlessapi/typless/data-extraction)
 - [Legacy exact-route extraction and feedback tutorial](https://typless.com/blog/start-with-typless-invoice-ocr/)
+
+## Events
+
+Extraction Finished (`extraction_finished`) polls every 15 minutes for asynchronous extractions awaiting retrieval, successful or failed. Extractions retrieved by another process before a check, or expired, are not reported. Fetch the result with `get_extraction_data`.

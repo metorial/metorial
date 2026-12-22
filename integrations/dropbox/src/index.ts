@@ -18,8 +18,11 @@ import {
   shareFolder,
   uploadFile
 } from './tools';
+import { fileChanged, fileChanges } from './triggers/file-changes';
 export let provider = Slate.create({
   spec,
+  triggerGroups: [fileChanges],
+  triggers: [fileChanged],
   tools: [
     listFolder,
     getFileMetadata,
@@ -38,7 +41,6 @@ export let provider = Slate.create({
     getAccountInfo,
     fileRevisions
   ],
-  triggers: [],
   health: {
     publicCheck: createPublicHealthCheck({
       probes: [

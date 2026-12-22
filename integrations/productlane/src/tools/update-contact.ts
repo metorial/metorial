@@ -1,12 +1,13 @@
 import { SlateTool } from 'slates';
 import { z } from 'zod';
 import { Client } from '../lib/client';
+import { contactBody } from '../lib/contacts';
 import { spec } from '../spec';
 
 export let updateContact = SlateTool.create(spec, {
   name: 'Update Contact',
   key: 'update_contact',
-  description: `Update an existing contact's details. You can modify name, email, or company association. Only provided fields will be updated.`
+  description: `Update an existing contact's details. You can modify name, email, or company association. Only provided fields will be updated. Provide at most one of companyId, companyName, or companyExternalId.`
 })
   .input(
     z.object({
@@ -21,22 +22,21 @@ export let updateContact = SlateTool.create(spec, {
   .output(
     z.object({
       contactId: z.string().describe('ID of the updated contact'),
-      email: z.string().describe('Contact email address'),
+      email: z.string().nullable().describe('Contact email address'),
       name: z.string().nullable().describe('Contact name'),
       updatedAt: z.string().describe('Last updated timestamp')
     })
   )
   .handleInvocation(async ctx => {
-    let { contactId, ...updateData } = ctx.input;
     let client = new Client({ token: ctx.auth.token });
-    let result = await client.updateContact(contactId, updateData);
+    let result = await client.updateContact(ctx.input.contactId, contactBody(ctx.input));
 
     return {
       output: {
         contactId: result.id,
-        email: result.email,
+        email: result.email ?? null,
         name: result.name ?? null,
-        updatedAt: result.updatedAt
+        updatedAt: result.updated_at
       },
       message: `Updated contact **${result.name || result.email}** (${result.id}).`
     };

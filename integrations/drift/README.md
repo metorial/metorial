@@ -80,6 +80,20 @@ Update an existing Drift contact's attributes. Supports updating standard fields
 
 Update a Drift user's availability. This is useful for external routing systems that need to mark an agent available or offline.
 
+## Triggers
+
+Install your Drift app with `conversation_read`. Complete setup with the app's
+Verification Token and the organization ID from **Get Token Info**, then save
+the callback URL in the Drift app's **Events** section. Select
+[New Conversation or New Message](https://devdocs.drift.com/docs/webhook-events-1).
+
+Example: `{"orgId":"123","conversationId":"3782727146","messageId":"55555","messageType":"chat","createdAt":1686303243300}`.
+The organization, event type and resource ID identify retries. Drift uses a
+shared verification token and does not sign deliveries or supply a replay
+timestamp. Each app has one Request URL, and a registration accepts only the
+configured organization. Drift does not publish an acknowledgement deadline or
+retry guarantee for these events. There is no backfill.
+
 ## License
 
 This integration is licensed under the [FSL-1.1](https://github.com/metorial/metorial-platform/blob/dev/LICENSE).

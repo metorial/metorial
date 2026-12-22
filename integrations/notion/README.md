@@ -2,6 +2,10 @@
 
 Create, read, update, and archive pages and databases in a Notion workspace. Manage blocks (paragraphs, lists, headings, embeds, etc.) within pages. Query databases with filters and sorts across rich property types including text, numbers, dates, selects, relations, and formulas. Search across pages and databases by title. Add and read comments on pages and blocks. Upload files to pages. Manage workspace users and retrieve user profiles.
 
+## Triggers
+
+Enable **Page Updated** (`page_updated`) and select a Notion page URL or ID. Share the page with the connection and grant Read content. The trigger checks the [Notion page object](https://developers.notion.com/reference/page) every 15 minutes; the first successful check records a baseline, and later checks report a newer edit timestamp or a change to the trash flag. A check observes only the latest state of that page and cannot list individual edits or changes to its descendants. See the [event format](docs/SPEC.md#page-update-trigger).
+
 ## Tools
 
 ### Add Comment

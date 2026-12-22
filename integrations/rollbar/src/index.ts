@@ -25,6 +25,7 @@ import {
   runRqlQuery,
   updateItem
 } from './tools';
+import { deployRecorded, itemCreated, projectEvents } from './triggers/project-events';
 export let provider = Slate.create({
   spec,
   tools: [
@@ -52,7 +53,8 @@ export let provider = Slate.create({
     listUsers,
     getVersion
   ],
-  triggers: [],
+  triggerGroups: [projectEvents],
+  triggers: [itemCreated, deployRecorded],
   health: {
     publicCheck: createPublicHealthCheck({
       probes: [

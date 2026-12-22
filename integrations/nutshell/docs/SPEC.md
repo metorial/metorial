@@ -21,6 +21,18 @@ and deletion does not allow revision bypass. File delivery, outreach, merge,
 notification settings, sales-process management, and account administration are
 outside this tool surface.
 
+## Events
+
+Enable Lead Created, Contact Created, or Company Created with an API key that can
+read the [REST event feed](https://developers.nutshell.com/reference/975fac2bed2a6a346717a88cfcdb9324).
+These triggers use authenticated polling because the [outgoing webhook guide](https://developers.nutshell.com/docs/working-with-webhooks)
+does not document delivery authentication. No webhook setup is needed.
+
+The triggers report `leads.created`, `contacts.created`, and `accounts.created`
+for `create` timeline entries. Example: `{"eventId":"372059-events","createdTime":1506547948,"entityType":"leads","entityIds":["123-leads"],"actorId":"1-users"}`. IDs are the REST API's typed IDs; `createdTime` is Unix seconds. The feed event ID is the deduplication key.
+
+Polling starts at activation and runs every 15 minutes. It trails current time by one minute to allow events to become visible and advances through up to an hour of history and eight feed pages per poll. Backlog resumes from the provider continuation. Delivery depends on durable checkpoint support and on history remaining visible to the key; records that become visible after their time window has been processed may be missed. Updates and deletions are not included.
+
 References: [developer hub](https://developers.nutshell.com/),
 [authentication](https://developers.nutshell.com/docs/api-authentication),
 [JSON-RPC guide](https://developers-rpc.nutshell.com/),

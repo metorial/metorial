@@ -1,6 +1,6 @@
 Now let me get the full list of webhook event categories from PayPal's documentation:Now I have comprehensive information. Let me compile the specification.
 
-# Slates Specification for PayPal
+# PayPal Integration Specification
 
 ## Overview
 
@@ -92,6 +92,32 @@ For platforms and marketplaces: onboard sellers/merchants, generate referral lin
 Look up exchange rates between PayPal-supported currencies.
 
 ## Events
+
+### Available trigger
+
+Connect the client ID and secret for the PayPal REST app in the desired sandbox or production environment and enable **Payment Capture Completed**. The app must have access to Webhooks Management and a free webhook slot; registration and removal are automatic. Only `PAYMENT.CAPTURE.COMPLETED` from that REST app is supported. Payments handled by other apps on the same merchant account are out of scope.
+
+The event type is `PAYMENT.CAPTURE.COMPLETED`. The event ID combines environment, app ID, and the PayPal event ID, so a redelivery has the same ID. PayPal can retry for up to three days; deliveries with a transmission timestamp outside that window are rejected. Duplicate suppression lasts 24 hours, so a late retry may arrive again with the same ID. Order and merchant IDs, or a legacy capture's `paymentId`, are included when PayPal supplies them.
+
+Every delivery is signature-checked. Signing certificates can be reused for up to five minutes, never beyond their validity period or a shorter cache lifetime advertised by PayPal.
+
+```json
+{
+  "eventId": "WH-3F562076HD293871E-75F399086E414290U",
+  "captureId": "3Y662965014333303",
+  "orderId": "9P99943869582473S",
+  "merchantId": "QDGTZ7B92B9QT",
+  "occurredAt": "2024-05-16T05:19:19.355Z",
+  "environment": "sandbox",
+  "status": "COMPLETED",
+  "amount": "500.00",
+  "currencyCode": "USD"
+}
+```
+
+See the official [event names](https://developer.paypal.com/api/rest/webhooks/event-names/), [Webhook Management API](https://developer.paypal.com/docs/api/webhooks/v1/), and [signature and payload example](https://developer.paypal.com/api/rest/webhooks/rest/).
+
+### Provider event reference
 
 PayPal supports webhooks — HTTPS POST callbacks from PayPal to your server whenever corresponding event types occur. Up to 10 webhook URLs may be subscribed per app. Specific webhook event types may be subscribed for each URL, or alternatively use `*` to subscribe to all event types.
 

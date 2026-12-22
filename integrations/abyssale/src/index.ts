@@ -21,6 +21,12 @@ import {
   listWorkspaceTemplateCategories,
   listWorkspaceTemplates
 } from './tools';
+import {
+  bannerBatchCompleted,
+  bannerGenerated,
+  designStatusUpdated,
+  workspaceEvents
+} from './triggers';
 export let provider = Slate.create({
   spec,
   tools: [
@@ -44,5 +50,6 @@ export let provider = Slate.create({
     duplicateWorkspaceTemplate,
     getDuplicationStatus
   ],
-  triggers: []
+  triggerGroups: [workspaceEvents],
+  triggers: [bannerGenerated, bannerBatchCompleted, designStatusUpdated]
 });

@@ -18,6 +18,8 @@ import {
   removeGroupMembership,
   trackEvent
 } from './tools';
+import { activity, activityTriggers } from './triggers/events';
+
 export let provider = Slate.create({
   spec,
   tools: [
@@ -38,7 +40,8 @@ export let provider = Slate.create({
     getContent,
     manageWebhookSubscription
   ],
-  triggers: [],
+  triggerGroups: [activity],
+  triggers: activityTriggers,
   health: {
     publicCheck: createPublicHealthCheck({
       probes: [

@@ -2,6 +2,19 @@
 
 Send and receive SMS, MMS, WhatsApp, and RCS messages. Make, receive, and monitor phone calls with programmable call control. Verify user identities via OTP, TOTP, and silent network authentication. Look up phone number intelligence including carrier, line type, caller name, and SIM swap detection. Manage multi-channel conversations across chat, SMS, and WhatsApp. Search for and purchase phone numbers, configure voice and messaging endpoints, schedule messages for future delivery, and inspect call recording metadata.
 
+## Triggers
+
+Enable **Message Received** with an Account SID and either an Auth Token or
+an API key authorized to read messages. The trigger checks [Twilio message
+history](https://www.twilio.com/docs/messaging/api/message-resource#read-multiple-message-resources)
+every 15 minutes. It reports inbound messages in the `received` status
+with a recorded `DateSent`, not outbound status changes.
+
+An event can return `{"messageSid":"SMded05904ccb347238880ca9264e8fe1c","status":"received","body":"testing","receivedAt":"2019-05-24T17:44:50.000Z"}`.
+The message SID identifies the event, including when a later poll finds the
+same message. The trigger is best effort, with a 30-minute overlap and up
+to 24 hours of history after an outage.
+
 ## Tools
 
 ### Check Verification

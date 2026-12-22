@@ -9,6 +9,8 @@ import {
   manageSchedule,
   updatePost
 } from './tools';
+import { agentTriggers, events } from './triggers/events';
+
 export let provider = Slate.create({
   spec,
   tools: [
@@ -20,5 +22,6 @@ export let provider = Slate.create({
     listAccounts,
     manageSchedule
   ],
-  triggers: []
+  triggerGroups: [events],
+  triggers: agentTriggers
 });

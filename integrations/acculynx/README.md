@@ -4,6 +4,10 @@ Manage roofing contractor jobs, contacts, estimates, invoices, payments, and app
 
 Connect with an API key from the [AccuLynx API page](https://my.acculynx.com/apikeys). Each company location needs its own API key. See the [official API reference](https://apidocs.acculynx.com/reference/getjobs) and [integration specification](docs/SPEC.md) for supported workflows.
 
+## Events
+
+Enable **Job Changes** with a location API key that can list jobs. Created and updated jobs are checked every 15 minutes. See [event outputs and limits](docs/SPEC.md#events).
+
 ## License
 
 This integration is licensed under the [FSL-1.1](https://github.com/metorial/metorial-platform/blob/dev/LICENSE).

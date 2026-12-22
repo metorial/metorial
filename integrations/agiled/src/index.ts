@@ -33,6 +33,13 @@ import {
   updateProject,
   updateTask
 } from './tools';
+import {
+  contactCreated,
+  dealCreated,
+  formSubmissionReceived,
+  invoicePaid,
+  recordEvents
+} from './triggers';
 
 export let provider = Slate.create({
   spec,
@@ -68,5 +75,6 @@ export let provider = Slate.create({
     createTimeEntry,
     createExpense
   ],
-  triggers: []
+  triggerGroups: [recordEvents],
+  triggers: [contactCreated, dealCreated, invoicePaid, formSubmissionReceived]
 });

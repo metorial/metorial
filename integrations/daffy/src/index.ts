@@ -15,6 +15,7 @@ import {
   listGifts,
   searchNonprofits
 } from './tools';
+import { donationCreated, giftResponded, givingActivity } from './triggers/events';
 export let provider = Slate.create({
   spec,
   tools: [
@@ -32,5 +33,6 @@ export let provider = Slate.create({
     searchNonprofits,
     getNonprofit
   ],
-  triggers: []
+  triggerGroups: [givingActivity],
+  triggers: [donationCreated, giftResponded]
 });

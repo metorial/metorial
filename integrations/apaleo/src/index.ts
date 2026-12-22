@@ -21,6 +21,8 @@ import {
   searchOffers,
   triggerNightAudit
 } from './tools';
+import { reservationCreated, reservationEvents, reservationUpdated } from './triggers';
+
 export let provider = Slate.create({
   spec,
   tools: [
@@ -44,5 +46,6 @@ export let provider = Slate.create({
     listBlocks,
     triggerNightAudit
   ],
-  triggers: []
+  triggerGroups: [reservationEvents],
+  triggers: [reservationCreated, reservationUpdated]
 });

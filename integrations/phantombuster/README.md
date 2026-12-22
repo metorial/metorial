@@ -8,6 +8,10 @@ Creation accepts an exact script name with its owner and branch, or an existing 
 
 Result downloads use existing accumulated `result.csv` or `result.json`, or a configured custom filename. Launch-specific structured results remain available through Get Execution. The API does not provide individual result-file deletion; manage retained files from the dashboard.
 
+## Phantom execution events
+
+Select one Phantom by the ID returned by List Phantoms. `execution_finished` checks [finalized runs](https://hub.phantombuster.com/reference/get_containers-fetch-all) every 15 minutes using the connected workspace key. It pages through older results when needed and reports the container ID, end time, and available exit details for new runs, including failures and stopped runs. An incomplete history scan does not advance the watch. It does not launch Phantoms, change their notifications, or replay historical runs on setup.
+
 ## License
 
 This integration is licensed under the [FSL-1.1](https://github.com/metorial/metorial-platform/blob/dev/LICENSE).

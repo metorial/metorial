@@ -27,3 +27,7 @@ The documented API has no current-user/profile endpoint, so there is no identity
 - [List research](https://docs.linkup.so/pages/documentation/endpoints/research/list)
 - [Research polling](https://docs.linkup.so/pages/documentation/endpoints/research/best-practices)
 - [Errors](https://docs.linkup.so/pages/documentation/platform/errors)
+
+## Events
+
+A research finished trigger checks every 15 minutes for research tasks of the organization that completed or failed. The first check records a starting point and emits nothing.

@@ -10,6 +10,15 @@ This integration uses the published NocoDB v2 APIs. Record lists and linked-reco
 
 Provider references: [v2 Data API](https://nocodb.com/apis/v2/data), [v2 Meta API](https://nocodb.com/apis/v2/meta), [API tokens](https://nocodb.com/docs/product/account-settings/api-tokens), and [REST API guide](https://nocodb.com/docs/apis-and-mcp/rest-apis).
 
+## Record events
+
+Enable record events on a Cloud Business or licensed self-hosted Business
+plan or higher. The connection must be able to discover workspaces and bases
+and manage webhooks. Hooks are configured automatically. Insert, update and
+delete events include the table ID and affected rows, for example
+`tableId: "mbmppjnstflsqq1"` and `rows: [{ "Id": 4 }]`. See [setup and
+delivery limits](docs/SPEC.md#record-events).
+
 ## License
 
 This integration is licensed under the [FSL-1.1](https://github.com/metorial/metorial-platform/blob/dev/LICENSE).

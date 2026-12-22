@@ -13,6 +13,7 @@ import {
   manageItem,
   manageTransaction
 } from './tools';
+import { transactionCreated, transactionEvents } from './triggers/transactions';
 export let provider = Slate.create({
   spec,
   tools: [
@@ -28,5 +29,6 @@ export let provider = Slate.create({
     getTransaction,
     manageTransaction
   ],
-  triggers: []
+  triggerGroups: [transactionEvents],
+  triggers: [transactionCreated]
 });

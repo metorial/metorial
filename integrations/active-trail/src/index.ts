@@ -61,6 +61,7 @@ import {
   updateTemplate,
   updateWebhook
 } from './tools';
+import { contactSubscribed, contactUnsubscribed, subscriptionEvents } from './triggers';
 export let provider = Slate.create({
   spec,
   tools: [
@@ -124,5 +125,6 @@ export let provider = Slate.create({
     listContactSubscriptions,
     getExecutiveReport
   ],
-  triggers: []
+  triggerGroups: [subscriptionEvents],
+  triggers: [contactSubscribed, contactUnsubscribed]
 });

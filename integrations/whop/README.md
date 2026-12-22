@@ -12,6 +12,10 @@ permissions granted by Whop. Pass an account ID returned by `list_accounts` as
 `companyId`, or set an optional company ID default in the connection.
 
 
+## Triggers
+
+The **Payment Succeeded or Failed** and **Membership Activated or Deactivated** triggers use signed webhooks that are created and removed automatically. The connection needs permission to manage webhooks (`developer:manage_webhook`), so connect with an API key; the OAuth connection does not request it. Set the company ID in the configuration to watch a single account.
+
 ## License
 
 This integration is licensed under the [FSL-1.1](https://github.com/metorial/metorial-platform/blob/dev/LICENSE).

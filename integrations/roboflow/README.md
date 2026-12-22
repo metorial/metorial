@@ -14,6 +14,10 @@ Provider documentation confirms OAuth for the REST API. The published scope list
 
 Provider references: [OAuth setup and scopes](https://docs.roboflow.com/reference/authentication/authentication/sign-in-with-roboflow-getting-started), [developer reference](https://docs.roboflow.com/reference/authentication/authentication/sign-in-with-roboflow-developer-reference), [REST authentication](https://docs.roboflow.com/reference/platform/rest-api/authenticate-with-the-rest-api).
 
+## Events
+
+Select a project from List Projects for dataset version readiness and annotation review or completion. Select a dataset version to watch its training outcomes. These watches use the connected workspace and support OAuth and private API keys with the documented read permissions. See the [event specification](docs/SPEC.md#events) for trigger keys, permissions, and polling limits.
+
 ## License
 
 This integration is licensed under the [FSL-1.1](https://github.com/metorial/metorial-platform/blob/dev/LICENSE).

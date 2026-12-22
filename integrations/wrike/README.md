@@ -2,6 +2,10 @@
 
 Manage Wrike tasks, folders and projects, comments, time entries, custom fields, and task dependencies. Discover contacts, spaces, and workflows. List attachment metadata and identify the connected user and account memberships.
 
+Enable Task Created on your Wrike connection to check the
+[account task list](https://developers.wrike.com/reference/gettasksempty) about
+every 15 minutes. See [event details](docs/SPEC.md#task-events).
+
 ## Tools
 
 ### Create Folder or Project

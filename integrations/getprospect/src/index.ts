@@ -34,6 +34,13 @@ import {
   updateTag,
   verifyEmail
 } from './tools';
+import { workspaceEvents } from './triggers/events-trigger-group';
+import {
+  finishedJob,
+  foundEmail,
+  savedCompany,
+  savedPerson
+} from './triggers/workspace-events';
 export let provider = Slate.create({
   spec,
   tools: [
@@ -70,5 +77,6 @@ export let provider = Slate.create({
     createDomain,
     deleteDomain
   ],
-  triggers: []
+  triggerGroups: [workspaceEvents],
+  triggers: [savedPerson, foundEmail, savedCompany, finishedJob]
 });

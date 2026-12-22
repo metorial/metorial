@@ -13,6 +13,7 @@ import {
   getScoresTool,
   listSportsTool
 } from './tools';
+import { gameCompleted, gameResults } from './triggers/game-results-trigger-group';
 export let provider = Slate.create({
   spec,
   tools: [
@@ -28,5 +29,6 @@ export let provider = Slate.create({
     getHistoricalEventOddsTool,
     getHistoricalEventMarketsTool
   ],
-  triggers: []
+  triggerGroups: [gameResults],
+  triggers: [gameCompleted]
 });

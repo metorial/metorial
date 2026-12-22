@@ -20,6 +20,7 @@ import {
   manageTimeOff,
   manageTimesheets
 } from './tools';
+import { contractCreated, contractEvents, contractStatusUpdated } from './triggers/contracts';
 export let provider = Slate.create({
   spec,
   tools: [
@@ -42,7 +43,8 @@ export let provider = Slate.create({
     getEorCountryGuide,
     calculateEorCost
   ],
-  triggers: [],
+  triggerGroups: [contractEvents],
+  triggers: [contractCreated, contractStatusUpdated],
   health: {
     publicCheck: createPublicHealthCheck({
       probes: [

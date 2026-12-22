@@ -44,6 +44,8 @@ import {
   updateScope,
   updateTarget
 } from './tools';
+import { accountEvents, accountTriggers } from './triggers';
+
 export let provider = Slate.create({
   spec,
   tools: [
@@ -90,5 +92,6 @@ export let provider = Slate.create({
     getAccount,
     getDependencyGraph
   ],
-  triggers: []
+  triggerGroups: [accountEvents],
+  triggers: accountTriggers
 });

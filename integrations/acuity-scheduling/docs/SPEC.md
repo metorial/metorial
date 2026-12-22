@@ -87,6 +87,12 @@ Basic account information can be retrieved via the `/me` endpoint, providing det
 
 ## Events
 
+Enable `store_order_created` on an OAuth or API-key connection that can list store orders. Every 15 minutes the integration reads the latest [100 online-store orders](https://developers.acuityscheduling.com/reference/get-orders). The first poll records a baseline and later polls report new orders ahead of the previous snapshot, regardless of payment status. `store_order.created` is keyed by account and order ID, with output such as `{"id":101,"accountId":"1","status":"unpaid","title":"Gift Certificate"}`.
+
+Acuity does not document cursor paging for orders. If a full 100-order response no longer overlaps the checkpoint, the integration requests up to 500 orders once using the documented `max` parameter. If it still cannot establish a boundary, it stops without advancing the checkpoint. Order updates and the provider's `order.completed` event are not reported. The integration does not register [Acuity webhooks](https://developers.acuityscheduling.com/docs/webhooks), which use a full account API key as the callback signing secret.
+
+### Provider Webhooks
+
 Webhooks notify a URL when an appointment is scheduled, canceled, or rescheduled. Acuity can also send webhooks when packages/gift certificates/subscription orders are completed.
 
 Webhooks can be created statically in the Acuity account settings, or dynamically using the API. A maximum of 25 webhooks can be created per Acuity account.

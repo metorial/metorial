@@ -35,7 +35,7 @@ A successful authentication response returns:
 
 ### Form Management
 
-Create and delete forms via the documented management API. Creation accepts notification emails, redirects, reCAPTCHA settings, a webhook URL, retention settings, and thank-you page options. The returned endpoint URL includes the form ID for later operations. The published API documentation does not specify list or update routes.
+Create and delete forms via the legacy management API. Creation accepts notification emails, redirects, reCAPTCHA settings, a webhook URL, retention settings, and thank-you page options. The returned endpoint URL includes the form ID for later operations. Listing in the current API is used for event setup, not exposed as a tool.
 
 ### Submission Collection
 
@@ -80,13 +80,35 @@ You can download all the submissions in CSV format directly from the dashboard, 
 
 Formcarry integrates form submissions with more than 1500+ apps such as Google Sheets, Notion, or Slack. Zapier integration is natively supported for connecting to additional services.
 
-## Events
+## Submission events
 
-Formcarry supports **webhooks** that fire when form submissions are received.
+Enable `submission_created` (`submission.created`) and select a form from
+the list of forms available to your trigger key. Keep your legacy key for
+tools and add a separate current Formcarry API key in the connection's
+optional trigger-key field. The key is verified at `GET /v1/me` and must have
+`forms:read` and `submissions:read` on the same team. Form selection and polling
+use only that key; connections that use just the legacy key can still run tools.
 
-### New Submission
+Events are checked every 15 minutes. Only submissions created after the
+first successful check are eligible. The poller reads up to five pages per
+check and resumes an unfinished window on its next check; this requires a
+deployment with durable polling checkpoints. On HTTP 400 `invalid_cursor`,
+the poller restarts the same unfinished window and retains the IDs already
+emitted in that window. Other errors leave progress unchanged. Deleted records
+and records not visible when their time window closes cannot be recovered.
+No provider webhook is created: the
+[webhook creation reference](https://formcarry.com/docs/api-reference/forms/add-a-webhook)
+documents signing and the event name but does not publish a stable delivery
+identifier or body schema.
 
-Webhooks allow you to push form data in real-time to external services for advanced automation or analytics. When a new submission is created on any configured form, the submission data is sent to the specified webhook URL.
+An event includes `formId: "AbC123xyz"`,
+`submissionId: "64c000000000000000000001"`,
+`submittedAt: "2026-01-15T10:00:00.000Z"`, `isSpam: false`, and the `submission`
+record with its original fields and metadata. The event ID combines the form
+and submission IDs; duplicate events with the same ID are suppressed for
+24 hours. Live polling was not verified.
 
-- You can configure webhook rules to only trigger when certain conditions are met, like when a particular field carries a particular value. This enables more intelligent and conditional integrations.
-- The webhook payload includes the submission fields and metadata.
+- [Current API key verification and scopes](https://formcarry.com/docs/api/authentication)
+- [Legacy API key](https://formcarry.com/docs/api/legacy/authentication)
+- [API error codes](https://formcarry.com/docs/api/overview#errors)
+- [Submission filters and cursor pagination](https://formcarry.com/docs/api-reference/submissions/list-submissions)

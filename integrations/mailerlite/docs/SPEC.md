@@ -24,6 +24,27 @@ API V1 and V2 only work with MailerLite Classic and will eventually be deprecate
 
 **Versioning:** You can optionally lock the API version by providing the `X-Version` header with a date value (e.g., `X-Version: 2038-01-19`). If omitted, the latest version is used.
 
+## Subscriber and campaign events
+
+Enable Subscriber and Campaign Events with a current MailerLite API key.
+The account must be active. Setup verifies the account ID using a readable
+campaign (including a draft) or, if there are no campaigns, an email step
+from the first 30 listed automations. If neither source can identify the
+account, setup does not create a webhook. Setup otherwise creates a signed
+webhook for `subscriber.created` and `campaign.sent` automatically.
+
+```json
+{"subscriberId":"100000000000000000","email":"john.doe@example.com","status":"active","createdAt":"2024-05-08T08:26:04.000000Z"}
+```
+
+Event IDs combine account, event type, and subscriber or campaign ID.
+Retries use the same ID; MailerLite does not supply a signed delivery
+timestamp or independent event ID. This is a forward-only notification
+source, with no replay of earlier activity. See
+[webhook payloads and security](https://developers.mailerlite.com/docs/webhooks.html),
+[campaign listing](https://developers.mailerlite.com/api/campaigns), and
+[automation listing](https://developers.mailerlite.com/api/automations).
+
 ## Features
 
 ### Subscriber Management

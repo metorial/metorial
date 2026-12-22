@@ -10,6 +10,12 @@ Use `who_am_i` to check the connected user, `create_client` to create clients fo
 
 API reference: [ProProfs Project API overview](https://help.proprofsproject.com/api-for-developers).
 
+Enable `task_newly_observed` or `project_newly_observed` with the same API key
+and account domain. Polling reports records first seen after the initial
+scan, including older records that become visible later. Outputs include the
+ID, name, and provider creation time. See [events](docs/SPEC.md#events) for
+delivery limits.
+
 ## License
 
 This integration is licensed under the [FSL-1.1](https://github.com/metorial/metorial-platform/blob/dev/LICENSE).

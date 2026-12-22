@@ -8,6 +8,10 @@ Current platform tools use separate organization, project and branch IDs. `list_
 
 Child branches inherit the parent's data and configuration. Provisioning and waking branches can incur compute/storage charges, and hibernation changes availability. Creation and compute changes are asynchronous: inspect `get_project_branch` to check the current state. Disable automatic scale-to-zero before manually hibernating. Verify the organization, project and branch before deletion, which cannot be undone. Native PostgreSQL clients provide record, schema, search and transaction access; those operations and database credentials are outside this integration's current tool surface.
 
+## Events
+
+Enable **Branch Log Error** for a selected organization, project, and branch. Use a current API key with `logs:read` on that branch. The watch checks [PostgreSQL branch logs](https://xata.io/docs/platform/logs) about every 15 minutes and reports only entries Xata marks as errors. It reports the message, instance and timestamp, plus the process when available. It does not report database row changes. See [event fields and limits](docs/SPEC.md#events).
+
 ## License
 
 This integration is licensed under the [FSL-1.1](https://github.com/metorial/metorial-platform/blob/dev/LICENSE).

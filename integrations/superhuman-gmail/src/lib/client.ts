@@ -65,6 +65,25 @@ const profileSchema = z.object({
   threadsTotal: z.number().int().nonnegative(),
   historyId: id
 });
+export const historyIdSchema = z.string().regex(/^[1-9]\d{0,19}$/);
+const inboxHistorySchema = z.object({
+  historyId: historyIdSchema,
+  nextPageToken: id.optional(),
+  history: z
+    .array(
+      z.object({
+        id: historyIdSchema,
+        messagesAdded: z
+          .array(
+            z.object({
+              message: messageSchema.pick({ id: true, threadId: true })
+            })
+          )
+          .optional()
+      })
+    )
+    .optional()
+});
 const threadsSchema = z.object({
   threads: z
     .array(z.object({ id, snippet: z.string().optional(), historyId: z.string().optional() }))
@@ -141,6 +160,13 @@ export class Client {
   }
   getProfile() {
     return this.request('GET', '/profile', profileSchema);
+  }
+  listInboxHistory(startHistoryId: string, pageToken?: string) {
+    const query = pageQuery({ maxResults: 100, pageToken });
+    query.set('startHistoryId', startHistoryId);
+    query.set('historyTypes', 'messageAdded');
+    query.set('labelId', 'INBOX');
+    return this.request('GET', '/history', inboxHistorySchema, query);
   }
   getMessage(messageId: string, format: 'full' | 'metadata' | 'minimal' | 'raw' = 'full') {
     return this.request(

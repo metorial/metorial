@@ -2,6 +2,10 @@
 
 Manage collaborative team conversations across email, SMS, WhatsApp, Facebook Messenger, Instagram, live chat, and custom channels in a shared inbox. Browse, filter, and retrieve conversations by mailbox, team, label, or contact. Send messages and drafts with attachments across all supported channels, including scheduled sends and WhatsApp templates. Inject rich posts with Markdown and structured attachments into conversations to surface external system data. Manage conversation state by closing, reopening, assigning, labeling, and merging conversations. Create, update, search, and sync contacts with rich profile data including custom fields and organization memberships. Manage shared labels with hierarchy, color coding, and visibility controls. Create and manage tasks with states, due dates, assignees, and subtasks. Manage teams, canned response templates, and contact books. Generate asynchronous analytics reports filtered by team, users, labels, and account types.
 
+## Conversation events
+
+Enable `conversation_created` with your existing Missive personal API token. It checks the token owner's All mailbox every 15 minutes without historical backfill and emits the conversation ID, creation time, and available subject, organization, team, and web link. See [event limits and an example](docs/SPEC.md#conversation-events).
+
 ## Tools
 
 ### Create Analytics Report

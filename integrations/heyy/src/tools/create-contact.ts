@@ -1,15 +1,19 @@
 import { SlateTool } from 'slates';
 import { z } from 'zod';
 import { Client } from '../lib/client';
+import {
+  contactOutput,
+  mapContacts,
+  resolveAttributes,
+  resolveLabelIds
+} from '../lib/contacts';
 import { spec } from '../spec';
 
 export let createContactTool = SlateTool.create(spec, {
   name: 'Create Contact',
   key: 'create_contact',
   description: `Create a new contact in your Heyy business account. Contacts represent customers or leads that you communicate with across channels. You can set names, email, phone number, labels, and custom attributes.`,
-  constraints: [
-    'Custom attribute externalId must start with a letter and contain only alphanumeric characters and underscores.'
-  ]
+  constraints: ['Labels and custom attributes must already exist in Heyy.']
 })
   .input(
     z.object({
@@ -32,11 +36,7 @@ export let createContactTool = SlateTool.create(spec, {
       attributes: z
         .array(
           z.object({
-            externalId: z
-              .string()
-              .describe(
-                'Attribute identifier (starts with letter, alphanumeric + underscores only)'
-              ),
+            externalId: z.string().describe('Name or ID of an existing custom attribute'),
             value: z.string().describe('Attribute value')
           })
         )
@@ -44,51 +44,25 @@ export let createContactTool = SlateTool.create(spec, {
         .describe('Custom attributes for the contact')
     })
   )
-  .output(
-    z.object({
-      contactId: z.string().describe('Unique identifier of the created contact'),
-      firstName: z.string().nullable().optional().describe('First name'),
-      lastName: z.string().nullable().optional().describe('Last name'),
-      phoneNumber: z.string().nullable().optional().describe('Phone number'),
-      email: z.string().nullable().optional().describe('Email address'),
-      labels: z.array(z.string()).optional().describe('Assigned labels'),
-      attributes: z
-        .array(
-          z.object({
-            name: z.string(),
-            value: z.string()
-          })
-        )
-        .optional()
-        .describe('Custom attributes'),
-      createdAt: z.string().optional().describe('When the contact was created')
-    })
-  )
+  .output(z.object(contactOutput))
   .handleInvocation(async ctx => {
     let client = new Client({ token: ctx.auth.token });
-    let contact = await client.createContact({
+    let labelIds = await resolveLabelIds(client, ctx.input.labels ?? []);
+    let created = await client.createContact({
       firstName: ctx.input.firstName,
       lastName: ctx.input.lastName,
       email: ctx.input.email,
       phoneNumber: ctx.input.phoneNumber,
-      labels: ctx.input.labels,
-      attributes: ctx.input.attributes
+      labels: labelIds.length ? labelIds.map(id => ({ id })) : undefined,
+      attributes: await resolveAttributes(client, ctx.input.attributes)
     });
 
-    let name = [contact.firstName, contact.lastName].filter(Boolean).join(' ') || 'Unnamed';
+    let [contact] = await mapContacts(client, [created]);
+    let name = [contact!.firstName, contact!.lastName].filter(Boolean).join(' ') || 'Unnamed';
 
     return {
-      output: {
-        contactId: contact.id,
-        firstName: contact.firstName ?? null,
-        lastName: contact.lastName ?? null,
-        phoneNumber: contact.phoneNumber ?? null,
-        email: contact.email ?? null,
-        labels: contact.labels,
-        attributes: contact.attributes,
-        createdAt: contact.createdAt
-      },
-      message: `Created contact **${name}** (${contact.id}).`
+      output: contact!,
+      message: `Created contact **${name}** (${contact!.contactId}).`
     };
   })
   .build();

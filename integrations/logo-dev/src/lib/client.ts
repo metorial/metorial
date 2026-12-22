@@ -116,6 +116,28 @@ export class LogoDevClient {
     return parseProviderResponse(searchEnvelopeSchema, response.data);
   }
 
+  async listWebhookEndpoints(): Promise<unknown> {
+    return (await this.axios.get('/v2/webhook_endpoints')).data;
+  }
+
+  async createWebhookEndpoint(url: string, filterTypes: readonly string[]): Promise<unknown> {
+    return (await this.axios.post('/v2/webhook_endpoints', { url, filter_types: filterTypes }))
+      .data;
+  }
+
+  async getWebhookEndpoint(id: string): Promise<unknown> {
+    return (await this.axios.get(`/v2/webhook_endpoints/${encodeURIComponent(id)}`)).data;
+  }
+
+  async getWebhookEndpointSecret(id: string): Promise<unknown> {
+    return (await this.axios.get(`/v2/webhook_endpoints/${encodeURIComponent(id)}/secret`))
+      .data;
+  }
+
+  async deleteWebhookEndpoint(id: string): Promise<void> {
+    await this.axios.delete(`/v2/webhook_endpoints/${encodeURIComponent(id)}`);
+  }
+
   async describeBrand(domain: string) {
     if (!domain.trim()) {
       throw createApiServiceError('Provide a non-empty company domain.');

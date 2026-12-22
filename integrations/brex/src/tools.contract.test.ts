@@ -11,6 +11,8 @@ import {
   transferDto
 } from './lib/schemas';
 
+const registeredTools = provider.actions.filter(action => action.type === 'tool');
+
 describeMcpCompatibleToolSchemas('Brex tool input schemas', provider.actions);
 const legacyFields = {
   manage_card: [
@@ -101,7 +103,7 @@ for (const [key, fields] of Object.entries(legacyFields))
   });
 test('preserves legacy enums and marks unsupported legacy properties explicitly', () => {
   const schemas = Object.fromEntries(
-    provider.actions.map(v => [v.key, z.toJSONSchema(v.inputSchema)])
+    registeredTools.map(v => [v.key, z.toJSONSchema(v.inputSchema)])
   );
   const property = (key: string, field: string) => schemas[key]!.properties![field];
   expect(property('create_transfer', 'counterpartyType')).toMatchObject({
@@ -120,8 +122,8 @@ test('preserves legacy enums and marks unsupported legacy properties explicitly'
   ])
     expect(property(key!, field!)).toMatchObject({ deprecated: true });
 });
-test('registers eighteen public tools and one reserved renewal action, without triggers', () => {
-  const keys = provider.actions.map(v => v.key);
+test('registers eighteen public tools and one reserved renewal action', () => {
+  const keys = registeredTools.map(v => v.key);
   expect(keys).toHaveLength(19);
   expect(new Set(keys).size).toBe(19);
   expect(keys).toEqual(
@@ -133,7 +135,6 @@ test('registers eighteen public tools and one reserved renewal action, without t
     ])
   );
   for (const key of keys) expect(`brex-${key}`.length).toBeLessThan(60);
-  expect(provider.actions.filter(v => v.type !== 'tool')).toHaveLength(0);
 });
 
 type WireMoney = { amount: number; currency?: string | null };

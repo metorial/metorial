@@ -11,6 +11,7 @@ import {
   manageLeadTags,
   trackEvent
 } from './tools';
+import { leadActivity, leadCreated, leadEvents } from './triggers/lead-events-trigger-group';
 
 export let provider = Slate.create({
   spec,
@@ -25,5 +26,6 @@ export let provider = Slate.create({
     getLeadEvents,
     emailLookup
   ],
-  triggers: []
+  triggerGroups: [leadEvents],
+  triggers: [leadCreated, leadActivity]
 });

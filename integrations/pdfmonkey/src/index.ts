@@ -15,6 +15,7 @@ import {
   updateDocument,
   updateTemplate
 } from './tools';
+import { documentGenerated, documentGeneration, documentGenerationFailed } from './triggers';
 export let provider = Slate.create({
   spec,
   tools: [
@@ -32,5 +33,6 @@ export let provider = Slate.create({
     listEngines,
     getAccountInfo
   ],
-  triggers: []
+  triggerGroups: [documentGeneration],
+  triggers: [documentGenerated, documentGenerationFailed]
 });

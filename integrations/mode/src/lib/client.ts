@@ -80,6 +80,36 @@ const listParams = (options?: ListOptions) => {
     page: options?.page
   });
 };
+const continuationPath = (endpoint: string, link: string, params: Record<string, unknown>) => {
+  const expected = new URL(`https://app.mode.com/api${endpoint}`);
+  let next: URL;
+  try {
+    next = new URL(link, expected);
+  } catch {
+    throw createApiServiceError('Mode returned an invalid pagination link.');
+  }
+  if (
+    next.origin !== expected.origin ||
+    next.pathname !== expected.pathname ||
+    next.username ||
+    next.password ||
+    next.hash
+  )
+    throw createApiServiceError(
+      'Mode returned a pagination link outside the requested resource.'
+    );
+  for (const [key, value] of Object.entries(params)) {
+    if (key === 'page' || value === undefined) continue;
+    const required = String(value);
+    const advertised = next.searchParams.getAll(key);
+    if (advertised.some(value => value !== required))
+      throw createApiServiceError(
+        'Mode returned a pagination link that changed the requested filters or ordering.'
+      );
+    next.searchParams.set(key, required);
+  }
+  return `${next.pathname.slice(4)}${next.search}`;
+};
 const scheduleBody = (data: Partial<ScheduleData>) => {
   integer(data.hour, 'hour', 0, 23);
   integer(data.minute, 'minute', 0, 59);
@@ -162,7 +192,6 @@ export class ModeClient {
     }
     const items = [...getEmbedded(data, key)];
     const visited = new Set<string>();
-    const expectedPath = new URL(`https://app.mode.com/api${endpoint}`).pathname;
     for (let page = 0; ; page++) {
       const link = getNextLink(data);
       if (!link) return { _embedded: { [key]: items } };
@@ -171,38 +200,15 @@ export class ModeClient {
           'Mode pagination did not complete. Request a specific page or narrow the filters.'
         );
       visited.add(link);
-      let next: URL;
-      try {
-        next = new URL(link, 'https://app.mode.com');
-      } catch {
-        throw createApiServiceError('Mode returned an invalid pagination link.');
-      }
-      if (
-        next.origin !== 'https://app.mode.com' ||
-        next.pathname !== expectedPath ||
-        next.username ||
-        next.password ||
-        next.hash
-      )
-        throw createApiServiceError(
-          'Mode returned a pagination link outside the requested resource.'
-        );
-      for (const [key, value] of Object.entries(params)) {
-        if (key === 'page' || value === undefined) continue;
-        const expected = String(value);
-        const advertised = next.searchParams.get(key);
-        if (advertised !== null && advertised !== expected)
-          throw createApiServiceError(
-            'Mode returned a pagination link that changed the requested filters or ordering.'
-          );
-        next.searchParams.set(key, expected);
-      }
-      data = (await this.http.get(`${next.pathname.slice(4)}${next.search}`)).data;
+      data = (await this.http.get(continuationPath(endpoint, link, params))).data;
       items.push(...getEmbedded(data, key));
     }
   }
   async verify(): Promise<void> {
     await this.http.get('/verify');
+  }
+  get workspaceSlug() {
+    return decodeURIComponent(this.workspace);
   }
   async getCurrentAccount() {
     await this.verify();
@@ -334,6 +340,37 @@ export class ModeClient {
       listParams(options),
       options?.page !== undefined
     );
+  }
+  async readReportRunPage(
+    report: string,
+    options: Omit<ListOptions, 'page'>,
+    continuation: string | null
+  ): Promise<{ rows: unknown[]; next: string | null }> {
+    const endpoint = `/${this.workspace}/reports/${pathToken(report)}/runs`;
+    const params = listParams(options);
+    const getPath = (link: string) => continuationPath(endpoint, link, params);
+    const requestPath = continuation ? getPath(continuation) : null;
+    const data: unknown = requestPath
+      ? (await this.http.get(requestPath)).data
+      : (await this.http.get(endpoint, { params })).data;
+    const href = getNextLink(data);
+    // Validate before persisting a provider link and ensure numbered HAL
+    // pages cannot rewind the scan. Preserve any opaque continuation params.
+    const next = href ? `/api${getPath(href)}` : null;
+    if (next) {
+      const current = new URL(`/api${requestPath ?? endpoint}`, 'https://app.mode.com');
+      const target = new URL(next, 'https://app.mode.com');
+      const currentPage = current.searchParams.get('page') ?? '1';
+      const nextPage = target.searchParams.get('page');
+      if (
+        nextPage !== null &&
+        (!/^[1-9]\d*$/.test(nextPage) ||
+          !Number.isSafeInteger(Number(nextPage)) ||
+          Number(nextPage) <= Number(currentPage))
+      )
+        throw createApiServiceError('Mode report run pagination did not advance.');
+    }
+    return { rows: getEmbedded(data, 'report_runs'), next };
   }
   async createReportRun(
     report: string,

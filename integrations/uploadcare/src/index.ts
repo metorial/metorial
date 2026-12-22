@@ -32,6 +32,8 @@ import {
   updateWebhook,
   uploadFromUrl
 } from './tools';
+import { fileEvents, fileTriggers } from './triggers/events';
+
 export let provider = Slate.create({
   spec,
   tools: [
@@ -66,5 +68,6 @@ export let provider = Slate.create({
     deleteWebhook,
     buildCdnUrl
   ],
-  triggers: []
+  triggerGroups: [fileEvents],
+  triggers: [...fileTriggers]
 });

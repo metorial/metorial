@@ -8,6 +8,13 @@ Use `list_meetings` to discover meeting IDs and pagination details. `get_notes` 
 
 [Official API documentation](https://doc.tldv.io/index.html) · [API access guide](https://intercom.help/tldv/en/articles/11583137-api)
 
+## Events
+
+Configure a tl;dv webhook for meetings or transcripts that are ready. Choose
+the scope in tl;dv and use the same unique delivery token on the connection,
+in webhook setup, and in the custom header tl;dv sends. See
+[setup and delivery details](docs/SPEC.md#meeting-events).
+
 ## License
 
 This integration is licensed under the [FSL-1.1](https://github.com/metorial/metorial-platform/blob/dev/LICENSE).

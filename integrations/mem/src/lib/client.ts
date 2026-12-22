@@ -320,6 +320,16 @@ export class MemClient {
     const key = id(noteId, 'noteId');
     return exact(await this.request('get', `/notes/${key}`, noteRead), key);
   }
+  async listNoteChanges(after: string, before: string, page?: string) {
+    if (!date.safeParse(after).success || !date.safeParse(before).success)
+      throw invalid('Use ISO 8601 note change bounds with a timezone.');
+    const query = paging({ limit: 100, page, orderBy: 'updated_at' });
+    query.set('filter_by_updated_after', after);
+    query.set('filter_by_updated_before', before);
+    const result = await this.request('get', route('/notes', query), listNotes);
+    if (result.results.length > 100 || result.results.length > result.total) throw malformed();
+    return result;
+  }
   async listNotes(params?: Paging & NoteFilters) {
     const query = paging(params);
     if (params?.collectionId != null)

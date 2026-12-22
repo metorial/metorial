@@ -17,6 +17,7 @@ import {
   updateBlock,
   updatePage
 } from './tools';
+import { pageEvents, roamTriggers } from './triggers/pages';
 
 export let provider = Slate.create({
   spec,
@@ -37,5 +38,6 @@ export let provider = Slate.create({
     searchBlocks,
     batchActions
   ],
-  triggers: []
+  triggerGroups: [pageEvents],
+  triggers: roamTriggers
 });

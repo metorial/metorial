@@ -13,6 +13,7 @@ import {
   listUsers,
   updateForm
 } from './tools';
+import { submissionCreated, submissionEvents } from './triggers';
 export let provider = Slate.create({
   spec,
   tools: [
@@ -28,5 +29,6 @@ export let provider = Slate.create({
     deleteIntegration,
     listUsers
   ],
-  triggers: []
+  triggerGroups: [submissionEvents],
+  triggers: [submissionCreated]
 });

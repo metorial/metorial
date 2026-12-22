@@ -80,6 +80,18 @@ Convert text into lifelike speech audio using ElevenLabs voices and models. Retu
 
 Transform an existing audio file to sound like a selected ElevenLabs voice while preserving timing and delivery. Returns audio as a Slate attachment.
 
+## Events
+
+Enable **Voice Library Removal** with a workspace administrator API key that
+can read the workspace identity and manage webhooks. The subscription covers
+shared voices added to that workspace. It reports scheduled removals,
+withdrawn notices, and removals without notice. ElevenLabs does not send an
+additional event when a previously announced removal takes effect.
+
+Example: `{"workspaceId":"0987654321","voiceId":"21m00Tcm4TlvDq8ikWAM","event":"voice_removal_notice","eventTimestamp":1739537297,"futureRemovalTimestamp":1742129297}`.
+The event ID combines workspace, voice, event type and event timestamp.
+See [Voice removal webhooks](https://elevenlabs.io/docs/eleven-api/resources/webhooks#voice-removal-webhooks).
+
 ## License
 
 This integration is licensed under the [FSL-1.1](https://github.com/metorial/metorial-platform/blob/dev/LICENSE).

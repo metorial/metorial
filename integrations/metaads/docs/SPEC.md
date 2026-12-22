@@ -81,12 +81,31 @@ Lead Ads are part of the Marketing API and provide a way to capture leads throug
 
 ## Events
 
-Meta supports webhooks for ad-related events through its Graph API Webhooks infrastructure. Webhooks are configured by adding the Webhooks product to your Meta Developer App and subscribing to specific object types and fields. Meta signs webhook payloads using HMAC-SHA256 with your App Secret.
+Enable **Campaign Created**, **Ad Set Created**, or **Ad Created** for the
+connection’s configured ad account. The connection needs `ads_read` or
+`ads_management` and access to read its activity history. Events are based on
+Meta’s creation records (`create_campaign_group` or `create_campaign_legacy`,
+`create_ad_set`, or `create_ad`). Updates and reviews are not included.
 
-### Ad Account Events
+The first check records the activation time. Later checks run every 15
+minutes, reading activity at least 30 minutes old to allow for provider
+processing. Large windows are split and retried before moving the checkpoint.
+Records published after their time window is read, or no longer available from
+Meta after an outage, can be missed; Meta describes one week of default history.
 
-Receive data from the Ad Account in real time with webhook subscriptions. Meta can send notifications when campaigns are approved, rejected, or when significant events occur. Subscribe to the Ad Account object to receive notifications about changes to campaigns, ad sets, ads, and their statuses (e.g., approval, rejection, delivery issues).
+`ad.created` carries `{"adAccountId":"act_123","objectId":"456","name":"Example","createdAt":"2026-12-21T18:05:00.000Z"}`.
+The event ID is the object ID, and delivery is deduplicated by ad account, event
+type, and object ID. See [Ad Account Activities](https://developers.facebook.com/documentation/ads-commerce/marketing-api/reference/ad-account/activities)
+and [AdActivity](https://developers.facebook.com/documentation/ads-commerce/marketing-api/reference/ad-activity).
 
-### Page Events (Lead Generation)
+### Lead Created
 
-Receive data from the Page in real time with webhook subscriptions. The `leadgen` field on the Page object is particularly important for lead ads. When a new lead is submitted through a lead ad, an update is sent to your specified endpoint. Requires subscribing the app to the Page via the `/{page-id}/subscribed_apps` endpoint with `subscribed_fields=leadgen`. Requires `pages_manage_metadata` and `leads_retrieval` permissions.
+Select a lead form (and its Page, used to list forms). The form is checked every
+15 minutes with `GET /{form-id}/leads`, filtered by `time_created`; leads
+submitted before activation are not sent. `lead.created` carries the lead ID,
+form ID, submission time, `fieldData` answers, and ad and campaign details when
+Meta returns them. Delivery is deduplicated by lead ID. Meta requires
+`leads_retrieval`, `ads_management`, `pages_show_list`, `pages_read_engagement`,
+and `pages_manage_ads`; the default OAuth permissions lack `pages_show_list` and
+`pages_manage_ads`. See
+[Retrieving Leads](https://developers.facebook.com/docs/marketing-api/guides/lead-ads/retrieving).

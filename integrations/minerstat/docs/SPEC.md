@@ -29,7 +29,15 @@ The integration exposes the v2 developer data, account monitoring, and worker ma
 
 Management tools preserve provider response bodies. HTTP errors and nonempty provider error envelopes become actionable errors with credentials removed. Required mapped response fields are validated; missing numeric readings are never converted to zero. Historical array rows are wrapped in an object with `values`, and scalar rows in an object with `value`; the original response remains available separately.
 
-No identity endpoint is documented by the inspected APIs. Worker/customer discovery is available, but neither is presented as current-user identity. No webhook triggers, download/export tools, or balance-history tool are registered.
+No identity endpoint is documented by the inspected APIs. Worker/customer discovery is available, but neither is presented as current-user identity. No download/export tools or balance-history tool are registered.
+
+## Triggers
+
+Enable `worker_status_changed` using **Monitoring Only** or **API Credentials** with a Minerstat monitoring access key. No dashboard trigger action is required. The poll checks the existing [Monitoring API workers list](https://medium.com/minerstat/minerstat-api-coins-monitoring-management-7a7bad7fecb2) every 15 minutes. The first complete snapshot is a baseline; only workers present with a known status in both snapshots can emit a change. The poll requires saved state and supports up to 5,000 workers; invalid or oversized snapshots do not replace the baseline.
+
+For example, `worker.status.changed` can return `{"workerName":"Rig A","previousStatus":"online","status":"offline","observedAt":"2026-12-21T22:00:00.000Z"}`. The observation time is when this integration saw the new status, not when it changed at Minerstat. Each observation has a stable event ID across retries. The poll can miss changes that occur and reverse between checks. New, removed, or temporarily absent workers do not count as status changes.
+
+[Minerstat's webhook action](https://medium.com/minerstat/triggers-introducing-webhooks-b9ce18a0082f) documents a dashboard URL and substitution tags but does not document request signing. The current public docs do not provide a machine-readable event identity for the historical activity and 24-hour logs endpoints. This trigger observes the current worker status instead of reproducing alerts or activity logs.
 
 ## Documentation and verification limits
 

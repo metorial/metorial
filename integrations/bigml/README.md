@@ -6,6 +6,10 @@ Connect with a BigML username and API key. Optional organization and project cre
 
 Creation is generally asynchronous. Use `get_resource` until the resource's status code is `5` before using its results. The legacy development-mode setting is retained for saved connections; BigML retired the separate development environment, so requests use the production API.
 
+## Events
+
+Checks every 15 minutes for models, ensembles, regressions, deepnets, time series, clusters, anomaly detectors, OptiMLs, evaluations, batch predictions, and WhizzML executions that finished or failed. The first check only records a starting point. Only resources created in the last 3 days are followed.
+
 ## License
 
 This integration is licensed under the [FSL-1.1](https://github.com/metorial/metorial-platform/blob/dev/LICENSE).

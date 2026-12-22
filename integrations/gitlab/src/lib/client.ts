@@ -1,4 +1,4 @@
-import { createAxios } from 'slates';
+import { createAxios, getResponseHeaderValue } from 'slates';
 import { getGitLabErrorStatus, gitLabApiError } from './errors';
 
 export interface GitLabClientConfig {
@@ -13,7 +13,8 @@ export class GitLabClient {
   constructor(private config: GitLabClientConfig) {
     this.baseUrl = config.instanceUrl?.replace(/\/+$/, '') || 'https://gitlab.com';
     this.api = createAxios({
-      baseURL: `${this.baseUrl}/api/v4`
+      baseURL: `${this.baseUrl}/api/v4`,
+      allowAbsoluteUrls: false
     });
     this.api.interceptors?.response.use(
       (response: any) => response,
@@ -74,6 +75,44 @@ export class GitLabClient {
       headers: this.headers()
     });
     return response.data;
+  }
+
+  async listWebhookProjects(page: number, perPage: number) {
+    let response = await this.api.get('/projects', {
+      params: {
+        min_access_level: 40,
+        archived: false,
+        order_by: 'id',
+        sort: 'asc',
+        page,
+        per_page: perPage
+      },
+      headers: this.headers()
+    });
+    return {
+      items: response.data as unknown,
+      nextPage: getResponseHeaderValue(response.headers, 'x-next-page'),
+      link: getResponseHeaderValue(response.headers, 'link')
+    };
+  }
+
+  async getProjectWebhook(projectId: number, hookId: number): Promise<unknown> {
+    let response = await this.api.get(`/projects/${projectId}/hooks/${hookId}`, {
+      headers: this.headers()
+    });
+    return response.data;
+  }
+
+  async listProjectWebhooks(projectId: number, page: number, perPage: number) {
+    let response = await this.api.get(`/projects/${projectId}/hooks`, {
+      params: { page, per_page: perPage },
+      headers: this.headers()
+    });
+    return {
+      items: response.data as unknown,
+      nextPage: getResponseHeaderValue(response.headers, 'x-next-page'),
+      link: getResponseHeaderValue(response.headers, 'link')
+    };
   }
 
   async createProject(params: {
@@ -1209,6 +1248,9 @@ export class GitLabClient {
     projectId: string | number,
     params: {
       url: string;
+      name?: string;
+      signingToken?: string;
+      enableSslVerification?: boolean;
       token?: string;
       pushEvents?: boolean;
       tagPushEvents?: boolean;
@@ -1225,6 +1267,10 @@ export class GitLabClient {
     }
   ): Promise<any> {
     let body: Record<string, any> = { url: params.url };
+    if (params.name) body.name = params.name;
+    if (params.signingToken) body.signing_token = params.signingToken;
+    if (params.enableSslVerification !== undefined)
+      body.enable_ssl_verification = params.enableSslVerification;
     if (params.token) body.token = params.token;
     if (params.pushEvents !== undefined) body.push_events = params.pushEvents;
     if (params.tagPushEvents !== undefined) body.tag_push_events = params.tagPushEvents;

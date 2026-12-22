@@ -505,6 +505,13 @@ export class Client {
     return parseItems(res.data, 'Transaction');
   }
 
+  async listShopTransactions(page: number, items: number): Promise<Record<string, any>[]> {
+    let res = await this.axios.get('/transaction', {
+      params: { filter: `page=${page};items=${items};shopOnly=true` }
+    });
+    return parseItems(res.data, 'Transaction');
+  }
+
   async getTransaction(transactionNumber: string): Promise<Record<string, any> | null> {
     let res = await this.axios.get(`/transaction/${encodeURIComponent(transactionNumber)}`);
     return parseFirstItem(res.data, 'Transaction');

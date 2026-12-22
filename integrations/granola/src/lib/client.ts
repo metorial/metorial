@@ -36,6 +36,8 @@ export class GranolaClient {
       baseURL: 'https://public-api.granola.ai',
       errorMapping: granolaAxiosErrorMapping,
       authHeader: { value: `Bearer ${auth.token}` },
+      allowAbsoluteUrls: false,
+      maxRedirects: 0,
       contentType: false,
       headers: {
         Accept: 'application/json'
@@ -54,6 +56,29 @@ export class GranolaClient {
       () => this.http.get(path, { params: pickDefined(params) }),
       (error, requestOperation) =>
         granolaApiError(error, requestOperation, meetingId ? { meetingId } : {})
+    );
+  }
+
+  listWebhookEndpoints() {
+    return this.get('list webhook endpoints', '/v1/webhook-endpoints', {});
+  }
+
+  createWebhookEndpoint(input: { url: string; scopes: string[]; events: string[] }) {
+    return requestAxiosData<unknown>(
+      'create webhook endpoint',
+      () =>
+        this.http.post('/v1/webhook-endpoints', input, {
+          headers: { 'Content-Type': 'application/json' }
+        }),
+      granolaApiError
+    );
+  }
+
+  deleteWebhookEndpoint(endpointId: string) {
+    return requestAxiosData<unknown>(
+      'delete webhook endpoint',
+      () => this.http.delete(`/v1/webhook-endpoints/${encodeURIComponent(endpointId)}`),
+      granolaApiError
     );
   }
 

@@ -23,9 +23,31 @@ Start with `list_campaigns`, then call `get_campaign_notifications` for a select
 
 The [API reference](https://proofly.io/developers) documents `{ ok, status, data }` envelopes. The [REST API guide](https://proofly.io/helpdesk/proofly-rest-api) also lists single-notification retrieval and `POST /data/{notification_id}` lead ingestion. It does not publish the lead-ingestion request or response model, so that route is not used as a speculative replacement for conversion creation.
 
+## Notification data events
+
+Enable `notification_data_created` in the `notification_data` group and select a
+campaign and a notification that collects leads or conversions. Discovery uses
+Campaigns GET and Campaign GET. The first successful watch verifies membership
+and records rows already visible in Data GET without emitting them. Later
+checks run every 15 minutes using the connected API key.
+
+The `notification.data_created` event contains the campaign and notification
+IDs, a `dataKey`, `dataType`, recorded `collectedAt`, available page and location
+fields, and submitted `data`. Example:
+`{"campaignId":"464014","notificationId":"745613007","dataType":"collector","collectedAt":"2025-01-01 10:00:00","data":{"input":"info@example.com"}}`.
+Proofly does not document a row ID, so the watch identifies rows by their
+content, ignoring JSON object key order. Identical rows share an event ID;
+changed row content can look like a new entry.
+
+The watch requires saved polling state and keeps the newest 1,000 row
+identities. At capacity, older rows outside that boundary may be missed.
+Proofly documents no pagination or retention guarantee for Data GET; rows
+removed before a check cannot be recovered. The documented free-tier rate
+limit is 10 requests/minute; multiple watches share the account allowance.
+
 ## Boundaries
 
-No webhook trigger or registration lifecycle is exposed. [Incoming conversion webhooks](https://proofly.io/helpdesk/push-conversions-with-webhooks) use a notification-specific URL copied from its Data tab; the guide does not specify that URL's structure or a complete API registration contract. No file download or export endpoint is exposed by these tools.
+No outgoing webhook trigger or registration lifecycle is exposed. [Incoming conversion webhooks](https://proofly.io/helpdesk/push-conversions-with-webhooks) deliver data into Proofly, not to this watch. No file download or export endpoint is exposed by these tools.
 
 Optional metrics remain absent when the provider does not return them. Missing resource IDs and malformed list responses fail with a structured error rather than becoming placeholder IDs or empty results. Existing tool keys and input/output field types are preserved.
 

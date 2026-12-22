@@ -32,6 +32,7 @@ import {
   updateKeyCodes,
   updateRates
 } from './tools';
+import { lodgifyEvents, lodgifyTriggers } from './triggers/events';
 
 export let provider = Slate.create({
   spec,
@@ -67,5 +68,6 @@ export let provider = Slate.create({
     sendMessage,
     getMessageThread
   ],
-  triggers: []
+  triggerGroups: [lodgifyEvents],
+  triggers: lodgifyTriggers
 });

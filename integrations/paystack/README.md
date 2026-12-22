@@ -8,6 +8,14 @@ Resource IDs have exact string companions. Legacy numeric fields are returned on
 
 Deleting a transfer recipient makes it inactive. Archiving a payment request hides it from ordinary listing and verification. Both tools confirm state by reading the same resource and retain financial history. Test and live modes share the API host; the key selects the mode. Feature availability depends on country and merchant eligibility.
 
+## Events
+
+Enable `payment_succeeded` (`payments`) with a test or live secret key that can
+[list transactions](https://paystack.com/docs/api/transaction/#list). The
+trigger checks for newly paid transactions every 15 minutes without a webhook.
+The stable delivery ID joins mode and the exact Paystack transaction ID. See
+[example output and delivery limits](docs/SPEC.md#payment-events).
+
 ## License
 
 This integration is licensed under the [FSL-1.1](https://github.com/metorial/metorial-platform/blob/dev/LICENSE).

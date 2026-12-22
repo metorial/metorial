@@ -15,6 +15,10 @@ Givebutter's public REST API is used for nonprofit fundraising and donor managem
 
 Every list tool accepts `page` and optional `perPage` (1–100) and returns actual total count/current page/last page. Contact searches support email, first/last name, tags, and update timestamp. Transactions support transaction timestamps, contact, payment method, and scope filters; current scope values are `all`, `benefiting`, and `chapters`.
 
+## Events
+
+Triggers `transaction_succeeded`, `contact_created`, `ticket_created`, `refund_created` and `recurring_plan_changed` use one account webhook that is created and removed automatically. Deliveries are accepted only when the `Signature` header matches the webhook's signing secret. CSV imports do not fire events. See [webhooks](https://help.givebutter.com/en/articles/8828428-how-to-automate-workflows-and-data-using-webhooks).
+
 ## Compatibility and limits
 
 The original 24 tool keys and all original input/output field types, null branches, enums, defaults, and input requiredness remain intact. Four documented optional outputs (campaign event/logo and payout address in detail/list tools) may be omitted; their present types and null branches are unchanged and original provider records are retained under `raw`. `get_account`, `get_fund`, and `manage_contact_tags` are additive. Missing or malformed required provider data produces a service error instead of fabricated IDs, zero totals, empty arrays, or timestamps. Actual null values remain null. Numeric provider IDs are checked before conversion to the original numeric output fields; unrepresentable IDs fail rather than losing precision. Decimal contribution strings and recognizable boolean values are normalized to the existing numeric/boolean contracts.

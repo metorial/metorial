@@ -32,6 +32,7 @@ import {
   updateForm,
   updateProduct
 } from './tools';
+import { submissionCreated, submissions } from './triggers/submissions';
 export let provider = Slate.create({
   spec,
   tools: [
@@ -66,5 +67,6 @@ export let provider = Slate.create({
     listPapersignFolders,
     createPapersignFolder
   ],
-  triggers: []
+  triggerGroups: [submissions],
+  triggers: [submissionCreated]
 });

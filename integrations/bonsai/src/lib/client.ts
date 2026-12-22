@@ -130,6 +130,13 @@ export class Client {
     return asRecord(envelope.data ?? envelope[key] ?? envelope, key);
   }
 
+  async listInvoicePage(page: number): Promise<unknown> {
+    let response = await this.axios.get('/public-api/v1/invoices', {
+      params: { 'page[number]': page, 'page[size]': 100 }
+    });
+    return response.data;
+  }
+
   private async listRecords(
     path: string,
     keys: string[],

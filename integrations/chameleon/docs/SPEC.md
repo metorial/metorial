@@ -61,6 +61,14 @@ Chameleon offers support for webhooks in two ways: Update user data within Chame
 
 ## Events
 
+### Integration triggers
+
+The `survey_events` group manages a webhook automatically with an account API token. Add the separate outgoing signing secret from **Settings > Webhooks** to the connection before enabling it. This group reserves a webhook slot (Chameleon's default account limit is five) and subscribes only to `response.finished`, which is available on all plans. Other topics generally require Growth.
+
+Chameleon does not provide a pre-registration check for the signing secret. Connections for the same account share a hook only when they supply the same secret. Using a different or incorrect secret can reserve another slot; an incorrect secret will not validate deliveries. Verify the secret in Chameleon's webhook settings if events do not arrive.
+
+The `survey_submitted` output contains `eventId`, `responseId`, `surveyId`, `profileId`, `finishedAt`, and the provider `payload`. For example, a multi-step survey can include `payload.data.response.answers` keyed by question ID. Deliveries are deduplicated by event ID. The provider documents a seven-second timeout and up to nine retries over roughly 43 hours; each accepted delivery must have a fresh signature. See [Outgoing Webhooks](https://developers.chameleon.io/webhooks/outgoing) and the [management API](https://developers.chameleon.io/apis/webhooks).
+
 Chameleon supports both incoming and outgoing webhooks for real-time data exchange.
 
 ### Outgoing Webhooks (Chameleon → External Service)

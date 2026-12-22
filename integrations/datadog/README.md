@@ -146,6 +146,12 @@ Submit custom metric data points to Datadog. Send one or more metric series with
 
 Trigger one or more Datadog Synthetics tests on demand. Useful for running tests as part of CI/CD or verifying service health.
 
+## Events
+
+Enable **Monitor Event Recorded** and select a monitor ID. The connection needs `monitors_read` and `events_read` on the Datadog site. It checks the [Events Explorer search API](https://docs.datadoghq.com/api/latest/events/search-events/) about every 15 minutes; it does not edit monitor recipients or confirm notification delivery.
+
+Example: `{"eventId":"AaBJ4QimAABPmEWRwc_8yAAA","monitorId":1234,"timestamp":"2026-12-21T18:00:00Z","status":"warn","transition":"renotify"}`. Retries reuse the site, monitor and event ID. No history is sent at activation; records indexed more than two minutes late may be missed.
+
 ## License
 
 This integration is licensed under the [FSL-1.1](https://github.com/metorial/metorial-platform/blob/dev/LICENSE).

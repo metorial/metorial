@@ -18,6 +18,8 @@ import {
   updateDriverParameters,
   updateDriverPositions
 } from './tools';
+import { mobileEvents, orderCompleted, orderFailed } from './triggers/mobile-events';
+
 export let provider = Slate.create({
   spec,
   tools: [
@@ -38,5 +40,6 @@ export let provider = Slate.create({
     updateCompletionDetails,
     getFileUrl
   ],
-  triggers: []
+  triggerGroups: [mobileEvents],
+  triggers: [orderCompleted, orderFailed]
 });

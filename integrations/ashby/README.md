@@ -34,6 +34,12 @@ Legacy tool keys and field types are retained. Unsupported legacy nonpersonal co
 
 [Authentication](https://developers.ashbyhq.com/docs/authentication) · [API versions](https://developers.ashbyhq.com/docs/api-versions) · [API reference](https://developers.ashbyhq.com/reference/introduction)
 
+## Events
+
+`application_created` checks for new application records every 15 minutes using an Ashby API key with **Candidates: Read**. No webhook setup is needed. The first check establishes a baseline without replaying older applications.
+
+Events include the application, candidate and job IDs, plus the creation timestamp. This reports record creation, not stage changes or a distinct candidate-submission action. See [`application.list`](https://developers.ashbyhq.com/reference/applicationlist) and the [event contract](docs/SPEC.md).
+
 ## License
 
 [FSL-1.1](https://github.com/metorial/metorial-platform/blob/dev/LICENSE)

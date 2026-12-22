@@ -4,6 +4,8 @@ import { config } from './config';
 import { provider } from './index';
 import legacy from './legacy-contract.json';
 
+const registeredTools = provider.actions.filter(action => action.type === 'tool');
+
 type Schema = {
   type?: string | string[];
   properties?: Record<string, Schema>;
@@ -28,11 +30,11 @@ function preserves(before: Schema, after: Schema) {
 }
 describeMcpCompatibleToolSchemas('Tray tool inputs', provider.actions);
 describe('Tray compatibility contracts', () => {
-  it('preserves all legacy keys with only two approved additions and no triggers', () => {
-    expect(provider.actions.map(a => a.key).sort()).toEqual(
+  it('preserves all legacy keys with only two approved additions', () => {
+    expect(registeredTools.map(a => a.key).sort()).toEqual(
       [...Object.keys(legacy), 'get_current_context', 'get_resource'].sort()
     );
-    for (const a of provider.actions) {
+    for (const a of registeredTools) {
       expect(a.type).toBe('tool');
       expect(`trayio-${a.key}`.length).toBeLessThan(60);
     }

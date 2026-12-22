@@ -66,12 +66,6 @@ export interface SharingLink {
   expirationDateTime?: string;
 }
 
-export interface DeltaResponse {
-  value: DriveItem[];
-  deltaLink?: string;
-  nextLink?: string;
-}
-
 export interface SubscriptionResponse {
   id: string;
   resource: string;
@@ -142,6 +136,36 @@ let toRelativeGraphPath = (link: string) => {
     });
   }
   return parsed.pathname.slice(GRAPH_BASE_PATH.length) + parsed.search;
+};
+
+export let validateDriveDeltaLink = (link: string, driveId: string) => {
+  let path = toRelativeGraphPath(link);
+  // Graph may percent-encode the drive ID, change its case, or use the OData key form.
+  let endpoint = (path.split('?')[0] ?? '')
+    .replace(/%21/gi, '!')
+    .replace(/^\/drives\('([^'/]+)'\)/i, '/drives/$1')
+    .toLowerCase();
+  let drivePaths = [
+    '/me/drive',
+    `/drives/${safeSegment(driveId).replace(/%21/gi, '!').toLowerCase()}`
+  ];
+  if (
+    !drivePaths.some(drive =>
+      [`${drive}/delta`, `${drive}/root/delta`].some(
+        prefix =>
+          endpoint === prefix ||
+          (endpoint.startsWith(prefix) && /^\([^/]+\)$/.test(endpoint.slice(prefix.length)))
+      )
+    )
+  ) {
+    throw createApiServiceError(
+      'The continuation does not belong to this OneDrive delta feed.',
+      {
+        reason: 'onedrive_delta_link_invalid'
+      }
+    );
+  }
+  return path;
 };
 
 export class Client {
@@ -477,32 +501,15 @@ export class Client {
 
   // --- Delta (Change Tracking) ---
 
-  async getDelta(opts: {
-    driveId?: string;
-    deltaLink?: string;
-    top?: number;
-  }): Promise<DeltaResponse> {
-    if (opts.deltaLink) {
-      let response = await this.api.get(toRelativeGraphPath(opts.deltaLink));
-      return {
-        value: response.data.value,
-        deltaLink: response.data['@odata.deltaLink'],
-        nextLink: response.data['@odata.nextLink']
-      };
-    }
-
-    let drivePart = opts.driveId ? `/drives/${safeSegment(opts.driveId)}` : '/me/drive';
-    let path = `${drivePart}/root/delta`;
-
-    let params: Record<string, string> = {};
-    if (opts.top) params.$top = String(opts.top);
-
-    let response = await this.api.get(path, { params });
-    return {
-      value: response.data.value,
-      deltaLink: response.data['@odata.deltaLink'],
-      nextLink: response.data['@odata.nextLink']
-    };
+  async getDelta(opts: { driveId: string; deltaLink?: string }): Promise<unknown> {
+    let path = opts.deltaLink
+      ? validateDriveDeltaLink(opts.deltaLink, opts.driveId)
+      : '/me/drive/root/delta';
+    let response = await this.api.get(path, {
+      headers: { deltaExcludeParent: 'true' },
+      params: opts.deltaLink ? undefined : { token: 'latest', $top: 100 }
+    });
+    return response.data;
   }
 
   // --- Subscriptions (Webhooks) ---

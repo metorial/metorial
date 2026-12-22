@@ -17,6 +17,8 @@ import {
   updateAsset,
   updateSource
 } from './tools';
+import { assetEvents, assetTriggers } from './triggers/assets';
+
 export const provider = Slate.create({
   spec,
   tools: [
@@ -36,7 +38,8 @@ export const provider = Slate.create({
     downloadAsset,
     getFileUrl
   ],
-  triggers: [],
+  triggerGroups: [assetEvents],
+  triggers: assetTriggers,
   health: {
     publicCheck: createPublicHealthCheck({
       probes: [

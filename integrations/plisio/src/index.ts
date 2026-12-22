@@ -14,6 +14,8 @@ import {
   listOperations,
   withdraw
 } from './tools';
+import { paymentEvents, paymentStatusUpdated } from './triggers';
+
 export let provider = Slate.create({
   spec,
   tools: [
@@ -30,5 +32,6 @@ export let provider = Slate.create({
     getInvoice,
     listDeposits
   ],
-  triggers: []
+  triggerGroups: [paymentEvents],
+  triggers: [paymentStatusUpdated]
 });

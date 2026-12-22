@@ -14,7 +14,7 @@ Create an API key in **Settings → API Keys**. Every request to `https://app.pa
 - Validation: list/read app configurations, paginate scan history, and create scans.
 - Statistics: usage timelines and raw daily active/inactive history.
 
-The integration registers 22 tools and no triggers. It preserves provider records for pass/template details, personalization fields, statistics, and process errors. `list_passes` returns `nextPageUrl` for both V1 and V3 pagination; pass queries use URL-safe Base64 encoding. Scan listings expose `nextStart` and `totalCount`.
+The integration registers 22 tools and pass event triggers. It preserves provider records for pass/template details, personalization fields, statistics, and process errors. `list_passes` returns `nextPageUrl` for both V1 and V3 pagination; pass queries use URL-safe Base64 encoding. Scan listings expose `nextStart` and `totalCount`.
 
 Existing pass URI fields remain available. When Passcreator returns an `iPhoneUri`, creating or retrieving a pass also provides a downloadable `.pkpass` file. Google Wallet links open the provider save flow.
 
@@ -34,4 +34,8 @@ Template creation retains the existing typed input contract. Field definitions d
 
 ## Boundaries
 
-The published API reference has no current-user/account identity endpoint. Identity discovery is therefore unavailable. Webhooks, pull-mode webhook payloads, account administration, and specialized boarding-pass/NFC functionality are not exposed as new tools. No provider calls, live E2E suites, or tool-use evals were performed for this refresh.
+The published API reference has no current-user/account identity endpoint. Identity discovery is therefore unavailable. Pull-mode webhook payloads, account administration, and specialized boarding-pass/NFC functionality are not exposed as new tools. No provider calls, live E2E suites, or tool-use evals were performed for this refresh.
+
+## Events
+
+Triggers for pass created, pass voided, pass added to wallet, pass removed from wallet and pass scanned. Signed webhooks are subscribed and removed automatically for all templates. Passcreator does not include the event name in the signed data.

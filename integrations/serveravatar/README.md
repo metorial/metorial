@@ -6,6 +6,8 @@ Use `list_organizations` to discover an organization ID, then pass it to an orga
 
 Application creation accepts framework-specific options in `frameworkSettings`. Explicit application, domain, and system-user inputs take precedence. For a new system user, supply a username and password; for an existing one, supply its ID. Cron creation accepts a predefined schedule or a five-field `customScheduling` expression.
 
+Enable **Server Health Changed** to compare [reported server health](https://serveravatar.com/api-docs/endpoint/server/) every 15 minutes. It watches the default organization if set, or discovers all organizations visible to the API key. See the [event contract and limits](docs/SPEC.md#events).
+
 ## License
 
 This integration is licensed under the [FSL-1.1](https://github.com/metorial/metorial-platform/blob/dev/LICENSE).

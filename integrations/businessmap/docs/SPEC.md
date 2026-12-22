@@ -73,25 +73,39 @@ Users can create flexible if-this-then-that policies that assign triggers to aut
 
 ## Events
 
-Kanbanize supports **webhooks** that are configured per individual board.
+Enable `board_events` using a Businessmap API key with permission to manage
+webhooks. Active Kanban boards are discovered automatically (up to 1,000 per
+discovery scan); archived boards and AI Canvases are excluded. There is no
+manual URL setup. The [API lifecycle](https://demo.kanbanize.com/openapi/json)
+uses `/boards`, `/webhooks`, and `/webhooks/{webhook_id}`.
 
-Board Webhooks have to be configured per individual board. The secret key for the webhooks is passed as the `x-kanbanize-secret` header value in the POST request. Each webhook receives a minimal payload containing key identifiers (company, event type, board_id, card_id, user_id, etc.) to trigger further processing.
+The [provider delivery contract](https://knowledgebase.businessmap.io/hc/en-us/articles/360015393251-Businessmap-Webhooks)
+sends a POST with a per-hook `x-kanbanize-secret` and the board ID. It does not
+document a signed timestamp or delivery ID. The integration assigns a unique
+ID per accepted request; repeated identical requests cannot be deduplicated.
+For example, `card.created` returns
+`{"boardId":1,"cardId":2,"userId":3,"company":"MyCompany"}`.
 
 ### Card Events
 
-Supported events include: "Card created", "Card details changed", "Card deleted", "Card moved", and "Card archived". Payloads include `board_id`, `card_id`, and `user_id`.
+`card_changed` covers creation, details changes, blocking and unblocking,
+linking and unlinking, discarding and restoring, deletion, movement, archiving,
+and unarchiving. Output includes `boardId`, `cardId`, and `userId`.
 
 ### Subtask Events
 
-Supported events include: "Subtask created", "Subtask updated", and "Subtask deleted". Payloads include `board_id`, `card_id`, `user_id`, and `subtask_id`.
+`subtask_changed` covers subtask creation, update, and deletion. Output also
+includes `subtaskId`.
 
 ### Comment Events
 
-Supported events include: "Comment created", "Comment updated", and "Comment deleted". Payloads include `board_id`, `card_id`, `user_id`, and `comment_id`.
+`comment_changed` covers comment creation, update, and deletion. Output also
+includes `commentId`.
 
 ### Board Events
 
-Supported events include: "Board renamed", "Board archived", "Board unarchived", "Board deleted", and "Board structure changed". Payloads include `board_id` and `user_id`.
+`board_changed` covers renaming, archiving, unarchiving, deletion, and structure
+changes. Output includes `boardId` and `userId`.
 
 Additionally, Kanbanize offers a more in-depth mechanism using Business Rules to invoke an external web-service, where you can build detailed filter/scenario conditions for when the webhook should be triggered — for example, when a card moves to a specific column and matches certain criteria.
 

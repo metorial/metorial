@@ -43,6 +43,18 @@ walking cursor pages; file ordering follows creation time.
 `download_file` retains its existing text output and is deprecated in favor of
 the original-file download. Delete operations confirm the provider response.
 
+## Events
+
+Enable the desired `file_activity` callbacks on a Writer connection whose API key allows **Knowledge graphs and files**. No separate subscription setup is needed. The callbacks read the files visible to that key:
+
+- `file_uploaded`: a newly uploaded file, regardless of its initial processing status.
+- `file_processing_completed`: file processing reached `completed`.
+- `file_processing_failed`: file processing reached `failed`.
+
+Output includes `fileId`, `name`, `createdAt`, `graphIds`, and `status`. Example: `{"fileId":"4bbe6207-737e-486f-a287-c5e95536984a","name":"image.jpg","createdAt":"2026-12-21T18:00:00Z","graphIds":[],"status":"completed"}`. Upload IDs use `file.uploaded:<fileId>`; processing IDs also include the observed status revision, such as `file.processing_completed:<fileId>:2`. A retry can produce another processing event if a status transition was observed.
+
+The first scan establishes a baseline without publishing existing files. Every 15 minutes, a later scan compares files created in the preceding 24 hours, with at most 20 pages of 100. Incomplete scans do not replace the baseline. Older uploads, files deleted before polling, and statuses that change and revert between polls are not observed. Outages can therefore miss events even though Writer retains the files.
+
 ## No-code agents
 
 List deployed agents with cursor pagination, retrieve their input definitions,
@@ -53,7 +65,9 @@ endpoint does not support chat agents. File inputs use an uploaded file ID.
 
 Standalone PDF parsing, asynchronous agent jobs, graph web connectors, and other
 built-in chat tool types are not exposed. There is no suitable current identity
-endpoint in the v1 API reference. No triggers are registered.
+endpoint in the v1 API reference. No asynchronous agent callbacks are registered:
+the legacy Applications API sunsets on January 1, 2027, and its successor's
+Playbook runs use the separately authorized WRITER MCP server.
 
 ## Official references
 

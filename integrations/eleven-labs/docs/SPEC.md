@@ -97,6 +97,20 @@ Retrieve subscription details, usage statistics, and manage user/workspace setti
 
 ## Events
 
+Enable `voice_library_events` / `voice_library_removal` with a workspace
+administrator API key authorized to read the workspace identity and manage
+webhooks. It registers a dedicated webhook for `voice_library_removal_notice`
+without changing any agent settings. It accepts `voice_removal_notice`,
+`voice_removal_notice_withdrawn`, and `voice_removed` for shared voices added
+to the connected workspace. The event ID combines workspace ID, voice ID,
+event type, and provider event timestamp. No second event is sent when a
+notice period expires, and provider webhook retries are not documented for
+voice-removal notifications.
+
+Example: `{"workspaceId":"0987654321","voiceId":"21m00Tcm4TlvDq8ikWAM","event":"voice_removed","eventTimestamp":1739537297,"suggestedVoices":[]}`.
+See [Voice removal webhooks](https://elevenlabs.io/docs/eleven-api/resources/webhooks#voice-removal-webhooks)
+and [Update Workspace Webhook](https://elevenlabs.io/docs/api-reference/webhooks/update).
+
 ElevenLabs supports webhooks for event notifications. Certain events within ElevenLabs can be configured to trigger webhooks, allowing external applications and systems to receive and process these events as they occur. For users within Workspaces, only the workspace admins can configure the webhooks for the workspace. Webhooks are authenticated via HMAC signatures using the `ElevenLabs-Signature` header.
 
 ### Post-Call Transcription

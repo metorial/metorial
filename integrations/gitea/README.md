@@ -6,6 +6,14 @@ Connect with a personal access token or an OAuth2 application registered on your
 
 Use `get_current_user` to identify your account and `search_repos` to discover repository names. Use `download_file` for repository file downloads; the legacy `get_file_content` tool remains available for existing workflows.
 
+## Events
+
+Enable `push`, `issues`, or `pull_request` for repositories you administer.
+Webhooks are created automatically with repository write access. The Gitea
+instance must allow HTTPS webhook delivery to the callback endpoint. See the
+[event setup and output](docs/SPEC.md#repository-events) and
+[Gitea webhook reference](https://docs.gitea.com/usage/repository/webhooks/).
+
 ## License
 
 This integration is licensed under the [FSL-1.1](https://github.com/metorial/metorial-platform/blob/dev/LICENSE).

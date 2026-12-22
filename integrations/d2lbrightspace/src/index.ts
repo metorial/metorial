@@ -56,6 +56,8 @@ import {
   updateCourse,
   updateUser
 } from './tools';
+import { gradeEvents, gradeValueChanged } from './triggers/grade-events';
+
 export let provider = Slate.create({
   spec,
   tools: [
@@ -114,5 +116,6 @@ export let provider = Slate.create({
     listOrgUnits,
     listRoles
   ],
-  triggers: []
+  triggerGroups: [gradeEvents],
+  triggers: [gradeValueChanged]
 });

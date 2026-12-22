@@ -32,6 +32,7 @@ import {
   requestFeatureImpact,
   startAutopilot
 } from './tools';
+import { batchPredictionEvents, batchPredictionFinished } from './triggers';
 export let provider = Slate.create({
   spec,
   tools: [
@@ -66,5 +67,6 @@ export let provider = Slate.create({
     listModelPackages,
     registerModel
   ],
-  triggers: []
+  triggerGroups: [batchPredictionEvents],
+  triggers: [batchPredictionFinished]
 });

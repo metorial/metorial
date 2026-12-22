@@ -23,6 +23,7 @@ import {
   updatePostTool,
   voteFeatureRequestTool
 } from './tools';
+import { beamerEvents, commentAdded, npsResponseSubmitted, postPublished } from './triggers';
 export let provider = Slate.create({
   spec,
   tools: [
@@ -48,5 +49,6 @@ export let provider = Slate.create({
     checkNpsTool,
     listNpsResponsesTool
   ],
-  triggers: []
+  triggerGroups: [beamerEvents],
+  triggers: [postPublished, commentAdded, npsResponseSubmitted]
 });

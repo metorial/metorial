@@ -33,6 +33,29 @@ List tools retrieve one page per invocation. Existing list tools accept page siz
 
 The existing custom-attribute inputs accept string values. The API also documents array-valued customer attributes, which are not yet exposed by these inputs.
 
+## Events
+
+Enable the `responses` group with an [API key](https://help.simplesat.io/en/articles/4020334-api-keys)
+that has **Responses Read**. `response_received` observes new responses;
+`response_updated` observes later revisions. Simplesat Tools has
+[admin-managed webhook integrations](https://help.simplesat.io/en/articles/3457141-api-webhooks),
+but adds no signature or authentication header. No webhook setup is needed
+for these triggers: they use `POST responses/search/` with separate created and
+modified date windows.
+
+Polling runs every 15 minutes with a five-minute read lag and a durable
+checkpoint. Each run can make up to six 100-row requests. Time windows
+are split until both the created and modified searches fit on one page each;
+no numbered offset is saved. More than 100 results in either search for a
+single millisecond block the checkpoint at that timestamp. Polling does not
+replay responses predating activation, individually report every edit between
+polls, or report deletions. The workspace shares a limit
+of 120 API calls per minute across keys. The response ID identifies a new
+submission; updates use response ID and the provider's modification time.
+Output contains `responseId`, `surveyId`, `surveyName`, `created`, `modified`,
+and `answers`. For example:
+`{"responseId":42,"surveyId":7,"surveyName":"Support","created":"2026-12-21T18:00:00Z","modified":"2026-12-21T18:10:00Z","answers":[]}`.
+
 ## API reference
 
 - [API overview and authentication](https://developer.simplesat.io/api)

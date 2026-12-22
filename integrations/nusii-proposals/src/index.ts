@@ -28,6 +28,7 @@ import {
   updateProposal,
   updateSection
 } from './tools';
+import { proposalEvents, proposalTriggers } from './triggers/proposals';
 export let provider = Slate.create({
   spec,
   tools: [
@@ -58,5 +59,6 @@ export let provider = Slate.create({
     listActivities,
     getAccount
   ],
-  triggers: []
+  triggerGroups: [proposalEvents],
+  triggers: proposalTriggers
 });

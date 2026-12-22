@@ -189,6 +189,54 @@ export class TablesClient {
     );
   }
 
+  async getRefreshMetadata(kind: 'table' | 'time_series', code: string) {
+    let path = encodeTablePath(code);
+    let response = await this.http.get(
+      `/${kind === 'table' ? 'datatables' : 'datasets'}/${path}/metadata.json`,
+      { params: { api_key: this.apiKey } }
+    );
+    if (kind === 'table') {
+      let { datatable } = parseResponse(
+        z.object({
+          datatable: z.object({
+            vendor_code: z.string(),
+            datatable_code: z.string(),
+            name: z.string(),
+            status: z.object({ refreshed_at: z.string().nullable() })
+          })
+        }),
+        response.data,
+        'table refresh metadata'
+      );
+      return {
+        code: `${datatable.vendor_code}/${datatable.datatable_code}`,
+        name: datatable.name,
+        refreshedAt: datatable.status.refreshed_at,
+        newestAvailableDate: null
+      };
+    }
+
+    let { dataset } = parseResponse(
+      z.object({
+        dataset: z.object({
+          database_code: z.string(),
+          dataset_code: z.string(),
+          name: z.string(),
+          refreshed_at: z.string().nullable(),
+          newest_available_date: z.string().nullable()
+        })
+      }),
+      response.data,
+      'time-series refresh metadata'
+    );
+    return {
+      code: `${dataset.database_code}/${dataset.dataset_code}`,
+      name: dataset.name,
+      refreshedAt: dataset.refreshed_at,
+      newestAvailableDate: dataset.newest_available_date
+    };
+  }
+
   async getTimeSeriesData(params: TimeSeriesParams) {
     validateDates(params);
     validateInteger(params.limit, 'limit');

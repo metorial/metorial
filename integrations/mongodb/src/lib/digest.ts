@@ -14,10 +14,13 @@ let md5 = (input: string) => createHash('md5').update(input, 'utf8').digest('hex
 let quote = (value: string) => value.replace(/\\/g, '\\\\').replace(/"/g, '\\"');
 
 let chooseQop = (qop?: string) => {
-  if (!qop) return undefined;
+  if (qop === undefined) return undefined;
 
   let options = qop.split(',').map(option => option.trim().toLowerCase());
-  return options.includes('auth') ? 'auth' : undefined;
+  if (!options.includes('auth')) {
+    throw mongodbServiceError('Unsupported digest quality of protection.');
+  }
+  return 'auth';
 };
 
 export let parseDigestChallenge = (header: string): DigestChallenge | undefined => {

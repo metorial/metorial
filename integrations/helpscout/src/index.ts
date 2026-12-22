@@ -23,6 +23,7 @@ import {
   updateConversation,
   updateCustomer
 } from './tools';
+import { conversationCreated, conversationEvents } from './triggers/conversations';
 export let provider = Slate.create({
   spec,
   tools: [
@@ -48,7 +49,8 @@ export let provider = Slate.create({
     listSatisfactionRatings,
     manageDocs
   ],
-  triggers: [],
+  triggerGroups: [conversationEvents],
+  triggers: [conversationCreated],
   health: {
     publicCheck: createPublicHealthCheck({
       probes: [

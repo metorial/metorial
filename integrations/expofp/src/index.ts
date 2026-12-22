@@ -30,6 +30,15 @@ import {
   upsertSessions,
   upsertSessionTracks
 } from './tools';
+import {
+  boothAssigned,
+  boothOnHold,
+  boothReserved,
+  boothUnassigned,
+  events,
+  exhibitorDeleted,
+  exhibitorUpserted
+} from './triggers/events';
 
 let jsonTools = [
   listEvents,
@@ -79,5 +88,13 @@ export let provider = Slate.create({
       tools: offlineTools
     })
   ],
-  triggers: []
+  triggerGroups: [events],
+  triggers: [
+    boothReserved,
+    boothAssigned,
+    boothUnassigned,
+    boothOnHold,
+    exhibitorUpserted,
+    exhibitorDeleted
+  ]
 });

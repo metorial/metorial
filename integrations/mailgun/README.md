@@ -2,6 +2,12 @@
 
 Send, receive, and track transactional and marketing emails via Mailgun. Send test-mode or production messages with templates, tags, tracking options, and file attachments. Manage sending domains, tracking settings, inbound routes, suppressions, allowlists, mailing lists, reusable templates, current logs and metrics, legacy events and stats, stored messages, validation, and domain webhook notifications.
 
+## Events
+
+Enable **Mailgun Message Delivered** or **Mailgun Delivery Failed**, select a sending domain in the connection's region, and use an account API key with domain and Logs access. Polling observes new events every 15 minutes; the first check starts tracking without replaying older logs.
+
+Events include the Mailgun event ID, region, domain, timestamp and available message details. Retries reuse a region, domain ID, UTC day and event ID key. See the [Logs API](https://documentation.mailgun.com/docs/mailgun/api-reference/send/mailgun/logs/post-v1-analytics-logs) and the [output and polling limitations](docs/SPEC.md#delivery-log-events).
+
 ## Tools
 
 ### Get Events

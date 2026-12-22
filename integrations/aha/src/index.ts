@@ -19,6 +19,13 @@ import {
   manageTodo,
   whoAmI
 } from './tools';
+import {
+  recordAudits,
+  recordCreated,
+  recordDeleted,
+  recordUpdated
+} from './triggers/record-audits';
+
 export let provider = Slate.create({
   spec,
   tools: [
@@ -40,5 +47,6 @@ export let provider = Slate.create({
     manageTodo,
     listUsers
   ],
-  triggers: []
+  triggerGroups: [recordAudits],
+  triggers: [recordCreated, recordUpdated, recordDeleted]
 });

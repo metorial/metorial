@@ -18,6 +18,7 @@ import {
   sendLinkedInMessage,
   updateLeadCampaignStatus
 } from './tools';
+import { leadMessageReceived, leadMessages } from './triggers/lead-messages';
 export let provider = Slate.create({
   spec,
   tools: [
@@ -38,5 +39,6 @@ export let provider = Slate.create({
     listInboxWebhooks,
     deleteInboxWebhook
   ],
-  triggers: []
+  triggerGroups: [leadMessages],
+  triggers: [leadMessageReceived]
 });

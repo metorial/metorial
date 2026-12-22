@@ -6,6 +6,10 @@ Create an API key as an account administrator at [HigherGov API management](http
 
 This integration provides read-only data tools. See [the supported capabilities](docs/SPEC.md) and [HigherGov's API guide](https://docs.highergov.com/import-and-export/highergov-api).
 
+## Triggers
+
+**New Opportunity** reports opportunities newly added to HigherGov that match a saved search. Provide the saved search ID. Results arrive up to about a day and a half after capture and count against the monthly API record quota.
+
 ## License
 
 This integration is licensed under the [FSL-1.1](https://github.com/metorial/metorial-platform/blob/dev/LICENSE).

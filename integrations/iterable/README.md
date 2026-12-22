@@ -2,6 +2,14 @@
 
 Manage cross-channel marketing automation across email, push notifications, SMS, in-app messages, web push, and WhatsApp. Create, update, and delete user profiles, track custom and commerce events, and manage subscription preferences. Create and manage campaigns (blast or triggered) and message templates with Handlebars personalization. Organize users into lists for audience targeting. Send transactional messages to individual users via API-triggered campaigns with dynamic data fields. Create and manage catalogs of items for template personalization. Create, update, and delete reusable content snippets for embedding in templates. Export user data, event data, and campaign metrics as CSV. Manage messaging channels and message types.
 
+## Trigger: Email Sent or Bounced
+
+Save a disabled [Iterable system webhook](https://support.iterable.com/hc/en-us/articles/208013936-System-Webhooks)
+for email sends and bounces before linking the callback connection. Use a
+server-side key for the same project that can list system webhooks.
+If you linked too early, unlink and relink after saving the webhook and finishing setup.
+The receiver must respond within two seconds. See the [setup order and example](docs/SPEC.md#system-email-trigger).
+
 ## Tools
 
 ### Delete User

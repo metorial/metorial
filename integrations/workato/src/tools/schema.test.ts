@@ -47,9 +47,4 @@ describe('Workato retained contracts', () => {
     expect(schema?.safeParse({ name: 'archive', folderId: 1 }).success).toBe(true);
     expect(schema?.safeParse({ action: 'status', packageId: '1' }).success).toBe(true);
   });
-  it('does not register legacy or replacement triggers', () => {
-    expect(
-      provider.actions.filter(action => String(action.type).includes('trigger'))
-    ).toHaveLength(0);
-  });
 });

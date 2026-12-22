@@ -346,4 +346,16 @@ export class DialpadClient {
     models.company(row);
     return row;
   }
+  callWebhookList(kind: 'webhooks' | 'subscriptions/call', cursor?: string) {
+    return this.request('GET', `/${kind}`, undefined, { cursor });
+  }
+  createCallWebhook(hook_url: string, secret: string) {
+    return this.request('POST', '/webhooks', { hook_url, secret });
+  }
+  createCallSubscription(endpoint_id: number, call_states: readonly string[]) {
+    return this.request('POST', '/subscriptions/call', { endpoint_id, call_states });
+  }
+  deleteCallWebhook(kind: 'webhooks' | 'subscriptions/call', id: string) {
+    return this.request('DELETE', `/${kind}/${nativeId(id, 'subscription or webhook ID')}`);
+  }
 }

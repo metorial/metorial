@@ -18,6 +18,7 @@ import {
   manageWorkflowState,
   triggerWorkflow
 } from './tools';
+import { workflowEvents, workflowTriggers } from './triggers';
 export let provider = Slate.create({
   spec,
   tools: [
@@ -38,7 +39,8 @@ export let provider = Slate.create({
     manageRunners,
     managePermissions
   ],
-  triggers: [],
+  triggerGroups: [workflowEvents],
+  triggers: workflowTriggers,
   health: {
     publicCheck: createPublicHealthCheck({
       probes: [

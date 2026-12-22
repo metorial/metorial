@@ -18,6 +18,7 @@ import {
   updateSubscriptions,
   upsertUser
 } from './tools';
+import { emailActivity, systemEmailEvents } from './triggers/email-events';
 export let provider = Slate.create({
   spec,
   tools: [
@@ -38,7 +39,8 @@ export let provider = Slate.create({
     exportData,
     listJourneys
   ],
-  triggers: [],
+  triggerGroups: [systemEmailEvents],
+  triggers: [emailActivity],
   health: {
     publicCheck: createPublicHealthCheck({
       probes: [

@@ -70,27 +70,4 @@ Use the read-only `list_clients` tool to discover account IDs for agency configu
 
 ## Events
 
-Callingly supports outbound webhooks that can be managed via the API. Webhooks fire HTTP POST requests to a specified target URL when events occur.
-
-### Call Completed
-
-Fires when a call has been completed. Can be filtered by:
-
-- **Call direction**: inbound or outbound.
-- **Call status**: completed, missed, or offline.
-- **Lead status**: contacted, missed, removed, or voicemail.
-- **Team ID** (for outbound calls) or **Number ID** (for inbound calls).
-
-### Lead Created
-
-Fires when a new lead is created. Can be filtered by:
-
-- **Field**: only trigger when a specific lead field is present (lead_owner, result, stage, status, or tags).
-- **Filter**: only trigger when the specified field matches a given value.
-
-### Lead Updated
-
-Fires when a lead is updated. Can be filtered by:
-
-- **Field**: only trigger when a specific lead field has changed (lead_owner, result, stage, status, or tags).
-- **Filter**: only trigger when the changed field matches a given value.
+The Lead Created, Lead Updated, Call Completed and Text Message Received triggers use signed Callingly API v2 webhooks that are created and removed automatically with the connected API key. Events cover the leads that the key's user can see. Triggers are not available while a client account ID is configured.

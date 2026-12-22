@@ -3,10 +3,12 @@ import { describe, expect, it } from 'vitest';
 import { z } from 'zod';
 import { provider } from './index';
 
+const registeredTools = provider.actions.filter(action => action.type === 'tool');
+
 describeMcpCompatibleToolSchemas('Rollbar tool input schemas', provider.actions);
 describe('Rollbar retained schemas', () => {
   it('retains all original tool keys', () => {
-    const keys = provider.actions.map(action => action.key);
+    const keys = registeredTools.map(action => action.key);
     for (const key of [
       'list_items',
       'get_item',
@@ -31,7 +33,7 @@ describe('Rollbar retained schemas', () => {
       expect(keys).toContain(key);
   });
   it('retains number schemas and the legacy archived enum', () => {
-    for (const action of provider.actions) {
+    for (const action of registeredTools) {
       if (action.type !== 'tool') continue;
       const input = z.toJSONSchema(action.inputSchema);
       for (const [key, field] of Object.entries(input.properties ?? {})) {

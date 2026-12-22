@@ -129,6 +129,8 @@ Retrieve usage data, cost attribution, billing information, and cloud cost manag
 
 ## Events
 
+**Monitor Event Recorded** reads the [Events Explorer search API](https://docs.datadoghq.com/api/latest/events/search-events/) for the monitor ID selected when enabling events. Both API/application-key and OAuth connections require `monitors_read` and `events_read`. Example output: `{"eventId":"AaBJ4QimAABPmEWRwc_8yAAA","monitorId":1234,"timestamp":"2026-12-21T18:00:00Z","status":"warn","transition":"renotify"}`. Site, monitor and provider event ID identify retries. This is a record, not proof of notification delivery. Polling begins at activation, runs about every 15 minutes, and resumes incomplete windows; records indexed more than two minutes late may be missed. Recovery is limited by the [provider's event retention](https://docs.datadoghq.com/data_security/data_retention_periods/).
+
 Datadog supports outbound webhooks that can be triggered from monitors and other alerting mechanisms to notify external services.
 
 ### Monitor Alert Webhooks

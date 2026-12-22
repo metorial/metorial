@@ -340,6 +340,22 @@ export class Client {
     return response.data;
   }
 
+  async listWebhooks(id?: string) {
+    let response = await this.http.get('/Webhook', {
+      params: {
+        searchParams: JSON.stringify({
+          maxSize: 1,
+          ...(id ? { where: [{ type: 'equals', attribute: 'id', value: id }] } : {})
+        })
+      }
+    });
+    const data = response.data;
+    if (!Array.isArray(data?.list) || !Number.isInteger(data.total)) {
+      throw createApiServiceError('EspoCRM did not return a valid webhook list.');
+    }
+    return { list: data.list as unknown[], total: data.total as number };
+  }
+
   async deleteWebhook(webhookId: string): Promise<void> {
     await this.http.delete(`/Webhook/${safeSegment(webhookId)}`);
   }

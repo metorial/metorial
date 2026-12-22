@@ -12,6 +12,8 @@ import {
   searchHashtagsTool,
   sendMessageTool
 } from './tools';
+import { mediaEvents, newMedia } from './triggers/media';
+
 export let provider = Slate.create({
   spec,
   tools: [
@@ -26,7 +28,8 @@ export let provider = Slate.create({
     getStoriesTool,
     getPublishingLimitTool
   ],
-  triggers: [],
+  triggerGroups: [mediaEvents],
+  triggers: [newMedia],
   health: {
     publicCheck: createPublicHealthCheck({
       probes: [

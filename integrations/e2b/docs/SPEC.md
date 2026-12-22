@@ -19,13 +19,29 @@ Sandbox creation defaults to the `base` template. Pass environment variables, me
 
 Snapshots return `snapshotId` and `names`, including template tags. Supply `snapshotId` as `create_sandbox.templateId` to start another sandbox from the snapshot. The source sandbox ID is returned for creation and for a source-sandbox-filtered list. The API does not return snapshot creation timestamps or a separate template ID; legacy `createdAt` and `templateId` output fields remain empty for compatibility. Filter snapshot lists by `sandboxId` or `name`. The unsupported legacy source `templateId` filter returns a clear validation error.
 
-Webhooks subscribe to `sandbox.lifecycle.created`, `.updated`, `.killed`, `.paused`, `.resumed`, and `.checkpointed`. Use a receiver you control and supply a signing secret to verify requests. If omitted, a secret is securely generated but is not returned. The integration manages provider webhook configurations; it does not expose event triggers. Webhook updates require at least one changed field.
+For user-managed webhooks, use a receiver you control and supply a signing secret to verify requests. If omitted, a secret is securely generated but is not returned. Webhook updates require at least one changed field.
 
 Direct code execution, shell commands, filesystem transfer, desktop control, and template building are separate SDK workflows and are not exposed by this integration.
+
+## Triggers
+
+The `sandbox_lifecycle` group automatically creates a signed webhook scoped to the project of the connection's API key. No separate project ID or webhook setup is required. Removing the last trigger using the registration removes its webhook.
+
+| Trigger | E2B event |
+| --- | --- |
+| `sandbox_created` | `sandbox.lifecycle.created` |
+| `sandbox_updated` | `sandbox.lifecycle.updated` |
+| `sandbox_killed` | `sandbox.lifecycle.killed` |
+| `sandbox_paused` | `sandbox.lifecycle.paused` |
+| `sandbox_resumed` | `sandbox.lifecycle.resumed` |
+| `sandbox_checkpointed` | `sandbox.lifecycle.checkpointed` |
+
+Example termination output: `{"sandboxId":"sandbox-id","executionId":"execution-id","templateId":"template-id","buildId":"build-id","projectId":"project-id","timestamp":"2025-08-06T20:59:24Z","eventData":{"kill_reason":"request"}}`. Other events preserve their own event details under `eventData`. E2B attempts delivery up to three times. Retries reuse the event ID but not the delivery-attempt ID; the event ID is used for callback identity and 24-hour deduplication. The group does not backfill older events.
 
 ## Official references
 
 - [API specification](https://github.com/e2b-dev/infra/blob/main/spec/openapi.yml)
 - [Sandbox SDK](https://e2b.dev/docs/sdk-reference/js-sdk/v2.6.2/sandbox)
 - [Lifecycle webhooks](https://e2b.dev/docs/sandbox/lifecycle-events-webhooks)
-- [Lifecycle events API](https://e2b.dev/docs/sandbox/lifecycle-events)
+- [Lifecycle events API](https://docs.e2b.dev/sandbox/lifecycle-events-api)
+- [Project API keys](https://docs.e2b.dev/projects)

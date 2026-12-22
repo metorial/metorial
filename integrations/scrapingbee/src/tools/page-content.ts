@@ -48,4 +48,5 @@ export let pageContent = SlateTool.create(spec, {
       output: { url: ctx.input.url, format: ctx.input.format, content },
       message: `Retrieved ${ctx.input.format} content from **${ctx.input.url}**.`
     };
-  });
+  })
+  .build();

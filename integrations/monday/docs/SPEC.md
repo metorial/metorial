@@ -78,6 +78,29 @@ monday.com verifies webhook URLs during creation by sending a JSON challenge to 
 - List users, teams, tags, and board activity logs.
 - Send notifications to users.
 
+## Board activity events
+
+Select one accessible board when enabling `board_item_created` (`create_pulse`,
+including subitems) or `board_column_value_changed` (`update_column_value`).
+Use List Boards to look up IDs. OAuth requires existing `account:read` and
+`boards:read` grants; a personal token also works when it can read the board.
+
+The [board activity log](https://developer.monday.com/api-reference/reference/activity-logs)
+is polled every 15 minutes. Its first checkpoint starts at activation without
+backfill. The account, board, and provider log ID form the event and deduplication
+ID. The output includes `occurredAt` (UTC), `userId`, and `actorAccountId`
+where reported, and preserves the provider's JSON text in `data`. For example:
+`{"activityId":"824","event":"create_pulse","boardId":"1234567890","accountId":"531","entity":"pulse","occurredAt":"2026-06-01T10:00:01.000Z","userId":"91","actorAccountId":"531","data":"{}"}`.
+
+Reads lag by at least two minutes to allow indexing. High-volume ranges are
+split. If the poll uses its request budget before completing a read, it saves
+a narrower range for the next poll without moving the checkpoint. A range
+still full at millisecond resolution reports an error without advancing.
+Logs delayed beyond the indexing allowance may be missed. On outages
+exceeding the 90-day history window, re-enable to
+start from the current time. Automatic registration is not used because
+[monday.com requires a synchronous URL challenge](https://developer.monday.com/api-reference/reference/webhooks).
+
 ## Non-Implemented Surfaces
 
 This package does not currently expose Workdocs, dashboards, widgets, forms, asset upload/download, automations, validations, or the `2026-07` release-candidate search API. File-producing tools are not present in this integration.

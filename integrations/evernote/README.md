@@ -60,6 +60,17 @@ Update an existing note's title, content, tags, notebook assignment, or attribut
 
 Update an existing notebook's name or stack assignment. Provide the notebook GUID and the fields to change.
 
+## Events
+
+Enable **Note Changed** with a valid Evernote access token and its personal
+NoteStore URL. Evernote restricts availability of new developer tokens.
+Checks run every 15 minutes after the first check establishes a baseline.
+
+Example: `{"noteId":"f041a490-2f8d-4c33-9022-59e371fb4c53","notebookId":"bfa00c27-77d4-45ef-be98-d3b96ba7dc33","updateSequenceNumber":43,"updatedAtMs":1767261600000,"title":"Project notes","active":true}`.
+The same account, note and update sequence identify a repeat. The feed
+can coalesce edits and does not report permanent deletions or linked and
+Business notebooks. See [Evernote NoteStore](https://dev.evernote.com/doc/reference/NoteStore.html#Fn_NoteStore_getFilteredSyncChunk).
+
 ## License
 
 This integration is licensed under the [FSL-1.1](https://github.com/metorial/metorial-platform/blob/dev/LICENSE).

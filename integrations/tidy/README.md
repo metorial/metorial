@@ -8,6 +8,10 @@ check available service times and prices with `check_booking_availability` befor
 booking. Job time inputs use the local date and time at the property on a
 30-minute interval.
 
+## Triggers
+
+The **Job Status Changed** trigger checks jobs every 15 minutes and reports new jobs and status changes. Jobs present when the trigger was enabled are not reported until their status changes, and intermediate statuses between two checks are not seen. Very long job lists are read over several checks.
+
 ## License
 
 This integration is licensed under the [FSL-1.1](https://github.com/metorial/metorial-platform/blob/dev/LICENSE).

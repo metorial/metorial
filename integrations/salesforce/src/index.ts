@@ -16,6 +16,7 @@ import {
   updateRecord,
   upsertRecord
 } from './tools';
+import { salesforceRecordChanged, salesforceRecordChanges } from './triggers/record-changes';
 export let provider = Slate.create({
   spec,
   tools: [
@@ -34,7 +35,8 @@ export let provider = Slate.create({
     getUserInfo,
     manageChatter
   ],
-  triggers: [],
+  triggerGroups: [salesforceRecordChanges],
+  triggers: [salesforceRecordChanged],
   health: {
     publicCheck: createPublicHealthCheck({
       probes: [

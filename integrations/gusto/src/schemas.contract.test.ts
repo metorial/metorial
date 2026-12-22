@@ -4,6 +4,8 @@ import { z } from 'zod';
 import { provider } from './index';
 import { legacyInputs } from './legacy-inputs.contract';
 
+const registeredTools = provider.actions.filter(action => action.type === 'tool');
+
 describeMcpCompatibleToolSchemas('Gusto tool inputs', provider.actions);
 
 describe('Gusto legacy schema compatibility', () => {
@@ -31,12 +33,10 @@ describe('Gusto legacy schema compatibility', () => {
       }
     });
   }
-  it('registers exactly the approved 20 public tools and no legacy triggers', () => {
-    expect(provider.actions.map(action => action.key).sort()).toEqual(
+  it('registers exactly the approved 20 public tools', () => {
+    expect(registeredTools.map(action => action.key).sort()).toEqual(
       [...Object.keys(legacyInputs), 'get_current_context'].sort()
     );
     expect(provider.actions.every(action => `gusto-${action.key}`.length < 60)).toBe(true);
-    expect(provider.triggerGroups).toEqual([]);
-    expect(provider.actions.every(action => action.type === 'tool')).toBe(true);
   });
 });

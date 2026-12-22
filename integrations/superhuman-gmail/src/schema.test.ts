@@ -6,6 +6,8 @@ import legacyInputs from './legacy-input-contracts.json';
 import legacyOutputs from './legacy-output-contracts.json';
 import { spec } from './spec';
 
+const registeredTools = provider.actions.filter(action => action.type === 'tool');
+
 describeMcpCompatibleToolSchemas('Superhuman Gmail input schemas', provider.actions);
 const canonical = (value: unknown): unknown => {
   if (Array.isArray(value)) return value.map(canonical);
@@ -53,8 +55,8 @@ it.each(
     true
   );
 });
-it('retains original keys, adds only profile/download and has no triggers', () => {
-  expect(provider.actions.map(action => action.key).sort()).toEqual(
+it('retains original keys, adds only profile/download', () => {
+  expect(registeredTools.map(action => action.key).sort()).toEqual(
     [
       'download_attachment',
       'get_profile',
@@ -65,10 +67,8 @@ it('retains original keys, adds only profile/download and has no triggers', () =
       'send_reply'
     ].sort()
   );
-  for (const action of provider.actions)
+  for (const action of registeredTools)
     expect(`superhuman-gmail-${action.key}`.length).toBeLessThan(60);
-  expect(provider.actions.filter(action => action.type === 'trigger')).toHaveLength(0);
-  expect(provider.triggerGroups).toHaveLength(0);
 });
 it('preserves old stored auth and the default mailbox selection', () => {
   expect(

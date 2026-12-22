@@ -48,6 +48,8 @@ import {
   upsertSecrets,
   writeData
 } from './tools';
+import { checkStatusChanged, checkStatuses } from './triggers/check-status';
+
 export let provider = Slate.create({
   spec,
   tools: [
@@ -98,5 +100,6 @@ export let provider = Slate.create({
     createDBRP,
     deleteDBRP
   ],
-  triggers: []
+  triggerGroups: [checkStatuses],
+  triggers: [checkStatusChanged]
 });

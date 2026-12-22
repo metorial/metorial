@@ -48,6 +48,17 @@ Create, retrieve, list, or delete Snowflake users. Users represent individual ac
 
 Create, retrieve, list, delete, resume, suspend, or abort queries on Snowflake virtual warehouses. Warehouses provide the compute resources for executing queries. Use the **action** field to control the operation.
 
+## Events
+
+Enable **Task Run Finished** (`task_run_finished`, group `task_runs`) and
+select a task by database, schema, and unquoted name. The connection needs a
+warehouse and access to [Account Usage task history](https://docs.snowflake.com/en/sql-reference/account-usage/task_history).
+Checks run every 15 minutes with a one-hour history delay and report only new,
+executed runs that succeeded, failed or were canceled. Each event includes
+the task, status, completion time, query ID and error code (if any). A replay
+keeps the same ID for the account and query. See [the specification](docs/SPEC.md#events)
+for an example and delivery limits.
+
 ## License
 
 This integration is licensed under the [FSL-1.1](https://github.com/metorial/metorial-platform/blob/dev/LICENSE).

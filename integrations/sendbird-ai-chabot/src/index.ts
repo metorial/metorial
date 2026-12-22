@@ -13,6 +13,8 @@ import {
   sendBotMessage,
   updateBot
 } from './tools';
+import { botMessageEvents, botMessageTriggers } from './triggers/bot-messages';
+
 export let provider = Slate.create({
   spec,
   tools: [
@@ -28,5 +30,6 @@ export let provider = Slate.create({
     manageBotChannels,
     manageTypingIndicator
   ],
-  triggers: []
+  triggerGroups: [botMessageEvents],
+  triggers: botMessageTriggers
 });

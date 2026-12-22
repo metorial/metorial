@@ -17,3 +17,7 @@ This integration is licensed under the [FSL-1.1](https://github.com/metorial/met
 <div align="center">
   <sub>Built with ❤️ by <a href="https://metorial.com">Metorial</a></sub>
 </div>
+
+## Triggers
+
+**Feedback Received** and **Online Review Received** check every 15 minutes for new first-party feedback and third-party reviews, scoped to the configured agent when set. The first check only records what already exists. The checks look back 3 days (feedback) and 14 days (reviews) by received date.

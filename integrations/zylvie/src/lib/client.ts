@@ -185,7 +185,6 @@ export class Client {
     );
   }
 
-  // These methods do not register public triggers.
   subscribeWebhook(trigger: string, webhookUrl: string) {
     requireText(trigger, 'trigger');
     requireText(webhookUrl, 'webhookUrl');

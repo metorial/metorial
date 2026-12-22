@@ -335,9 +335,10 @@ export class LeadfeederClient {
       }
     });
 
-    let items = (response.data?.data ?? []).map((lead: any) =>
-      mapLead(lead, response.data?.included)
-    );
+    if (!Array.isArray(response.data?.data)) {
+      throw createApiServiceError('Leadfeeder returned an invalid lead list.');
+    }
+    let items = response.data.data.map((lead: any) => mapLead(lead, response.data?.included));
 
     return {
       items,
@@ -393,7 +394,10 @@ export class LeadfeederClient {
       }
     });
 
-    let items = (response.data?.data ?? []).map(mapVisit);
+    if (!Array.isArray(response.data?.data)) {
+      throw createApiServiceError('Leadfeeder returned an invalid visit list.');
+    }
+    let items = response.data.data.map(mapVisit);
     return {
       items,
       nextPageUrl: response.data?.links?.next ?? null,

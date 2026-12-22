@@ -8,6 +8,8 @@ Native fees, decimal strings and tracking measurements retain their provider uni
 
 The dispatcher API has no documented account identity endpoint. Partner credentials and APIs are separate. Tracking requires the documented Business Advanced entitlement and is limited to three requests per minute per tracking ID. See [the specification](SPEC.md) for current routes and compatibility limits.
 
+Enable delivered and failed delivery triggers on the existing dispatcher connection. They observe outcomes every 15 minutes; see [setup and delivery limits](docs/SPEC.md#delivery-outcomes).
+
 ## License
 
 [FSL-1.1](https://github.com/metorial/metorial-platform/blob/dev/LICENSE).

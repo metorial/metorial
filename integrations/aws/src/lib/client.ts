@@ -1,4 +1,8 @@
-import { CloudWatchClient } from '@aws-sdk/client-cloudwatch';
+import {
+  CloudWatchClient,
+  DescribeAlarmHistoryCommand,
+  type DescribeAlarmHistoryCommandInput
+} from '@aws-sdk/client-cloudwatch';
 import { DynamoDBClient } from '@aws-sdk/client-dynamodb';
 import { EC2Client } from '@aws-sdk/client-ec2';
 import { IAMClient } from '@aws-sdk/client-iam';
@@ -6,7 +10,7 @@ import { LambdaClient } from '@aws-sdk/client-lambda';
 import { S3Client } from '@aws-sdk/client-s3';
 import { SNSClient } from '@aws-sdk/client-sns';
 import { SQSClient } from '@aws-sdk/client-sqs';
-import { STSClient } from '@aws-sdk/client-sts';
+import { GetCallerIdentityCommand, STSClient } from '@aws-sdk/client-sts';
 import { createSlatesAwsSdkHttpHandler } from '@slates/aws-sdk-http-handler';
 import { awsApiError } from './errors';
 
@@ -89,6 +93,17 @@ export class AwsClient {
 
   get sts() {
     return (this.#sts ??= new STSClient(this.clientConfig('us-east-1')));
+  }
+
+  getRegionalCallerIdentity() {
+    let sts = new STSClient(this.clientConfig());
+    return this.send('GetCallerIdentity', () => sts.send(new GetCallerIdentityCommand({})));
+  }
+
+  describeAlarmHistory(input: DescribeAlarmHistoryCommandInput) {
+    return this.send('DescribeAlarmHistory', () =>
+      this.cloudWatch.send(new DescribeAlarmHistoryCommand(input))
+    );
   }
 
   async send<T>(operation: string, run: () => Promise<T>): Promise<T> {

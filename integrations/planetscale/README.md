@@ -2,6 +2,12 @@
 
 Manage PlanetScale databases, branches, and schema changes programmatically. Create, read, update, and delete databases and branches. Manage deploy requests for non-blocking schema migrations (Vitess). Create and rotate connection credentials (passwords) for branches. Create, protect, and restore backups. List regions and cluster sizes for database provisioning. Manage organization details, members, service tokens, audit logs, and webhooks.
 
+## Events
+
+Enable **Branch Ready** on a PlanetScale connection. Use a database administrator OAuth connection with database read/write grants (`read_databases` and `write_databases` at organization level), or a service token with `read_database` and `write_database`. Eligible databases in the connection's organization are discovered automatically; each needs an available webhook slot (PlanetScale allows five per database).
+
+`branch.ready` emits `{"organization":"myorg","database":"example_database","databaseId":"34rbgzmvgb9m","branchId":"ecrmjy2f4a5o","branchName":"dev","readyAt":"2023-10-25T16:54:39.000Z"}`. Organization, database ID, and branch ID identify retries. Signed deliveries more than 15 minutes from the receiver's clock are rejected; there is no history replay. If you rename an organization or database, remove the old webhook before the rename and re-enable the event afterward so its signed names match. See the [PlanetScale event reference](https://planetscale.com/docs/api/webhook-events#branch-ready).
+
 ## Tools
 
 ### Create Branch

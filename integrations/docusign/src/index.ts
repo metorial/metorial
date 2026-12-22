@@ -15,6 +15,7 @@ import {
   sendEnvelopeFromTemplate,
   voidEnvelope
 } from './tools';
+import { envelopeCompleted, envelopeEvents } from './triggers';
 export let provider = Slate.create({
   spec,
   tools: [
@@ -32,7 +33,8 @@ export let provider = Slate.create({
     createSenderView,
     getEnvelopeRecipients
   ],
-  triggers: [],
+  triggerGroups: [envelopeEvents],
+  triggers: [envelopeCompleted],
   health: {
     publicCheck: createPublicHealthCheck({
       probes: [

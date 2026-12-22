@@ -9,6 +9,7 @@ import {
   createDubbingResponse,
   createdVoiceResponse,
   dictionariesResponse,
+  dubbingListResponse,
   dubbingResponse,
   historyItemResponse,
   historyResponse,
@@ -372,6 +373,17 @@ export class ElevenLabsClient {
     return {
       ...parseProviderResponse(dubbingResponse, response.data, 'getDubbing'),
       raw: response.data
+    };
+  }
+
+  async listDubbings(params: { pageSize: number; cursor?: string }) {
+    let response = await this.axios.get('/v1/dubbing', {
+      params: { page_size: params.pageSize, cursor: params.cursor }
+    });
+    let result = parseProviderResponse(dubbingListResponse, response.data, 'listDubbings');
+    return {
+      dubs: result.dubs,
+      nextCursor: result.has_more ? (result.next_cursor ?? undefined) : undefined
     };
   }
 

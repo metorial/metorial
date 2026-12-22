@@ -3,6 +3,8 @@ import { describe, expect, it } from 'vitest';
 import { z } from 'zod';
 import { provider } from './index';
 
+const registeredTools = provider.actions.filter(action => action.type === 'tool');
+
 describeMcpCompatibleToolSchemas('Twitch tool schemas', provider.actions);
 const legacy = {
   manage_polls: {
@@ -180,11 +182,9 @@ describe('Historical field and tool contracts', () => {
       for (const name of fields.output)
         expect(z.toJSONSchema(tool!.outputSchema).properties).toHaveProperty(name);
     });
-  it('has exactly 19 public tools and bounded IDs without triggers', () => {
-    expect(provider.actions).toHaveLength(19);
-    expect(
-      provider.actions.every(tool => tool.type === 'tool' && `twitch-${tool.key}`.length < 60)
-    ).toBe(true);
-    expect(provider.actions.map(tool => tool.key)).toContain('download_clip');
+  it('has exactly 19 public tools with bounded IDs', () => {
+    expect(registeredTools).toHaveLength(19);
+    expect(registeredTools.every(tool => `twitch-${tool.key}`.length < 60)).toBe(true);
+    expect(registeredTools.map(tool => tool.key)).toContain('download_clip');
   });
 });

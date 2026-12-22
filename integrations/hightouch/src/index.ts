@@ -24,8 +24,12 @@ import {
   updateSource,
   updateSync
 } from './tools';
+import { syncAlertFired, syncAlertRecovered, syncAlerts } from './triggers';
+
 export let provider = Slate.create({
   spec,
+  triggerGroups: [syncAlerts],
+  triggers: [syncAlertFired, syncAlertRecovered],
   tools: [
     listSources,
     getSource,
@@ -49,6 +53,5 @@ export let provider = Slate.create({
     getSyncSequenceRun,
     deleteModel,
     deleteSync
-  ],
-  triggers: []
+  ]
 });

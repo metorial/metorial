@@ -79,22 +79,36 @@ These serve as starting points and can be customized.
 
 The API provides an endpoint to check remaining account credits, enabling usage monitoring.
 
-## Events
+## Triggers
 
-Extracta.ai supports **webhooks** for receiving real-time notifications about extraction events.
+Enable the `extraction_batch_finished` callback and select an `extractionId`
+in the `extraction_batches` group. Use your Extracta.ai Bearer API key; use
+View Extraction to verify the selected template. The first poll records
+running batches and ignores already-finished ones. Later polls run every 15
+minutes and emit once when the template API reports a batch is `finished`.
+`finished` describes the batch, not the success of each file. Use Get
+Extraction Results with the event's IDs for file-level results.
 
-Extracta LABS webhooks send an event field in the payload to indicate what type of action occurred in the system. The event name is a namespaced string. All current webhook events are prefixed with `extraction.` because they relate to data extraction.
+Example: `{ "extractionId": "extractionId", "batchId": "batchId", "startedAt": "2023-11-07T17:01:06.649Z", "status": "finished", "fileCount": 3, "origin": "api" }`.
+The event ID is the extraction-and-batch ID pair. Polling overlaps an hour of
+batch start times and continues watching known pending batches. A template that
+has never run may omit its batch map; a `has batches` response without one, or
+any other invalid shape, fails the poll without advancing its checkpoint.
+A tracked batch missing from a valid map stays pending for 24 hours from the
+first observed omission. Reappearance clears that timer. Completions drain
+in chunks of up to 2,000 per poll without advancing past the drain window.
+The checkpoint holds up to 10,000 pending entries and 1,000,000 bytes. It keeps
+up to 10,000 exact recent completion IDs. If that journal fills or reaches the
+byte budget, the oldest completed positions are compacted into a
+`(startTime, batchId)` cursor so the drain can continue. Tracked pending batches
+can still complete behind that cursor, and later positions remain eligible
+within the overlap. In a dense window, a previously unseen batch first
+returned at or behind the compacted cursor can be missed, as can batches first
+returned after the overlap or after their pending retention window expires.
+If pending entries alone cannot fit the checkpoint, the poll fails without
+advancing it.
 
-Webhook payloads are signed using HMAC-SHA256 with a secret key available from the dashboard, sent via the `x-webhook-signature` header.
-
-### Extraction Processed (`extraction.processed`)
-
-Triggered when one or more files are successfully processed and data has been extracted. If you process multiple files in a single upload, this webhook will be triggered when all the files are processed.
-
-- The payload includes the extraction ID, batch ID, file ID, file name, status, extracted results, and file URL for each processed file.
-
-### Extraction Edited (`extraction.edited`)
-
-Fired when a user manually edits the extracted data in the Extracta LABS interface.
-
-- Useful for syncing corrections or manual adjustments made via the web platform back into your system.
+See [View Extraction](https://docs.extracta.ai/data-extraction-api/api-endpoints-data-extraction/2.-view-extraction).
+The [provider's webhook](https://docs.extracta.ai/data-extraction-api/webhook)
+does not sign its event name. File failures, edits, and approvals are not
+exposed by this trigger.

@@ -58,6 +58,20 @@ let queryListItemSchema = z.object({
   readonly_url: z.string().optional()
 });
 
+const triggerQueriesSchema = z
+  .array(
+    queryListItemSchema
+      .pick({
+        query: true,
+        keyword: true,
+        source: true,
+        created: true,
+        status: true
+      })
+      .extend({ updated: z.string().nullish() })
+  )
+  .max(5_000);
+
 let contentSchema = z.object({
   content: z.string(),
   title: z.string(),
@@ -147,11 +161,26 @@ export class NeuronWriterClient {
     return this.request('/list-queries', z.array(queryListItemSchema), params);
   }
 
+  async listTriggerQueries(project: string, status?: 'ready') {
+    return this.request('/list-queries', triggerQueriesSchema, { project, status });
+  }
+
   async getContent(queryId: string, revisionType?: string): Promise<GetContentResponse> {
     return this.request('/get-content', contentSchema, {
       query: queryId,
       revision_type: revisionType
     });
+  }
+
+  async getContentRevision(queryId: string, includeAutosaves: boolean) {
+    return this.request(
+      '/get-content',
+      contentSchema.pick({ created: true, type: true, title: true }),
+      {
+        query: queryId,
+        revision_type: includeAutosaves ? 'all' : undefined
+      }
+    );
   }
 
   async importContent(params: ImportContentParams): Promise<ImportContentResponse> {

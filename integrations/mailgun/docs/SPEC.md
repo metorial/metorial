@@ -1,8 +1,27 @@
-# Slates Specification for Mailgun
+# Mailgun Specification
 
 ## Overview
 
 Mailgun is an email service provider (owned by Sinch) that offers APIs for sending, receiving, and tracking email. Mailgun allows the ability to send and receive email in both US and EU regions. This integration focuses on practical Mailgun Send workflows: sending messages, managing domains, tracking, logs, metrics, suppressions, allowlists, mailing lists, templates, inbound routes, stored messages, validation, and domain webhooks.
+
+## Delivery Log Events
+
+Enable **Mailgun Message Delivered** (`delivered`) or **Mailgun Delivery Failed**
+(`failed`), then select the sending domain from the connection's region. Find
+available domains with List Domains. Use an account API key with access to
+the domain and Logs; a domain sending key does not suffice.
+
+```json
+{"eventId":"JDhSWf9mT5OFxCkZfpDU5d","event":"failed","domainName":"example.com","domainId":"123456789012345678901234","region":"us","occurredAt":"2024-07-08T16:30:18.530Z","recipient":"example@gmail.com"}
+```
+
+The region, immutable domain ID, event UTC day and Mailgun event ID form the
+stable ID on retry. The first check starts tracking without history.
+Checks run every 15 minutes using saved progress, with a 30-minute indexing
+delay and extra latency for busy pages. Mailgun may index later than that;
+late logs and outages exceeding your plan's retention may cause gaps.
+See the [Logs API](https://documentation.mailgun.com/docs/mailgun/api-reference/send/mailgun/logs/post-v1-analytics-logs)
+and [event retention](https://documentation.mailgun.com/docs/mailgun/user-manual/events/events).
 
 ## Authentication
 

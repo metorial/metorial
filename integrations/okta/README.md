@@ -2,6 +2,21 @@
 
 Manage identity and access management for organizations. Create, update, deactivate, and search users. Manage groups and group memberships. Assign users and groups to applications. Configure multi-factor authentication enrollment and verification. Create and manage OAuth 2.0 authorization servers, scopes, claims, and access policies. Set sign-on, password, and MFA enrollment policies. Query system logs for auditing and troubleshooting. Manage user sessions, devices, and inline hooks for customizing authentication flows. Supports webhooks for user authentication, lifecycle, group, application, policy, and security events.
 
+## Administrative events
+
+Enable the Administrative Lifecycle event group with an Okta OAuth connection
+granted `okta.logs.read` and an admin role with System Log access, or an SSWS
+API token with equivalent access. No event hook setup is needed.
+
+The group emits successful user creation, activation, deactivation, suspension,
+unsuspension, and completed deletion, plus group member add/remove events.
+Example output:
+`{"eventId":"f1d0b993-cc19-11ed-a688-db22c99ef6c4","published":"2026-12-21T00:00:00Z","eventType":"group.user_membership.add","userIds":["00uExample"],"groupIds":["00gExample"]}`.
+The org and event UUID together identify retries. Polling starts without
+backfill, runs every 15 minutes, and cannot recover beyond Okta’s 90-day
+retention. See [System Log polling](https://developer.okta.com/docs/reference/system-log-query/#polling-requests)
+and the [event catalog](https://developer.okta.com/docs/reference/api/event-types/).
+
 ## Tools
 
 ### Create User

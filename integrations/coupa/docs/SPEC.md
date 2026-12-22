@@ -21,7 +21,18 @@ The existing deprecated API Key method sends only `X-COUPA-API-KEY`, never a sim
 | Accounts | Search, exact get through `get_resource`, create |
 | Receipts | Search, exact get through `get_resource`, create receiving transaction |
 
-There are 26 public tools: 25 retained keys and the consolidated `get_resource` discriminator for eight documented resource types. This integration does not provide payments, budgets, sourcing, risk, event subscriptions, file exports or document deletion. Native file links may remain in ordinary metadata; no download or expiry guarantee is implied.
+There are 26 public tools: 25 retained keys and the consolidated `get_resource` discriminator for eight documented resource types. This integration does not provide payments, budgets, sourcing, risk, file exports or document deletion. Native file links may remain in ordinary metadata; no download or expiry guarantee is implied.
+
+## Document changes
+
+| Group | Trigger key | Read access |
+| --- | --- | --- |
+| `purchase_order_changes` | `purchase_order_changed` | [Purchase Orders API](https://compass.coupa.com/en-us/products/product-documentation/integration-technical-documentation/the-coupa-core-api/resources/transactional-resources/purchase-orders-api-(purchase_orders)), typically `core.purchase_order.read` |
+| `invoice_changes` | `invoice_changed` | [Invoices API](https://compass.coupa.com/en-us/products/product-documentation/integration-technical-documentation/the-coupa-core-api/resources/transactional-resources/invoices-api-(invoices)), typically `core.invoice.read` |
+
+Enable the matching trigger using the existing connection; it requests no extra scopes. Each group uses documented [Core API filters](https://docs.coupa.com/en/developer-documentation/the-coupa-core-api/get-started-with-the-api/querying-options) to read `updated_at` every 900 seconds, and needs saved polling state. No Process Automator or custom outbound OAuth endpoint is required. The first poll tests read access and sets the baseline without emitting. Later polls process windows of up to one hour, with a one-minute settling delay and two-minute overlap. A full 50-row response is subdivided by document ID. Each successful poll processes up to 19 requests, emits results from completed ID ranges, and resumes unfinished ranges with the same time bounds. The completed-through timestamp advances only after the final range. A failed poll saves no progress or events. Outages can delay delivery; only currently visible documents are observed, not intermediate edits or deletions.
+
+Output example: `{"instanceUrl":"https://demo.coupahost.com","documentType":"purchase_order","documentId":42,"documentNumber":"PO-42","status":"issued","updatedAt":"2026-12-21T18:05:00.000Z"}`. The event type is `purchase_order.changed` or `invoice.changed`. The event ID combines the document ID and UTC update timestamp to suppress repeat observations within 24 hours. Updates with the same timestamp are treated as the same observation. Live delivery has not been verified.
 
 ## Native contracts and compatibility
 

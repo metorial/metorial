@@ -9,6 +9,7 @@ import {
   listSentEmails,
   updateSubscriberStatus
 } from './tools';
+import { newsletterEmailSent, newsletterEmails } from './triggers/events';
 export let provider = Slate.create({
   spec,
   tools: [
@@ -20,5 +21,6 @@ export let provider = Slate.create({
     listSentEmails,
     getEmailAnalytics
   ],
-  triggers: []
+  triggerGroups: [newsletterEmails],
+  triggers: [newsletterEmailSent]
 });

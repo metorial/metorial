@@ -23,6 +23,7 @@ export class Client {
 
     this.http = createAuthenticatedAxios({
       baseURL: `https://${config.subdomain}.gorgias.com/api`,
+      allowAbsoluteUrls: false,
       authHeader: { value: authHeader },
       errorAdapter: error =>
         buildApiServiceError(error, { providerLabel: 'Gorgias', reason: 'gorgias_api_error' }),
@@ -501,6 +502,7 @@ export class Client {
   async listIntegrations(params?: {
     cursor?: string;
     limit?: number;
+    type?: string;
   }): Promise<PaginatedResponse<any>> {
     let response = await this.http.get('/integrations', { params });
     return response.data as PaginatedResponse<any>;
@@ -521,14 +523,8 @@ export class Client {
       headers?: Record<string, string>;
       request_content_type?: string;
       response_content_type?: string;
-      triggers?: {
-        'ticket-created'?: boolean;
-        'ticket-message-created'?: boolean;
-        'ticket-updated'?: boolean;
-      };
-      form?: {
-        body?: string;
-      };
+      triggers?: Record<string, boolean>;
+      form?: Record<string, string>;
     };
   }): Promise<any> {
     let response = await this.http.post('/integrations', data);
@@ -613,6 +609,8 @@ export class Client {
   async listEvents(params?: {
     cursor?: string;
     limit?: number;
+    created_datetime?: { gte: string; lt: string };
+    order_by?: 'created_datetime:asc' | 'created_datetime:desc';
   }): Promise<PaginatedResponse<any>> {
     let response = await this.http.get('/events', { params });
     return response.data as PaginatedResponse<any>;

@@ -26,6 +26,7 @@ import {
   manageRequisitionTool,
   manageTimeOffTool
 } from './tools';
+import { candidateCreated, candidateEvents } from './triggers/candidates';
 export let provider = Slate.create({
   spec,
   tools: [
@@ -54,5 +55,6 @@ export let provider = Slate.create({
     manageTimeOffTool,
     getAccountTool
   ],
-  triggers: []
+  triggerGroups: [candidateEvents],
+  triggers: [candidateCreated]
 });

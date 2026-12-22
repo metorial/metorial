@@ -30,6 +30,7 @@ import {
   updateForm,
   updateWorkspace
 } from './tools';
+import { completedSubmissionObserved, submissions } from './triggers/submissions';
 export let provider = Slate.create({
   spec,
   tools: [
@@ -62,5 +63,6 @@ export let provider = Slate.create({
     removeTeamMember,
     getLogs
   ],
-  triggers: []
+  triggerGroups: [submissions],
+  triggers: [completedSubmissionObserved]
 });

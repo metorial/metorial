@@ -44,6 +44,7 @@ import {
   updatePurchaseOrder,
   updateQuote
 } from './tools';
+import { invoiceChanged, invoiceChanges } from './triggers';
 export let provider = Slate.create({
   spec,
   tools: [
@@ -90,7 +91,8 @@ export let provider = Slate.create({
     getOrganisation,
     getSettings
   ],
-  triggers: [],
+  triggerGroups: [invoiceChanges],
+  triggers: [invoiceChanged],
   health: {
     publicCheck: createPublicHealthCheck({
       probes: [

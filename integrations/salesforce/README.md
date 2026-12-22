@@ -60,6 +60,15 @@ Update an existing Salesforce record. Provide the object type, record ID, and th
 
 Insert or update (upsert) a Salesforce record using an external ID field. If a record with the given external ID value exists, it is updated; otherwise a new record is created. Commonly used for data synchronization with external systems.
 
+## Triggers
+
+Select Account, Contact, Lead, or Opportunity when enabling the Salesforce Record
+Changed callback (`record_changed`) on an OAuth connection with API access.
+Every 15 minutes it checks for newly added or modified records visible to that
+connection. It reports the latest readable revision, not every edit or
+deletions. See the [event format](docs/SPEC.md#events) and
+[Salesforce Get Updated documentation](https://developer.salesforce.com/docs/platform/api-rest/guide/resources-getupdated.html).
+
 ## License
 
 This integration is licensed under the [FSL-1.1](https://github.com/metorial/metorial-platform/blob/dev/LICENSE).

@@ -10,7 +10,11 @@ Exa retired its Research API. The historical Research tools remain available to 
 
 Historical Webset export routes are retained as unverified compatibility: their presence in this integration is not evidence of current provider availability. They return validated legacy metadata only; file ownership, expiry, delivery and renewal are unverified. Use Exa directly for files until a current native contract is established.
 
-The integration has no triggers. Live provider acceptance has not been verified. Local verification uses controlled responses and denies external transports; the active private suite has read-only native observations and gates paid or retained effects before invocation.
+## Websets events
+
+Enable the desired Websets trigger with an API key that has access to Websets and can manage team webhooks. One webhook is installed automatically for the connected team, covers all of its Websets, and is deactivated when the last subscriber is removed. No Exa dashboard setup is required.
+
+Choose Webset lifecycle, search, item, import, monitor, or export events. Each delivery gives the Exa event ID and type, timestamp, resource ID and type, and the original resource fields. For example, `webset.idle` can return `eventId: "evt_123"`, `resourceId: "ws_456"` and `resource.status: "idle"`. Use `eventId` to deduplicate; duplicate suppression lasts 24 hours. Exa expects acknowledgement within 10 seconds, retries up to 20 attempts, and keeps events in its API for 60 days; triggers do not backfill that history. See [Exa event types](https://exa.ai/docs/websets/api/events/types). Live delivery has not been verified.
 
 ## License
 

@@ -28,6 +28,15 @@ A ready v2 response returns its actual profile or image. A `202` returns `not_in
 
 CDN sizing uses whole pixels up to 800; retina doubles the rendered resolution. The dark theme requires PNG or WebP. Commercial use on the free plan may require Logo.dev attribution. The provider exposes webhook management and a separate private-beta Transaction API; neither is implemented here.
 
+## Events
+
+The `brand_events` group automatically creates an HTTPS endpoint on a paid team when callbacks are enabled with a secret key that can manage webhooks. Logo.dev requires the team owner or admin role to create and delete endpoints. Endpoint and brand subscription caps depend on the plan. Removing the event setup deletes its endpoint, not existing brand subscriptions. If the original key is retired, use a valid key for the same team or remove the endpoint in the Logo.dev dashboard.
+
+- `brand_updated` emits `brand.updated` when a subscribed brand changes. Output: `{"eventId":"evt_example","occurredAt":"2026-09-27T12:00:00Z","brandId":"brand_example","changedAttributes":["logo","logo.etag"]}`. Create subscriptions separately with the documented `PUT /v2/brands/{id}/subscription` route or by using the provider's automatic subscription setting and a lookup that does not opt out. This integration's read-only brand lookups do not subscribe.
+- `brand_indexed` emits `brand.indexed` when a lookup that returned `202` with `metadata.pending.webhook=true` settles. Output: `{"eventId":"evt_example","occurredAt":"2026-09-27T12:01:00Z","requestId":"request_example","status":"ready","brandId":"brand_example","resolution":{"type":"domain","value":"example.com","method":"direct","context":{}}}`. `brandId` is `null` for `not_found`.
+
+The provider event ID is the delivery's deduplication key and mapped event ID. The endpoint verifies Svix signatures using its own provider-issued secret and a five-minute timestamp window. The [provider event reference](https://www.logo.dev/docs/webhooks) describes delivery, subscription behavior and limits. If rotating the signing secret in the provider dashboard, recreate the event registration to load the new secret before the old one stops working.
+
 ## Official references
 
 - [Documentation index](https://www.logo.dev/docs/llms.txt)

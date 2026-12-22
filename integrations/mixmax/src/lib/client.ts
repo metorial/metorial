@@ -103,7 +103,8 @@ export class Client {
     method: 'get' | 'post' | 'patch' | 'put' | 'delete',
     path: string,
     body?: unknown,
-    params?: Fields
+    params?: Fields,
+    requiredStatus?: number
   ) {
     let response = await requestAxios(
       'request',
@@ -119,6 +120,10 @@ export class Client {
     );
     if (response.status < 200 || response.status >= 300)
       throw apiFailure({ response: { status: response.status } }, 'request');
+    if (requiredStatus !== undefined && response.status !== requiredStatus)
+      throw createApiServiceError('Mixmax did not confirm the requested operation.', {
+        upstreamStatus: response.status
+      });
     return this.publicData(response.data);
   }
 
@@ -547,6 +552,30 @@ export class Client {
   }
   async deleteRule(id: string) {
     await this.request('delete', `/rules/${resourceId(id)}`);
+  }
+
+  async createPausedMessageRule(eventName: 'message:sent' | 'message:received') {
+    return this.request('post', '/rules', {
+      name:
+        eventName === 'message:sent'
+          ? 'Message Sent Notifications'
+          : 'Message Received Notifications',
+      trigger: { type: 'event', eventName },
+      isPaused: true
+    });
+  }
+
+  async addMessageWebhook(ruleId: string, webhookUrl: string, signingSecret: string) {
+    return this.request('post', `/rules/${resourceId(ruleId)}/actions`, {
+      type: 'postToWebhook',
+      isPaused: false,
+      webhookUrl,
+      signingSecret
+    });
+  }
+
+  async deleteMessageRule(ruleId: string) {
+    await this.request('delete', `/rules/${resourceId(ruleId)}`, undefined, undefined, 204);
   }
 
   async listUnsubscribes(params: Page = {}) {

@@ -5,6 +5,8 @@ import { provider } from './index';
 import legacy from './legacy-schemas.json';
 import { spec } from './spec';
 
+const registeredTools = provider.actions.filter(action => action.type === 'tool');
+
 describeMcpCompatibleToolSchemas('Buffer tool inputs', provider.actions);
 const record = (value: unknown) => z.record(z.string(), z.unknown()).parse(value);
 const canonical = (value: unknown): unknown =>
@@ -58,9 +60,8 @@ it.each(
 it('retains12 original keys, stored token auth, empty config and short production IDs', () => {
   expect(Object.keys(legacy)).toHaveLength(12);
   expect(provider.actions.filter(action => action.type === 'tool')).toHaveLength(13);
-  expect(new Set(provider.actions.map(action => action.key)).size).toBe(13);
-  for (const action of provider.actions)
-    expect(`buffer-${action.key}`.length).toBeLessThan(60);
+  expect(new Set(registeredTools.map(action => action.key)).size).toBe(13);
+  for (const action of registeredTools) expect(`buffer-${action.key}`.length).toBeLessThan(60);
   expect(spec.authSchema.parse({ token: 'schema-only-token' })).toEqual({
     token: 'schema-only-token'
   });

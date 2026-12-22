@@ -4,6 +4,7 @@ import {
   actionSchema,
   articleSchema,
   contactSchema,
+  invoiceCreationSchema,
   pageSchema,
   paymentSchema,
   profileSchema,
@@ -208,6 +209,22 @@ export class Client {
       voucherNumber: searchText(
         typeof filters.voucherNumber === 'string' ? filters.voucherNumber : undefined
       )
+    });
+  }
+  async listInvoiceCreations(
+    createdDateFrom: string,
+    createdDateTo: string,
+    page: number,
+    size: number
+  ) {
+    return this.get('/voucherlist', pageSchema(invoiceCreationSchema), {
+      voucherType: 'invoice',
+      voucherStatus: 'any',
+      createdDateFrom,
+      createdDateTo,
+      sort: 'createdDate,ASC',
+      page,
+      size
     });
   }
   async getPayment(id: string) {

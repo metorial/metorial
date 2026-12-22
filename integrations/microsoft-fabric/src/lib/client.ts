@@ -316,6 +316,13 @@ export class FabricClient {
     return { state: response.data, operation: extractOperationMetadata(response) };
   }
 
+  async listItemJobs(input: { workspaceId: string; itemId: string }) {
+    return await this.listPaginated<unknown>(
+      `/workspaces/${encodePathSegment(input.workspaceId)}/items/${encodePathSegment(input.itemId)}/jobs/instances`,
+      { pageLimit: 20 }
+    );
+  }
+
   async getItemJob(input: { workspaceId: string; itemId: string; jobInstanceId: string }) {
     let response = await this.request('get item job instance', {
       method: 'GET',

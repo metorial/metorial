@@ -129,6 +129,7 @@ export class Client {
 
     this.axios = createAxios({
       baseURL: 'https://api.openai.com/v1',
+      allowAbsoluteUrls: false,
       headers
     });
 
@@ -151,6 +152,32 @@ export class Client {
         }
       };
     }
+  }
+
+  async listWebhookEndpoints(limit: number, after?: string): Promise<unknown> {
+    return (await this.axios.get('/webhook_endpoints', { params: { limit, after } })).data;
+  }
+
+  async createWebhookEndpoint(input: {
+    url: string;
+    name: string;
+    event_types: readonly string[];
+  }): Promise<unknown> {
+    return (await this.axios.post('/webhook_endpoints', input)).data;
+  }
+
+  async getWebhookEndpoint(id: string): Promise<unknown> {
+    return (await this.axios.get(this.webhookEndpointPath(id))).data;
+  }
+
+  async deleteWebhookEndpoint(id: string): Promise<unknown> {
+    return (await this.axios.delete(this.webhookEndpointPath(id))).data;
+  }
+
+  private webhookEndpointPath(id: string) {
+    if (!/^[A-Za-z0-9_-]{1,256}$/.test(id))
+      throw openAIServiceError('Invalid OpenAI webhook endpoint ID.');
+    return `/webhook_endpoints/${id}`;
   }
 
   // ─── Chat Completions ───

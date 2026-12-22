@@ -29,6 +29,12 @@ Three legacy requests remain unverified because the current reference does not e
 
 The current documentation provides a v2 OpenAPI specification. The official v1 reference explicitly states that v1 endpoints are deprecated for use after June 30, 2025; this integration uses v2. That notice does not establish the status of the three uncertain v2 requests described above. The integration has no webhook/event subscription API.
 
+## Events
+
+The `end_of_day_prices` polling group requires an API key, a ticker from `search_tickers` and its exchange MIC from `list_exchanges`. Enable `end_of_day_price_published` to receive `end_of_day_price.published` with ID `<exchange>:<symbol>:<tradingDate>` and output such as `{"symbol":"AAPL","exchange":"XNAS","tradingDate":"2026-12-07","open":129.8,"high":130.3,"low":128.7,"close":130,"volume":1260000}`.
+
+Marketstack provides [request-response REST data](https://marketstack.com/faq), not streaming market events. The [v2 end-of-day endpoints](https://marketstack.com/documentation) are available on the [non-commercial Free plan](https://marketstack.com/pricing/) with 100 monthly requests. The watch checks every 12 hours (approximately 62 base requests per symbol in a 31-day month, before any retries, extra pages, other watches or tools). It records the initial latest close without emitting it, then scans newer dates. Durable state is required. Catch-up scans cover at most 90 calendar days. Revised or late records for a date already passed by the checkpoint and intraday price movements are not emitted.
+
 ## Sources
 
 - [Current official reference](https://docs.apilayer.com/marketstack/docs/api-documentation)

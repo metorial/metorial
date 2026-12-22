@@ -1,6 +1,7 @@
 {
   "name": "@metorial/sympla",
   "description": "Read Sympla events, orders, participants, and affiliates, check participants in, and discover scheduled event presentations with current API event IDs and cursor pagination.",
+  "timeout": 900,
   "categories": ["e-commerce-and-retail", "scheduling-and-calendars"],
   "skills": [
     "retrieve event details",

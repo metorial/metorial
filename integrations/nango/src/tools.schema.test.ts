@@ -3,6 +3,8 @@ import { describe, expect, it } from 'vitest';
 import { provider } from './index';
 import { z } from './lib/schemas';
 
+const registeredTools = provider.actions.filter(action => action.type === 'tool');
+
 describeMcpCompatibleToolSchemas('Nango tool input schemas', provider.actions);
 const legacy = {
   list_integrations: [],
@@ -71,11 +73,11 @@ describe('Nango compatibility contracts', () => {
       for (const field of fields) expect(schema.properties).toHaveProperty(field);
     });
   it('registers exactly twelve public keys', () =>
-    expect(provider.actions.map(action => action.key).sort()).toEqual(
+    expect(registeredTools.map(action => action.key).sort()).toEqual(
       [...Object.keys(legacy), 'list_functions', 'list_providers'].sort()
     ));
   it('keeps production tool IDs below 60 characters', () => {
-    for (const action of provider.actions)
+    for (const action of registeredTools)
       expect(('nango-' + action.key).length).toBeLessThan(60);
   });
   it('preserves supported consolidated action and method enum values', () => {
@@ -134,6 +136,4 @@ describe('Nango compatibility contracts', () => {
         }).success
     ).toBe(true);
   });
-  it('has no legacy trigger registrations', () =>
-    expect(provider.actions.every(action => action.type === 'tool')).toBe(true));
 });

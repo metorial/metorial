@@ -20,6 +20,8 @@ import {
   sendTemplateMessage,
   updateContact
 } from './tools';
+import { messageEvents, messageTriggers } from './triggers/message-events-trigger-group';
+
 export let provider = Slate.create({
   spec,
   tools: [
@@ -42,5 +44,6 @@ export let provider = Slate.create({
     listCustomFields,
     listWorkspaceResources
   ],
-  triggers: []
+  triggerGroups: [messageEvents],
+  triggers: messageTriggers
 });

@@ -110,11 +110,15 @@ export class Client {
     addressId?: string;
     status?: string;
     toDoListId?: string;
+    limit?: number;
+    offset?: number;
   }): Promise<any> {
-    let query: Record<string, string> = {};
+    let query: Record<string, string | number> = {};
     if (params?.addressId) query.address_id = params.addressId;
     if (params?.status) query.status = params.status;
     if (params?.toDoListId) query.to_do_list_id = params.toDoListId;
+    if (params?.limit !== undefined) query.limit = params.limit;
+    if (params?.offset !== undefined) query.offset = params.offset;
     let res = await this.http.get('/jobs', { params: query });
     return res.data;
   }

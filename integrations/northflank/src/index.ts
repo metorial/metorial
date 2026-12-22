@@ -15,6 +15,8 @@ import {
   restartService,
   runTemplate
 } from './tools';
+import { jobRuns, jobRunTriggers } from './triggers/job-runs';
+
 export let provider = Slate.create({
   spec,
   tools: [
@@ -32,7 +34,8 @@ export let provider = Slate.create({
     runTemplate,
     manageNotificationIntegration
   ],
-  triggers: [],
+  triggerGroups: [jobRuns],
+  triggers: jobRunTriggers,
   health: {
     publicCheck: createPublicHealthCheck({
       probes: [

@@ -1,10 +1,12 @@
 import { SlateAuth } from 'slates';
 import { z } from 'zod';
+import { reportSecret } from './triggers/identity';
 
 export let auth = SlateAuth.create()
   .output(
     z.object({
-      token: z.string()
+      token: z.string(),
+      smsWebhookSecret: reportSecret.optional()
     })
   )
   .addTokenAuth({
@@ -16,12 +18,14 @@ export let auth = SlateAuth.create()
         .string()
         .describe(
           'MSG91 authentication key (Authkey). Found in the MSG91 panel under the username dropdown.'
-        )
+        ),
+      smsWebhookSecret: reportSecret.optional()
     }),
     getOutput: async ctx => {
       return {
         output: {
-          token: ctx.input.authkey
+          token: ctx.input.authkey,
+          smsWebhookSecret: ctx.input.smsWebhookSecret
         }
       };
     }

@@ -6,6 +6,13 @@ Check available credits before starting a job, screen disposable domains, and do
 
 See the [official API documentation](https://api.emaillistverify.com/api-doc) for verification statuses, credit costs, and processing limits.
 
+Connect the API key that owns your existing verification schedules and select
+the schedule to watch. Completed, skipped and failed run events are checked
+every 15 minutes without changing any schedule or webhook settings. Events
+include schedule and run IDs; completed runs include the verified list ID
+and counts. The provider retains the newest 20 runs in the
+[runs API](https://api.emaillistverify.com/api-doc).
+
 ## License
 
 This integration is licensed under the [FSL-1.1](https://github.com/metorial/metorial-platform/blob/dev/LICENSE).

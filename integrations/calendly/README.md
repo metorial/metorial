@@ -2,6 +2,14 @@
 
 List, retrieve, and cancel scheduled events. Book meetings programmatically on behalf of invitees using available time slots. Retrieve event types and their configurations. Query user availability, available time slots, busy times, and availability schedules. Create single-use scheduling links with optional overrides. List and manage invitees, mark no-shows, and access custom question responses and UTM tracking data. Manage organization memberships, invite or remove users. Retrieve routing form configurations and submissions.
 
+## Events
+
+Enable **Scheduled events** on a Calendly connection to subscribe automatically to the connected user's bookings (`invitee_created`) and cancellations (`invitee_canceled`). Both events are available on all Calendly plans, including Free; they do not subscribe to other users' events across the organization.
+
+Use an OAuth connection or a [personal access token](https://developer.calendly.com/docs/authentication/how-to-authenticate-with-personal-access-tokens) with `users:read`, `scheduled_events:read`, and `webhooks:write` (which includes `webhooks:read`). If Calendly reports a missing scope, reconnect OAuth with the required permissions or create a new token with them.
+
+Events include `inviteeUri`, `scheduledEventUri`, `status`, and `occurredAt`. A new booking has `status: "active"`; a reschedule can cancel the old invitee and book a new one. The event ID combines the Calendly event name and invitee URI, so retry attempts have the same ID. See [Calendly webhooks](https://developer.calendly.com/docs/webhooks/overview).
+
 ## Tools
 
 ### Cancel Event

@@ -72,7 +72,11 @@ The API provides an endpoint to check the remaining credit balance for the authe
 
 Clearout Webhooks send real-time notifications for email validation, email finder, and form guard operations. Webhooks deliver data to your application immediately instead of polling the APIs.
 
-Events are organized by service (Email Verification, Email Finder, Form Guard) and can be individually selected when configuring a webhook. You can configure up to 2 webhook endpoints per account. Webhooks are secured via a shared secret token used for HMAC signature validation.
+Start webhook setup. In Clearout, go to **Developers → Webhook** and copy your account's **Secret Token**. Run the setup's local Bash/OpenSSL command with the API token of the connection that should receive the events; use a token from the same Clearout account. Submit the resulting `sha256:` fingerprint and the Secret Token. Do not copy the API token into the webhook setup form. Complete setup before saving or testing the URL in Clearout.
+
+Create a webhook with the supplied public HTTPS URL, select the desired events, and add the `x-clearout-routing-key` custom header with the generated value. Set the same **Webhook routing key** on the connection. The webhook registration stores a setup-specific fingerprint, not the API token; keeping the routing key but changing the API token no longer matches the registration. If the API token changes, repeat setup and update both the custom header and connection routing key. API-only connections do not need a routing key. Disable or delete the webhook in Clearout when no longer needed.
+
+See Clearout's [setup guide](https://docs.clearout.io/developers/webhooks/set-up-and-edit-webhooks), [event reference](https://docs.clearout.io/developers/webhooks/webhook-events-and-payloads), [verification guide](https://docs.clearout.io/developers/webhooks/validate-deliveries), and [retry schedule](https://docs.clearout.io/developers/webhooks/redelivering-webhooks). Deliveries use signed POSTs; the endpoint accepts signature timestamps up to five minutes old, and Clearout requires HTTP 200 within 30 seconds. Retries are account-dependent and must still carry a fresh signature. Rotating Clearout's account secret requires updating the setup for every affected endpoint. The provider's `event_id` identifies and deduplicates deliveries for 24 hours. Both live and test deliveries report their own `mode`.
 
 ### Email Verification Events
 
@@ -86,4 +90,23 @@ Events are organized by service (Email Verification, Email Finder, Form Guard) a
 
 ### Form Guard Events
 
-- **Email validation completed** (`form_guard.email_validation.completed`): Triggered when a Form Guard email validation completes. Includes the full verification result identical to the email verification response.
+- **Email validation completed** (`form_guard.email_validation.completed`): Includes the verification result and form metadata.
+- **Phone validation completed** (`form_guard.phone_validation.completed`): Includes the phone validation result and form metadata.
+- **Name validation completed** (`form_guard.name_validation.completed`): Includes the name validation result and form metadata.
+
+Each event includes its ID, type, mode, creation time, operation status, and provider result data. Bulk events expose `listId` and Form Guard events expose `formName` when present. Example:
+
+```json
+{
+  "eventId": "68b18464a73994ef5ae36608",
+  "eventType": "email_verifier.bulk.completed",
+  "mode": "live",
+  "createdAt": "2025-08-29T10:43:48.077Z",
+  "status": "success",
+  "listId": "68b1821500b0b980de170e2d",
+  "data": {
+    "list_id": "68b1821500b0b980de170e2d",
+    "list_name": "clearout_email_verifier_sample_list.csv"
+  }
+}
+```

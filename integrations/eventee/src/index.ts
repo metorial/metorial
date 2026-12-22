@@ -18,6 +18,11 @@ import {
   removeRegistration,
   setAttendeeCheckin
 } from './tools';
+import {
+  registrationCreated,
+  registrationStatusChanged,
+  registrations
+} from './triggers/registrations-trigger-group';
 
 export let provider = Slate.create({
   spec,
@@ -39,5 +44,6 @@ export let provider = Slate.create({
     manageSpeaker,
     manageLabel
   ],
-  triggers: []
+  triggerGroups: [registrations],
+  triggers: [registrationCreated, registrationStatusChanged]
 });

@@ -17,6 +17,7 @@ import {
   updateNote,
   updateTile
 } from './tools';
+import { noteEdited, noteEvents } from './triggers/notes';
 
 export let provider = Slate.create({
   spec,
@@ -37,5 +38,6 @@ export let provider = Slate.create({
     downloadNote,
     getAskThread
   ],
-  triggers: []
+  triggerGroups: [noteEvents],
+  triggers: [noteEdited]
 });

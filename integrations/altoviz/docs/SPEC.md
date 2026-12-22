@@ -36,6 +36,10 @@ All pre-existing tool keys and input/output field types, nullability, requiredne
 
 The existing `update_sale_quote` tool keeps `PUT /v1/SaleQuotes/{id}`. Neither the current `SalesQuotes` nor legacy `SaleQuotes` OpenAPI paths documents PUT, so runtime support remains unverified. Contact metadata is retained as an existing input although the current Contact model does not document it.
 
-No purchase-invoice upload, bank-account management, accounting exports, statistics, product-image tools, or webhook triggers are registered. These provider capabilities require separate focused work. The provider documents no purchase-invoice collection endpoint, so this integration does not claim one.
+No purchase-invoice upload, bank-account management, accounting exports, statistics, product-image tools are registered. These provider capabilities require separate focused work. The provider documents no purchase-invoice collection endpoint, so this integration does not claim one.
 
 The integration is a single product and has no sub-product tool categories. No live provider calls, E2E, or tool-use evals were run in this refresh.
+
+## Events
+
+Webhooks are registered and removed automatically and each delivery is verified with its signature. Triggers cover invoices, quotes, and customers and contacts being created, updated, or deleted. Credit note and product events are not covered.

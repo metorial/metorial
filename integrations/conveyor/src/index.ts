@@ -33,6 +33,15 @@ import {
   updateQuestionnaire,
   updateQuestionnaireRequest
 } from './tools';
+import {
+  accessRequestEvents,
+  accessRequested,
+  questionnaireCompleted,
+  questionnaireCompletedEvents,
+  questionnaireCreated,
+  questionnaireCreatedEvents
+} from './triggers';
+
 export let provider = Slate.create({
   spec,
   tools: [
@@ -68,5 +77,10 @@ export let provider = Slate.create({
     updateQuestionnaire,
     listProjects
   ],
-  triggers: []
+  triggerGroups: [
+    accessRequestEvents,
+    questionnaireCreatedEvents,
+    questionnaireCompletedEvents
+  ],
+  triggers: [accessRequested, questionnaireCreated, questionnaireCompleted]
 });

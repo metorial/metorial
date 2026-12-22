@@ -87,6 +87,14 @@ Braintree surfaces card updates via a daily report webhook, not ad-hoc per-card 
 
 ## Events
 
+Enable `transaction_created` in **Transaction Events** with keys that can search transactions in the selected sandbox or production environment. The first 15-minute check sets the start time without backfilling. Each later check reads at most five pages of 50 records from a creation-time window of at most six hours, with a five-minute indexing delay. If more records remain, the next check resumes from the last page cursor within the same window. A failed check does not advance the cursor. Sustained volume above 250 records per check can accumulate a backlog. The event describes the new record; the status is the snapshot at read time, not evidence of settlement or a transition.
+
+Example: `{"transactionId":"dHJhbnNhY3Rpb25fZzN5Z2NmM2c","legacyId":"g3ygcf3g","status":"SETTLED","amount":"10.00","currency":"USD","createdAt":"2026-12-01T10:05:00Z","environment":"sandbox"}`. An event ID combines environment, merchant ID and GraphQL transaction ID. Retries reuse it. Outage recovery depends on Braintree retaining the search results and cursors; records indexed after their window closes can be missed. Restart the watch after changing merchant credentials or environment.
+
+See [Braintree GraphQL search](https://developer.paypal.com/braintree/graphql/guides/search/).
+
+### Provider webhooks (not used by this trigger)
+
 Braintree supports webhooks for real-time event notifications. Webhooks are a system of automated notifications indicating that an event has occurred in your gateway. Rather than requiring you to pull information via the API, webhooks push information to your destination when important events occur. Webhooks are configured in the Braintree Control Panel by specifying a destination HTTPS URL and selecting notification types.
 
 Each webhook notification includes a `kind`, a `timestamp`, and the relevant Braintree object. Every incoming request passes through Braintree's bt_signature / bt_payload verification using your API credentials.

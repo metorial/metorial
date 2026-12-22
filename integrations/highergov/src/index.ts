@@ -15,6 +15,7 @@ import {
   searchPursuits,
   searchStateLocalContracts
 } from './tools';
+import { newOpportunity, opportunityEvents } from './triggers/opportunities';
 export let provider = Slate.create({
   spec,
   tools: [
@@ -32,5 +33,6 @@ export let provider = Slate.create({
     lookupCodes,
     searchStateLocalContracts
   ],
-  triggers: []
+  triggerGroups: [opportunityEvents],
+  triggers: [newOpportunity]
 });

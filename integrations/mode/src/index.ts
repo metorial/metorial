@@ -21,6 +21,8 @@ import {
   manageReportSchedule,
   runReport
 } from './tools';
+import { reportRunEvents, reportRunFinished } from './triggers/report-run-events';
+
 export let provider = Slate.create({
   spec,
   tools: [
@@ -44,5 +46,6 @@ export let provider = Slate.create({
     manageDefinition,
     listMembers
   ],
-  triggers: []
+  triggerGroups: [reportRunEvents],
+  triggers: [reportRunFinished]
 });

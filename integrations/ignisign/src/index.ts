@@ -20,6 +20,7 @@ import {
   updateSigner,
   uploadDocumentContent
 } from './tools';
+import { requestClosed, requestEvents } from './triggers';
 export let provider = Slate.create({
   spec,
   tools: [
@@ -42,5 +43,6 @@ export let provider = Slate.create({
     sealDocument,
     getApplicationContext
   ],
-  triggers: []
+  triggerGroups: [requestEvents],
+  triggers: [requestClosed]
 });

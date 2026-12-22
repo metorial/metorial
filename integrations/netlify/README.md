@@ -84,6 +84,15 @@ List all A/B split tests for a Netlify site. Shows traffic distribution across b
 
 Purge all cached content from Netlify's CDN for a site. Forces the CDN to re-fetch content from the origin on the next request.
 
+## Events
+
+Enable **Deploy Succeeded** (`deploy_succeeded`) or **Deploy Failed** (`deploy_failed`)
+on a Netlify connection that can manage outgoing notifications for its sites. Events
+identify the site and deploy and include the branch, deploy context, and status.
+Repeated deliveries of the same notification for a deploy share an event ID.
+See the [event contract](docs/SPEC.md#integration-triggers) and
+[Netlify's deploy notification reference](https://docs.netlify.com/deploy/deploy-notifications/).
+
 ## License
 
 This integration is licensed under the [FSL-1.1](https://github.com/metorial/metorial-platform/blob/dev/LICENSE).

@@ -52,6 +52,10 @@ Create and manage LinkedIn Sales Navigator scrapers to extract contact data at s
 
 ## Events
 
+Enable `campaign_email_replied` or `campaign_linkedin_replied` on an API-key connection and select one non-archived multichannel campaign. The [campaign picker](https://docs.emelia.io/docs/campaigns/list-campaigns) searches and displays 50 choices at a time. Polling reads [`MAIL_REPLIED` and `LINKEDIN_REPLIED` activities](https://docs.emelia.io/docs/replies/list-campaign-activities) for the selected campaign every 15 minutes. `campaign.email_replied` and `campaign.linkedin_replied` use the campaign ID and activity ID together for deduplication. Example output: `{"id":"6650f1a2b839d80011c5e001","campaignId":"6650f1a2b839d80011c5a0f1","contactId":"6650f1a2b839d80011c5d001","channel":"email","repliedAt":"2026-10-08T09:12:00.000Z","reply":{"text":"Sounds good, call me Tuesday."}}`.
+
+The first check only records a starting point and reports no replies. The saved checkpoint uses a 45-minute overlap and a 10-minute delay for cached results, so the second check can include replies from the 10 minutes before the first. Each poll makes at most 15 activity requests (30 rows per page); an incomplete window does not advance the checkpoint. This leaves headroom under the [Start plan's 100 requests per minute](https://docs.emelia.io/docs/rate-limits), but simultaneous callbacks and tools share the account quota. Offset paging and archives can hide activity, and replies arriving outside the overlap may be missed. Subsequent replies are not stored in the campaign activity feed. The trigger does not use or change [unsigned campaign webhooks](https://docs.emelia.io/docs/webhooks/campaign-activity).
+
 Emelia supports webhooks for monitoring campaign activity and scraper completion.
 
 ### Campaign Activity Webhooks

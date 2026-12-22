@@ -8,6 +8,8 @@ Jobs remain asynchronous unless bounded waiting is requested. A timeout preserve
 
 Operation options and supported formats depend on the selected CloudConvert engine. Use `list_formats` to inspect the current conversion catalog and [CloudConvert's documentation](https://cloudconvert.com/docs/getting-started/introduction) for operation-specific options.
 
+Enable Job Events to receive finished and failed job notifications. The connection checks [CloudConvert jobs](https://cloudconvert.com/api/v2/jobs) every 15 minutes using its existing account and job read permissions. No webhook setup is needed; jobs removed before polling cannot be reported.
+
 ## License
 
 This integration is licensed under the [FSL-1.1](https://github.com/metorial/metorial-platform/blob/dev/LICENSE).

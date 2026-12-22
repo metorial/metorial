@@ -228,6 +228,11 @@ export class Client {
     return parseResponse(clicksResponseSchema, response.data, 'click list');
   }
 
+  async listRawClicks(request: ListClicksRequest): Promise<unknown> {
+    let response = await this.axios.get('/clicks', { params: paginationParams(request) });
+    return response.data;
+  }
+
   async getClicks(request: GetClicksRequest): Promise<GetClicksResponse> {
     aliasParams(request);
     let result = await this.listClicks(request);

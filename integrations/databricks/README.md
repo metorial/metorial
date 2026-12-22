@@ -2,6 +2,12 @@
 
 Manage Databricks workspaces, clusters, jobs, and data assets. Create, start, stop, and configure Apache Spark clusters. Orchestrate multi-task workflows and data pipelines with scheduled or triggered jobs. Execute SQL statements on SQL warehouses. Manage Unity Catalog resources including catalogs, schemas, tables, and volumes for data governance. Track ML experiments, manage model registry, and deploy model serving endpoints. Create and manage vector search indexes. Import, export, and organize notebooks and workspace files. Upload and download files via DBFS and Unity Catalog Volumes. Manage users, groups, service principals, and permissions. Create and publish Lakeview dashboards. Share data across organizations with Delta Sharing. Store and manage secrets for secure credential access.
 
+## Events
+
+Enable **Job Run Started** and select a job ID from **List Jobs**. Use workspace credentials with permission to view the job and list its runs. No administrator notification destination is required.
+
+The [Jobs Runs API](https://docs.databricks.com/api/jobs/v2/list-runs.md) is checked every 15 minutes. Example: `{"workspace":"https://example.cloud.databricks.com","jobId":"11223344","runId":"123","runName":"Example","runUrl":null,"startedAt":"2022-01-18T16:00:00.001Z"}`. Workspace, job ID, and run ID identify retries. The start time can reflect cluster provisioning rather than task execution. Old history, task runs, and completion changes are not emitted. Records visible more than two minutes late may be missed; Databricks retains run history for up to 60 days.
+
 ## Tools
 
 ### Browse Unity Catalog

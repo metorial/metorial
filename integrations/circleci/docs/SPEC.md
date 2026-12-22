@@ -21,7 +21,7 @@ In the CircleCI application, go to your User settings. Select Personal API Token
 
 - Project tokens are currently not supported on API v2.
 - The base URL for the API is `https://circleci.com/api/v2/`.
-- There are no OAuth2 scopes; Personal API Tokens grant full access based on the user's permissions.
+- [Personal API Token access levels](https://circleci.com/docs/guides/toolkit/managing-api-tokens/) cap the user's existing permissions. Use a token with sufficient access for the operations you enable.
 
 ## Features
 
@@ -67,11 +67,17 @@ Create, list, update, and delete outbound webhooks for projects programmatically
 
 ## Events
 
+Enable `workflow_completed` or `job_completed` in `completion_events` using a CircleCI personal token with permission to manage project webhooks. CircleCI documents an organization admin role for setting up outbound webhooks, which depends on organization type. There is no project list to configure: the integration discovers [manageable organizations](https://circleci.com/docs/api/v3/orgs.md) and their [visible projects](https://circleci.com/docs/api/v3/projects.md), up to 40 API pages per pass. It creates a signed HTTPS [v2 webhook](https://circleci.com/docs/api/v2/operations/createWebhook.md) per eligible project and removes it when no subscriptions remain.
+
+Both events expose `eventId`, `happenedAt`, organization and project identifiers, workflow and pipeline identifiers, and terminal `status`; the job event adds `jobId`, `jobName`, and `jobNumber`. A job event carries the workflow fields only when CircleCI includes the workflow in the delivery. For example, a `workflow.completed` event can report `{"eventId":"3888f21b-eaa7-38e3-8f3d-75a63bba8895","projectId":"84996744-a854-4f5e-aea3-04e2851dc1d2","status":"success"}` alongside the other workflow fields. CircleCI's event ID is the callback ID and deduplication key. CircleCI expects a 2xx acknowledgement within 10 seconds and may retry. The signature protocol does not specify a timestamp window. The integration does not replay past deliveries. See the [outbound webhook guide](https://circleci.com/docs/guides/integration/outbound-webhooks/) and [sample payloads](https://circleci.com/docs/reference/outbound-webhooks-reference/).
+
 CircleCI supports **outbound webhooks** that push event notifications to external services via HTTP POST requests.
 
 Setting up an outbound webhook on CircleCI enables your third party service to receive information (referred to as events) from CircleCI, as they happen.
 
 Webhooks are configured at the project level and the API requires an HTTPS receiver URL and a signing secret. Each outgoing request contains a `circleci-signature` header. There is a limit of 5 webhooks per project.
+If setup reports that cleanup could not be confirmed, check the project's
+Webhooks settings for the named attempt before retrying.
 
 ### Workflow Completed
 

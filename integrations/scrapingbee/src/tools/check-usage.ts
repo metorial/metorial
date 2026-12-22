@@ -43,4 +43,5 @@ export let checkUsage = SlateTool.create(spec, {
       },
       message: `Account usage: **${result?.used_api_credit ?? 'N/A'}** / **${result?.max_api_credit ?? 'N/A'}** credits used. Concurrency: **${result?.current_concurrency ?? 'N/A'}** / **${result?.max_concurrency ?? 'N/A'}**.`
     };
-  });
+  })
+  .build();

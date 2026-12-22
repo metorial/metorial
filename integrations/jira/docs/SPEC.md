@@ -1,4 +1,4 @@
-Now let me get the full list of webhook events from the Atlassian docs page:# Slates Specification for Jira
+# Jira Integration Specification
 
 ## Overview
 
@@ -113,9 +113,48 @@ Manage epics via the Jira Software API, including moving issues to/from epics an
 
 ## Events
 
-Jira supports webhooks — user-defined callbacks over HTTPS that notify your app when certain events occur in Jira, such as when an issue has been updated or when a sprint has been started, eliminating the need to periodically poll.
+Jira Issue Activity is for internal use on your own Jira Cloud site. The
+integration automatically registers a signed
+[admin webhook](https://developer.atlassian.com/cloud/jira/platform/webhooks/#registering-a-webhook-using-the-jira-rest-api-other-integrations)
+at `/rest/webhooks/1.0/webhook` on the connected `*.atlassian.net` site. The
+account must have the global **Administer Jira** permission (`ADMINISTER`)
+and authenticate with its Atlassian account email and a classic (unscoped)
+API token via HTTP Basic authentication.
 
-Webhooks can be registered via the Jira Administration UI, the REST API, or within an Atlassian Connect/Forge app descriptor. Webhooks can be filtered with JQL queries to only fire for a specific set of issues. Webhook delivery is best effort and not guaranteed.
+OAuth 2.0 (3LO) and scoped API tokens are not supported for these triggers.
+Jira's [dynamic webhook API](https://developer.atlassian.com/cloud/jira/platform/rest/v3/api-group-webhooks/)
+for OAuth apps (`/rest/api/3/webhook`) is a separate endpoint that this
+integration does not use. Under
+[Atlassian's guidance](https://developer.atlassian.com/cloud/jira/platform/basic-auth-for-rest-apis/#overview),
+hosted third-party apps must not collect customer API tokens to enable these
+triggers.
+
+Only issues the connected account can read are reported. The global admin
+permission does not bypass project or issue-level access restrictions.
+
+- `issue_created` emits `issue.created` for `jira:issue_created`.
+- `issue_updated` emits `issue.updated` for `jira:issue_updated`.
+
+Example `issue.updated` output:
+
+```json
+{
+  "cloudId": "c58cb4fd-67a8-4590-8361-bcac4d2277fa",
+  "issueId": "99291",
+  "issueKey": "JRA-20002",
+  "issueUrl": "https://example.atlassian.net/browse/JRA-20002",
+  "projectKey": "JRA",
+  "occurredAt": "2026-12-21T11:45:00.000Z",
+  "changes": [{"field": "status", "fromString": "To Do", "toString": "In Progress"}]
+}
+```
+
+Jira retries use the same delivery identifier, scoped to the Cloud site in
+the event ID. Webhook delivery is best effort. Issue deletions are not reported
+because read permission cannot be checked once the issue is gone.
+
+The following sections catalog other Jira webhook capabilities for reference,
+not the triggers offered by this integration.
 
 ### Issue Events
 

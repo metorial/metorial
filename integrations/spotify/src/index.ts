@@ -13,6 +13,7 @@ import {
   managePlaylist,
   searchCatalog
 } from './tools';
+import { historyEvents, trackPlayed } from './triggers';
 export let provider = Slate.create({
   spec,
   tools: [
@@ -28,7 +29,8 @@ export let provider = Slate.create({
     manageFollowing.build(),
     getRecentlyPlayed.build()
   ],
-  triggers: [],
+  triggerGroups: [historyEvents],
+  triggers: [trackPlayed],
   health: {
     publicCheck: createPublicHealthCheck({
       probes: [

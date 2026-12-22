@@ -28,6 +28,9 @@ import {
   updateVideo,
   uploadSubtitles
 } from './tools';
+import { activityEvents, activityTriggers } from './triggers/activity';
+import { notificationEvents, notificationTriggers } from './triggers/notifications';
+
 export let provider = Slate.create({
   spec,
   tools: [
@@ -58,5 +61,6 @@ export let provider = Slate.create({
     sendMessage,
     listLanguages
   ],
-  triggers: []
+  triggerGroups: [activityEvents, notificationEvents],
+  triggers: [...activityTriggers, ...notificationTriggers]
 });

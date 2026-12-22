@@ -3,10 +3,12 @@ import { describe, expect, it } from 'vitest';
 import { z } from 'zod';
 import { provider } from './index';
 
+const registeredTools = provider.actions.filter(action => action.type === 'tool');
+
 describeMcpCompatibleToolSchemas('VictorOps tool input schemas', provider.actions);
 describe('VictorOps historical schema contracts', () => {
   it('preserves the original tool keys and ID limits', () => {
-    const keys = new Set(provider.actions.map(action => action.key));
+    const keys = new Set(registeredTools.map(action => action.key));
     for (const key of [
       'list_incidents',
       'create_incident',
@@ -25,8 +27,8 @@ describe('VictorOps historical schema contracts', () => {
       'get_shift_log'
     ])
       expect(keys.has(key)).toBe(true);
-    expect(provider.actions).toHaveLength(18);
-    for (const action of provider.actions)
+    expect(registeredTools).toHaveLength(18);
+    for (const action of registeredTools)
       expect(`victorops-${action.key}`.length).toBeLessThan(60);
   });
   it('keeps historical number inputs as number schemas', () => {

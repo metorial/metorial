@@ -21,6 +21,26 @@ Cron creation uses `schedule` for preset schedules. `customScheduling` accepts a
 
 System-user listing accepts both the documented paginated `systemUsers.data` response and existing unpaginated response shapes. API and validation failures provide actionable error messages.
 
+## Events
+
+Enable **Server Health Changed** (`server_health_changed` in `server_health`)
+with an API access key that can list connected servers. The trigger checks
+the default organization, or discovers all [accessible organizations](https://serveravatar.com/api-docs/endpoint/organization/)
+if none is configured. It compares `health_status` from the [connected server list](https://serveravatar.com/api-docs/endpoint/server/)
+every 15 minutes; the first observation establishes a baseline. No
+notification channel is needed, and the event is not a measure of uptime.
+
+Each check reads up to 30 server pages. Large fleets take multiple checks;
+each organization's baseline changes only after all of its pages have been
+read. If the page boundary changes between checks, that organization is
+scanned again. Changes that happen and reverse between checks of a server
+are not observed. New or newly visible servers establish a baseline; missing
+records are not treated as server deletions. The event identity combines the
+server, organization, previous observation time, and two reported health
+values.
+
+Example output: `{"organizationId":5,"serverId":14,"serverName":"alex-server","previousHealth":"Good","health":"Poor","healthMessage":"Health checks failed","observedAt":"2026-12-21T12:15:00Z"}`.
+
 ## Documentation
 
 - [API introduction and authentication](https://serveravatar.com/api-docs/)

@@ -1,4 +1,4 @@
-# Slates Specification for Docparser
+# Docparser Integration Specification
 
 ## Overview
 
@@ -59,6 +59,38 @@ Retrieve structured data extracted from documents. Data can be fetched for a sin
 Both operations accept an array of document IDs sent as repeated `document_ids[]` form fields.
 
 ## Events
+
+**Document Parsed** (`document.parsed`) reports completion of the parsing
+queue. Connect a Docparser API key that can read the parser, enable the event,
+and start a manual registration with the Parser ID from **Settings > API**.
+One registration watches one parser, and a connection uses one manual
+registration. For additional parsers, use separate registrations and
+connections. Complete setup first, then use the receive URL from the completed
+registration when saving or testing the inbox's
+[Advanced Webhook](https://help.docparser.com/hc/en-us/articles/16254950012308-How-do-Advanced-Webhooks-work)
+settings. Use **POST**, **JSON**, **Once per document**, and the two headers shown
+during setup. The body must include `document_id` and `processed_at` from the
+[webhook metadata](https://help.docparser.com/hc/en-us/articles/16254969281300-What-meta-data-is-included).
+
+```json
+{
+  "parserId": "invoiceParser",
+  "documentId": "abc123efg456",
+  "processedAt": "2016-07-27T14:57:10.000Z",
+  "fileName": "invoice.pdf",
+  "pageCount": 1
+}
+```
+
+Parser ID, document ID, and processing time identify an event. Retries with
+the same values use the same event ID and are suppressed for 24 hours;
+reparses with a later processing time have new IDs. Docparser does not provide
+a signed delivery timestamp here. Keep the per-webhook header secret private.
+The connected API key must still be able to read the document when the event is
+delivered; deleted documents cannot be delivered. Use Get Parsed Data for the
+extracted fields.
+
+### Provider webhook options
 
 Docparser supports webhooks — custom HTTP requests triggered each time a new document is parsed. The request is sent to a specific HTTP endpoint you define, and webhooks fire immediately after parsing completes.
 

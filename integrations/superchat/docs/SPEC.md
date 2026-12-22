@@ -64,31 +64,36 @@ Engagement analytics can be fetched for messages and templates to track delivery
 
 ## Events
 
-Superchat supports webhooks that can be created, listed, updated, and deleted via the API. When subscribed, webhook payloads are sent to your configured URL on the following event types:
+Enable any trigger from the `workspace_events` group using an administrator API
+key from Settings > API. The workspace is resolved via `/me`; a single
+[HTTPS subscription](https://developers.superchat.com/reference/post_webhooks)
+is created and removed automatically for that workspace. No manual filters
+or workspace IDs are required.
 
-### Message Events
+| Trigger | Provider events |
+| --- | --- |
+| `message_events` | `message_inbound`, `message_outbound`, `message_failed`, `message_outbound_delivered`, `message_outbound_read`, `message_inbound_reaction` |
+| `contact_events` | `contact_created`, `contact_updated`, `contact_deleted` |
+| `conversation_events` | `conversation_opened`, `conversation_done`, `conversation_snoozed`, `conversation_deleted`, `conversation_assignments_changed`, `conversation_labels_changed` |
+| `note_events` | `note_created` |
+| `channel_events` | `channel_unauthorized` |
+| `template_events` | `template_status_changed` |
+| `ai_call_events` | `ai_call_completed` |
 
-- **Inbound Messages** (`message_inbound`): Triggered when a message is received from a contact on any connected channel. Includes message content, sender contact details, channel, and conversation ID.
-- **Outbound Messages** (`message_outbound`): Triggered when a message is sent from your workspace to a contact. Includes message content, recipient details, channel, and conversation ID.
-- **Failed Messages**: Triggered when an outbound message fails to deliver. Includes the same message payload plus error details describing the failure reason.
+Events expose `eventId`, `event`, optional `occurredAt`, applicable resource
+IDs (message, conversation, contact, channel, note, template), and the complete
+provider event in `payload`. For example, a deleted contact event has type
+`superchat.contact_deleted` and exposes `output.event: "contact_deleted"` and
+`output.contactId` when the contact ID is present. The provider's `pe_…` ID is
+the event ID and deduplication key. See the [payload reference](https://developers.superchat.com/reference/webhook-payload-model)
+for channel support and field differences; completed AI calls are SIP only.
 
-### Contact Events
-
-- **Contact Created** (`contact_created`): Triggered when a new contact is created. Includes contact details, handles, and custom attributes.
-- **Contact Updated** (`contact_updated`): Triggered when a contact's information changes. Includes the full updated contact object.
-- **Contact Deleted** (`contact_deleted`): Triggered when a contact is removed. Includes only the contact ID.
-
-### Conversation Events
-
-- **Conversation Opened** (`conversation_opened`): Triggered when a conversation is opened or reopened.
-- **Conversation Snoozed** (`conversation_snoozed`): Triggered when a conversation is snoozed, includes the `snoozed_until` timestamp.
-- **Conversation Done** (`conversation_done`): Triggered when a conversation is marked as done.
-
-All conversation event payloads include conversation details such as channel, status, assigned users, labels, inbox, and linked contacts.
-
-### Note Events
-
-- **Note Created** (`note_created`): Triggered when a new internal note is added to a conversation. Includes note content and author details.
+The [subscription signature](https://developers.superchat.com/reference/webhook-signature)
+authenticates the raw request. When a signed event timestamp is present, events
+more than 24 hours old or five minutes ahead are ignored; documented events
+without a timestamp rely on event-ID deduplication within 24 hours.
+[Superchat retries up to five times](https://developers.superchat.com/reference/retry-behavior)
+on unsuccessful delivery. There is no historical backfill.
 
 ## Implemented API behavior
 

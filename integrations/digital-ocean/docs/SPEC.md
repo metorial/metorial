@@ -1,6 +1,6 @@
 Now let me get the full scopes list and check for any App Platform webhook delivery features:Now I have comprehensive information. Let me compile the specification.
 
-# Slates Specification for DigitalOcean
+# DigitalOcean Integration Specification
 
 ## Overview
 
@@ -124,6 +124,25 @@ Create and manage generative AI tools and agents on the DigitalOcean Gradient AI
 
 ## Events
 
-Webhooks are not available as a destination for the monitoring service. DigitalOcean does not provide a general-purpose webhook or event subscription system through its API. Monitoring and Uptime alerts are limited to email and Slack notifications only. There is no native mechanism to subscribe to resource lifecycle events (e.g., Droplet creation, deletion) via webhooks or push-based event delivery.
+Enable `insights_alert_triggered` on a connection with `account:read` and
+`insights:read` access. It observes new alert instances for the connected team;
+no alert rules or notification channels are created or changed. The `insights.alert.triggered`
+event describes the first firing of an instance even if the instance has since resolved.
+Renotifications and subsequent resolution do not create a second event.
 
-The provider does not support events.
+Example output:
+`{"alertId":"a1b2c3d4-e5f6-7890-abcd-ef1234567890","ruleId":"8f3a2b1c-4d5e-6f7a-8b9c-0d1e2f3a4b5c","resourceUrn":"do:droplet:12345","severity":"warning","status":"active","triggeredAt":"2026-09-03T10:15:00Z","value":87.5}`.
+The stable event ID combines the connected team (or user, when there is no team)
+and the alert instance ID. If DigitalOcean returns a team without its UUID, the
+event ID uses the connected user and the unique alert instance ID.
+
+Checks run every 15 minutes. The first check only records a starting point and reports no alerts; later checks
+overlap the last successful check by one hour and can catch up at most 24 hours.
+A scan that exceeds 2,000 rows before covering its time window fails without
+saving progress. The alert API uses offset pagination; concurrent changes can
+shift rows, so rescans overlap to reduce misses. Durable checkpoints are required.
+
+See the [alert instances API](https://docs.digitalocean.com/reference/api/reference/insights/#insights_list_alert_instances).
+DigitalOcean also supports signed [Insights webhook channels](https://docs.digitalocean.com/products/insights/how-to/manage-alerts/#webhook-payload-and-signature),
+but attaching or detaching them would modify existing alert rules and a
+referenced channel cannot be deleted. This trigger reads alerts without changing those rules.

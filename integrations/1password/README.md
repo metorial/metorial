@@ -1,6 +1,22 @@
 # <img src="https://provider-logos.metorial-cdn.com/1password.png" height="20"> 1password
 
-Manage passwords, secrets, and sensitive credentials stored in encrypted vaults through the 1Password Connect Server API. Create, read, update, delete, list, and search vault items; inspect vault metadata; download item file attachments as Slate attachments; generate passwords; check Connect server health; and monitor account activity through audit, item usage, and sign-in events.
+Manage passwords and credentials stored in encrypted vaults through the 1Password Connect Server API. Create, read, update, delete, list, and search vault items; inspect vault metadata; download item files; generate passwords; and check Connect server health.
+
+## Administrative events
+
+Enable the Account Administrative Lifecycle group on a 1Password Business
+Events API Token connection with the **Audit events** feature enabled, and
+select the account region (US by default). Connect and Service Account tokens
+cannot read this feed. The group supports user activation, reactivation,
+suspension, and deletion, plus group member joins, departures, and role changes.
+
+Example output:
+`{"eventId":"56YE2TYN2VFYRLNSHKPW5NVT5E","accountId":"M4E2SWNZAZFTRGQGDNS2E5A4MU","occurredAt":"2026-12-21T00:00:00Z","objectType":"user","action":"suspend","userId":"K6VFYDCJKHGGDI7QFAXX65LCDY"}`.
+The region, account, and event UUID identify retries of the same event.
+Polling starts without backfill and runs every 15 minutes; the feed retains
+120 days. This uses the existing legacy token connection, which 1Password
+will stop supporting June 30, 2027. See the [audit event catalog](https://developer.1password.com/docs/events-api/audit-events/)
+and [migration notice](https://developer.1password.com/docs/events-api/legacy/).
 
 ## Tools
 
@@ -22,7 +38,7 @@ Generate a secure password using 1Password's password generator. Creates a tempo
 
 ### Get File Content
 
-Download the content of a file attachment stored on a 1Password item. Use Get Item or List Files first to discover file IDs and names attached to an item. Returns file bytes through a Slate attachment and keeps structured output to metadata.
+Download a file stored on a 1Password item. Use Get Item or List Files first to discover file IDs and names attached to an item.
 
 ### Get Item
 
@@ -30,7 +46,7 @@ Retrieve the full details of a specific item from a vault, including all fields,
 
 ### Get Prometheus Metrics
 
-Retrieve Prometheus metrics from the 1Password Connect server. Returns metrics text through a Slate attachment.
+Download Prometheus metrics from the 1Password Connect server as a text file.
 
 ### Get Server Heartbeat
 

@@ -25,6 +25,10 @@ The requested functional areas are Staffing, Tenant Non-Configurable, Time Off a
 
 List page sizes are integers from 1 to 100 with zero-based offsets. Preserve the discovered provider identifiers, worker association and quantity units. Custom-object deletion removes the chosen record; associated business-process or audit history can remain. Approval and absence actions can affect personnel records and require explicit authorization.
 
+## Events
+
+`worker_became_visible` and `worker_summary_changed` check workers the connected Staffing account can read every 15 minutes. A worker becoming visible can also reflect a permissions change; it is not a hire event. Results include the worker ID, display name, business title, manager flag and supervisory organization ID when available. See the [event contract](docs/SPEC.md) and [Workday Workers reference](https://developer.workday.com/documentation/dan1370797991225/ReferenceWorkers).
+
 ## Documentation
 
 The implementation follows Workday's [REST directory](https://developer.workday.com/rest-api-explorer), current Common v1, Absence Management v5, Time Tracking v6, WQL v1 and multi-instance Custom Object Data v2 schemas. Tenant-specific authorization, field availability, reports and write permissions require verification in the connected account.

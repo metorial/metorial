@@ -1,4 +1,4 @@
-# Slates Specification for Netlify
+# Netlify Integration Specification
 
 ## Overview
 
@@ -72,6 +72,37 @@ Manage assets for sites using Netlify Large Media. Create, list, update, and del
 ## Events
 
 Netlify supports outgoing webhooks (notifications) that send event data as HTTP POST requests to a configured URL.
+
+### Integration triggers
+
+Enable the triggers with a personal access token or `full_access` OAuth connection
+that can manage site notifications. Each eligible site gets two independently signed
+outgoing hooks: `deploy_created` for ready deploys and `deploy_failed` for unsuccessful
+deploys. Each event identifies the site and deploy that emitted it.
+
+- `deploy_succeeded` emits `deploy.succeeded`.
+- `deploy_failed` emits `deploy.failed`.
+
+Example output:
+`{"siteId":"0d3a9d2f-ef94-4380-93df-27ee400e2048","deployId":"5f7c05ebae4c38f13eda59dc","siteName":"example","state":"ready","context":"production","branch":"main","commitRef":"a1b2c3","errorMessage":null,"adminUrl":null,"deployUrl":null,"createdAt":"2026-09-10T00:00:00Z","updatedAt":"2026-09-10T00:01:00Z","publishedAt":null}`.
+The stable event ID combines site ID, deploy ID, and the notification name; the same
+notification retried for the same deploy has the same ID. Netlify does not guarantee
+a signing timestamp in the notification. See [deploy notifications](https://docs.netlify.com/deploy/deploy-notifications/)
+and [outgoing hooks](https://docs.netlify.com/api-and-cli-guides/api-guides/get-started-with-api/#hooks).
+
+Netlify documents signing for site deploy notifications, but its site hooks API reference
+does not enumerate the fields of `data`. This integration sends `data.signature_secret`
+with `type: "url"`; an [independent site-hook implementation](https://github.com/activepieces/activepieces/pull/16567)
+uses the same field and reports live signed deliveries. That field has not been verified
+live here, and unsigned deliveries are never accepted.
+
+If a create response is lost, the integration compares the outgoing hook list with
+its pre-create snapshot. It matches the exact site, event, and callback URL and leaves
+preexisting hooks untouched. A unique new matching hook is kept only if the API
+returns its matching signing secret; if the secret was omitted, the hook is removed
+so registration can retry. If the hook is not visible yet, the list cannot be completed,
+or multiple new hooks cannot be distinguished, the integration reports the failed
+registration without deleting an unconfirmed hook.
 
 ### Deploy Events
 

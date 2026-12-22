@@ -61,6 +61,9 @@ export let groupsResponseSchema = z.object({
     })
   )
 });
+export let groupPageSchema = groupsResponseSchema.extend({
+  meta: z.object({ total: z.number().int().nonnegative() }).optional()
+});
 export let commentsResponseSchema = z.object({
   comments: z.array(
     z.object({

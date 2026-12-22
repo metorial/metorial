@@ -12,7 +12,11 @@ OAuth accepts the customer's own regular regional or Multi-DC server application
 
 The included Projects tools use Projects V3 through the regional Projects API origin. Project and task status mutations require V3 status IDs, and project/task owner inputs now require ZPUIDs rather than legacy user IDs or ZUIDs. The legacy project `template` list filter and milestone `completed`/`notcompleted` filters have no verified V3 equivalents. See the [Projects V3 migration contract](docs/PROJECTS_V3_MIGRATION.md) for compatibility details and the live release gate.
 
-This integration provides tools only. CRM and Desk event triggers have been removed.
+## Zoho CRM deal events
+
+Enable the `crm_deal_created` and `crm_deal_updated` callbacks on a Zoho connection with access to CRM Deals, COQL, and CRM organization details. Deals are checked about every 15 minutes. Events include the organization ID, deal ID, name, stage (for example, `Qualification`), and creation and modification times. An event ID identifies the deal and observed timestamp for that event type. Updates report the latest observed version, not every edit. See [Zoho's COQL reference](https://www.zoho.com/crm/developer/docs/api/v8/COQL-Overview.html) and the [event specification](docs/SPEC.md#events).
+
+Deal polling uses second-level COQL timestamps, so it cannot distinguish an edit from creation in the same second or separate multiple edits to that deal in one second.
 
 ## License
 

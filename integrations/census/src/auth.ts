@@ -1,4 +1,4 @@
-import { SlateAuth } from 'slates';
+import { getUpstreamErrorStatus, SlateAuth } from 'slates';
 import { z } from 'zod';
 import { Client, regionFor, required } from './lib/client';
 
@@ -52,14 +52,24 @@ export const auth = SlateAuth.create()
       token: z
         .string()
         .describe(
-          'Activations personal access token, distinct from core Fivetran API credentials. Workspace operations need an explicit workspaceId and owner/admin permission to retrieve its existing key.'
+          'Activations personal access token, distinct from core Fivetran API credentials. Sync events use the v2 API. Legacy workspace tools need a workspace ID and an owner or admin token.'
         ),
       region
     }),
     getOutput: async ctx => {
       const token = required(ctx.input.token, 'Personal access token');
       const resolvedRegion = regionFor(ctx.input, ctx.config);
-      await new Client({ token, region: resolvedRegion }).listWorkspaces({ perPage: 1 });
+      try {
+        await new Client({
+          token,
+          region: resolvedRegion,
+          apiVersion: 'v2'
+        }).listActivationSources(1, 1);
+      } catch (error) {
+        // Keep v1-only personal tokens usable for the existing workspace tools.
+        if (![401, 403, 404].includes(getUpstreamErrorStatus(error) ?? 0)) throw error;
+        await new Client({ token, region: resolvedRegion }).listWorkspaces({ perPage: 1 });
+      }
       return {
         output: { token, region: resolvedRegion, credentialType: 'personal' as const }
       };

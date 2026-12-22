@@ -6,6 +6,9 @@ This integration uses the [BART legacy JSON API](https://api.bart.gov/docs/overv
 
 Provide a [BART API key](https://api.bart.gov/api/register.aspx). See [the API specification](./docs/SPEC.md) for tool coverage, input limits, and official documentation.
 
+Enable **Service Advisory Published** on a BART API-key connection to check for
+new delay and emergency advisories every 15 minutes. See the [event guide](docs/SPEC.md#triggers).
+
 ## License
 
 This integration is licensed under the [FSL-1.1](https://github.com/metorial/metorial-platform/blob/dev/LICENSE).

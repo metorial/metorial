@@ -13,6 +13,7 @@ import {
   updateCompany,
   updateContact
 } from './tools';
+import { companyCreated, contactCreated, recordEvents } from './triggers/records';
 export let provider = Slate.create({
   spec,
   tools: [
@@ -28,5 +29,6 @@ export let provider = Slate.create({
     getCompany,
     getCompanyMetadata
   ],
-  triggers: []
+  triggerGroups: [recordEvents],
+  triggers: [contactCreated, companyCreated]
 });

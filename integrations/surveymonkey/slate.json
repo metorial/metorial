@@ -1,6 +1,7 @@
 {
   "name": "@metorial/surveymonkey",
   "description": "Manage surveys, collectors, contacts and invitation messages; read response details and generate bounded downloadable JSON or CSV files.",
+  "timeout": 750,
   "categories": ["apis-and-http-requests", "crm-and-sales-tools"],
   "skills": [
     "create and manage surveys",

@@ -1,6 +1,6 @@
 # Tally implementation contract
 
-The supported public scope is the original thirteen tool keys plus exact workspace readback and submission PDF download. Legacy triggers were removed without replacements. There are no organization, folder, webhook or general file administration additions.
+The supported public scope is the original thirteen tool keys plus exact workspace readback and submission PDF download. There are no organization, folder, general file or public webhook administration tools.
 
 ## API fidelity
 
@@ -24,3 +24,9 @@ Request and complete native-response checks refuse known raw, percent-encoded, B
 Current [OpenAPI](https://developers.tally.so/api-reference/openapi.json), [form PATCH](https://developers.tally.so/api-reference/endpoint/forms/patch), [block guide](https://developers.tally.so/documentation/adding-blocks-to-a-form), [submission read](https://developers.tally.so/api-reference/endpoint/forms/submissions/get), [API keys](https://developers.tally.so/api-reference/api-keys), [versioning](https://developers.tally.so/api-reference/versioning), [changelog](https://developers.tally.so/api-reference/changelog) and public OAuth metadata were read. The captured OpenAPI SHA-256 is `28b98ea5fb21692746d85f8bb8110c74d3826c6e15d33dd0ccf1aa0e92f1db7b`.
 
 No authenticated provider operation was performed. Actual API acceptance, legacy OAuth acceptance, block/editor normalization, trash/history, concurrent behavior, subscription restrictions and deployed signed PDF delivery remain live-unverified. No REST submission-create endpoint is documented; controlled permanent-deletion coverage requires an independently seeded current-run-owned submission and explicit authorization.
+
+## Submission events
+
+`form_submitted` in `form_submissions` automatically registers one [signed webhook](https://developers.tally.so/api-reference/endpoint/webhooks/post) per accessible published form. Use a [user-scoped API key](https://developers.tally.so/api-reference/api-keys) with permission to manage the form’s integrations. OAuth grants for webhook management are not documented. Reconnect older API-key connections that predate this event so the connection can verify the credential type. Discovery checks at most ten 500-form pages. Registration and [cleanup](https://developers.tally.so/api-reference/endpoint/webhooks/delete) check the exact hook in the [form-filtered endpoint list](https://developers.tally.so/api-reference/endpoint/webhooks/get), up to ten 100-hook pages. Registration rolls back if the form, URL, event, enabled state, or configured signing secret cannot be verified.
+
+Tally sends `FORM_RESPONSE` to an HTTPS endpoint; the provider event ID is the output ID and the redelivery deduplication key. Example output fields: `{"eventId":"a4cb511e-d513-4fa5-baee-b815d718dfd1","formId":"VwbNEw","submissionId":"2wgx4n","respondentId":"dwQKYm","formName":"Webhook payload","createdAt":"2023-06-28T15:00:21.000Z","fields":[]}`. Fields preserve nested answers and options; top-level signed PDF and preview URLs are not emitted. Tally [requires 2xx in 10 seconds](https://tally.so/help/webhooks) and retries after 5 minutes, 30 minutes, 1 hour, 6 hours and 1 day. It does not specify a signed replay timestamp; late retries can exceed the 24-hour deduplication window. Live registration and delivery were not exercised.

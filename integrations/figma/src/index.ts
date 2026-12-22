@@ -19,6 +19,7 @@ import {
   postComment,
   updateVariables
 } from './tools';
+import { fileVersionChanged, fileVersionEvents } from './triggers/file-version-trigger-group';
 export let provider = Slate.create({
   spec,
   tools: [
@@ -40,7 +41,8 @@ export let provider = Slate.create({
     createDevResource,
     deleteDevResource
   ],
-  triggers: [],
+  triggerGroups: [fileVersionEvents],
+  triggers: [fileVersionChanged],
   health: {
     publicCheck: createPublicHealthCheck({
       probes: [

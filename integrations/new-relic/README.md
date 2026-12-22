@@ -44,6 +44,12 @@ Execute an NRQL (New Relic Query Language) query against your telemetry data. Us
 
 Search and discover entities monitored by New Relic. Entities include applications, hosts, services, dashboards, and cloud integrations. Use a query string with New Relic entity search syntax. Supports filtering by type, domain, name, tags, and alert severity.
 
+## Events
+
+Enable **Alert Issue Activated** or **Alert Issue Closed** on a connection with a New Relic user API key that can read alert issues in the configured account and region. No notification workflow or destination is required. Events come from [NerdGraph issue history](https://docs.newrelic.com/docs/apis/nerdgraph/examples/nerdgraph-issues-api-via-github/).
+
+Example: `{"accountId":123,"issueId":"fe0d512f-36c7-4b7a-8a80-4c47c040807a","priority":"CRITICAL","state":"ACTIVATED","changedAt":1797876000000}`. Retries reuse the region, account, issue, state and timestamp. Polling starts without backfill at about 15-minute intervals; old or late-indexed records may not be available.
+
 ## License
 
 This integration is licensed under the [FSL-1.1](https://github.com/metorial/metorial-platform/blob/dev/LICENSE).

@@ -10,6 +10,10 @@ Search pages contain at most 200 records and are limited to the first 100,000 ma
 
 Updates send only supplied fields. Send only custom fields that need changing; an empty Connect field value can remove connections. Deletes and lead conversion are irreversible. Conversion company names can match existing companies; use an existing ID for an exact association or an empty company name to prevent company creation. CRM writes may trigger account automations and notifications.
 
+## Events
+
+Enable Lead Changed, Person Changed, or Opportunity Changed with a connection whose Copper credential can manage webhooks. Copper sends create, update and delete notifications without manual setup. See the [event contract](docs/SPEC.md#events) and [Copper webhook overview](https://developer.copper.com/webhooks/overview.html).
+
 ## License
 
 [FSL-1.1](https://github.com/metorial/metorial-platform/blob/dev/LICENSE).

@@ -105,3 +105,7 @@ Each notification includes an incrementing `number` field that can be used to tr
 ## Official Reference
 
 [Amara API documentation](https://apidocs.amara.org/) covers authentication, videos, subtitles, teams, requests, activity, and supported languages. Only the API key header is required for API authentication; the setup username identifies the connection profile.
+
+## Triggers
+
+Activity triggers check a team, video or user every 15 minutes for video, subtitle, comment, membership and subtitle request activity. The team subtitle notification trigger reports subtitles published or unpublished, read from the notification history of an Enterprise team that has callbacks enabled by Amara. The first check records a baseline; very busy sources are drained over several checks.

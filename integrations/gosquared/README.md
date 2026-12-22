@@ -4,6 +4,8 @@ Track and retrieve real-time and historical web analytics data including visitor
 
 Connect with a GoSquared API key. The project token is optional during setup so you can discover accessible projects with List Sites; set a project token before using analytics, tracking, People, or chat operations. API key permissions control which operations are available.
 
+With the project's People read permission, enable callbacks for a selected Smart Group's membership changes. Polling checks every 15 minutes. See the [event output example and polling limits](docs/SPEC.md#events).
+
 ## License
 
 This integration is licensed under the [FSL-1.1](https://github.com/metorial/metorial-platform/blob/dev/LICENSE).

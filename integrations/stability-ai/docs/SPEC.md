@@ -1,4 +1,4 @@
-# Slates Specification for Stability AI
+# Stability AI Specification
 
 ## Overview
 
@@ -23,7 +23,7 @@ Generate images from text prompts using Stable Image Core, Stable Image Ultra, a
 
 ### Image Editing
 
-A suite of editing tools including: erasing unwanted elements, outpainting (extending image boundaries), inpainting (editing specific masked areas), search-and-replace (swapping objects via text), search-and-recolor (changing colors of specific objects), and background removal. The grouped tool validates operation-specific required fields locally and returns generated media as Slate attachments.
+A suite of editing tools including: erasing unwanted elements, outpainting (extending image boundaries), inpainting (editing specific masked areas), search-and-replace (swapping objects via text), search-and-recolor (changing colors of specific objects), and background removal. The grouped tool validates operation-specific required fields locally and returns downloadable media.
 
 ### Image Upscaling
 
@@ -47,7 +47,7 @@ Stable Audio 3 supports text-to-audio, audio-to-audio, and audio inpainting work
 
 ### 3D Generation
 
-Stable Point Aware 3D (SPAR3D) provides complete 3D object generation from a single image, combining point cloud sampling with mesh generation and controls for target type/count, guidance scale, and seed. Stable Fast 3D generates GLB 3D assets from a single image with texture resolution, foreground ratio, remesh, and vertex count controls. Generated GLB files are returned as Slate attachments.
+Stable Point Aware 3D (SPAR3D) provides complete 3D object generation from a single image, combining point cloud sampling with mesh generation and controls for target type/count, guidance scale, and seed. Stable Fast 3D generates GLB 3D assets from a single image with texture resolution, foreground ratio, remesh, and vertex count controls. The generated GLB files are downloadable.
 
 ### Account Management
 

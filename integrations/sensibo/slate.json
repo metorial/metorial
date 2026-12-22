@@ -1,6 +1,7 @@
 {
   "name": "@metorial/sensibo",
   "description": "Discover and monitor Sensibo climate devices, inspect supported AC capabilities, control air conditioners, read measurements and device events, manage timers and schedules, and configure Climate React automation.",
+  "timeout": 900,
   "categories": ["apis-and-http-requests", "iot-and-device-control"],
   "skills": [
     "control AC state",

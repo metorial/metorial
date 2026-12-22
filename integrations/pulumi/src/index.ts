@@ -22,6 +22,7 @@ import {
   searchResources,
   triggerDeployment
 } from './tools';
+import { stackEvents, triggers } from './triggers';
 export let provider = Slate.create({
   spec,
   tools: [
@@ -46,7 +47,8 @@ export let provider = Slate.create({
     listPolicyPacks,
     manageWebhooks
   ],
-  triggers: [],
+  triggerGroups: [stackEvents],
+  triggers,
   health: {
     publicCheck: createPublicHealthCheck({
       probes: [

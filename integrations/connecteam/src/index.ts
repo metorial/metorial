@@ -17,6 +17,8 @@ import {
   sendChatMessage,
   updateUser
 } from './tools';
+import { userEvents, userTriggers } from './triggers/users';
+
 export let provider = Slate.create({
   spec,
   tools: [
@@ -36,5 +38,6 @@ export let provider = Slate.create({
     listConversations,
     manageOnboarding
   ],
-  triggers: []
+  triggerGroups: [userEvents],
+  triggers: userTriggers
 });

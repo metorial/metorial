@@ -4,6 +4,52 @@
 
 Moz is an SEO software company that provides tools for link analysis, keyword research, and domain authority measurement. The Moz API is a tool for users who want to analyze the internet search landscape, build custom dashboards or SEO reporting scripts, and enrich their own SaaS applications. The API provides programmatic access to the same data that powers Moz Pro's link and keyword research tools.
 
+## Moz Local Enterprise events
+
+1. Ask your Moz account manager to configure webhooks for your Enterprise
+   account. Provide the account email, the generated receiving URL, and the
+   location events to enable. Moz requires HTTPS and a public hostname,
+   with at most 255 characters in the URL.
+2. Generate a private pairing token with `openssl rand -hex 32` and save
+   it in your password manager. Enter it in the **API Token** connection
+   for that same Moz account. Do not send it to Moz, put it in the URL, or
+   reuse it for another webhook. Connections without a pairing token and
+   Legacy Basic Auth connections do not receive location events.
+3. Complete the webhook setup with that same pairing token and the
+   URL-specific `whsec_` signing secret Moz issues. Leave the previous
+   signing secret blank. The endpoint rejects deliveries before setup
+   completes. Coordinate with Moz before enabling or testing deliveries,
+   then confirm a signed event reaches the intended connection.
+
+To rotate signing keys, ask Moz for an overlap and obtain the new key.
+During the overlap, update the webhook setup with the new key and enter
+the old key in **Previous Moz signing secret**. Reuse the same pairing token
+and leave the API Token connection unchanged. Confirm that delivery works
+with the new key, then remove the previous key after Moz ends the overlap.
+Contact Moz to change the URL or event subscriptions, or to disable deliveries.
+
+Supported events: `location_created`, `location_updated`,
+`location_canceled`, and `location_closed`. The event ID is the stable
+provider `webhook-id`. Example output:
+
+```json
+{
+  "deliveryId": "msg_b9c17fcf-a201-40c0-8781-bd59d587c892",
+  "occurredAt": "2026-10-22T14:00:00.000Z",
+  "locationId": 12345
+}
+```
+
+The [Moz webhook guide](https://cdn.moz.com/api/docs/guides/webhooks) documents
+raw-body signature verification and a five-minute tolerance for each
+delivery attempt. Moz allows 15 seconds for acknowledgement and makes up to
+six attempts total over roughly a day and a half. Events may be delayed,
+coalesced, reordered, or duplicated and are not backfilled. The same event
+ID is retained across retries; use it for downstream deduplication if a
+retry arrives after 24 hours. An event does not include location details.
+Use [Lookup Location](https://cdn.moz.com/api/docs/methods/LocalLocationLookupAction)
+for current data when needed.
+
 ## Authentication
 
 Moz supports two authentication methods:
@@ -58,9 +104,6 @@ Track when the index is updated with new data. When queried, the endpoint return
 
 Look up API quota and account identity with `get_api_quota`, including rows used, allowance, and reset times. Monitor API usage via the Moz API Dashboard at `https://moz.com/api/dashboard` or programmatically via a usage data endpoint that reports how many API rows have been consumed within a given time period.
 
-## Events
-
-The provider does not support events. Moz's API is a data retrieval service with no webhook or event subscription mechanism. The Index Metadata endpoint can be used to detect when the link index has been updated, but this requires manual polling.
 
 ## Redirect Audits
 

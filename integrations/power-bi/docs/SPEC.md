@@ -1,4 +1,4 @@
-Now let me get the full list of API operation groups from the official docs:# Slates Specification for Power BI
+# Power BI Integration Specification
 
 ## Overview
 
@@ -107,6 +107,27 @@ List and manage Power BI Premium and Embedded capacities. Assign or unassign wor
 
 ## Events
 
-The official Microsoft Power BI API does not appear to have native webhook functionality. Webhooks are available in Microsoft Dataverse, which is part of the Power Platform that includes Power BI. However, this is separate from the Power BI API itself.
+Enable `dataset_refresh_events` and select `datasetId` using **List Datasets**. Set `workspaceId` using **List Workspaces** for shared workspaces, or omit it for My workspace. The Power BI OAuth grant needs `Dataset.Read.All` or `Dataset.ReadWrite.All`; Power BI also requires write permission on the semantic model in a shared workspace.
 
-The provider does not support events (webhooks or built-in event subscriptions) through the Power BI REST API directly. Event-driven workflows require external orchestration tools such as Microsoft Power Automate or Azure Event Grid.
+| Trigger | Event type | Status |
+|---|---|---|
+| `dataset_refresh_completed` | `dataset.refresh.completed` | `Completed` |
+| `dataset_refresh_failed` | `dataset.refresh.failed` | `Failed` |
+
+Example event output:
+
+```json
+{
+  "workspaceId": "f089354e-8366-4e18-aea3-4cb4a3a50b48",
+  "datasetId": "cfafbeb1-8037-4d0c-896e-a46fb27ff229",
+  "requestId": "9399bb89-25d1-44f8-8576-136d7e9014b1",
+  "status": "Completed",
+  "refreshType": "ViaApi",
+  "startTime": "2017-06-13T09:25:43.153Z",
+  "endTime": "2017-06-13T09:31:43.153Z"
+}
+```
+
+`workspaceId` is `null` for My workspace. Failed refreshes can include `serviceExceptionJson`. Event IDs combine workspace, dataset, and refresh request ID; overlapping reads suppress repeats. The first 15-minute check only records a baseline and reports nothing; later checks resume from a saved checkpoint with a one-hour overlap. The REST API returns up to 60 retained entries and excludes OneDrive refreshes; events no longer in history after an outage or high refresh volume cannot be recovered. In-progress, canceled, and disabled refreshes are not reported.
+
+Provider reference: [shared workspace history](https://learn.microsoft.com/en-us/rest/api/power-bi/datasets/get-refresh-history-in-group) and [My workspace history](https://learn.microsoft.com/en-us/rest/api/power-bi/datasets/get-refresh-history).

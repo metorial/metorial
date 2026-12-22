@@ -1,4 +1,4 @@
-# Slates Specification for OneDrive
+# OneDrive Specification
 
 ## Overview
 
@@ -39,6 +39,26 @@ Scopes determine what type of access the app is granted when the user is signed 
 - `Sites.Read.All`, `Sites.ReadWrite.All` — For accessing SharePoint sites and document libraries.
 - `Sites.Selected` — For scoped access to specific SharePoint site collections.
 - `offline_access` — This step will return a refresh_token that can be used to generate additional access tokens after the initial token has expired.
+
+## Triggers
+
+Enable callbacks on a connected Microsoft account and select `drive_item_changed` (event `drive_item.changed`) for additions and updates or `drive_item_deleted` (event `drive_item.deleted`) when an item is reported removed. The [Microsoft Graph drive delta feed](https://learn.microsoft.com/en-us/graph/api/driveitem-delta?view=graph-rest-1.0) is read every 15 minutes using the connected account’s default OneDrive. There is no separate watch for shared drives or SharePoint libraries. Activation establishes a checkpoint without replaying existing files.
+
+Example change output:
+
+```json
+{
+  "driveId": "b!example",
+  "itemId": "123010204abac",
+  "name": "file.txt",
+  "kind": "file",
+  "parentId": "folder-id",
+  "mimeType": "text/plain",
+  "eTag": "\"revision\""
+}
+```
+
+`driveId`, `itemId`, and `kind` are always present; `kind` is `unknown` when Graph provides no file or folder details. The output also includes `webUrl` and `lastModifiedDateTime` when available. Change event IDs identify the drive, item, and observed revision (ETag or last-modified time when present). Removals and unversioned changes use the delta window when there is no provider revision. Graph provides the latest state of an item, not an edit history. A busy feed resumes on the next check and can yield different revisions of the same item. If Graph expires a checkpoint, monitoring resumes from a fresh checkpoint without replaying the unrecoverable gap.
 
 ## Features
 

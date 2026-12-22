@@ -1,4 +1,9 @@
-import { buildApiServiceError, createAxios, getBase64ByteLength } from 'slates';
+import {
+  buildApiServiceError,
+  createApiServiceError,
+  createAxios,
+  getBase64ByteLength
+} from 'slates';
 
 export type MetabaseAuthMethod = 'api_key' | 'session';
 
@@ -33,6 +38,7 @@ export class MetabaseClient {
 
     this.http = createAxios({
       baseURL: `${config.instanceUrl.replace(/\/+$/, '')}/api`,
+      allowAbsoluteUrls: false,
       headers: { 'Content-Type': 'application/json', ...authHeader }
     });
   }
@@ -58,6 +64,67 @@ export class MetabaseClient {
     return await this.requestData<any>(
       () => this.http.get('/card', { params: { f: filter, model_id: params?.modelId } }),
       'list questions'
+    );
+  }
+
+  async getWebhookSiteUrl() {
+    const settings = await this.requestData<Record<string, unknown>>(
+      () => this.http.get('/session/properties', { maxRedirects: 0 }),
+      'get the public site URL'
+    );
+    return settings?.['site-url'];
+  }
+
+  async listWebhookChannels() {
+    return this.requestData(
+      () => this.http.get('/channel', { maxRedirects: 0 }),
+      'list webhook channels'
+    );
+  }
+
+  async createWebhookChannel(name: string, url: string, secret: string) {
+    return this.requestData(
+      () =>
+        this.http.post(
+          '/channel',
+          {
+            name,
+            type: 'channel/http',
+            active: true,
+            description: 'Sends question alerts to your callback.',
+            details: {
+              url,
+              method: 'post',
+              'auth-method': 'header',
+              'fe-form-type': 'bearer',
+              'auth-info': { Authorization: `Bearer ${secret}` }
+            }
+          },
+          { maxRedirects: 0 }
+        ),
+      'create webhook channel'
+    );
+  }
+
+  private webhookChannelPath(id: number) {
+    if (!Number.isSafeInteger(id) || id < 1)
+      throw createApiServiceError('Provide a valid Metabase channel ID.');
+    return `/channel/${id}`;
+  }
+
+  async getWebhookChannel(id: number) {
+    const path = this.webhookChannelPath(id);
+    return this.requestData(
+      () => this.http.get(path, { maxRedirects: 0 }),
+      'get webhook channel'
+    );
+  }
+
+  async deactivateWebhookChannel(id: number) {
+    const path = this.webhookChannelPath(id);
+    return this.requestData(
+      () => this.http.put(path, { active: false }, { maxRedirects: 0 }),
+      'remove webhook channel'
     );
   }
 

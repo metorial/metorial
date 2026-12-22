@@ -24,6 +24,7 @@ import {
   setCustomFieldValue,
   updateTask
 } from './tools';
+import { taskEvents, taskTriggers } from './triggers/task-events';
 export let provider = Slate.create({
   spec,
   tools: [
@@ -50,5 +51,6 @@ export let provider = Slate.create({
     listUsers,
     getCurrentUser
   ],
-  triggers: []
+  triggerGroups: [taskEvents],
+  triggers: taskTriggers
 });

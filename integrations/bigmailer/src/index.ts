@@ -21,6 +21,8 @@ import {
   sendTransactionalEmail,
   upsertContact
 } from './tools';
+import { campaignEvents, campaignEventTriggers } from './triggers/campaign-events';
+
 export let provider = Slate.create({
   spec,
   tools: [
@@ -44,5 +46,6 @@ export let provider = Slate.create({
     getBulkCampaign,
     listTransactionalCampaigns
   ],
-  triggers: []
+  triggerGroups: [campaignEvents],
+  triggers: campaignEventTriggers
 });

@@ -9,6 +9,7 @@ import {
   listContacts,
   listWebhooks
 } from './tools';
+import { leadCollected, leadEvents } from './triggers/lead-events';
 export let provider = Slate.create({
   spec,
   tools: [
@@ -20,5 +21,6 @@ export let provider = Slate.create({
     deleteWebhook,
     deleteUserData
   ],
-  triggers: []
+  triggerGroups: [leadEvents],
+  triggers: [leadCollected]
 });

@@ -48,6 +48,7 @@ import {
   updateTicket,
   whoAmI
 } from './tools';
+import { crmEvents, crmTriggers } from './triggers/crm-events';
 export let provider = Slate.create({
   spec,
   tools: [
@@ -98,7 +99,8 @@ export let provider = Slate.create({
     enrollContactInSequence,
     getSequenceEnrollmentStatus
   ],
-  triggers: [],
+  triggerGroups: [crmEvents],
+  triggers: crmTriggers,
   health: {
     publicCheck: createPublicHealthCheck({
       probes: [

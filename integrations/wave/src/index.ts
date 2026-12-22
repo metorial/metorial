@@ -33,6 +33,7 @@ import {
   updateProduct,
   updateSalesTax
 } from './tools';
+import { invoiceActivity, invoiceEvents } from './triggers/invoices';
 export let provider = Slate.create({
   spec,
   tools: [
@@ -68,5 +69,6 @@ export let provider = Slate.create({
     getResource,
     getInvoicePdf
   ],
-  triggers: []
+  triggerGroups: [invoiceEvents],
+  triggers: [invoiceActivity]
 });

@@ -235,6 +235,18 @@ export class Client {
     return this.sendResult(response.data, response.status);
   }
 
+  async listLetters(params: {
+    created_after: string;
+    limit: number;
+    cursor?: string;
+  }): Promise<unknown> {
+    let response = await this.http.get('https://api.docupost.com/v2/letters', {
+      params,
+      headers: { Authorization: `Bearer ${this.token}` }
+    });
+    return response.data;
+  }
+
   async getBalance(): Promise<unknown> {
     let response = await this.http.post(
       '/getbalance',

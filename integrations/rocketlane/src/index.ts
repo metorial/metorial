@@ -40,6 +40,8 @@ import {
   updateTask,
   updateTimeEntry
 } from './tools';
+import { projectCreated, projectEvents, projectUpdated } from './triggers/projects';
+
 export let provider = Slate.create({
   spec,
   tools: [
@@ -82,5 +84,6 @@ export let provider = Slate.create({
     listResourceAllocations,
     searchInvoices
   ],
-  triggers: []
+  triggerGroups: [projectEvents],
+  triggers: [projectCreated, projectUpdated]
 });

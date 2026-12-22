@@ -27,8 +27,12 @@ import {
   manageStatusPageIncident,
   sendAlertEvent
 } from './tools';
+import { incidentEvents, incidentTriggers } from './triggers/incident-events-trigger-group';
+
 export let provider = Slate.create({
   spec,
+  triggerGroups: [incidentEvents],
+  triggers: incidentTriggers,
   tools: [
     getIdentity,
     getSchedule,
@@ -56,7 +60,6 @@ export let provider = Slate.create({
     listUsers,
     listWorkflows
   ],
-  triggers: [],
   health: {
     publicCheck: createPublicHealthCheck({
       probes: [

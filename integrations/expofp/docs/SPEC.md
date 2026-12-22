@@ -22,7 +22,33 @@ Archive preparation returns immediately with the current state; it does not poll
 
 Existing JSON tool keys, input types, enum values, output types, and field requirements are retained. IDs remain JSON numbers and are checked as positive safe whole numbers before requests. Required provider output fields are validated rather than replaced with empty strings, false flags, zero IDs, or empty relationships.
 
-The current full JSON reference and machine-readable specification require an ExpoFP account or API token. Detailed JSON request and response mappings remain inherited contracts until checked against that reference; they are not inferred from third-party examples. This refresh adds no guessed JSON mutations, media endpoints, or webhook handlers.
+The current full JSON reference and machine-readable specification require an ExpoFP account or API token. Detailed JSON request and response mappings remain inherited contracts until checked against that reference.
+
+## Webhook events
+
+The `events` group supports `booth_reserved`, `booth_assigned`,
+`booth_unassigned`, `booth_on_hold`, `exhibitor_upserted`, and `exhibitor_deleted`.
+Generate a signing secret in the ExpoFP profile, add it to the authorized
+connection, and use it to complete webhook setup. Only then save the given
+URL and optionally use ExpoFP's Test webhook button. The test is acknowledged
+without generating a booth event. Before confirming rotation in ExpoFP,
+enter the new secret and the previous secret from the same account in both
+webhook setup and the authorized connection. Each delivery goes only to
+connections configured with the specific secret that authenticated it.
+After ExpoFP switches to the new secret, remove the old one from both places.
+
+A `booth.assigned` event can contain `eventType: "booth_assigned"`,
+`expoId: 900001`, `exhibitorId: 700002`, `boothId: 800003`, `boothKey: "A-101"`,
+and `isOnHold: false`. Exhibitor events carry `exhibitorId` and `externalId`
+but do not include an expo ID. The ExpoFP delivery UUID is the event and
+deduplication ID. An assignment also sends a separate reservation event with
+its own ID.
+
+Unsigned requests are not accepted. The timestamp is not signed and provides
+no replay protection. ExpoFP does not retry failed deliveries; use the JSON
+API to reconcile when complete history matters. See the [webhook
+reference](https://developer.expofp.com/guide/webhooks) and [receiving
+guide](https://developer.expofp.com/guide/receiving-webhooks).
 
 ## References
 

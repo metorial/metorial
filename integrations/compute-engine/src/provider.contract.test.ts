@@ -53,12 +53,12 @@ describe('compute-engine provider contract', () => {
           'Connect a Google Cloud project to the Compute Engine API for virtual machine and infrastructure workflows.'
       },
       toolIds: [...toolIds],
-      triggerIds: [],
+      triggerIds: ['operation_completed'],
       authMethodIds: ['google_oauth', 'service_account'],
       tools: [...toolContracts]
     });
 
-    expect(contract.actions).toHaveLength(29);
+    expect(contract.tools).toHaveLength(29);
     expect(Object.keys(contract.configSchema.properties ?? {})).toEqual([
       'projectId',
       'defaultZone',

@@ -46,6 +46,7 @@ import {
   updateTimeOffRequestStatus,
   updateUserGroup
 } from './tools';
+import { timeEntryChanged, timeEntryChanges } from './triggers/time-entries';
 
 export let provider = Slate.create({
   spec,
@@ -94,7 +95,8 @@ export let provider = Slate.create({
     getWorkspace,
     getWorkspaces
   ],
-  triggers: [],
+  triggerGroups: [timeEntryChanges],
+  triggers: [timeEntryChanged],
   health: {
     publicCheck: createPublicHealthCheck({
       probes: [

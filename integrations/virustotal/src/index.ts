@@ -17,6 +17,7 @@ import {
   scanUrl,
   searchIntelligence
 } from './tools';
+import { huntingEvents, livehuntMatch } from './triggers/livehunt';
 export let provider = Slate.create({
   spec,
   tools: [
@@ -36,5 +37,6 @@ export let provider = Slate.create({
     manageLivehuntRuleset,
     manageRetrohunt
   ],
-  triggers: []
+  triggerGroups: [huntingEvents],
+  triggers: [livehuntMatch]
 });

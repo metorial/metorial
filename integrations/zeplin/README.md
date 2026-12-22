@@ -2,6 +2,13 @@
 
 Access Zeplin projects, screens, published screen-version design data, components, styleguides, design tokens, and flow boards. Manage project members, screen notes and replies, and project colors. Identify the current account and resolve or reopen screen-note discussions.
 
+## Events
+
+Enable **Screen Changed** and select an active project accessible to your
+Zeplin OAuth or personal access token connection. It checks the
+[project screens API](https://docs.zeplin.dev/reference/getprojectscreens)
+every 15 minutes for new or revised screens.
+
 ## Tools
 
 ### Get Current User

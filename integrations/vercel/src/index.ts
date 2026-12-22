@@ -20,6 +20,7 @@ import {
   promoteDeploymentTool,
   updateProjectTool
 } from './tools';
+import { deploymentChanged, deploymentEvents } from './triggers';
 export let provider = Slate.create({
   spec,
   tools: [
@@ -42,7 +43,8 @@ export let provider = Slate.create({
     manageDeployHooksTool,
     promoteDeploymentTool
   ],
-  triggers: [],
+  triggerGroups: [deploymentEvents],
+  triggers: [deploymentChanged],
   health: {
     publicCheck: createPublicHealthCheck({
       probes: [

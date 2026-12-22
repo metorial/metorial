@@ -1,6 +1,7 @@
-import { SlateTool } from 'slates';
+import { createApiServiceError, SlateTool } from 'slates';
 import { z } from 'zod';
 import { Client } from '../lib/client';
+import { notifyFor, painLevelInput, stateInput, stateOf, statusFor } from '../lib/threads';
 import { spec } from '../spec';
 
 export let updateThread = SlateTool.create(spec, {
@@ -9,7 +10,8 @@ export let updateThread = SlateTool.create(spec, {
   description: `Update an existing feedback thread. You can change the title, text, pain level, state, assignee, linked project, tags, or other properties. Only provided fields will be updated.`,
   instructions: [
     'Set assigneeId to null to unassign the thread.',
-    'tagIds replaces all existing tags on the thread.'
+    'tagIds replaces all existing tags on the thread.',
+    'SNOOZED requires snoozedUntil.'
   ]
 })
   .input(
@@ -17,14 +19,16 @@ export let updateThread = SlateTool.create(spec, {
       threadId: z.string().describe('ID of the thread to update'),
       text: z.string().optional().describe('Updated feedback text'),
       title: z.string().optional().describe('Updated title'),
-      painLevel: z
-        .enum(['UNKNOWN', 'LOW', 'MEDIUM', 'HIGH'])
+      painLevel: painLevelInput.optional().describe('Updated pain level'),
+      state: stateInput
         .optional()
-        .describe('Updated pain level'),
-      state: z
-        .enum(['NEW', 'PROCESSED', 'COMPLETED', 'SNOOZED', 'UNSNOOZED'])
+        .describe(
+          'Updated state. NEW and UNSNOOZED both reopen the thread; a thread that already left the new inbox does not return to it.'
+        ),
+      snoozedUntil: z
+        .string()
         .optional()
-        .describe('Updated state'),
+        .describe('When to unsnooze (ISO 8601 date-time); only and always with state SNOOZED'),
       assigneeId: z
         .string()
         .nullable()
@@ -48,24 +52,40 @@ export let updateThread = SlateTool.create(spec, {
     })
   )
   .handleInvocation(async ctx => {
-    let { threadId, notifySlack, notifyEmail, ...rest } = ctx.input;
-    let notify =
-      notifySlack !== undefined || notifyEmail !== undefined
-        ? { slack: notifySlack, email: notifyEmail }
-        : undefined;
+    let { threadId, state, snoozedUntil } = ctx.input;
+    if (state === 'SNOOZED' && !snoozedUntil) {
+      throw createApiServiceError('snoozedUntil is required to snooze a thread.');
+    }
+    if (snoozedUntil && state !== 'SNOOZED') {
+      throw createApiServiceError('snoozedUntil can only be used with state SNOOZED.');
+    }
 
     let client = new Client({ token: ctx.auth.token });
-    let result = await client.updateThread(threadId, { ...rest, notify });
+    let result = await client.updateThread(threadId, {
+      text: ctx.input.text,
+      title: ctx.input.title,
+      pain_level: ctx.input.painLevel,
+      status: state && statusFor(state),
+      snoozed_until: snoozedUntil,
+      closed_loop: state === 'COMPLETED' ? true : undefined,
+      assignee_id: ctx.input.assigneeId,
+      project_id: ctx.input.projectId,
+      contact_id: ctx.input.contactId,
+      company_id: ctx.input.companyId,
+      tag_ids: ctx.input.tagIds,
+      notify: notifyFor(ctx.input.notifySlack, ctx.input.notifyEmail)
+    });
+    let newState = stateOf(result);
 
     return {
       output: {
         threadId: result.id,
         title: result.title ?? null,
-        state: result.state,
-        painLevel: result.painLevel,
-        updatedAt: result.updatedAt
+        state: newState,
+        painLevel: result.pain_level,
+        updatedAt: result.updated_at
       },
-      message: `Updated thread **${result.title || result.id}** (state: ${result.state}).`
+      message: `Updated thread **${result.title || result.id}** (state: ${newState}).`
     };
   })
   .build();

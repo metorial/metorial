@@ -17,6 +17,7 @@ import {
   updateSingleType,
   uploadMedia
 } from './tools';
+import { contentEvents, entryEvents, mediaEvents } from './triggers/content-trigger-group';
 export let provider = Slate.create({
   spec,
   tools: [
@@ -36,5 +37,6 @@ export let provider = Slate.create({
     downloadMedia,
     getFileUrl
   ],
-  triggers: []
+  triggerGroups: [contentEvents],
+  triggers: [entryEvents, mediaEvents]
 });

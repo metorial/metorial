@@ -237,6 +237,23 @@ export class MoneybirdClient {
     return response.data;
   }
 
+  async listSalesInvoiceVersions(updatedAfter: string) {
+    const response = await this.request('get', '/sales_invoices/synchronization.json', {
+      params: { filter: `state:all,updated_after:${updatedAfter}` }
+    });
+    if (!Array.isArray(response.data)) throw invalidResponse();
+    return response.data.map(row => {
+      if (!isApiErrorRecord(row)) throw invalidResponse();
+      const { version } = row;
+      if (
+        !(typeof version === 'string' && /^\d{1,32}$/.test(version)) &&
+        !(typeof version === 'number' && Number.isSafeInteger(version) && version >= 0)
+      )
+        throw invalidResponse();
+      return { invoiceId: exactId(row.id), version: String(version) };
+    });
+  }
+
   async findSalesInvoiceByInvoiceId(invoiceId: string) {
     let response = await this.request(
       'get',

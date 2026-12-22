@@ -2,6 +2,10 @@
 
 Create, read, update, delete, and search stories and epics. Plan iterations, manage objectives, labels, comments, and checklists, create and edit documents, and discover workspace members, teams, workflows, and custom fields.
 
+## Events
+
+Enable `story_created` or `story_updated` on your Shortcut API-token connection. Every 15 minutes these events use [Query Stories](https://developer.shortcut.com/api/rest/v3#Query-Stories) to check bounded creation and update windows. Outputs include the story ID, name, link, type, workflow state ID when available, and timestamps. Changes between checks can coalesce.
+
 ## Tools
 
 ### Create Document

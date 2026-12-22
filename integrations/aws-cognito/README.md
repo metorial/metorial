@@ -2,6 +2,19 @@
 
 Manage user authentication and authorization for web and mobile apps. Create and configure user pools as user directories with password policies, MFA, and account recovery. Create, update, disable, and delete users and their attributes. Manage groups for role-based access control. Configure federated sign-in with SAML 2.0, OIDC, and social identity providers (Google, Facebook, Apple, Amazon). Set up app clients with OAuth scopes, callback URLs, and token settings. Create identity pools to issue temporary AWS credentials for authenticated or anonymous users. Migrate users via batch CSV import or just-in-time Lambda triggers. Customize ID and access tokens with pre-token generation triggers. Configure machine-to-machine authorization using OAuth client credentials flow with resource servers and custom scopes. Enable advanced security features for risk-based adaptive authentication. Respond to authentication lifecycle events including sign-up, authentication, token generation, and user migration via Lambda triggers.
 
+## Events
+
+Enable **User Created** and select a pool ID from **List User Pools**. The
+connection needs `cognito-idp:DescribeUserPool` and `cognito-idp:ListUsers`
+for that pool. Every 15 minutes, polling checks for profiles created since
+the first successful poll; no Lambda trigger is changed.
+
+Example: `{"userPoolId":"us-east-1_EXAMPLE","userPoolArn":"arn:aws:cognito-idp:us-east-1:123456789012:userpool/us-east-1_EXAMPLE","userId":"eaad0219-2117-439f-8d46-4db20e59268f","username":"testuser","createdAt":"2026-12-21T18:00:00.000Z"}`.
+The pool ARN and Cognito `sub` identify the event across retries. An
+eventually consistent list can miss profiles deleted before observation or
+profiles that become visible after the one-hour scan overlap. See
+[ListUsers](https://docs.aws.amazon.com/cognito-user-identity-pools/latest/APIReference/API_ListUsers.html).
+
 ## Tools
 
 ### List Groups

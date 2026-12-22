@@ -95,6 +95,10 @@ Define custom roles with fine-grained permissions. Assign roles to users and tea
 
 ## Events
 
+Enable **Alert Firing** or **Alert Resolved** on a Grafana connection with current-organization read and contact point read/write/delete access. A signed [webhook contact point](https://grafana.com/docs/grafana/latest/alerting/configure-notifications/manage-contact-points/integrations/webhook-notifier/) is created via the [provisioning API](https://grafana.com/docs/grafana/latest/developer-resources/api-reference/http-api/alerting_provisioning/). Route the desired alert rules or policy to that contact point in Grafana. Disconnect those references before disabling events; the integration does not rewrite alert rules or policies.
+
+Output example: `{"orgId":1,"contactPoint":"Alert Events …","fingerprint":"c6eadffa33fcdf37","status":"resolved","startsAt":"2021-10-12T09:51:03.157076+02:00","endsAt":"2021-10-12T09:54:03.157076+02:00","labels":{"team":"blue"},"annotations":{},"generatorURL":"https://grafana.example.com/alerting/rule/edit"}`. Retries reuse the instance, organization, fingerprint, cycle timestamps and status. Repeated notifications of the same state and cycle reuse that ID; dispatch deduplication is time-limited. Only included alerts are delivered: Grafana grouping, silences, mute timings, resolved-notification settings and delivery limits still apply.
+
 Grafana supports outgoing webhooks for alert notifications and incident/on-call event subscriptions.
 
 ### Alert Notification Webhooks

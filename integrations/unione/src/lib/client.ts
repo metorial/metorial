@@ -286,27 +286,10 @@ export class Client {
 
   // ── Webhooks ────────────────────────────────────
 
-  async setWebhook(
-    webhook: UniOneWebhookConfig
-  ): Promise<{ status: string; object: UniOneWebhookInfo }> {
-    let response = await this.axios.post('/webhook/set.json', webhook);
-    return response.data;
-  }
-
   async getWebhook(
     webhookUrl: string
   ): Promise<{ status: string; object: UniOneWebhookInfo }> {
     let response = await this.axios.post('/webhook/get.json', { url: webhookUrl });
-    return response.data;
-  }
-
-  async listWebhooks(): Promise<{ status: string; objects: UniOneWebhookInfo[] }> {
-    let response = await this.axios.post('/webhook/list.json', {});
-    return response.data;
-  }
-
-  async deleteWebhook(webhookUrl: string): Promise<{ status: string }> {
-    let response = await this.axios.post('/webhook/delete.json', { url: webhookUrl });
     return response.data;
   }
 

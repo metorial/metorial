@@ -20,6 +20,8 @@ import {
   upsertLink,
   whoAmI
 } from './tools';
+import { workspaceEvents, workspaceTriggers } from './triggers/events';
+
 export let provider = Slate.create({
   spec,
   tools: [
@@ -42,5 +44,6 @@ export let provider = Slate.create({
     manageCustomer,
     downloadQrCode
   ],
-  triggers: []
+  triggerGroups: [workspaceEvents],
+  triggers: [...workspaceTriggers]
 });

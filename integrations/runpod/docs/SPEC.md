@@ -75,6 +75,22 @@ Pod filters apply to the complete fetched account list because v2 no longer
 provides the v1 filter query parameters. The public template catalog is a
 provider-curated, capped list rather than a complete search of all templates.
 
+## Triggers
+
+| Group | Triggers | Setup |
+| --- | --- | --- |
+| `pods` | `pod_created`, `pod_status_changed` | Connect an API key with `pods:read`. Watches owned Pods, including cluster members. |
+| `queued_pods` | `queued_pod_resolved` | Connect an API key with `pods:read`. Watches deploy-when-available requests. |
+| `audit_logs` | `audit_action_recorded` | Connect an API key with `audit:read` on a plan that includes audit logs. |
+
+Example Pod output: `{"podId":"7h9k2m4n6p","name":"pytorch-training","status":"RUNNING","previousStatus":"STARTING","createdAt":"2026-06-01T12:00:00Z","observedAt":"2026-06-01T12:15:00Z"}`. Pod creation IDs use the Pod ID and creation time; state-change IDs include the Pod ID, committed observation sequence, and status. The first complete scan establishes a baseline. Later scans compare observed state, so brief transitions between scans, or Pods created and removed between scans, are not captured. Disappearance is not a termination event.
+
+Example queued Pod output: `{"queuedPodId":"clz1x9k4a0000qw3h8s7d2f1g","podId":"7h9k2m4n6p","name":"pytorch-training","status":"DEPLOYED","failureReason":null,"createdAt":"2026-06-01T12:00:00Z","resolvedAt":"2026-06-01T13:05:00Z"}`. The group reports `DEPLOYED`, `FAILED`, `EXPIRED`, and `CANCELLED`; the event ID uses the queued request ID and status. A cancellation has no resolution timestamp, so an older request is reported as cancelled only if it was previously observed queued.
+
+Example audit output: `{"actorId":"user_id_abc_123","resourceType":"pod","resourceId":"abc123","action":"delete","timestamp":"2026-09-02T00:00:00Z"}`. The provider does not include an entry ID; identical records are deduplicated by their fields. Audit values and email addresses are not included. The trigger starts at activation and rechecks the previous 15 minutes for late arrivals. Busy audit windows can span multiple polls, reporting successfully read pages as they go and rechecking the newly covered time on the next scan. Coverage is limited by audit retention and the polling overlap. Very high volumes can cause duplicate reports after the 24-hour deduplication period.
+
+All groups poll approximately every 15 minutes and require durable checkpoints. Failed polls do not advance state. Pod and queued Pod snapshots still require a complete scan in one poll.
+
 ## Official references
 
 - [REST v2 overview](https://docs.runpod.io/api-reference-v2/overview)
@@ -82,4 +98,7 @@ provider-curated, capped list rather than a complete search of all templates.
 - [REST v2 OpenAPI](https://api.runpod.io/v2/openapi.json)
 - [Serverless requests](https://docs.runpod.io/serverless/endpoints/send-requests)
 - [Serverless operation reference](https://docs.runpod.io/serverless/endpoints/operation-reference)
+- [Pod list and state](https://docs.runpod.io/api-reference-v2/pods/list-pods)
+- [Queued Pod outcomes](https://docs.runpod.io/api-reference-v2/pods/list-queued-pods)
+- [Audit logs](https://docs.runpod.io/api-reference-v2/audit-logs/list-audit-logs)
 - [GraphQL schema](https://graphql-spec.runpod.io/)

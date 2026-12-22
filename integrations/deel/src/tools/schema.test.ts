@@ -2,6 +2,8 @@ import { describeMcpCompatibleToolSchemas } from '@slates/test';
 import { describe, expect, it } from 'vitest';
 import { provider } from '../index';
 
+const registeredTools = provider.actions.filter(action => action.type === 'tool');
+
 describeMcpCompatibleToolSchemas('Deel input schemas', provider.actions);
 let legacyKeys = [
   'list_contracts',
@@ -21,7 +23,7 @@ let legacyKeys = [
 ];
 describe('Deel public contracts', () => {
   it('retains every legacy key and only the approved additions', () => {
-    let keys = provider.actions.map(action => action.key);
+    let keys = registeredTools.map(action => action.key);
     for (let key of legacyKeys) expect(keys).toContain(key);
     expect(keys.filter(key => key !== 'metorial$getFileUrl')).toHaveLength(17);
     expect(keys).toContain('metorial$getFileUrl');
@@ -30,7 +32,7 @@ describe('Deel public contracts', () => {
     expect(keys).toContain('download_invoice');
   });
   it('keeps production identifiers below sixty characters', () => {
-    for (let action of provider.actions) expect(`deel-${action.key}`.length).toBeLessThan(60);
+    for (let action of registeredTools) expect(`deel-${action.key}`.length).toBeLessThan(60);
   });
   it('retains legacy branch values and adds the documented lifecycle/discovery branches', () => {
     for (let key of ['manage_timesheets', 'manage_invoice_adjustments']) {

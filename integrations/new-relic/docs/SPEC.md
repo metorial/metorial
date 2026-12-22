@@ -87,6 +87,8 @@ Configure workflows that determine when and where alert notifications are sent. 
 
 ## Events
 
+Enable **Alert Issue Activated** or **Alert Issue Closed** using a New Relic user API key with issue-read access to the configured account and region. No notification workflow or destination is required. The [NerdGraph issue events API](https://docs.newrelic.com/docs/apis/nerdgraph/examples/nerdgraph-issues-api-via-github/) supplies explicit `STATE_CHANGE` records. Example output: `{"accountId":123,"issueId":"fe0d512f-36c7-4b7a-8a80-4c47c040807a","priority":"CRITICAL","state":"CLOSED","changedAt":1797876000000}`. Retries reuse the region, account, issue, state and timestamp. There is no initial backfill. Polling continues incomplete windows at roughly 15-minute intervals and can only recover history still returned by New Relic; records indexed more than two minutes late may be missed.
+
 New Relic supports outbound webhooks for alert-related events. These are configured as notification destinations within the Workflows feature.
 
 ### Alert Issue Notifications

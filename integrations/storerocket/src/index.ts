@@ -9,6 +9,7 @@ import {
   listUsers,
   updateLocation
 } from './tools';
+import { locationActivity, locationTriggers } from './triggers';
 
 export let provider = Slate.create({
   spec,
@@ -21,5 +22,6 @@ export let provider = Slate.create({
     listProjectLocations,
     updateLocation
   ],
-  triggers: []
+  triggerGroups: [locationActivity],
+  triggers: locationTriggers
 });

@@ -3,6 +3,8 @@ import { describe, expect, it } from 'vitest';
 import { z } from 'zod';
 import { provider } from './index';
 
+const registeredTools = provider.actions.filter(action => action.type === 'tool');
+
 describeMcpCompatibleToolSchemas('Make tool input schemas', provider.actions);
 const legacy = {
   list_scenarios: ['teamId', 'organizationId', 'folderId', 'isActive', 'limit', 'offset'],
@@ -54,7 +56,7 @@ describe('Make legacy and bounded public contracts', () => {
       for (const field of fields) expect(schema.properties).toHaveProperty(field);
     });
   it('registers exactly nineteen public tools with short IDs', () => {
-    expect(provider.actions.map(a => a.key).sort()).toEqual(
+    expect(registeredTools.map(a => a.key).sort()).toEqual(
       [
         ...Object.keys(legacy),
         'get_current_user',
@@ -63,8 +65,7 @@ describe('Make legacy and bounded public contracts', () => {
         'download_blueprint'
       ].sort()
     );
-    for (const action of provider.actions)
-      expect(`make-${action.key}`.length).toBeLessThan(60);
+    for (const action of registeredTools) expect(`make-${action.key}`.length).toBeLessThan(60);
   });
   it('retains optional legacy create fields while native requirements remain runtime guidance', () => {
     expect(

@@ -14,6 +14,8 @@ import {
   sendGroupMessage,
   sendWhatsAppMessage
 } from './tools';
+import { incomingCallCompleted, incomingCalls } from './triggers/calls';
+
 export let provider = Slate.create({
   spec,
   tools: [
@@ -30,5 +32,6 @@ export let provider = Slate.create({
     manageContacts,
     deleteWhatsAppMessage
   ],
-  triggers: []
+  triggerGroups: [incomingCalls],
+  triggers: [incomingCallCompleted]
 });

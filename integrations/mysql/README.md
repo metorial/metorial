@@ -48,6 +48,18 @@ Create, drop, or manage MySQL user accounts and their privileges. Supports grant
 
 Update rows in a MySQL table that match a WHERE condition. Provide the columns to update as key-value pairs. Requires a WHERE clause to target specific rows unless confirmUpdateAll is explicitly set.
 
+## Events
+
+Enable **Row Appended** on a MySQL 8 connection with `SELECT` access and choose
+an existing unpartitioned InnoDB table and its single-column `BIGINT` primary
+key. Use only a table where rows remain available and commits become visible
+in increasing key order. [Auto-increment alone does not ensure commit order](https://dev.mysql.com/doc/refman/8.4/en/innodb-auto-increment-handling.html).
+
+Example: `{"database":"app","table":"events","keyColumn":"event_id","rowId":"18446744073709551601"}`.
+The event ID combines server and table/key identity with the row ID. The first
+poll skips existing rows; later polls read at most 500 IDs and resume from
+the last one. This does not report updates, deletions, or late lower-key commits.
+
 ## License
 
 This integration is licensed under the [FSL-1.1](https://github.com/metorial/metorial-platform/blob/dev/LICENSE).

@@ -59,16 +59,19 @@ Use `send_test_email` with an automation ID from `list_automations` and a recipi
 
 ## Events
 
-DocsAutomator supports webhook notifications that can be configured per automation in the output settings.
+Enable the `automation_events` group for an automation that the connection's workspace API key can list. An editor sets up the [Webhook action](https://docsautomator.co/docs/features/actions-after-document-generation/notify-webhook) on that automation. Finish registration before saving or testing the URL. Add the automation ID and the generated per-registration secret as the instructed custom headers. Remove the action in DocsAutomator to stop delivery.
 
-### E-Signature Events
+| Trigger | Provider event types |
+| --- | --- |
+| `document_created` | `document.created` |
+| `approval_changed` | `document.approval_rejected`, `esign.approval_requested`, `esign.approval_approved`, `esign.approval_rejected` |
+| `signing_session_created` | `esign.session_created` |
+| `signer_signed` | `esign.signer_signed` |
+| `signing_session_completed` | `esign.session_completed` |
+| `signing_session_declined` | `esign.session_declined` |
+| `signing_session_expired` | `esign.session_expired` |
+| `signing_email_outcome` | `esign.email_sent`, `esign.email_failed` |
 
-If your automation has a webhook URL configured, DocsAutomator will send webhook notifications for e-signature events.
+Events expose the automation ID, provider event name, status, applicable session or document metadata, and webhook parameters. For example: `{"automationId":"auto123","event":"esign.session_completed","sessionId":"session123","status":"completed","closeType":"acceptance"}`. Event fields omit PDF, signed PDF, and Google Doc links. [Anyone with a DocsAutomator download link can open the file](https://www.docsautomator.co/privacy-policy/), and [signed PDFs do not expire automatically](https://docsautomator.co/docs/features/pdf-expiration-storage). Use the signing session tool for signing links. See [signing and acceptance payloads](https://docsautomator.co/docs/features/docsautomator-esign#webhook-integration) and [email delivery outcomes](https://docsautomator.co/docs/features/docsautomator-esign/email-delivery-outcomes).
 
-- **Session Completed**: Fires once when all signers complete and the final signed PDF is generated. Includes the signed PDF URL, signer details with timestamps, field values entered during signing, and the original source data.
-- **Session Declined**: Fires when a signer declines to sign. Includes details about who declined, an optional reason, and the original source data.
-- Both event types include any custom `webhookParams` passed in the original API request. For Airtable and SmartSuite automations, the record ID is automatically included in the additional parameters.
-
-### Document Generation Webhooks
-
-The API supports webhook callbacks for document generation. A webhook URL can be configured in the automation's output settings to receive notifications when document generation completes.
+IDs combine the automation and provider event type with the available run, document, session, signer, or email identity. If the provider gives no ID or timestamp for a failed send, identical payloads count as the same delivery. Custom headers authenticate the sender configuration, but DocsAutomator does not document request signatures, a replay timestamp, or a retry guarantee for the plain Webhook action. Deliveries are not backfilled. Email acceptance is not evidence that the recipient received the message. Session expirations more than seven days overdue do not emit a webhook.

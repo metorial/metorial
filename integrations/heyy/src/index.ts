@@ -21,6 +21,7 @@ import {
   updateChatTool,
   updateContactTool
 } from './tools';
+import { messageEvents, messageReceived } from './triggers/messages';
 export let provider = Slate.create({
   spec,
   tools: [
@@ -44,5 +45,6 @@ export let provider = Slate.create({
     listWorkflowsTool,
     triggerWorkflowTool
   ],
-  triggers: []
+  triggerGroups: [messageEvents],
+  triggers: [messageReceived]
 });

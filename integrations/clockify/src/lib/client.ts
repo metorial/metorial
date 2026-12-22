@@ -25,6 +25,7 @@ export class Client {
   private ax;
   private reportsAx;
   private configuredWorkspaceId?: string;
+  readonly dataRegion: z.infer<typeof dataRegionSchema>;
 
   private get workspaceId(): string {
     if (!this.configuredWorkspaceId) {
@@ -35,8 +36,13 @@ export class Client {
     return encodeURIComponent(this.configuredWorkspaceId);
   }
 
-  constructor(config: { token: string; workspaceId?: string; dataRegion: string }) {
+  constructor(config: {
+    token: string;
+    workspaceId?: string;
+    dataRegion: z.infer<typeof dataRegionSchema>;
+  }) {
     this.configuredWorkspaceId = config.workspaceId;
+    this.dataRegion = config.dataRegion;
 
     this.ax = createAuthenticatedAxios({
       baseURL: getBaseUrl(config.dataRegion),
@@ -89,6 +95,16 @@ export class Client {
   };
 
   // ── Time Entries ──
+
+  async getTimeEntryChanges(
+    change: 'created' | 'updated',
+    params: { start: string; end: string; page: number; limit: number }
+  ): Promise<unknown> {
+    let response = await this.ax.get(`/workspaces/${this.workspaceId}/entities/${change}`, {
+      params: { ...params, type: 'TIME_ENTRY' }
+    });
+    return response.data;
+  }
 
   getTimeEntries = async (
     userId: string,
@@ -445,10 +461,10 @@ export class Client {
     return response.data;
   };
 
-  getWorkspaces = async () => {
+  async getWorkspaces() {
     let response = await this.ax.get('/workspaces');
     return response.data;
-  };
+  }
 
   // ── Invoices ──
 

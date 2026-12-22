@@ -14,6 +14,13 @@ Shopper activity uses the single-record routes (standard hourly limit rather tha
 
 API reference: https://developer.drip.com/
 
+## Events
+
+Enable `subscriber_created` on an OAuth or personal API token connection. It
+checks authorized accounts every 15 minutes for newly created subscribers
+and returns the account, subscriber ID, email, status, and creation time.
+See the [subscriber listing reference](https://developer.drip.com/index.html#list-all-subscribers).
+
 ## License
 
 [FSL-1.1](https://github.com/metorial/metorial-platform/blob/dev/LICENSE).

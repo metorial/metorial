@@ -344,6 +344,9 @@ export class Client {
   listContacts(params: Row = {}) {
     return this.resources('/contacts', params);
   }
+  listMyContacts(params: Row) {
+    return this.resources('/me/contacts', params);
+  }
   getContact(value: number) {
     return this.read('/contacts', value);
   }

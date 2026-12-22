@@ -2,6 +2,14 @@
 
 Manage e-commerce stores including products, orders, customers, inventory, and fulfillment. Create and update products with variants, images, and metafields. Process and track orders, draft orders, refunds, and transactions. Manage customer records, addresses, and marketing consent. Track and adjust inventory levels across multiple locations. Handle fulfillment workflows including routing to warehouses and third-party logistics. Create and manage discount codes, price rules, and automatic discounts. Configure shipping rates, carrier services, and delivery profiles. Build custom storefronts with cart management and checkout via the Storefront API. Manage content including pages, blogs, articles, and themes. Support B2B commerce with company profiles, catalogs, and custom pricing.
 
+## Events
+
+Enable Product Created on a store connection with Admin API product-read access. No webhook setup is required. The trigger checks for new products every 15 minutes without backfilling existing products. It returns the Shopify product ID, title, handle, status, and creation time, with an ID scoped to the store and product. Products deleted before a scan can be missed; details reflect what the scan read.
+
+Order Created works the same way for new orders. It needs `read_orders` access and Shopify protected customer data approval, and returns order totals and statuses without customer details.
+
+See the [output examples](docs/SPEC.md#available-triggers), [Shopify product query](https://shopify.dev/docs/api/admin-graphql/latest/queries/products) and [order query](https://shopify.dev/docs/api/admin-graphql/latest/queries/orders).
+
 ## Tools
 
 ### Create Customer

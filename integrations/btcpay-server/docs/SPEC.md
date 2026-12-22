@@ -18,7 +18,7 @@ This integration uses the Greenfield v1 API on a user-supplied BTCPay Server ins
 - `get_current_user`: retrieve the authenticated user's profile independently.
 - `get_server_info`: server information plus current-user details, preserving the existing combined operation.
 
-These are resource groups in one Greenfield API, so no separate product categories are declared. No webhook triggers or file exports are registered.
+These are resource groups in one Greenfield API, so no separate product categories are declared. No file exports are registered.
 
 ## Permissions and data
 
@@ -36,3 +36,7 @@ ISO date inputs are converted to the provider's Unix seconds. Existing empty or 
 - [Payment request controller](https://github.com/btcpayserver/btcpayserver/blob/master/BTCPayServer/Controllers/GreenField/GreenfieldPaymentRequestsController.cs)
 - [Pull payment and payout controller, including revision validation](https://github.com/btcpayserver/btcpayserver/blob/master/BTCPayServer/Controllers/GreenField/GreenfieldPullPaymentController.cs)
 - [On-chain wallet controller](https://github.com/btcpayserver/btcpayserver/blob/master/BTCPayServer/Plugins/Wallets/Controllers/GreenfieldStoreOnChainWalletsController.cs)
+
+## Events
+
+`invoice_updated` and `payout_updated` use webhooks that are created and removed automatically for each store and verified with the `BTCPay-Sig` signature. The API key needs `btcpay.store.webhooks.canmodifywebhooks`, and the server must be able to reach the receiving URL.

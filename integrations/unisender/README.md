@@ -13,6 +13,10 @@ Manage contact lists, subscriptions, bulk imports, custom fields, and tags in th
 
 Connect with an API key from your Unisender account settings. The optional locale setting controls the API language (`en` or `ru`). This integration uses the marketing API, which is separate from Unisender Go.
 
+## Triggers
+
+Triggers: email_status_changed, subscription_changed and campaign_status_changed. The webhook is set up manually: finish the setup, then create the webhook with the `setHook` command it shows. Delete it with `removeHook`; disconnecting does not remove it. SMS events are not included.
+
 ## License
 
 This integration is licensed under the [FSL-1.1](https://github.com/metorial/metorial-platform/blob/dev/LICENSE).

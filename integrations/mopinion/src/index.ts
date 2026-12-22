@@ -11,6 +11,8 @@ import {
   manageDeployment,
   manageReport
 } from './tools';
+import { feedbackEvents, feedbackReceived } from './triggers/feedback';
+
 export let provider = Slate.create({
   spec,
   tools: [
@@ -24,5 +26,6 @@ export let provider = Slate.create({
     manageDataset,
     manageDeployment
   ],
-  triggers: []
+  triggerGroups: [feedbackEvents],
+  triggers: [feedbackReceived]
 });

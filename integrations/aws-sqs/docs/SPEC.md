@@ -24,6 +24,22 @@ Amazon SQS supports Signature Version 4, which provides improved SHA256-based se
 
 You control access in AWS by creating policies and attaching them to AWS identities or resources. A policy defines permissions when associated with an identity or resource. The IAM user or role must have appropriate SQS permissions such as `sqs:SendMessage`, `sqs:ReceiveMessage`, `sqs:DeleteMessage`, `sqs:CreateQueue`, `sqs:GetQueueAttributes`, etc.
 
+## Triggers
+
+Select **Dead-Letter Queue Redrive Finished** and enter the ARN of a DLQ in
+the connected region. The caller needs `sqs:ListMessageMoveTasks` and
+`sqs:GetQueueAttributes` on that ARN. No message is received or deleted.
+
+The trigger reports terminal status `COMPLETED`, `FAILED`, or `CANCELLED`.
+Example: `{"sourceArn":"arn:aws:sqs:us-east-1:555555555555:MyDeadLetterQueue","status":"COMPLETED","startedAt":"2023-05-18T16:57:33.010Z","approximateNumberOfMessagesMoved":50}`.
+A destination ARN, approximate target count, or failure reason may also be
+present. Event IDs combine source ARN and start time; terminal task handles
+are unavailable. It excludes pre-activation and ambiguous same-millisecond
+tasks. Polling observes the most recent ten tasks every 15 minutes. There is
+no pagination or replay outside this history, and tasks started over 48 hours
+ago are not reported. See
+[ListMessageMoveTasks](https://docs.aws.amazon.com/AWSSimpleQueueService/latest/APIReference/API_ListMessageMoveTasks.html).
+
 ## Features
 
 ### Queue Management

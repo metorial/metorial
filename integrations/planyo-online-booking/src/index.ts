@@ -24,6 +24,12 @@ import {
   searchReservations,
   searchResources
 } from './tools';
+import {
+  reservationCancelled,
+  reservationConfirmed,
+  reservationEvents,
+  reservationModified
+} from './triggers/reservation-events-trigger-group';
 export let provider = Slate.create({
   spec,
   tools: [
@@ -50,5 +56,6 @@ export let provider = Slate.create({
     searchReservations,
     searchResources
   ],
-  triggers: []
+  triggerGroups: [reservationEvents],
+  triggers: [reservationConfirmed, reservationCancelled, reservationModified]
 });

@@ -72,6 +72,10 @@ Cancel, rerun, or approve a pending job within a workflow. Reruns can start from
 
 Deprecated compatibility tool for GitHub OAuth and Bitbucket Cloud projects. Use Trigger Pipeline Run for new calls.
 
+## Events
+
+Enable `workflow_completed` or `job_completed` with a CircleCI personal token that can manage outbound webhooks. Projects in organizations you administer are discovered automatically. Events include the project, workflow, pipeline, terminal status, and job identifiers where applicable. CircleCI may retry deliveries; the provider event ID identifies duplicates. See the [outbound webhook guide](https://circleci.com/docs/guides/integration/outbound-webhooks/).
+
 ## License
 
 This integration is licensed under the [FSL-1.1](https://github.com/metorial/metorial-platform/blob/dev/LICENSE).

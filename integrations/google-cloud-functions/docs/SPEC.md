@@ -1,4 +1,4 @@
-# Slates Specification for Google Cloud Functions
+# Google Cloud Functions Integration Specification
 
 ## Overview
 
@@ -89,6 +89,23 @@ Generate signed URLs for uploading function source code to Cloud Storage and for
 Operations such as creating, updating, and deleting functions are long-running operations (LROs) that usually generate two audit log entries: one when the operation starts and another when it ends. The API allows listing and polling operations for status.
 
 ## Events
+
+Enable `function_operation_completed` (Function Operation Completed) on a
+connection with a project ID, one region, Google OAuth or service-account
+authentication, and `cloudfunctions.operations.list` permission. It reads
+[Cloud Functions v2 operations](https://cloud.google.com/functions/docs/reference/rest/v2/projects.locations.operations/list)
+and uses [OperationMetadata](https://cloud.google.com/functions/docs/reference/rpc/google.cloud.functions.v2#operationmetadata)
+to identify completed create, update and delete operations. It excludes
+invocations and upgrade or other administrative operations.
+
+Example: `{"operationName":"projects/my-project/locations/us-central1/operations/123","functionName":"projects/my-project/locations/us-central1/functions/hello","action":"create","status":"succeeded","completedAt":"2026-12-21T18:00:00Z"}`.
+The stable event ID is `operationName:completed`. The first poll establishes a
+baseline without replaying history. Subsequent 15-minute polls allow two
+minutes for visibility and resume paginated scans. Google does not specify
+operation retention in the list reference; operations that disappear before
+being read or become visible after their window closes can be missed.
+
+### Other Google Cloud event sources
 
 Google Cloud Functions integrates with **Eventarc** and **Cloud Audit Logs** to support event-driven architectures. However, the Cloud Functions API itself does not provide a webhook or event subscription mechanism for changes to Cloud Functions resources.
 

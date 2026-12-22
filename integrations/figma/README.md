@@ -1,6 +1,10 @@
 # <img src="https://provider-logos.metorial-cdn.com/figma.svg" height="20"> Figma
 
-Access and inspect Figma design files, including full node trees, layers, properties, and metadata. Export file nodes as PNG, SVG, JPG, or PDF images. Read, create, and delete comments and reactions on files. Manage file version history. List team projects and project files. Retrieve published components, component sets, and styles from team libraries. Create, update, and delete variables and variable collections (Enterprise). Manage dev resources attached to file nodes. Retrieve library analytics and design system usage data (Enterprise). Read organization activity logs and discovery text events (Enterprise). Configure webhooks to receive notifications for file updates, deletions, version changes, comments, library publishes, and dev mode status changes.
+Access and inspect Figma design files, including full node trees, layers, properties, and metadata. Export file nodes as PNG, SVG, JPG, or PDF images. Read, create, and delete comments and reactions on files. Manage file version history. List team projects and project files. Retrieve published components, component sets, and styles from team libraries. Create, update, and delete variables and variable collections (Enterprise). Manage dev resources attached to file nodes. Retrieve library analytics and design system usage data (Enterprise). Read organization activity logs and discovery text events (Enterprise).
+
+## Triggers
+
+Enable **File Version Changed** (`file_version_changed`) and select a file or branch key from its Figma URL. The connection must have access to that file and the `file_metadata:read` and `current_user:read` scopes. The trigger checks [Figma file metadata](https://developers.figma.com/docs/rest-api/file-endpoints/#get-file-metadata) every 15 minutes. The first successful check records a baseline; later checks report newly observed version IDs. Polling shows the latest saved version only and can miss intermediate versions. See the [event format](docs/SPEC.md#file-version-trigger).
 
 ## Tools
 

@@ -34,6 +34,28 @@ Epics, comments, organization members, issue queries, and organization versions 
 
 HTTP failures and unsuccessful provider envelopes are reported as structured service errors, including provider error codes where available. Successful mutation envelopes with `data.success: false` cannot be reported as success.
 
+## Issue events
+
+Enable `issue_created` or `issue_updated` on a connection with the Project and
+Webhook OpenAPI modules enabled and permission to manage project webhooks. The
+`issues` source automatically discovers up to 100 non-archived projects per
+scan (by ID). It registers `Issue.Create` and `Issue.Update` only when the
+project advertises both events and the native Leiga Service JSON webhook type.
+No manual URL, token, or project ID is needed.
+
+Output example: `{"projectId":900,"issueId":100,"issueNumber":8,"summary":"Review onboarding","occurredAt":1676627206432,"statusId":4,"statusName":"Not started"}`.
+The trigger ID comes from `X-Leiga-ID` and suppresses repeat delivery of that
+ID during the deduplication window. Leiga requires HTTP 200 with
+`{"errcode":0}` within three seconds. The source checks the configured token,
+webhook ID, and issue project. Leiga explicitly does not support body
+signatures, and its timestamp is not signed; use the HTTPS endpoint.
+
+See the [delivery protocol](https://guide.leiga.com/project/settings/webhook/webhook-custom-template-overview),
+[project list](https://share.apidog.com/5a741107-c211-410f-880c-048d1917c984/api-3741813),
+[webhook type catalog](https://share.apidog.com/5a741107-c211-410f-880c-048d1917c984/api-3741890),
+[event catalog](https://share.apidog.com/5a741107-c211-410f-880c-048d1917c984/api-3741891),
+and [create webhook](https://share.apidog.com/5a741107-c211-410f-880c-048d1917c984/api-3741892).
+
 ## Official references
 
 - [OpenAPI documentation entry point](https://guide.leiga.com/settings/openapi)

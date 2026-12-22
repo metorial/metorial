@@ -20,6 +20,8 @@ import {
   managePortfolios,
   sendCrypto
 } from './tools';
+import { transactionCreated, transactionEvents } from './triggers/transaction-events';
+
 export let provider = Slate.create({
   spec,
   tools: [
@@ -42,7 +44,8 @@ export let provider = Slate.create({
     manageAddresses,
     manageCommerceCharges
   ],
-  triggers: [],
+  triggerGroups: [transactionEvents],
+  triggers: [transactionCreated],
   health: {
     publicCheck: createPublicHealthCheck({
       probes: [

@@ -23,9 +23,34 @@ Campaign creation supplies the documented `immediate` schedule type. The existin
 
 PDF preview links expire after 30 days. Retrieving the mail piece renews its signed URL. Downloads use the provider's PDF URL and renew it ahead of expiry; existing preview URL output fields remain available.
 
+## Events
+
+Create a Test or Live webhook in the [Lob
+dashboard](https://help.lob.com/print-and-mail/getting-data-and-results/using-webhooks)
+and select the mailpiece events you want to receive. Enter its signing secret
+in both the receiver setup and the Lob connection, and use a secret API key
+from the same environment. Complete receiver setup before switching to the
+callback URL. To stop deliveries, delete the webhook in Lob.
+
+The postcard, letter, self-mailer, and check triggers cover the documented
+creation, rendering, cancellation, delivery, failure, and other supported
+mailpiece events. For example, a `postcard.created` event can return
+`eventId: "evt_d95ff8ffd2b5cfb4"`, `mailpieceId: "psc_d2d10a2e9cba991c"`,
+`mailpieceType: "postcard"`, `occurredAt`, `environment`, and any tracking
+scans. Certified letter scans can include `details.event` (for example,
+`"address_issue"`) and `details.action_required` (for example, `true`).
+Carrier notes are not included. The Lob event ID is unchanged on retries.
+Recipient, sender, and bank details are not included. Tracking subscriptions
+are generally Live-only; availability and Live webhook counts depend on the
+Lob edition. Lob retries failed deliveries up to eight total attempts and can
+disable an endpoint after five days of failures. The Debugger uses a different
+signing secret and is not accepted as a real delivery.
+
 ## Official references
 
 - [Lob API documentation](https://docs.lob.com/)
 - [Lob official OpenAPI specification](https://github.com/lob/lob-openapi)
 - [Campaign request schema](https://github.com/lob/lob-openapi/blob/main/resources/campaigns/models/campaign_writable.yml)
 - [Asset URL contract](https://docs.lob.com/#tag/Asset-URLs)
+- [Event types and payload](https://docs.lob.com/#tag/Events)
+- [Certified tracking event details](https://docs.lob.com/#tag/Tracking-Events/Certified-Tracking-Event-Details)

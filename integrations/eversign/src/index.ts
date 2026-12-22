@@ -16,6 +16,8 @@ import {
   manageSigner,
   sendDocument
 } from './tools';
+import { accountDocuments, accountDocumentTriggers } from './triggers/account-documents';
+
 export let provider = Slate.create({
   spec,
   tools: [
@@ -34,5 +36,6 @@ export let provider = Slate.create({
     listBulkJobs,
     getDocumentAuditLog
   ],
-  triggers: []
+  triggerGroups: [accountDocuments],
+  triggers: accountDocumentTriggers
 });

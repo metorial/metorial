@@ -15,6 +15,8 @@ import {
   updateDocumentRecipients,
   updateTemplate
 } from './tools';
+import { accountDocuments, accountDocumentTriggers } from './triggers/account-documents';
+
 export let provider = Slate.create({
   spec,
   tools: [
@@ -32,7 +34,8 @@ export let provider = Slate.create({
     updateTemplate,
     deleteTemplate
   ],
-  triggers: [],
+  triggerGroups: [accountDocuments],
+  triggers: accountDocumentTriggers,
   health: {
     publicCheck: createPublicHealthCheck({
       probes: [

@@ -30,6 +30,8 @@ import {
   updateProject,
   updateScreenNote
 } from './tools';
+import { screenChanged, screenChanges } from './triggers/screens';
+
 export let provider = Slate.create({
   spec,
   tools: [
@@ -62,5 +64,6 @@ export let provider = Slate.create({
     getFlowBoard,
     listOrganizations
   ],
-  triggers: []
+  triggerGroups: [screenChanges],
+  triggers: [screenChanged]
 });

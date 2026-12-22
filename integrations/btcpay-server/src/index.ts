@@ -17,6 +17,8 @@ import {
   manageWallet,
   refundInvoice
 } from './tools';
+import { invoiceUpdated, payoutUpdated, storeEvents } from './triggers';
+
 export let provider = Slate.create({
   spec,
   tools: [
@@ -36,5 +38,6 @@ export let provider = Slate.create({
     getNotifications,
     getServerInfo
   ],
-  triggers: []
+  triggerGroups: [storeEvents],
+  triggers: [invoiceUpdated, payoutUpdated]
 });

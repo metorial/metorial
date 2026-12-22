@@ -6,6 +6,10 @@ Connect with an API key and secret from **My Account > Webhooks / API Keys**. Ke
 
 See the [API specification](docs/SPEC.md) and [official API reference](https://www.classmarker.com/online-testing/docs/api/).
 
+## Triggers
+
+Exam result triggers for group and link assignments use a ClassMarker webhook you create under My Account > Webhooks / API Keys. Enter its secret phrase during setup, then set the callback URL with Verify on Save and select the webhook on each assignment.
+
 ## License
 
 This integration is licensed under the [FSL-1.1](https://github.com/metorial/metorial-platform/blob/dev/LICENSE).

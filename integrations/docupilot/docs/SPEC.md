@@ -88,15 +88,15 @@ Docupilot provides a content library for reusable content snippets that can be r
 
 ## Events
 
-Docupilot supports outbound webhooks — it triggers a webhook every time a new document is created. You can send data and the generated document to CRM systems (Salesforce, Zoho CRM), Zapier, or your own API.
+`document_generated` reports completed merges from templates with a [WebHook delivery](https://help.docupilot.app/deliveries/webhook) configured. A user with permission to edit each template's deliveries must set it up. No changes are needed to the existing API key and secret.
 
-### Document Generation Webhook (Outbound Delivery Webhook)
+1. Complete callback setup with the same Workspace ID as the connection and a fresh random 64-character hexadecimal delivery token. Complete this before saving or testing the URL.
+2. On each template, open **Deliveries → WebHook** and set the provided URL. Under **Headers**, set `X-Docupilot-Delivery-Token` to the delivery token, `X-Docupilot-Workspace-Id` to the Workspace ID, and `X-Docupilot-Generation-Id` to a merge variable (for example `{{generation_id}}`).
+3. Pass a unique generation ID for each merge, unique across watched templates in the workspace; reuse it for delivery retries of that merge. Remove the template's WebHook delivery to stop it.
 
-A webhook delivery is configured per template from the Deliveries tab. Configurable options include the delivery name and the POST URL to be called once a document merge occurs.
+Docupilot POSTs `multipart/form-data` containing `file` and `file_name`. The event validates the configured headers and emits `document.generated` with just metadata, for example `{ "workspaceId": "my-workspace", "generationId": "order-8841", "fileName": "Invoice.pdf" }`. Workspace and generation ID identify a redelivery. The 2 MiB limit includes multipart overhead. This delivery does not provide a signed timestamp or a documented replay/retry guarantee; outage recovery is not available.
 
-- The webhook is sent as an HTTP POST with `multipart/form-data` containing the file and file name.
-- This is an outbound delivery mechanism (Docupilot pushes the generated document to your URL), not a subscription-based event system.
-- There is no general-purpose webhook subscription API for listening to arbitrary events (e.g., template changes, envelope status updates). Webhooks are specifically tied to document generation deliveries.
+Docupilot also offers [workspace webhook events](https://help.docupilot.app/settings/configure-webhook-events) for signatures and failed workflows. These are separate from template deliveries. Their event schemas are available through the workspace UI; this integration does not subscribe to them.
 
 ## Current User
 

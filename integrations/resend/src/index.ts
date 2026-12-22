@@ -89,6 +89,8 @@ import {
   updateWebhook,
   verifyDomain
 } from './tools';
+import { emailReceived, receivedEmailEvents } from './triggers/received-emails';
+
 export let provider = Slate.create({
   spec,
   tools: [
@@ -180,7 +182,8 @@ export let provider = Slate.create({
     getFileUrl
   ],
   toolCategories,
-  triggers: [],
+  triggerGroups: [receivedEmailEvents],
+  triggers: [emailReceived],
   health: {
     publicCheck: createPublicHealthCheck({
       probes: [

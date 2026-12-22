@@ -1,10 +1,15 @@
 import { createApiServiceError, SlateAuth } from 'slates';
 import { z } from 'zod';
+import { pairingTokenSchema, webhookBinding } from './lib/webhook-binding';
 
 export let auth = SlateAuth.create()
   .output(
     z.object({
-      token: z.string()
+      token: z.string(),
+      webhookBinding: z
+        .string()
+        .regex(/^[a-f0-9]{64}$/)
+        .optional()
     })
   )
   .addTokenAuth({
@@ -16,7 +21,8 @@ export let auth = SlateAuth.create()
         .string()
         .describe(
           'Your Humanitix public API key. Found under Account > Advanced > Public API Key.'
-        )
+        ),
+      webhookPairingToken: pairingTokenSchema.optional()
     }),
     getOutput: async ctx => {
       if (!ctx.input.apiKey.trim()) {
@@ -24,7 +30,10 @@ export let auth = SlateAuth.create()
       }
       return {
         output: {
-          token: ctx.input.apiKey
+          token: ctx.input.apiKey,
+          ...(ctx.input.webhookPairingToken
+            ? { webhookBinding: webhookBinding(ctx.input.webhookPairingToken) }
+            : {})
         }
       };
     }

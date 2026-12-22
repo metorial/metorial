@@ -102,10 +102,10 @@ Create and manage groups of leads for campaign targeting. Organize leads by proj
 
 ## Events
 
-Webhooks allow external services to be notified when certain events occur in the system. Tomba supports webhooks to receive notifications when a lead is saved.
+Use the connected API key and secret and enable **Lead Created**. It checks every 15 minutes, does not change the single paid-plan lead webhook, and requires durable polling checkpoints. See [Tomba webhooks](https://docs.tomba.io/webhook).
 
-### Lead Saved
+### Lead Created (`lead.created`)
 
-- Triggered when a lead is saved in Tomba.
-- Your webhook receives a POST request with a JSON payload containing the lead's details including email, company, first name, last name, phone, website, position, Twitter, LinkedIn, notes, and score.
-- You configure a webhook URL to receive these notifications.
+Checks the [workspace or personal lead list](https://docs.tomba.io/api/leads#retrieve-leads) starting at the first successful check. Existing leads, edits, and deletes do not emit events. The output includes `leadId` (for example `"1234"`), `listId` (for example `"12"` or `null`), `createdAt`, and the `lead` record. Deduplication uses the lead ID, so two leads saved with the same email are distinct events.
+
+The watch overlaps successful checks by one hour to catch late records. A lead deleted before it was read, records delayed beyond the overlap, or offset shifts during a scan can be missed. At most ten pages of 200 leads are read per check. If the required window cannot be read within that budget, it reports an error without advancing its checkpoint.

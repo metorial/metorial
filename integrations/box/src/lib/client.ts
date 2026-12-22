@@ -773,7 +773,18 @@ export class Client {
     if (options?.streamPosition) params.stream_position = options.streamPosition;
     let response = await api.get('/events', {
       headers: this.headers,
-      params
+      params,
+      // Stream positions can exceed the safe integer range, so keep them as text.
+      transformResponse: [
+        (data: unknown) => {
+          if (typeof data !== 'string') return data;
+          try {
+            return JSON.parse(data.replace(/("next_stream_position"\s*:\s*)(\d+)/, '$1"$2"'));
+          } catch {
+            return data;
+          }
+        }
+      ]
     });
     return response.data;
   }

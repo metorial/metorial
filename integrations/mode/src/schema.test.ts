@@ -6,6 +6,8 @@ import legacyInputs from './legacy-input-contracts.json';
 import legacyOutputs from './legacy-output-contracts.json';
 import { spec } from './spec';
 
+const registeredTools = provider.actions.filter(action => action.type === 'tool');
+
 describeMcpCompatibleToolSchemas('Mode tool input schemas', provider.actions);
 
 const canonical = (value: unknown): unknown => {
@@ -53,9 +55,9 @@ it.each(
   compatibleOutput(schema, canonical(z.toJSONSchema(action?.outputSchema as z.ZodType)));
 });
 it('retains the full tool inventory and supported stored connections', () => {
-  expect(provider.actions).toHaveLength(19);
-  expect(new Set(provider.actions.map(action => action.key)).size).toBe(19);
-  for (const action of provider.actions) expect(`mode-${action.key}`.length).toBeLessThan(60);
+  expect(registeredTools).toHaveLength(19);
+  expect(new Set(registeredTools.map(action => action.key)).size).toBe(19);
+  for (const action of registeredTools) expect(`mode-${action.key}`.length).toBeLessThan(60);
   const oldConfig = { workspaceName: 'schema-only-workspace' };
   expect(spec.configSchema.parse(oldConfig)).toEqual(oldConfig);
   expect(z.toJSONSchema(spec.configSchema).properties).not.toHaveProperty('workspaceName');

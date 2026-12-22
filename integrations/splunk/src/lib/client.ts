@@ -805,6 +805,14 @@ export class SplunkClient {
 
   // ─── Server Info ──────────────────────────────────────────────────────
 
+  async listFiredAlertInstances(owner: string, app: string, name: string): Promise<unknown> {
+    let response = await this.api.get(
+      `/servicesNS/${encodeURIComponent(owner)}/${encodeURIComponent(app)}/alerts/fired_alerts/${encodeURIComponent(name)}`,
+      { params: { output_mode: 'json', count: 0 } }
+    );
+    return response.data;
+  }
+
   async getServerInfo(): Promise<Record<string, any>> {
     let response = await this.api.get('/services/server/info', {
       params: { output_mode: 'json' }

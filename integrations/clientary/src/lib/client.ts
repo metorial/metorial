@@ -172,11 +172,17 @@ export class Client {
 
   // ─── Invoices ──────────────────────────────────────────────
 
-  async listInvoices(params?: { page?: number; updatedSince?: string; clientId?: number }) {
+  async listInvoices(params?: {
+    page?: number;
+    updatedSince?: string;
+    clientId?: number;
+    sort?: string;
+  }) {
     let path = params?.clientId ? `/clients/${params.clientId}/invoices` : '/invoices';
     let query: Record<string, string> = {};
     if (params?.page) query.page = String(params.page);
     if (params?.updatedSince) query.updated_since = params.updatedSince;
+    if (params?.sort) query.sort = params.sort;
     let response = await this.axios.get(path, { params: query });
     return response.data;
   }

@@ -21,6 +21,16 @@ Campaign creation keeps locale, targeting and offsite delivery optional at the s
 
 Conversion batches are limited to 5,000 events. Acceptance does not prove eventual attribution; no job endpoint is invented. A disabled conversion rule may remain retained after cleanup because the documented lifecycle is disabling, not a guaranteed delete. Lead form numeric/unversioned selectors select the current version; a complete versioned form URN selects that exact version.
 
+## Sponsored lead events
+
+`sponsored_leads` polls the [Lead Form Responses owner finder](https://learn.microsoft.com/en-us/linkedin/marketing/lead-sync/leadsync?view=li-lms-2026-09#find-lead-form-responses-by-owner) with the selected sponsored account and epoch `submittedAtTimeRange`. It requires the existing Lead Sync OAuth grant, product approval, and both eligible Campaign Manager and associated Company Page roles. Webhooks are not configured: [LinkedIn validates endpoints](https://learn.microsoft.com/en-us/linkedin/shared/api-guide/webhook-validation) with an OAuth-app-secret challenge before delivery.
+
+`lead_submitted` (`lead.submitted`) returns `accountId`, `responseId`, `leadForm`, `versionedLeadGenFormUrn`, `submittedAt` (epoch milliseconds), and optional `associatedEntity`, without form answers. Example: `{"accountId":"522529623","responseId":"response123","leadForm":"urn:li:leadGenForm:3162","versionedLeadGenFormUrn":"urn:li:versionedLeadGenForm:(urn:li:leadGenForm:3162,1)","submittedAt":1797854400000}`.
+
+The event ID is the account/response tuple. Every 15 minutes the poll scans up to three consecutive windows from oldest to newest, each at most 15 minutes long and ending at least five minutes in the past. Four page requests are shared across the windows in a poll. Offset continuation rereads the previous page's last response to detect shifts and retries that window with the same bounds if the anchor changes. A failed request leaves the previous checkpoint intact. Completed windows are not rescanned and test leads are ignored.
+
+[LinkedIn retains lead responses for 365 days](https://learn.microsoft.com/en-us/linkedin/marketing/lead-sync/marketing-leads-integration-requirements?view=li-lms-2026-06#requirements). After a long outage, the poll skips expired ranges. If a pending range overlaps the retention cutoff, polling keeps its original end and restarts paging at the cutoff because expired rows can shift the offsets.
+
 ## Official references
 
 - [Version lifecycle](https://learn.microsoft.com/en-us/linkedin/marketing/versioning?view=li-lms-2026-09)

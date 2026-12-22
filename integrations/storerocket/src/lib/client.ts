@@ -65,6 +65,31 @@ export class Client {
     return response.data;
   }
 
+  async listTriggerLocators(): Promise<unknown> {
+    let response = await this.http.get<unknown>('/locators');
+    return response.data;
+  }
+
+  async listTriggerLocations(locatorId: string, page: number): Promise<unknown> {
+    if (!/^[A-Za-z0-9_-]{1,128}$/.test(locatorId)) {
+      throw createApiServiceError('Select a valid StoreRocket locator.');
+    }
+    let response = await this.http.get<unknown>(
+      `/locators/${encodeURIComponent(locatorId)}/locations`,
+      {
+        params: {
+          page,
+          limit: 100,
+          includeHours: 1,
+          includeFilters: 1,
+          includeFields: 1,
+          includeCallsToAction: 1
+        }
+      }
+    );
+    return response.data;
+  }
+
   async getProjectLocations(projectId: string): Promise<unknown> {
     let id = projectId.trim();
     if (!id) {

@@ -44,6 +44,10 @@ Manage organization workspaces and their members via the Admin API. Create, list
 
 Send a message to Claude and receive a generated response. Supports multi-turn conversations, system prompts, tool use (function calling), extended thinking, and vision (images). Provide a conversation history as messages and configure model parameters to control the response.
 
+## Events
+
+Enable **Message Batch Ended** using a standard API key for the workspace to watch. It checks every 15 minutes for batches that finish after monitoring starts and includes the batch ID, timestamps, and counts by outcome. See the [event format](docs/SPEC.md#events) and [Anthropic's Message Batches guide](https://platform.claude.com/docs/en/build-with-claude/batch-processing).
+
 ## License
 
 This integration is licensed under the [FSL-1.1](https://github.com/metorial/metorial-platform/blob/dev/LICENSE).

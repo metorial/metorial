@@ -89,4 +89,5 @@ export let captureScreenshot = SlateTool.create(spec, {
       },
       message: `Successfully captured screenshot of **${ctx.input.url}**${ctx.input.fullPage ? ' (full page)' : ''}.`
     };
-  });
+  })
+  .build();

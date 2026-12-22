@@ -29,6 +29,15 @@ Form creation supplies all required body keys, including nullable trigger instru
 
 The generated reference leaves some response bodies unspecified (including transcripts and messaging), and some legacy fields are absent from its current request schemas. Existing inputs remain available; omitted documentation alone is not treated as endpoint or field removal. Provider acceptance of those legacy fields requires live verification.
 
+## Triggers
+
+- `conversation_created` polls [List Conversations](https://docs.insighto.ai/api/get-list-of-conversations-api-v-1-conversation-get) with the connected API key. Example output: `{"conversationId":"123e4567-e89b-12d3-a456-426614174000","assistantId":"123e4567-e89b-12d3-a456-426614174001","widgetId":"123e4567-e89b-12d3-a456-426614174002","deviceType":"phone","createdAt":"2026-12-21T09:00:00Z"}`.
+- `captured_form_created` polls [Captured Forms by Form ID](https://docs.insighto.ai/api/get-caputedform-by-form-id-api-v-1-capturedform-form-id-get). Select one form visible to the connected API key. Example output fields: `submissionId`, `formId`, `conversationId`, `assistantId`, `widgetId`, `fieldValues` (for example `{"first_name":"Joe"}`), and `createdAt`. Conversation, assistant, and widget IDs can be null.
+
+Checks run every 15 minutes; the first successful check establishes a baseline without replaying older records. Event IDs are the conversation or submission IDs. A one-hour overlap handles recently delayed records. Conversation checks use the documented descending order to stop after crossing the window, so older same-day rows need not be scanned. Each check reads up to ten pages of 100 rows and fails without advancing if the window needs more pages. The form endpoint has no date filter or documented order, so for forms with over 1,000 stored submissions each check reads the first and last five pages. Deletions before observation and records visible only after the overlap can be missed.
+
+Closure, updates, and captured intents are not emitted. The provider [does not sign outbound webhooks](https://docs.insighto.ai/settings/webhooks). Authenticated [webhook logs](https://docs.insighto.ai/api/read-webhookloglist-api-v-1-outbound-webhook-webhook-id-logs-get) expose delivery records but document no ordering, date filter, or stable pagination cursor for resuming a poll safely. The provider also [does not currently emit `conversation.updated`](https://docs.insighto.ai/webhooks-reference/conversation-updated).
+
 ## Official reference
 
 - [API reference](https://docs.insighto.ai/api/ragify)

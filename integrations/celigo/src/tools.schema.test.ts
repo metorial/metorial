@@ -4,6 +4,8 @@ import { config } from './config';
 import { provider } from './index';
 import legacy from './legacy-contract.json';
 
+const registeredTools = provider.actions.filter(action => action.type === 'tool');
+
 type Schema = {
   type?: string | string[];
   properties?: Record<string, Schema>;
@@ -28,11 +30,11 @@ function preserves(before: Schema, after: Schema) {
 }
 describeMcpCompatibleToolSchemas('Celigo inputs', provider.actions);
 describe('Celigo compatibility', () => {
-  it('preserves22 legacy keys plus one download and reserved renewal, without triggers', () => {
-    expect(provider.actions.map(a => a.key).sort()).toEqual(
+  it('preserves22 legacy keys plus one download and reserved renewal', () => {
+    expect(registeredTools.map(a => a.key).sort()).toEqual(
       [...Object.keys(legacy), 'download_job_file', 'metorial$getFileUrl'].sort()
     );
-    for (const action of provider.actions) {
+    for (const action of registeredTools) {
       expect(action.type).toBe('tool');
       expect(`celigo-${action.key}`.length).toBeLessThan(60);
     }

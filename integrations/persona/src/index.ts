@@ -39,6 +39,7 @@ import {
   updateAccount,
   updateCase
 } from './tools';
+import { inquiryOutcomes, inquiryTriggers } from './triggers/inquiries';
 export let provider = Slate.create({
   spec,
   tools: [
@@ -80,5 +81,6 @@ export let provider = Slate.create({
     listEvents,
     getEvent
   ],
-  triggers: []
+  triggerGroups: [inquiryOutcomes],
+  triggers: inquiryTriggers
 });

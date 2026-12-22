@@ -84,3 +84,7 @@ object output contract; the new `get_company_metadata` preserves a nullable resp
 
 Local builds, formatting, and schema checks do not establish provider acceptance.
 No live provider calls, E2E tests, or tool-use evals were run for this refresh.
+
+## Events
+
+The **Contact Created** and **Company Created** triggers check for new CRM records every 15 minutes. No setup is needed. Records that existed when the trigger was enabled are not reported.

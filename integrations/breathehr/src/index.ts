@@ -22,6 +22,7 @@ import {
   manageExpenseClaim,
   manageLeaveRequest
 } from './tools';
+import { employeeEvents, employeeTriggers } from './triggers/employee-events';
 
 export let provider = Slate.create({
   spec,
@@ -47,5 +48,6 @@ export let provider = Slate.create({
     listOtherLeaveReasons,
     getAccount
   ],
-  triggers: []
+  triggerGroups: [employeeEvents],
+  triggers: employeeTriggers
 });

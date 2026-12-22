@@ -24,4 +24,12 @@ OAuth token exchange/refresh is form encoded; persist the rotating refresh token
 
 Existing schema types, field names and enum choices are retained. Unsupported/read-only legacy inputs produce explicit validation instead of silently ignoring caller choices or inventing mappings. No bulk import, custom-object, user administration, standalone send, dial, audit, Kaia, server-to-server or webhook capability is claimed.
 
+## Prospect events
+
+Enable `prospect_changed` with an OAuth connection that can read prospects. The trigger checks a bounded `updatedAt` window on `/prospects` every 15 minutes; the first poll establishes a checkpoint without emitting historical events. It uses a one-minute settling delay and a two-minute overlap. Each `prospect.changed` event is identified by the prospect ID and its normalized update timestamp. Example output: `{"prospectId":"18","accountId":"2","firstName":"Sally","updatedAt":"2026-12-21T20:14:00.000Z"}`.
+
+Events reflect the current snapshot, not historical revisions or deletions. Each poll reads up to 50 pages of 100 records in ascending prospect ID order. If more pages remain, the next poll resumes the saved cursor with the same date bounds; the completed time watermark advances only after the final page. Invalid or repeated continuations fail the poll without progress. Very dense overlap windows may replay previously reported events; event IDs stay stable.
+
+The separate [webhook API](https://developers.outreach.io/api/webhooks) requires additional management permissions; polling works with the existing prospect grants. See the [prospect reference](https://developers.outreach.io/api/reference/prospect/paths/~1prospects/get.md).
+
 Sources: [OAuth](https://developers.outreach.io/api/oauth), [getting started](https://developers.outreach.io/api/getting-started), [requests and pagination](https://developers.outreach.io/api/making-requests), [resource reference](https://developers.outreach.io/api/reference), [common patterns](https://developers.outreach.io/api/common-patterns), [deprecations](https://developers.outreach.io/api/deprecated-features).

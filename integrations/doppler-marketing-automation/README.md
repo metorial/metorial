@@ -19,3 +19,7 @@ This integration is licensed under the [FSL-1.1](https://github.com/metorial/met
 <div align="center">
   <sub>Built with ❤️ by <a href="https://metorial.com">Metorial</a></sub>
 </div>
+
+## Triggers
+
+**Contact Unsubscribed** polls every 15 minutes for contacts unsubscribed or removed from the account after the trigger was enabled.

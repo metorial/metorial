@@ -26,6 +26,10 @@ The documented incoming-webhook operations are covered by the existing eleven to
 
 File and screenshot URLs returned in resource metadata remain metadata links. No new download or export operation is added. Verification is local build and static review only; no live provider requests, E2E tests, or evals were run for this refresh.
 
+## Events
+
+`task_created` and `comment_created` use REST Hooks (`POST /api/v1/webhook`, `DELETE /api/v1/webhook/{id}`) on Advanced and Enterprise plans. Only actions from the Webvizio interface are sent. Deliveries are unsigned and are checked against a per-registration secret in the receive URL.
+
 ## Official sources
 
 - [Incoming webhooks: request fields, selectors, methods, response fields, and time-log IDs](https://webvizio.com/help-center/incoming-webhooks/)

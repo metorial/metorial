@@ -17,6 +17,8 @@ import {
   viewClassificationTool,
   viewExtractionTool
 } from './tools';
+import { extractionBatches, extractionBatchFinished } from './triggers/extraction-batches';
+
 export let provider = Slate.create({
   spec,
   tools: [
@@ -36,5 +38,6 @@ export let provider = Slate.create({
     getClassificationResultsTool,
     getCreditsTool
   ],
-  triggers: []
+  triggerGroups: [extractionBatches],
+  triggers: [extractionBatchFinished]
 });

@@ -292,6 +292,13 @@ export class AnthropicClient {
     return this.normalizeBatch(response.data);
   }
 
+  async readMessageBatchPage(limit: number, afterId?: string): Promise<unknown> {
+    let response = await this.axios.get('/v1/messages/batches', {
+      params: { limit, after_id: afterId }
+    });
+    return response.data;
+  }
+
   async listMessageBatches(params?: {
     limit?: number;
     afterId?: string;

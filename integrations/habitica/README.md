@@ -6,6 +6,16 @@ Authenticate with your Habitica User ID and API Token from Settings > Site Data 
 
 Habitica has retired public guild and Tavern features, and some legacy private group operations require special access or an active group plan. Availability and permissions are enforced by Habitica. Challenge listing uses zero-based pages of up to ten results. The integration does not expose webhook registration tools.
 
+## Events
+
+Enable `task_activity` on an API Credentials connection. `task_created` and
+`task_updated` observe the personal task list approximately every 15 minutes.
+An example event is
+`{"taskId":"8a9d461b-f5eb-4a16-97d3-c03380c422a3","userId":"b0413351-405f-416f-8787-947ec1c85199","title":"15 minute break","taskType":"reward","occurredAt":"2017-01-07T17:52:09.121Z"}`.
+The event type, task ID, and timestamp identify each observation.
+See the [task reference](https://apidoc.habitica.com/#api-Task-GetUserTasks) and
+[polling limits](./docs/SPEC.md#events).
+
 ## License
 
 This integration is licensed under the [FSL-1.1](https://github.com/metorial/metorial-platform/blob/dev/LICENSE).

@@ -64,6 +64,12 @@ All API requests must be made over HTTPS. Calls made over plain HTTP will fail. 
 
 ## Events
 
+### Integration triggers
+
+Enable the `activity` group to create a signed webhook subscription automatically with the connected environment's API key. The integration uses Userflow's US API endpoint. Available triggers are `user_created`, `user_updated`, `group_created`, `group_updated`, and `event_tracked` (including named events such as `event.tracked.flow_started`).
+
+Outputs include `eventId`, `topic`, `resourceId`, `createdAt`, and the provider `payload`. For example, a `user.updated` notification can have `resourceId: "4738382"` and old/new attributes in `payload.data`. The notification ID is the delivery deduplication key. Userflow waits up to 15 seconds for acknowledgement, retries for up to three days with a fresh signature, and does not guarantee delivery order. See [Webhook subscriptions](https://docs.userflow.com/docs/api#webhook-subscriptions).
+
 Userflow supports webhooks for event subscriptions. Webhook subscriptions are created via the REST API, configured with a URL and a list of topics to subscribe to. You can use `*` to subscribe to all topics.
 
 ### User Events

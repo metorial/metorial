@@ -111,6 +111,7 @@ export class GistClient {
     page?: number;
     per_page?: number;
     order?: string;
+    order_by?: string;
   }): Promise<any> {
     let responseData = await this.request(() => this.api.get('/conversations', { params }));
     return responseData;

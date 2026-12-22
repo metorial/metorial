@@ -1,6 +1,6 @@
 # FreshBooks integration contract
 
-The released scope is 23 tools: all 20 original tool keys plus `get_identity`, `get_resource` and `list_resources`. Legacy field types, requiredness and enum choices remain serialized in `src/legacy-schemas.json` and covered by schema contracts. There are no triggers or webhook-registration tools.
+The released scope is 23 tools: all 20 original tool keys plus `get_identity`, `get_resource` and `list_resources`. Legacy field types, requiredness and enum choices remain serialized in `src/legacy-schemas.json` and covered by schema contracts.
 
 ## Authorization and selection
 
@@ -42,3 +42,13 @@ FreshBooks [visibility states](https://www.freshbooks.com/api/active_deleted) di
 Invoice send uses documented `action_email` and recipients; mark-as-sent uses `action_mark_as_sent`. Both activate accounting recognition, and email cannot be recalled. Lifecycle requests reject unrelated update fields because FreshBooks silently prioritizes action phases. Estimate-send's original enum remains, but the tool refuses the unverified modern email request and directs users to the provider interface.
 
 There are no bill/vendor CRUD, report/export, PDF, notification/admin, online payment gateway, or webhook claims. The active private suite covers the released surface with identity checks, independent reads, controlled retained-effect gates and exact ownership-based cleanup. Static checks do not establish provider acceptance.
+
+## Invoice change events
+
+The `invoice_changes` group exposes `invoice_changed` for one authorized accounting account with invoice and profile read access. It polls the [invoice list](https://www.freshbooks.com/api/invoices#list-invoices) every 15 minutes using inclusive `search[updated_min]`, exclusive `search[updated_max]`, and [pagination](https://www.freshbooks.com/api/parameters). The first sweep seeds history without emitting it. This source uses polling because [FreshBooks callbacks](https://www.freshbooks.com/api/webhooks) require receiving a verification code at the brand-new endpoint and submitting it back to the API before delivery starts.
+
+An example output is `{"accountId":"6BApk","invoiceId":17754,"invoiceNumber":"0000064","status":"sent","updatedAt":"2021-07-05 08:17:47"}`. The account ID, invoice ID and provider update timestamp identify the revision.
+
+Catch-up reads one completed date window per poll. It tries up to seven dates at a time and halves oversized windows until they fit in 20 pages of 100 invoices. The next window starts at the preceding window's exclusive end. The next sweep rereads from two dates before the previous sweep began; the upper end includes the next UTC date to accommodate provider-local dates without offsets. A failed or incomplete window does not advance. A single date exceeding the page or record limit cannot be split further and blocks progress at that date.
+
+Polling observes current records, not an audit log: same-second edits, intermediate states, deleted records and changes delayed beyond the overlap may be missed. Durable polling state is required.

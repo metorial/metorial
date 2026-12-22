@@ -9,6 +9,8 @@ import {
   pollWebhookReceiver,
   updateProxyEmail
 } from './tools';
+import { emailReceived, receivedEmailEvents } from './triggers/received-emails';
+
 export let provider = Slate.create({
   spec,
   tools: [
@@ -20,5 +22,6 @@ export let provider = Slate.create({
     createWebhookReceiver,
     pollWebhookReceiver
   ],
-  triggers: []
+  triggerGroups: [receivedEmailEvents],
+  triggers: [emailReceived]
 });

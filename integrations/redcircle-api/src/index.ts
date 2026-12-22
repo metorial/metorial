@@ -13,6 +13,8 @@ import {
   manageZipcodes,
   searchProducts
 } from './tools';
+import { collectionCompleted, collectionResults } from './triggers/collection-results';
+
 export let provider = Slate.create({
   spec,
   tools: [
@@ -28,5 +30,6 @@ export let provider = Slate.create({
     manageDestinations,
     getAccount
   ],
-  triggers: []
+  triggerGroups: [collectionResults],
+  triggers: [collectionCompleted]
 });

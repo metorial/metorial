@@ -70,16 +70,4 @@ Zep supports configuring your own LLM provider credentials for the underlying mo
 
 ## Events
 
-Zep supports webhooks for real-time event notifications. Webhooks allow your application to receive real-time notifications when specific events occur in Zep, such as when an episode finishes processing or a batch ingestion completes. Webhooks are configured per project in the Zep Dashboard and use Svix for delivery and signature verification.
-
-### Graph Events
-
-- **`episode.processed`**: Fired when an episode finishes processing and is added to the graph. Includes graph/user identifier and graph type.
-- **`ingest.batch.completed`**: Fired when a batch ingestion operation completes. Includes the list of episode UUIDs from the batch.
-
-### BYOM Events
-
-These events are specific to Bring Your Own LLM (BYOM) configurations. They notify you when requests using your own model credentials encounter rate limits or failures. BYOM events are aggregated over a 60-second window and delivered as a single webhook summarizing all occurrences.
-
-- **`byom.rate_limited`**: Fired when BYOM requests are rejected due to rate limiting from your LLM provider.
-- **`byom.request_failed`**: Fired when BYOM requests fail due to credential or provider issues (invalid credentials, expired credentials, provider unavailable, unsupported model).
+The Episode Processed and Batch Ingestion Completed triggers receive signed Zep Cloud webhooks. In the Zep Dashboard, add an endpoint for the project of the connected API key with the provided URL, subscribe to `episode.processed` and `ingest.batch.completed`, and enter the endpoint signing secret. Zep does not send a completion event for batches that end as failed.

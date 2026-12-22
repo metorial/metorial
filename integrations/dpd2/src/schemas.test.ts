@@ -2,6 +2,8 @@ import { describeMcpCompatibleToolSchemas } from '@slates/test';
 import { describe, expect, it } from 'vitest';
 import { provider } from './index';
 
+const registeredTools = provider.actions.filter(action => action.type === 'tool');
+
 const legacy = [
   'list_storefronts',
   'get_storefront',
@@ -20,7 +22,7 @@ const legacy = [
 describeMcpCompatibleToolSchemas('Digital Product Delivery input schemas', provider.actions);
 describe('Preserved DPD contracts', () => {
   it('retains thirteen legacy keys and the approved API status addition', () => {
-    expect(provider.actions.map(a => a.key).sort()).toEqual(
+    expect(registeredTools.map(a => a.key).sort()).toEqual(
       [...legacy, 'get_api_status'].sort()
     );
     expect(provider.actions.every(a => `dpd2-${a.key}`.length < 60)).toBe(true);

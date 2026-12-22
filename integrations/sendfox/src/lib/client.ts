@@ -122,6 +122,31 @@ export class Client {
     return response.data;
   }
 
+  async listContactsCreatedInWindow(createdAfter: string, createdBefore: string) {
+    let response = await this.axios.get<unknown>('/contacts', {
+      params: {
+        per_page: 1000,
+        'filter[created_after]': createdAfter,
+        'filter[created_before]': createdBefore
+      }
+    });
+    return response.data;
+  }
+
+  async countContacts() {
+    let response = await this.axios.get<unknown>('/contacts', {
+      params: { count_only: true }
+    });
+    return response.data;
+  }
+
+  async getTransactionalEmail(messageId: string) {
+    let response = await this.axios.get<unknown>(
+      `/transactional/emails/${encodeURIComponent(messageId)}`
+    );
+    return response.data;
+  }
+
   async getContact(contactId: number): Promise<SendFoxContact> {
     let response = await this.axios.get(`/contacts/${contactId}`);
     return response.data;

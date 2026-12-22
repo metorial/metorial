@@ -52,6 +52,18 @@ Only the operations listed above are exposed. Exports, organization/project
 administration, feedback, and user profile generation are outside this
 integration's current tool surface.
 
+## Events
+
+The `memory_operations` polling group exposes `operation_failed`. Enable it on the project API key connection; no extra registration is necessary. For example:
+
+```json
+{"orgId":"org_123","projectId":"proj_123","eventId":"3c90c3cc-0d44-4b50-8888-8dd25736052a","eventType":"ADD","status":"FAILED","occurredAt":"2026-12-21T08:30:00Z","error":"Processing failed","latencyMs":123}
+```
+
+The event ID is the operation ID plus its status. Polling runs every 15 minutes, starts at activation without backfill, and requires durable checkpoints. It uses completion time, or last update time when completion time is absent, with a one-hour overlap for late visibility. Each poll reads up to ten pages from the [events API](https://docs.mem0.ai/api-reference/events/get-events), then resumes from its next link on the following poll. A long scan delays later time windows: its time bounds stay fixed until the final page. Failed batches do not advance the checkpoint. The checkpoint remembers up to the 2,000 most recent event IDs; high-volume overlaps can report duplicates after the 24-hour delivery deduplication window. The API documents neither ordering nor a stable snapshot or retention period, so pagination can shift as the feed changes. Operations no longer available when read, or indexed too late for the overlap, cannot be recovered. The triggers do not expose memory contents, requests, or results. This is operation reporting, not a feed of individual additions, edits, deletions, or categorization.
+
+The [webhook API](https://docs.mem0.ai/platform/features/webhooks) documents event subscription and delivery payloads but no signing secret, verification header, or recipient identity. Those webhooks are not enabled. Live polling and delivery have not been verified.
+
 ## Official sources
 
 - [Hosted API overview](https://docs.mem0.ai/api-reference)
@@ -59,5 +71,7 @@ integration's current tool surface.
 - [List memories](https://docs.mem0.ai/api-reference/memory/get-memories)
 - [Search memories](https://docs.mem0.ai/api-reference/memory/search-memories)
 - [Memory filters](https://docs.mem0.ai/platform/features/v2-memory-filters)
+- [List recent operations](https://docs.mem0.ai/api-reference/events/get-events)
+- [Operation statuses and timestamps](https://docs.mem0.ai/api-reference/events/get-event)
 - [Official API schema](https://github.com/mem0ai/mem0/blob/main/docs/openapi.json)
 - [Official TypeScript client](https://github.com/mem0ai/mem0/blob/main/mem0-ts/src/client/mem0.ts)

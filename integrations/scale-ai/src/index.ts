@@ -19,10 +19,12 @@ import {
   updateProject,
   updateTask
 } from './tools';
+import { taskCompleted, taskOutcomes } from './triggers';
 
 export let provider = Slate.create({
   spec,
-  triggers: [],
+  triggerGroups: [taskOutcomes],
+  triggers: [taskCompleted],
   tools: [
     createProject,
     getProject,

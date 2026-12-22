@@ -1,8 +1,29 @@
-# Slates Specification for 1Password
+# 1Password Integration Specification
 
 ## Overview
 
 1Password is a password manager and secrets management platform that stores credentials, API keys, SSH keys, and other sensitive data in encrypted vaults. It provides APIs for programmatic access to vault items, secrets automation for infrastructure, and an Events API for security monitoring and SIEM integration.
+
+## Administrative events
+
+Enable the Account Administrative Lifecycle group on a Business Events API
+Token connection with the **Audit events** feature enabled. Select the region
+of the issuing account (US by default). Connect and Service Account tokens
+cannot read this feed. The group polls the issuing account only and emits
+user state changes (`activate`, `reactive`, `suspend`, `delete`) and group
+membership changes (`join`, `leave`, `role`).
+
+Example output:
+`{"eventId":"56YE2TYN2VFYRLNSHKPW5NVT5E","accountId":"M4E2SWNZAZFTRGQGDNS2E5A4MU","occurredAt":"2026-12-21T00:00:00Z","objectType":"gm","action":"join","groupId":"pf8soyakgngrphytsyjed4ae3u","userId":"K6VFYDCJKHGGDI7QFAXX65LCDY"}`.
+
+The region, verified account, and event UUID together identify retries.
+Polling starts at activation and reads up to four cursor pages every 15
+minutes without replaying history. Backlogs beyond the 120-day retention
+period cannot be recovered. The existing token works with the legacy
+[v2 audit endpoint](https://developer.1password.com/docs/events-api/reference/);
+this endpoint will stop working June 30, 2027, when a v3 OAuth connection
+will be required. See the [event catalog](https://developer.1password.com/docs/events-api/audit-events/)
+and [migration guide](https://www.1password.dev/events-api/v3/migrate-from-v2).
 
 ## Authentication
 
@@ -68,7 +89,7 @@ Retrieve and list vaults accessible to the Connect token. Creating, updating, de
 
 ### File Management
 
-List file attachments on items, retrieve file metadata, and download file contents through Slate attachments. Connect exposes existing file attachments but does not provide an upload endpoint.
+List files attached to items, retrieve file metadata, and download files. Connect exposes existing files but does not provide an upload endpoint.
 
 ### Events Reporting
 

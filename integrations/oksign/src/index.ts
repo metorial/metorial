@@ -29,6 +29,7 @@ import {
   uploadDocument,
   upsertContacts
 } from './tools';
+import { documentSigned, documentSigningEvents } from './triggers';
 export let provider = Slate.create({
   spec,
   tools: [
@@ -60,5 +61,6 @@ export let provider = Slate.create({
     downloadDocument,
     listSignedDocuments
   ],
-  triggers: []
+  triggerGroups: [documentSigningEvents],
+  triggers: [documentSigned]
 });

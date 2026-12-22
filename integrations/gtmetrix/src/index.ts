@@ -13,6 +13,12 @@ import {
   retest,
   runTest
 } from './tools';
+import {
+  performanceAlertEvents,
+  performanceAlertTriggered,
+  testEvents,
+  testTriggers
+} from './triggers';
 
 export let provider = Slate.create({
   spec,
@@ -29,5 +35,6 @@ export let provider = Slate.create({
     listSimulatedDevices,
     getAccountStatus
   ],
-  triggers: []
+  triggerGroups: [testEvents, performanceAlertEvents],
+  triggers: [...testTriggers, performanceAlertTriggered]
 });

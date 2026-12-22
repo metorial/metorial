@@ -1,5 +1,5 @@
 import { createAxios, isApiErrorRecord, pickDefined } from 'slates';
-import type { z } from 'zod';
+import { z } from 'zod';
 import {
   API_VERSION,
   type Auth,
@@ -26,6 +26,17 @@ import {
 
 export type PageOptions = { page?: number; results?: number; nextPage?: string };
 export type Page<T> = { count?: number; next?: string; previous?: string; results: T[] };
+export const webhookIdSchema = z
+  .string()
+  .regex(/^[A-Za-z0-9_-]+$/)
+  .max(128);
+export const webhookSchema = z.object({
+  object_id: webhookIdSchema,
+  url: z.string().url(),
+  event: z.string(),
+  active: z.boolean(),
+  is_test: z.boolean()
+});
 export class ShippoClient {
   private axios: ReturnType<typeof createAxios>;
   readonly scheme: 'ShippoToken' | 'Bearer';
@@ -331,6 +342,25 @@ export class ShippoClient {
   }
   listTransactions(params: PageOptions & { rate?: string; tracking_status?: string } = {}) {
     return this.list('/transactions', resourceSchema, params);
+  }
+  listWebhooks(nextPage?: string) {
+    return this.list('/webhooks', webhookSchema, nextPage ? { nextPage } : {});
+  }
+  createWebhook(url: string, isTest: boolean) {
+    return this.request('post', '/webhooks', {
+      url,
+      is_test: isTest,
+      event: 'all',
+      active: true
+    });
+  }
+  getWebhook(id: string) {
+    return this.request('get', `/webhooks/${objectId(id)}`).then(data =>
+      parse(webhookSchema, data)
+    );
+  }
+  async deleteWebhook(id: string) {
+    await this.request('delete', `/webhooks/${objectId(id)}`);
   }
   private trackingInput(carrier: string, trackingNumber: string) {
     if (!/^[a-z0-9_]+$/.test(carrier)) throw invalid('Use the documented carrier token.');

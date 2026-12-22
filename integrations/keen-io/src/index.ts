@@ -13,6 +13,7 @@ import {
   runMultiAnalysis,
   runQuery
 } from './tools';
+import { collectionEvents, eventRecorded } from './triggers/collection-events-trigger-group';
 
 export let provider = Slate.create({
   spec,
@@ -28,6 +29,7 @@ export let provider = Slate.create({
     inspectSchema,
     deleteEvents,
     getProjectInfo
-  ] as any,
-  triggers: []
+  ].map(tool => tool.build()),
+  triggerGroups: [collectionEvents],
+  triggers: [eventRecorded]
 });

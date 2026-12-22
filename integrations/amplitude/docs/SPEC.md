@@ -1,6 +1,12 @@
 # Amplitude REST Integration Specification
 
-Version: `0.2.4`. All production requests use REST APIs. Hosted MCP transport, SDK dependency, connection type, and unpublished wrappers are removed. Original 15 project-key tool IDs and compatible inputs remain intact.
+Version: `0.2.10`. Tool requests use REST APIs. Original 15 project-key tool IDs and compatible inputs remain intact.
+
+## Cohort membership events
+
+The `cohort_membership` group requires a paid Amplitude plan and a project API key and secret that can discover the selected cohort via the [Behavioral Cohorts API](https://amplitude.com/docs/apis/analytics/behavioral-cohorts#get-all-cohorts). Link one webhook registration to that connection for both membership triggers. Save the region, project ID, one cohort ID, and a unique random secret. Wait for the registration to be active before saving or testing the [Cohorts webhook](https://amplitude.com/docs/data/destination-catalog/cohort-webhooks). Set the destination URL to the provided URL, use the default payload, and send the secret in `X-Amplitude-Webhook-Secret`. Then start only the selected cohort's sync to that destination.
+
+`cohort_users_included` and `cohort_users_excluded` correspond to `in_cohort: true` and `false`, respectively. Example output: `{"region":"US","projectId":"123456","cohortId":"7khm89cz","cohortName":"Trial","inCohort":true,"computedAtEpochSeconds":1692206763,"messageId":"m42","userIds":["user-21"]}`. Retries reuse the region/project/cohort/direction/message identity. Members without a user ID, such as anonymous visitors, are left out of `userIds`, and a batch with no identified members produces no event. Cohort syncs are batched and cadence-dependent, not a record of every individual change or historical replay. Amplitude requires HTTP 200 within 1–2 seconds including network latency; verify this with the first delivery before relying on the sync. Late responses can cause retries and duplicates even when a batch was received. Amplitude does not sign the body or supply a signed timestamp. Disable the cohort sync to stop delivery.
 
 ## Authentication and regional routing
 

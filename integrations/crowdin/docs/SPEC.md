@@ -17,3 +17,7 @@ References:
 - [String-based projects](https://support.crowdin.com/developer/api/v2/string-based/)
 - [OAuth authorization](https://support.crowdin.com/developer/authorizing-oauth-apps/)
 - [Scopes](https://support.crowdin.com/developer/understanding-scopes/)
+
+## Triggers
+
+Triggers cover file, project, translation, string, suggestion, comment, task, project lifecycle and group events. Webhooks are created and removed automatically, per project or for the account; this needs permission to manage webhooks.

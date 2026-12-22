@@ -45,6 +45,7 @@ export class Client {
     }
     let axios = createAuthenticatedAxios({
       baseURL: 'https://site-api.datocms.com',
+      allowAbsoluteUrls: false,
       contentType: false,
       headers,
       errorAdapter: error =>
@@ -421,14 +422,61 @@ export class Client {
 
   // ─── Webhooks ─────────────────────────────────────────────────────
 
-  async listWebhooks(): Promise<any[]> {
-    let response = await this.axios.get('/webhooks');
+  private async requestWebhook(
+    method: 'get' | 'post' | 'put' | 'delete',
+    path: string,
+    body?: Record<string, unknown>
+  ): Promise<any> {
+    // Webhook resources can contain arbitrary credential headers. Keep the
+    // bodies binary through Axios tracing, and never attach error bodies.
+    let response = await this.axios.request({
+      method,
+      url: path,
+      responseType: 'arraybuffer',
+      maxRedirects: 0,
+      validateStatus: () => true,
+      // Axios runs this after the adapter trace and before JSON:API deserialization.
+      transformResponse: (bytes: ArrayBuffer, _headers, status) => {
+        if (status === undefined || status < 200 || status >= 300 || !bytes?.byteLength) {
+          return null;
+        }
+        let text: string;
+        try {
+          text = new TextDecoder('utf-8', { fatal: true }).decode(bytes);
+        } catch {
+          throw createApiServiceError('DatoCMS returned invalid webhook text.', {
+            reason: 'datocms_webhook_response_invalid'
+          });
+        }
+        try {
+          return JSON.parse(text);
+        } catch {
+          return text;
+        }
+      },
+      ...(body && {
+        data: Buffer.from(JSON.stringify(body), 'utf8'),
+        headers: this.jsonApiHeaders
+      })
+    });
+    if (response.status < 200 || response.status >= 300) {
+      throw createApiServiceError(
+        `DatoCMS webhook request failed (HTTP ${response.status}).`,
+        {
+          reason: 'datocms_api_error',
+          upstreamStatus: response.status
+        }
+      );
+    }
     return response.data;
   }
 
+  async listWebhooks(): Promise<any[]> {
+    return this.requestWebhook('get', '/webhooks');
+  }
+
   async getWebhook(webhookId: string): Promise<any> {
-    let response = await this.axios.get(`/webhooks/${encodeURIComponent(webhookId)}`);
-    return response.data;
+    return this.requestWebhook('get', `/webhooks/${encodeURIComponent(webhookId)}`);
   }
 
   async createWebhook(attributes: {
@@ -444,26 +492,24 @@ export class Client {
     http_basic_password?: string;
     custom_payload?: string;
   }): Promise<any> {
-    let response = await this.axios.post('/webhooks', attributes, {
-      headers: this.jsonApiHeaders
-    });
-    return response.data;
+    return this.requestWebhook('post', '/webhooks', attributes);
+  }
+
+  // The trigger lifecycle uses the documented JSON:API resource envelope.
+  async createWebhookSubscription(settings: Record<string, unknown>): Promise<unknown> {
+    return this.requestWebhook('post', '/webhooks', resourceBody('webhook', settings));
   }
 
   async updateWebhook(webhookId: string, attributes: Record<string, any>): Promise<any> {
-    let response = await this.axios.put(
+    return this.requestWebhook(
+      'put',
       `/webhooks/${encodeURIComponent(webhookId)}`,
-      attributes,
-      {
-        headers: this.jsonApiHeaders
-      }
+      attributes
     );
-    return response.data;
   }
 
   async deleteWebhook(webhookId: string): Promise<any> {
-    let response = await this.axios.delete(`/webhooks/${encodeURIComponent(webhookId)}`);
-    return response.data;
+    return this.requestWebhook('delete', `/webhooks/${encodeURIComponent(webhookId)}`);
   }
 
   // ─── Roles ────────────────────────────────────────────────────────

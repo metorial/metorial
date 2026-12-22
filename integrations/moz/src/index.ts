@@ -18,6 +18,8 @@ import {
   getUrlMetricsTool,
   getUsageAndIndexTool
 } from './tools';
+import { locationEvents, locationTriggers } from './triggers/location-events';
+
 export let provider = Slate.create({
   spec,
   tools: [
@@ -38,5 +40,6 @@ export let provider = Slate.create({
     getApiQuotaTool,
     getFinalRedirectTool
   ],
-  triggers: []
+  triggerGroups: [locationEvents],
+  triggers: locationTriggers
 });

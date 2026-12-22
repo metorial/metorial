@@ -41,10 +41,15 @@ The API's account section has no documented current-user or account-identity end
 credit balances and sending profiles are operational account data.
 
 The integration does not download or export files. Template HTML is existing structured
-content, returned only when explicitly requested. There are no inbound event triggers.
+content, returned only when explicitly requested. Subscription events are described under Events.
 
 ## Provider documentation
 
 - [API reference](https://webapi.mymarketing.co.il/api/docs)
 - [Authentication and API guidance](https://webapi.mymarketing.co.il/api/docs/Guides)
 - [Contact management guide](https://webapi.mymarketing.co.il/api/docs/guides/GetView/manage-contacts-with-the-activetrail-api/)
+
+## Events
+
+- **Contact Subscribed** and **Contact Unsubscribed** check the subscription reports every 15 minutes. The first check records what already exists and emits nothing.
+- Each check rereads the last two days. Changes that ActiveTrail files under an older date than that are not reported.

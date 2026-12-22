@@ -20,6 +20,10 @@ Create an [ElevenLabs API key](https://elevenlabs.io/app/developers/api-keys). T
 
 ElevenLabs API key permissions, quotas, supported models and formats, and account entitlements apply. See the [API documentation](https://elevenlabs.io/docs/api-reference/introduction).
 
+## Triggers
+
+Start an automation when a dubbing project completes or fails. Checked every 15 minutes.
+
 ## License
 
 This integration is licensed under the [FSL-1.1](https://github.com/metorial/metorial-platform/blob/dev/LICENSE).

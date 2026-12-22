@@ -100,15 +100,13 @@ Use `get_print_job` to find individual mail item IDs, then `download_letter_prev
 
 ## Events
 
-Intelliprint supports webhooks for receiving near real-time HTTP notifications about print job lifecycle events. Webhooks are configured in the API Keys section of the account dashboard.
-
 ### Letter Updates
 
-- **Event**: `letter.updated`
-- Triggered when a letter's status changes — specifically when a letter is printed, dispatched, delivered, or returned.
-- The payload includes the letter ID, print job ID, status, postage service, envelope type, reference, shipped date, and return information (reason and date) if applicable.
-
-### Mailing List Address Validation
-
-- **Event**: `mailing_list.addresses_validated`
-- Triggered when addresses in a mailing list have been validated. This is a paid add-on service.
+Subscribe to `letter.updated` in **API Keys → Webhooks**, and complete receiver
+setup with the endpoint's Svix signing secret and Intelliprint account ID
+before switching the webhook URL. The connected key must be able to read a
+print job or mailing list from that account. The event has a stable Svix
+message ID on retries and returns fields such as `letterId: "ltr_example"`,
+`printId: "print_example"`, `status: "returned"`, and `returned` with the date
+and reason. `delivered` estimates delivery from the postage service; it is not
+confirmation from Royal Mail. [Webhook reference](https://www.intelliprint.net/docs/webhooks).

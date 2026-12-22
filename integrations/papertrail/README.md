@@ -18,7 +18,15 @@ Use an API token from your Papertrail user profile. Requests use Papertrail's ho
 - `get_usage`: retrieve current billing-period transfer bytes, plan/hard limits, and usage percentage when supplied. Additional usage may make the percentage exceed 100.
 - `get_account_usage`: deprecated because its original account-identity fields are not exposed by the documented API. Use `get_usage`; view account identity and plan details in account settings.
 
-## Limits
+## Log events
+
+Enable `log_matched` and select a saved search in `log_events`. The API token
+must be able to read both the saved search and its logs. No Papertrail webhook
+alert is needed. The first poll sets a baseline without replaying history;
+editing the search or its group starts a new baseline. Polling runs every 15
+minutes and can fall behind on very busy searches. See the [search API](https://www.papertrail.com/help/search-api/).
+
+## API limits
 
 Papertrail documents a 1,000-event default and 10,000-event maximum per search, an approximate five-second search time limit, and request-rate limits indicated by response headers. Search results may be partial even when no events match; use returned cursors and completeness flags. Event IDs are decimal strings to preserve 64-bit precision.
 

@@ -1,5 +1,10 @@
 import { buildApiServiceError, createApiServiceError, createAuthenticatedAxios } from 'slates';
 
+const asyncTaskFilters = {
+  partition: '^/v1/document/partition$',
+  add_document: '^/v1/storage/docsets/{docset_id}/docs$'
+} as const;
+
 export class Client {
   private axios: ReturnType<typeof createAuthenticatedAxios>;
 
@@ -220,6 +225,13 @@ export class Client {
       timeout: 300000
     });
     return this.validatePartitionResponse(res.data);
+  }
+
+  async listAsyncTasks(kind: keyof typeof asyncTaskFilters): Promise<unknown> {
+    let response = await this.axios.get<unknown>('/v1/async/list', {
+      params: { path_filter: asyncTaskFilters[kind] }
+    });
+    return response.data;
   }
 
   private validatePartitionResponse(result: any) {

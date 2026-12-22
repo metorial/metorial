@@ -18,6 +18,10 @@ import {
   publishEvent,
   updateEvent
 } from './tools';
+import {
+  orderChanged,
+  organizationOrders
+} from './triggers/organization-orders-trigger-group';
 export let provider = Slate.create({
   spec,
   tools: [
@@ -38,7 +42,8 @@ export let provider = Slate.create({
     manageOrganizer,
     getUser
   ],
-  triggers: [],
+  triggerGroups: [organizationOrders],
+  triggers: [orderChanged],
   health: {
     publicCheck: createPublicHealthCheck({
       probes: [

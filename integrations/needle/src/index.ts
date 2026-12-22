@@ -16,6 +16,7 @@ import {
   listConnectors,
   searchCollection
 } from './tools';
+import { collectionFiles, fileIndexed } from './triggers/files';
 
 export let provider = Slate.create({
   spec,
@@ -35,5 +36,6 @@ export let provider = Slate.create({
     listConnectors,
     listConnectorFiles
   ],
-  triggers: []
+  triggerGroups: [collectionFiles],
+  triggers: [fileIndexed]
 });

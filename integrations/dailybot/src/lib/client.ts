@@ -1,5 +1,7 @@
-import { pickDefined } from 'slates';
+import { createApiServiceError, pickDefined } from 'slates';
 import { createDailyBotAxios } from './http';
+
+export const webhookIdPattern = /^[A-Za-z0-9_-]+$/;
 
 export class DailyBotClient {
   private axios: ReturnType<typeof createDailyBotAxios>;
@@ -357,33 +359,24 @@ export class DailyBotClient {
 
   // ── Webhooks ────────────────────────────────────────────────────────
 
+  async checkPlanAccess(): Promise<void> {
+    await this.axios.get('/plan/projects/', { params: { page_size: 1 } });
+  }
+
   async createWebhook(data: {
-    hookUrl: string;
-    name?: string;
-    subscriptions?: string[];
-    subscribedObjects?: string[];
-    bearer?: string;
-    immediateSampleEvent?: boolean;
-  }): Promise<any> {
-    let body: Record<string, any> = {
-      hook_url: data.hookUrl
-    };
-    if (data.name) body.name = data.name;
-    if (data.subscriptions) body.subscriptions = data.subscriptions;
-    if (data.subscribedObjects) body.subscribed_objects = data.subscribedObjects;
-    if (data.bearer) body.bearer = data.bearer;
-    if (data.immediateSampleEvent !== undefined)
-      body.immediate_sample_event = data.immediateSampleEvent;
-    let response = await this.axios.post('/webhook-subscription/', body);
+    url: string;
+    name: string;
+    events: readonly string[];
+    bearer_token: string;
+  }): Promise<unknown> {
+    let response = await this.axios.post('/webhooks/', data);
     return response.data;
   }
 
-  async deleteWebhook(hookId: string, hookUrl: string): Promise<void> {
-    await this.axios.delete('/webhook-subscription/', {
-      params: {
-        hook_id: hookId,
-        hook_url: hookUrl
-      }
-    });
+  async deleteWebhook(hookId: string): Promise<void> {
+    if (!webhookIdPattern.test(hookId)) {
+      throw createApiServiceError('The DailyBot webhook ID is invalid.');
+    }
+    await this.axios.delete(`/webhooks/${hookId}/`);
   }
 }

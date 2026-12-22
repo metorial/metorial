@@ -17,4 +17,6 @@ Form block updates replace the complete block array; first read the current form
 
 The PDF tool reads the exact submission and uses its native signed PDF URL. That URL grants access to the document; no API key is forwarded to the download. No URL expiry or renewal is invented. Availability and deployed download behavior require provider verification.
 
+Enable **Form Submitted** with a Tally API key whose user can manage webhooks for published forms. Reconnect older API-key connections before enabling this event; OAuth connections do not support it. Eligible forms are discovered automatically. The event carries the form, respondent and submission IDs, submission time, and fields. Tally sends [signed `FORM_RESPONSE` events](https://tally.so/help/webhooks) and requires an acknowledgement within 10 seconds.
+
 [API reference](https://developers.tally.so/api-reference/introduction), [versioning](https://developers.tally.so/api-reference/versioning), [authorization-server metadata](https://api.tally.so/.well-known/oauth-authorization-server).

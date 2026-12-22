@@ -26,6 +26,16 @@ curl https://<your-domain>.mailcoach.app/api/user \
 
 There are no OAuth flows or scopes — it is a simple API token-based authentication scheme. Use get_current_user to inspect the account that owns the token.
 
+## Events
+
+Create a webhook in the hosted team’s **Settings → Webhooks**, enter the public HTTPS URL, then save the endpoint secret and the connected Mailcoach subdomain to finish setup. Use an **All API endpoints** token with access to the team's email lists and the corresponding subscriber, campaign, or send resources. A send-only token cannot receive these events. Select `SubscribedEvent`, `ResubscribedEvent`, `UnconfirmedSubscriberCreatedEvent`, `UnsubscribedEvent`, `CampaignSentEvent`, `ContentOpenedEvent`, or `LinkClickedEvent`. An unconfirmed subscriber is not a confirmed recipient. Campaign sent is not an inbox-delivery receipt, and automated traffic can generate opens and clicks.
+
+An example subscription event contains `subscriberId: "2051c60c-a9f3-31d0-a58c-7adcc32ea2e3"`, `emailListId: "a69075c6-ff5c-4b6a-b217-12026cb72e4f"`, `email: "reader@example.com"`, `firstName: "Alex"`, `lastName: null`, and `occurredAt: "2026-11-18T10:00:00.000000Z"`. Subscriber and campaign events use the resource ID, event type and event timestamp as the event ID. Opens and clicks use the provider's open or click UUID. Tag changes and bounces are not exposed because they lack a documented timestamp specific to each occurrence.
+
+The signed body does not identify the Mailcoach team. Before returning an event, the receiver verifies its exact subscriber, campaign, or send through the connected team’s API. Missing, deleted, detached, or inaccessible resources can prevent verification. Mailcoach gives each delivery up to 10 seconds and retries failures after 10, 100, 1,000, and 10,000 seconds (plus queue delays). The receiver rejects events more than 24 hours old. Hosted Mailcoach disables an endpoint after five consecutive deliveries exhaust their retries; fix the issue in Webhook logs and re-enable the endpoint. Re-enabling does not guarantee replay.
+
+See the [Mailcoach webhook guide](https://www.mailcoach.app/docs/advanced/webhooks/).
+
 ## Features
 
 ### Email List Management
@@ -67,38 +77,6 @@ Manage suppressed email addresses to prevent sending to specific addresses.
 ### Links
 
 Retrieve tracked links from campaigns to view click statistics.
-
-## Events
-
-Mailcoach can send a request to your app whenever something happens within Mailcoach. Webhooks are configured in the Mailcoach settings UI, where you specify an endpoint URL and an optional secret for signature verification. You can configure webhooks to be triggered for all mailing lists or only for specific lists. You can also select which specific event types a webhook should receive.
-
-Webhook payloads are signed using HMAC SHA-256 with the configured secret, sent in the `Signature` header.
-
-Mailcoach supports the following webhook event types:
-
-### Subscriber Events
-
-- **Unconfirmed Subscriber Created**: If your list uses confirmation, and a new person is added to the list, this event will be sent.
-- **Subscribed**: Triggered when a subscriber completes their subscription (or is added directly without confirmation).
-- **Unsubscribed**: Triggered when a subscriber unsubscribes from a list.
-
-### Campaign Events
-
-- **Campaign Sent**: Triggered when a campaign has been fully sent.
-
-### Tag Events
-
-- **Tag Added**: Triggered when a tag is added to a subscriber.
-- **Tag Removed**: Triggered when a tag is removed from a subscriber.
-
-### Engagement Events
-
-- **Email Opened**: Triggered when a subscriber opens an email.
-- **Link Clicked**: Triggered when a subscriber clicks a link in an email.
-
-### Bounce Events
-
-- **Email Bounced / Soft Bounced**: Triggered when an email bounces or soft bounces.
 
 ## API References
 

@@ -14,6 +14,7 @@ import {
   searchTables,
   searchUsers
 } from './tools';
+import { rowChanged, rowCreated, rowEvents } from './triggers/rows';
 export let provider = Slate.create({
   spec,
   tools: [
@@ -30,5 +31,6 @@ export let provider = Slate.create({
     executeQuery,
     exportApplication
   ],
-  triggers: []
+  triggerGroups: [rowEvents],
+  triggers: [rowCreated, rowChanged]
 });

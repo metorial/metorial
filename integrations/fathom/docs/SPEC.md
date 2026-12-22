@@ -42,7 +42,7 @@ OAuth applications cannot inline summaries or transcripts in a meeting listing. 
 
 The official API has no current-user, self, or profile endpoint. Its `/users` endpoint lists organization permissions and is admin-only; it is not an identity endpoint and is not exposed by this read-oriented integration.
 
-Webhook registration and recording downloads are documented provider capabilities. They are not exposed as tools or triggers here. Webhook delivery requires its own verified registration and callback lifecycle. Recording downloads are asynchronous and return expiring signed URLs; generation, polling, and URL renewal require a complete file workflow. Existing internal webhook client methods retain documented request behavior, including validation that at least one content flag is enabled.
+Recording downloads are a documented provider capability that is not exposed here. They are asynchronous and return expiring signed URLs; generation, polling, and URL renewal require a complete file workflow.
 
 ## Official references
 
@@ -55,3 +55,7 @@ Verified against public documentation on 2026-10-15:
 - [Summary retrieval](https://developers.fathom.ai/api-reference/recordings/get-summary)
 - [Teams](https://developers.fathom.ai/api-reference/teams/list-teams) and [team members](https://developers.fathom.ai/api-reference/team-members/list-team-members)
 - [OAuth](https://developers.fathom.ai/sdks/oauth), [FAQ](https://developers.fathom.ai/faq), and [rate limits](https://developers.fathom.ai/api-overview#global-rate-limits)
+
+## Events
+
+`meeting_content_ready` fires when a recording has been processed, with its summary and action items. The webhook is created and deleted automatically and each delivery is verified with its signing secret. It covers your own and externally shared recordings, plus team recordings on team plans. Use `get_transcript` for the transcript. See [Fathom webhooks](https://developers.fathom.ai/webhooks).

@@ -17,6 +17,8 @@ import {
   retryEvents,
   retryRequests
 } from './tools';
+import { eventCreated, hookdeckEvents } from './triggers/events';
+
 export let provider = Slate.create({
   spec,
   tools: [
@@ -36,5 +38,6 @@ export let provider = Slate.create({
     manageIssueTriggers,
     retryRequests
   ],
-  triggers: []
+  triggerGroups: [hookdeckEvents],
+  triggers: [eventCreated]
 });

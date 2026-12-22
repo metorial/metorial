@@ -1,6 +1,20 @@
 # <img src="https://provider-logos.metorial-cdn.com/mailchimp.svg" height="20"> Mailchimp
 
-Manage email marketing audiences, campaigns, and automations. Create, send, schedule, and track email campaigns with detailed reporting on opens, clicks, and bounces. Add, update, and organize audience contacts with tags, segments, and interest groups. Set up and manage automation workflows triggered by subscriber activity or events. Connect e-commerce stores to manage customers, products, orders, and carts. Create and manage reusable email templates and landing pages. Upload and organize files for use in campaigns. Send transactional emails via the Mandrill API. Post custom events to trigger targeted automations. Configure webhooks to track subscribe, unsubscribe, profile updates, and email delivery events.
+Manage email marketing audiences, campaigns, and automations. Create, send, schedule, and track email campaigns with detailed reporting on opens, clicks, and bounces. Add, update, and organize audience contacts with tags, segments, and interest groups. Set up and manage automation workflows triggered by subscriber activity or events. Connect e-commerce stores to manage customers, products, orders, and carts. Create and manage reusable email templates and landing pages. Upload and organize files for use in campaigns. Send transactional emails via the Mandrill API. Post custom events to trigger targeted automations. Watch recorded email opt-ins and unsubscribes.
+
+## Triggers
+
+Enable **Contact Subscribed** or **Contact Unsubscribed**, then select a
+Mailchimp audience. The triggers check email subscription activity every 15
+minutes using an OAuth connection or API key with read access to that
+audience. No webhook setup is needed.
+
+An event can return `{"listId":"a6b5da1054","contactId":"c012345678","memberId":"0123456789abcdef0123456789abcdef","email":"api@mailchimp.com","firedAt":"2024-01-15T09:30:00Z","mergeFields":{"FNAME":"Mailchimp"}}`.
+Repeated observations of the same contact activity keep the same event ID.
+Large unsubscribe batches are checked over multiple polls without holding back
+new opt-ins. Polls can miss changes that Mailchimp does not record or that are
+reversed between polls. See [List members](https://mailchimp.com/developer/marketing/api/lists/members/list-members)
+and [Member activity](https://mailchimp.com/developer/marketing/api/lists/members/list-member-activity).
 
 ## Tools
 

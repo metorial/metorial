@@ -25,6 +25,11 @@ import {
   updateAction,
   updateConstituent
 } from './tools';
+import {
+  constituentCreated,
+  constituentEvents,
+  constituentUpdated
+} from './triggers/constituent-events';
 export let provider = Slate.create({
   spec,
   tools: [
@@ -52,5 +57,6 @@ export let provider = Slate.create({
     listLists,
     getListResults
   ],
-  triggers: []
+  triggerGroups: [constituentEvents],
+  triggers: [constituentCreated, constituentUpdated]
 });

@@ -18,6 +18,7 @@ import {
   updateContact,
   updateTestimonial
 } from './tools';
+import { testimonialEvents, testimonialReceived } from './triggers/testimonial-events';
 export let provider = Slate.create({
   spec,
   tools: [
@@ -38,5 +39,6 @@ export let provider = Slate.create({
     searchContacts,
     searchTestimonials
   ],
-  triggers: []
+  triggerGroups: [testimonialEvents],
+  triggers: [testimonialReceived]
 });

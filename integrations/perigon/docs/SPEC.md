@@ -28,6 +28,16 @@ Pagination uses zero-based `page` and provider-controlled `size`; most endpoints
 
 For compatibility, company and person searches retain the required name input and all existing source-group and sorting choices. The legacy story `date` sorting choice maps to creation time. The legacy story and source `language` inputs are forwarded unchanged for compatibility and have no documented filtering effect. Perigon documents language filtering only for articles; the current story and source parameter schemas omit it. The integration provides keyword search; it does not expose the separate semantic vector-search API.
 
+## Monitor notifications
+
+Create and activate your monitors in Perigon and connect an API key from the same workspace. Monitor Notifications discovers up to 1,000 active monitors and creates a verified HTTPS contact point for each subscribed monitor. Your plan's monitor slots and credit limits still apply. The webhook doesn't activate, pause, or archive monitors. Removing the subscription detaches and deletes or archives its contact point. Perigon replaces the whole destination list when patching it; avoid editing a monitor's destinations concurrently with subscription changes.
+
+If Perigon does not confirm contact-point creation, cleanup checks the 1,000 newest webhook destinations in the workspace and removes only a contact point with the exact attempt name and callback URL. A destination that is not yet visible when this check runs may still need manual removal in Perigon.
+
+The triggers are `monitor_event_detected` (`EVENT`), `monitor_mentions_found` (`MENTIONS`), and `monitor_briefing_ready` (`TOPIC`). Each notification produces one result, even if it includes multiple matches. For example, `monitor.event` returns `{ "monitorId": "3f1c2b9a-5d84-4e77-9a01-6cf0b2d41e58", "notificationId": 91055, "sentAt": "2026-08-07T12:34:56.789Z", "articles": {}, "matches": [{ "data": { "eventType": "supply_chain_disruption" }, "relatedArticleIds": [] }] }`. Briefings return title, content and available cited stories in `briefing`. For event and mentions notifications, use `relatedArticleIds` to look up articles in the shared map.
+
+Deliveries are signed; the endpoint accepts signatures within five minutes and uses the monitor UUID and stable notification ID to deduplicate retries. If the monitor's classification changes without its UUID changing, new notifications use the classification in the signed delivery. Perigon allows 30 seconds for an acknowledgment, attempts delivery up to three times, and can suspend a failing destination. This is push delivery for new monitor activity, not a backfill of old results.
+
 ## Provider references
 
 - [API overview](https://perigon.io/docs/api/intro)
@@ -38,3 +48,6 @@ For compatibility, company and person searches retain the required name input an
 - [Account usage](https://perigon.io/docs/api/account-usage)
 - [Pagination](https://perigon.io/docs/api/pagination)
 - [Language filtering restriction](https://perigon.io/docs/api/languages)
+- [Monitor lifecycle](https://perigon.io/docs/api/manage-monitors-api)
+- [Webhook contact points](https://perigon.io/docs/api/contact-points-api)
+- [Webhook payloads and delivery](https://perigon.io/docs/signals/webhook-integration-guide)

@@ -84,3 +84,29 @@ OKSign also provides two purpose-built polling endpoints as alternatives to the 
 
 - **Documents.signed polling**: The list_signed_documents tool retrieves signing events within an ISO-8601 time window. Events include source and signed document IDs and may represent partially signed documents.
 - **Webhooks.retrieve polling**: Retrieve notification delivery errors within a specified time window.
+
+### Document Signed notifications
+
+Enable `document_signed` using the account number and organizational API token
+for the uploaded documents. The [Documents signed service](https://oksign.be/public/api/#documents_signed)
+is queried every 15 minutes; the provider asks that requests be at least three
+minutes apart. The unsigned GET callbacks aren't used or modified. The first
+poll establishes the start time without importing history. Later polls leave a
+one-minute publication delay and advance up to six hours per successful call.
+Rows published after their time window closes may be missed.
+
+`document.signed` reports `sourceDocumentId`, `signedDocumentId`, `signedAt`,
+`signaturesRequired`, and `signaturesValid`. For example:
+
+```json
+{
+  "sourceDocumentId": "00000-BA0A5760-0000-0000-0000-FA7808BA7D8C",
+  "signedDocumentId": "00000-6F179F99-0000-0000-0000-DEC8F816E42B",
+  "signedAt": "2021-10-13T14:47:44.000Z",
+  "signaturesRequired": 2,
+  "signaturesValid": 1
+}
+```
+
+The event ID combines both document IDs, the signing time, and the valid
+signature count. It identifies a signing observation, not full completion.

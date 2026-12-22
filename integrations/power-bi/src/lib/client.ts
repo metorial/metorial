@@ -1,4 +1,5 @@
-import { createApiServiceError, createAxios } from 'slates';
+import { createApiServiceError, createAxios, parseWithServiceError } from 'slates';
+import { z } from 'zod';
 
 export interface PowerBIClientConfig {
   token: string;
@@ -134,7 +135,12 @@ export class PowerBIClient {
     let response = await this.http.get(path, {
       params: top ? { $top: top } : undefined
     });
-    return response.data.value || [];
+    return parseWithServiceError(
+      z.object({ value: z.array(z.unknown()) }),
+      response.data,
+      'Power BI returned an invalid refresh history response.',
+      { reason: 'power_bi_refresh_history_invalid' }
+    ).value;
   }
 
   async getDatasetParameters(datasetId: string, workspaceId?: string): Promise<any[]> {

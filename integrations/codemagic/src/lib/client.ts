@@ -258,6 +258,21 @@ export class CodemagicClient {
     return response.data.builds;
   }
 
+  async listTeamBuilds(teamId: string, cursor?: string): Promise<unknown> {
+    if (!/^[a-zA-Z0-9_-]+$/.test(teamId)) {
+      throw createApiServiceError('Select a valid Codemagic team.');
+    }
+    let response = await this.apiV3.get(`/teams/${teamId}/builds`, {
+      params: { page_size: 100, cursor }
+    });
+    return response.data;
+  }
+
+  async listTeams(page: number): Promise<unknown> {
+    let response = await this.apiV3.get('/user/teams', { params: { page, page_size: 100 } });
+    return response.data;
+  }
+
   async getBuild(buildId: string): Promise<BuildResponse> {
     let response = await this.api.get(`/builds/${encodeURIComponent(buildId)}`);
     return response.data.build;

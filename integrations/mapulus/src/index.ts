@@ -12,6 +12,8 @@ import {
   searchNearby,
   updateLocation
 } from './tools';
+import { mapCreated, maps } from './triggers/maps';
+
 export let provider = Slate.create({
   spec,
   tools: [
@@ -26,5 +28,6 @@ export let provider = Slate.create({
     addTravelBoundary,
     lookupTerritory
   ],
-  triggers: []
+  triggerGroups: [maps],
+  triggers: [mapCreated]
 });

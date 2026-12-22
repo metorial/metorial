@@ -6,6 +6,8 @@ Authenticate with your HypeAuditor Client ID and API token. The report API defau
 
 For TikTok media, use the channel ID from an influencer report. My Network supports numeric cursors and opaque string cursors through `cursorToken` / `nextCursorToken`. PDF exports retain the provider download URL, whose documented lifetime is 28 days, and also provide the existing PDF file for download.
 
+With an API subscription, enable callbacks to receive report unlocks, report completions, or My Network report unlocks. The integration checks the read-only activity APIs every 15 minutes; it does not request or charge for new reports. See the [event output example and polling limits](docs/SPEC.md#events).
+
 ## License
 
 This integration is licensed under the [FSL-1.1](https://github.com/metorial/metorial-platform/blob/dev/LICENSE).

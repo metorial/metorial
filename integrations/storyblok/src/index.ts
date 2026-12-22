@@ -17,6 +17,7 @@ import {
   manageRelease,
   manageStory
 } from './tools';
+import { stories, storyTriggers } from './triggers/stories';
 export let provider = Slate.create({
   spec,
   tools: [
@@ -36,7 +37,8 @@ export let provider = Slate.create({
     getSpaceInfo,
     listActivities
   ],
-  triggers: [],
+  triggerGroups: [stories],
+  triggers: storyTriggers,
   health: {
     publicCheck: createPublicHealthCheck({
       probes: [

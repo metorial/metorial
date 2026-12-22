@@ -14,6 +14,28 @@ This integration exposes Raiser's Edge NXT constituent, gift, action, fundraisin
 
 The integration does not expose Financial Edge accounting or school APIs. Saved lists default to Constituent when no listType is supplied. A single constituent's action list does not support date, saved-list, or stable-token filters; pagination is applied to its returned collection. Giving-summary API failures propagate to the caller.
 
+## Constituent events
+
+Enable the Constituent Events group on a connection with Raiser's Edge NXT
+constituent read access and a valid SKY API subscription key. The group polls
+the constituent creation and modification feeds independently every 30 minutes
+from the first poll. Each feed reads up to five 100-record pages per run and
+resumes at the exact saved `next_link` on the next run. A sustained backlog of
+over 500 records per 30 minutes in either feed increases delivery latency.
+
+Blackbaud's native webhook requires the application's Subscribe to events
+permission and a public `OPTIONS` validation exchange during asynchronous
+provisioning. That provisioning flow is not supported here. See
+[Blackbaud webhook subscriptions](https://developer.blackbaud.com/skyapi/docs/webhooks/subscriptions).
+
+`constituent_created` and `constituent_updated` return `constituentId`,
+`changedAt`, and a constituent summary. For example, an update for constituent
+`"106547"` returns that ID and its SKY API `date_modified` as `changedAt`.
+The event ID combines the event family, constituent ID, and timestamp. Modifications
+reflect Blackbaud's read-optimized data store and can be delayed, coalesced, or
+caused by internal recalculations. Deletion and child-record changes are not covered.
+See [Blackbaud's synchronization guide](https://developer.blackbaud.com/skyapi/docs/in-depth-topics/synchronize-data).
+
 ## Official references
 
 - [Authorization](https://developer.blackbaud.com/skyapi/docs/authorization)

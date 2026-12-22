@@ -15,3 +15,7 @@ This integration is licensed under the [FSL-1.1](https://github.com/metorial/met
 <div align="center">
   <sub>Built with ❤️ by <a href="https://metorial.com">Metorial</a></sub>
 </div>
+
+## Events
+
+`task_finished` polls the tasks of one selected robot every 15 minutes and fires when a task succeeds or fails, including monitor and bulk-run tasks. Select the robot by ID. The first poll emits nothing. Browse AI webhooks are unsigned and are not used. Tasks still unfinished 24 hours after creation are no longer tracked.

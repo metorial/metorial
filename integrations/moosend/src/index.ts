@@ -15,8 +15,11 @@ import {
   sendTransactionalEmail,
   updateCampaign
 } from './tools';
+import { campaignEvents, campaignSent } from './triggers';
 export let provider = Slate.create({
   spec,
+  triggerGroups: [campaignEvents],
+  triggers: [campaignSent],
   tools: [
     createCampaign,
     getCampaigns,
@@ -32,7 +35,6 @@ export let provider = Slate.create({
     manageSegment,
     sendTransactionalEmail
   ],
-  triggers: [],
   health: {
     publicCheck: createPublicHealthCheck({
       probes: [

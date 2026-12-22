@@ -1,6 +1,7 @@
 {
   "name": "@metorial/textcortex",
   "description": "Discover current TextCortex AI models and API credit balance. Generate text, blog articles, product descriptions, ad copy, emails, social media posts, and code. Rewrite, summarize, and translate supplied text using the supported chat completion API.",
+  "timeout": 180,
   "categories": ["apis-and-http-requests", "document-processing", "language-translation"],
   "skills": [
     "generate text from prompts",

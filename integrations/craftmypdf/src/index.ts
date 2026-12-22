@@ -20,6 +20,13 @@ import {
   mergePdfs,
   updateTemplate
 } from './tools';
+import {
+  pdfGenerated,
+  pdfTransactionError,
+  pdfWebhookDeliveryFailed,
+  transactionEvents
+} from './triggers/transactions';
+
 export let provider = Slate.create({
   spec,
   tools: [
@@ -42,5 +49,6 @@ export let provider = Slate.create({
     listTransactions,
     listTemplateVersions
   ],
-  triggers: []
+  triggerGroups: [transactionEvents],
+  triggers: [pdfGenerated, pdfTransactionError, pdfWebhookDeliveryFailed]
 });

@@ -82,7 +82,8 @@ export const auth = SlateAuth.create()
       token: z.string(),
       refreshToken: z.string().optional(),
       expiresAt: z.string().optional(),
-      oauthIssuer: z.literal('api_tally').optional()
+      oauthIssuer: z.literal('api_tally').optional(),
+      credentialKind: z.enum(['oauth', 'api_key']).optional()
     })
   )
   .addOauth({
@@ -135,7 +136,11 @@ export const auth = SlateAuth.create()
         body
       );
       return {
-        output: { ...output, oauthIssuer: current ? ('api_tally' as const) : undefined }
+        output: {
+          ...output,
+          oauthIssuer: current ? ('api_tally' as const) : undefined,
+          credentialKind: 'oauth' as const
+        }
       };
     },
     handleTokenRefresh: async (ctx: {
@@ -161,7 +166,13 @@ export const auth = SlateAuth.create()
         },
         ctx.output.refreshToken
       );
-      return { output: { ...output, oauthIssuer: ctx.output.oauthIssuer } };
+      return {
+        output: {
+          ...output,
+          oauthIssuer: ctx.output.oauthIssuer,
+          credentialKind: 'oauth' as const
+        }
+      };
     },
     getProfile: async (ctx: { output: { token: string } }) => profile(ctx.output)
   })
@@ -174,6 +185,8 @@ export const auth = SlateAuth.create()
         .string()
         .describe('Your user-scoped Tally API key. It inherits your account permissions.')
     }),
-    getOutput: async ctx => ({ output: { token: credential(ctx.input.token) } }),
+    getOutput: async ctx => ({
+      output: { token: credential(ctx.input.token), credentialKind: 'api_key' as const }
+    }),
     getProfile: async (ctx: { output: { token: string } }) => profile(ctx.output)
   });

@@ -33,6 +33,8 @@ import {
   updateSection,
   updateTask
 } from './tools';
+import { taskEvents, taskEventTriggers } from './triggers/task-events';
+
 export let provider = Slate.create({
   spec,
   tools: [
@@ -68,7 +70,8 @@ export let provider = Slate.create({
     getCurrentUser,
     getProductivityStats
   ].map((tool: any) => tool.build()),
-  triggers: [],
+  triggerGroups: [taskEvents],
+  triggers: taskEventTriggers,
   health: {
     publicCheck: createPublicHealthCheck({
       probes: [

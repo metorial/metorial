@@ -2,6 +2,12 @@
 
 Manage MongoDB Atlas cloud database infrastructure programmatically. Provision, scale, pause, and delete database clusters across AWS, Azure, and GCP. Create and manage database users with role-based access control and multiple authentication methods (SCRAM, X.509, IAM, LDAP, OIDC). Configure network security including IP access lists, VPC peering, and private endpoints. Manage cloud backups, on-demand snapshots, scheduled backup policies, and point-in-time restores. Monitor cluster performance metrics, retrieve slow query logs, and get index recommendations from the Performance Advisor. Configure alerts for metric thresholds and operational events with notifications to webhooks, Slack, PagerDuty, Datadog, and other services. Create and manage Atlas Search indexes for full-text search. Set up database triggers that forward change events to AWS EventBridge. Configure online archiving rules to move data to cheaper storage. Manage organizations, projects, teams, invoices, federated authentication, and push-based log exports. Note: this API manages infrastructure only — it does not read or write application data stored in databases.
 
+## Events
+
+Enable **Cluster Ready** and select an Atlas project ID from **List Projects**. The connection's Atlas service account or API key needs at least Project Read Only access. No alert or webhook configuration is required.
+
+The [project activity feed](https://www.mongodb.com/docs/api/doc/atlas-admin-api-v2/operation/operation-listgroupevents) is checked every 15 minutes for `CLUSTER_READY`. Example: `{"projectId":"5d1b6f8e8c2e4e2d3c4a5b6d","eventId":"5d1b6f8e8c2e4e2d3c4a5b6c","eventType":"CLUSTER_READY","clusterName":"example","occurredAt":"2026-12-21T18:04:00Z"}`. Project and event ID identify retries. Pre-activation history is not replayed; records visible more than five minutes late or no longer available from Atlas may be missed.
+
 ## Tools
 
 ### Get Cluster Metrics

@@ -39,3 +39,9 @@ Search and lookup do not consume enrichment credits, but request and record limi
 The client checks response status and envelopes, preserves matching metadata, excludes unmatched results from match counts, and exposes safe failures without transport credentials or raw provider payloads. Redirects are disabled. It does not automatically retry potentially billable enrichment requests.
 
 Private live verification requires dedicated-account setup, controlled company/contact fixtures, separate data/credit/retained-history approvals and independent provider readbacks. Usage resource binding is not a verified account or user identity. Legacy routes require separate availability and entitlement confirmation. Static verification alone does not establish live account access or legacy service availability.
+
+## Contact updates
+
+Enable `contact_updated` with a current GTM connection that grants `api:data:contact`, then select up to 100 contact IDs from Search Contacts. Each 15-minute poll searches those IDs and emits `contact.updated` when a previously seen profile's provider `lastUpdatedDate` advances. The event ID combines the contact ID and normalized UTC timestamp; example output: `{"contactId":"4191419698","lastUpdatedAt":"2025-04-04T18:13:00.000Z","companyId":344589814}`. Newly selected contacts establish a baseline. Deleted or unavailable records and intermediate revisions are not observed. Search uses request quota, not enrichment credits. See the [contact search endpoint](https://docs.gtm.ai/reference/searchinterface_searchcontact) and [response example](https://docs.gtm.ai/docs/api-conventions).
+
+This trigger does not use the [GTM Agent webhook workflows](https://docs.gtm.ai/docs/webhook-and-events) or the legacy Enterprise Monitoring API.

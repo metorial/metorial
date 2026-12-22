@@ -29,6 +29,8 @@ import {
   verifyDomain,
   verifySingleEmail
 } from './tools';
+import { emailActivity, emailActivityTriggers } from './triggers/activity';
+
 export let provider = Slate.create({
   spec,
   tools: [
@@ -60,7 +62,8 @@ export let provider = Slate.create({
     getRecipient,
     deleteRecipient
   ],
-  triggers: [],
+  triggerGroups: [emailActivity],
+  triggers: emailActivityTriggers,
   health: {
     publicCheck: createPublicHealthCheck({
       probes: [

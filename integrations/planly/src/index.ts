@@ -23,8 +23,12 @@ import {
   startMediaUpload
 } from './tools';
 
+import { groupFailed, groupPublished, publicationEvents } from './triggers/publication-events';
+
 export let provider = Slate.create({
   spec,
+  triggerGroups: [publicationEvents],
+  triggers: [groupPublished, groupFailed],
   tools: [
     listTeams.build(),
     getTeam.build(),
@@ -46,6 +50,5 @@ export let provider = Slate.create({
     generateAiContent.build(),
     getAiCredits.build(),
     listPinterestBoards.build()
-  ],
-  triggers: []
+  ]
 });

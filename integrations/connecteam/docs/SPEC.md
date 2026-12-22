@@ -26,6 +26,28 @@ The API host belongs to authentication settings: `https://api.connecteam.com` fo
 
 API access requires an eligible Expert or higher plan, and feature availability depends on purchased hubs. Connecteam enforces account permissions, feature flags, field constraints, and resource ownership. Scheduler V1 remains supported; JS Vision/V2-specific functionality is outside this integration's current tool surface.
 
+## User events
+
+The `users` source automatically subscribes to company-wide user lifecycle
+events in the connection's region. Enable `user_created`, `user_updated`,
+`user_archived`, `user_restored`, `user_deleted`, `user_promoted`, or
+`user_demoted`. The account must include Webhooks and have Settings access.
+OAuth connections need `settings.read`, `settings.write`, and `settings.delete`;
+use the correct API host for the company's region. No manual URL or secret
+configuration is needed.
+
+One event is emitted per affected user. Its ID combines company, request ID,
+event type, and user ID for retry deduplication. Example:
+`{"companyId":"company-example","userId":9063791,"eventTimestamp":1731595939,"firstName":"John","lastName":"Smith","userType":"user","isArchived":false}`.
+Archive, restore, delete, promote, and demote events only identify the user.
+The source checks the shared secret and company ID; Connecteam does not sign
+the payload or define a replay timestamp tolerance. Connecteam expects a `2xx`
+within ten seconds and retries failures up to three times (except permanent
+`404` responses).
+
+See the [lifecycle API](https://developer.connecteam.com/docs/setting-up-webhook-via-api)
+and [official user event examples](https://developer.connecteam.com/docs/users-webhook).
+
 ## Official references
 
 - [OpenAPI specification](https://app.connecteam.com/openapi.json)

@@ -1,4 +1,7 @@
-import { buildApiServiceError, createAuthenticatedAxios } from 'slates';
+import { buildApiServiceError, createAuthenticatedAxios, parseWithServiceError } from 'slates';
+import { z } from 'zod';
+
+const batchOperationName = z.string().regex(/^operations\/[A-Za-z0-9_-]{1,245}$/);
 
 export interface VerificationResult {
   email: string;
@@ -47,7 +50,7 @@ export interface OperationResult {
   };
 }
 
-export interface Operation {
+export interface Operation extends Pick<OperationResult, 'error' | 'response'> {
   name: string;
   done?: boolean;
   metadata?: OperationMetadata;
@@ -98,9 +101,23 @@ export class Client {
   }
 
   async getOperationStatus(operationName: string): Promise<Operation> {
-    let response = await this.axios.get<Operation>(
-      `/emails/${encodeURIComponent(operationName)}`
+    const name = operationName.trim().replace(/^operation\//, 'operations/');
+    const canonicalName = parseWithServiceError(
+      batchOperationName,
+      name.startsWith('operations/') ? name : `operations/${name}`,
+      'Provide the Mailcheck batch operation name from Create Batch Check or List Batch Operations.'
     );
-    return response.data;
+    let response = await this.axios.get<Operation>(
+      `/emails/operations/${canonicalName.slice('operations/'.length)}`
+    );
+    const operation = response.data;
+    // The OpenAPI schema has top-level fields; older responses nest them under result.
+    if (operation && !operation.result && (operation.error || operation.response)) {
+      return {
+        ...operation,
+        result: { error: operation.error, response: operation.response }
+      };
+    }
+    return operation;
   }
 }

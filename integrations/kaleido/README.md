@@ -8,6 +8,8 @@ Connect with a Kaleido administrative API key from **Profile Settings > API Keys
 
 API reference: [Kaleido platform API](https://api.kaleido.io/platform.html). Provisioning and deletion can complete asynchronously; retrieve the resource to inspect its state.
 
+Enable **Consortium Audit Entry Recorded** for a selected consortium. It checks every 15 minutes using the administrative key in the selected region. See the [event contracts](docs/SPEC.md#events).
+
 ## License
 
 This integration is licensed under the [FSL-1.1](https://github.com/metorial/metorial-platform/blob/dev/LICENSE).

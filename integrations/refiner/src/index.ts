@@ -18,6 +18,8 @@ import {
   tagResponse,
   trackEvent
 } from './tools';
+import { responseTriggers, surveyResponses } from './triggers/events';
+
 export let provider = Slate.create({
   spec,
   tools: [
@@ -38,5 +40,6 @@ export let provider = Slate.create({
     getCurrentProject,
     listSurveyHistory
   ],
-  triggers: []
+  triggerGroups: [surveyResponses],
+  triggers: responseTriggers
 });

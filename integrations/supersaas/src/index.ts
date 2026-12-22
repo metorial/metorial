@@ -24,6 +24,8 @@ import {
   updateAppointmentTool,
   updateUserTool
 } from './tools';
+import { appointmentChanged, appointmentEvents } from './triggers/appointment-events';
+
 export let provider = Slate.create({
   spec,
   tools: [
@@ -50,5 +52,6 @@ export let provider = Slate.create({
     deletePromotionTool,
     getRecentChangesTool
   ],
-  triggers: []
+  triggerGroups: [appointmentEvents],
+  triggers: [appointmentChanged]
 });

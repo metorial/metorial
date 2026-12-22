@@ -17,6 +17,7 @@ import {
   searchDocuments,
   updateDocument
 } from './tools';
+import { outlineTriggers, workspaceEvents } from './triggers/workspace';
 export let provider = Slate.create({
   spec,
   tools: [
@@ -36,5 +37,6 @@ export let provider = Slate.create({
     manageComment,
     manageGroup
   ],
-  triggers: []
+  triggerGroups: [workspaceEvents],
+  triggers: outlineTriggers
 });

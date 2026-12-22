@@ -1,7 +1,10 @@
-import { createAxios } from 'slates';
+import { createAxios, parseWithServiceError } from 'slates';
+import { z } from 'zod';
+import { activityScopeSchema, functionAppResourceId } from './activity-scope';
 import { azureFunctionsApiError, azureFunctionsServiceError } from './errors';
 
 let API_VERSION = '2024-04-01';
+let ACTIVITY_LOG_API_VERSION = '2015-04-01';
 let HOST_FUNCTION_KEY_TYPE = 'functionKeys';
 
 let isFunctionApp = (app: { kind?: string }) =>
@@ -364,6 +367,55 @@ export class ArmClient {
   }
 
   // ── Monitoring ──
+
+  async listAppActivityLogPage(
+    appName: string,
+    options: { from: string; to: string; nextLink?: string }
+  ): Promise<unknown> {
+    let scope = parseWithServiceError(
+      activityScopeSchema,
+      {
+        subscriptionId: this.subscriptionId,
+        resourceGroupName: this.resourceGroupName,
+        appName
+      },
+      'Invalid Azure subscription, resource group, or function app name.'
+    );
+    let path = `/subscriptions/${scope.subscriptionId}/providers/Microsoft.Insights/eventtypes/management/values`;
+    let url = new URL(path, ARM_ORIGIN);
+    if (options.nextLink) {
+      url = new URL(toRelativeArmPath(options.nextLink), ARM_ORIGIN);
+      if (url.pathname.toLowerCase() !== path.toLowerCase()) {
+        throw azureFunctionsServiceError(
+          'The Activity Log continuation changed subscriptions or endpoints.'
+        );
+      }
+    } else {
+      let timestamp = z.iso.datetime();
+      let from = parseWithServiceError(
+        timestamp,
+        options.from,
+        'Invalid Activity Log start time.'
+      );
+      let to = parseWithServiceError(timestamp, options.to, 'Invalid Activity Log end time.');
+      url.searchParams.set(
+        '$filter',
+        `eventTimestamp ge '${from}' and eventTimestamp le '${to}' and resourceUri eq '${functionAppResourceId(scope)}'`
+      );
+      url.searchParams.set(
+        '$select',
+        'eventDataId,eventTimestamp,resourceId,operationName,status,correlationId'
+      );
+    }
+    url.searchParams.set('api-version', ACTIVITY_LOG_API_VERSION);
+    let response = await this.axios.get(url.pathname + url.search, {
+      params: { 'api-version': null },
+      maxRedirects: 0,
+      maxContentLength: 2 * 1024 * 1024,
+      timeout: 5000
+    });
+    return response.data;
+  }
 
   async getHostStatus(appName: string): Promise<any> {
     let response = await this.axios.get(

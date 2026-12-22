@@ -11,6 +11,28 @@ export interface ClientConfig {
   legacyScope?: Record<string, unknown>;
 }
 
+const apiOrigin = 'https://api.mem0.ai';
+const eventsPath = '/v1/events/';
+
+export function eventsPageUrl(next: string): URL {
+  let url: URL;
+  try {
+    url = new URL(next, `${apiOrigin}${eventsPath}`);
+  } catch {
+    throw createApiServiceError('Mem0 returned an invalid events page link.');
+  }
+  if (
+    url.origin !== apiOrigin ||
+    url.pathname !== eventsPath ||
+    url.username ||
+    url.password ||
+    url.hash
+  ) {
+    throw createApiServiceError('Mem0 returned an invalid events page link.');
+  }
+  return url;
+}
+
 export interface ScopeParams {
   userId?: string;
   agentId?: string;
@@ -207,7 +229,7 @@ export class Client {
 
   constructor(config: ClientConfig) {
     this.axios = createAuthenticatedAxios({
-      baseURL: 'https://api.mem0.ai',
+      baseURL: apiOrigin,
       authHeader: { value: `Token ${config.token}` },
       headers: { Accept: 'application/json' },
       timeout: 30000,
@@ -257,6 +279,16 @@ export class Client {
       projectId: typeof data.project_id === 'string' ? data.project_id : undefined,
       userEmail: typeof data.user_email === 'string' ? data.user_email : undefined
     };
+  }
+
+  async listEvents(next?: string): Promise<unknown> {
+    const path = next === undefined ? eventsPath : eventsPath + eventsPageUrl(next).search;
+    const { data } = await this.axios.get(path, {
+      maxRedirects: 0,
+      timeout: 5000,
+      maxContentLength: 4 * 1024 * 1024
+    });
+    return data;
   }
 
   async addMemory(params: AddMemoryParams): Promise<OperationResult> {

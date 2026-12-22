@@ -81,10 +81,15 @@ export class HabiticaClient {
 
   // ---- Tasks ----
 
-  async getUserTasks(taskType?: string, dueDate?: string): Promise<Record<string, any>[]> {
+  async getUserTasks(
+    taskType?: string,
+    dueDate?: string,
+    includeHistory?: boolean
+  ): Promise<Record<string, any>[]> {
     let params: Record<string, string> = {};
     if (taskType) params.type = taskType;
     if (dueDate) params.dueDate = dueDate;
+    if (includeHistory !== undefined) params.history = String(includeHistory);
     let response = await this.axios.get('/tasks/user', { params });
     return response.data.data;
   }

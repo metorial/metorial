@@ -2,6 +2,10 @@
 
 Send and receive SMS, MMS, and fax messages from RingCentral phone numbers. Place and manage voice calls with controls like hold, transfer, park, and conference. Create and schedule video meetings and webinars, manage meeting recordings and registrations. Post messages, adaptive cards, tasks, and files into team messaging chats and channels. Access call logs and analytics with aggregate and timeline-based reporting. Manage account users, extensions, devices, phone numbers, and presence status. Connect with customers across social channels including Facebook, WhatsApp, Instagram, and X (Twitter). Leverage AI-powered speech-to-text transcription, conversation summaries, and interaction analytics.
 
+## Events
+
+Enable `sms_received` to watch inbound SMS in the connected extension mailbox. The connection needs `ReadAccounts` and `ReadMessages`. Polls run at least 15 minutes apart, begin after activation, and emit the message and extension IDs, time, parties and text when available. Messages removed before polling or no longer retained may be missed. See [List Messages](https://developers.ringcentral.com/api-reference/Message-Store/listMessages) and [the event contract](docs/SPEC.md).
+
 ## Tools
 
 ### Get Presence

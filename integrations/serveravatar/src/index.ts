@@ -21,6 +21,7 @@ import {
   manageSsl,
   manageSystemUsers
 } from './tools';
+import { serverHealth, serverHealthChanged } from './triggers/server-health-trigger-group';
 export let provider = Slate.create({
   spec,
   tools: [
@@ -44,5 +45,6 @@ export let provider = Slate.create({
     listBackups,
     manageSystemUsers
   ],
-  triggers: []
+  triggerGroups: [serverHealth],
+  triggers: [serverHealthChanged]
 });

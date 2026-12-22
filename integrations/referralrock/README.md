@@ -9,3 +9,7 @@ This integration is licensed under the [FSL-1.1](https://github.com/metorial/met
 <div align="center">
   <sub>Built with ❤️ by <a href="https://metorial.com">Metorial</a></sub>
 </div>
+
+## Triggers
+
+**Member Added**, **Referral Added**, **Referral Status Changed**, and **Reward Issued** use webhooks that you add in Referral Rock under Settings > Integrations > Manage your Webhooks, one per event. Setup asks for the public API key of the connection and each webhook's Signature Key.

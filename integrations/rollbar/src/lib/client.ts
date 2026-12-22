@@ -114,6 +114,7 @@ const ruleSchema = z.looseObject({
   status: optionalString,
   enabled: z.boolean().optional()
 });
+export const webhookReceiverTokenParam = 'event_receiver_token';
 const serviceLinkSchema = z.object({ id: z.number(), name: z.string(), template: z.string() });
 const invitationSchema = z.object({
   id: z.number(),

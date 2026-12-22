@@ -4,10 +4,12 @@ import { z } from 'zod';
 import { provider } from './index';
 import { listProjects, manageUptime } from './tools';
 
+const registeredTools = provider.actions.filter(action => action.type === 'tool');
+
 describeMcpCompatibleToolSchemas('Honeybadger tool input schemas', provider.actions);
 
 it('keeps legacy numeric schemas and public tool IDs compatible', () => {
-  for (const tool of provider.actions) {
+  for (const tool of registeredTools) {
     expect(`honeybadger-${tool.key}`.length).toBeLessThan(60);
     expect(JSON.stringify(z.toJSONSchema(tool.inputSchema)), tool.key).not.toContain(
       '"type":"integer"'

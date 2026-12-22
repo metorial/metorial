@@ -4,6 +4,8 @@ Search and reverse-geocode addresses and places, recognize autocomplete query te
 
 Geofencing, Location History, and Notifications are scheduled for decommissioning on January 31, 2027. TomTom does not document a migration path. Search, Routing, Traffic, and Snap to Roads use their existing documented API versions.
 
+With Traffic Stats access, [watch your jobs](docs/SPEC.md#events) for completed, failed, rejected, or cancelled outcomes.
+
 ## License
 
 This integration is licensed under the [FSL-1.1](https://github.com/metorial/metorial-platform/blob/dev/LICENSE).

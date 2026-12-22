@@ -63,3 +63,9 @@ not inferred from Daffy's product UI or private partner APIs.
 The refresh is checked with a focused package build and static schema review.
 No live provider requests, E2E suites, or tool-use evaluations were run. Live
 provider behavior and account-specific permissions remain unverified.
+
+## Events
+
+`donation_created` reports new donations and `gift_status_changed` reports Daffy gifts that are accepted, denied or claimed. Both are checked every 15 minutes.
+
+The first check records existing history without events. Histories longer than 40 pages per list are only checked at the first and last 20 pages.

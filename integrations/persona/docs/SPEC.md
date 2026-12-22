@@ -90,6 +90,10 @@ Events are actions in the Persona system that you can use to trigger Webhooks an
 
 Webhook payloads are signed using HMAC and delivered via POST requests. Webhook Event Filters allow developers to be more selective with which events they receive.
 
+### Inquiry outcomes
+
+`inquiry_completed`, `inquiry_approved`, and `inquiry_declined` (`inquiry_outcomes` group) use one [webhook](https://docs.withpersona.com/api-reference/webhooks/create-a-webhook) per environment, created and archived automatically and verified with its signing secret. The API key needs [`webhook.read` and `webhook.write`](https://docs.withpersona.com/api-keys). Only IDs, status, and reference ID are passed on; use Get Inquiry for details.
+
 ### Account Events
 
 Triggered when accounts are created, redacted, archived, restored, consolidated, or when tags are added/removed.

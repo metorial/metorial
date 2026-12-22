@@ -21,3 +21,7 @@ Ingestion acknowledgement does not confirm delivery. Router tests send real even
 Suppression and Event Audit require feature access. Their current official reference pages omit detailed contracts, so retained legacy routes need account-specific confirmation. Suppression acknowledgement does not confirm downstream deletion. Cancellation cannot restore data already deleted; regulation and audit history remains.
 
 Reverse ETL cancellation targets the connection and is asynchronous. Poll the exact sync for a terminal state. This integration does not provision sources, destinations, warehouse connections or Profiles/Activation resources.
+
+## Reverse ETL sync events
+
+Enable Reverse ETL Sync Events with a workspace Service Access Token allowed to read Reverse ETL syncs. Select the connection ID from its RudderStack Settings tab, and choose `retl_sync_succeeded` or `retl_sync_failed`. The integration checks [Reverse ETL sync history](https://www.rudderstack.com/docs/api/retl-connections-api/#all-syncs) every 15 minutes. Events carry the sync and connection IDs, timestamps, status, and available metrics. No alert channel is required.

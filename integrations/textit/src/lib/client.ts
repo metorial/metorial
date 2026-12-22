@@ -455,6 +455,12 @@ export class Client {
       : new URL(page.next, 'https://textit.com').searchParams.get('cursor');
   }
 
+  listEventRows(
+    path: '/messages.json' | '/runs.json' | '/contacts.json',
+    params: { after: string; before?: string; cursor?: string }
+  ) {
+    return this.page(path, z.record(z.string(), z.unknown()), params);
+  }
   listContacts(
     params?: PageParams & {
       uuid?: string;

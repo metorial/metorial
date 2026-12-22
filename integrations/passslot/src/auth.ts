@@ -1,10 +1,12 @@
 import { createApiServiceError, SlateAuth } from 'slates';
 import { z } from 'zod';
+import { webhookDigest } from './lib/webhook-identity';
 
 export let auth = SlateAuth.create()
   .output(
     z.object({
-      token: z.string()
+      token: z.string(),
+      webhookDigest: z.string().optional()
     })
   )
   .addTokenAuth({
@@ -12,7 +14,11 @@ export let auth = SlateAuth.create()
     name: 'App Key',
     key: 'app_key',
     inputSchema: z.object({
-      appKey: z.string().describe('PassSlot App Key used for API authentication')
+      appKey: z.string().describe('PassSlot App Key used for API authentication'),
+      webhookSecret: z
+        .string()
+        .optional()
+        .describe('Optional: secret of the PassSlot webhook whose events you want to receive.')
     }),
     getOutput: async ctx => {
       if (!ctx.input.appKey.trim()) {
@@ -20,7 +26,10 @@ export let auth = SlateAuth.create()
       }
       return {
         output: {
-          token: ctx.input.appKey
+          token: ctx.input.appKey,
+          ...(ctx.input.webhookSecret?.trim()
+            ? { webhookDigest: webhookDigest(ctx.input.webhookSecret) }
+            : {})
         }
       };
     }

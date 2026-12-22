@@ -21,6 +21,8 @@ import {
   sendTicketMessage,
   updateTicket
 } from './tools';
+import { ticketCreated, ticketEvents } from './triggers/tickets';
+
 export let provider = Slate.create({
   spec,
   tools: [
@@ -44,5 +46,6 @@ export let provider = Slate.create({
     manageCannedResponses,
     manageCustomFields
   ],
-  triggers: []
+  triggerGroups: [ticketEvents],
+  triggers: [ticketCreated]
 });

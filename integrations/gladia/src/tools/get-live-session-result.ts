@@ -28,7 +28,7 @@ export let getLiveSessionResult = SlateTool.create(spec, {
       .extend({ sessionId: z.string() })
   )
   .handleInvocation(async ctx => {
-    let client = new Client({ token: ctx.auth.token });
+    let client = new Client(ctx.auth);
 
     let result = await client.getLiveSessionResult(ctx.input.sessionId);
 

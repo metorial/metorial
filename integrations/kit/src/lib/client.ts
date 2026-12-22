@@ -871,4 +871,34 @@ export class Client {
   async deleteWebhook(webhookId: number): Promise<void> {
     await this.http.delete(`/webhooks/${webhookId}`);
   }
+
+  async listWebhookEndpoints(params: { per_page: number; after?: string }): Promise<unknown> {
+    const response = await this.http.get('/webhook_endpoints', { params });
+    return response.data;
+  }
+
+  async createWebhookEndpoint(body: { url: string; events: string[] }): Promise<unknown> {
+    const response = await this.http.post<{ webhook_endpoint?: unknown }>(
+      '/webhook_endpoints',
+      body
+    );
+    return response.data?.webhook_endpoint;
+  }
+
+  async getWebhookEndpoint(endpointId: number): Promise<unknown> {
+    if (!Number.isSafeInteger(endpointId) || endpointId <= 0) {
+      throw kitServiceError('Invalid Kit webhook endpoint ID.');
+    }
+    const response = await this.http.get<{ webhook_endpoint?: unknown }>(
+      `/webhook_endpoints/${endpointId}`
+    );
+    return response.data?.webhook_endpoint;
+  }
+
+  async deleteWebhookEndpoint(endpointId: number): Promise<void> {
+    if (!Number.isSafeInteger(endpointId) || endpointId <= 0) {
+      throw kitServiceError('Invalid Kit webhook endpoint ID.');
+    }
+    await this.http.delete(`/webhook_endpoints/${endpointId}`);
+  }
 }

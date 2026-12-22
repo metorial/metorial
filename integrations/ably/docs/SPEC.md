@@ -91,36 +91,11 @@ Incoming webhooks publish messages to an Ably channel. You can subscribe to thes
 
 ## Events
 
-Ably supports outbound webhooks that notify external systems when events occur within the platform. Webhooks allow you to configure integration rules that react to messages being published or presence events emitted on channels. These rules can notify HTTP endpoints, serverless functions, or other services for each event as they arise, or in batches.
+- **Message Published** and **Presence Changed** cover all channels of each app.
+- Requires a Control API token. Webhook rules (batched, signed) are created and removed automatically, together with a dedicated signing key that grants no access to your channels.
+- Very high-volume apps can exceed Ably integration rule limits.
 
-### Event Sources
-
-The following event sources can trigger webhook notifications:
-
-**Channel Messages (`channel.message`):**
-
-- If the source `channel.message` is selected, you receive notifications when messages are published on a channel.
-
-**Channel Presence (`channel.presence`):**
-
-- If the source `channel.presence` is selected, you receive notifications of presence events when clients enter, update their data, or leave channels.
-
-**Channel Lifecycle (`channel.lifecycle`):**
-
-- Get notified when a channel is created (following the first client attaching to this channel) or discarded (when there are no more clients attached to the channel).
-
-**Channel Occupancy (`channel.occupancy`):**
-
-- Receive events when channel occupancy changes (number of connections, subscribers, publishers, or presence members).
-
-### Configuration Options
-
-- You can configure integration rules from the Integrations tab in your dashboard on a per-app basis. Integration rules can filter by channel naming using a regular expression.
-- Delivery can be configured as single requests (one event per HTTP call) or batched requests (multiple events per call).
-- Payloads can be enveloped (wrapped with metadata) or sent as raw message data.
-- Encoding can be JSON or MsgPack.
-- Pre-built integrations are available for AWS Lambda, Azure Functions, Google Cloud Functions, Zapier, Cloudflare Workers, IFTTT, and generic HTTP endpoints.
-
+See [Ably webhooks](https://ably.com/docs/platform/integrations/webhooks).
 
 ## Tool coverage and API boundaries
 

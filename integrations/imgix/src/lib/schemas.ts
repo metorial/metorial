@@ -158,6 +158,8 @@ export const assetResource = z.object({
     media_height: optionalInteger,
     media_width: optionalInteger,
     file_size: optionalInteger,
+    date_created: optionalInteger,
+    date_modified: optionalInteger,
     categories: strings,
     tags: z
       .union([z.record(z.string(), z.number()), z.array(z.string())])

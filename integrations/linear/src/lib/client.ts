@@ -9,7 +9,7 @@ export class LinearClient {
     this.axios = createAxios({
       baseURL: 'https://api.linear.app',
       headers: {
-        Authorization: `Bearer ${token}`,
+        Authorization: token.startsWith('lin_api_') ? token : `Bearer ${token}`,
         'Content-Type': 'application/json'
       },
       errorMapping: {

@@ -25,6 +25,7 @@ import {
   runFormula,
   shareFile
 } from './tools';
+import { activityRecorded, sheetHistory } from './triggers/sheet-history';
 
 export let provider = Slate.create({
   spec,
@@ -53,5 +54,6 @@ export let provider = Slate.create({
     getFileUrl,
     manageSavedFilters
   ],
-  triggers: []
+  triggerGroups: [sheetHistory],
+  triggers: [activityRecorded]
 });

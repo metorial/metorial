@@ -15,7 +15,7 @@ Manage people, accounts, notes and tasks through the Salesloft v2 API. Discover 
 | Tasks | Create, get, update/complete, delete and list tasks |
 | Identity | List users and get the current user |
 
-The integration provides 32 tools. It does not create cadences, send emails, place calls, import/export cadences or configure webhooks.
+The integration provides 32 tools. It does not create cadences, send emails, place calls or import/export cadences.
 
 ## Authentication and permissions
 
@@ -28,6 +28,10 @@ Lists use provider page numbers with `perPage` from 1 to 100. Follow `paging.nex
 Email subjects require `includeSubject: true` and the privileged scope. Call notes require note-read access and are fetched from their linked note records. Logging records an already completed external call; it does not dial, but it can persist call and CRM history. Enrollment can start outreach and create work. Removing membership does not erase historical activity or prove pending work has stopped. Completing a task through `update_task` cannot be reverted through the API. Person, account, note and task deletion may be irreversible without provider support. Use a dedicated test context for automated lifecycle testing.
 
 Returned records omit credential metadata and authenticated URLs, and redact connection-token values from ordinary text and custom fields.
+
+## Events
+
+Enable Person Created, Person Updated, Person Deleted or Task Completed with a connected Salesloft account. Subscriptions are created automatically. The connection must have `people:read` or `tasks:read` as appropriate, and can receive only records its Salesloft user has permission to see. See [Salesloft event types](https://developers.salesloft.com/docs/platform/webhooks/event-types/).
 
 ## Official documentation
 

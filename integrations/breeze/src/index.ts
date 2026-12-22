@@ -27,6 +27,12 @@ import {
   searchPeople,
   updatePerson
 } from './tools';
+import {
+  activityEvents,
+  contributionAdded,
+  formEntrySubmitted,
+  personCreated
+} from './triggers/events';
 export let provider = Slate.create({
   spec,
   tools: [
@@ -56,5 +62,6 @@ export let provider = Slate.create({
     getAccount,
     queryAccountLog
   ],
-  triggers: []
+  triggerGroups: [activityEvents],
+  triggers: [personCreated, contributionAdded, formEntrySubmitted]
 });

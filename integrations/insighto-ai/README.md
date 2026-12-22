@@ -4,6 +4,8 @@ Build and manage AI assistants, widgets, contacts, conversations, knowledge sour
 
 See [API behavior and available operations](docs/SPEC.md) for authentication, required campaign fields, pagination, and provider limitations.
 
+Enable **Conversation Created** for new conversations, or **Captured Form Created** and select a form to watch for new submissions. Both use the connected API key and check every 15 minutes. See [trigger outputs and limits](docs/SPEC.md#triggers).
+
 ## License
 
 This integration is licensed under the [FSL-1.1](https://github.com/metorial/metorial-platform/blob/dev/LICENSE).

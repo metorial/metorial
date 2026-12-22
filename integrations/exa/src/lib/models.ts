@@ -173,6 +173,16 @@ export const teamSchema = z.object({
     maxQueued: z.number().int().nonnegative().nullable()
   })
 });
+export const webhookIdSchema = z.string().regex(/^[A-Za-z0-9_-]{1,300}$/);
+export const webhookReceiptSchema = z.object({ id: webhookIdSchema });
+export const webhookSchema = webhookReceiptSchema.extend({
+  object: z.literal('webhook'),
+  status: z.enum(['active', 'inactive']),
+  events: z.array(z.string()).min(1),
+  url: z.string().url(),
+  secret: z.string().min(1).nullish(),
+  metadata: z.record(z.string(), z.string()).optional()
+});
 export function pageSchema<T extends z.ZodType>(schema: T) {
   return z
     .object({ data: z.array(schema), hasMore: z.boolean(), nextCursor: z.string().nullable() })

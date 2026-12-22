@@ -4,10 +4,12 @@ import { z } from 'zod';
 import { provider } from './index';
 import { listChecks } from './tools';
 
+const registeredTools = provider.actions.filter(action => action.type === 'tool');
+
 describeMcpCompatibleToolSchemas('Pingdom tool schemas', provider.actions);
 describe('Pingdom legacy contracts', () => {
   it('preserves all original tool keys', () => {
-    const keys = new Set(provider.actions.map(action => action.key));
+    const keys = new Set(registeredTools.map(action => action.key));
     for (const key of [
       'list_checks',
       'get_check',
@@ -38,8 +40,8 @@ describe('Pingdom legacy contracts', () => {
       'get_analysis'
     ])
       expect(keys.has(key)).toBe(true);
-    expect(provider.actions).toHaveLength(30);
-    for (const action of provider.actions)
+    expect(registeredTools).toHaveLength(30);
+    for (const action of registeredTools)
       expect(`pingdom-${action.key}`.length).toBeLessThan(60);
     expect(z.toJSONSchema(listChecks.outputSchema).properties?.counts).toMatchObject({
       required: ['total', 'filtered']

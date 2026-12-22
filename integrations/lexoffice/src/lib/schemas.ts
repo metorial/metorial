@@ -234,6 +234,15 @@ export const voucherListSchema = z.object({
   createdDate: text.optional(),
   updatedDate: text.optional()
 });
+// Ignore voucher-list fields not needed for invoice observation (drafts can have
+// null open amounts and collective contacts have no contact ID).
+export const invoiceCreationSchema = z.object({
+  id: z.guid(),
+  voucherType: z.literal('invoice'),
+  voucherStatus: z.string().min(1),
+  voucherNumber: z.string().nullish(),
+  createdDate: z.iso.datetime({ offset: true })
+});
 export const pageSchema = <S extends z.ZodType>(item: S) =>
   z
     .object({

@@ -22,6 +22,7 @@ import {
   syncContent,
   updateEntry
 } from './tools';
+import { contentEvents, contentTriggers } from './triggers/content-trigger-group';
 export let provider = Slate.create({
   spec,
   tools: [
@@ -46,7 +47,8 @@ export let provider = Slate.create({
     scheduleAction,
     manageRelease
   ],
-  triggers: [],
+  triggerGroups: [contentEvents],
+  triggers: contentTriggers,
   health: {
     publicCheck: createPublicHealthCheck({
       probes: [

@@ -407,6 +407,28 @@ export class KommoClient {
     },
     pagination?: PaginationParams
   ) {
+    let response = await this.requestEvents(filters, pagination);
+    return response.data?._embedded?.events || [];
+  }
+
+  async listTriggerEvents(
+    filters: { types: string[]; createdAtFrom: number; createdAtTo: number },
+    pagination: PaginationParams
+  ): Promise<unknown> {
+    let response = await this.requestEvents(filters, pagination);
+    return response.status === 204 ? { _embedded: { events: [] } } : response.data;
+  }
+
+  private async requestEvents(
+    filters?: {
+      entityType?: string;
+      entityId?: number;
+      types?: string[];
+      createdAtFrom?: number;
+      createdAtTo?: number;
+    },
+    pagination?: PaginationParams
+  ) {
     let params: Record<string, any> = {};
     if (pagination?.page) params.page = pagination.page;
     if (pagination?.limit) params.limit = pagination.limit;
@@ -421,8 +443,7 @@ export class KommoClient {
     if (filters?.createdAtTo !== undefined)
       params['filter[created_at][to]'] = filters.createdAtTo;
 
-    let response = await this.http.get('/events', { params });
-    return response.data?._embedded?.events || [];
+    return this.http.get('/events', { params });
   }
 
   // ── Webhooks ──

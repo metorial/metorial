@@ -73,6 +73,22 @@ export class Client {
     return response.data;
   }
 
+  async createSubscription(body: { type: string; url: string }) {
+    return (await this.axios.post('/subscriptions', body)).data;
+  }
+
+  async getSubscription(subscriptionId: number) {
+    return (await this.axios.get(`/subscriptions/${subscriptionId}`)).data;
+  }
+
+  async getSubscriptionSecret(subscriptionId: number) {
+    return (await this.axios.get(`/subscriptions/${subscriptionId}/secret`)).data;
+  }
+
+  async deleteSubscription(subscriptionId: number) {
+    await this.axios.delete(`/subscriptions/${subscriptionId}`);
+  }
+
   // --- Work Orders ---
 
   async listWorkOrders(

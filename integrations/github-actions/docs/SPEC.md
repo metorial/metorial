@@ -35,6 +35,28 @@ Downloads provide downloadable files backed by the authenticated GitHub API endp
 
 Workflow dispatch and rerun requests indicate API acceptance; inspect the returned run ID to determine execution status and completion. Workflow execution may consume paid runner time or perform deployment and external actions configured in its YAML.
 
+## Workflow events
+
+Enable `workflow_run` or `workflow_job` for non-archived repositories on
+GitHub.com where you can manage repository webhooks. Discovery checks at most
+1,000 repositories and probes hook access for up to 50 non-admin repositories
+per refresh. The existing OAuth `repo` grant covers repository hooks; a
+fine-grained token needs repository Webhooks write permission. Keep Actions
+read access to inspect the referenced runs and jobs through the REST API.
+
+The [repository hooks API](https://docs.github.com/en/rest/repos/webhooks)
+creates and removes one signed HTTPS JSON hook per subscribed repository.
+`workflow_run` reports requested, in-progress, and completed runs;
+`workflow_job` reports queued, in-progress, waiting, and completed jobs when
+GitHub sends those actions. The event type combines the name and action; the ID
+is GitHub's delivery GUID, which remains the same on redelivery. GitHub does
+not automatically retry [failed deliveries](https://docs.github.com/en/webhooks/using-webhooks/handling-failed-webhook-deliveries).
+There is no historical backfill.
+
+Example (provider payload abbreviated): `{"deliveryId":"72d3162e-cc78-11e3-81ab-4c9367dc0958","event":"workflow_job","action":"completed","repositoryId":7,"repository":"owner/project","runId":42,"jobId":43,"status":"completed","conclusion":"success","payload":{"action":"completed","workflow_job":{"id":43,"run_id":42}}}`.
+See the [workflow run](https://docs.github.com/en/webhooks/webhook-events-and-payloads#workflow_run)
+and [workflow job](https://docs.github.com/en/webhooks/webhook-events-and-payloads#workflow_job) payloads.
+
 ## References
 
 - [GitHub Actions REST API](https://docs.github.com/en/rest/actions)

@@ -19,6 +19,40 @@ These are resource-scoped credentials. No user-profile endpoint suitable for the
 - `get_project_model`: Read the project's model. The Model API is experimental and may change.
 - `update_project`: Upsert component bodies and design tokens through the enterprise Write API. Component `uuid` maps to `byUuid`, `tplTree` maps to the provider's `body`, and `components` maps to `updateComponents`. An explicit UUID is authoritative: only that UUID and the body are sent for its update, without competing name/path selectors. `tplTree` uses Write API element objects, such as `{ "type": "text", "value": "Hello" }`, rather than Model API TplNodes. A path defines a page when creating/upserting without a UUID. Token types use Color, Spacing, Opacity, LineHeight, FontFamily, FontSize, or BoxShadow; lowercase names with hyphens are normalized.
 
+## Events
+
+Enable `version_published` in the `published_versions` group with the project
+ID and public or secret project token connected. No webhook setup is needed.
+The poll uses the read-only request behind
+[`plasmic info --json`](https://docs.plasmic.app/learn/cicd-examples/).
+The [CLI issues `POST /api/v1/projects/{id}/code/meta`](https://github.com/plasmicapp/plasmic/blob/master/packages/cli/src/api.ts)
+and the [metadata handler](https://github.com/plasmicapp/plasmic/blob/master/platform/wab/src/wab/server/routes/projects.ts)
+returns the main branch's published versions. Studio's
+[webhook action](https://docs.plasmic.app/learn/webhooks/) also runs for
+deployments that do not save a new version, so it is not the event source.
+
+The `project.version_published` output contains the project ID, name, release
+version and publication time. The event ID combines project ID, version,
+and publication time. For example:
+
+```json
+{
+  "projectId": "PROJECTID",
+  "projectName": "My Project Name",
+  "version": "0.0.2",
+  "publishedAt": "2023-07-11T23:29:43.362Z"
+}
+```
+
+The first successful check records existing releases without emitting them.
+Subsequent checks read one complete, unpaginated snapshot every 15 minutes.
+Only the 500 newest releases are compared, and the check fails without
+changing its baseline if the snapshot exceeds 1 MiB. A release must remain visible long enough to be read.
+Draft edits, other branches, CMS publishing, and deploy-only actions are not
+covered. User emails and credentials are excluded from events and checkpoints.
+The group requires a callback runtime that preserves polling checkpoints.
+Delivery was not verified against a live callback environment.
+
 ## Provider references
 
 - [CMS API reference](https://docs.plasmic.app/learn/plasmic-cms-api-reference/)

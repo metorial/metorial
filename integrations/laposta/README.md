@@ -5,6 +5,10 @@ Create, send, and track email newsletter campaigns. Manage mailing lists with su
 
 Subscriber listing supports cursor pagination, search, labels and sorting. Read subscriber or campaign event history with provider privacy settings respected. Retrieve imported campaign content and set inbox preview text. Native numeric and multiple-choice custom field values are available through `customFieldValues`; raw outputs retain provider fields and null values. Use field `custom_name` values from Get Fields for subscriber data.
 
+## Triggers
+
+Subscriber Added, Updated, and Removed triggers use automatically registered webhooks on each list. Changes made through the API are not reported unless Laposta enables it for your account.
+
 ## License
 
 This integration is licensed under the [FSL-1.1](https://github.com/metorial/metorial-platform/blob/dev/LICENSE).

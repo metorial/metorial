@@ -51,6 +51,7 @@ let productSchema = z.object({
   attributes: z.object({
     sku: z.string().nullable().optional(),
     title: z.string().nullable().optional(),
+    createdAt: z.string().nullable().optional(),
     batch_id: z.string().nullable().optional(),
     batchID: z.string().nullable().optional(),
     batchId: z.string().nullable().optional(),
@@ -171,10 +172,12 @@ export class Client {
     await this.axios.delete(`/products/${encodeURIComponent(productId)}`);
   }
 
-  async listProducts(params: ListProductsParams = {}) {
+  async listProducts(params: ListProductsParams = {}, forPolling = false) {
     validateSort(params.sortBy);
     let response = await this.axios.get('/products', {
-      validateStatus: status => (status >= 200 && status < 300) || status === 404,
+      validateStatus: status =>
+        (status >= 200 && status < 300) ||
+        (status === 404 && (!forPolling || params.page === 1)),
       params: pickDefined({
         page: params.page,
         per_page: params.perPage,
@@ -190,7 +193,20 @@ export class Client {
       }),
       paramsSerializer: { indexes: false }
     });
-    return parseResponse(productListSchema, response.data);
+    let result = parseResponse(productListSchema, response.data);
+    if (
+      forPolling &&
+      response.status === 404 &&
+      (result.data.length !== 0 ||
+        result.meta?.page !== 1 ||
+        result.meta.total_pages !== 0 ||
+        result.meta.total_records !== 0)
+    ) {
+      throw createApiServiceError('Modelry could not list products.', {
+        upstreamStatus: response.status
+      });
+    }
+    return result;
   }
 
   async listWorkspaces() {
@@ -198,9 +214,15 @@ export class Client {
     return parseResponse(workspaceListSchema, response.data);
   }
 
-  async listModelingRequests(params: ListModelingRequestsParams = {}) {
+  async listModelingRequests(params: ListModelingRequestsParams = {}, acceptEmpty = false) {
     validateSort(params.sortBy);
     let response = await this.axios.get('/modeling-requests', {
+      ...(acceptEmpty && params.page === 1
+        ? {
+            validateStatus: (status: number) =>
+              (status >= 200 && status < 300) || status === 404
+          }
+        : {}),
       params: pickDefined({
         page: params.page,
         per_page: params.perPage,
@@ -214,7 +236,20 @@ export class Client {
       }),
       paramsSerializer: { indexes: false }
     });
-    return parseResponse(modelingRequestListSchema, response.data);
+    let result = parseResponse(modelingRequestListSchema, response.data);
+    // The list endpoint documents this exact 404 envelope when there are no requests.
+    if (
+      response.status === 404 &&
+      (result.data.length !== 0 ||
+        result.meta?.page !== 1 ||
+        result.meta.total_pages !== 0 ||
+        result.meta.total_records !== 0)
+    ) {
+      throw createApiServiceError('Modelry could not list modeling requests.', {
+        upstreamStatus: response.status
+      });
+    }
+    return result;
   }
 
   async getModelingRequest(idOrSku: string) {

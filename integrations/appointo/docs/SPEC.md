@@ -54,21 +54,39 @@ Retrieve recurring booking subscription contracts. Supports searching by product
 
 ## Events
 
-Appointo supports event triggers through its **Zapier integration** (polling-based triggers via Zapier). The following event categories are available:
+Enable New Upcoming Booking (`booking.created`) with the regular paid-plan
+API key. It checks the authenticated list of upcoming bookings every 15
+minutes and starts without replaying pre-existing bookings. The event ID is
+`shopId:bookingId`.
 
-### New Booking
+This is a best-effort snapshot observer. Each scan revisits up to 45 minutes
+before the last checkpoint and remembers dispatched booking IDs from that
+window. This can recover a booking skipped when an earlier row disappears
+between offset pages, provided the booking remains visible on a later scan.
+Bookings that are cancelled, already past, or missed throughout the overlap
+may not be reported. The API does not specify stable offset ordering or a
+creation-time filter; the checkpoint does not advance if the scan cannot
+finish within 50 pages of 100 or sees duplicate rows. Reschedule and
+cancellation triggers are not included. Appointo announced webhooks but its
+public references do not specify how to verify deliveries.
 
-Fires when a new booking is scheduled in Appointo. Includes booking details such as customer information, appointment type, time, and product details.
+Example output (booking snapshot abbreviated):
 
-### Booking Rescheduled
-
-Fires when an existing booking is rescheduled to a different time.
-
-### Booking Canceled
-
-Fires when a booking is canceled.
-
-**Note:** These triggers are available exclusively through the Zapier integration using a dedicated Zapier token. Appointo does not appear to offer native webhook registration endpoints in its API.
+```json
+{
+  "bookingId": 969,
+  "shopId": 135,
+  "appointmentId": 299,
+  "createdAt": "2023-07-18T16:33:17.565Z",
+  "startsAt": "2023-07-20T00:00:00.000Z",
+  "booking": {
+    "id": 969,
+    "shop_id": 135,
+    "appointment_id": 299,
+    "created_at": "2023-07-18T16:33:17.565Z"
+  }
+}
+```
 
 ## API References
 

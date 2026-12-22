@@ -291,10 +291,10 @@ export class Client {
       'page[size]': params?.pageSize
     });
   }
-  private async request(
+  private async request<T>(
     method: 'GET' | 'POST' | 'PUT' | 'DELETE',
     path: string,
-    schema: z.ZodType<JsonApiResponse>,
+    schema: z.ZodType<T>,
     attributes?: Record<string, unknown>,
     type?: string,
     params?: Record<string, unknown>
@@ -322,7 +322,7 @@ export class Client {
     type?: string,
     include?: string
   ) {
-    const result = await this.request(
+    const result = await this.request<JsonApiResponse>(
       method,
       path,
       z.object({ data: primaryResourceSchema, included: z.array(resourceSchema).optional() }),
@@ -366,7 +366,7 @@ export class Client {
       path === '/oncalls'
         ? collectionSchema
         : collectionSchema.extend({ meta: metaSchema, links: linksSchema });
-    const result = await this.request(
+    const result = await this.request<JsonApiResponse>(
       'GET',
       path,
       schema,
@@ -649,6 +649,40 @@ export class Client {
   }
   async getCurrentUser() {
     return this.one('GET', '/users/me');
+  }
+  async listWebhookEndpoints(pageNumber = 1, pageSize = 1, name?: string) {
+    return this.request(
+      'GET',
+      '/webhooks/endpoints',
+      z.object({ data: z.array(primaryResourceSchema), meta: metaSchema, links: linksSchema }),
+      undefined,
+      undefined,
+      this.params({ pageNumber, pageSize }, pickDefined({ 'filter[name]': name }))
+    );
+  }
+  async createWebhookEndpoint(attributes: Record<string, unknown>) {
+    // Keep an identifiable response even when the configuration returned by Rootly is
+    // invalid, so registration can remove the endpoint before reporting failure.
+    return this.request(
+      'POST',
+      '/webhooks/endpoints',
+      z.object({ data: z.object({ id: z.string().regex(/^[A-Za-z0-9_-]+$/) }).passthrough() }),
+      attributes,
+      'webhooks_endpoints'
+    );
+  }
+  async getWebhookEndpoint(endpointId: string) {
+    return this.request(
+      'GET',
+      `/webhooks/endpoints/${resourcePathId(endpointId)}`,
+      z.object({ data: z.unknown() })
+    );
+  }
+  async deleteWebhookEndpoint(endpointId: string) {
+    const response = await this.http.delete(
+      `/webhooks/endpoints/${resourcePathId(endpointId)}`
+    );
+    if (response.status !== 200 && response.status !== 204) throw upstreamError({ response });
   }
   async listWorkflows(params?: ListParams) {
     return this.list('/workflows', params, {

@@ -8,6 +8,10 @@ Use `list_projects` before project-scoped tools and `list_languages` to discover
 
 API permissions and differences between standard Crowdin and Crowdin Enterprise still apply. Exports and tasks depend on project settings, workflow configuration, and resource permissions.
 
+## Triggers
+
+Triggers cover file, project, translation, string, suggestion, comment, task, project lifecycle and group events. Webhooks are created and removed automatically, per project or for the account; this needs permission to manage webhooks.
+
 ## License
 
 This integration is licensed under the [FSL-1.1](https://github.com/metorial/metorial-platform/blob/dev/LICENSE).

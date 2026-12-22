@@ -83,6 +83,12 @@ export let dubbingResponse = z.looseObject({
   error: text
 });
 
+export let dubbingListResponse = z.looseObject({
+  dubs: z.array(z.looseObject({})),
+  has_more: z.boolean(),
+  next_cursor: text
+});
+
 export let createDubbingResponse = z.looseObject({
   dubbing_id: z.string(),
   expected_duration_sec: z.number()

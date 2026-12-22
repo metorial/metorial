@@ -134,6 +134,21 @@ export class Client {
     for (const employee of employees) responseId(employee.id);
     return { fields, employees };
   }
+  async getWebhookCompany() {
+    return this.get('/company_information');
+  }
+  async listWebhooks() {
+    return this.get('/webhooks');
+  }
+  async createWebhook(payload: Row) {
+    return this.write('POST', '/webhooks', payload, [201]);
+  }
+  async getWebhook(webhookId: string) {
+    return this.get(`/webhooks/${id(webhookId, 'Webhook ID')}`);
+  }
+  async deleteWebhook(webhookId: string) {
+    await this.request('DELETE', `/webhooks/${id(webhookId, 'Webhook ID')}`);
+  }
   async addEmployee(data: Row) {
     inputData(data);
     text(data.firstName, 'First name');

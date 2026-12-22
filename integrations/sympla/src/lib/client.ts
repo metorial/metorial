@@ -388,6 +388,25 @@ export class Client {
     return response;
   }
 
+  async listCurrentOrders(eventIdHash: string, cursor?: string) {
+    this.validateTextId(eventIdHash, 'eventIdHash');
+    let response = await this.currentAxios.get<CurrentPageResponse>(
+      `/events/${encodeURIComponent(eventIdHash)}/orders`,
+      {
+        params: pickDefined({
+          timezone: 'UTC',
+          cancelled_filter: 'include',
+          field_sort: 'updated_date',
+          sort: 'desc',
+          page_size: 200,
+          cursor
+        })
+      }
+    );
+    this.validateCurrentPage(response.status, response.data);
+    return response;
+  }
+
   async listPresentations(
     eventIdHash: string,
     params: {

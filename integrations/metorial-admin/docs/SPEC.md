@@ -67,6 +67,12 @@ Calls `GET ${apiUrl}/token` with the bearer token and API version, without an in
 
 Calls `GET ${apiUrl}/instances/:instanceId` with a URL-encoded ID or slug from `instance_list`, without an instance header. Returns the complete instance response under `instance`. Requires access to the instance and `organization.instance:read` where scope checking applies.
 
+## Events
+
+Session Error Recorded polls every 15 minutes for new session errors in every instance the connection can access. Organizations with many instances are covered over several checks. The first check emits nothing. No setup is required.
+
+Reference: https://metorial.com/api/session-errors
+
 ## API source and compatibility
 
 The official [API reference](https://metorial.com/api) documents bearer authentication and the API base URL. The current official platform source confirms [instance list/details](https://github.com/metorial/metorial-platform/blob/d3b91440f4e13f274861d608e2b83b206626b58e/src/metorial/apis/core/src/controllers/instance/instances.ts), [credential identity context](https://github.com/metorial/metorial-platform/blob/d3b91440f4e13f274861d608e2b83b206626b58e/src/metorial/apis/core/src/controllers/instance/token.ts), [identity response fields](https://github.com/metorial/metorial-platform/blob/d3b91440f4e13f274861d608e2b83b206626b58e/src/metorial/presenters/src/implementation/auth/token.ts), [dashboard instance routing](https://github.com/metorial/metorial-platform/blob/d3b91440f4e13f274861d608e2b83b206626b58e/src/metorial/apis/core/src/middleware/instanceGroup.ts), [introspection metadata](https://github.com/metorial/metorial-platform/blob/d3b91440f4e13f274861d608e2b83b206626b58e/src/metorial/packages/rest/src/introspect.ts), and [OAuth routes, PKCE, and refresh request fields](https://github.com/metorial/metorial-platform/blob/d3b91440f4e13f274861d608e2b83b206626b58e/src/metorial/apis/oauth/src/skeleton.ts).

@@ -23,6 +23,11 @@ import {
   upsertTextRecordsTool,
   upsertVectorsTool
 } from './tools';
+import {
+  assistantFileOperationCompleted,
+  assistantFileOperationFailed,
+  assistantFileOperations
+} from './triggers';
 
 export let provider = Slate.create({
   spec,
@@ -49,7 +54,8 @@ export let provider = Slate.create({
     manageAssistantFilesTool,
     manageAssistantTool
   ],
-  triggers: [],
+  triggerGroups: [assistantFileOperations],
+  triggers: [assistantFileOperationCompleted, assistantFileOperationFailed],
   health: {
     publicCheck: createPublicHealthCheck({
       probes: [

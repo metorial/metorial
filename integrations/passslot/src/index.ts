@@ -19,6 +19,8 @@ import {
   updatePass,
   updateTemplate
 } from './tools';
+import { passEvents, passTriggers } from './triggers/events';
+
 export let provider = Slate.create({
   spec,
   tools: [
@@ -40,5 +42,6 @@ export let provider = Slate.create({
     getScanner,
     listScanners
   ],
-  triggers: []
+  triggerGroups: [passEvents],
+  triggers: [...passTriggers]
 });

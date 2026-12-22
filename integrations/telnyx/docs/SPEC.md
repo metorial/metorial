@@ -25,7 +25,11 @@ Inbound fax media-URL refresh is only allowed for exact completed inbound fax id
 
 Provider and transport errors use ServiceError and status-only static messages without retained raw transport parents. Native credential reflections in ordinary strings/keys are rejected with shared literal matching plus bounded encoded forms. Shared HTTP trace capture occurs before this adapter and retains its existing semantics; no universal trace/secret guarantee is claimed.
 
-No legacy triggers or replacement triggers are present. No real provider operation was used for verification. Private coverage is active, controlled, static/live-unverified, with explicit prerequisites for paid deliveries and irreversible effects.
+No real provider operation was used for verification. Private coverage is active, controlled, static/live-unverified, with explicit prerequisites for paid deliveries and irreversible effects.
+
+## Messaging events
+
+The automatic `messaging` callback exposes `message.received`, `message.sent` and `message.finalized` using the [profile's v2 webhook](https://developers.telnyx.com/docs/messaging/messages/receiving-webhooks). It does not replace existing primary or failover URLs; use a dedicated enabled profile. Telnyx does not document conditional profile writes, so avoid simultaneous edits to the profile during setup or removal. Per-message webhook URLs take priority. Telnyx expects a 2xx in 10 seconds, can fail over and retry immediately, and may deliver duplicates or events out of order. Deduplication uses the webhook event ID, not the message ID. Example output fields are `messageId`, `messagingProfileId`, `direction` (such as `inbound`), `occurredAt`, `from`, `to`, and the native `message`, including recipient statuses.
 
 ## Primary sources
 

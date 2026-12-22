@@ -1,4 +1,4 @@
-# Slates Specification for Mistral AI
+# Mistral AI Integration Specification
 
 ## Overview
 
@@ -54,7 +54,7 @@ Mistral OCR is an Optical Character Recognition API. It comprehends each element
 
 ### Audio Transcription and Speech
 
-Mistral offers audio input models fine-tuned and optimized for transcription. Supports speaker diarization for clear attribution between speakers. The API also supports speech generation from text using a saved voice or a reference audio clip; generated audio must be returned through Slate attachments rather than inline base64.
+Mistral offers audio input models fine-tuned and optimized for transcription. Supports speaker diarization for clear attribution between speakers. The API also supports speech generation from text using a saved voice or a reference audio clip and returns downloadable audio.
 
 ### Content Moderation
 
@@ -82,7 +82,7 @@ Mistral AI still exposes fine-tuning job endpoints in the API reference, but the
 
 ### File Management
 
-Files can be uploaded to Mistral's platform for use with OCR, batch inference, fine-tuning datasets, and transcription. Files can be listed, retrieved, downloaded through Slate attachments, signed with temporary URLs, and deleted.
+Files can be uploaded to Mistral's platform for use with OCR, batch inference, fine-tuning datasets, and transcription. Files can be listed, retrieved, downloaded, signed with temporary URLs, and deleted.
 
 ### Model Listing
 

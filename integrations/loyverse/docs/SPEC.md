@@ -118,3 +118,7 @@ Notifies when a customer record is created, updated, or deleted. Useful for sync
 ### Shift Events
 
 Notifies when a closed shift is created. Useful for tracking cash register sessions.
+
+## Triggers
+
+Triggers cover inventory, item, customer, receipt and shift-closed events. Webhooks are created automatically for OAuth connections; setup asks for the Client Secret of the Loyverse OAuth application. Personal access token connections are not supported because their webhooks are unsigned.

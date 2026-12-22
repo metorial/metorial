@@ -83,59 +83,47 @@ The DatoCMS Plugins SDK lets your developers customize the DatoCMS UI itself, ex
 
 ## Events
 
-DatoCMS supports webhooks that send HTTP POST notifications when specific events occur in a project. Webhooks are configured under **Project Settings > Webhooks** and can target any URL with optional HTTP basic authentication and custom headers.
+Enable callbacks on a DatoCMS connection using a
+[Content Management API token](https://www.datocms.com/docs/content-management-api/resources/access-token)
+whose [role](https://www.datocms.com/docs/content-management-api/resources/role)
+has `can_manage_webhooks` and access to the selected environment. The
+`content_events` group uses the [project-wide Webhook API](https://www.datocms.com/docs/content-management-api/resources/webhook)
+to register and remove the HTTPS endpoint without manual setup. With no
+configured environment, the webhook follows whichever environment is primary;
+with an explicit sandbox, it follows that environment name.
 
-Each webhook can have multiple triggers, and payloads can be customized using the Mustache templating language. Automatic retry (up to 7 attempts) is optionally available.
+| DatoCMS entity | Provider events | Trigger keys |
+| --- | --- | --- |
+| `item` | `create`, `update`, `delete`, `publish`, `unpublish` | `record_created`, `record_updated`, `record_deleted`, `record_published`, `record_unpublished` |
+| `upload` | `create`, `update`, `delete` | `upload_created`, `upload_updated`, `upload_deleted` |
+| `build_trigger` | `deploy_started`, `deploy_succeeded`, `deploy_failed` | `deploy_started`, `deploy_succeeded`, `deploy_failed` |
+| `environment` | `promote` | `environment_promoted` |
 
-### Record Events
+The event type is `<entity>.<event>`, for example `item.update`. Output includes
+the current entity snapshot and related entities, preserving their fields,
+relationships, and metadata. Record updates also include `previousEntity` when
+present. For example:
 
-Events: `create`, `update`, `delete`, `publish`, `unpublish`
+```json
+{
+  "projectId": "example-site-id",
+  "environment": "main",
+  "isPrimaryEnvironment": true,
+  "entityId": "39830648",
+  "entityType": "item",
+  "action": "update",
+  "occurredAt": "2024-08-26T14:30:00Z",
+  "entity": { "id": "39830648", "type": "item", "attributes": { "name": "Mark Smith" } },
+  "previousEntity": { "id": "39830648", "type": "item", "attributes": { "name": "John Smith" } },
+  "relatedEntities": [{ "id": "810928", "type": "item_type" }]
+}
+```
 
-- Triggered when content records are created, modified, deleted, published, or unpublished.
-- Can be filtered to trigger only for specific records or records belonging to specific models.
-- For `update` events, the payload includes both the previous and current state of the record.
-- Behavior varies depending on whether the model has the draft/publish system enabled.
-
-### Model Events
-
-Events: `create`, `update`, `delete`
-
-- Triggered when content models are created, modified, or deleted.
-- Changes to a model's fields also trigger an update event.
-- Can be filtered to trigger only for specific models.
-
-### Upload Events
-
-Events: `create`, `update`, `delete`
-
-- Triggered when media assets are created, modified, or deleted.
-
-### Build Trigger Events
-
-Events: `deploy_started`, `deploy_succeeded`, `deploy_failed`
-
-- Triggered when a deployment build starts, succeeds, or fails.
-
-### Environment Events
-
-Events: `deploy_started`, `deploy_succeeded`, `deploy_failed`
-
-- Triggered when environment-related deployment operations start, succeed, or fail.
-
-### Maintenance Mode Events
-
-Events: `change`
-
-- Triggered when an admin activates or deactivates maintenance mode on the project.
-
-### SSO User Events
-
-Events: `create`
-
-- Triggered when an SSO user is added to a project as a collaborator.
-
-### CDA Cache Tags Events
-
-Events: `invalidate`
-
-- Triggered when Content Delivery API cache tags need to be invalidated, useful for triggering revalidation in frontend frameworks.
+HTTPS deliveries carry a per-webhook secret in a custom header. DatoCMS does
+not provide a signed timestamp; the stable `webhook_call_id` is the event and
+deduplication ID. DatoCMS can retry a failed delivery up to seven times over
+more than three days, so a late retry can outlast downstream deduplication
+windows. There is no ordering or historical backfill guarantee. The provider
+has a two-second connection timeout and an eight-second total timeout.
+See the [webhook payload, retry, and record lifecycle reference](https://www.datocms.com/docs/general-concepts/webhooks).
+Maintenance mode, SSO, and cache invalidation events are not included.

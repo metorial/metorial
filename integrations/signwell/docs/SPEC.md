@@ -21,6 +21,10 @@ Create, retrieve, update, and delete templates at `/document_templates`. Retriev
 
 `get_current_user` exposes the user, membership role, account, workspace, and plan tier associated with the connected API key.
 
+## Account document events
+
+`any_document_completed` and `any_document_declined` (`account_documents` group) cover every document in the account. A [webhook](https://developers.signwell.com/reference/createwebhook) is created and removed automatically, and deliveries are checked with the [event hash](https://developers.signwell.com/reference/event-hash-verification), which covers only the event type and time, so the registered URL also carries a generated secret.
+
 ## Sources
 
 - [Credentials](https://developers.signwell.com/reference/getme)

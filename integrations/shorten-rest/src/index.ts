@@ -10,8 +10,11 @@ import {
   updateAlias
 } from './tools';
 
+import { clickEvents, linkClicked } from './triggers/clicks';
+
 export let provider = Slate.create({
   spec,
   tools: [createAlias, getAlias, updateAlias, deleteAlias, listAliases, getClicks, listClicks],
-  triggers: []
+  triggerGroups: [clickEvents],
+  triggers: [linkClicked]
 });

@@ -380,10 +380,19 @@ export class CloudflareClient {
   // =====================
 
   async listDeployments(scriptName: string) {
+    let response = await this.listDeploymentPage(scriptName);
+    return response.result;
+  }
+
+  async listDeploymentPage(
+    scriptName: string,
+    params?: { since: string; until: string; page: number; per_page: number }
+  ) {
     let response = await this.http.get(
-      `${this.basePath}/scripts/${safeSegment(scriptName)}/deployments`
+      `${this.basePath}/scripts/${safeSegment(scriptName)}/deployments`,
+      { params }
     );
-    return response.data.result;
+    return response.data;
   }
 
   async getDeployment(scriptName: string, deploymentId: string) {

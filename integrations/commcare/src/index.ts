@@ -20,6 +20,7 @@ import {
   sendSms,
   updateCase
 } from './tools';
+import { caseChanged, dataEvents, formSubmitted } from './triggers/data';
 export let provider = Slate.create({
   spec,
   tools: [
@@ -42,5 +43,6 @@ export let provider = Slate.create({
     listLookupTables,
     sendSms
   ],
-  triggers: []
+  triggerGroups: [dataEvents],
+  triggers: [formSubmitted, caseChanged]
 });

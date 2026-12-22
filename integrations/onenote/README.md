@@ -2,6 +2,12 @@
 
 Create, read, update, and organize OneNote notebooks, sections, section groups, and pages. Create pages with rich HTML content including images, video, audio, and embedded files. Update page content using targeted patch operations. Copy notebooks, sections, and pages across user, group, and SharePoint site locations. Search notes with full-text search and OCR on images. Retrieve page previews and structured notebook hierarchies. Access personal, shared, group, and SharePoint site-hosted notebooks.
 
+## Triggers
+
+Enable callbacks on a connected Microsoft account and choose **OneNote Page Added or Changed**. The [Microsoft Graph OneNote page collection](https://learn.microsoft.com/en-us/graph/api/onenote-list-pages?view=graph-rest-1.0) is checked every 15 minutes for pages reported as newly created or modified after activation. It covers pages available through the signed-in user’s collection, not separately selected group or site notebooks.
+
+Events include page IDs, modification times, and section IDs and web links when available. They represent observed revisions, not every edit; deleted pages are not reported. See [trigger details and examples](./docs/SPEC.md#triggers).
+
 ## Tools
 
 ### Copy Content

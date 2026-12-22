@@ -12,6 +12,12 @@ This package provides three current read tools:
 
 Entity results preserve the provider's current `id`, `type`, `fields`, and `links` structure. The entity tools accept a `pageCursor` and return the cursor extracted from `links.next` when another page is available. Call subsequent pages with the same filters. Page size is controlled by Productboard.
 
+## Feature events
+
+Enable `feature_created` or `feature_updated` on a workspace OAuth connection with `entities:read`. Each 15-minute poll uses [Search entities](https://developer.productboard.com/reference/performentitiessearch) with separate `createdAt` and `updatedAt` ranges and an overlap for late results. The first poll sets a baseline. The OAuth token identity binds the checkpoint to its workspace. Each event ID includes its type, feature ID, and the relevant source timestamp.
+
+For example, `feature.updated` can output `featureId: "fd7fdf2f-c88c-4b57-a0fc-5620be2e7bfe"`, `workspaceDomain: "example"`, `name`, `targetUrl`, `createdAt`, and `updatedAt`. Search exposes the latest visible feature version, so changes can coalesce and deletions are not reported. The checkpoint does not advance if either search exceeds 100 pages. The [v2 Webhooks API](https://developer.productboard.com/openapi/webhooks.yaml) specifies distinct create, read, and delete permissions that the [OAuth access-scope guide](https://developer.productboard.com/reference/oauth-authorization-code#access-scopes) does not list. Feature events do not create webhook subscriptions.
+
 ## Authentication
 
 Both API tokens and OAuth connections authenticate entity reads using a Bearer token. OAuth authorization and refresh use the documented `app.productboard.com/oauth2` endpoints, with token exchange parameters in the query string. The OAuth method requests `entities:read`, which covers entity records and configurations; unused legacy v1 scopes are no longer requested. Existing OAuth connections may need to reconnect to grant this scope. No additional PII scope is requested, so entity PII can be redacted.

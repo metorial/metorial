@@ -17,11 +17,43 @@ Appointment creation is not supported for service calendars. Capacity slot creat
 
 The range, agenda, changes, and availability APIs return JSON collections inside bookings or slots objects. Capacity trees are flattened to booking records while retaining slot IDs. User and booking creation may return an empty body and a Location header; the returned record includes the stable ID from that header. User updates use notfound=error to avoid implicitly creating missing users.
 
+## Appointment events
+
+Enable Appointment Changed (`appointment.changed`) and choose one `scheduleId`
+from `list_schedules`. The account administrator API key reads the Recent
+Changes API in 15-minute polls with bounded UTC windows. Activation does not
+replay history. Each successful poll also rereads the previous completed
+window (at most one hour) and remembers its emitted event IDs so a result
+skipped by shifting offsets can be recovered without duplicates. Both reads
+are bounded; partial scans do not advance the checkpoint. This is best
+effort: a change skipped in both scans or no longer present in the provider's
+results may be missed. Repeated changes to one appointment can collapse into
+its latest snapshot, and a long outage can exceed the provider's retention.
+The event ID combines the schedule ID, appointment ID, second-resolution
+`updated_on` timestamp, and deletion flag.
+
+The webhook API provides Basic or Bearer authentication but no signed payload
+or replay timestamp. Its DELETE response also does not confirm removal.
+This event uses the authenticated Recent Changes API instead.
+
+Example output (appointment snapshot abbreviated):
+
+```json
+{
+  "scheduleId": "123",
+  "appointmentId": "456",
+  "changedAt": "2026-12-21T11:30:00Z",
+  "deleted": true,
+  "appointment": { "id": 456, "updated_on": "2026-12-21 11:30:00", "deleted": true }
+}
+```
+
 ## Official references
 
 - [Authentication](https://www.supersaas.com/info/dev/authentication)
 - [User API](https://www.supersaas.com/info/dev/user_api)
 - [Appointment and Slots API](https://www.supersaas.com/info/dev/appointment_api)
 - [Information API](https://www.supersaas.com/info/dev/information_api)
+- [Webhooks](https://www.supersaas.com/info/dev/webhooks)
 - [Form API](https://www.supersaas.com/info/dev/form_api)
 - [Promotion API](https://www.supersaas.com/info/dev/promotion_api)

@@ -30,6 +30,7 @@ import {
   trafficFlow,
   trafficIncidents
 } from './tools';
+import { trafficStatsJobs, trafficStatsJobTriggers } from './triggers/traffic-stats';
 export let provider = Slate.create({
   spec,
   tools: [
@@ -62,5 +63,6 @@ export let provider = Slate.create({
     manageContactGroup,
     deleteContactGroup
   ],
-  triggers: []
+  triggerGroups: [trafficStatsJobs],
+  triggers: trafficStatsJobTriggers
 });

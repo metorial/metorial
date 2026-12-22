@@ -10,6 +10,7 @@ import {
   transcribeAudio,
   uploadAudio
 } from './tools';
+import { accountEvents, accountTriggers } from './triggers/account-events';
 
 export let provider = Slate.create({
   spec,
@@ -23,7 +24,8 @@ export let provider = Slate.create({
     listTranscriptions,
     deleteLiveSession
   ],
-  triggers: [],
+  triggerGroups: [accountEvents],
+  triggers: accountTriggers,
   health: {
     publicCheck: createPublicHealthCheck({
       probes: [

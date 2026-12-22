@@ -112,6 +112,25 @@ export class Client {
 
   // ---- Table API (generic CRUD) ----
 
+  async listIncidentCreationPage(query: string, offset: number, limit: number) {
+    const response = await this.request('query incident creations', () =>
+      this.axios.get('/api/now/v2/table/incident', {
+        params: {
+          sysparm_query: query,
+          sysparm_fields: 'sys_id,sys_created_on,number,short_description',
+          sysparm_display_value: 'false',
+          sysparm_suppress_pagination_header: 'false',
+          sysparm_offset: offset,
+          sysparm_limit: limit
+        }
+      })
+    );
+    return {
+      records: response.data?.result as unknown,
+      hasNext: /;\s*rel="?next"?(?:[,;\s]|$)/i.test(String(response.headers?.link ?? ''))
+    };
+  }
+
   async getRecords(
     tableName: string,
     options?: {

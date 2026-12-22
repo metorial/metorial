@@ -21,6 +21,14 @@ List endpoints return a page, a cursor, and `has_more`. They do not document tot
 
 A new brand requires `name`, `fromName`, and `fromEmail`. A bulk campaign requires `name`. Contact custom field names must match an existing field tag, and each field value must contain exactly one string, date, or integer value. Email validation requires purchased validation credits. Transactional send acceptance does not confirm delivery.
 
+## Campaign events
+
+An Account Administrator or Account Manager adds the public HTTPS endpoint under **Account → API → Webhooks** and selects `bounce`, `click`, `complaint`, `open`, and/or `unsubscribe`. Enter the endpoint’s signing secret and the ID of the intended brand (available from List Brands); finish setup before testing. The connected API key must be able to list that brand.
+
+An open includes `brandId`, `contactId`, `campaignId`, `email`, and `occurredAt` (for example, `"2020-01-23T19:17:01.000Z"`). Bounces add `bounceKind`; clicks add `linkId` and `url`; unsubscribes add `unsubscribeAll` and `unsubscribeIds`. BigMailer does not document a delivery ID. The event ID uses the brand, campaign, contact, event type, second, and available distinguishing fields, so otherwise identical activity within a second can coalesce. Events can arrive out of order. BigMailer retries for up to five days; duplicate suppression is limited to 24 hours, so a late redelivery can be seen again.
+
+See [event examples](https://docs.bigmailer.io/docs/webhook-event-types), [signature verification](https://docs.bigmailer.io/docs/verifying-webhook-signatures), and [retry behavior](https://docs.bigmailer.io/docs/webhooks-best-practices).
+
 ## Official references
 
 - [API authentication and identity](https://docs.bigmailer.io/docs/getting-started-api)

@@ -8,9 +8,18 @@ export interface SlateContext {
     companyDomain?: string;
     refreshToken?: string;
     expiresAt?: string;
+    oauthClientId?: string;
     authType?: 'oauth' | 'api_token';
   };
 }
+
+export let isApiTokenAuth = (auth: SlateContext['auth']) =>
+  auth.authType === 'api_token' ||
+  (auth.authType === undefined &&
+    auth.oauthClientId === undefined &&
+    auth.refreshToken === undefined &&
+    auth.expiresAt === undefined &&
+    auth.companyDomain === undefined);
 
 export let createClient = (ctx: SlateContext): PipedriveClient => {
   let companyDomain = ctx.auth.companyDomain || ctx.config.companyDomain;
@@ -18,16 +27,9 @@ export let createClient = (ctx: SlateContext): PipedriveClient => {
     throw pipedriveServiceError('companyDomain is required to call the Pipedrive API.');
   }
 
-  let isApiToken =
-    ctx.auth.authType === 'api_token' ||
-    (ctx.auth.authType === undefined &&
-      ctx.auth.refreshToken === undefined &&
-      ctx.auth.expiresAt === undefined &&
-      ctx.auth.companyDomain === undefined);
-
   return new PipedriveClient({
     token: ctx.auth.token,
     companyDomain,
-    isApiToken
+    isApiToken: isApiTokenAuth(ctx.auth)
   });
 };

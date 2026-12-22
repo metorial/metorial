@@ -18,6 +18,14 @@ import {
   manageCustomPropertiesTool,
   setOfferExpirationTool
 } from './tools';
+import {
+  courseEvents,
+  courseProgressChanged,
+  examCompleted,
+  examEvents,
+  memberCreated,
+  memberEvents
+} from './triggers/events';
 
 export let provider = Slate.create({
   spec,
@@ -39,5 +47,6 @@ export let provider = Slate.create({
     getSchoolTool,
     setOfferExpirationTool
   ],
-  triggers: []
+  triggerGroups: [memberEvents, examEvents, courseEvents],
+  triggers: [memberCreated, examCompleted, courseProgressChanged]
 });

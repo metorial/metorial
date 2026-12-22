@@ -656,8 +656,11 @@ export class Client {
   async getEvents(resourceId: string, syncToken?: string) {
     let params: Record<string, any> = { resource: resourceId };
     if (syncToken) params.sync = syncToken;
-    let response = await this.axios.get('/events', { params });
-    return response.data;
+    let response = await this.axios.get('/events', {
+      params,
+      validateStatus: status => status === 200 || status === 412
+    });
+    return { status: response.status, body: response.data };
   }
 
   // ── Project Templates ──

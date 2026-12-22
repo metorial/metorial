@@ -20,6 +20,34 @@ All existing tool keys remain available. The optional `totalCount` output is a p
 
 Schedule production bots at least ten minutes in advance. Only bots not yet dispatched can be changed or deleted. Calendar connections require the calendar owner's OAuth setup outside these tools. Recording or live-meeting operations can incur provider usage charges. Desktop/mobile capture SDK setup, signed-in bot account administration, and webhook registration are outside this tool surface.
 
+## Bot status events
+
+The [Recall.ai Webhooks dashboard](https://docs.recall.ai/docs/status-change-webhooks-setup-verification)
+owns endpoint setup and removal. Use a workspace verification secret for
+accounts created on or after December 15, 2025, or the legacy endpoint signing
+secret for earlier accounts. Configure it both on the connection (an optional
+field for tools-only connections) and in webhook setup. Complete that setup
+before saving the callback URL in the provider. On legacy accounts, copy the
+secret from an existing endpoint or create it first with a private HTTPS URL you
+control, then edit that endpoint. Disable or delete it in Recall.ai to stop
+delivery. Rotate the secret in both places; workspace secret signatures overlap
+for 24 hours according to the [verification guide](https://docs.recall.ai/docs/authenticating-requests-from-recallai).
+During that period, webhook setup can keep the previous secret and its
+expiration so connections can switch to the new secret without interruption.
+
+Select `bot_join_state_changed`, `bot_recording_permission_changed`,
+`bot_recording_started`, `bot_call_ended`, `bot_done`, `bot_failed`, or
+`bot_breakout_room_changed`. These cover the
+[documented bot statuses](https://docs.recall.ai/docs/bot-status-change-events);
+they do not subscribe to recordings, transcripts or calendars. `bot.call_ended`
+does not mean recording media is available. The ID is the verified Recall/Svix
+delivery ID, reused on retries; status codes can repeat with different IDs.
+Recall accepts 2xx, times out after 15 seconds, and retries for up to 24 hours.
+Webhook signatures must be within five minutes of their delivery attempt.
+
+Example output:
+`{"event":"bot.fatal","botId":"bot-1","statusCode":"fatal","statusSubCode":null,"occurredAt":"2025-01-15T12:00:00Z","metadata":{}}`.
+
 ## Official references
 
 - [Authentication](https://docs.recall.ai/reference/authentication)

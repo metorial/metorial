@@ -497,9 +497,10 @@ export class Client {
 
   // ---- Webhooks ----
 
-  async listWebhooks(): Promise<PaginatedResponse<Webhook>> {
+  async listWebhooks(page = 1): Promise<PaginatedResponse<Webhook>> {
     let response = await this.axios.get('/account/webhooks', {
-      headers: this.headers
+      headers: this.headers,
+      params: { page }
     });
     return response.data;
   }
@@ -508,8 +509,15 @@ export class Client {
     url: string;
     topic: string;
     relation_id?: string;
-  }): Promise<{ success: boolean; data: Webhook }> {
+  }): Promise<Webhook> {
     let response = await this.axios.post('/account/webhooks', data, {
+      headers: this.headers
+    });
+    return response.data;
+  }
+
+  async getWebhook(webhookId: string): Promise<Webhook> {
+    let response = await this.axios.get(`/account/webhooks/${encodeURIComponent(webhookId)}`, {
       headers: this.headers
     });
     return response.data;

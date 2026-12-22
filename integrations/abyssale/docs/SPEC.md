@@ -70,23 +70,10 @@ Asynchronous image element overrides support documented AI properties such as te
 
 ## Events
 
-Abyssale supports webhooks for receiving notifications about generation and workflow events. All events are delivered via an HTTP POST request (HTTPS only) with the application/json content type. Webhooks are configured globally via the Abyssale dashboard or per-request via a `callback_url` parameter.
+- **Banner Generated**, **Banner Batch Completed**, and **Design Status Updated**. Synchronous generation requests do not send events.
+- Setup: retrieve the workspace signing secret (`GET https://api.abyssale.com/signing-secret`, which turns signing on for the workspace), then create the webhook in the Abyssale dashboard. Repeat the setup after rotating the secret.
 
-### Banner Generation (NEW_BANNER)
-
-A new banner has been generated. It can be filtered by template. When a banner is generated synchronously from an API call, this event won't be triggered. The payload includes the file URL, format dimensions, and template details.
-
-### Batch Generation Completed (NEW_BANNER_BATCH)
-
-Triggered when an asynchronous batch generation request has completed. The payload includes all successfully generated assets and any errors for formats that failed. This is the primary event for tracking async multi-format generation jobs.
-
-### Export Completed (NEW_EXPORT)
-
-Triggered when a design export (e.g., a ZIP file of multiple banners) has finished processing and is available for download.
-
-### Design Status Updated (TEMPLATE_STATUS)
-
-Triggered when the workflow/approval status on a design is updated (e.g., changed to APPROVED, REJECTED, etc.). Useful for integrating approval workflows into external systems.
+See [webhook signature verification](https://developers.abyssale.com/webhooks/signature-verification).
 
 ## Available Workflows
 

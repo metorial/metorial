@@ -13,6 +13,7 @@ import {
   transcribeAudio,
   uploadFile
 } from './tools';
+import { requestHistory, requestTriggers } from './triggers';
 
 export let provider = Slate.create({
   spec,
@@ -29,5 +30,6 @@ export let provider = Slate.create({
     uploadFile,
     runModel
   ],
-  triggers: []
+  triggerGroups: [requestHistory],
+  triggers: requestTriggers
 });

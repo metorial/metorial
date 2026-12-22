@@ -80,6 +80,15 @@ Query Cloudflare's GraphQL Analytics API for traffic, DNS, firewall, and perform
 
 Get or update zone-level settings such as SSL/TLS mode, security level, caching, minification, development mode, and more. Can retrieve all current settings or update a specific one.
 
+## Events
+
+Enable **Pages Deployment Succeeded** (`pages_deployment_succeeded`) or
+**Pages Deployment Failed** (`pages_deployment_failed`) and select a Cloudflare
+account and Pages project. Events include the deployment ID, environment, and
+terminal stage. The same deployment and outcome share an event ID.
+See the [event contract and polling limits](docs/SPEC.md#integration-triggers)
+and [Cloudflare's Pages deployment reference](https://developers.cloudflare.com/api/pages/deployments/methods/list/).
+
 ## License
 
 This integration is licensed under the [FSL-1.1](https://github.com/metorial/metorial-platform/blob/dev/LICENSE).

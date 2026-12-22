@@ -12,6 +12,10 @@ Refresh is asynchronous: its boolean queue result is exposed as `refreshQueued`,
 
 Datapoint sort directions remain `asc` and `desc`. They are translated to provider attribute sorting, using timestamp when a direction is supplied. Ascending reads fetch the full list and sort before applying local pagination. Provider pagination uses descending attribute order; `count` is ignored with `page`, and `per` is ignored without `page`. Batch creation preserves successful datapoints and provider errors separately. Identical request IDs can return the provider's duplicate-datapoint error rather than a new object.
 
-Tags and road matrices are sent as arrays. Existing `pledge` creation, callback URL update, and datapoint `daystamp` update inputs remain available for compatibility, but are not enumerated in the current endpoint parameter lists. No goal archive/delete API is documented. No triggers or file download tools are declared; graph URLs are resource metadata.
+Tags and road matrices are sent as arrays. Existing `pledge` creation, callback URL update, and datapoint `daystamp` update inputs remain available for compatibility, but are not enumerated in the current endpoint parameter lists. No goal archive/delete API is documented. No file download tools are declared; graph URLs are resource metadata.
 
 Local build and schema checks do not establish live provider acceptance, OAuth callback compatibility, asynchronous completion, or charging behavior. No live requests, E2E, or evals are part of this refresh.
+
+## Events
+
+Checked every 15 minutes; the first check only records a starting point. Datapoint added or updated covers all goals. Goal due today fires when a goal's safety buffer reaches zero.

@@ -25,6 +25,34 @@ All existing tool keys, input field types, and enum values are preserved. The le
 
 No live provider, file delivery through the deployed service, trigger, or evaluation verification was performed in this refresh.
 
+## Form submission events
+
+The `form_submitted` trigger (`form.submitted`) uses a manually configured
+Formdesk webhook. The Webhooks module is included on business plans and
+available as an add-on on standard plans, with a limited trial.
+Use **List Forms** to find the form ID and name; complete callback setup with
+those values, the account folder name, and a random 32-byte lowercase hex
+secret before saving or testing the provider URL. In the form's **Settings →
+Webhooks**, add an HTTPS **HTTP POST – Form Data** webhook, set
+`X-Formdesk-Webhook-Secret`, and map `domain` to `[_fd_Domain]`, `formName`
+to `[_fd_Form]`, and `resultId` to `[_fd_id]`. The delivered `domain` must match
+the account folder saved during setup. Add the `domain` mapping to any
+previously configured webhook. The header is a shared credential sent over
+TLS, not a per-delivery signature; do not reuse it across registrations.
+Remove or disable the webhook in Formdesk to stop sending events.
+
+A matching connection receives output such as
+`{"domain":"apitest","formId":"706011","formName":"cars","resultId":"6828400"}`.
+Use `resultId` with Get Result Details; the event carries no submitted answers
+or files. Formdesk's sending criteria control which submissions reach the
+webhook. Redeliveries of the same result to the same registration are deduplicated
+for 24 hours; there's no historical backfill. Live delivery was not verified.
+
+- [Webhook module and delivery options](https://formdesk.com/en/features/webhooks-to-other-apps/)
+- [Webhook configuration and system-field mapping](https://fd7.formdesk.com/manual/webhook1/?get=2)
+- [Formdesk system codes](https://fd7.formdesk.com/demo/help_identifiers1?def_keuze=systeemcodes)
+- [Result ID](https://www.formdesk.com/manual/seqno4)
+
 ## Official sources
 
 - https://formdesk.com/en/features/webservice-api/ (links the REST collection)

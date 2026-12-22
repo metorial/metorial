@@ -84,6 +84,10 @@ Read a customer request, its fields, current status, reporter, and portal link.
 
 List visible customer requests with text, ownership, status, service desk, and pagination filters.
 
+## Triggers
+
+`request_created` and `request_updated` check every 15 minutes for requests in all service desks the connection can see, using Jira issue search ordered by update time. No setup is needed. Several changes to one request between checks produce one event with its latest state.
+
 ## License
 
 This integration is licensed under the [FSL-1.1](https://github.com/metorial/metorial-platform/blob/dev/LICENSE).

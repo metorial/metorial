@@ -13,7 +13,7 @@ export let updateChangelog = SlateTool.create(spec, {
       changelogId: z.string().describe('ID of the changelog to update'),
       title: z.string().optional().describe('Updated title'),
       content: z.string().optional().describe('Updated Markdown content'),
-      date: z.string().optional().describe('Updated date (ISO 8601)'),
+      date: z.string().optional().describe('Updated date (ISO 8601 date-time)'),
       published: z.boolean().optional().describe('Publish or unpublish'),
       archived: z.boolean().optional().describe('Archive or unarchive')
     })
@@ -35,8 +35,8 @@ export let updateChangelog = SlateTool.create(spec, {
       output: {
         changelogId: result.id,
         title: result.title,
-        published: result.published ?? false,
-        updatedAt: result.updatedAt
+        published: result.published,
+        updatedAt: result.updated_at
       },
       message: `Updated changelog **${result.title}**.`
     };

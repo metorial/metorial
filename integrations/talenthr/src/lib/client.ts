@@ -344,6 +344,19 @@ export class Client {
     });
   }
 
+  async listEventRows(path: '/directory' | '/ats-applicants', offset: number) {
+    const result = await this.request({
+      path,
+      params: {
+        limit: 100,
+        offset,
+        ...(path === '/ats-applicants' ? { sort: 'created_at', order: 'desc' } : {})
+      },
+      schema: z.object({ data: z.object({ rows: z.array(record) }) })
+    });
+    return result.data.rows;
+  }
+
   async listJobPositions() {
     return this.request({
       path: '/job-positions',

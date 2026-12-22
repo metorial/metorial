@@ -19,6 +19,7 @@ import {
   updateCampaign,
   updateLead
 } from './tools';
+import { activityEvents, emailActivity, leadLifecycle } from './triggers/events';
 export let provider = Slate.create({
   spec,
   tools: [
@@ -40,7 +41,8 @@ export let provider = Slate.create({
     getDatabaseFilters,
     getCampaignSequences
   ],
-  triggers: [],
+  triggerGroups: [activityEvents],
+  triggers: [emailActivity, leadLifecycle],
   health: {
     publicCheck: createPublicHealthCheck({
       probes: [

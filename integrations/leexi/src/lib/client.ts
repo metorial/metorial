@@ -1,6 +1,52 @@
-import { buildApiServiceError, createApiServiceError, createAuthenticatedAxios } from 'slates';
+import {
+  forbiddenError,
+  internalServerError,
+  notFoundError,
+  paymentRequiredError,
+  ServiceError,
+  timeoutError,
+  tooManyRequestsError,
+  unauthorizedError
+} from '@lowerdeck/error';
+import {
+  buildApiServiceError,
+  createApiServiceError,
+  createAuthenticatedAxios,
+  SlateError
+} from 'slates';
 
 let BASE_URL = 'https://public-api.leexi.ai/v1';
+
+function eventReadError(status: number) {
+  const message = `Leexi rejected the event lookup (HTTP ${status}).`;
+  const context = { message, upstreamStatus: status };
+  if (status === 401) return new ServiceError(unauthorizedError(context));
+  if (status === 402) return new ServiceError(paymentRequiredError(context));
+  if (status === 403) return new ServiceError(forbiddenError(context));
+  if (status === 404) return new ServiceError(notFoundError('Leexi resource', 'requested'));
+  if (status === 429) return new ServiceError(tooManyRequestsError(context));
+  if (status === 408 || status === 504) return new ServiceError(timeoutError(context));
+  if (status >= 500) {
+    // Generic 5xx ServiceErrors serialize as internal.unexpected, which is not
+    // retryable. Give the callback runtime the actual upstream classification.
+    return SlateError.fromServiceError(new ServiceError(internalServerError(context)), {
+      code: 'upstream.unavailable',
+      status,
+      upstream: { status }
+    });
+  }
+  return createApiServiceError(message, { upstreamStatus: status });
+}
+
+function eventTransportError(error: unknown, signal: AbortSignal) {
+  if (signal.aborted || (error instanceof DOMException && error.name === 'TimeoutError')) {
+    return new ServiceError(timeoutError({ message: 'The Leexi event lookup timed out.' }));
+  }
+  return SlateError.fromServiceError(
+    new ServiceError(internalServerError({ message: 'Could not reach the Leexi API.' })),
+    { code: 'upstream.network_error', status: 502 }
+  );
+}
 
 export interface PaginationParams {
   page?: number;
@@ -84,7 +130,7 @@ export interface CallNote {
 export class Client {
   private axios;
 
-  constructor(token: string) {
+  constructor(private readonly token: string) {
     if (!token) {
       throw createApiServiceError('Connect a Leexi API key before using this tool.');
     }
@@ -109,6 +155,36 @@ export class Client {
     ) {
       throw createApiServiceError('items must be a whole number between 1 and 100.');
     }
+  }
+
+  private async readEvent(
+    path: string,
+    params: Record<string, string | number | boolean | undefined> = {}
+  ): Promise<unknown> {
+    const url = new URL(`${BASE_URL}${path}`);
+    for (const [key, value] of Object.entries(params)) {
+      if (value !== undefined) url.searchParams.set(key, String(value));
+    }
+    // These pages may include transcripts or participants unrelated to the
+    // current event. Keep provider bodies out of the automatic HTTP traces.
+    const signal = AbortSignal.timeout(10_000);
+    const response = await fetch(url.href, {
+      headers: { Authorization: `Basic ${this.token}`, Accept: 'application/json' },
+      redirect: 'error',
+      signal
+    }).catch(error => {
+      throw eventTransportError(error, signal);
+    });
+    if (!response.ok) {
+      await response.body?.cancel().catch(() => undefined);
+      throw eventReadError(response.status);
+    }
+    return response.json().catch(error => {
+      if (error instanceof SyntaxError) {
+        throw createApiServiceError('Leexi returned an invalid event response.');
+      }
+      throw eventTransportError(error, signal);
+    });
   }
 
   async listUsers(params: PaginationParams = {}) {
@@ -167,9 +243,35 @@ export class Client {
     return response.data;
   }
 
-  async getCall(callUuid: string) {
-    let response = await this.axios.get(`/calls/${encodeURIComponent(callUuid)}`);
+  async getCall(callUuid: string, purpose?: 'event') {
+    const path = `/calls/${encodeURIComponent(callUuid)}`;
+    if (purpose === 'event') return this.readEvent(path);
+    let response = await this.axios.get(path);
     return response.data;
+  }
+
+  async listCallEvents(
+    params: Required<
+      Pick<ListCallsParams, 'page' | 'items' | 'order' | 'dateFilter' | 'from' | 'to'>
+    >
+  ) {
+    this.validatePagination(params);
+    return this.readEvent('/calls', {
+      page: params.page,
+      items: params.items,
+      order: params.order,
+      date_filter: params.dateFilter,
+      from: params.from,
+      to: params.to,
+      with_simple_transcript: false
+    });
+  }
+
+  async listMeetingEventActivity(
+    params: Required<Pick<ListMeetingEventsParams, 'page' | 'items' | 'order'>>
+  ) {
+    this.validatePagination(params);
+    return this.readEvent('/meeting_events', params);
   }
 
   async presignRecordingUrl(extension: string) {

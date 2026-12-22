@@ -19,6 +19,10 @@ Policy steps accept legacy seconds or explicit whole minutes. Notes accept text 
 
 See [the workflow specification](docs/SPEC.md) and [the official API reference](https://portal.victorops.com/public/api-docs.html).
 
+## Events
+
+Enable **Incident Triggered**, **Incident Acknowledged**, or **Incident Resolved**. An Enterprise administrator configures the matching [outgoing webhooks](https://help.splunk.com/en/splunk-cloud-platform/alert-and-respond/splunk-on-call/introduction-to-splunk-on-call/custom-outbound-webhooks-in-splunk-on-call) using the supplied URL, header and payload. The connected API key must be able to read an existing rotation group in the webhook organization so the account can be verified. See the [event specification](docs/SPEC.md#events).
+
 ## License
 
 This integration is licensed under the [FSL-1.1](https://github.com/metorial/metorial-platform/blob/dev/LICENSE).

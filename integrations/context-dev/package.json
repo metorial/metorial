@@ -1,6 +1,6 @@
 {
   "name": "@slates-integrations/context-dev",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "main": "src/index.ts",
   "type": "module",
   "scripts": {
@@ -11,7 +11,7 @@
   "dependencies": {
     "@lowerdeck/error": "^1.1.0",
     "@types/node": "^20",
-    "slates": "1.0.0-rc.25",
+    "slates": "1.0.0-rc.37",
     "zod": "^4.3.6"
   },
   "devDependencies": {

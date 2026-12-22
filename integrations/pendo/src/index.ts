@@ -29,6 +29,7 @@ import {
   updateVisitorMetadata,
   verifyIntegrationKey
 } from './tools';
+import { visitorEvents, visitorFirstSeen } from './triggers/visitor-events';
 export let provider = Slate.create({
   spec,
   tools: [
@@ -60,5 +61,6 @@ export let provider = Slate.create({
     getReport,
     getMetadataSchema
   ],
-  triggers: []
+  triggerGroups: [visitorEvents],
+  triggers: [visitorFirstSeen]
 });

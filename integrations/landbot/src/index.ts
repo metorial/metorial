@@ -18,25 +18,33 @@ import {
   updateCustomerTool,
   updateTicketTool
 } from './tools';
+import {
+  agentAssigned,
+  agentUnassigned,
+  channelMessages,
+  messageReceived
+} from './triggers/messages';
+
 export let provider = Slate.create({
   spec,
   tools: [
-    listCustomersTool,
-    getCustomerTool,
-    getCustomerMessagesTool,
-    updateCustomerTool,
-    deleteCustomerTool,
-    sendMessageTool,
-    sendCustomerTextTool,
-    sendWhatsAppTemplateTool,
-    listWhatsAppTemplatesTool,
-    listChannelsTool,
-    getChannelTool,
-    listTicketsTool,
-    getTicketTool,
-    createTicketTool,
-    updateTicketTool,
-    listAgentsTool
-  ] as any,
-  triggers: []
+    listCustomersTool.build(),
+    getCustomerTool.build(),
+    getCustomerMessagesTool.build(),
+    updateCustomerTool.build(),
+    deleteCustomerTool.build(),
+    sendMessageTool.build(),
+    sendCustomerTextTool.build(),
+    sendWhatsAppTemplateTool.build(),
+    listWhatsAppTemplatesTool.build(),
+    listChannelsTool.build(),
+    getChannelTool.build(),
+    listTicketsTool.build(),
+    getTicketTool.build(),
+    createTicketTool.build(),
+    updateTicketTool.build(),
+    listAgentsTool.build()
+  ],
+  triggerGroups: [channelMessages],
+  triggers: [messageReceived, agentAssigned, agentUnassigned]
 });

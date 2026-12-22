@@ -30,6 +30,8 @@ import {
   uploadDocument,
   uploadKnowledgeBaseResource
 } from './tools';
+import { runEvents, runFinished } from './triggers/run-events';
+
 export let provider = Slate.create({
   spec,
   tools: [
@@ -62,5 +64,6 @@ export let provider = Slate.create({
     listToolProviders,
     runAction
   ],
-  triggers: []
+  triggerGroups: [runEvents],
+  triggers: [runFinished]
 });

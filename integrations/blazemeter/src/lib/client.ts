@@ -156,6 +156,18 @@ export class BlazeMeterClient {
     return response.data?.result || [];
   }
 
+  async listWorkspaceMasters(params: {
+    workspaceId: number;
+    endTime: number;
+    limit: number;
+    skip: number;
+  }): Promise<unknown> {
+    let response = await this.axios.get('/masters', {
+      params: { ...params, 'sort[]': '-ended' }
+    });
+    return response.data;
+  }
+
   async getMaster(masterId: number): Promise<any> {
     let response = await this.axios.get(`/masters/${masterId}`);
     return response.data?.result;

@@ -56,6 +56,7 @@ import {
   updateRepo,
   updateWikiPage
 } from './tools';
+import { repositoryEvents, repositoryTriggers } from './triggers';
 export let provider = Slate.create({
   spec,
   tools: [
@@ -114,5 +115,6 @@ export let provider = Slate.create({
     manageCollaborator,
     listCommits
   ],
-  triggers: []
+  triggerGroups: [repositoryEvents],
+  triggers: repositoryTriggers
 });

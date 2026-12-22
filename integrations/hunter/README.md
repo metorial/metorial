@@ -8,6 +8,10 @@ The integration provides 14 tools. Lead details can be retrieved by ID, and acco
 
 See the [API reference](https://hunter.io/api-documentation/v2) and [capability specification](docs/SPEC.md).
 
+## Lead events
+
+Enable the Lead Created callback with a Hunter API key that can list team leads. It checks for newly saved leads every 15 minutes. Large lead windows can take several checks to finish scanning. It does not notify about synchronous verification results or sequence activity. See “List all your leads” in the [Hunter API reference](https://hunter.io/api-documentation/v2).
+
 ## License
 
 This integration is licensed under the [FSL-1.1](https://github.com/metorial/metorial-platform/blob/dev/LICENSE).

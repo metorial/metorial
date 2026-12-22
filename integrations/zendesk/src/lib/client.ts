@@ -360,9 +360,16 @@ export class ZendeskClient {
     return response.data.webhook;
   }
 
-  async listWebhooks() {
-    let response = await this.http.get('/webhooks');
+  async listWebhooks(params?: { size: number; after?: string }) {
+    let response = await this.http.get('/webhooks', {
+      params: { 'page[size]': params?.size, 'page[after]': params?.after }
+    });
     return response.data;
+  }
+
+  async getWebhookSigningSecret(webhookId: string) {
+    let response = await this.http.get(`/webhooks/${safeSegment(webhookId)}/signing_secret`);
+    return response.data?.signing_secret;
   }
 
   // ── Incremental Exports (for polling) ────────────────────

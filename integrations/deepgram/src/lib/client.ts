@@ -543,7 +543,7 @@ export class DeepgramClient {
 
       let qs = searchParams.toString();
       let response = await this.axios.get(
-        `/v1/projects/${projectId}/requests${qs ? `?${qs}` : ''}`
+        `/v1/projects/${encodeURIComponent(projectId)}/requests${qs ? `?${qs}` : ''}`
       );
       return response.data;
     });

@@ -146,8 +146,11 @@ export class Client {
     if (page) params.page = page;
     if (limit) params.limit = limit;
     let response = await this.axios.get('/customers/history', { params });
+    if (!Array.isArray(response.data?.history)) {
+      throw createApiServiceError('Simla.com did not return customer history entries.');
+    }
     return {
-      history: response.data.history || [],
+      history: response.data.history,
       pagination: response.data.pagination,
       generatedAt: response.data.generatedAt
     };
@@ -354,8 +357,11 @@ export class Client {
     if (page) params.page = page;
     if (limit) params.limit = limit;
     let response = await this.axios.get('/orders/history', { params });
+    if (!Array.isArray(response.data?.history)) {
+      throw createApiServiceError('Simla.com did not return order history entries.');
+    }
     return {
-      history: response.data.history || [],
+      history: response.data.history,
       pagination: response.data.pagination,
       generatedAt: response.data.generatedAt
     };

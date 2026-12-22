@@ -1,4 +1,4 @@
-import { buildApiServiceError, createAuthenticatedAxios } from 'slates';
+import { buildApiServiceError, createApiServiceError, createAuthenticatedAxios } from 'slates';
 
 export class Client {
   private axios: ReturnType<typeof createAuthenticatedAxios>;
@@ -325,6 +325,33 @@ export class Client {
   async listOrders() {
     let response = await this.axios.get('/orders');
     return response.data;
+  }
+
+  listTriggerOrders(max: number): Promise<unknown> {
+    return this.readTriggerJson('/orders', { max });
+  }
+
+  getTriggerAccount(): Promise<unknown> {
+    return this.readTriggerJson('/me');
+  }
+
+  private async readTriggerJson(path: '/orders' | '/me', params?: { max: number }) {
+    let response = await this.axios.get<ArrayBuffer>(path, {
+      params,
+      // The SDK records metadata before we decode account and order details.
+      responseType: 'arraybuffer',
+      maxRedirects: 0,
+      validateStatus: () => true
+    });
+    if (response.status < 200 || response.status >= 300)
+      throw createApiServiceError('Unable to read Acuity order or account data.', {
+        upstreamStatus: response.status
+      });
+    try {
+      return JSON.parse(new TextDecoder('utf-8', { fatal: true }).decode(response.data));
+    } catch {
+      throw createApiServiceError('Acuity returned invalid order or account JSON.');
+    }
   }
 
   // ─── Labels ───

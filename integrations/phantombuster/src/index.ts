@@ -15,6 +15,7 @@ import {
   savePhantom,
   stopPhantom
 } from './tools';
+import { executionEvents, executionFinished } from './triggers/execution-events';
 export let provider = Slate.create({
   spec,
   tools: [
@@ -32,5 +33,6 @@ export let provider = Slate.create({
     getWorkspace,
     downloadResults
   ],
-  triggers: []
+  triggerGroups: [executionEvents],
+  triggers: [executionFinished]
 });

@@ -8,6 +8,7 @@ import {
   listVouchers,
   verifyCredentials
 } from './tools';
+import { activity, activityTriggers } from './triggers';
 export let provider = Slate.create({
   spec,
   tools: [
@@ -18,5 +19,6 @@ export let provider = Slate.create({
     listTransactions,
     verifyCredentials
   ],
-  triggers: []
+  triggerGroups: [activity],
+  triggers: activityTriggers
 });

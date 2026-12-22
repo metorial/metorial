@@ -6,6 +6,10 @@ SMS sending requires a sender ID. Campaign creation requires a name, campaign ty
 
 API documentation: [TelTel OpenAPI](https://apidoc.teltel.io/).
 
+## Triggers
+
+Triggers: sms_received and call_completed. No setup needed. The integration checks every 15 minutes. Calls that started more than 6 hours before they ended can be missed.
+
 ## License
 
 This integration is licensed under the [FSL-1.1](https://github.com/metorial/metorial-platform/blob/dev/LICENSE).

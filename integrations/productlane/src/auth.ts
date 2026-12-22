@@ -1,5 +1,6 @@
-import { SlateAuth } from 'slates';
+import { createApiServiceError, SlateAuth } from 'slates';
 import { z } from 'zod';
+import { newKeyHint } from './lib/client';
 
 export let auth = SlateAuth.create()
   .output(
@@ -15,14 +16,14 @@ export let auth = SlateAuth.create()
       apiKey: z
         .string()
         .describe(
-          'Your existing Productlane v1 API key from Settings → API. This integration uses v1; newly created pl_v2_ keys are for v2. Productlane has announced v1 sunset on 20 November 2026.'
+          'Productlane API key starting with pl_v2_, created under Settings → Integrations → API. Choose Full access, or grant the scopes your tools need (workspace and member tools need admin). Older pl_v1_ keys no longer work.'
         )
     }),
     getOutput: async ctx => {
+      let token = ctx.input.apiKey.trim();
+      if (token.startsWith('pl_v1_')) throw createApiServiceError(newKeyHint);
       return {
-        output: {
-          token: ctx.input.apiKey
-        }
+        output: { token }
       };
     }
   });

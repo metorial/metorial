@@ -136,6 +136,56 @@ export class TwitchClient {
       );
     return native.user_id;
   }
+
+  async subscribeToStreamEvent(
+    type: 'stream.online' | 'stream.offline',
+    broadcasterId: string,
+    sessionId: string
+  ): Promise<string> {
+    numericId(broadcasterId);
+    requireValue(
+      /^[A-Za-z0-9_-]{1,256}$/.test(sessionId),
+      'Twitch returned an invalid session ID.'
+    );
+    const body = {
+      type,
+      version: '1',
+      condition: { broadcaster_user_id: broadcasterId },
+      transport: { method: 'websocket', session_id: sessionId }
+    };
+    try {
+      // EventSub requires the create call shortly after the welcome frame.
+      const response = await this.axios.post('/eventsub/subscriptions', body, {
+        timeout: 6500
+      });
+      safeJson(response.data, this.secrets);
+      const parsed = z
+        .object({
+          data: z.tuple([
+            z.object({
+              id: z.string().min(1).max(128),
+              status: z.literal('enabled'),
+              type: z.literal(type),
+              version: z.literal('1'),
+              condition: z.object({ broadcaster_user_id: z.literal(broadcasterId) }),
+              transport: z.object({
+                method: z.literal('websocket'),
+                session_id: z.literal(sessionId)
+              })
+            })
+          ])
+        })
+        .safeParse(response.data);
+      requireValue(
+        response.status === 202 && parsed.success,
+        'Twitch did not confirm the requested stream subscription for this socket.'
+      );
+      return parsed.data.data[0].id;
+    } catch (error) {
+      throw upstream(error, 'subscribe to stream events');
+    }
+  }
+
   private async request(
     method: 'get' | 'post' | 'patch' | 'put' | 'delete',
     path: string,

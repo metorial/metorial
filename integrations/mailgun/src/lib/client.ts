@@ -1125,7 +1125,7 @@ export type MetricsResponse = {
 export type LogsQuery = {
   start?: string;
   end?: string;
-  duration: string;
+  duration?: string;
   events?: string[];
   metricEvents?: string[];
   filters?: MailgunFilter[];

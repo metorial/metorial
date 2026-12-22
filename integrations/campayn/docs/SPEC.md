@@ -46,3 +46,7 @@ Retrieve all webforms for a specific contact list. Retrieve details of a specifi
 - [Web forms](https://github.com/nebojsac/Campayn-API/blob/master/endpoints/forms.md)
 
 The documented API does not include a current-user endpoint or pagination parameters for these collections. The integration does not expose account signup, which requires separate provider authorization.
+
+## Events
+
+The **Contact Created** trigger checks your contact lists (up to 200) every 15 minutes and reports contacts with a new ID. Contacts that existed when the trigger was enabled are not reported.

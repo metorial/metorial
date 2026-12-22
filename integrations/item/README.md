@@ -55,3 +55,7 @@ This integration is licensed under the Apache 2.0 License.
 <div align="center">
   <sub>Built with ❤️ by <a href="https://metorial.com">Metorial</a></sub>
 </div>
+
+## Triggers
+
+`record_created` fires for new contacts, companies and custom object records. Checked every 15 minutes.

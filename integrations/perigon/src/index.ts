@@ -11,6 +11,7 @@ import {
   searchTopics,
   searchWikipedia
 } from './tools';
+import { monitorEvents, monitorTriggers } from './triggers/monitor-events-trigger-group';
 
 export let provider = Slate.create({
   spec,
@@ -25,5 +26,6 @@ export let provider = Slate.create({
     searchTopics,
     searchWikipedia
   ],
-  triggers: []
+  triggerGroups: [monitorEvents],
+  triggers: monitorTriggers
 });

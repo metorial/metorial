@@ -12,7 +12,13 @@ The current account operation exposes plans and available/used credits for DataH
 
 Feedback is a mutation returning a submission ID. The tool reports accepted submission only after that ID is present. No feedback readback/delete/reversal operation is documented. It requires identifying input, a contact value, and an invalid reason for Invalid reports.
 
-The legacy inbound webhook trigger was removed. No replacement event handlers or trigger groups were added. Prospect-list/CRM exports, workato credentials and email-verification MCP-only capabilities are outside this bounded refresh.
+The legacy inbound webhook trigger was removed. Prospect-list/CRM exports, workato credentials and email-verification MCP-only capabilities are outside this bounded refresh.
+
+## Company news events
+
+`company_news_reported` (`company.news.reported`) polls the [company news feed](https://developer.leadiq.com/#company-news) every 24 hours for a selected company domain, using the existing API key. LeadIQ refreshes news every two to four weeks, and charges for news like other firmographics. An available feed is baselined without emitting existing articles on activation. If LeadIQ returns `news: null` for the verified company on activation, the watch records its identity without a feed snapshot. The first readable scan then reports its stories; since LeadIQ also uses null for temporary unavailability, they can include older stories from the preceding 60 days. Each scan emits newly seen news IDs; reports outside the window are not recoverable. A later null feed, incomplete page sequence, or provider error cannot replace an established snapshot.
+
+The event ID combines the LeadIQ company ID and news ID. Example output: `{"companyId":"company-identifier","companyDomain":"gong.io","category":"Launches","news":{"id":"263200b7-eb8c-44f6-9fc0-a75130672c8a","category":"Launches","eventAt":"2026-11-10T00:00Z","headline":"Gong launches Agent Builder","companies":[]}}`. Article title, URL, and associated companies appear when available.
 
 Official references:
 

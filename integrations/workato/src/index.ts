@@ -22,6 +22,7 @@ import {
   manageRecipeTool,
   startStopRecipeTool
 } from './tools';
+import { recipeAudit, recipeAuditTriggers } from './triggers/recipe-audit';
 export let provider = Slate.create({
   spec,
   tools: [
@@ -46,7 +47,8 @@ export let provider = Slate.create({
     manageApiEndpointsTool.build(),
     getWorkspaceInfoTool.build()
   ],
-  triggers: [],
+  triggerGroups: [recipeAudit],
+  triggers: recipeAuditTriggers,
   health: {
     publicCheck: createPublicHealthCheck({
       probes: [

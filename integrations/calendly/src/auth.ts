@@ -1,3 +1,4 @@
+import { createHash, randomBytes } from 'node:crypto';
 import { createAxios, SlateAuth } from '@slates/provider';
 import { z } from 'zod';
 import { calendlyApiError, calendlyServiceError } from './lib/errors';
@@ -22,6 +23,17 @@ let apiAxios = createAxios({
   baseURL: 'https://api.calendly.com'
 });
 
+let requestToken = (
+  { clientId, clientSecret }: { clientId: string; clientSecret: string },
+  grant: Record<string, string>
+) =>
+  authAxios.post('/oauth/token', new URLSearchParams({ client_id: clientId, ...grant }), {
+    headers: {
+      Authorization: `Basic ${Buffer.from(`${clientId}:${clientSecret}`).toString('base64')}`,
+      'Content-Type': 'application/x-www-form-urlencoded'
+    }
+  });
+
 export let auth = SlateAuth.create()
   .output(
     z.object({
@@ -40,12 +52,12 @@ export let auth = SlateAuth.create()
       {
         type: 'docs.auth.oauth',
         name: 'OAuth documentation',
-        url: 'https://developer.calendly.com/api-docs/3cefb59b832eb-calendly-o-auth-2-0'
+        url: 'https://developer.calendly.com/docs/authentication/creating-an-oauth-app'
       },
       {
         type: 'docs.auth.oauth_scopes',
         name: 'OAuth scopes',
-        url: 'https://developer.calendly.com/api-docs/3cefb59b832eb-calendly-o-auth-2-0'
+        url: 'https://developer.calendly.com/docs/authentication/scopes'
       }
     ],
 
@@ -58,27 +70,40 @@ export let auth = SlateAuth.create()
     ],
 
     getAuthorizationUrl: async ctx => {
+      let codeVerifier = randomBytes(32).toString('base64url');
       let params = new URLSearchParams({
         client_id: ctx.clientId,
         redirect_uri: ctx.redirectUri,
         response_type: 'code',
         state: ctx.state,
-        scope: calendlyOauthScopes.join(' ')
+        scope: (ctx.scopes.length ? ctx.scopes : calendlyOauthScopes).join(' '),
+        code_challenge_method: 'S256',
+        code_challenge: createHash('sha256').update(codeVerifier).digest('base64url')
       });
 
       return {
-        url: `https://auth.calendly.com/oauth/authorize?${params.toString()}`
+        url: `https://auth.calendly.com/oauth/authorize?${params.toString()}`,
+        callbackState: { codeVerifier }
       };
     },
 
     handleCallback: async ctx => {
+      let codeVerifier: unknown = ctx.callbackState?.codeVerifier;
+      if (
+        typeof codeVerifier !== 'string' ||
+        !/^[A-Za-z0-9._~-]{43,128}$/.test(codeVerifier)
+      ) {
+        throw calendlyServiceError(
+          'Calendly OAuth PKCE verifier is missing or invalid. Restart authorization.'
+        );
+      }
+
       try {
-        let response = await authAxios.post('/oauth/token', {
+        let response = await requestToken(ctx, {
           grant_type: 'authorization_code',
-          client_id: ctx.clientId,
-          client_secret: ctx.clientSecret,
           code: ctx.code,
-          redirect_uri: ctx.redirectUri
+          redirect_uri: ctx.redirectUri,
+          code_verifier: codeVerifier
         });
 
         let tokenData = response.data;
@@ -112,10 +137,8 @@ export let auth = SlateAuth.create()
       }
 
       try {
-        let response = await authAxios.post('/oauth/token', {
+        let response = await requestToken(ctx, {
           grant_type: 'refresh_token',
-          client_id: ctx.clientId,
-          client_secret: ctx.clientSecret,
           refresh_token: ctx.output.refreshToken
         });
 

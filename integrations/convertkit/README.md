@@ -70,7 +70,28 @@ Create, update, list tags, or manage tag-subscriber associations.
 
 ## Events
 
-Supports webhooks for subscriber activation, unsubscribe, bounce, complaint, form subscription, tag changes, sequence subscription/completion, purchase creation, link click, and product purchase events.
+Connect a Kit account with API access using OAuth or a V4 API key. A restricted
+key needs `emails:read`. Enable **Broadcast Completed** to detect completed
+broadcast sends. No webhook setup is needed.
+
+The trigger checks [Kit's broadcast list](https://developers.kit.com/api-reference/broadcasts/list-broadcasts)
+every 15 minutes. It starts at the first successful check without replaying
+earlier sends. One event is reported per account and broadcast ID, for example:
+
+```json
+{
+  "accountId": 4,
+  "broadcastId": 5001,
+  "publicationId": 12,
+  "subject": "This week's update",
+  "scheduledSendAt": "2026-07-29T14:00:00Z"
+}
+```
+
+The schedule is not the time the send finished. This trigger can miss
+broadcasts without a schedule, broadcasts deleted before they are observed,
+or sends that become visible after the 48-hour rescan window for their
+scheduled time. Delivery may be delayed while paginated results are processed.
 
 ## License
 

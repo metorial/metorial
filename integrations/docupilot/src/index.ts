@@ -24,6 +24,8 @@ import {
   updateFolder,
   updateTemplate
 } from './tools';
+import { documentDeliveries, documentGenerated } from './triggers/document-deliveries';
+
 export let provider = Slate.create({
   spec,
   tools: [
@@ -50,5 +52,6 @@ export let provider = Slate.create({
     cancelEnvelope,
     sendEnvelopeReminder
   ],
-  triggers: []
+  triggerGroups: [documentDeliveries],
+  triggers: [documentGenerated]
 });

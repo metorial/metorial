@@ -91,6 +91,18 @@ List, create, and delete third-party integrations configured on the account.
 
 ## Events
 
-Anchor Browser supports [webhooks](https://docs.anchorbrowser.io/webhooks/overview) for task, session, and identity events, including completion, failure, and requests for human input. Webhook subscriptions can be configured through the Anchor Browser dashboard or API, and deliveries are signed with HMAC-SHA256.
+Enable callbacks with an API key from the project you want to watch. Each callback connection creates its own HTTPS webhook automatically; no dashboard webhook or signing secret needs to be entered. Anchor limits a project to five endpoints in total, shared with any endpoints created outside this integration. The receive endpoint must be publicly reachable.
+
+Supported [events](https://docs.anchorbrowser.io/webhooks/events):
+
+- `task.completed`, `task.failed`, `task.cancelled`, `task.healed`
+- `session.ready`, `session.completed`, `session.failed`, `session.recording.ready`
+- `batch.completed`, `batch.failed`
+- `intervention.requested`, `intervention.resolved`
+- `identity.authenticated`, `identity.authentication_failed`
+
+Outputs preserve the original envelope and expose filterable resource IDs where present. For example, a recording event returns `id`, `type: "session.recording.ready"`, `created`, `project_id`, `text`, `sessionId: "ses_8d2c1fda"`, and `data` containing `session_id`, `duration_ms`, and `size_bytes`.
+
+The envelope's `id` is the event and deduplication ID. Deliveries are unordered, with six attempts over about 80 seconds and a 10-second acknowledgement deadline per attempt. Signed deliveries outside the two-minute replay window are rejected. The vendor retains delivery history for seven days and caps payloads at 64 KB; fetch the original result separately if the payload reports truncation. See [delivery limits](https://docs.anchorbrowser.io/webhooks/overview#limits) and [signature verification](https://docs.anchorbrowser.io/webhooks/signature-verification).
 
 The Event Coordination feature exchanges named events and custom data between external systems and active browser sessions, such as sending MFA codes into a running session.

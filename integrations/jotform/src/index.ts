@@ -20,6 +20,8 @@ import {
   updateFormTool,
   updateSubmissionTool
 } from './tools';
+import { formSubmissions, submissionCreated } from './triggers/submissions';
+
 export let provider = Slate.create({
   spec,
   tools: [
@@ -42,7 +44,8 @@ export let provider = Slate.create({
     listFormFilesTool,
     manageFormQuestionTool
   ],
-  triggers: [],
+  triggerGroups: [formSubmissions],
+  triggers: [submissionCreated],
   health: {
     publicCheck: createPublicHealthCheck({
       probes: [

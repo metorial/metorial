@@ -1,5 +1,6 @@
 import { SlateTool } from '@slates/provider';
 import { z } from 'zod';
+import { standardZendeskToolAuthMethods } from '../auth';
 import { ZendeskClient } from '../lib/client';
 import { spec } from '../spec';
 
@@ -9,6 +10,7 @@ export let listGroups = SlateTool.create(spec, {
   description: `Lists agent groups in Zendesk. Groups organize agents and are used for ticket assignment and routing.`,
   tags: { readOnly: true }
 })
+  .authMethods(standardZendeskToolAuthMethods)
   .input(z.object({}))
   .output(
     z.object({

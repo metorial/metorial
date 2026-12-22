@@ -24,6 +24,7 @@ import {
   manageProducts,
   searchPipedrive
 } from './tools';
+import { dealEvents, dealTriggers } from './triggers';
 export let provider = Slate.create({
   spec,
   tools: [
@@ -50,7 +51,8 @@ export let provider = Slate.create({
     getActivityTypes.build(),
     convertLeadToDeal.build()
   ],
-  triggers: [],
+  triggerGroups: [dealEvents],
+  triggers: dealTriggers,
   health: {
     publicCheck: createPublicHealthCheck({
       probes: [

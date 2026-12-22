@@ -65,6 +65,8 @@ View, create, update, and reset custom voice greetings per widget. Two message t
 
 ## Events
 
+Triggers: call_requested and call_finished. No setup needed. The integration checks call history every 15 minutes. Only calls requested within the last 72 hours are watched, so a call scheduled further ahead reports its request but not its outcome.
+
 CallPage supports outgoing webhooks that send POST requests with JSON payloads when call-related events occur. Webhooks are configured per widget through the CallPage Dashboard under the widget's Integrations settings.
 
 ### Call Scheduled

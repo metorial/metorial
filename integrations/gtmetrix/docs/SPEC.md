@@ -90,4 +90,9 @@ Retrieve current account details including API credit balance, next credit refil
 
 ## Events
 
-The provider does not support events. GTmetrix does not offer webhooks or event subscription mechanisms. Test completion must be determined by polling the test status endpoint.
+GTmetrix does not provide webhooks. Two groups read [GTmetrix API history](https://gtmetrix.com/api/docs/2.0/) every 15 minutes using the connected API key:
+
+- `test_events` exposes `test_completed` and `test_failed` for API, on-demand, and monitored tests. For example, a completion can return `{ testId: "test123", state: "completed", source: "api", pageId: "page123", reportId: "report123", occurredAt: 1617680502, test: { ... } }`. `occurredAt` is the event's Unix timestamp in seconds; IDs combine the event type and GTmetrix test ID.
+- `performance_alert_events` exposes `performance_alert_triggered`. [Enable monitoring and alerts](https://gtmetrix.com/blog/how-to-set-up-monitoring-and-alerts/) for the page in GTmetrix and select that page when enabling the trigger. An alert returns `alertId`, `pageId`, optional `reportId`, `triggeredAt` (Unix seconds), and `alerts`. For example, `alerts` can contain `{ metric: "onload", operator: ">", threshold: 3000, value: 5124 }` or `{ error: "Error generating Lighthouse report", error_slug: "eBoOTx6c" }`. IDs combine the page and GTmetrix alert event ID.
+
+The first successful poll establishes a baseline without replaying older history. Both groups wait two minutes before reading new events to allow for provider visibility. Each read is limited to 10 pages of 500 records per test activity window or alert history scan; a page limit or API failure leaves the checkpoint unchanged. Test activity advances in windows of up to one hour, and GTmetrix retains tests for only 24 hours. Events removed before they are read, or published behind an already-read checkpoint, cannot be recovered. The polling runtime must persist checkpoints.

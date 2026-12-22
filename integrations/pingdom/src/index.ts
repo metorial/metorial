@@ -32,6 +32,8 @@ import {
   updateTeam,
   updateTmsCheck
 } from './tools';
+import { uptimeDown, uptimeEvents, uptimeUp } from './triggers/uptime';
+
 export let provider = Slate.create({
   spec,
   tools: [
@@ -66,7 +68,8 @@ export let provider = Slate.create({
     getActions,
     getAnalysis
   ],
-  triggers: [],
+  triggerGroups: [uptimeEvents],
+  triggers: [uptimeDown, uptimeUp],
   health: {
     publicCheck: createPublicHealthCheck({
       probes: [

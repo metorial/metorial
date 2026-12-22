@@ -1,20 +1,22 @@
 import { SlateTool } from 'slates';
 import { z } from 'zod';
 import { Client } from '../lib/client';
+import { companyFields } from '../lib/companies';
+import { nextCursorOutput, pageInput, pageParams, pageResult } from '../lib/pagination';
 import { spec } from '../spec';
 
 let companySchema = z.object({
   companyId: z.string().describe('Unique ID of the company'),
   name: z.string().describe('Company name'),
   domains: z.array(z.string()).describe('Associated domains'),
-  autoAdd: z.boolean().nullable().describe('Whether contacts are auto-linked by email domain'),
+  autoAdd: z.boolean().nullable().describe('No longer returned; always null'),
   size: z.number().nullable().describe('Employee count'),
   revenue: z.number().nullable().describe('Company revenue'),
   tierId: z.string().nullable().describe('Tier ID'),
   tierName: z.string().nullable().describe('Tier name'),
   statusId: z.string().nullable().describe('Status ID'),
   statusName: z.string().nullable().describe('Status name'),
-  statusColor: z.string().nullable().describe('Status color'),
+  statusColor: z.string().nullable().describe('No longer returned; always null'),
   externalIds: z.array(z.string()).describe('External IDs'),
   workspaceId: z.string().describe('Workspace ID'),
   createdAt: z.string().describe('Creation timestamp'),
@@ -24,7 +26,7 @@ let companySchema = z.object({
 export let listCompanies = SlateTool.create(spec, {
   name: 'List Companies',
   key: 'list_companies',
-  description: `List companies in your Productlane workspace. Supports filtering by domain or name, and pagination.`,
+  description: `List companies in your Productlane workspace. Supports filtering by domain or name, and cursor pagination.`,
   tags: {
     readOnly: true
   }
@@ -33,51 +35,31 @@ export let listCompanies = SlateTool.create(spec, {
     z.object({
       domain: z.string().optional().describe('Filter companies by domain'),
       name: z.string().optional().describe('Filter companies by name'),
-      skip: z.number().optional().describe('Number of records to skip for pagination'),
-      take: z.number().optional().describe('Number of records to return (max 100)')
+      ...pageInput
     })
   )
   .output(
     z.object({
       companies: z.array(companySchema).describe('List of companies'),
       hasMore: z.boolean().describe('Whether more results are available'),
-      count: z.number().describe('Total count of companies')
+      count: z.number().describe('Number of companies on this page'),
+      nextCursor: nextCursorOutput
     })
   )
   .handleInvocation(async ctx => {
     let client = new Client({ token: ctx.auth.token });
-    let result = await client.listCompanies({
+    let params = {
+      ...pageParams(ctx.input),
       domain: ctx.input.domain,
-      name: ctx.input.name,
-      skip: ctx.input.skip,
-      take: ctx.input.take
-    });
-
-    let companies = (result.companies || []).map((c: any) => ({
-      companyId: c.id,
-      name: c.name,
-      domains: c.domains || [],
-      autoAdd: c.autoAdd ?? null,
-      size: c.size ?? null,
-      revenue: c.revenue ?? null,
-      tierId: c.tierId ?? null,
-      tierName: c.tierName ?? null,
-      statusId: c.statusId ?? null,
-      statusName: c.statusName ?? null,
-      statusColor: c.statusColor ?? null,
-      externalIds: c.externalIds || [],
-      workspaceId: c.workspaceId,
-      createdAt: c.createdAt,
-      updatedAt: c.updatedAt
-    }));
+      name_contains: ctx.input.name
+    };
+    let workspaceId = await client.workspaceId();
+    let result = await client.listCompanies(params);
+    let companies = result.data.map((c: any) => companyFields(c, workspaceId));
 
     return {
-      output: {
-        companies,
-        hasMore: result.hasMore ?? false,
-        count: result.count ?? companies.length
-      },
-      message: `Found **${result.count ?? companies.length}** companies.${result.hasMore ? ' More results are available.' : ''}`
+      output: { companies, count: companies.length, ...pageResult(result) },
+      message: `Found **${companies.length}** companies.${result.page.has_more ? ' More results are available.' : ''}`
     };
   })
   .build();

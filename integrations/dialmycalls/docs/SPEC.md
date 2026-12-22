@@ -32,3 +32,7 @@ Voice broadcasts require caller and recording IDs; an alternate machine recordin
 ## Verification boundary
 
 The refresh uses documentation audit, compilation, formatting, and schema compatibility checks. Live provider operations, file download behavior, E2E suites, and tool-use evals were not exercised.
+
+## Events
+
+The Text Received trigger checks for new incoming texts every 15 minutes. No setup is needed. Texts that already exist when the trigger is enabled are not reported. All stored incoming texts are read on each check, up to 5,000.

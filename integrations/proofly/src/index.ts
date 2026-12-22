@@ -10,6 +10,8 @@ import {
   listCampaigns,
   toggleCampaign
 } from './tools';
+import { notificationDataCreated, notificationDataEvents } from './triggers/notification-data';
+
 export let provider = Slate.create({
   spec,
   tools: [
@@ -22,5 +24,6 @@ export let provider = Slate.create({
     getNotification,
     createConversion
   ],
-  triggers: []
+  triggerGroups: [notificationDataEvents],
+  triggers: [notificationDataCreated]
 });

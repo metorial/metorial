@@ -22,6 +22,13 @@ import {
   stopTunnel,
   updateJob
 } from './tools';
+import {
+  realJobResult,
+  resultEvents,
+  virtualJobResult,
+  visualBuildCompleted
+} from './triggers';
+
 export let provider = Slate.create({
   spec,
   tools: [
@@ -46,5 +53,6 @@ export let provider = Slate.create({
     getUserConcurrency,
     listStorageFiles
   ],
-  triggers: []
+  triggerGroups: [resultEvents],
+  triggers: [virtualJobResult, realJobResult, visualBuildCompleted]
 });

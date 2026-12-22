@@ -26,4 +26,12 @@ Downloads verify the file’s application ID and provide a downloadable file wit
 
 Requests are not automatically retried. After an ambiguous write failure, inspect the candidate, application or job in Greenhouse before submitting the change again.
 
+For the `interview_scheduled_or_updated` callback, use `get_current_context`
+to verify the intended recipient's organization, client and token subject.
+Finish callback setup before pasting the receive URL and matching secret
+into Greenhouse Dev Center. A user with
+**Manage and configure webhooks** must create and later remove the webhook.
+It reports the interview, job and application IDs, status, and schedule.
+See [Recruiting Webhooks](https://developers.greenhouse.io/webhooks.html#interview-scheduled-or-updated).
+
 Official documentation: [Authentication](https://harvestdocs.greenhouse.io/docs/authentication), [Partner OAuth](https://harvestdocs.greenhouse.io/docs/harvest-partner-oauth), [Pagination](https://harvestdocs.greenhouse.io/docs/pagination), [Write migration](https://harvestdocs.greenhouse.io/docs/write-endpoint-migration-guide), [V1/v2 retirement](https://support.greenhouse.io/hc/en-us/articles/5888163769883-Create-Harvest-API-credentials-for-an-integration).

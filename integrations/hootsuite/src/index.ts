@@ -12,6 +12,7 @@ import {
   shortenLinkTool,
   uploadMediaTool
 } from './tools';
+import { messageFailed, messageSent, publishing } from './triggers/publishing';
 export let provider = Slate.create({
   spec,
   tools: [
@@ -26,7 +27,8 @@ export let provider = Slate.create({
     shortenLinkTool,
     getFileUrl
   ],
-  triggers: [],
+  triggerGroups: [publishing],
+  triggers: [messageSent, messageFailed],
   health: {
     publicCheck: createPublicHealthCheck({
       probes: [

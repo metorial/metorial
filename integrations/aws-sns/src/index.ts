@@ -20,6 +20,8 @@ import {
   updateSubscription,
   updateTopic
 } from './tools';
+import { topicMessagePublished, topicNotifications } from './triggers/topic-notifications';
+
 export let provider = Slate.create({
   spec,
   tools: [
@@ -42,7 +44,8 @@ export let provider = Slate.create({
     checkSmsOptOut,
     listOriginationNumbers
   ],
-  triggers: [],
+  triggerGroups: [topicNotifications],
+  triggers: [topicMessagePublished],
   health: {
     publicCheck: createPublicHealthCheck({
       probes: [

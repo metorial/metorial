@@ -14,6 +14,8 @@ import {
   manageContactsTool,
   sendSmsTool
 } from './tools';
+import { callCompleted, callEvents } from './triggers/calls';
+import { smsEvents, smsReceived } from './triggers/sms';
 export let provider = Slate.create({
   spec,
   tools: [
@@ -30,5 +32,6 @@ export let provider = Slate.create({
     manageCampaignTool,
     manageContactsTool
   ],
-  triggers: []
+  triggerGroups: [smsEvents, callEvents],
+  triggers: [smsReceived, callCompleted]
 });

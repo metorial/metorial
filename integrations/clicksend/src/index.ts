@@ -21,6 +21,8 @@ import {
   sendVoiceTool,
   updateContactTool
 } from './tools';
+import { inboundSms, smsReceiptReceived, smsReceipts, smsReceived } from './triggers';
+
 export let provider = Slate.create({
   spec,
   tools: [
@@ -44,7 +46,8 @@ export let provider = Slate.create({
     getAccountTool,
     listDedicatedNumbersTool
   ],
-  triggers: [],
+  triggerGroups: [inboundSms, smsReceipts],
+  triggers: [smsReceived, smsReceiptReceived],
   health: {
     publicCheck: createPublicHealthCheck({
       probes: [

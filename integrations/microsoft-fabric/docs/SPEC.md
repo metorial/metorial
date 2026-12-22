@@ -98,6 +98,12 @@ Core and Data Factory:
 - OneLake Blob: `https://onelake.blob.fabric.microsoft.com`
 - OneLake Table: `https://onelake.table.fabric.microsoft.com`
 
+## Events
+
+Item Job Finished polls every 15 minutes for completed, failed, or cancelled job runs of one item, such as a pipeline or notebook. Select the workspace and item to watch when setting up the trigger. The first check emits nothing. Fabric retains only about 100 recently completed runs per item, so very frequent runs can be missed.
+
+Reference: https://learn.microsoft.com/en-us/rest/api/fabric/core/job-scheduler/list-item-job-instances
+
 ## Sources
 
 - Fabric REST API: `https://learn.microsoft.com/en-us/rest/api/fabric/articles/`

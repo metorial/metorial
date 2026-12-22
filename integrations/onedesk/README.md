@@ -8,6 +8,15 @@ Use `get_organization` to discover type labels, `search_projects` to find projec
 
 Detailed searches accept whole-number limits from 1 to 50 and non-negative offsets. Item searches automatically discover all available types when `itemTypes` is omitted.
 
+## Events
+
+Enable `work_item_created` or `project_created` with a OneDesk Public API key.
+Events are read from [OneDesk activities](https://onedesk.com/public-api/onedesk-public-api.json)
+every 15 minutes. A creation event includes the activity type, time, and
+external ID, such as `{"activityType":"created work item","creationDate":"2026-12-21T18:00:00Z","itemExternalId":"293496f4-0000-0000-0000-cb0e42b1db19"}`.
+The activity type and item ID identify repeats. Legacy connections and activity
+history before activation are not supported.
+
 ## License
 
 This integration is licensed under the [FSL-1.1](https://github.com/metorial/metorial-platform/blob/dev/LICENSE).

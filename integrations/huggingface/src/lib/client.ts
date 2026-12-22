@@ -264,6 +264,30 @@ export class HubClient {
     );
   }
 
+  async listWebhooks(): Promise<unknown> {
+    return await this.request('list webhooks', () =>
+      hubAxios.get('/api/settings/webhooks', { headers: this.headers() })
+    );
+  }
+
+  async createWebhook(input: {
+    url: string;
+    secret: string;
+    watched: { type: 'user'; name: string }[];
+    domains: ('repo' | 'discussion')[];
+  }): Promise<unknown> {
+    return await this.request('create webhook', () =>
+      hubAxios.post('/api/settings/webhooks', input, { headers: this.jsonHeaders() })
+    );
+  }
+
+  async deleteWebhook(id: string): Promise<void> {
+    if (!/^[0-9a-f]{24}$/.test(id)) throw huggingFaceServiceError('Invalid webhook ID.');
+    await this.requestVoid('delete webhook', () =>
+      hubAxios.delete(`/api/settings/webhooks/${id}`, { headers: this.headers() })
+    );
+  }
+
   // ---- Repository Management ----
 
   async createRepo(params: {

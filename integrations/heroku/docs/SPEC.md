@@ -1,6 +1,6 @@
 Now let me get the full list of webhook event entity types from the App Webhooks page:Now I have all the information I need. Let me compile the specification.
 
-# Slates Specification for Heroku
+# Heroku Integration Specification
 
 ## Overview
 
@@ -107,6 +107,24 @@ Create, list, update, and delete webhook subscriptions for apps. Inspect webhook
 ## Events
 
 Heroku supports app webhooks that send HTTP POST notifications when changes occur on your apps.
+
+### Integration triggers
+
+Enable the triggers with a Heroku API token or global-scope OAuth connection that can manage
+webhooks for the apps. One signed subscription per app receives `api:build` and `api:release`
+in Heroku's retry-enabled `sync` mode. Existing app webhooks are left in place.
+
+| Trigger | Event types | Key output fields |
+| --- | --- | --- |
+| `build_changed` | `build.create`, `build.update` | App and build IDs, status, timestamps, optional release and slug IDs |
+| `release_changed` | `release.create`, `release.update` | App and release IDs, status, version, timestamps, optional description, current flag and slug ID |
+
+Example build output:
+`{"appId":"7c9e1f74-ad2c-4daf-91e5-f07bb7cafe90","appName":null,"buildId":"d1315ea5-4885-4288-bc99-a470a005bbcc","action":"update","status":"succeeded","eventCreatedAt":"2017-08-23T18:51:37+00:00","updatedAt":"2017-08-23T18:51:58Z","releaseId":null,"slugId":null}`.
+The same Heroku event ID identifies retries; distinct updates to a release retain their
+individual event IDs. Heroku does not publish a signed attempt timestamp, so a delayed
+delivery uses the same event ID instead of being rejected by its event creation time.
+See [Heroku's webhook event examples](https://devcenter.heroku.com/articles/webhook-events).
 
 ### Subscribing to Webhooks
 

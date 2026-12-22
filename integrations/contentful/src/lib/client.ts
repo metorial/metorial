@@ -172,6 +172,32 @@ export class ContentfulClient {
     this.management();
     return this.page('/spaces', 'Space', params);
   }
+  async getSpace() {
+    this.management();
+    return this.entity('GET', this.spacePath(), 'Space', this.spaceId);
+  }
+  async getSpaceWebhooks(params: { skip: number; limit: number }) {
+    this.management();
+    return this.call('GET', this.spacePath('/webhook_definitions'), undefined, params);
+  }
+  async putSpaceWebhook(id: string, body: unknown) {
+    this.management();
+    return this.call(
+      'PUT',
+      this.spacePath(`/webhook_definitions/${this.segment(id)}`),
+      body,
+      undefined,
+      undefined,
+      [200, 201]
+    );
+  }
+  async getSpaceWebhook(id: string) {
+    this.management();
+    return this.call('GET', this.spacePath(`/webhook_definitions/${this.segment(id)}`));
+  }
+  async deleteSpaceWebhook(id: string) {
+    await this.removed(this.spacePath(`/webhook_definitions/${this.segment(id)}`));
+  }
   async getEntries(params: Record<string, unknown> = {}) {
     return this.page(this.envPath('/entries'), 'Entry', this.readParams(params));
   }

@@ -1,6 +1,6 @@
 # Sourcegraph
 
-Search indexed code and read repository files, repository metadata and the current user. Enterprise deployments with the matching GraphQL schema also support listing/getting/closing batch changes, listing/creating/deleting line-chart insights and listing/creating/deleting code monitors. There are 14 public tools; no repository administration, AI chat, batch execution or new triggers are provided.
+Search indexed code and read repository files, repository metadata and the current user. Enterprise deployments with the matching GraphQL schema also support listing/getting/closing batch changes, listing/creating/deleting line-chart insights and listing/creating/deleting code monitors. There are 14 public tools; no repository administration, AI chat, or batch execution is provided.
 
 Use a personal or service-account access token for the intended instance. Sudo authentication requires the native `site-admin:sudo` scope and reports the effective user through `get_current_user`. New connections save the instance URL with the credentials. Existing unbound stored connections retain their validated configured URL; reconnect to bind that URL to credentials. Editing configuration cannot redirect a newly bound connection. HTTPS self-hosted instances are supported; HTTP is restricted to localhost development. Credentials are never forwarded across redirects.
 
@@ -13,5 +13,10 @@ Lists use native cursors, with page sizes from 1 to 100. Repository reads expose
 Insight creation can schedule persistent historical searches. Omitted or empty repository scopes mean all visible repositories. Monitor creation can activate notifications immediately; actions omit code snippets and email uses NORMAL priority without a moderation header. A close receipt confirms the batch-change state, while requested code-host closures can still be processing. Deletion cannot reverse prior notifications, completed backfills or code-host effects. Uncertain write receipts require native inspection before retrying.
 
 The private suite remains active with controlled read fixtures and explicit pre-effect gates for mutations that need independently verifiable ownership and retained-effect prerequisites. This refresh was verified offline, with no authenticated provider acceptance or real resources inspected.
+
+Enable `batch_change_closed` (`batch_changes`) with a connection that can
+read Batch Changes on the instance. It reports the visible batch change's ID
+and close time on a 15-minute cadence without installing an instance-wide
+webhook. See the [event contract and polling limits](docs/SPEC.md#batch-change-closure-trigger).
 
 Official references: [API compatibility](https://sourcegraph.com/docs/api), [GraphQL/auth](https://sourcegraph.com/docs/api/graphql), [stream search](https://sourcegraph.com/docs/api/stream-api), [insight API](https://6.4.sourcegraph.com/api/graphql/managing-code-insights-with-api), [code monitors](https://sourcegraph.com/docs/code-monitoring).

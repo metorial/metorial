@@ -92,6 +92,14 @@ Start a real-time log tail for a Worker script. Returns a WebSocket URL that str
 
 Run an observability query against Workers telemetry data. Query logs, metrics, and analytics across all Workers in the account within a time range.
 
+## Events
+
+Enable **Worker Deployment Created** for a Worker by selecting its name from List Workers. The connection must have access to the configured account and permission to read Worker deployments (for example, Workers Scripts Read). The first check starts tracking without replaying history. Subsequent checks run every 15 minutes. Events use the account, Worker name, and deployment ID for deduplication.
+
+Example: `{"accountId":"023e105f4ecef8ad9ca31a8372d0c353","scriptName":"example","deploymentId":"497f6eca-6276-4993-bfeb-53cbbbba6f08","createdAt":"2019-08-24T14:15:22Z","source":"api","strategy":"percentage","versions":[{"versionId":"023e105f-2a42-4f8b-a1c1-73f6a2a30c0f","percentage":100}]}`
+
+Only deployments still visible in [Cloudflare deployment history](https://developers.cloudflare.com/api/resources/workers/subresources/scripts/subresources/deployments/methods/list/) can be reported. Version uploads without deployments are not events.
+
 ## License
 
 This integration is licensed under the [FSL-1.1](https://github.com/metorial/metorial-platform/blob/dev/LICENSE).

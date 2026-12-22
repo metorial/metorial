@@ -116,6 +116,33 @@ export class FalClient {
     this.publicAxios = createAxios({ timeout: 120_000 });
   }
 
+  async listRequestHistory(
+    source: 'model' | 'serverless',
+    options: { endpointId: string; start: string; end: string; cursor?: string }
+  ): Promise<unknown> {
+    return requestAxiosData(
+      'list request history',
+      () =>
+        this.platformAxios.get(
+          source === 'serverless'
+            ? '/serverless/requests/by-endpoint'
+            : '/models/requests/by-endpoint',
+          {
+            params: {
+              endpoint_id: options.endpointId,
+              start: options.start,
+              end: options.end,
+              cursor: options.cursor,
+              sort_by: 'ended_at',
+              limit: 100
+            },
+            timeout: 15_000
+          }
+        ),
+      apiError
+    );
+  }
+
   async runModel(
     modelId: string,
     input: Record<string, unknown>,

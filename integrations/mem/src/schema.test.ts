@@ -5,6 +5,8 @@ import { auth } from './auth';
 import { provider } from './index';
 import legacy from './legacy-schemas.json';
 
+const registeredTools = provider.actions.filter(action => action.type === 'tool');
+
 const object = (value: unknown) => z.record(z.string(), z.unknown()).parse(value);
 function compatible(previous: unknown, current: unknown, input: boolean) {
   const before = object(previous),
@@ -36,17 +38,16 @@ it.each(Object.entries(legacy))('preserves legacy %s contracts', (key, value) =>
     false
   );
 });
-it('retains eleven keys plus three approved native mutations without triggers', () => {
+it('retains eleven keys plus three approved native mutations', () => {
   expect(Object.keys(legacy)).toHaveLength(11);
-  expect(provider.actions).toHaveLength(14);
-  expect(new Set(provider.actions.map(tool => tool.key)).size).toBe(14);
+  expect(registeredTools).toHaveLength(14);
+  expect(new Set(registeredTools.map(tool => tool.key)).size).toBe(14);
   expect(
-    provider.actions
+    registeredTools
       .filter(tool => !(tool.key in legacy))
       .map(tool => tool.key)
       .sort()
   ).toEqual(['manage_collection_membership', 'update_collection', 'update_note']);
-  for (const tool of provider.actions) expect(`mem-${tool.key}`.length).toBeLessThan(60);
-  expect(provider.triggerGroups).toHaveLength(0);
+  for (const tool of registeredTools) expect(`mem-${tool.key}`.length).toBeLessThan(60);
   expect(auth.authStack.map(method => method.key)).toEqual(['api_key']);
 });

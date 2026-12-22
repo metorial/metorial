@@ -33,3 +33,7 @@ Payhere documents numeric plan `price` and `setup_fee`. Existing string output f
 ## Boundaries
 
 No direct charge or checkout-transaction tool is provided. Digital-download uploads, external-download plan configuration, and REST Hook registration are not exposed by these tools. Payment-link files are delivered by Payhere's checkout. Provider validation and authorization remain authoritative. This specification documents API contracts; no live transactions are required for a code audit.
+
+## Triggers
+
+Payment triggers (succeeded, failed) and subscription triggers (created, cancelled) use the webhook URL set in the Payhere merchant admin. Setup asks for the webhook shared secret and your company ID. Deliveries are verified with the shared secret.

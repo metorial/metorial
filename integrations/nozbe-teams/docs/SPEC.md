@@ -33,6 +33,27 @@ provider before pagination. Null-valued query filters are sent as the literal
 Comments support Markdown text and pinning. This integration does not currently
 expose file upload/download, task recurrence, or project access management tools.
 
+## Events
+
+Enable `task_activity` on a Nozbe API-token connection. Visibility follows
+the space or global token's access. `task_event_recorded` emits the provider's
+`TaskEvent` record without interpreting its `change` string as a specific
+operation. Example output:
+`{"eventId":"TaskEvent0000001","taskId":"TaskIdent0000001","authorId":"NozbeUser0000001","occurredAt":"2026-12-19T12:00:10.000Z","change":"task changed"}`.
+The provider event ID deduplicates retries.
+
+The [outgoing webhook guide](https://nozbe.help/integrations/webhooks/) describes
+project, task, and comment notifications but does not document request
+authentication, an authenticated identity, or a REST webhook lifecycle.
+Instead, `GET /task_events` is polled every 15 minutes using [documented time filters](https://files.nozbe.com/nt_api.pdf).
+Activation starts at the current time without backfill. Polls read through
+one minute before the current time; activity not yet visible after that lag
+can be missed. Full 100-record slices split without using offset pagination.
+Each poll makes at most eight requests; a full one-millisecond slice fails
+without advancing. The integration does not consume the server-side “since
+last call” `/poll/tasks/*` endpoints because they do not expose a caller-owned
+checkpoint.
+
 ## Official references
 
 - [REST API guide](https://nozbe.help/advancedfeatures/api/)

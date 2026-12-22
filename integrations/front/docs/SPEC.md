@@ -110,6 +110,23 @@ Application triggers let your app listen for events that occur outside of Front.
 
 ## Events
 
+### Supported Triggers
+
+With an OAuth grant or API token allowed to list company events (`events:*:read`),
+enable `conversation_assigned` (`assign`) or `message_received` (`inbound`).
+They poll [List events](https://dev.frontapp.com/reference/list-events) every
+15 minutes with no webhook registration or initial backfill.
+
+Example output: `{"companyId":"cmp_abc","eventId":"evt_55c8c149","conversationId":"cnv_55c8c149","teammateId":"tea_55c8c149","emittedAt":1453770984.123}`.
+The Front company and event ID identify events and retries. The feed is filtered
+by [emission time](https://dev.frontapp.com/reference/events), which may differ
+from the target's creation time. Imports may therefore appear after activation.
+The poll uses a two-minute settling delay and paginates at most ten pages at a
+time. It cannot recover events no longer exposed by Front or delayed beyond the
+settling window after their timestamp has been checkpointed.
+
+### Provider Webhooks
+
 Front supports webhooks for real-time event notifications. Front offers two methods for configuring webhooks: by adding a webhook feature to an app (application webhooks) or by setting up a webhook through rules (rule webhooks).
 
 - **Application webhooks** are configured as features on apps, do not require end-user setup, and have access to shared inbox events. They send the full event payload and require OAuth for published apps.

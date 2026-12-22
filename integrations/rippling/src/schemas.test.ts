@@ -2,6 +2,8 @@ import { describeMcpCompatibleToolSchemas } from '@slates/test';
 import { describe, expect, it } from 'vitest';
 import { provider } from './index';
 
+const registeredTools = provider.actions.filter(action => action.type === 'tool');
+
 const legacyKeys = [
   'list_employees',
   'get_employee',
@@ -26,7 +28,7 @@ const legacyKeys = [
 describeMcpCompatibleToolSchemas('Rippling input schemas', provider.actions);
 describe('Rippling preserved tool surface', () => {
   it('preserves the 19 legacy keys without expanding scope', () => {
-    expect(provider.actions.map(action => action.key).sort()).toEqual([...legacyKeys].sort());
+    expect(registeredTools.map(action => action.key).sort()).toEqual([...legacyKeys].sort());
     expect(provider.actions.every(action => `rippling-${action.key}`.length < 60)).toBe(true);
   });
   it('preserves legacy leave action values and adds opaque group concurrency', () => {

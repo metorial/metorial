@@ -1,4 +1,5 @@
 import { badRequestError, ServiceError } from '@lowerdeck/error';
+import { getUpstreamErrorStatus } from 'slates';
 
 type ErrorResponse = {
   status?: number;
@@ -89,7 +90,7 @@ export let twilioSendGridApiError = (error: unknown, operation = 'request') => {
     `Twilio SendGrid API ${operation} failed: ${statusLabelFor(response)}${extractSendGridMessage(error)}`
   );
   serviceError.data.reason = 'twilio_sendgrid_api_error';
-  serviceError.data.upstreamStatus = response?.status;
+  serviceError.data.upstreamStatus = getUpstreamErrorStatus(error);
   serviceError.data.upstreamCode = upstreamCodeFor(response);
 
   if (error instanceof Error) {

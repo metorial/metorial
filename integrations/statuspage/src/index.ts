@@ -18,8 +18,15 @@ import {
   updateIncident,
   updatePage
 } from './tools';
+import {
+  incidentUpdatePosted,
+  incidentUpdates
+} from './triggers/incident-updates-trigger-group';
+
 export let provider = Slate.create({
   spec,
+  triggerGroups: [incidentUpdates],
+  triggers: [incidentUpdatePosted],
   tools: [
     listPages,
     manageMetric,
@@ -38,7 +45,6 @@ export let provider = Slate.create({
     submitMetricData,
     managePostmortem
   ],
-  triggers: [],
   health: {
     publicCheck: createPublicHealthCheck({
       probes: [

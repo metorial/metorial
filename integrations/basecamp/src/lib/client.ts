@@ -1,4 +1,9 @@
-import { buildApiServiceError, createApiServiceError, createAuthenticatedAxios } from 'slates';
+import {
+  buildApiServiceError,
+  createApiServiceError,
+  createAuthenticatedAxios,
+  getResponseHeaderValue
+} from 'slates';
 
 export interface BasecampAuthorization {
   identity: {
@@ -68,6 +73,39 @@ export class Client {
     if (params?.page) query.page = String(params.page);
     let response = await this.axios.get('/projects.json', { params: query });
     return response.data;
+  }
+
+  async listTimeline(next?: string) {
+    let path = `/${this.accountId}/reports/progress.json`;
+    let url = new URL(path, 'https://3.basecampapi.com');
+    if (next !== undefined) {
+      try {
+        url = new URL(next, url);
+      } catch {
+        throw createApiServiceError('Basecamp returned an invalid timeline pagination link.');
+      }
+      if (
+        url.origin !== 'https://3.basecampapi.com' ||
+        url.pathname !== path ||
+        url.username ||
+        url.password ||
+        url.hash
+      ) {
+        throw createApiServiceError(
+          'Basecamp returned an unexpected timeline pagination link.'
+        );
+      }
+    }
+    let response = await this.axios.get<unknown>(url.href, {
+      allowAbsoluteUrls: true,
+      maxRedirects: 0
+    });
+    let links = getResponseHeaderValue(response.headers, 'link');
+    let nextLink = links?.match(/<([^<>]+)>\s*;\s*rel="?next"?(?:\s*[,;]|$)/i);
+    if (links && /rel\s*=\s*"?next\b/i.test(links) && !nextLink) {
+      throw createApiServiceError('Basecamp returned an invalid timeline pagination header.');
+    }
+    return { data: response.data, next: nextLink?.[1] };
   }
 
   async getProject(projectId: string): Promise<any> {

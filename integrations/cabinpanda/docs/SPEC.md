@@ -55,4 +55,37 @@ Headers:
 
 ## Events
 
-The provider does not appear to support native webhooks or event subscription mechanisms through its API. CabinPanda does support outbound webhook integrations (sending form data to external URLs upon submission), but this is configured through the platform's integration settings rather than through a dedicated webhook subscription API. Third-party platforms like Zapier offer a "New Submission" trigger for CabinPanda, but this is facilitated through those platforms rather than a native CabinPanda event system.
+Enable `submission_created` with a [CabinPanda API token](https://api.cabinpanda.com/docs/docs/1-authorization)
+that can read the form. Select the numeric ID returned by
+[form discovery](https://api.cabinpanda.com/docs/docs/3-get-forms)
+(`raw.id` in `list_forms`), not the form key used by other tools. This
+uses the authenticated [paginated submissions endpoint](https://api.cabinpanda.com/docs/docs/8-form-submissions).
+No webhook setup is required; CabinPanda's public API reference doesn't
+document how to verify outbound webhook requests.
+
+Polls run every 15 minutes with a one-minute publication delay. The first
+poll establishes an activation time; polls recheck up to 15 minutes before
+the last completed window without importing pre-activation submissions.
+The checkpoint is bound to the form. A replaced token continues from the same
+checkpoint.
+
+A poll reads at most 20 pages (50 rows requested per page), with a 15-second
+deadline and a 4 MiB limit per response. Larger histories resume across polls
+without moving the completed time until the scan finishes. New submissions do
+not restart the scan; a shrinking list or a changed page size does. Changes to
+the list during a scan can hide a submission. The
+checkpoint remembers up to 2,000 recent UIDs for deduplication; if more are
+replayed, an event may repeat with the same ID. Submissions deleted before
+reading or published after the overlap has passed may be missed.
+
+`submission.created` delivers only IDs and the creation time. The submission
+UID is the event ID. Example:
+
+```json
+{
+  "formId": 1,
+  "submissionId": 1,
+  "submissionUid": "5d30b245-164c-4988-bc2d-17d9802d9156",
+  "createdAt": "2019-10-14T12:03:11.000000Z"
+}
+```

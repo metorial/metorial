@@ -1,6 +1,6 @@
 # Lever API contracts
 
-The integration uses Lever’s authenticated Data API v1. Its public surface is seventeen tools: fourteen existing keys and three additions for exact resource reads, discovery and downloadable files. There are no event or webhook registrations.
+The integration uses Lever’s authenticated Data API v1. Its public surface is seventeen tools: fourteen existing keys and three additions for exact resource reads, discovery and downloadable files.
 
 ## Connection
 
@@ -37,6 +37,28 @@ Pages accept integer limits from 1 to 100 and opaque offsets. Date filters and i
 Replacement writes preserve documented writable fields and compare two exact reads before writing. Requisition compensation and custom-field objects preserve omitted nested keys; arrays supplied by the user replace the previous array. This is a best-effort readback guard rather than an atomic concurrency guarantee. Interview read-only interviewer fields are excluded from writes. Unrepresentable conference readback prevents an interview replacement.
 
 Preserved legacy inputs that the Data API cannot accept fail with guidance: posting salary ranges, panel timezone through the individual interview endpoint, moving an interview to another panel, or resetting an existing posting’s workplace type to unspecified. The legacy reminder value `frequent` maps to native `frequently`. New acting-user, parent-opportunity and requisition-code fields remain optional in the serialized schemas, with operation-specific validation at invocation.
+
+## Opportunity events
+
+Enable `opportunity_created` in the `opportunity_events` callback group using
+an API key with opportunity read access or the existing OAuth
+`opportunities:write:admin` grant. The
+[opportunity list](https://hire.lever.co/developer/documentation#list-all-opportunities)
+provides a creation window and page cursor. Example event output:
+
+```json
+{"opportunityId":"250d8f03-738a-4bba-a671-8a3d73477145","contactId":"7f23e772-f2cb-4ebb-b33f-54b872999992","createdAt":1407460071043,"environment":"production"}
+```
+
+The opportunity ID is the event and deduplication ID. Polling is every 15
+minutes with a two-minute indexing delay and no backfill at activation.
+Each closed creation window covers at most one day. After 20 pages of up to
+100 records, the poll saves the provider offset and resumes the same date
+bounds in the next run. Failed reads leave the saved offset unchanged.
+Continuation requires a valid provider offset; the last 40 are retained to
+detect repeats. Deleted, confidential, and late-indexed records may be missed. Lever's
+[webhook signature](https://hire.lever.co/developer/documentation#securing-webhooks)
+does not cover the event fields, so no webhook management grant is needed.
 
 ## Limits and verification
 

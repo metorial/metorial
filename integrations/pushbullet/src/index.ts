@@ -17,6 +17,7 @@ import {
   sendPush,
   sendSms
 } from './tools';
+import { pushEvents, pushReceived } from './triggers';
 export let provider = Slate.create({
   spec,
   tools: [
@@ -36,5 +37,6 @@ export let provider = Slate.create({
     sendClipboard,
     requestFileUpload
   ],
-  triggers: []
+  triggerGroups: [pushEvents],
+  triggers: [pushReceived]
 });

@@ -32,4 +32,6 @@ Biography updates modify only the documented writable `BioText` field in the aut
 
 ## Limitations
 
-No triggers are registered. The static documentation does not establish a webhook subscription contract. This refresh does not claim complete coverage of site settings, featured albums, watermark editing, comment writes, or private media downloading. No live account, OAuth consent, media upload/download, or deployed file-delivery verification was performed.
+**New Album Image** checks a selected album (by album key) every 15 minutes and reports photos and videos added to it, including items moved or collected into the album. The first check only records what is already there. Items added and removed between two checks are not reported, and albums with more than 10,000 items are not supported.
+
+The static documentation does not establish a webhook subscription contract. This refresh does not claim complete coverage of site settings, featured albums, watermark editing, comment writes, or private media downloading. No live account, OAuth consent, media upload/download, or deployed file-delivery verification was performed.

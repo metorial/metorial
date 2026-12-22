@@ -76,4 +76,8 @@ Configuration options:
 - **Conditions**: You can define which questions and specific answers should trigger the webhook. Select the question(s), the operator for the condition, and the value. Multiple AND conditions can be combined. Examples include filtering by low scores, specific feedback text, device type, browser, or URL.
 - **Active/Inactive toggle**: Webhooks can be paused without deleting them.
 - Two modes are available: manually sent and automatically sent webhooks, which can be used separately or together.
-- Webhook security can be increased by validating the signature of incoming webhook payloads.
+- The `feedback_received` event requires a signed JSON webhook. Enter the numeric report ID and finish setup before pasting the URL in Mopinion. Enable **Add encoded signature in header**, enter the generated secret, and preserve the original feedback fields. The connected API credentials must have access to that report.
+
+The event includes `feedbackId`, `reportId`, `surveyId`, the receipt timestamp, and the original feedback fields. For example, the score answer may be `{"key":"4.rating.a31db","label":"How many stars would you give us?","value":"3"}`. The report ID and feedback ID form the event ID, so repeated deliveries for one feedback item are deduplicated for 24 hours. Multipage submissions can fire about 90 seconds after the first response, before the respondent finishes. Add a 100% completion condition if complete submissions are required. No historical feedback is replayed.
+
+References: [setup](https://mopinion.atlassian.net/wiki/spaces/KB/pages/272400400/How+do+I+create+an+outgoing+webhook), [signing](https://mopinion.atlassian.net/wiki/spaces/KB/pages/2502230017/Increase+webhook+security+by+validating+the+signature), and [payload example](https://mopinion.atlassian.net/wiki/spaces/KB/pages/819396651/Example+output+of+the+webhooks).

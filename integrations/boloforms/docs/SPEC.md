@@ -83,32 +83,23 @@ BoloSign provides embed documentation allowing you to embed signing workflows di
 
 ## Events
 
-BoloForms supports webhooks for real-time event notifications. Webhooks are configured in the BoloForms dashboard by providing a webhook URL, selecting an event type, and choosing specific documents to track. Webhook payloads are sent as HTTP POST requests in JSON format. Webhook authenticity can be verified using HMAC SHA-256 signatures via the `x-signature` and `x-timestamp` headers.
+Enable `form_response_submitted` in the `form_responses` group and supply the
+selected `formId`. The existing API key must be able to read that form's
+[response list](https://bolosign-developer-docs.readme.io/reference/getformresponses).
+For example:
 
-### Form Response
+```json
+{"formId":"form_550e8400e29b41d4a7164466","responseId":"64f0a1b2c3d4e5f678901234","submittedAt":"2026-08-01T10:15:30.000Z","answers":{"Full Name":"Jane Doe"}}
+```
 
-Triggered when a user completes and submits a form. The payload includes form fields, responses, respondent email, and a URL to the finished PDF.
+Events use `<formId>:<responseId>` for identity and deduplication. Best-effort
+polling runs every 15 minutes, including the previous hour on the first scan.
+It reads up to five 100-response pages. The API does not document stable
+ordering, a snapshot cursor, or a time filter. Results outside those pages
+or the lookback may be missed; there is no historical backfill or checkpoint.
 
-### Signature Completed (PDF)
-
-Triggered when all signers have completed signing a PDF document. The payload includes document details, signer statuses, and a link to the finished signed PDF.
-
-### Individual Document Viewed
-
-Triggered when an individual signer views a signature PDF document. Includes information about which signer viewed the document and when.
-
-### Individual Document Signed
-
-Triggered when an individual signer completes their signature on a PDF document (before all signers have completed). Includes signer details and signing order information.
-
-### Template Response Completed
-
-Triggered when all responses/signatures are collected for a template-based document. Includes document name, signers with role titles, and a finished PDF URL.
-
-### Individual Template Viewed
-
-Triggered when an individual signer views a template-based document. Includes the viewer's role title and viewing timestamp.
-
-### Individual Template Signed
-
-Triggered when an individual signer completes their signature on a template-based document. Includes signer role title and signing order details.
+[BoloSign webhooks](https://bolosign-developer-docs.readme.io/reference/bolosign-webhooks-api-documentation-2)
+are dashboard-managed and use `x-bolosign-signature` and
+`x-bolosign-timestamp`. Their documented payloads do not identify the
+workspace or API-key owner for routing. The integration does not subscribe
+to native signing, viewing, or template webhooks.

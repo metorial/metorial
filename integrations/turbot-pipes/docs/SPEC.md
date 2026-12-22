@@ -18,3 +18,7 @@ Provider references:
 - [OpenAPI definition](https://pipes.turbot.com/api/latest/docs/openapi.json)
 - [Query API](https://turbot.com/pipes/docs/develop/query-api)
 - [Query filters](https://turbot.com/pipes/docs/reference/query-filter)
+
+## Events
+
+Pipeline Run Finished (`pipeline_run_finished`) polls every 15 minutes for completed and failed pipeline runs in every workspace the token can access. Canceled and terminated runs are not reported.

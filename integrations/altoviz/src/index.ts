@@ -38,6 +38,12 @@ import {
   updateSaleInvoice,
   updateSaleQuote
 } from './tools';
+import {
+  customerChanged,
+  quoteChanged,
+  recordEvents,
+  salesDocumentChanged
+} from './triggers/events';
 
 export let provider = Slate.create({
   spec,
@@ -78,5 +84,6 @@ export let provider = Slate.create({
     manageReceipt,
     getSettings
   ],
-  triggers: []
+  triggerGroups: [recordEvents],
+  triggers: [salesDocumentChanged, quoteChanged, customerChanged]
 });

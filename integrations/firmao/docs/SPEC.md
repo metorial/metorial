@@ -27,6 +27,14 @@ The `create_transaction` flag `createCustomerIfNeeded` maps to Firmao's `createN
 
 Suggested document numbers must still be unique at creation time. The next-number tool preserves the provider response because the official reference does not specify its response envelope.
 
+## Events
+
+Enable **Customer and Task Changes** with Firmao API access to both record types. `customer_created`, `customer_updated`, `task_created`, and `task_updated` query separate `creationDate` and `lastUpdateDate` windows in the [Firmao API](https://firmao.pl/wp-content/uploads/2026/05/API-Documentation_EN.pdf), section 4, every 15 minutes. The first check starts tracking without replaying older records.
+
+Outputs include `organizationId`, `resource`, `recordId`, `change`, ISO timestamps `createdAt` and `updatedAt`, and `name` when supplied. For example, an update can return `resource: "tasks"`, `recordId: 50001`, and `change: "updated"`. The event ID uses the organization, resource, ID, change type, and corresponding timestamp to suppress duplicates.
+
+Only the latest visible version is observed, so interim edits, same-second edits, and deletions are not reported. Each window reads at most one hour of backlog plus a 15-minute overlap. Each poll requests at most 20 pages across the four scans and resumes unfinished work at the last record ID without advancing the time window. Firmao API limits vary by license.
+
 ## Reference
 
 - [English API documentation](https://firmao.io/API-Documentation_EN.pdf)

@@ -37,6 +37,7 @@ import {
   updateTeamMember,
   updateVehicle
 } from './tools';
+import { activityFeed, activityRecorded } from './triggers/activities';
 export let provider = Slate.create({
   spec,
   tools: [
@@ -76,5 +77,6 @@ export let provider = Slate.create({
     getTrackingHistory,
     setGpsPosition
   ],
-  triggers: []
+  triggerGroups: [activityFeed],
+  triggers: [activityRecorded]
 });

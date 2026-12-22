@@ -17,6 +17,8 @@ import {
   manageProjectTool,
   manageSearchIndexesTool
 } from './tools';
+import { clusterActivity, clusterLifecycleRecorded } from './triggers/cluster-activity';
+
 export let provider = Slate.create({
   spec,
   tools: [
@@ -36,5 +38,6 @@ export let provider = Slate.create({
     listEventsTool,
     getBillingTool
   ],
-  triggers: []
+  triggerGroups: [clusterActivity],
+  triggers: [clusterLifecycleRecorded]
 });

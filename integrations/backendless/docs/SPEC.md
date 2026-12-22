@@ -112,3 +112,33 @@ For every API call, Backendless generates "before" and "after" events. The befor
 - Supports both synchronous (blocking) and asynchronous execution.
 
 Backendless does not provide traditional outbound webhook functionality (HTTP callbacks to external URLs) as a built-in feature.
+
+### Object Created notifications
+
+Enable `object_created` for one table by selecting its name from the Data
+console. The name can contain letters, numbers, and underscores. Use the
+regional connection with the matching application ID and REST API key, leave
+the subdomain unset, and grant the connection read access to that table.
+The [REST date query](https://backendless.com/docs/rest/data_search_with_dates.html)
+uses [property projection](https://backendless.com/docs/rest/data_general_api.html)
+and [paging](https://backendless.com/docs/rest/data_data_paging.html). This
+doesn't require deploying Cloud Code or opening an SDK listener.
+
+Polls run every 15 minutes, with a one-minute publication delay. The first
+poll establishes the start time without backfill. Each poll reads up to 500
+objects and resumes from its last timestamp if more remain. Records removed
+before a poll or made visible after their time window closes cannot be
+observed. Deletions among objects sharing a creation millisecond can shift
+their paging offset. Updates and deletions do not emit notifications.
+[Custom `STRING_ID` values](https://backendless.com/docs/rest/mgmt_import.html)
+are preserved exactly and are never interpolated into the query.
+
+The `object.created` event ID combines the table and object ID. Example:
+
+```json
+{
+  "tableName": "Country",
+  "objectId": "1359E34B-D4B3-C161-FFD5-928956F78500",
+  "createdAt": "2020-01-24T05:38:16.648Z"
+}
+```

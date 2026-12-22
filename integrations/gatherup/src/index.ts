@@ -26,6 +26,12 @@ import {
   updateBusiness,
   updateCustomer
 } from './tools';
+import {
+  feedbackEvents,
+  feedbackReceived,
+  onlineReviewReceived,
+  reviewEvents
+} from './triggers/review-events';
 export let provider = Slate.create({
   spec,
   tools: [
@@ -54,5 +60,6 @@ export let provider = Slate.create({
     getFeedbackResponses,
     listAgencyClients
   ],
-  triggers: []
+  triggerGroups: [feedbackEvents, reviewEvents],
+  triggers: [feedbackReceived, onlineReviewReceived]
 });

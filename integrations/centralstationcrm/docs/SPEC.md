@@ -65,18 +65,18 @@ The API offers a stats function that provides counts and sums for various object
 
 ## Events
 
-CentralStationCRM supports webhooks for monitoring changes in the CRM.
+Enable `person_created` or `person_updated` in the `people` group using the
+account subdomain and a key that can list people. No provider webhook setup is
+necessary. The provider documents [hook management](https://help.centralstationcrm.com/en/article/481/monitor-events-by-using-webhooks)
+but not delivery authentication. Events use the [People API’s date filters and
+pagination](https://api.centralstationcrm.net/api-docs/v1/swagger.json) instead.
 
-To create webhooks, click on the cogwheel at the top right of the CRM and then on "Account settings", then select "Manage webhooks" in the "Users & access rights" section. Webhooks can also be managed via the API.
-
-### CRM Object Events
-
-Webhooks can be configured to fire when CRM objects are created, updated, or deleted. Based on the available object types in the API, events can be monitored for resources such as people, companies, deals, tasks, notes, and projects.
-
-- **Configuration**: Each webhook is configured with a target URL, the object type, and the event action (create, update, delete).
-- Every non-GET API request allows submitting an optional `reference_for_webhooks` param. When the request triggers any webhook, the same param is returned in the webhook body. This makes workflows in n8n, Zapier, or other tools easier and allows ending infinite loops.
-
-**Considerations:**
-
-- Webhooks can only send data from CentralStationCRM to external applications, not vice versa.
-- Webhooks for official CentralStationCRM integrations are managed separately and can only be removed by terminating the respective integration.
+The source checks at 15-minute intervals and observes records from activation,
+without replaying historical data. It requires saved checkpoints. It reports
+record snapshots, not deletions or every intermediate edit. Full first pages
+are divided into disjoint person-ID ranges so edits cannot shift other records
+past a page offset. Each run uses at most twelve API requests of up to 250
+records each and resumes an unfinished window in the next run. Failed reads do
+not advance the checkpoint. A person ID, change type, and timestamp identify
+each event. Sample output: `{"personId":42,"firstName":"Emil",
+"lastName":"Sommer","occurredAt":"2026-03-01T10:05:00Z"}`.

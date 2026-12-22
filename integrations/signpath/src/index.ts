@@ -15,6 +15,10 @@ import {
   resubmitSigningRequest,
   submitSigningRequest
 } from './tools';
+import {
+  signingRequests,
+  signingRequestTriggers
+} from './triggers/signing-request-trigger-group';
 export let provider = Slate.create({
   spec,
   tools: [
@@ -32,5 +36,6 @@ export let provider = Slate.create({
     getSigningPolicies,
     getAuditLog
   ],
-  triggers: []
+  triggerGroups: [signingRequests],
+  triggers: signingRequestTriggers
 });

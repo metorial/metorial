@@ -20,7 +20,13 @@ The original Manage Unsubscribes key and its schemas remain available and deprec
 
 ## Boundaries
 
-This integration does not administer inbox messaging, CRM connections, email accounts, warmup, companies, tasks, signal agents, schedules or sequence editing. It does not install webhook subscriptions. No file-export endpoint is exposed. The provider limits API keys to 20 requests per two seconds; respect Retry-After when rate-limited. Writes are never retried automatically, and authenticated redirects are rejected.
+This integration does not administer inbox messaging, CRM connections, email accounts, warmup, companies, tasks, signal agents, schedules or sequence editing. No file-export endpoint is exposed. The provider limits API keys to 20 requests per two seconds; respect Retry-After when rate-limited. Writes are never retried automatically, and authenticated redirects are rejected.
+
+## Team events
+
+The connected API key must have **Edit integrations**. Enabling events creates a team-wide [webhook](https://developer.lemlist.com/api-reference/endpoints/webhooks/add-webhook), accepting `emailsSent`, `emailsReplied`, `emailsBounced`, `leadAdded`, `leadLaunched` and `leadEnded`. Other deliveries are ignored. Example lead output: `{"eventId":"lwe_A1B2C3D4E5F6G7H8I9","type":"leadEnded","teamId":"tea_A1B2C3D4E5F6G7H8I9","leadId":"lea_A1B2C3D4E5F6G7H8I9","campaignId":"cam_A1B2C3D4E5F6G7H8I9","createdAt":"2026-11-23T09:00:00.000Z"}`. Redeliveries reuse the activity/event ID. Off-campaign and third-party email replies can lack campaign and lead IDs.
+
+Registrations are isolated by connection, so a key without **Edit integrations** cannot use a privileged connection’s webhook. Lemlist permits one registration per target URL and 200 per team, including disabled hooks. If the create response is lost, rollback checks the team’s webhook list for the exact URL created for that attempt and the requested team-wide scope; the signing secret cannot be read back. A missing destination may disable the hook. Lead events can arrive minutes or hours late, in best-effort order, and may be dropped if the provider state changes before delivery.
 
 ## Official references
 

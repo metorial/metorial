@@ -6,6 +6,12 @@ Daily capture requires an existing exact MM-DD-YYYY page UID; missing pages fail
 
 Supports Roam markup syntax including page references, tags, block references, and TODO markers.
 
+## Graph page events
+
+Use the graph name and a graph-owner-issued read-only or read+edit Backend API token for an unencrypted hosted graph. Enable **Page Created** or **Page Edited** to check current page timestamps every 15 minutes after activation. Page edits include the latest observed edit to content on the page, not every edit or a record of deleted pages. See the [Roam developer documentation](https://roamresearch.com/#/app/developer-documentation/page/tIaOPdXCj).
+
+Enable these triggers only on deployments that save polling checkpoints between runs.
+
 ## License
 
 This integration is licensed under the [FSL-1.1](https://github.com/metorial/metorial-platform/blob/dev/LICENSE).

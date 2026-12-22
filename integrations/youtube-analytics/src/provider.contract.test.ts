@@ -4,7 +4,7 @@ import { provider } from './index';
 import { youtubeAnalyticsActionScopes } from './scopes';
 
 describe('youtube-analytics provider contract', () => {
-  it('exposes the expected provider, tool, trigger, and auth surface', async () => {
+  it('exposes the expected provider, tool, and auth surface', async () => {
     let client = createLocalSlateTestClient({ slate: provider });
     let contract = await expectSlateContract({
       client,
@@ -21,7 +21,6 @@ describe('youtube-analytics provider contract', () => {
         'list_report_types',
         'download_bulk_report'
       ],
-      triggerIds: [],
       authMethodIds: ['google_oauth'],
       tools: [
         { id: 'query_analytics', readOnly: true, destructive: false },
@@ -31,8 +30,7 @@ describe('youtube-analytics provider contract', () => {
         { id: 'list_bulk_reports', readOnly: true, destructive: false },
         { id: 'list_report_types', readOnly: true, destructive: false },
         { id: 'download_bulk_report', readOnly: true, destructive: false }
-      ],
-      triggers: []
+      ]
     });
 
     expect(contract.actions).toHaveLength(7);

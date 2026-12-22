@@ -89,4 +89,5 @@ export let amazonSearch = SlateTool.create(spec, {
       output: { results: result },
       message: `Amazon search completed for **"${ctx.input.query}"**.`
     };
-  });
+  })
+  .build();

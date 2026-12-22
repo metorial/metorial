@@ -20,6 +20,11 @@ import {
   searchRecords,
   updateRecords
 } from './tools';
+import {
+  contactChanged,
+  recordChanges,
+  salesOrderChanged
+} from './triggers/record-changes-trigger-group';
 export let provider = Slate.create({
   spec,
   tools: [
@@ -42,5 +47,6 @@ export let provider = Slate.create({
     completeActivity,
     executeMethod
   ],
-  triggers: []
+  triggerGroups: [recordChanges],
+  triggers: [contactChanged, salesOrderChanged]
 });

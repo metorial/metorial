@@ -6,6 +6,8 @@ import { config } from './config';
 import { provider } from './index';
 import baseline from './legacy-schemas.json';
 
+const registeredTools = provider.actions.filter(action => action.type === 'tool');
+
 describeMcpCompatibleToolSchemas('Close tool schemas', provider.actions);
 type Schema = Record<string, unknown>;
 const object = (value: unknown): Schema =>
@@ -67,12 +69,11 @@ describe('Established Close contracts', () => {
     expect(z.toJSONSchema(auth.outputSchema).required).toEqual(['token', 'authType']);
     expect(z.toJSONSchema(config.configSchema).required ?? []).toEqual([]);
   });
-  it('registers only three approved additions, valid production IDs and no triggers', () => {
-    expect(provider.actions).toHaveLength(20);
-    expect(provider.actions.map(tool => tool.key)).toEqual(
+  it('registers only three approved additions, valid production IDs', () => {
+    expect(registeredTools).toHaveLength(20);
+    expect(registeredTools.map(tool => tool.key)).toEqual(
       expect.arrayContaining(['get_current_user', 'get_tasks', 'delete_task'])
     );
-    for (const tool of provider.actions) expect(`close-${tool.key}`.length).toBeLessThan(60);
-    expect(provider.triggerGroups).toHaveLength(0);
+    for (const tool of registeredTools) expect(`close-${tool.key}`.length).toBeLessThan(60);
   });
 });

@@ -246,6 +246,7 @@ export class Client {
     let response = await this.request('execute COQL', () =>
       this.http.post('/coql', { select_query: query.selectQuery })
     );
+    if (response.status === 204) return { data: [], info: { count: 0, more_records: false } };
     return response.data;
   }
 

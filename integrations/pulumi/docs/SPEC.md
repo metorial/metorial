@@ -36,6 +36,12 @@ Token lists return metadata only, including credential kind when available; Pulu
 
 The client rejects unsafe origins and relative resource-path segments, validates responses, preserves upstream error status and validated retry hints, enforces a 30-second timeout and does not follow redirects. Error parents contain safe status metadata rather than raw HTTP request/response objects. Stack update history accepts the documented nonnegative page/pageSize values; page 0 retrieves all history.
 
+## Stack events
+
+Enabling `stack_events` creates one signed raw JSON webhook per eligible organization using the existing access token. The token must have `organization_webhook:read`, `organization_webhook:create` and `organization_webhook:delete` access ([RBAC](https://www.pulumi.com/docs/administration/reference/rbac-scopes/org-settings/#organization-webhooks)). Discovery checks up to 50 memberships in a scan. Disabling the last subscriber removes the webhook. Stack-specific, preview, deployment, drift and policy notifications are not subscribed; Terraform state pushes may arrive as imports under Pulumi's update filters.
+
+Event keys are `stack_created`, `stack_deleted`, `stack_update_succeeded` and `stack_update_failed`. For example, an update event returns `organization: "crazy-adventures"`, `projectName: "website"`, `stackName: "website-prod"` and the original `payload` with its update result and resource changes. Update events require the signed `updateUrl` and use its update resource, stack identity, and outcome to derive the event and deduplication ID. Creation and deletion have no signed occurrence ID; they use `Pulumi-Webhook-ID`, which is not covered by the body signature. A replay with a different header cannot be distinguished from a separate identical creation or deletion. Manual redelivery is available from the Pulumi console. See the [event and delivery reference](https://www.pulumi.com/docs/deployments/concepts/webhooks/).
+
 ## Official references
 
 - [REST API and authentication](https://www.pulumi.com/docs/reference/cloud-rest-api/)

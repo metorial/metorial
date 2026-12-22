@@ -480,6 +480,14 @@ export class Client {
     );
   }
 
+  async getCryptocurrencyListingsNew(limit: number) {
+    return this.get<unknown[]>(
+      '/v1/cryptocurrency/listings/new',
+      { limit, sortDir: 'desc' },
+      'array'
+    );
+  }
+
   // Cryptocurrency Quotes Latest
   async getCryptocurrencyQuotesLatest(params: {
     id?: string;

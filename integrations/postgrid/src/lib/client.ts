@@ -5,12 +5,12 @@ let PRINT_MAIL_BASE_URL = 'https://api.postgrid.com/print-mail/v1';
 export class PrintMailClient {
   private axios;
 
-  constructor(token: string) {
+  constructor(token: string, timeout = 30_000) {
     if (!token.trim()) throw createApiServiceError('A PostGrid API key is required.');
     this.axios = createAuthenticatedAxios({
       baseURL: PRINT_MAIL_BASE_URL,
       authHeader: { name: 'x-api-key', value: token },
-      timeout: 30_000,
+      timeout,
       errorAdapter: error =>
         buildApiServiceError(error, {
           providerLabel: 'PostGrid',
@@ -308,6 +308,7 @@ export class PrintMailClient {
     description?: string;
     enabledEvents: string[];
     payloadFormat?: string;
+    secret?: string;
     metadata?: Record<string, any>;
   }) {
     let res = await this.axios.post('/webhooks', data);
@@ -319,7 +320,7 @@ export class PrintMailClient {
     return res.data;
   }
 
-  async listWebhooks(params?: { skip?: number; limit?: number }) {
+  async listWebhooks(params?: { skip?: number; limit?: number; search?: string }) {
     let res = await this.axios.get('/webhooks', { params });
     return res.data;
   }

@@ -27,6 +27,8 @@ import {
   transferAssetTool,
   updateTemplateTool
 } from './tools';
+import { sourceEvents, sourceFinished } from './triggers/source-events';
+
 export let provider = Slate.create({
   spec,
   tools: [
@@ -103,5 +105,6 @@ export let provider = Slate.create({
       tools: [generateAssetTool, getGeneratedAssetTool]
     })
   ],
-  triggers: []
+  triggerGroups: [sourceEvents],
+  triggers: [sourceFinished]
 });

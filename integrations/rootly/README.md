@@ -8,6 +8,10 @@ List tools validate the provider's page metadata and related resources. On-call 
 
 Creating incidents, ingesting alerts and enabling heartbeats can trigger notifications or configured automation. Verify the target before performing changes. Open alerts cannot be acknowledged. Incident, action-item and heartbeat deletion is permanent. Resolving an alert does not resolve its associated incidents. Heartbeat details omit the ping bearer secret; retrieve that secret from Rootly when configuring a ping sender.
 
+## Events
+
+Enable **Incident Created**, **Incident Updated**, or **Incident Resolved** using an organization API key with permission to list, create, read, and delete [outgoing webhook endpoints](https://docs.rootly.com/configuration/webhooks). A webhook is installed automatically for the organization. Private incidents are excluded. See the [event specification](docs/SPEC.md#events) for output and retry limits.
+
 ## License
 
 This integration is licensed under the [FSL-1.1](https://github.com/metorial/metorial-platform/blob/dev/LICENSE).

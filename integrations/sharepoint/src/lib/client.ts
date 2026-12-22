@@ -253,6 +253,28 @@ let resolveGraphNextLink = (rawUrl: string) => {
   return url.pathname.slice(GRAPH_BASE_PATH.length) + url.search;
 };
 
+let followGraphCollection = (link: string, collection: string) => {
+  let relative = resolveGraphNextLink(link);
+  let path: string;
+  try {
+    path = decodeURIComponent(relative.split('?')[0] ?? '');
+  } catch {
+    path = '';
+  }
+  if (path.toLowerCase() !== collection.toLowerCase()) {
+    throw createApiServiceError(
+      'The continuation does not belong to the selected SharePoint resource.',
+      {
+        reason: 'sharepoint_continuation_scope_mismatch'
+      }
+    );
+  }
+  return relative;
+};
+
+export let validateListDeltaLink = (link: string, siteId: string, listId: string) =>
+  followGraphCollection(link, `/sites/${siteId}/lists/${listId}/items/delta`);
+
 let hasControlChars = (value: string): boolean => {
   for (let i = 0; i < value.length; i++) {
     let code = value.charCodeAt(i);
@@ -372,10 +394,10 @@ export class SharePointClient {
     return response.data as any;
   }
 
-  async searchSites(query: string) {
-    let response = await this.http.get('/sites', {
-      params: { search: query }
-    });
+  async searchSites(query: string, nextLink?: string) {
+    let response = nextLink
+      ? await this.http.get(followGraphCollection(nextLink, '/sites'))
+      : await this.http.get('/sites', { params: { search: query } });
     return response.data as any;
   }
 
@@ -588,8 +610,12 @@ export class SharePointClient {
 
   // ─── Lists ──────────────────────────────────────────────────────
 
-  async listLists(siteId: string) {
-    let response = await this.http.get(`/sites/${encodePathSegment(siteId, 'siteId')}/lists`);
+  async listLists(siteId: string, nextLink?: string) {
+    let response = await this.http.get(
+      nextLink
+        ? followGraphCollection(nextLink, `/sites/${siteId}/lists`)
+        : `/sites/${encodePathSegment(siteId, 'siteId')}/lists`
+    );
     return response.data as any;
   }
 
@@ -1094,11 +1120,27 @@ export class SharePointClient {
     return response.data as any;
   }
 
-  async getListItemsDelta(siteId: string, listId: string, deltaToken?: string) {
+  async getListItemsDelta(
+    siteId: string,
+    listId: string,
+    deltaToken?: string
+  ): Promise<unknown> {
     let url = deltaToken
-      ? resolveGraphNextLink(deltaToken)
+      ? validateListDeltaLink(deltaToken, siteId, listId)
       : `/sites/${encodePathSegment(siteId, 'siteId')}/lists/${encodePathSegment(listId, 'listId')}/items/delta`;
-    let response = await this.http.get(url);
-    return response.data as any;
+    let response = await this.http.get(
+      url,
+      deltaToken
+        ? undefined
+        : {
+            params: { token: 'latest', $top: 100, $expand: 'fields($select=Title)' }
+          }
+    );
+    return response.data;
+  }
+
+  async getCurrentUser(): Promise<unknown> {
+    let response = await this.http.get('/me', { params: { $select: 'id' } });
+    return response.data;
   }
 }

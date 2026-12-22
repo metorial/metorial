@@ -36,6 +36,7 @@ import {
   updateRepositoryImmutableTags,
   verifyRepositoryImmutableTags
 } from './tools';
+import { repositoryAudit, repositoryTagPushed } from './triggers';
 export let provider = Slate.create({
   spec,
   tools: [
@@ -74,7 +75,8 @@ export let provider = Slate.create({
     listAuditLogs,
     listAuditLogActions
   ],
-  triggers: [],
+  triggerGroups: [repositoryAudit],
+  triggers: [repositoryTagPushed],
   health: {
     publicCheck: createPublicHealthCheck({
       probes: [

@@ -65,7 +65,23 @@ Add and manage client subaccounts under a reseller account structure.
 
 ## Events
 
-At MSG91, you can add your webhook URL and receive real-time delivery reports for your SMS, WhatsApp, and RCS messages, as well as emails and voice calls. Event type filtering allows selecting the exact event types to monitor. Webhooks for all services (SMS, WhatsApp, RCS, Email, Voice) can be managed from a single interface.
+The integration exposes **SMS Delivery Reported** (`sms.delivery_reported`).
+Other event families described below are available in MSG91 but are not exposed
+by this integration. Use [SMS → Webhook (New)](https://msg91.com/help/webhook-new/how-to-receive-sms-delivery-reports-via-webhook-new)
+and select **On Report Received**. Enter the numeric `userId` from a delivery
+report for that account and a dedicated random 32-byte lowercase hex secret
+in the setup. Add the same secret to your MSG91 connection and as the
+`X-MSG91-Webhook-Secret` header on the provider webhook. Finish event setup
+before saving or testing the URL in MSG91. The setup supplies the exact URL
+and JSON field template; legacy webhook formats are not supported.
+
+Example output: `{"requestId":"686e0471d6fc0577de5d4462","recipient":"91774884090","status":"1","senderId":"txtapi","deliveryTime":"2025-07-09 11:29:46"}`.
+The request ID, recipient, and status form the event ID. The event also includes
+`failureReason` when supplied. Supported status codes are `1` (delivered), `2`
+(failed), `9` (NDNC), `16`/`25` (rejected), `17` (blocked number), and `20`
+(blocked country code). Pending SMS do not produce delivery reports. Bulk
+sends produce one report per recipient. MSG91 does not document a retry
+schedule or replay endpoint for this webhook.
 
 ### SMS Delivery Reports
 

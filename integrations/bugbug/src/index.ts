@@ -18,6 +18,7 @@ import {
   stopSuiteRun,
   stopTestRun
 } from './tools';
+import { runEvents, runTriggers } from './triggers';
 
 export let provider = Slate.create({
   spec,
@@ -39,5 +40,6 @@ export let provider = Slate.create({
     listProjects,
     downloadRunReport
   ],
-  triggers: []
+  triggerGroups: [runEvents],
+  triggers: runTriggers
 });

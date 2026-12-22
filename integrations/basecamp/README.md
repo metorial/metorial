@@ -4,6 +4,10 @@ Discover authorized Basecamp accounts and your profile, manage projects and to-d
 
 Call `list_accounts` first, then pass the chosen `accountId` to account-scoped tools. Connections with a previously saved account ID can continue using it when the tool input is omitted. Use `get_project` to discover enabled project tools and their IDs. Partial updates preserve omitted project, to-do list, to-do, and non-recurring schedule fields.
 
+## Events
+
+Enable `todo_created` or `todo_completed` and select a Basecamp account ID from `list_accounts`. These events poll the connected user's [account timeline](https://github.com/basecamp/bc3-api/blob/master/sections/timeline.md#get-timeline) every 15 minutes. Outputs include the account ID, project ID, occurrence time, timeline title, and an item link when available. They report only activity visible in the timeline after activation.
+
 ## Tools
 
 ### List Accounts

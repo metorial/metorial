@@ -1,13 +1,15 @@
 import { SlateTool } from 'slates';
 import { z } from 'zod';
-import { FingertipClient } from '../lib/client';
+import { rejectFingertipOperation } from '../lib/retirement';
 import { spec } from '../spec';
 
 export let listEventTypes = SlateTool.create(spec, {
   name: 'List Event Types',
   key: 'list_event_types',
-  description: `List event types (bookable services) for a site. Event types define the services available for scheduling, including duration, pricing, and attendance details.`,
-  tags: { readOnly: true }
+  description:
+    'DEPRECATED — Fingertip closed on May 1, 2026. This operation is unavailable; the tool is retained only for compatibility.',
+  instructions: ['Fingertip has closed. Do not use this tool for new workflows.'],
+  tags: { readOnly: true, deprecated: true }
 })
   .input(
     z.object({
@@ -50,42 +52,5 @@ export let listEventTypes = SlateTool.create(spec, {
       endCursor: z.string().optional()
     })
   )
-  .handleInvocation(async ctx => {
-    let client = new FingertipClient(ctx.auth.token);
-    let result = await client.listEventTypes({
-      siteId: ctx.input.siteId,
-      cursor: ctx.input.cursor,
-      pageSize: ctx.input.pageSize,
-      sortBy: ctx.input.sortBy,
-      sortDirection: ctx.input.sortDirection
-    });
-
-    let eventTypes = result.items.map(et => ({
-      eventTypeId: et.id,
-      name: et.name,
-      slug: et.slug,
-      description: et.description,
-      length: et.length,
-      priceInCents: et.priceInCents,
-      currency: et.currency,
-      attendanceType: et.attendanceType,
-      maxAttendees: et.maxAttendees,
-      requiresConfirmation: et.requiresConfirmation,
-      hidden: et.hidden,
-      color: et.color,
-      siteId: et.siteId,
-      createdAt: et.createdAt,
-      updatedAt: et.updatedAt
-    }));
-
-    return {
-      output: {
-        eventTypes,
-        total: result.total,
-        hasNextPage: result.pageInfo.hasNextPage,
-        endCursor: result.pageInfo.endCursor
-      },
-      message: `Found **${result.total}** event type(s). Returned ${eventTypes.length} on this page.`
-    };
-  })
+  .handleInvocation(async () => rejectFingertipOperation())
   .build();

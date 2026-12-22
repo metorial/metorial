@@ -1,4 +1,4 @@
-import { createAxios } from 'slates';
+import { createApiServiceError, createAxios } from 'slates';
 import { onePasswordApiError } from './errors';
 
 let EVENTS_API_BASE_URLS: Record<string, string> = {
@@ -129,15 +129,52 @@ export interface EventsCursorRequest {
 
 export class EventsClient {
   private http;
+  private readonly baseUrl: string;
 
-  constructor(config: { token: string; region: string }) {
-    let baseUrl = getEventsBaseUrl(config.region);
+  constructor(private readonly config: { token: string; region: string }) {
+    this.baseUrl = getEventsBaseUrl(config.region);
     this.http = createAxios({
-      baseURL: `${baseUrl}/api/v1`,
+      baseURL: `${this.baseUrl}/api/v1`,
       headers: {
         Authorization: `Bearer ${config.token}`,
         'Content-Type': 'application/json'
       }
+    });
+  }
+
+  async inspectAuditToken(): Promise<unknown> {
+    return this.auditRequest('/auth/introspect');
+  }
+
+  async pollAuditEvents(params: EventsCursorRequest): Promise<unknown> {
+    return this.auditRequest('/auditevents', this.buildRequestBody(params));
+  }
+
+  private async auditRequest(
+    path: '/auth/introspect' | '/auditevents',
+    body?: Record<string, unknown>
+  ) {
+    // Keep raw audit records and response headers out of HTTP traces.
+    const response = await fetch(`${this.baseUrl}/api/v2${path}`, {
+      method: body ? 'POST' : 'GET',
+      headers: {
+        Authorization: `Bearer ${this.config.token}`,
+        Accept: 'application/json',
+        ...(body ? { 'Content-Type': 'application/json' } : {})
+      },
+      body: body ? JSON.stringify(body) : undefined,
+      redirect: 'error',
+      signal: AbortSignal.timeout(6000)
+    }).catch(() => {
+      throw createApiServiceError('1Password audit request failed.');
+    });
+    if (!response.ok)
+      throw createApiServiceError(
+        `1Password audit request failed (HTTP ${response.status}).`,
+        { upstreamStatus: response.status }
+      );
+    return response.json().catch(() => {
+      throw createApiServiceError('1Password returned invalid audit JSON.');
     });
   }
 

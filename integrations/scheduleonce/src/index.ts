@@ -12,6 +12,8 @@ import {
   listUsers,
   whoAmI
 } from './tools';
+import { bookingTriggers } from './triggers/bookings';
+import { bookings } from './triggers/bookings-trigger-group';
 export let provider = Slate.create({
   spec,
   tools: [
@@ -26,5 +28,6 @@ export let provider = Slate.create({
     cancelBooking,
     getAvailableTimeSlots
   ],
-  triggers: []
+  triggerGroups: [bookings],
+  triggers: bookingTriggers
 });

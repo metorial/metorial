@@ -100,6 +100,11 @@ export class Client {
     return response.data;
   }
 
+  async listTaskEvents(params: ListParams): Promise<unknown> {
+    let response = await this.http.get('/task_events', { params });
+    return response.data;
+  }
+
   // ── Comments ──
 
   async listComments(params?: ListParams) {

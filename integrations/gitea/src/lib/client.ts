@@ -2,6 +2,7 @@ import {
   buildApiServiceError,
   createApiServiceError,
   createAuthenticatedAxios,
+  getResponseHeaderValue,
   isApiErrorRecord,
   pickDefined
 } from 'slates';
@@ -106,6 +107,59 @@ export class GiteaClient {
       `/repos/${encodeURIComponent(owner)}/${encodeURIComponent(repo)}`
     );
     return response.data as GiteaRepository;
+  }
+
+  private async webhookPage(path: string, page: number, limit: number) {
+    const response = await this.axios.get<unknown>(path, { params: { page, limit } });
+    const link = getResponseHeaderValue(response.headers, 'link');
+    return {
+      data: response.data,
+      hasNext: link?.split(',').some(entry => /;\s*rel="?next"?/.test(entry)) ?? false
+    };
+  }
+
+  listWebhookRepositories(page: number, organization?: string) {
+    if (
+      organization !== undefined &&
+      (!organization ||
+        organization === '.' ||
+        organization === '..' ||
+        /[/\\]/.test(organization))
+    )
+      throw createApiServiceError('Invalid Gitea organization path.');
+    const path =
+      organization === undefined
+        ? '/user/repos'
+        : `/orgs/${encodeURIComponent(organization)}/repos`;
+    return this.webhookPage(path, page, 50);
+  }
+
+  listWebhookOrganizations(page: number) {
+    return this.webhookPage('/user/orgs', page, 50);
+  }
+
+  async getWebhookRepository(id: number) {
+    return (await this.axios.get<unknown>(`/repositories/${encodeURIComponent(id)}`)).data;
+  }
+
+  private webhookPath(owner: string, repo: string) {
+    if (
+      [owner, repo].some(part => !part || part === '.' || part === '..' || /[/\\]/.test(part))
+    )
+      throw createApiServiceError('Invalid Gitea repository path.');
+    return `/repos/${encodeURIComponent(owner)}/${encodeURIComponent(repo)}/hooks`;
+  }
+
+  listRepositoryHooks(owner: string, repo: string, page: number) {
+    return this.webhookPage(this.webhookPath(owner, repo), page, 50);
+  }
+
+  async createRepositoryHook(owner: string, repo: string, body: unknown) {
+    return (await this.axios.post<unknown>(this.webhookPath(owner, repo), body)).data;
+  }
+
+  async deleteRepositoryHook(owner: string, repo: string, id: number) {
+    await this.axios.delete(`${this.webhookPath(owner, repo)}/${encodeURIComponent(id)}`);
   }
 
   async createRepo(opts: {

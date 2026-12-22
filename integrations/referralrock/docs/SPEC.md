@@ -52,6 +52,8 @@ Generate unique share links, portal access URLs, and share widget URLs for membe
 
 ## Events
 
+**Member Added**, **Referral Added**, **Referral Status Changed**, and **Reward Issued** use webhooks that you add in Referral Rock under Settings > Integrations > Manage your Webhooks, one per event. Setup asks for the public API key of the connection and each webhook's Signature Key.
+
 Referral Rock supports webhooks that can be subscribed to via the API. You provide a target URL and an event name, and Referral Rock will POST event data to that URL when the event occurs. Webhook payloads are signed with an HMAC-SHA512 signature in the `RR-Signature` header for verification.
 
 ### Program Events

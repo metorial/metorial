@@ -1,4 +1,4 @@
-# Slates Specification for Instagram
+# Instagram Integration Specification
 
 ## Overview
 
@@ -89,24 +89,22 @@ The Instagram Ads API, being a part of Meta's marketing API, is used for managin
 
 ## Events
 
-Instagram supports webhooks through the Meta Graph API Webhooks infrastructure. Webhooks are configured in the Meta for Developers portal by subscribing to the `instagram` object and selecting specific fields.
+### New Instagram Media (`new_media`)
 
-### Comments
+Enable the trigger on a professional account connected through Instagram Login or Facebook Login. Every 15 minutes it checks the account’s [media listing](https://developers.facebook.com/documentation/instagram-platform/instagram-graph-api/reference/ig-user/media) and emits `media.published` for new media. It does not emit events for Stories, edits, comments, or messages, and no webhook setup is needed.
 
-Receive real-time notifications when comments are added to media owned by your app's users. The webhook payload includes the comment text and comment ID.
+The first check sets a silent baseline. Subsequent checks overlap by one hour to catch late listings and remember IDs across that overlap. The ID is `<accountId>:<mediaId>`. Example output:
 
-### Mentions
+```json
+{
+  "accountId": "17841405309211844",
+  "mediaId": "17918920912340654",
+  "publishedAt": "2026-12-12T22:36:43.000Z",
+  "mediaType": "IMAGE",
+  "mediaProductType": "FEED",
+  "caption": "A new photo",
+  "permalink": "https://www.instagram.com/p/Example/"
+}
+```
 
-Receive notifications when your Instagram account is @mentioned in other users' media or comments. The payload includes the comment ID and media ID of the mention.
-
-### Story Insights
-
-If you want to get the latest insights for a story before it expires, set up a Webhook for the Instagram topic and subscribe to the `story_insights` field. The payload includes metrics such as exits, replies, reach, taps forward, taps back, and impressions.
-
-### Messaging
-
-Subscribe to the `messages` field to receive real-time notifications when direct messages are sent to your Instagram account. This is part of the Messenger Platform's webhook infrastructure and requires the `instagram_manage_messages` permission and a linked Facebook Page.
-
-- Requires a callback URL (HTTPS) and a verify token for endpoint verification.
-- Webhook subscriptions are managed via the `/{app-id}/subscriptions` endpoint or the Meta Developer dashboard.
-- Instagram does not officially provide a webhook specifically for monitoring "new posts."
+`publishedAt` is the [timestamp returned by Meta](https://developers.facebook.com/documentation/instagram-platform/reference/instagram-media#fields). `permalink` is optional; the optional `mediaProductType` and `caption` fields are available only with Facebook Login. Polling needs durable checkpoints and supports up to 20 listing pages per check. Media deleted before a check, omitted by Meta, or listed too late for the one-hour overlap can be missed. Meta limits the listing to the 10,000 most recently created items.

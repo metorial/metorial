@@ -17,6 +17,18 @@ The documented API has no current-user or current-company identity endpoint. `li
 
 Read operations require `read_calls`; recording uploads and creation require `write_calls`. Recording URLs can be null when recordings are archived or retention is disabled. AI completions may appear only after processing finishes.
 
+## Triggers
+
+`call_processed` handles Leexi's signed `call.processed` webhook for completed transcripts and AI insights. Use the AI Meeting plan, permission to edit webhooks, and a receiving API key with `read_calls`. In **Settings → Advanced → Webhooks**, create the webhook with the supplied URL and access rules matching the key. Leexi tests the URL on creation before it shows the secret, so it may leave the webhook inactive. Copy the signing secret from the edit window, finish setup with that secret and the receiving API Key ID, then activate the webhook. Disable it in Leexi to stop delivery. After replacing the API key, run the webhook setup again with the new API Key ID. See Leexi's [webhook setup](https://docs.leexi.ai/en/guides/general-settings/webhooks) and [event and signature reference](https://docs.leexi.ai/en/references/developer/webhook-events).
+
+The event ID is Leexi's delivery ID, which is stable across retries. The output is read with the receiving API key, so calls outside its access scope are not returned. Example: `{"callUuid":"50bbce3c-19be-4cda-94fe-93611d5fcc14","title":"Weekly review","summary":"Reviewed open actions.","simpleTranscript":null,"performedAt":"2026-12-21T09:00:00Z","leexiUrl":null}`. Leexi retries delivery failures up to ten times, disables broken webhooks, and does not replay events missed while inactive. Incoming bodies over 2 MiB cannot be processed. Duplicate deliveries within 24 hours are suppressed; a later retry can repeat an event.
+
+`call_created` and `call_updated` poll [List Calls](https://docs.public-api.leexi.ai/reference/list-calls) using matching creation or update date filters and sorts. They require `read_calls` and only see calls accessible to the key. `call_updated` reports the latest observed update, not every edit or a guaranteed processing milestone. Use `call_processed` when you need the transcript and insights to be ready. Creation uses the record UUID as the event ID; updates use the event type, UUID, and provider update timestamp.
+
+`meeting_event_created` polls [List Meeting Events](https://docs.public-api.leexi.ai/reference/list-meeting-events) by descending creation time. It requires `read_meeting_events`, which [covers the whole company](https://docs.leexi.ai/en/references/developer/api-scopes). The event ID is the meeting event UUID. Meeting updates are not reported because the list cannot filter or sort by update time. Creating a meeting record is distinct from its scheduled start. Example polling output: `{"id":"50bbce3c-19be-4cda-94fe-93611d5fcc14","createdAt":"2026-12-21T09:00:00Z","updatedAt":null,"startTime":"2026-12-21T12:00:00Z","endTime":"2026-12-21T12:30:00Z"}`.
+
+Polling uses the connected API key with no separate webhook setup. It runs every 15 minutes, starts with a baseline rather than replaying existing records, and deduplicates a one-hour overlap. Each scan reads up to five pages of 100 items per timestamp sort; if it cannot complete the window, it does not advance. Records deleted before a scan, intermediate updates, or records made visible after the overlap can be missed.
+
 ## Call notes
 
 - [List call notes](https://docs.public-api.leexi.ai/reference/list-call-notes): requires a call UUID, with optional prompt UUID and pagination.

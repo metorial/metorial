@@ -14,6 +14,11 @@ import {
   getTrackingScript,
   getVisits
 } from './tools';
+import {
+  companyLeadDiscovered,
+  websiteActivity,
+  websiteVisited
+} from './triggers/website-activity-trigger-group';
 export let provider = Slate.create({
   spec,
   tools: [
@@ -30,5 +35,6 @@ export let provider = Slate.create({
     getTrackingScript,
     enrichIp
   ],
-  triggers: []
+  triggerGroups: [websiteActivity],
+  triggers: [companyLeadDiscovered, websiteVisited]
 });

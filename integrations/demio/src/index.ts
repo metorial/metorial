@@ -8,6 +8,14 @@ import {
   listEvents,
   registerParticipant
 } from './tools';
+import {
+  sessionActivity,
+  sessionCompletion,
+  webinarAttendanceReported,
+  webinarFinished,
+  webinarNoShowReported,
+  webinarRegistrationReported
+} from './triggers/session-activity';
 export let provider = Slate.create({
   spec,
   tools: [
@@ -18,5 +26,11 @@ export let provider = Slate.create({
     checkConnection,
     getEventSession
   ],
-  triggers: []
+  triggerGroups: [sessionActivity, sessionCompletion],
+  triggers: [
+    webinarRegistrationReported,
+    webinarFinished,
+    webinarAttendanceReported,
+    webinarNoShowReported
+  ]
 });

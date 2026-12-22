@@ -28,6 +28,10 @@ Convert text or SSML into natural-sounding speech audio using Google Cloud Text-
 
 Transcribe audio to text using Google Cloud Speech-to-Text (synchronous recognition). Supports inline base64-encoded audio or audio files in Google Cloud Storage. Use for audio files up to 1 minute in duration. Configure language, model, punctuation, word-level details, speaker diarization, and speech adaptation hints.
 
+## Events
+
+Enable **Batch Transcription Completed** on a Google OAuth connection with permission to list Speech-to-Text operations. It checks every 15 minutes for finished batch jobs in the configured project and location. The event includes an operation name you can pass to Get Operation. See the [event format](docs/SPEC.md#events) and [Google's operation reference](https://docs.cloud.google.com/speech-to-text/docs/operations).
+
 ## Notes
 
 - For Speech-to-Text v2 recognizers and inline transcription, `global` is the safest location default. Google documents v2 resource paths as `projects/{project}/locations/{location}`, but the recognizer examples consistently use `locations/global`, and some projects return API errors if a regional location is used for these flows.

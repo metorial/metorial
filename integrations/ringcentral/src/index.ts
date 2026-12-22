@@ -14,6 +14,7 @@ import {
   sendTeamMessage,
   updatePresence
 } from './tools';
+import { smsEvents, smsReceived } from './triggers';
 export let provider = Slate.create({
   spec,
   tools: [
@@ -30,7 +31,8 @@ export let provider = Slate.create({
     listExtensions,
     listPhoneNumbers
   ],
-  triggers: [],
+  triggerGroups: [smsEvents],
+  triggers: [smsReceived],
   health: {
     publicCheck: createPublicHealthCheck({
       probes: [

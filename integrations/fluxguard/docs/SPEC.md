@@ -56,12 +56,8 @@ Fluxguard's generative AI elevates web change analysis by filtering noise and ze
 
 ## Events
 
-Fluxguard supports webhooks that push change data to a configured endpoint when changes are detected.
+The `page_events` group exposes `page_changed` for changes to monitored pages. Connect an organization API key with access to the [Fluxguard webhook API](https://fluxguard.com/how-to-guides/use-our-api/). Enabling events automatically creates one signed webhook for your organization; the webhook covers all monitored changes by default.
 
-### Web Page Change Detected
+The event includes `orgId`, `siteId`, `sessionId`, `pageId`, `url`, `capturedAt`, optional `comparisonType`, and change `details` (such as summaries, alarms, and referenced file locations). For example: `{ pageId: "0123jdu8r4724", url: "https://www.bbc.com/news", capturedAt: "2020-10-10T19:18:19.685Z", comparisonType: "HTML", ... }`. The organization, site, session, page, and capture timestamp identify a capture across retries. Referenced files may only be available for a limited time.
 
-Whenever Fluxguard detects a modification, it will push variation details to any web endpoint you desire. These alerts will include a full package of change data. This JSON package includes a detailed set of changes, including AWS S3 locations for version-specific and difference-particular screenshots, HTML, and more. As this data can be voluminous, the contents of these files are not included in the JSON; rather, it references their S3 locations.
-
-- You can configure the webhook URL in Account Settings or via the API.
-- You can limit when Fluxguard pushes to the webhook endpoint.
-- Each webhook URL has an associated secret key, which can be used to authenticate the data and guard against malicious actors sending false webhooks to your server. Verification uses HMAC SHA-256 signing via the `fluxguard-signature` header.
+[Fluxguard's delivery guide](https://fluxguard.com/how-to-guides/use-webhooks-to-integrate-web-change-notifications/) describes the payload and the `fluxguard-signature` header. Deliveries must have a valid HMAC-SHA256 signature and arrive within 60 seconds of the signing timestamp. Retries with the same capture identity within 24 hours are deduplicated.

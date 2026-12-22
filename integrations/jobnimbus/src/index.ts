@@ -23,6 +23,7 @@ import {
   updateJob,
   updateTask
 } from './tools';
+import { recordChanges, recordTriggers } from './triggers';
 export let provider = Slate.create({
   spec,
   tools: [
@@ -48,5 +49,6 @@ export let provider = Slate.create({
     listFinancialDocuments,
     createFile
   ],
-  triggers: []
+  triggerGroups: [recordChanges],
+  triggers: recordTriggers
 });

@@ -1,8 +1,23 @@
-# Slates Specification for Freshsales
+# Freshsales Specification
 
 ## Overview
 
 Freshsales is a cloud-based CRM (Customer Relationship Management) platform by Freshworks designed for sales teams. It provides integrated phone and email, user behavior tracking, lead scoring and more. The API provides access to various resources like leads, contacts, deals, tasks, appointments, etc.
+
+## Events
+
+Enable `contact_created` in `contact_events`. Use an API key with access to
+the chosen contact view and select that view (`viewId`). The
+[contact list](https://developers.freshworks.com/crm/api/#list_all_contacts)
+is checked every 15 minutes by creation time, without historical backfill.
+Event and deduplication IDs are `freshsales:<domain>:<apiVersion>:contact.created:<contactId>`.
+
+Output: `{"contactId":42,"viewId":4,"name":"Jamie Doe","createdAt":"2026-12-21T18:00:00Z"}`.
+
+An old contact joining the view is not a creation. If the page recheck detects
+a shift, the same time window is scanned again from page one. View membership
+changes, deletion and indexing delays can still cause gaps, and exceptionally
+large backlogs can reach the scan limit. Choose a broad view to observe more creations.
 
 ## Authentication
 

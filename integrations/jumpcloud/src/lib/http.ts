@@ -1,4 +1,4 @@
-import {
+import axios, {
   AxiosError,
   AxiosHeaders,
   type AxiosResponse,
@@ -6,7 +6,11 @@ import {
   type InternalAxiosRequestConfig,
   isAxiosError
 } from 'axios';
-import { createAuthenticatedAxios, getResponseHeaderValue } from 'slates';
+import {
+  createApiServiceError,
+  createAuthenticatedAxios,
+  getResponseHeaderValue
+} from 'slates';
 import { matches, upstream } from './validation';
 
 type Options = {
@@ -16,6 +20,7 @@ type Options = {
   orgId?: string;
   authorization?: string;
   secrets: readonly string[];
+  omitHttpTrace?: boolean;
 };
 function screen(
   value: unknown,
@@ -97,16 +102,16 @@ function safeFailure(
   );
 }
 export function httpClient(options: Options) {
-  const client = createAuthenticatedAxios({
+  const authHeader = options.authorization
+    ? { name: 'Authorization', value: options.authorization }
+    : options.token
+      ? {
+          name: options.bearer ? 'Authorization' : 'x-api-key',
+          value: options.bearer ? `Bearer ${options.token}` : options.token
+        }
+      : undefined;
+  const defaults = {
     baseURL: options.baseURL,
-    authHeader: options.authorization
-      ? { value: options.authorization }
-      : options.token
-        ? {
-            name: options.bearer ? 'Authorization' : 'x-api-key',
-            value: options.bearer ? `Bearer ${options.token}` : options.token
-          }
-        : undefined,
     headers: {
       Accept: 'application/json',
       ...(options.orgId ? { 'x-org-id': options.orgId } : {})
@@ -114,20 +119,52 @@ export function httpClient(options: Options) {
     maxRedirects: 0,
     timeout: 30_000,
     maxContentLength: 4 * 1024 * 1024,
-    maxBodyLength: 1024 * 1024,
-    errorAdapter: error => upstream(error)
-  });
+    maxBodyLength: 1024 * 1024
+  };
+  // Lifecycle rows are validated after the request. Avoid tracing an unvalidated audit
+  // body, provider error detail, or opaque continuation cursor before that check.
+  const client = options.omitHttpTrace
+    ? axios.create({
+        ...defaults,
+        allowAbsoluteUrls: false,
+        headers: {
+          ...defaults.headers,
+          'Content-Type': 'application/json',
+          ...(authHeader ? { [authHeader.name]: authHeader.value } : {})
+        }
+      })
+    : createAuthenticatedAxios({
+        ...defaults,
+        authHeader,
+        errorAdapter: error => upstream(error)
+      });
   const native = getAdapter(client.defaults.adapter);
-  // The shared outer adapter still owns request capture and both response/error traces.
   client.defaults.adapter = async config => {
     let response: AxiosResponse;
     try {
       response = await native(config);
     } catch (error) {
+      if (options.omitHttpTrace) {
+        const status = isAxiosError(error) ? error.response?.status : undefined;
+        throw createApiServiceError('JumpCloud could not read user lifecycle events.', {
+          reason: 'jumpcloud_lifecycle_read',
+          upstreamStatus:
+            typeof status === 'number' &&
+            Number.isInteger(status) &&
+            status >= 400 &&
+            status <= 599
+              ? status
+              : undefined
+        });
+      }
       throw safeFailure(error, config, options.secrets);
     }
     const safe = safeResponse(response, options.secrets);
-    if (safe.changed)
+    if (safe.changed) {
+      if (options.omitHttpTrace)
+        throw createApiServiceError(
+          'JumpCloud lifecycle content did not pass credential screening.'
+        );
       throw new AxiosError(
         'JumpCloud reflected a connection credential; content was withheld.',
         'JUMPCLOUD_REFLECTION',
@@ -135,6 +172,7 @@ export function httpClient(options: Options) {
         undefined,
         safe.response
       );
+    }
     return safe.response;
   };
   return client;

@@ -10,6 +10,10 @@ User and team tokens need the appropriate workspace permissions to queue or appl
 
 The optional configured organization is a convenience default. Call `list_organizations`, then pass `organizationName` to organization-scoped tools to select a different organization. Workspace-ID tools use the resource's own scope.
 
+## Events
+
+Select a workspace from List Workspaces and enable **Run Completed** or **Run Terminated**. The watch uses the existing token's [Read runs](https://developer.hashicorp.com/terraform/cloud-docs/users-teams-organizations/permissions/workspace#run-access) permission and checks about every 15 minutes for non-speculative terminal runs. Speculative plan-only runs do not emit events. The watch does not configure a workspace webhook. See [event fields and limits](docs/SPEC.md#events).
+
 ## Tools
 
 | Capability | Tool keys |

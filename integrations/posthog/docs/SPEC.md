@@ -4,6 +4,12 @@
 
 PostHog is an open-source product analytics platform that provides product analytics, web analytics, session replay, feature flags, A/B testing (experiments), surveys, error tracking, LLM analytics, data pipelines, and a data warehouse. It provides product analytics, web analytics, session replay, error tracking, feature flags, experiments, surveys, LLM analytics, data warehouse, CDP, and an AI product assistant. It can be self-hosted or used as a cloud service (US and EU regions).
 
+## Captured events
+
+The `captured_events` group provisions a signed [PostHog webhook destination](https://posthog.com/docs/data-pipelines/destinations/webhook) using the [Hog Functions API](https://posthog.com/docs/api/hog-functions). Connect a US or EU Cloud personal API key with `user:read`, `project:read`, `hog_function:read`, and `hog_function:write`, plus permission to manage destinations. Set the project ID (use **List Projects**) and select one exact event name in the callback setup. OAuth grants and self-hosted deployments do not participate. Removal [soft-deletes the destination](https://posthog.com/docs/api/hog-functions#delete-hog-functions) from the verified project.
+
+`event_captured` maps new deliveries, for example `{"region":"us","projectId":"42","eventId":"497f6eca-6276-4993-bfeb-53cbbbba6f08","eventName":"trial_started","distinctId":"user-21","timestamp":"2026-12-21T18:00:00Z"}`. The [Standard Webhooks signature](https://github.com/PostHog/posthog/pull/90307) covers the exact body, delivery ID, and attempt timestamp; the body must also identify the registered project and destination. The event identity includes region, project, UUID, name, distinct ID, and event date. Retries reuse it. Event properties and person profiles are not forwarded, and the destination has no historical backfill. PostHog retries are bounded, and it can deactivate unhealthy destinations.
+
 ## Authentication
 
 PostHog supports two primary authentication mechanisms:

@@ -16,6 +16,7 @@ import {
   retrieveDocuments,
   updateDocument
 } from './tools';
+import { connectionSyncFinished, documentStatusChanged, ragieEvents } from './triggers/events';
 export let provider = Slate.create({
   spec,
   tools: [
@@ -34,5 +35,6 @@ export let provider = Slate.create({
     manageConnections,
     managePartitions
   ],
-  triggers: []
+  triggerGroups: [ragieEvents],
+  triggers: [documentStatusChanged, connectionSyncFinished]
 });

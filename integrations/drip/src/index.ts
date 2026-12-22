@@ -25,8 +25,11 @@ import {
   recordEvent,
   unsubscribe
 } from './tools';
+import { subscriberCreated, subscriberEvents } from './triggers';
 export let provider = Slate.create({
   spec,
+  triggerGroups: [subscriberEvents],
+  triggers: [subscriberCreated],
   tools: [
     getCurrentUser,
     listCampaignSubscriptions,
@@ -52,7 +55,6 @@ export let provider = Slate.create({
     listForms,
     listAccounts
   ],
-  triggers: [],
   health: {
     publicCheck: createPublicHealthCheck({
       probes: [

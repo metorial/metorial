@@ -8,6 +8,10 @@ List tools return native continuation offsets and optional totals. Authenticatio
 
 Enrollment email is validated before user creation. Partial relationship updates and uncertain enrollment retain the safe user ID and report confirmation honestly; no automatic retries or rollback are promised. Bypass-code generation invalidates existing codes. User deletion is permanent, does not immediately delete associated phones, and retains history. Administrator creation returns its native activation link and expiry when available. Application secrets are not returned.
 
+## Events
+
+`authentication_denied` and `authentication_fraud` poll the authentication log every 15 minutes. They need the **Grant read log** Admin API permission; the log allows two requests per minute and lags by two minutes.
+
 ## License
 
 [FSL-1.1](https://github.com/metorial/metorial-platform/blob/dev/LICENSE).

@@ -17,6 +17,7 @@ import {
   manageCampaignLead,
   updateLead
 } from './tools';
+import { activityEvents, activityRecorded } from './triggers/events';
 export let provider = Slate.create({
   spec,
   tools: [
@@ -36,5 +37,6 @@ export let provider = Slate.create({
     listLeadStatuses,
     listLeadFields
   ],
-  triggers: []
+  triggerGroups: [activityEvents],
+  triggers: [activityRecorded]
 });

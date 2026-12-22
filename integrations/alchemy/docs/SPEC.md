@@ -30,3 +30,11 @@ Alchemy [retired the legacy simulation methods on September 30, 2026](https://su
 - [Asset transfers](https://www.alchemy.com/docs/data/transfers-api/transfers-endpoints/alchemy-get-asset-transfers)
 - [NFT endpoints](https://www.alchemy.com/docs/reference/nft-api-endpoints)
 - [Prices quickstart](https://www.alchemy.com/docs/reference/prices-api-quickstart)
+
+## Events
+
+- **Address Activity** emits one event per transfer from an Alchemy Address Activity webhook, including transfers later removed by a chain reorganization.
+- Setup: create the webhook in the Alchemy dashboard, complete the trigger setup with its signing key, and enter the same key in the connection's **Webhook Signing Key** field.
+- A connection receives the events of one webhook. Other webhook types are not supported.
+
+See [Address Activity webhooks](https://www.alchemy.com/docs/reference/address-activity-webhook).

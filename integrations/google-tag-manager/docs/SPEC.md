@@ -86,4 +86,28 @@ The API supports managing destinations (linked services) and transformations (da
 
 ## Events
 
-The Google Tag Manager API does not support webhooks or event subscriptions. There is no built-in mechanism to receive notifications when changes occur in a GTM account or container.
+Enable `live_version_changed` in `live_container_version`. Use **List Accounts
+& Containers** to select the account and numeric ID of an already-published
+container. The OAuth connection needs `tagmanager.readonly` or
+`tagmanager.edit.containers` and access to that container. The watch reads
+[versions.live](https://developers.google.com/tag-platform/tag-manager/api/reference/rest/v2/accounts.containers.versions/live).
+
+Example output:
+
+```json
+{
+  "accountId": "100",
+  "containerId": "200",
+  "previousVersionId": "1",
+  "versionId": "2",
+  "name": "Version 2"
+}
+```
+
+Event IDs identify the watched container and sequence of observed changes:
+retries keep the same ID, while a later change back to a previously seen
+version is distinct. The first successful check records a baseline, and later
+checks run every 15 minutes. This is not a publish log: intermediate versions,
+same-version publishes, and changes reverted before a check are not reported.
+The [Tag Manager API project quota](https://developers.google.com/tag-platform/tag-manager/api/v2/limits-quotas)
+also limits how many watches and tools can run concurrently.

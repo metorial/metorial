@@ -43,6 +43,19 @@ const storageSchema = z
     knowledge_bases: recordsSchema.optional()
   })
   .passthrough();
+const runListSchema = z.object({
+  data: z.array(
+    z.object({
+      run_id: z.uuid(),
+      project_id: z.string().nullish(),
+      status: z.string().min(1),
+      created_at: z.iso.datetime({ offset: true }),
+      completed_at: z.iso.datetime({ offset: true }).nullish(),
+      run_type: z.string().nullish()
+    })
+  ),
+  next_cursor: z.string().min(1).nullish()
+});
 
 export interface ClientConfig {
   token: string;
@@ -428,6 +441,19 @@ export class Client {
   }
 
   // ── Analytics ──
+
+  async listRuns(input: { createdFrom: string; createdThrough: string; cursor?: string }) {
+    const response = await this.axios.get('/v2/runs', {
+      params: {
+        created_at__gte: input.createdFrom,
+        created_at__lte: input.createdThrough,
+        cursor: input.cursor,
+        page_size: 1000
+      },
+      timeout: 10_000
+    });
+    return this.parse(runListSchema, response.data, 'run listing');
+  }
 
   async getProjectAnalytics(
     flowId: string,

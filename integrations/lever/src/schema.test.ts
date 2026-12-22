@@ -6,6 +6,8 @@ import { provider } from './index';
 import legacy from './legacy-schemas.json';
 import { spec } from './spec';
 
+const registeredTools = provider.actions.filter(action => action.type === 'tool');
+
 describeMcpCompatibleToolSchemas('Lever tool inputs', provider.actions);
 const object = (value: unknown) => z.record(z.string(), z.unknown()).parse(value);
 const compare = (previous: unknown, current: unknown, input: boolean) => {
@@ -41,9 +43,8 @@ it.each(
 it('retains14 keys, exactly3 bounded additions, four auth methods and short IDs', () => {
   expect(Object.keys(legacy)).toHaveLength(14);
   expect(provider.actions.filter(action => action.type === 'tool')).toHaveLength(17);
-  expect(new Set(provider.actions.map(action => action.key)).size).toBe(17);
-  for (const action of provider.actions) expect(`lever-${action.key}`.length).toBeLessThan(60);
-  expect(provider.triggerGroups).toHaveLength(0);
+  expect(new Set(registeredTools.map(action => action.key)).size).toBe(17);
+  for (const action of registeredTools) expect(`lever-${action.key}`.length).toBeLessThan(60);
   expect(spec.configSchema.parse({})).toEqual({});
   expect(spec.authSchema.parse({ token: 'schema-token', environment: 'production' })).toEqual({
     token: 'schema-token',

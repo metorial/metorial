@@ -34,4 +34,10 @@ All paginated tools expose actual provider continuation URLs and preserve their 
 
 HTTP failures and malformed required response fields produce service errors. No missing metrics, identifiers, or timestamps are synthesized. Original input/output JSON types, enum members, and requiredness are preserved. Null daily values and nullable correlation descriptions/service ownership remain supported.
 
-The documented API has no webhook registration or subscription surface. No triggers or file-producing operations are exposed.
+No file-producing operations are exposed.
+
+## Events
+
+The documented API has no webhook registration or subscription surface. Enable **Daily Attribute Value Changed** (`attribute_values` / `attribute_value_changed`) with either connection method and select a readable attribute by its `name` from `get_attributes`. Polling reads [recent daily values](https://developer.exist.io/reference/attributes/#get-attributes-with-values) every 15 minutes using the connected user's timezone. The first successful poll establishes a baseline. Subsequent polls emit a new event for each newly populated or changed non-null value in the last seven local calendar dates.
+
+Events reflect observed snapshots, not individual writes. Changes outside the seven-day window or intermediate writes between polls cannot be recovered, and missing/null values are not deletion events. A durable checkpoint is required. Event IDs combine the attribute, local date, and observed revision; an observed return to an earlier value still creates a new revision. For example: `{"attribute":"steps","label":"Steps","date":"2022-05-16","value":1533}`.

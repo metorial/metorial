@@ -43,6 +43,8 @@ import {
   updateItemTool,
   updateWorkspaceTool
 } from './tools';
+import { activityTriggers, boardActivity } from './triggers';
+
 export let provider = Slate.create({
   spec,
   tools: [
@@ -88,7 +90,8 @@ export let provider = Slate.create({
     listTagsTool,
     getActivityLogsTool
   ],
-  triggers: [],
+  triggerGroups: [boardActivity],
+  triggers: activityTriggers,
   health: {
     publicCheck: createPublicHealthCheck({
       probes: [

@@ -73,7 +73,12 @@ export class Client {
     return `Bearer ${this.token}`;
   }
 
-  async graphql<T = any>(query: string, variables?: Record<string, any>): Promise<T> {
+  async graphql<T = any>(
+    query: string,
+    variables?: Record<string, any>,
+    additionalSecrets: string[] = []
+  ): Promise<T> {
+    const secrets = [...this.getSecrets(), ...additionalSecrets];
     try {
       let response = await createAxios().post(
         API_BASE_URL,
@@ -89,10 +94,7 @@ export class Client {
         throw createApiServiceError('Matterport returned an invalid GraphQL error response.');
       }
       if ((Array.isArray(body.errors) && body.errors.length) || body.error) {
-        throw matterportError(
-          { response: { status: response.status, data: body } },
-          this.getSecrets()
-        );
+        throw matterportError({ response: { status: response.status, data: body } }, secrets);
       }
       if (!isApiErrorRecord(body.data))
         throw createApiServiceError('Matterport returned no GraphQL data.');
@@ -104,7 +106,7 @@ export class Client {
       }
       return body.data as T;
     } catch (error) {
-      throw matterportError(error, this.getSecrets());
+      throw matterportError(error, secrets);
     }
   }
 

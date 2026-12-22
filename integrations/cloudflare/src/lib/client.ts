@@ -674,9 +674,14 @@ export class Client {
     return response.data as CloudflareResponse<any>;
   }
 
-  async listPagesDeployments(accountId: string, projectName: string) {
+  async listPagesDeployments(
+    accountId: string,
+    projectName: string,
+    params?: PaginationParams
+  ) {
     let response = await this.http.get(
-      `/accounts/${accountId}/pages/projects/${projectName}/deployments`
+      `/accounts/${encodePathSegment(accountId)}/pages/projects/${encodePathSegment(projectName)}/deployments`,
+      { params: { page: params?.page, per_page: params?.perPage } }
     );
     return response.data as CloudflareResponse<any[]>;
   }

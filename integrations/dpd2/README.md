@@ -10,7 +10,9 @@ Resource IDs must be positive safe integers. Readbacks bind the exact requested 
 
 `verify_subscriber` requires exactly one email/username or subscriber ID within a storefront. It returns the provider’s status and does not independently prove entitlement or change access. Public reference and legacy PHP-client access-status guidance differ; apply the storefront’s current policy.
 
-`verify_notification` posts every original decoded notification form name and string value, preserving empty values, money formatting and the signature. It accepts only the provider’s VERIFIED or INVALID response. Verification does not register a webhook, prove freshness or prevent replay. No event triggers are provided.
+`verify_notification` posts every original decoded notification form name and string value, preserving empty values, money formatting and the signature. It accepts only the provider’s VERIFIED or INVALID response. Verification does not register a webhook, prove freshness or prevent replay.
+
+Enable `purchase_created` to observe new purchase records with the same API credentials. Payment does not have to be complete. See the [event contract and polling limits](docs/SPEC.md#purchase-events).
 
 `reactivate_purchase` can restore download access and initiate email or renewed fulfillment. It requires a documented native purchase status before submission, the provider’s explicit OK acknowledgement and an exact purchase readback with a documented status; the response does not prove email or download delivery. An omitted or blank email uses the original purchase email. No automatic retry occurs. Ambiguous errors identify the purchase and possible retained reactivation/email effects for reconciliation. This API supplies no documented reversal or purchase deletion; use an isolated, explicitly authorized purchase for testing.
 

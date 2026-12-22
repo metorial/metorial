@@ -6,6 +6,9 @@ Connect with an [OpenWeather API key](https://home.openweathermap.org/api_keys).
 
 See [supported tools and limits](./docs/SPEC.md).
 
+Enable **Government Weather Alert** with a One Call 3.0 subscription and the
+latitude and longitude to monitor. See the [event guide](docs/SPEC.md#triggers).
+
 ## License
 
 This integration is licensed under the [FSL-1.1](https://github.com/metorial/metorial-platform/blob/dev/LICENSE).

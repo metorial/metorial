@@ -5,6 +5,8 @@ import {
   isApiErrorRecord
 } from 'slates';
 
+export let documentReferencePattern = /^[A-Za-z0-9_-]{1,128}$/;
+
 export interface PaginatedResponse<T> {
   count: number;
   current: number;
@@ -207,6 +209,8 @@ export interface CreateWebhookParams {
   name?: string;
   headers?: Record<string, string>;
   category?: string;
+  parserId?: number;
+  parserField?: string;
 }
 
 export interface UploadEmailParams {
@@ -235,6 +239,7 @@ export class Client {
     }
     this.axios = createAuthenticatedAxios({
       baseURL: 'https://api.parseur.com',
+      allowAbsoluteUrls: false,
       authHeader: { value: config.token },
       contentType: false,
       errorAdapter: error =>
@@ -346,6 +351,15 @@ export class Client {
   async getDocument(documentId: number): Promise<Document> {
     let response = await this.axios.get<ApiDocument>(`/document/${documentId}`);
     return normalizeDocument(response.data);
+  }
+
+  async getDocumentMailbox(reference: string): Promise<unknown> {
+    if (!documentReferencePattern.test(reference))
+      throw createApiServiceError('Invalid Parseur document reference.');
+    let response = await this.axios.get<{ parser?: unknown }>(
+      `/document/${encodeURIComponent(reference)}`
+    );
+    return response.data?.parser;
   }
 
   async getDocumentLogs(
@@ -461,6 +475,8 @@ export class Client {
     };
     if (params.name) body.name = params.name;
     if (params.headers) body.headers = params.headers;
+    if (params.parserId !== undefined) body.parser = params.parserId;
+    if (params.parserField) body.parser_field = params.parserField;
 
     let response = await this.axios.post('/webhook', body);
     return response.data;
@@ -468,6 +484,16 @@ export class Client {
 
   async deleteWebhook(webhookId: number): Promise<void> {
     await this.axios.delete(`/webhook/${webhookId}`);
+  }
+
+  async getWebhook(webhookId: number): Promise<unknown> {
+    let response = await this.axios.get(`/webhook/${webhookId}`);
+    return response.data;
+  }
+
+  async listWebhooks(): Promise<unknown> {
+    let response = await this.axios.get('/webhook');
+    return response.data;
   }
 
   async enableWebhook(mailboxId: number, webhookId: number): Promise<Mailbox> {

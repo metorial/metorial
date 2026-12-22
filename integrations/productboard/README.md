@@ -2,6 +2,10 @@
 
 Read current Productboard entity records, discover workspace entity configurations, and inspect the connected OAuth user.
 
+## Events
+
+Connect using OAuth with `entities:read`, then enable `feature_created` or `feature_updated`. Every 15 minutes these events check the workspace using [Productboard API v2](https://developer.productboard.com/reference/performentitiessearch). Outputs include the feature ID, workspace domain, creation and modification timestamps, and a link when available. They report the latest visible feature version, not each edit or deletion.
+
 ## API availability
 
 Productboard made API v2 generally available on April 9, 2026 and announced that API v1 endpoints would become unavailable after **July 8, 2026**. See the [official sunset announcement](https://developer.productboard.com/v1.0.0/changelog/2026-04-09).

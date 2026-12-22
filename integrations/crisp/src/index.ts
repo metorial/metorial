@@ -24,6 +24,7 @@ import {
   updateConversation,
   updatePerson
 } from './tools';
+import { messageEvents, messageTriggers } from './triggers';
 export let provider = Slate.create({
   spec,
   tools: [
@@ -50,5 +51,6 @@ export let provider = Slate.create({
     batchConversationActions,
     manageWebsiteSettings
   ],
-  triggers: []
+  triggerGroups: [messageEvents],
+  triggers: messageTriggers
 });

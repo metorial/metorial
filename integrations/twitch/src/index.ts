@@ -21,6 +21,7 @@ import {
   startCommercial,
   updateChannel
 } from './tools';
+import { streamEvents, streamOffline, streamOnline } from './triggers/streams';
 export let provider = Slate.create({
   spec,
   tools: [
@@ -44,7 +45,8 @@ export let provider = Slate.create({
     getVideos,
     downloadClip
   ],
-  triggers: [],
+  triggerGroups: [streamEvents],
+  triggers: [streamOnline, streamOffline],
   health: {
     publicCheck: createPublicHealthCheck({
       probes: [

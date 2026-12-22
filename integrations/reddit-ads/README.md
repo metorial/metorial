@@ -42,6 +42,12 @@ Reddit's current CAPI migration guide says both versions accept events and exist
 
 Conversion events and audience membership have irreversible effects. Use Events Testing and isolated synthetic sources only with explicit authorization. No event/history rollback is claimed. Reports using HOUR for more than seven days and some breakdown combinations change on December 8, 2026; review Reddit's migration guide before that date.
 
+## Advertising status events
+
+Enable `status_history` using OAuth with `adsread`, and select an ad account from `list_ad_accounts`. `status_changed` reports status changes for campaigns, ad groups and ads recorded in the [Reddit ad account changelog](https://ads-api.reddit.com/docs/v3/api/get-ad-account-history). Example: `{"accountId":"a2_1234","entityId":"1234567890","entityType":"CAMPAIGN","fieldName":"configured_status","beforeValue":"ACTIVE","afterValue":"PAUSED","changedAt":"2026-12-21T12:01:00Z","changeId":"example-id"}`. Identical records share a stable event ID.
+
+Polling starts at activation and runs every 15 minutes with a five-minute settling delay. Each poll can scan up to three windows of up to 15 minutes, with a total of four pages, to catch up after outages. Reddit does not document a history retention period for this endpoint, so catch-up is limited to the records it still returns. The trigger does not report conversions, current or inferred ad review status, or transitions absent from the changelog. Static conversion tokens cannot read this source.
+
 ## Official sources
 
 - [Current API and authentication](https://ads-api.reddit.com/docs/v3/api/reddit-advertising-api)

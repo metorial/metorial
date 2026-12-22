@@ -1,4 +1,4 @@
-# Slates Specification for OneNote
+# OneNote Specification
 
 ## Overview
 
@@ -37,6 +37,25 @@ The following delegated permission scopes are relevant for OneNote:
 | `Notes.ReadWrite.All` | Read, share, and modify OneNote notebooks that the signed-in user has access to in the organization.     |
 
 Additionally, request `offline_access` to obtain a refresh token for persistent access.
+
+## Triggers
+
+Enable callbacks on a connected Microsoft account and select `page_changed` (event `page.changed`). The [Microsoft Graph OneNote page collection](https://learn.microsoft.com/en-us/graph/api/onenote-list-pages?view=graph-rest-1.0) is checked every 15 minutes using the signed-in user’s collection. Existing revisions are not sent on activation. Separately addressed group and site notebooks are not watched.
+
+Example change output:
+
+```json
+{
+  "accountId": "account-id",
+  "pageId": "page-id",
+  "sectionId": "section-id",
+  "title": "Meeting notes",
+  "webUrl": "https://www.onenote.com/notebooks/page-id",
+  "lastModifiedDateTime": "2026-12-20T12:07:00Z"
+}
+```
+
+The account ID, page ID, and modification time identify the observed revision and determine its stable event ID. The output also includes the page’s creation timestamp when available. Polls overlap by 30 minutes to tolerate delayed visibility, and recently reported revisions are deduplicated. This is a listing, not a change log: intermediate edits, deleted pages, revisions that become visible after the overlap, or pages no longer accessible may not be reported.
 
 ## Features
 

@@ -142,9 +142,16 @@ export class MoosendClient {
     }
     await this.request('post', `/campaigns/${pathId(campaignId)}/update.json`, merged);
   }
-  async getCampaigns(page = 1, pageSize = 50): Promise<Row> {
+  async getCampaigns(page = 1, pageSize = 50, latestDeliveryFirst = false): Promise<Row> {
     paging(page, pageSize);
-    return record(await this.request('get', `/campaigns/${page}/${pageSize}.json`));
+    return record(
+      await this.request(
+        'get',
+        `/campaigns/${page}/${pageSize}.json`,
+        undefined,
+        latestDeliveryFirst ? { SortBy: 'DeliveredOn', SortMethod: 'DESC' } : undefined
+      )
+    );
   }
   async getCampaign(id: string): Promise<Row> {
     return record(await this.request('get', `/campaigns/${pathId(id)}/view.json`));

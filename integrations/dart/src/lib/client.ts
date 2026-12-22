@@ -253,6 +253,23 @@ export class Client {
     };
   }
 
+  async listTaskActivity(params: {
+    clock: 'created_at' | 'completed_at';
+    from: string;
+    to: string;
+  }): Promise<unknown> {
+    const response = await this.api.get('/tasks/list', {
+      params: {
+        [`${params.clock}_after`]: params.from,
+        [`${params.clock}_before`]: params.to,
+        o: params.clock,
+        limit: 100,
+        no_defaults: true
+      }
+    });
+    return response.data;
+  }
+
   async addTaskTimeTracking(
     taskId: string,
     params: {

@@ -24,6 +24,7 @@ import {
   toggleFeatureFlag,
   updateFeatureFlag
 } from './tools';
+import { featureFlagChanged, flagEvents } from './triggers/flag-events';
 export let provider = Slate.create({
   spec,
   tools: [
@@ -50,7 +51,8 @@ export let provider = Slate.create({
     listExperiments,
     getExperiment
   ],
-  triggers: [],
+  triggerGroups: [flagEvents],
+  triggers: [featureFlagChanged],
   health: {
     publicCheck: createPublicHealthCheck({
       probes: [

@@ -4,7 +4,7 @@ Find and verify B2B email addresses, identify the connected user and workspace, 
 
 Connect with an API key from your [GetProspect account settings](https://app.getprospect.com/settings/api). Call `get_current_user` to check the connection and `get_credit_balances` to inspect available credits. Live email lookups can take more than a minute; newly revealed valid emails and definitive verification results may spend credits.
 
-See the [API contract notes](./docs/SPEC.md) for endpoint coverage and compatibility limits.
+Enable workspace events to receive new saved people and companies, found emails, and finished bulk jobs. The connection creates a signed webhook using your API key. See the [API contract notes](./docs/SPEC.md) for event and delivery limits.
 
 ## License
 

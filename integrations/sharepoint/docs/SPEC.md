@@ -1,4 +1,4 @@
-# Slates Specification for SharePoint
+# SharePoint Specification
 
 ## Overview
 
@@ -48,6 +48,24 @@ Application permissions typically require admin consent. Access tokens generated
 ### Certificate-Based Authentication
 
 For unattended (app-only) access, authentication can also be done using a certificate instead of a client secret. If you want a delegated call on behalf of a user, you don't need certificate authentication.
+
+## Triggers
+
+Enable callbacks on a connected work or school account, select a site and a list or document library the account can read, and choose `list_item_changed` (event `list_item.changed`) for additions and updates or `list_item_deleted` (event `list_item.deleted`) for items reported removed. You can search for the site, then choose from its lists. The [Microsoft Graph list delta feed](https://learn.microsoft.com/en-us/graph/api/listitem-delta?view=graph-rest-1.0) is checked every 15 minutes; the first check establishes a checkpoint without reporting existing items.
+
+Example change output:
+
+```json
+{
+  "siteId": "contoso.sharepoint.com,2c712604-1370-44e7-a1f5-426573fda80a,2d2244c3-251a-49ea-93a8-39e1c3a060fe",
+  "listId": "22e03ef3-6ef4-424d-a1d3-92a337807c30",
+  "itemId": "1",
+  "title": "Project summary",
+  "lastModifiedDateTime": "2021-10-14T23:27:27Z"
+}
+```
+
+Site, list, and item IDs are always included. Other fields, including `title`, `webUrl`, `eTag`, and creation/modification timestamps, depend on the response; a removal might contain only the IDs. Change event IDs identify the site, list, item, and observed revision (ETag or last-modified time when present). Removals and unversioned changes use the delta window when there is no provider revision. Graph provides the latest state of an item, not an edit history. A busy feed resumes on the next check and can yield different revisions of the same item. If Graph expires a checkpoint, monitoring resumes from a fresh checkpoint without replaying the unrecoverable gap.
 
 ## Features
 

@@ -11,6 +11,12 @@ import {
   uploadBulkFile,
   verifyEmail
 } from './tools';
+import {
+  scheduleCompleted,
+  scheduledVerifications,
+  scheduleFailed,
+  scheduleSkipped
+} from './triggers';
 
 export let provider = Slate.create({
   spec,
@@ -25,5 +31,6 @@ export let provider = Slate.create({
     checkDisposable,
     downloadBulkResults
   ],
-  triggers: []
+  triggerGroups: [scheduledVerifications],
+  triggers: [scheduleCompleted, scheduleSkipped, scheduleFailed]
 });

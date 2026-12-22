@@ -70,6 +70,12 @@ Userlist provides a client-side JavaScript tracking script that can also power i
 
 ## Events
 
+### Integration triggers
+
+The `activity` group supports the user, company, relationship, form, and message events listed below. Under Userlist **Integrations > Webhooks**, save a disabled endpoint with the supplied URL and events. Put that endpoint's signing secret both in the receiver setup and in the connection's **Webhook Signing Secret** field. Finish the receiver setup before enabling or testing deliveries. To disconnect, disable or delete the endpoint in Userlist.
+
+Outputs include `eventId`, `occurredAt`, `entityId`, `identifier`, the applicable `userId`, `companyId`, or `messageId`, and the provider `payload`. For example, a `user.updated` event can have `entityId: "3d70d1d4-484a-4e72-8857-916ee525214e"` and `identifier: "user-123"`. The event ID is the delivery deduplication key. Requests require a fresh signature; Userlist documents up to 10 retries but does not guarantee delivery order. See the [webhook guide](https://userlist.com/docs/integrations/webhooks/) and [event reference](https://userlist.com/docs/developers/webhooks/).
+
 Webhooks let you receive real-time HTTP POST notifications whenever something happens in your Userlist account, such as when a user is created, a company is updated, or a message is clicked.
 
 Webhooks are configured in the Userlist integration settings. You specify an endpoint URL and subscribe to specific event types. Payloads are signed using HMAC SHA-256 via the `X-Userlist-Signature` header for verification. Failed deliveries are retried up to 10 times with exponential backoff.

@@ -30,3 +30,7 @@ Webhook subscription management does not register an event receiver. The current
 - [Bulk operations guide](https://help.browse.ai/en/articles/12683563-api-guide-bulk-operations-and-large-scale-data-extraction)
 - [Retrieving scraped data guide](https://help.browse.ai/en/articles/12683421-api-guide-retrieving-and-managing-scraped-data)
 - [Webhook setup guide](https://help.browse.ai/en/articles/12683642-webhooks-set-up-guide)
+
+## Events
+
+`task_finished` polls the tasks of one selected robot every 15 minutes and fires when a task succeeds or fails, including monitor and bulk-run tasks. Select the robot by ID. The first poll emits nothing. Browse AI webhooks are unsigned and are not used. Tasks still unfinished 24 hours after creation are no longer tracked.

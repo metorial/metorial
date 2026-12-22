@@ -204,6 +204,16 @@ export class Client {
       id
     );
   }
+  listSuccessfulPayments(params: { from: string; to: string; page: number }) {
+    // The v3 list contract can return string IDs, unlike numeric verify IDs.
+    return this.request(
+      'get',
+      '/transactions',
+      { ...params, status: 'successful' },
+      z.object({ status: z.string().min(1) }).passthrough(),
+      true
+    );
+  }
   async verifyTransactionByReference(ref: string) {
     const result = await this.one(
       'get',

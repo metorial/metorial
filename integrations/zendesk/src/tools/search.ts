@@ -1,5 +1,6 @@
 import { SlateTool } from '@slates/provider';
 import { z } from 'zod';
+import { standardZendeskToolAuthMethods } from '../auth';
 import { ZendeskClient } from '../lib/client';
 import { spec } from '../spec';
 
@@ -19,6 +20,7 @@ export let search = SlateTool.create(spec, {
     readOnly: true
   }
 })
+  .authMethods(standardZendeskToolAuthMethods)
   .input(
     z.object({
       query: z.string().describe('The Zendesk search query string'),

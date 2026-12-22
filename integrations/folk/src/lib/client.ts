@@ -505,6 +505,33 @@ export class Client {
       });
     return parsed.data;
   }
+  listWebhooks(cursor?: string) {
+    return this.list('/webhooks', z.object({ id: z.string(), targetUrl: z.string() }), {
+      limit: 100,
+      cursor
+    });
+  }
+  createWebhook(
+    body: {
+      name: string;
+      targetUrl: string;
+      subscribedEvents: Array<{ eventType: string }>;
+    },
+    operationId?: string
+  ) {
+    return this.request('POST', '/webhooks', z.unknown(), body, undefined, operationId);
+  }
+  async deleteWebhook(id: string) {
+    if (!/^wbk_[\da-f]{8}(?:-[\da-f]{4}){3}-[\da-f]{12}$/i.test(id))
+      throw createApiServiceError('Invalid Folk webhook ID.');
+    const result = await this.request(
+      'DELETE',
+      `/webhooks/${id}`,
+      z.object({ id: z.string() })
+    );
+    if (result.id !== id)
+      throw createApiServiceError('Folk did not confirm webhook deletion.');
+  }
   private async list<S extends z.ZodType>(
     path: string,
     schema: S,

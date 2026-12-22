@@ -29,7 +29,13 @@ Branch creation and compute changes return acknowledgement metadata, not a compl
 
 ## Deliberate limits
 
-The current SQL/HTTP gateway authenticates with a PostgreSQL `Connection-String`, not the management Bearer key. Native SQL/record/schema/transaction work, branch credential retrieval/rotation, project/organization provisioning or deletion, billing changes, replicas/storage/image changes, imports, files, replication and external automation are not exposed. No triggers or replacement webhook groups are registered.
+The current SQL/HTTP gateway authenticates with a PostgreSQL `Connection-String`, not the management Bearer key. Native SQL/record/schema/transaction work, branch credential retrieval/rotation, project/organization provisioning or deletion, billing changes, replicas/storage/image changes, imports, files, and replication are not exposed.
+
+## Events
+
+Enable `branch_logs` → `branch_log_error` with a current API key that has `logs:read`. Choose the organization, project, and branch using List Organizations, List Projects, and List Project Branches. The [branch logs API](https://xata.io/docs/api-reference/branches/retrieve-branch-logs) is queried for error-level entries. Its OpenAPI schema makes `level` and `process` optional: the watch only emits an explicit `level: "error"` and does not infer a level from text. An error without a process reports `process: null`. The first check starts the watch without replaying older logs. The watch checks every 15 minutes using saved state, with a two-minute ingestion delay. Fixed time windows and cursors let busy queries resume; up to five 200-entry pages are read per check. Logs late beyond the delay can be missed; the provider [retains logs for 30 days](https://xata.io/docs/platform/logs).
+
+Example: `{"organizationId":"org-demo","projectId":"project-demo","branchId":"branch-demo","instanceId":"branch-demo-1","timestamp":"2026-12-21T07:00:00Z","process":"postgres","level":"error","message":"deadlock detected"}`. IDs hash the branch, instance, timestamp, process and message because Xata exposes no log entry ID; identical entries with these same fields coalesce. Log messages may contain application details.
 
 ## Official sources
 

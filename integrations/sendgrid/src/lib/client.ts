@@ -492,10 +492,16 @@ export class Client {
 
   // ── Spam Reports ──
 
-  async listSpamReports(startTime?: number, endTime?: number) {
+  async getAccountUsername() {
+    let response = await this.http.get('/user/username');
+    return response.data;
+  }
+
+  async listSpamReports(startTime?: number, endTime?: number, limit?: number) {
     let params: Record<string, string> = {};
     if (startTime) params.start_time = String(startTime);
     if (endTime) params.end_time = String(endTime);
+    if (limit) params.limit = String(limit);
     let response = await this.http.get('/suppression/spam_reports', { params });
     return response.data;
   }

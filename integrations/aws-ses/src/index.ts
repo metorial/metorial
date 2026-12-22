@@ -15,6 +15,8 @@ import {
   sendBulkEmail,
   sendEmail
 } from './tools';
+import { suppressedAddressObserved, suppressionEvents } from './triggers/suppression-events';
+
 export let provider = Slate.create({
   spec,
   tools: [
@@ -32,7 +34,8 @@ export let provider = Slate.create({
     getEmailAddressInsights,
     getMessageInsights
   ],
-  triggers: [],
+  triggerGroups: [suppressionEvents],
+  triggers: [suppressedAddressObserved],
   health: {
     publicCheck: createPublicHealthCheck({
       probes: [

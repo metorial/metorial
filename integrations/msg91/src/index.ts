@@ -21,6 +21,8 @@ import {
   validateEmail,
   verifyOtp
 } from './tools';
+import { smsDeliveryReported, smsDeliveryReports } from './triggers';
+
 export let provider = Slate.create({
   spec,
   tools: [
@@ -44,5 +46,6 @@ export let provider = Slate.create({
     listWhatsAppNumbers,
     listWhatsAppTemplates
   ],
-  triggers: []
+  triggerGroups: [smsDeliveryReports],
+  triggers: [smsDeliveryReported]
 });

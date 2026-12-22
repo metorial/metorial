@@ -1,4 +1,4 @@
-# Slates Specification for Hootsuite
+# Hootsuite API contract
 
 ## Overview
 
@@ -71,22 +71,8 @@ You can retrieve the currently authenticated user's profile information and thei
 
 ## Events
 
-Webhooks allow apps to receive HTTP callbacks in real-time when events happen in Hootsuite rather than having to periodically poll the REST API. A webhooks URL for Organization Apps can be configured through My Apps. These apps will then be notified in real-time when events occur related to organizations that install the app.
+`publishing` uses the existing member OAuth grant to poll [outbound messages](https://developer.hootsuite.com/api-reference/rest-api/retrieve-messages/). No webhook setup is required. The [Perch webhook reference](https://developer.hootsuite.com/perch/webhooks/) describes events but does not document request authentication; the separate Inbox CRM protocol does not apply to publishing.
 
-Webhook payloads are delivered as JSON arrays of event objects, and integrity can be verified using the `X-Hootsuite-Signature` header (Organization Apps only) with SHA-512 HMAC.
+`message_sent` (`message.sent`) and `message_failed` (`message.failed`) return `messageId`, `state`, `scheduledSendTime`, and optional `socialProfileId` and `postUrl`. Example: `{"messageId":"4138476039","state":"SEND_FAILED_PERMANENTLY","scheduledSendTime":"2026-12-21T12:15:00Z"}`. The event ID is `messageId:state`.
 
-### Message Events
-
-Message events are triggered when a message's state changes. For example, an event will be triggered when a message is successfully sent, or when it fails to send. Event type: `com.hootsuite.messages.event.v1`. States include SENT, SCHEDULED, etc.
-
-### Comment Events
-
-Comments represent the comment that is to be published on a social network. Message events are triggered when a comment's state changes. For example, an event will be triggered when a comment is successfully sent, or when it fails to send. Event type: `com.hootsuite.comments.event.v1`.
-
-### Application Events
-
-These events represent changes to a registered application's state. There are two types of applications that work at different scopes: Member Applications, and Organization Applications. These are triggered when an app is installed or uninstalled.
-
-### Ping Events
-
-Ping events are used to test whether a callback URL is responding. You can safely ignore the contents of these events and simply return a 200 OK response. A successful response will reenable a callback URL that has been previously disabled due to failure. Event type: `com.hootsuite.ping.event.v1`.
+The 15-minute poll advances scheduled-time windows of up to one hour, with a one-hour settling delay, and resumes opaque cursors before advancing the window. It does not backfill messages scheduled before activation or revisit completed windows. Changes not visible at the time of the scan, including late failures and deletes during outages, cannot be recovered from this listing.

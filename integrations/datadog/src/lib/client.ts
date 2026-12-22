@@ -210,6 +210,28 @@ export class DatadogClient {
     return response.data;
   }
 
+  async searchMonitorEvents(params: {
+    monitorId: number;
+    from: number;
+    to: number;
+    cursor?: string;
+  }): Promise<unknown> {
+    let response = await this.http.post(
+      '/api/v2/events/search',
+      {
+        filter: {
+          query: `@monitor.id:${params.monitorId}`,
+          from: new Date(params.from).toISOString(),
+          to: new Date(params.to).toISOString()
+        },
+        sort: 'timestamp',
+        page: { limit: 100, cursor: params.cursor }
+      },
+      { headers: this.getHeaders(), maxContentLength: MAX_METRICS_RESPONSE_BYTES }
+    );
+    return response.data;
+  }
+
   async createMonitor(monitor: {
     name: string;
     type: string;

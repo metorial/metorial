@@ -1,4 +1,4 @@
-# Slates Specification for Twilio
+# Twilio Integration Specification
 
 ## Overview
 
@@ -25,6 +25,38 @@ The Twilio REST API is served over HTTPS. To ensure data privacy, unencrypted HT
 Base URL: `https://api.twilio.com/2010-04-01` (for core Voice/Messaging resources). Other products use different base URLs (e.g., `https://conversations.twilio.com/v1`, `https://verify.twilio.com/v2`, `https://messaging.twilio.com/v1`).
 
 Twilio API credentials are a Region-specific resource. If your Account uses Twilio Regions, refer to Manage Regional API Credentials.
+
+## Triggers
+
+Enable `message_received` for the connected Twilio account. Either an Auth
+Token or API key with permission to list Programmable Messaging messages
+works. This trigger observes inbound messages whose status is `received` and
+whose `DateSent` is present. It does not report outbound status changes.
+See the [Twilio Messages API](https://www.twilio.com/docs/messaging/api/message-resource#read-multiple-message-resources).
+
+Example:
+
+```json
+{
+  "accountSid": "ACaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+  "messageSid": "SMded05904ccb347238880ca9264e8fe1c",
+  "status": "received",
+  "from": "+19876543210",
+  "to": "+12345678901",
+  "body": "testing",
+  "numMedia": 0,
+  "messagingServiceSid": null,
+  "receivedAt": "2019-05-24T17:44:50.000Z"
+}
+```
+
+The message SID is the stable event and retry ID. The 15-minute poll excludes
+the newest five minutes to allow history to settle and overlaps the last
+successful scan by 30 minutes. The first check only records the start time and
+reports nothing. Gaps beyond 24 hours, messages not in the account's
+history, and changes visible after the overlap can be missed. If a poll
+cannot read its entire window in five pages of 1,000 records, it fails
+without advancing the saved checkpoint.
 
 ## Features
 

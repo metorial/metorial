@@ -29,8 +29,12 @@ import {
   updateActionItem,
   updateIncident
 } from './tools';
+import { incidentEvents, incidentTriggers } from './triggers/incident-events-trigger-group';
+
 export let provider = Slate.create({
   spec,
+  triggerGroups: [incidentEvents],
+  triggers: incidentTriggers,
   tools: [
     getCurrentUser,
     getAlert,
@@ -60,7 +64,6 @@ export let provider = Slate.create({
     listSeverities,
     listEnvironments
   ],
-  triggers: [],
   health: {
     publicCheck: createPublicHealthCheck({
       probes: [

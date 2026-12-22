@@ -28,4 +28,8 @@ Member contact inputs map to the provider's `phone_number`, `address1`, `state_c
 
 ## Limits
 
-The integration has no registered event triggers. Advanced administrative APIs and standalone album-photo/click mutation tools are outside this package's current tool surface. Legacy provider options remain available where previously exposed; their current availability depends on the website and API permissions. Provider runtime behavior has not been verified by this documentation refresh.
+Advanced administrative APIs and standalone album-photo/click mutation tools are outside this package's current tool surface. Legacy provider options remain available where previously exposed; their current availability depends on the website and API permissions. Provider runtime behavior has not been verified by this documentation refresh.
+
+## Events
+
+`lead_created` and `member_created` poll the leads and members lists every 15 minutes, newest ID first. The first poll only records the latest ID. No setup is needed beyond the connection. Edits to existing records do not emit events. Large bursts are read over several polls.

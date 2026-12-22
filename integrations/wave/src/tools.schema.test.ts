@@ -6,6 +6,8 @@ import original from './compatibility.schemas.json';
 import { config } from './config';
 import { provider } from './index';
 
+const registeredTools = provider.actions.filter(action => action.type === 'tool');
+
 const simplify = (value: unknown): unknown =>
   Array.isArray(value)
     ? value.map(simplify)
@@ -35,7 +37,7 @@ describe('Wave compatibility and bounded capabilities', () => {
       ).toMatchObject(saved.output));
   }
   it('retains 28 keys and the approved additions with no triggers', () => {
-    expect(provider.actions.map(action => action.key).sort()).toEqual(
+    expect(registeredTools.map(action => action.key).sort()).toEqual(
       [
         ...Object.keys(original),
         'get_resource',
@@ -43,9 +45,7 @@ describe('Wave compatibility and bounded capabilities', () => {
         'record_invoice_payment'
       ].sort()
     );
-    for (const action of provider.actions)
-      expect(`wave-${action.key}`.length).toBeLessThan(60);
-    expect(provider.triggerGroups).toHaveLength(0);
+    for (const action of registeredTools) expect(`wave-${action.key}`.length).toBeLessThan(60);
   });
   it('preserves OAuth and adds documented owner-token authentication', () => {
     expect(auth.authStack.map(method => method.key)).toEqual(['oauth', 'access_token']);

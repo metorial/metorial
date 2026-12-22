@@ -19,6 +19,7 @@ import {
   manageTableSettings,
   updateRow
 } from './tools';
+import { rowActions, rowActionTriggers } from './triggers/row-actions';
 export let provider = Slate.create({
   spec,
   tools: [
@@ -40,5 +41,6 @@ export let provider = Slate.create({
     manageTableSettings,
     exportCsv
   ],
-  triggers: []
+  triggerGroups: [rowActions],
+  triggers: rowActionTriggers
 });

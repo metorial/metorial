@@ -41,9 +41,12 @@ import {
   updatePerson,
   updateReminder
 } from './tools';
+import { fieldValueChanged, fieldValueEvents } from './triggers';
 
 export let provider = Slate.create({
   spec,
+  triggerGroups: [fieldValueEvents],
+  triggers: [fieldValueChanged],
   tools: [
     searchPersons,
     getPerson,
@@ -83,6 +86,5 @@ export let provider = Slate.create({
     getEntityFiles,
     getCurrentUser,
     downloadEntityFile
-  ],
-  triggers: []
+  ]
 });

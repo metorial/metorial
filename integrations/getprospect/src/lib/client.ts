@@ -3,6 +3,13 @@ import { buildApiServiceError, createApiServiceError, createAxios } from 'slates
 let BASE_URL = 'https://api.getprospect.com/public/v1';
 let V2_BASE_URL = 'https://api.getprospect.com/v2';
 
+function webhookPath(id: string) {
+  if (!/^[0-9a-f]{24}$/iu.test(id)) {
+    throw createApiServiceError('Provide a valid GetProspect webhook ID.');
+  }
+  return `/webhooks/${id}`;
+}
+
 type ApiEnvelope<T> = {
   success: boolean;
   data: T | null;
@@ -310,6 +317,38 @@ export class Client {
   async getCreditBalances() {
     let response = await this.v2Axios.get<ApiEnvelope<CreditBalances>>('/credits');
     return this.readV2Result(response.data);
+  }
+
+  async createV2Webhook(url: string, events: string[], apiVersion: string) {
+    let response = await this.v2Axios.post<ApiEnvelope<unknown>>('/webhooks', {
+      url,
+      events,
+      api_version: apiVersion,
+      type: 'https'
+    });
+    return { status: response.status, data: this.readV2Result(response.data) };
+  }
+
+  async getV2Webhook(id: string) {
+    let response = await this.v2Axios.get<ApiEnvelope<unknown>>(webhookPath(id));
+    return this.readV2Result(response.data);
+  }
+
+  async listV2Webhooks(page: number) {
+    let response = await this.v2Axios.get<ApiEnvelope<unknown> & { metadata?: unknown }>(
+      '/webhooks',
+      { params: { page, per_page: 100 } }
+    );
+    return { data: this.readV2Result(response.data), metadata: response.data.metadata };
+  }
+
+  async deleteV2Webhook(id: string) {
+    let response = await this.v2Axios.delete<ApiEnvelope<null>>(webhookPath(id));
+    if (response.data?.success !== true || response.data.data !== null) {
+      throw createApiServiceError('GetProspect did not confirm the webhook removal.', {
+        reason: 'getprospect_invalid_response'
+      });
+    }
   }
 
   // ---- Sequences ----

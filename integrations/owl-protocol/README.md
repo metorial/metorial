@@ -22,6 +22,10 @@ Mint requests with `wait: true`, or with `wait` omitted, allow 330 seconds for t
 
 Each tool includes the original provider response data alongside its typed summary. This retains custom metadata and additional provider fields.
 
+## Project activity
+
+With the project's API key, enable New Project Records to receive newly observed project users and deployed contracts. The first 15-minute snapshot establishes a baseline; existing records and later edits do not fire. Events include the project slug and the relevant user or contract data. See [the specification](docs/SPEC.md#project-record-events) for polling and size limits.
+
 ## Documentation
 
 - [Owl Protocol guides](https://docs.owl.build)

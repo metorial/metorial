@@ -23,6 +23,7 @@ import {
   updatePayee,
   updateTransaction
 } from './tools';
+import { transactionChanged, transactionChanges } from './triggers/transactions';
 export let provider = Slate.create({
   spec,
   tools: [
@@ -48,5 +49,6 @@ export let provider = Slate.create({
     listMonths,
     getMonth
   ],
-  triggers: []
+  triggerGroups: [transactionChanges],
+  triggers: [transactionChanged]
 });

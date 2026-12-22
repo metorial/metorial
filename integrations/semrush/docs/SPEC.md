@@ -4,6 +4,31 @@
 
 Semrush is an online visibility management and digital marketing SaaS platform. It provides data and tools for SEO, PPC, content marketing, competitor analysis, backlink analysis, keyword research, traffic analytics, and local listing management. The API exposes programmatic access to Semrush's databases across two main versions (v3 and v4).
 
+## Site Audit events
+
+Use a [Version 4 API key](https://developer.semrush.com/api/v4/get-started/authorization/)
+from the API Keys section of your Semrush profile on the SEO API plan or
+another plan with Projects API access. A read-only key is enough. Enable
+Site Audit in the Semrush project and use the number after `/projects/` in
+the project URL as `campaignId`. The event source reads
+[Get Campaign](https://developer.semrush.com/api/v4/projects/site-audit/api-reference/#get-campaign)
+in the current v4 API with `Authorization: Apikey …`. Existing OAuth
+connections do not use that documented authorization scheme.
+- `site_audit_finished`: a new latest successful report. Example output:
+  `{"campaignId":1234567,"campaignName":"Main website","auditReportId":"6710b2c4e8f1a93d5c2e7a14"}`.
+  The event ID combines the campaign ID and report ID.
+- `site_audit_failed`: a new latest failure. Example output:
+  `{"campaignId":1234567,"campaignName":"Main website","failedAt":"2024-02-08T07:41:19Z"}`.
+  The event ID combines the campaign ID and failure timestamp.
+
+The first successful poll establishes a baseline without delivering old
+results. Each 15-minute poll costs zero API units and reads only the selected
+campaign. Semrush's [API limits](https://developer.semrush.com/api/v4/introduction/api-usage-restrictions/)
+are 10 requests per second and 10 concurrent requests per account. Each
+response exposes at most the latest success and latest failure.
+Intermediate runs of either kind can be missed, and no webhook or replay is
+available for these events. The paid audit report history is not used.
+
 ## Authentication
 
 Semrush supports two authentication mechanisms depending on the API version:
@@ -84,7 +109,3 @@ Listing Management API allows you to push data from your tools into Semrush List
 ### Map Rank Tracker
 
 The Map Rank Tracker API lets you access critical data related to your campaigns, keywords, and competitors. Retrieve campaign details, keyword ranking statuses, heatmap data, performance metrics, and top competitors for local map pack rankings. Available to all Semrush users without requiring API units.
-
-## Events
-
-The provider does not support events. The search results do not provide any information about SEMrush offering webhooks or the types of events you can subscribe to. Semrush does not offer native webhooks or built-in event subscription mechanisms through its API.

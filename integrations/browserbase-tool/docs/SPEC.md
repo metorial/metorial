@@ -68,4 +68,16 @@ Managed captcha solving, residential proxies, and fingerprint generation help ke
 
 ## Events
 
-The provider does not support webhooks or purpose-built event subscription mechanisms. Browserbase is primarily a session-based API for creating and interacting with cloud browser instances, and does not offer webhook callbacks or event streams for session lifecycle changes.
+Enable any trigger with the configured project ID and its Browserbase API key. The connection creates a dedicated webhook for that project. Do not separately register the same URL or rotate its signing secret in Browserbase; replace the subscription if the credential needs to change. Events that happened before registration are not replayed.
+
+If creation times out and retrying reports a conflict, the original request may have created an endpoint without returning its signing secret. In Browserbase Settings, find the exact callback URL in the configured project. Compare it with your active subscriptions and the failed setup. Delete it and retry only if you can confirm it belongs to the failed setup and no active subscription uses it. Otherwise leave it untouched and set up a new callback URL. The webhook list never returns signing secrets.
+
+| Trigger | Browserbase events | Output |
+|---|---|---|
+| Navigation Blocked | `sessions.navigations.blocked` | Project, session, optional policy ID, frame type, reason, and decision time |
+| Function Invocation Finished | `functions.invocations.completed`, `functions.invocations.failed` | Project, invocation, function and version IDs, and transition time |
+| Function Build Finished | `functions.builds.completed`, `functions.builds.failed` | Project, build and function IDs, and transition time |
+
+Example output: `{"projectId":"project_123","invocationId":"inv_123","functionId":"fn_123","versionId":"version_123","transitionedAt":"2026-11-23T18:04:12.250Z"}`. The event type distinguishes success and failure. The event ID combines the project and provider event ID; retries keep that ID. Blocked URLs are omitted. Only sessions bound to a navigation policy emit blocked navigation events, and decision timeouts are not published. Delivery is not ordered and ends after the provider's [retry schedule](https://docs.browserbase.com/platform/webhooks/verifying-deliveries).
+
+See [event types and payloads](https://docs.browserbase.com/platform/webhooks/event-types) and [endpoint registration](https://docs.browserbase.com/platform/webhooks/registering-endpoints).

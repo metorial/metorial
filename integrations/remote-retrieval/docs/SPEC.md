@@ -62,4 +62,30 @@ Retrieve real-time pricing for all supported equipment types. Monitor sizes are 
 
 ## Events
 
-The provider does not support events. There are no webhooks or purpose-built polling mechanisms documented in the Remote Retrieval API.
+Enable order events on an Enterprise API-key connection. The [All Orders endpoint](https://www.remoteretrieval.com/api-integration) exposes cursor-paginated snapshots but no public webhook or change feed. The `orders` group checks up to four pages of 25 orders every 15 minutes and resumes at its saved cursor. The first complete sweep establishes a baseline without emitting historical events. Later sweeps emit:
+
+- `order_discovered`: an order ID was newly observed, not necessarily newly created.
+- `payment_status_changed`: the observed payment status differs from the prior observation.
+- `shipment_status_changed`: the observed order, outbound shipment, or return shipment status differs.
+
+The output includes the current status fields, the previous statuses (or `null`), and the observation time. No employee or company address information is copied into events. For example:
+
+```json
+{
+  "orderId": 220,
+  "deviceType": "Laptop",
+  "paymentStatus": "Completed",
+  "orderStatus": "Ship to Company: DELIVERED",
+  "sendStatus": "DELIVERED",
+  "returnStatus": "DELIVERED",
+  "previous": {
+    "paymentStatus": "Completed",
+    "orderStatus": "Ship to Company: TRANSIT",
+    "sendStatus": "DELIVERED",
+    "returnStatus": "TRANSIT"
+  },
+  "observedAt": "2026-12-21T12:15:00Z"
+}
+```
+
+Event IDs identify the order, event type, sweep, and observed revision; a failed check retries from the saved checkpoint. Up to 2,000 orders with the highest IDs are tracked; changes to older orders are not reported. Orders missing for two complete sweeps stop being tracked. Multiple transitions between observations can coalesce, and large accounts can take several intervals to scan. The provider does not supply a transition timestamp. Use a callback environment with durable polling checkpoints. Live polling was not verified.

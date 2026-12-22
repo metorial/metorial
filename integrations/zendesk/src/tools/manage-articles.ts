@@ -1,5 +1,6 @@
 import { SlateTool } from '@slates/provider';
 import { z } from 'zod';
+import { standardZendeskToolAuthMethods } from '../auth';
 import { ZendeskClient } from '../lib/client';
 import { spec } from '../spec';
 
@@ -41,6 +42,7 @@ export let listArticles = SlateTool.create(spec, {
   description: `Lists knowledge base articles from the Zendesk Help Center. Supports sorting and locale filtering.`,
   tags: { readOnly: true }
 })
+  .authMethods(standardZendeskToolAuthMethods)
   .input(
     z.object({
       page: z.number().optional().default(1).describe('Page number'),
@@ -94,6 +96,7 @@ export let getArticle = SlateTool.create(spec, {
   description: `Retrieves a single Help Center article by its ID, including the full body content, labels, and metadata. Optionally retrieves a specific locale translation.`,
   tags: { readOnly: true }
 })
+  .authMethods(standardZendeskToolAuthMethods)
   .input(
     z.object({
       articleId: z.string().describe('The article ID to retrieve'),
@@ -123,6 +126,7 @@ export let createArticle = SlateTool.create(spec, {
   description: `Creates a new Help Center article in a specified section. The article body supports HTML formatting.`,
   tags: { destructive: false, readOnly: false }
 })
+  .authMethods(standardZendeskToolAuthMethods)
   .input(
     z.object({
       sectionId: z.string().describe('The section ID to create the article in'),
@@ -175,6 +179,7 @@ export let updateArticle = SlateTool.create(spec, {
   description: `Updates an existing Help Center article. Can modify title, body, draft status, labels, and promotion status.`,
   tags: { destructive: false, readOnly: false }
 })
+  .authMethods(standardZendeskToolAuthMethods)
   .input(
     z.object({
       articleId: z.string().describe('The article ID to update'),
@@ -217,6 +222,7 @@ export let deleteArticle = SlateTool.create(spec, {
   description: `Permanently deletes a Help Center article. This action cannot be undone.`,
   tags: { destructive: true, readOnly: false }
 })
+  .authMethods(standardZendeskToolAuthMethods)
   .input(
     z.object({
       articleId: z.string().describe('The article ID to delete')
