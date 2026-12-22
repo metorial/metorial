@@ -31,6 +31,12 @@ import {
   sendMessage,
   startFlow
 } from './tools';
+import {
+  contactCreated,
+  flowRunCompleted,
+  messageReceived,
+  workspaceActivity
+} from './triggers/events';
 export let provider = Slate.create({
   spec,
   tools: [
@@ -64,5 +70,6 @@ export let provider = Slate.create({
     getWorkspace,
     listChannels
   ],
-  triggers: []
+  triggerGroups: [workspaceActivity],
+  triggers: [messageReceived, flowRunCompleted, contactCreated]
 });

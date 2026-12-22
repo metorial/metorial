@@ -1,4 +1,5 @@
 import { badRequestError, ServiceError } from '@lowerdeck/error';
+import { getApiErrorStatus } from 'slates';
 
 type ErrorResponse = {
   status?: number;
@@ -93,7 +94,7 @@ export let kitApiError = (error: unknown, operation = 'request') => {
   );
 
   serviceError.data.reason = 'kit_api_error';
-  serviceError.data.upstreamStatus = response?.status;
+  serviceError.data.upstreamStatus = response?.status ?? getApiErrorStatus(error);
 
   if (error instanceof Error) {
     serviceError.setParent(error);

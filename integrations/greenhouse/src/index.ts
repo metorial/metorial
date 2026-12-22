@@ -26,6 +26,7 @@ import {
   rejectApplicationTool,
   updateCandidateTool
 } from './tools';
+import { interviewEvents, interviewScheduledOrUpdated } from './triggers/interviews';
 export let provider = Slate.create({
   spec,
   tools: [
@@ -54,7 +55,8 @@ export let provider = Slate.create({
     addCandidateNoteTool,
     manageCandidateTagsTool
   ],
-  triggers: [],
+  triggerGroups: [interviewEvents],
+  triggers: [interviewScheduledOrUpdated],
   health: {
     publicCheck: createPublicHealthCheck({
       probes: [

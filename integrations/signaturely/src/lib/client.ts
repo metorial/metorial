@@ -169,6 +169,7 @@ export class Client {
     }
     this.axios = createAuthenticatedAxios({
       baseURL: BASE_URL,
+      allowAbsoluteUrls: false,
       timeout: 30000,
       authHeader: { value: `Api-Key ${config.token}` },
       errorAdapter: error =>
@@ -230,6 +231,15 @@ export class Client {
       `/documents/${encodeURIComponent(documentId)}/signers`
     );
     return parsePage(response.data, signerSchema).items;
+  }
+
+  async listDocumentActivities(documentId: string): Promise<unknown> {
+    if (!z.uuid().safeParse(documentId).success)
+      throw createApiServiceError('Enter a valid Signaturely document ID.');
+    const response = await this.axios.get(
+      `/documents/${encodeURIComponent(documentId)}/activities`
+    );
+    return response.data;
   }
 
   async createSignatureRequest(params: CreateSignatureRequestParams) {

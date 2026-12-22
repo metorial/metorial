@@ -76,6 +76,25 @@ Retrieve paginated record history, including version IDs and publication metadat
 
 Check an asynchronous operation using its returned job ID. Queued operations expose their job object; a missing job result may mean the job is still running or the ID is unavailable.
 
+## Triggers
+
+Enable callbacks on a DatoCMS connection whose Content Management API token
+can manage webhooks. The webhook is registered automatically for the
+connection's named sandbox or, if none is set, the current primary environment.
+
+- Records: `record_created`, `record_updated`, `record_deleted`,
+  `record_published`, `record_unpublished`
+- Uploads: `upload_created`, `upload_updated`, `upload_deleted`
+- Deployments: `deploy_started`, `deploy_succeeded`, `deploy_failed`
+- Environments: `environment_promoted`
+
+For example, `record_updated` includes the project and environment, record
+ID, current `entity`, `previousEntity`, and any `relatedEntities`. The event
+ID comes from DatoCMS's webhook call ID and stays the same across retries.
+DatoCMS allows seven retries for failed deliveries. No historical replay or
+ordering is guaranteed; one edit can produce multiple distinct lifecycle
+events. See the [DatoCMS webhook guide](https://www.datocms.com/docs/general-concepts/webhooks).
+
 ## License
 
 This integration is licensed under the [FSL-1.1](https://github.com/metorial/metorial-platform/blob/dev/LICENSE).

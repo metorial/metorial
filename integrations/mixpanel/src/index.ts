@@ -22,6 +22,12 @@ import {
   querySegmentation,
   trackEvents
 } from './tools';
+import {
+  cohortMembersAdded,
+  cohortMembership,
+  cohortMembersRemoved
+} from './triggers/cohort-membership';
+
 export let provider = Slate.create({
   spec,
   tools: [
@@ -46,7 +52,8 @@ export let provider = Slate.create({
     listCohorts,
     queryInsights
   ],
-  triggers: [],
+  triggerGroups: [cohortMembership],
+  triggers: [cohortMembersAdded, cohortMembersRemoved],
   health: {
     publicCheck: createPublicHealthCheck({
       probes: [

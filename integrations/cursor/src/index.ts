@@ -37,6 +37,13 @@ import {
   stopAgent,
   upsertRepoBlocklists
 } from './tools';
+import {
+  auditApiKey,
+  auditAuthentication,
+  auditEvents,
+  auditMembership
+} from './triggers/audit';
+
 export let provider = Slate.create({
   spec,
   tools: [
@@ -76,7 +83,8 @@ export let provider = Slate.create({
     upsertRepoBlocklists,
     deleteRepoBlocklist
   ],
-  triggers: [],
+  triggerGroups: [auditEvents],
+  triggers: [auditAuthentication, auditMembership, auditApiKey],
   health: {
     publicCheck: createPublicHealthCheck({
       probes: [

@@ -22,7 +22,7 @@ export let deleteLiveSession = SlateTool.create(spec, {
   )
   .output(z.object({ sessionId: z.string(), deleted: z.boolean() }))
   .handleInvocation(async ctx => {
-    await new Client({ token: ctx.auth.token }).deleteLiveSession(ctx.input.sessionId);
+    await new Client(ctx.auth).deleteLiveSession(ctx.input.sessionId);
     return {
       output: { sessionId: ctx.input.sessionId, deleted: true },
       message: `Live session ${ctx.input.sessionId} was deleted.`

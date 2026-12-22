@@ -68,6 +68,17 @@ Full-text search across all Box content accessible to the authenticated user. Fi
 
 Upload a new file to a Box folder. Provide the file name, target folder, and text content. Best suited for text-based files.
 
+## Events
+
+Enable **Item Uploaded** or **Item Trashed** with a Box user connection.
+Checks run every 15 minutes and report activity visible in that user’s
+[Box event feed](https://developer.box.com/guides/events/user-events/for-user/),
+not enterprise-wide activity or past events.
+
+Example: `{"eventId":"f82c3ba03e41f7e8a7608363cc6c0390183c3f83","eventType":"ITEM_UPLOAD","occurredAt":"2026-01-01T10:00:00Z","itemId":"73835521473","itemType":"file","name":"Report.pdf"}`.
+The same account and Box event ID identify a repeated delivery. Events can
+arrive out of order, and Box retains user events for two weeks to two months.
+
 ## License
 
 This integration is licensed under the [FSL-1.1](https://github.com/metorial/metorial-platform/blob/dev/LICENSE).

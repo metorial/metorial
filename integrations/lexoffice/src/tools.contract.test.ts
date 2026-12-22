@@ -4,6 +4,8 @@ import { z } from 'zod';
 import { provider } from './index';
 import { articleSchema, money, pageSchema, salesSchema, voucherSchema } from './lib/schemas';
 
+const registeredTools = provider.actions.filter(action => action.type === 'tool');
+
 describeMcpCompatibleToolSchemas('Lexoffice tool input schemas', provider.actions);
 const legacy = {
   create_contact: [
@@ -165,10 +167,10 @@ test('preserves legacy enums and article tax-rate string input', () => {
       .inputSchema.safeParse({ action: 'create', voucherStatus: 'paid' }).success
   ).toBe(true);
 });
-test('registers exactly eighteen short public tool keys and no triggers', () => {
-  expect(provider.actions).toHaveLength(18);
-  expect(new Set(provider.actions.map(v => v.key)).size).toBe(18);
-  for (const action of provider.actions) {
+test('registers exactly eighteen short public tool keys', () => {
+  expect(registeredTools).toHaveLength(18);
+  expect(new Set(registeredTools.map(v => v.key)).size).toBe(18);
+  for (const action of registeredTools) {
     expect(action.type).toBe('tool');
     expect(`lexoffice-${action.key}`.length).toBeLessThan(60);
   }

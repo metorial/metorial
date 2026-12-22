@@ -31,6 +31,10 @@ Four earlier tools remain available with their original inputs, outputs and invo
 
 Existing metadata tools preserve all original field types and required fields. Nullable optional provider summaries are omitted while the complete original JSON is available in the additive `raw` field. Required legacy voice/model names are never fabricated: a response omitting those names fails with an explicit service error. Official voice and model schemas permit omitted names, so that legacy output limitation remains until a separately approved contract change.
 
+## Events
+
+The `dubbing_finished` trigger checks the dubbing list every 15 minutes and fires when a dub completes or fails. It covers the 1,000 most recently created dubs.
+
 ## Scope limits
 
 This package does not implement real-time transcription, music, voice cloning uploads, voice conversion, conversational agents, Studio projects, or workspace administration. No webhook or polling triggers are registered. File delivery, provider permissions, actual provider response acceptance and account-specific availability require live verification.

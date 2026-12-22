@@ -31,7 +31,11 @@ export class Client {
     });
   }
 
-  private async graphql<T>(query: string, variables?: Record<string, unknown>): Promise<T> {
+  private async graphql<T>(
+    query: string,
+    variables?: Record<string, unknown>,
+    { preserveNulls = false } = {}
+  ): Promise<T> {
     try {
       let response = await this.http.post('/graphql', {
         query,
@@ -57,7 +61,8 @@ export class Client {
         throw createApiServiceError('LeadIQ returned no GraphQL data.', {
           reason: 'invalid_api_response'
         });
-      return normalizeNulls(this.sanitize(response.data.data)) as T;
+      const data = this.sanitize(response.data.data);
+      return (preserveNulls ? data : normalizeNulls(data)) as T;
     } catch (error) {
       const details =
         isApiErrorRecord(error) && isApiErrorRecord(error.data) ? error.data : {};
@@ -201,6 +206,39 @@ export class Client {
 
     let result = await this.graphql<Record<string, any>>(query, { input });
     return result.searchPeople;
+  }
+
+  async listCompanyNews(
+    domain: string,
+    from: string,
+    to: string,
+    after?: string
+  ): Promise<unknown> {
+    const query = `
+      query CompanyNews($input: SearchCompanyInput!, $from: ZonedDateTime!, $to: ZonedDateTime!, $after: String) {
+        searchCompany(input: $input) {
+          results {
+            id
+            domain
+            news {
+              events(first: 100, from: $from, to: $to, after: $after) {
+                after
+                events {
+                  id category eventAt foundAt summary headline
+                  article { title url }
+                  companies { role name domain }
+                }
+              }
+            }
+          }
+        }
+      }`;
+    const result = await this.graphql<{ searchCompany: unknown }>(
+      query,
+      { input: { domain }, from, to, after },
+      { preserveNulls: true }
+    );
+    return result.searchCompany;
   }
 
   async searchCompany(input: SearchCompanyInput): Promise<any> {

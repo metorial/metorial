@@ -22,6 +22,7 @@ import {
   listQuotes,
   listTemplates
 } from './tools';
+import { proposalEvents, proposalTriggers } from './triggers/proposals';
 export let provider = Slate.create({
   spec,
   tools: [
@@ -46,5 +47,6 @@ export let provider = Slate.create({
     listCurrencies,
     getSettings
   ],
-  triggers: []
+  triggerGroups: [proposalEvents],
+  triggers: proposalTriggers
 });

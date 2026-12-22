@@ -20,6 +20,27 @@ Retrieve tickets, send replies, add internal comments, manage labels and lifecyc
 
 Ticket, reply, and comment results retain provider attachment metadata. This integration does not expose an attachment upload or download tool. No dedicated current-user endpoint is established by the current reference; user lookup requires an explicit ID.
 
+## Events
+
+Enable `tickets` → `ticket_created` with the existing company subdomain and a
+token that can list desk tickets. No webhook setup is needed. The
+[webhook guide](https://supportbee.com/docs/api/using-web-hooks) describes
+admin-managed POSTs and three hourly retries but does not document request
+authentication. Ticket creation is observed through the authenticated
+[List tickets API](https://supportbee.com/docs/api/reference), using creation-time
+filters and including archived, spammed, and trashed tickets that remain visible.
+
+Polling runs every 15 minutes with a two-minute read lag and a durable
+checkpoint. Each run can make up to five 99-ticket requests. Dense time
+windows are split until they fit on a single page, so changes to earlier
+pages cannot shift unread tickets past a saved page number. More than 99
+tickets in a single millisecond block the checkpoint at that timestamp.
+Polling does not replay tickets older than activation, tickets that disappear
+before polling, or reply, comment, assignment, or state-change webhooks. The mapped
+`ticket.created` output includes `ticketId`, `subject`, `createdAt`, and `archived`
+when available. Example: `{"ticketId":42,"subject":"Login problem","createdAt":"2026-12-21T18:00:00Z","archived":false}`.
+The ticket ID identifies repeat observations.
+
 ## API reference
 
 - https://supportbee.com/docs/api/api

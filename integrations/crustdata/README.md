@@ -4,6 +4,10 @@ Enrich, search, and monitor B2B company and people data in real time. Look up co
 
 Check remaining account credits and inspect endpoint access, available response fields, rate limits, and account-specific credit prices before running data requests.
 
+Enable **Batch Finished** with a token that can list Batch jobs. It checks every
+15 minutes for completed and failed jobs and reports their batch ID, state, and
+result count. See the [event scope and example](docs/SPEC.md#events).
+
 ## License
 
 This integration is licensed under the [FSL-1.1](https://github.com/metorial/metorial-platform/blob/dev/LICENSE).

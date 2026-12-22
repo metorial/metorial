@@ -33,7 +33,7 @@ Every API request must include three HTTP headers:
 
 ### Appointment Management
 
-Create, read, update, and delete appointments in your eTermin account. This integration exposes appointment tools; it does not register webhook triggers. Appointments include details such as start/end times, booker contact information, selected services, calendar assignment, notes, and custom fields.
+Create, read, update, and delete appointments in your eTermin account. Appointments include details such as start/end times, booker contact information, selected services, calendar assignment, notes, and custom fields.
 
 ### Contact Management
 
@@ -71,21 +71,43 @@ eTermin has the Single Sign On function for making login easier and more secure 
 
 ## Provider Events
 
-eTermin supports webhooks (referred to as "Web Push") for appointment-related events. This integration does not register webhook triggers.
+Enable Appointment Events with the same Public and Private API Keys used for
+appointment tools. No Web Push setup is required. Polling calls
+`GET /api/appointmentsync` every 15 minutes. The first call uses `synctoken=1`
+to establish a baseline without replay; subsequent calls use the response
+`SyncToken` header. The checkpoint remains unchanged if a response is
+malformed or too large. Polls are limited to one response of at most 16 MiB
+and dispatch at most 10,000 source rows per poll; the API does not document a
+page-size control for this batch.
 
 ### Appointment Events
 
-eTermin can send you a push notification once an appointment was created, modified, or deleted on the eTermin platform. The webhook sends a POST request to a configured URL with the following command types:
+The sync API returns the following `SyncStatus` values:
 
-- **CREATED** — Fired when a new appointment is booked.
-- **MODIFIED** — Fired when an existing appointment is changed.
-- **DELETED** — Fired when an appointment is cancelled or removed.
+- **I** — `appointment.created`, when the feed reports an insert.
+- **U** — `appointment.modified`, when the feed reports an update. eTermin
+  notes that this can be the first report of an appointment.
+- **D** — `appointment.deleted`, when the feed reports a removal.
 
-The webhook payload includes appointment details (UID, start/end times, booking date), contact information (name, email, phone, address, birthday), calendar name, selected answers, booking language, custom fields (up to 6 additional fields), and notes.
+Events return the appointment, calendar, and service IDs and provider UTC time
+strings. Customer contact data and meeting passwords are omitted. An event ID
+combines the input sync cursor, appointment identity, operation, and sync key
+when supplied, for stable retries from the same cursor.
 
-**Configuration:**
+Example output:
 
-- You can specify the handler URL in the "Configuration->Integration - API->API" tab.
-- You can select whether the webhook should be passed as variables or JSON.
-- Custom HTTP headers and a secret key hash can be configured for webhook security.
-- In this tab you also will be able to send test notifications to your handler.
+```json
+{
+  "appointmentId": 18341775,
+  "appointmentUid": "D0F61844-C056-4443-A628-F85F7F2F235D",
+  "calendarId": 2342332,
+  "serviceIds": ["42983", "45345"],
+  "startDateTimeUTC": "2017-03-20T11:00:00",
+  "endDateTimeUTC": "2017-03-21T12:00:00",
+  "bookingDateUTC": "2017-03-21T11:44:56.19"
+}
+```
+
+See the [official API reference](https://api.swaggerhub.com/apis/etermin.net/eTermin-API/1.0.0).
+The [Web Push guide](https://support.etermin.net/hc/de/articles/22997114721564-eTermin-connection-via-Webhook)
+does not document an account identity that can be verified against an API connection.

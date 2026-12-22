@@ -22,6 +22,12 @@ import {
   updateResponse,
   updateSurvey
 } from './tools';
+import {
+  responseCreated,
+  responseFinished,
+  responseUpdated,
+  surveyResponses
+} from './triggers';
 export let provider = Slate.create({
   spec,
   tools: [
@@ -46,5 +52,6 @@ export let provider = Slate.create({
     getContact,
     listContactAttributeKeys
   ],
-  triggers: []
+  triggerGroups: [surveyResponses],
+  triggers: [responseCreated, responseUpdated, responseFinished]
 });

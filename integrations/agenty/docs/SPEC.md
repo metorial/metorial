@@ -61,15 +61,34 @@ Perform browser-based tasks such as capturing screenshots, generating PDFs from 
 
 ## Events
 
-Agenty supports a webhook integration that can be configured as a plugin on each agent. Integrations automatically transfer Agenty data when an agent job has been completed — you can upload agent results to your own servers via webhook.
+Enable **Job Finished** using an Agenty API key that can list account jobs.
+It reads `GET /v2/jobs` every 15 minutes; no Agenty workflow setup is needed.
+The [Jobs API](https://agenty.com/docs/jobs-api/90#get-all-jobs) documents
+`completed` and `stopped` records. The event type is `job.completed` or
+`job.stopped`, deduplicated by the provider job ID. Example output:
 
-### Job Completion Webhook
+```json
+{
+  "jobId": "3689527",
+  "agentId": "lmqdjwd972",
+  "status": "completed",
+  "finishedAt": "2022-01-10T10:20:01Z"
+}
+```
 
-When an agent job completes, Agenty sends an HTTP POST request to the configured webhook URL with the job results. Agenty recommends using the webhook plugin for automatic data transfer to your server instead of continuously polling the job status API.
+Only jobs finishing after monitoring starts are eligible. Each poll reads up
+to the 5,000 newest jobs (five pages of 1,000, newest created first); older jobs
+are not checked. A scan that returns inconsistent offsets, shows job-list
+counts changing, or repeats a job fails without advancing the checkpoint. Offset pagination is not an
+atomic snapshot. Polling overlaps the previous successful check by 30 minutes
+to account for late records and retains deduplication markers across that
+window. Jobs removed before a read or backdated beyond the overlap can be
+missed. Other statuses and records without a finish timestamp are not emitted.
 
-- The webhook URL is configured per agent through the integrations/plugins settings.
-- Multiple integrations (including webhook) can be attached to each agent.
-- Integrations can be enabled or disabled without removing them.
+The separate [Agenty webhook workflow](https://agenty.com/docs/webhook-integration/109)
+sends result batches (1,000 records by default, up to 2,500) when jobs complete.
+It does not document a signing or verification protocol. Job Finished uses
+authenticated status reads and does not send results or modify that workflow.
 
 ## Registered tool additions
 

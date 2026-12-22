@@ -4,6 +4,12 @@ The integration uses the documented REST API at `https://api.mixmax.com/v1` with
 
 The current [getting-started guide](https://developer.mixmax.com/reference/getting-started-with-the-api) says the API is available to all users. Individual features still require suitable permissions, plans, or connected services. This is not a claim that every endpoint works on every account.
 
+## Message events
+
+The `message_events` group supports `message_sent` and `message_received`. Enable callbacks using a personal API token on a paid Mixmax plan. Admin-managed API keys cannot manage Rules. A signed [webhook action](https://developer.mixmax.com/reference/rulesidactions) is created on a paused rule, the rule is enabled after verification, and the rule and action are deleted when removed. The [delivery guide](https://developer.mixmax.com/reference/rules-and-webhooks-guide) specifies public HTTPS, a 30-second acknowledgment deadline, and up to 12 attempts at roughly five-minute intervals. Mixmax can pause a rule on `404` or after exhausting retries.
+
+Outputs include `userId`, `messageId`, `threadId`, `sentAt`, nullable `subject` and sender `from`, recipients `to`, and the [message payload](https://success.mixmax.com/en/articles/8066486-mixmax-webhook-event-structure). A received message can include `threadId: "16008541212e8a32"`, `subject: "Re: Please join me"` and bounce details in `payload`. IDs combine the user, event name and message ID; Mixmax changes the [signed delivery attempt ID](https://developer.mixmax.com/reference/verifying-webhooks) on retry.
+
 ## Tools
 
 All 40 existing action keys and schema field types are retained. Two focused read tools bring the total to 42:

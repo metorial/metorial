@@ -20,6 +20,8 @@ import {
   manageTemplate,
   rasterizePdf
 } from './tools';
+import { assetEvents, assetTriggers } from './triggers/assets';
+
 export let provider = Slate.create({
   spec,
   tools: [
@@ -42,5 +44,6 @@ export let provider = Slate.create({
     listResources,
     downloadFile
   ],
-  triggers: []
+  triggerGroups: [assetEvents],
+  triggers: assetTriggers
 });

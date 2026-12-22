@@ -9,6 +9,7 @@ import {
   manageUser,
   provisionUsers
 } from './tools';
+import { adminActionRecorded, failedLoginRecorded, reportEvents } from './triggers/events';
 export let provider = Slate.create({
   spec,
   tools: [
@@ -20,5 +21,6 @@ export let provider = Slate.create({
     getSharedFolders,
     getEventReport
   ],
-  triggers: []
+  triggerGroups: [reportEvents],
+  triggers: [failedLoginRecorded, adminActionRecorded]
 });

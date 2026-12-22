@@ -1,7 +1,18 @@
-import { createApiServiceError, SlateTool } from 'slates';
+import { createApiServiceError, isApiErrorRecord, SlateTool } from 'slates';
 import { z } from 'zod';
-import { createClient, type Rule } from '../lib/client';
+import { createClient, type Rule, webhookReceiverTokenParam } from '../lib/client';
 import { spec } from '../spec';
+
+const redactedReceiverToken = '[redacted]';
+const receiverUrl = (config: unknown) => {
+  if (!isApiErrorRecord(config) || typeof config.url !== 'string') return null;
+  try {
+    const url = new URL(config.url);
+    return url.searchParams.has(webhookReceiverTokenParam) ? url : null;
+  } catch {
+    return null;
+  }
+};
 
 export let manageNotificationRules = SlateTool.create(spec, {
   name: 'Manage Notification Rules',
@@ -70,11 +81,30 @@ Each rule defines which events trigger a notification, with optional filters and
   .handleInvocation(async ctx => {
     let client = createClient(ctx);
 
+    const hideReceiverToken = (rule: Rule) => {
+      if (ctx.input.channel !== 'webhook') return rule;
+      const url = receiverUrl(rule.config);
+      if (!url || !isApiErrorRecord(rule.config)) return rule;
+      // Keep a marker so reading a rule and sending it back cannot disable delivery.
+      url.searchParams.set(webhookReceiverTokenParam, redactedReceiverToken);
+      return { ...rule, config: { ...rule.config, url: url.toString() } };
+    };
+    const rejectRedactedUrl = (ruleConfig: Record<string, unknown>) => {
+      if (
+        ctx.input.channel === 'webhook' &&
+        receiverUrl(ruleConfig.config)
+          ?.searchParams.getAll(webhookReceiverTokenParam)
+          .includes(redactedReceiverToken)
+      )
+        throw createApiServiceError(
+          'A redacted webhook URL cannot be saved. Manage project event rules through the event subscription.'
+        );
+    };
     let mapRule = (r: Rule) => ({
       ruleId: r.id,
       trigger: r.trigger,
       enabled: r.status === undefined ? r.enabled : r.status === 'enabled',
-      config: r
+      config: hideReceiverToken(r)
     });
 
     if (ctx.input.action === 'list') {
@@ -98,6 +128,7 @@ Each rule defines which events trigger a notification, with optional filters and
     if (ctx.input.action === 'create') {
       if (!ctx.input.ruleConfig)
         throw createApiServiceError('ruleConfig is required for "create" action');
+      rejectRedactedUrl(ctx.input.ruleConfig);
       let result = await client.createNotificationRule(
         ctx.input.channel,
         ctx.input.ruleConfig
@@ -114,6 +145,7 @@ Each rule defines which events trigger a notification, with optional filters and
         throw createApiServiceError('ruleId is required for "update" action');
       if (!ctx.input.ruleConfig)
         throw createApiServiceError('ruleConfig is required for "update" action');
+      rejectRedactedUrl(ctx.input.ruleConfig);
       let result = await client.updateNotificationRule(
         ctx.input.channel,
         ctx.input.ruleId,

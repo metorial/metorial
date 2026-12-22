@@ -63,18 +63,18 @@ export class MonitoringClient {
   private accessKey: string;
 
   constructor(config: { accessKey: string }) {
-    config.accessKey = requireMinerstatCredential(config.accessKey, 'Monitoring access key');
-    this.accessKey = encodeURIComponent(config.accessKey);
+    const accessKey = requireMinerstatCredential(config.accessKey, 'Monitoring access key');
+    this.accessKey = encodeURIComponent(accessKey);
     this.axios = createAuthenticatedAxios({
       baseURL: BASE_URL,
       timeout: 30_000,
-      errorAdapter: error => minerstatApiError(error, [config.accessKey]),
+      errorAdapter: error => minerstatApiError(error, [accessKey]),
       headers: {
         'Content-Type': 'application/json'
       }
     });
     this.axios.interceptors.response.use(response => {
-      validateMinerstatResponse(response.data, response.status, [config.accessKey]);
+      validateMinerstatResponse(response.data, response.status, [accessKey]);
       return response;
     });
   }

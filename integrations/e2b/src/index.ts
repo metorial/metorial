@@ -22,10 +22,12 @@ import {
   setSandboxTimeout,
   updateWebhook
 } from './tools';
+import { sandboxLifecycle, sandboxTriggers } from './triggers';
 
 export let provider = Slate.create({
   spec,
-  triggers: [],
+  triggerGroups: [sandboxLifecycle],
+  triggers: sandboxTriggers,
   tools: [
     createSandbox,
     listSandboxes,

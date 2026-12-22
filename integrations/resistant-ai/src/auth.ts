@@ -1,6 +1,15 @@
-import { SlateAuth } from 'slates';
+import { SlateAuth, seenEntryKey } from 'slates';
 import { z } from 'zod';
 import { getDocumentsCredentials } from './lib/documents-client';
+
+let getOutput = async (
+  input: Parameters<typeof getDocumentsCredentials>[0] & { webhookSigningSecret?: string }
+) => ({
+  ...(await getDocumentsCredentials(input)),
+  ...(input.webhookSigningSecret
+    ? { webhookSecretDigest: seenEntryKey(input.webhookSigningSecret) }
+    : {})
+});
 
 export let auth = SlateAuth.create()
   .output(
@@ -8,7 +17,8 @@ export let auth = SlateAuth.create()
       token: z.string(),
       providerKind: z.enum(['identitycheck', 'resistant_documents']).optional(),
       documentsBaseUrl: z.string().optional(),
-      expiresAt: z.string().optional()
+      expiresAt: z.string().optional(),
+      webhookSecretDigest: z.string().optional()
     })
   )
   .addTokenAuth({
@@ -40,15 +50,17 @@ export let auth = SlateAuth.create()
       clientSecret: z.string().describe('Client secret provisioned by Resistant AI'),
       environment: z
         .enum(['eu-1', 'us-1', 'ca-1', 'ap-2', 'ap-3', 'testing'])
-        .describe('Deployment cell for your credentials. Testing is available in EU only.')
+        .describe('Deployment cell for your credentials. Testing is available in EU only.'),
+      webhookSigningSecret: z
+        .string()
+        .optional()
+        .describe('Webhook signing secret issued by Resistant AI. Required only for triggers.')
     }),
     getOutput: async ctx => ({
-      output: await getDocumentsCredentials(ctx.input),
+      output: await getOutput(ctx.input),
       scopes: ['submissions.read', 'submissions.write']
     }),
-    handleTokenRefresh: async (ctx: {
-      input: Parameters<typeof getDocumentsCredentials>[0];
-    }) => ({
-      output: await getDocumentsCredentials(ctx.input)
+    handleTokenRefresh: async (ctx: { input: Parameters<typeof getOutput>[0] }) => ({
+      output: await getOutput(ctx.input)
     })
   });

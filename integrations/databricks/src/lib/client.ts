@@ -270,6 +270,9 @@ export class DatabricksClient {
       completedOnly?: boolean;
       limit?: number;
       pageToken?: string;
+      runType?: 'JOB_RUN';
+      startTimeFrom?: number;
+      startTimeTo?: number;
     } = {}
   ) {
     let query: Record<string, any> = {};
@@ -278,6 +281,9 @@ export class DatabricksClient {
     if (params.completedOnly) query.completed_only = true;
     if (params.limit !== undefined) query.limit = params.limit;
     if (params.pageToken) query.page_token = params.pageToken;
+    if (params.runType) query.run_type = params.runType;
+    if (params.startTimeFrom !== undefined) query.start_time_from = params.startTimeFrom;
+    if (params.startTimeTo !== undefined) query.start_time_to = params.startTimeTo;
 
     let response = await this.http.get('/api/2.2/jobs/runs/list', { params: query });
     return response.data as any;

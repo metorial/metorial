@@ -115,6 +115,18 @@ Manage newsletter subscribers and customer wishlists including wishlist items.
 
 ## Events
 
+The **Order Created** trigger is available on HTTPS store connections with
+Orders read or modify access. Enable it on the target connection. It uses
+[List Orders](https://docs.bigcommerce.com/developer/api-reference/rest/admin/management/orders/get-orders)
+every 15 minutes. It starts at activation and scans available records by
+order ID in closed creation-time windows. Example:
+`{"storeHash":"abcde","orderId":118,"createdAt":"2026-12-21T18:00:00.000Z","statusId":7,"channelId":1}`.
+The store hash and order ID form the event identity. Status reflects the
+returned record; this is not a transition feed. Catch-up depends on records
+still being visible. Backdated imports, deleted orders, and orders that become
+visible only after their polling window closes can be missed. Busy stores can
+take multiple checks to finish one window.
+
 BigCommerce supports webhooks that send HTTP POST callbacks to a specified destination URL when events occur on a store. Callback payloads have a uniform structure, including the minimum information to uniquely identify what event occurred, on what store, with respect to what data, and at what time. Webhooks can be scoped to specific channels.
 
 ### Orders

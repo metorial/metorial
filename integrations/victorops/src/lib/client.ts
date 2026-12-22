@@ -730,6 +730,47 @@ export class Client {
       await this.request('get', `/api-public/v2/team/${identifier(slug)}/rotations`)
     );
   }
+  // The documented v1 list and detail expose the numeric rotation ID and the
+  // authenticated organization's slug, respectively.
+  async listRotationGroupIds(teamSlug: string) {
+    const result = parse(
+      z.object({
+        rotationGroups: z.array(
+          z.object({
+            teamSlug: text.min(1),
+            groupId: z
+              .union([z.string(), z.number().int().positive().transform(String)])
+              .optional()
+          })
+        )
+      }),
+      await this.request('get', `/api-public/v1/teams/${identifier(teamSlug)}/rotations`)
+    );
+    const ids = new Set<string>();
+    for (const group of result.rotationGroups) {
+      confirmIdentifier(group.teamSlug, teamSlug);
+      if (group.groupId && /^[1-9]\d{0,15}$/.test(group.groupId)) ids.add(group.groupId);
+    }
+    return [...ids];
+  }
+  async getRotationGroupOrganization(teamSlug: string, groupId: string) {
+    if (!/^[1-9]\d{0,15}$/.test(groupId))
+      throw createApiServiceError('Provide a numeric Splunk On-Call rotation group ID.');
+    const result = parse(
+      z.object({
+        orgslug: text.min(1),
+        teamslug: text.min(1),
+        id: z.number().int().positive()
+      }),
+      await this.request(
+        'get',
+        `/api-public/v1/teams/${identifier(teamSlug)}/rotations/${groupId}`
+      )
+    );
+    confirmIdentifier(result.teamslug, teamSlug);
+    confirmIdentifier(String(result.id), groupId);
+    return result.orgslug;
+  }
   async getMaintenanceMode() {
     return parse(maintenance, await this.request('get', '/api-public/v1/maintenancemode'));
   }

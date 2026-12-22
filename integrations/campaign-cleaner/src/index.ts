@@ -11,6 +11,7 @@ import {
   getInboxTestResults,
   listCampaigns
 } from './tools';
+import { campaignCompleted, campaignEvents } from './triggers/campaigns';
 export let provider = Slate.create({
   spec,
   tools: [
@@ -24,5 +25,6 @@ export let provider = Slate.create({
     createInboxTest,
     getInboxTestResults
   ],
-  triggers: []
+  triggerGroups: [campaignEvents],
+  triggers: [campaignCompleted]
 });

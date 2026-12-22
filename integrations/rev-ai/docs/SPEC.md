@@ -74,13 +74,39 @@ Created transcription, text-analysis, and language-identification jobs may
 specify `deleteAfterSeconds` (0–2,592,000) as a retention safety net. Jobs can
 only be explicitly deleted once processing succeeds or fails.
 
+## Job events
+
+Enable the desired triggers with the current Rev AI access token. Rev AI
+[notifications](https://docs.rev.ai/api/asynchronous/webhooks) are configured
+for individual submissions and cannot register account-wide events. Instead,
+the triggers poll the authenticated lists about every 15 minutes.
+
+| Group | Triggers | API list |
+| --- | --- | --- |
+| `transcription_events` | `transcription_completed`, `transcription_failed` | [Transcription](https://docs.rev.ai/api/asynchronous/reference/jobs/getlistofjobs.md) |
+| `sentiment_analysis_events` | `sentiment_analysis_completed`, `sentiment_analysis_failed` | [Sentiment](https://docs.rev.ai/api/sentiment-analysis/reference/jobs/getlistofsentimentanalysisjobs.md) |
+| `topic_extraction_events` | `topic_extraction_completed`, `topic_extraction_failed` | [Topics](https://docs.rev.ai/api/topic-extraction/reference/jobs/getlistoftopicextractionjobs.md) |
+| `language_identification_events` | `language_identification_completed`, `language_identification_failed` | [Language ID](https://docs.rev.ai/api/language-identification/reference/jobs/getlistoflanguageidentificationjobs) |
+| `custom_vocabulary_events` | `custom_vocabulary_completed`, `custom_vocabulary_failed` | [Vocabulary](https://docs.rev.ai/api/custom-vocabulary/reference/vocabularies/getcustomvocabularies.md) |
+
+Outputs include `jobId` (the vocabulary ID for vocabulary events), provider
+`status`, `createdOn`, `completedOn`, and any returned failure details or audio
+duration. Failed jobs can omit `completedOn`. Example: `{ "jobId": "Umx5c6F7pH7r", "status": "transcribed", "createdOn": "2018-05-05T23:23:22.29Z", "completedOn": "2018-05-05T23:28:22.29Z" }`.
+The ID combines the job family, ID, and terminal status. Completion here does
+not imply that optional translation or summarization has completed.
+
+The first poll establishes a baseline without replaying historical results.
+Subsequent polls leave two minutes for list visibility and observe jobs
+submitted within the last seven days. Older, deleted, unusually late, and
+long-outage results can be missed. If the result set exceeds ten pages, or the
+unpaged vocabulary list fills before reaching the window boundary, the poll
+fails without moving the checkpoint.
+
 ## Deliberate limits
 
 The integration exposes asynchronous HTTP workflows. Real-time streaming,
 local multipart media uploads, and forced alignment are outside the current
-tool surface. Legacy job-completion triggers have been removed; poll the job
-retrieval tools for status. No replacement callback or polling trigger is
-provided.
+tool surface. Use the job retrieval tools to check a specific job immediately.
 
 ## Official sources
 

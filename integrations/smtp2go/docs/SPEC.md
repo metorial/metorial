@@ -76,24 +76,57 @@ Create, view, edit, and remove webhooks via the API. Webhooks can be scoped to s
 
 ## Events
 
-Webhooks are an advanced feature that allows SMTP2GO to notify your own web service whenever an event happens in your SMTP2GO account (for emails or SMS messages). The webhook output can be JSON or Form encoded.
+Enabling **Email Event Received** or **SMS Event Received** registers one
+bearer-authenticated JSON webhook for the connected SMTP2GO account and
+configured API region. The API key must allow
+[`webhook/view`](https://developers.smtp2go.com/reference/view-webhook),
+[`webhook/add`](https://developers.smtp2go.com/reference/add-webhook), and
+[`webhook/remove`](https://developers.smtp2go.com/reference/remove-webhook).
+These permissions are checked in discovery and again before creation using
+[View API Key Permissions](https://developers.smtp2go.com/reference/view-api-key-permissions).
+If the creation response omits bearer settings, the integration reads the
+stored settings back. If it cannot confirm the bearer configuration, events
+stay inactive. The integration only removes a failed setup’s webhook if
+SMTP2GO confirms it belongs to that setup. If ownership cannot be verified,
+inspect the webhook list in SMTP2GO before retrying setup.
+No dashboard setup is required, but the account needs a free webhook slot
+(one total on free accounts, up to ten on paid accounts). Receiving SMS
+events requires the
+[paid SMS Messaging add-on](https://support.smtp2go.com/hc/en-gb/articles/900002200943-Subscription-Plan-Differences-Explained).
+This does not register separate hooks for subaccounts. SMTP2GO documents a
+10-second delivery timeout and up to 35 retries over 48 hours.
 
-Webhooks can be set for selected SMTP Users, API Keys or Authenticated IPs. Custom email headers can optionally be included in the event data.
+The [webhook payload documentation](https://developers.smtp2go.com/docs/webhooks-overview)
+identifies the webhook, not each delivery. Event IDs combine webhook ID, event
+type, timestamp, applicable message or recipient identity, and any email
+event context SMTP2GO supplies. Different context can distinguish clicks with
+the same timestamp; clicks with identical reported identity and context cannot
+be distinguished from retries. The deduplication window is 24 hours, so later
+retries may repeat. Event context and sender authentication details are not
+included in the event output.
 
 ### Email Events
 
-Supported email events include: "processed", "delivered", "open", "click", "bounce", "spam", "unsubscribe", "resubscribe", or "reject".
+**Email Event Received** uses `email.<event>` with `processed`, `delivered`,
+`open`, `click`, `bounce`, `spam`, `unsubscribe`, or `reject`. The API does
+not list `resubscribe` among selectable registration events.
 
 - **Processed** – Email has been accepted for processing.
 - **Delivered** – Email was successfully delivered to the recipient's mail server.
-- **Open** – Recipient opened the email (requires open tracking). Includes device and user-agent information.
-- **Click** – Recipient clicked a link in the email (requires click tracking). Includes the clicked URL and device info.
+- **Open** – Recipient opened the email (requires open tracking).
+- **Click** – Recipient clicked a link in the email (requires click tracking).
 - **Bounce** – Email bounced. Includes classification as either hard or soft bounce.
 - **Spam** – Recipient reported the email as spam.
 - **Unsubscribe** – Recipient unsubscribed from emails.
-- **Resubscribe** – A previously unsubscribed recipient resubscribed.
 - **Reject** – Email was rejected before delivery.
+
+Example output: `{"id":"<event-id>","event":"delivered","emailId":"provider-email-id","occurredAt":"2026-12-01T10:00:00Z","recipient":"recipient@example.com"}`.
 
 ### SMS Events
 
-SMS events can also be selected for webhook triggers. SMS webhook data includes destination, delivery status, the sending number, and submission timestamp.
+**SMS Event Received** uses `sms.<event>` with `delivered`, `failed`, `rejected`,
+`sending`, `submitted`, or `opt_out`. Delivery events include the message ID,
+destination number, event timestamp, and status code when present. Opt-out
+events include both numbers and the opt-out timestamp but have no message ID.
+
+Example output: `{"id":"<event-id>","event":"sms_delivered","messageId":"provider-sms-id","occurredAt":"2026-12-01T10:00:00Z","to":"+15555550101"}`.

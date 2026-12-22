@@ -27,6 +27,8 @@ import {
   updateFolder,
   uploadAsset
 } from './tools';
+import { designCreated, designEvents, designUpdated } from './triggers/design-events';
+
 export let provider = Slate.create({
   spec,
   tools: [
@@ -56,7 +58,8 @@ export let provider = Slate.create({
     getBrandTemplate,
     autofillBrandTemplate
   ],
-  triggers: [],
+  triggerGroups: [designEvents],
+  triggers: [designCreated, designUpdated],
   health: {
     publicCheck: createPublicHealthCheck({
       probes: [

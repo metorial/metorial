@@ -22,6 +22,12 @@ The REST API at `platform.hootsuite.com` is separate from Hootsuite Analytics, I
 
 The legacy team removal and Ow.ly routes are retained with availability caveats. Absence from the current REST specification is not evidence that Hootsuite or those features have been retired.
 
+## Scheduled message events
+
+Enable `publishing` on an existing OAuth connection. `message_sent` and `message_failed` report the visible `SENT` and `SEND_FAILED_PERMANENTLY` outcomes of scheduled outbound messages. For example: `{"messageId":"4138476039","state":"SENT","scheduledSendTime":"2026-12-21T12:15:00Z","socialProfileId":"115185509"}`. When available, `postUrl` links to the result. The event ID combines message ID and outcome.
+
+The [outbound messages API](https://developer.hootsuite.com/api-reference/rest-api/retrieve-messages/) is checked every 15 minutes, starting with messages scheduled after activation. Windows are checked at least one hour after the scheduled time. These are observed outcomes, not a transition history: status changes after a window is read, deleted messages and unscheduled sends may be missed. Outages can delay processing; only results still visible through Hootsuite can be recovered.
+
 ## API reference
 
 [Current REST Swagger](https://apidocs.hootsuite.com/docs/api/swagger.yaml), [Ow.ly](https://www.hootsuite.com/pages/owly), and [link-shortening help](https://hootsuite.my.site.com/hootsuite/s/article/shorten-track-links).

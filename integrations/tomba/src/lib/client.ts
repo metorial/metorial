@@ -142,9 +142,39 @@ export class TombaClient {
     return response.data;
   }
 
+  async listLeadsForTrigger(page: number, limit: number) {
+    return this.readTriggerJson('/leads', {
+      page,
+      limit,
+      sort: 'created_at',
+      direction: 'desc'
+    });
+  }
+
   async getLead(leadId: string) {
     let response = await this.http.get(`/leads/${encodeURIComponent(leadId)}`);
     return response.data;
+  }
+
+  private async readTriggerJson(path: string, params?: Record<string, string | number>) {
+    // Keep private lead details out of polling request traces.
+    const response = await this.http.get<ArrayBuffer>(path, {
+      params,
+      responseType: 'arraybuffer',
+      validateStatus: () => true
+    });
+    if (response.status !== 200) {
+      throw createApiServiceError('Tomba could not read the watched resource.', {
+        upstreamStatus: response.status
+      });
+    }
+    try {
+      return JSON.parse(
+        new TextDecoder('utf-8', { fatal: true }).decode(response.data)
+      ) as unknown;
+    } catch {
+      throw createApiServiceError('Tomba returned invalid JSON for the watched resource.');
+    }
   }
 
   async createLead(lead: {

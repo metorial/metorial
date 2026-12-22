@@ -56,3 +56,7 @@ response text, action details, and any additional provider fields.
 The v1 reference exposes no current-account/profile endpoint. The existing API-key
 method needs no OAuth refresh callback. No file download or export operation is
 exposed by these tools.
+
+## Events
+
+The **Job Status Changed** trigger checks jobs every 15 minutes and reports new jobs and status changes. Jobs present when the trigger was enabled are not reported until their status changes, and intermediate statuses between two checks are not seen. Very long job lists are read over several checks.

@@ -21,6 +21,8 @@ import {
   updateMonitor,
   whoAmI
 } from './tools';
+import { incidentEvents, incidentResolved, incidentStarted } from './triggers/incidents';
+
 export let provider = Slate.create({
   spec,
   tools: [
@@ -44,5 +46,6 @@ export let provider = Slate.create({
     manageMonitor,
     listIncidents
   ],
-  triggers: []
+  triggerGroups: [incidentEvents],
+  triggers: [incidentStarted, incidentResolved]
 });

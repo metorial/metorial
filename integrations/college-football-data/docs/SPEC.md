@@ -44,6 +44,25 @@ This is one REST API product. Its endpoint groups are data families within that
 product. GraphQL subscriptions and other sports APIs are outside this integration.
 The REST reference does not document webhook registration.
 
+## Events
+
+Enable `game_completed` and choose a season year and the team name shown by
+`get_team_info`. You can also choose a season type; it defaults to `both`
+(regular and postseason). The first successful scan establishes a baseline.
+Every hour the watch reads the selected season's [game records](https://api.collegefootballdata.com/api/games)
+and reports IDs first observed with `completed: true`. It runs once per hour per
+watch (up to 744 requests in a 31-day month); these requests count against the
+API key's quota. Change the selected year to follow another season. Delayed
+provider updates may arrive after the game ends. Existing results and subsequent
+score corrections aren't replayed. A watch stores up to 200 completed game IDs
+and requires saved polling state.
+
+The event type is `game.completed`, with ID `game:<gameId>:completed`. Output
+includes `gameId`, `season`, `week`, `seasonType`, `startDate`, `completed`, and
+the home/away team IDs, names, and nullable points. For example, game
+`401123456` can report `homeTeam: "Michigan"`, `homePoints: 24`, `awayTeam:
+"Michigan State"`, and `awayPoints: 17`.
+
 ## Access limits
 
 Some live and adjusted-metric operations require paid access. Available data and

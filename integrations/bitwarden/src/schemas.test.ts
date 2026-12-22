@@ -5,7 +5,12 @@ import { provider } from './index';
 describeMcpCompatibleToolSchemas('Bitwarden tool schemas', provider.actions);
 describe('Retained organization API contracts', () => {
   it('retains all legacy keys and only the approved native reads', () => {
-    expect(provider.actions.map(action => action.key).sort()).toEqual(
+    expect(
+      provider.actions
+        .filter(action => action.type === 'tool')
+        .map(action => action.key)
+        .sort()
+    ).toEqual(
       [
         'list_members',
         'get_member',

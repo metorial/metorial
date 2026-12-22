@@ -63,6 +63,11 @@ import {
   updateProject,
   updateProjectTask
 } from './tools';
+import {
+  accountProjectChanged,
+  accountRecords,
+  dealChanged
+} from './triggers/account-records';
 export let provider = Slate.create({
   spec,
   tools: [
@@ -128,5 +133,6 @@ export let provider = Slate.create({
     createProjectExpense,
     deleteProjectExpense
   ],
-  triggers: []
+  triggerGroups: [accountRecords],
+  triggers: [accountProjectChanged, dealChanged]
 });

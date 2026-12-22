@@ -264,6 +264,21 @@ export class Client {
   async getAccount() {
     return record(await this.request('GET', '/account'));
   }
+  listWebhooks() {
+    return this.request('GET', '/webhooks');
+  }
+  createWebhook(data: {
+    target: string;
+    type: string;
+    event: string;
+    headers: Record<string, string>;
+  }) {
+    return this.request('POST', '/webhooks', data);
+  }
+  async deleteWebhook(id: number) {
+    const response = await this.request('DELETE', this.path('webhooks', id));
+    record(response, id);
+  }
   async getApiUser() {
     return record(await this.request('GET', '/users/me'));
   }

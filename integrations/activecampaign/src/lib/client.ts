@@ -310,6 +310,10 @@ export class Client {
       'filters[status]'?: number;
       'filters[owner]'?: string;
       'filters[contact_id]'?: string;
+      'filters[created_after]'?: string;
+      'filters[created_before]'?: string;
+      'orders[cdate]'?: 'ASC' | 'DESC';
+      'orders[id]'?: 'ASC' | 'DESC';
     }
   ) {
     let res = await this.axios.get('/deals', { params });

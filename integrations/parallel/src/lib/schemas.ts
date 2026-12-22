@@ -1,5 +1,15 @@
 import { z } from 'zod';
 
+export const monitorIdSchema = z
+  .string()
+  .regex(/^monitor_[A-Za-z0-9_-]+$/)
+  .max(256);
+
+export const taskGroupIdSchema = z
+  .string()
+  .regex(/^[A-Za-z0-9_-]+$/)
+  .max(256);
+
 export let findAllSchemaOutput = z.object({
   findallId: z.string().describe('FindAll run ID'),
   objective: z.string().describe('Natural language search objective'),

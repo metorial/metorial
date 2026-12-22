@@ -76,12 +76,13 @@ export class TogglClient {
   }
 
   async getMyTimeEntries(
-    params: { startDate?: string; endDate?: string; meta?: boolean } = {}
+    params: { startDate?: string; endDate?: string; meta?: boolean; since?: number } = {}
   ) {
     let response = await this.http.get('/me/time_entries', {
       params: {
         start_date: params.startDate,
         end_date: params.endDate,
+        since: params.since,
         meta: params.meta
       }
     });

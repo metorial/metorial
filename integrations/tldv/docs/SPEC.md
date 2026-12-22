@@ -40,5 +40,29 @@ timestamps are converted to UTC with fractional seconds before submission.
 The API has no documented meeting update/delete, participant management or
 identity endpoint. Recording uploads are an opt-in beta requiring provider
 operation enablement and are outside this tool set. The authenticated health
-endpoint does not provide user identity. Webhook subscriptions are not exposed
-here.
+endpoint does not provide user identity.
+
+## Meeting events
+
+The [tl;dv webhook settings](https://support.tldv.io/en/articles/15416775-webhooks)
+provide manual, HTTPS delivery setup with eligible plans. The help center
+lists Pro and Business; the [API reference](https://doc.tldv.io/index.html)
+also calls out Enterprise for organization-wide automation. Choose a user,
+team, or organization scope you administer. Complete receiver setup first,
+then select `MeetingReady` and/or `TranscriptReady` in tl;dv, add the endpoint
+and use the agreed `x-tldv-webhook-token` custom header. Use a unique random
+64-character lowercase hexadecimal token for this webhook and configure it on
+the connected credential, separately from the API key. Deactivate or remove
+the webhook in tl;dv to stop delivery.
+
+`meeting_ready` returns `meetingId`, `executedAt`, and meeting metadata,
+including any supplied notes and optional transcript. `transcript_ready`
+returns `meetingId`, `transcriptId`, `executedAt`, and the transcript without
+organizer or attendee data. The provider delivery ID is the stable event ID
+for deduplication. The custom header authenticates delivery but does not sign
+the body or timestamp. tl;dv waits up to 10 seconds for a 2xx before retrying;
+optional embedded transcripts can be large, and deliveries over 2 MiB cannot
+be processed.
+
+Example transcript output:
+`{"meetingId":"meeting-id","transcriptId":"transcript-id","executedAt":"2025-09-26T14:33:03.605Z","transcript":{"id":"transcript-id","meetingId":"meeting-id","data":[{"speaker":"User Name","text":"Hello","startTime":1,"endTime":14}]}}`.

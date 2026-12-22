@@ -17,6 +17,8 @@ import {
   updateDoc,
   updateTask
 } from './tools';
+import { taskActivity, taskCompleted, taskCreated } from './triggers/task-activity';
+
 export let provider = Slate.create({
   spec,
   tools: [
@@ -36,5 +38,6 @@ export let provider = Slate.create({
     getCurrentUser,
     addTaskTimeTracking
   ],
-  triggers: []
+  triggerGroups: [taskActivity],
+  triggers: [taskCreated, taskCompleted]
 });

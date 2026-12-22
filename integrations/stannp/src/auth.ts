@@ -1,9 +1,16 @@
 import { SlateAuth } from 'slates';
 import { z } from 'zod';
-import { createClient } from './lib/client';
+import { Client } from './lib/client';
+import { secretDigest, signingSecret, webhookSecretDigest } from './lib/webhook-identity';
 
 export let auth = SlateAuth.create()
-  .output(z.object({ token: z.string(), region: z.enum(['us', 'uk']).optional() }))
+  .output(
+    z.object({
+      token: z.string(),
+      region: z.enum(['us', 'uk']).optional(),
+      webhookSecretDigest: webhookSecretDigest.optional()
+    })
+  )
   .addTokenAuth({
     type: 'auth.token',
     name: 'API Key',
@@ -13,11 +20,24 @@ export let auth = SlateAuth.create()
       region: z
         .enum(['us', 'uk'])
         .default('us')
-        .describe('Region of your Stannp account: US or UK/EU')
+        .describe('Region of your Stannp account: US or UK/EU'),
+      webhookSigningSecret: signingSecret.optional()
     }),
-    getOutput: async ctx => ({ output: { token: ctx.input.token, region: ctx.input.region } }),
-    getProfile: async (ctx: { output: { token: string; region?: 'us' | 'uk' } }) => {
-      let data = await createClient(ctx.output).getAccountInfo();
+    getOutput: async ({ input }) => ({
+      output: {
+        token: input.token,
+        region: input.region,
+        webhookSecretDigest: input.webhookSigningSecret
+          ? secretDigest(input.webhookSigningSecret)
+          : undefined
+      }
+    }),
+    getProfile: async ({ output }: { output: { token: string; region?: 'us' | 'uk' } }) => {
+      let data = await new Client({
+        token: output.token,
+        region: output.region ?? 'us',
+        useKeyHeader: true
+      }).getAccountInfo();
       return {
         profile: {
           id: data?.id != null ? String(data.id) : undefined,

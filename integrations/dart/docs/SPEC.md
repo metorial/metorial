@@ -56,8 +56,19 @@ Check the current account with `GET /me`, which returns authentication status an
 
 ## Events
 
-Dart supports webhooks for event-driven integrations. Webhooks and API access are available on certain plan tiers, and custom triggers can be configured and connected directly to tools like n8n or webhooks.
+Enable `task_created` or `task_completed` using an API-enabled connection
+with read access to the relevant tasks. The integration checks the Dart
+[task list](https://app.dartai.com/api/v0/public/schema/) every 15 minutes
+from activation and gives recent changes one minute to appear. No manual
+webhook setup is needed.
 
-### Task Events
-
-Webhooks can notify external systems when tasks are created, updated, or completed. Due date updates, time tracking, and other property changes are included in webhook payloads. Webhook configuration is managed through the Dart UI settings. Webhooks and Zapier use the same user-facing types, ensuring consistent data formats across integration methods.
+Outputs include `taskId`, `name`, `dartboard`, `status`, `parentId`, `url`,
+and `occurredAt`. For a task with ID `Vr2kD8sQ1nXa`, a creation event has
+`kind: "task.created"`; event IDs combine kind, task ID, and occurrence time.
+Results are snapshots: trash, inaccessible tasks, and completions reversed
+before the poll may not appear. The check divides busy periods into smaller
+time ranges and finishes each range without following page offsets. If too
+many tasks share a single millisecond to fit on one page, that range cannot
+be completed safely. This does not report individual property
+edits. The [Dart webhook setup](https://help.dartai.com/en/articles/9024895-webhooks)
+uses a workspace secret that the public webhook registration API does not expose.

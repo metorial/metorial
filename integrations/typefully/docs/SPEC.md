@@ -30,4 +30,8 @@ List comment threads (unresolved by default), create anchored threads, reply, an
 
 ## Boundaries
 
-Existing tool IDs, scalar types, defaults, and routes remain available. Additional API capabilities such as LinkedIn organization resolution, comment editing/deletion, and specialized Substack/X Article draft authoring are not exposed as dedicated actions. Webhook configuration is available in the Typefully UI; this integration does not register triggers. No API v1 tool is replaced or redirected.
+Existing tool IDs, scalar types, defaults, and routes remain available. Additional API capabilities such as LinkedIn organization resolution, comment editing/deletion, and specialized Substack/X Article draft authoring are not exposed as dedicated actions. Typefully webhooks are not used because their signing scheme is not documented. No API v1 tool is replaced or redirected.
+
+## Events
+
+Draft Published (`draft_published`) polls every 15 minutes for drafts published after the trigger is enabled, across all accessible social sets. No webhook setup is needed.

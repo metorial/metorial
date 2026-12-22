@@ -6,6 +6,8 @@ Authenticate with an API key from the [E2B dashboard](https://e2b.dev/dashboard)
 
 Webhook management supports created, updated, killed, paused, resumed, and checkpointed lifecycle events. Supply your own `signatureSecret` when creating a webhook if your receiver needs to verify deliveries. Automatically generated secrets are not returned. See the [webhook reference](https://e2b.dev/docs/sandbox/lifecycle-events-webhooks) for the signature protocol.
 
+Enable any sandbox lifecycle trigger on an E2B connection to subscribe automatically with its project API key. Events include the sandbox and execution IDs, timestamp, and lifecycle details. See the [trigger reference](./docs/SPEC.md#triggers).
+
 ## License
 
 This integration is licensed under the [FSL-1.1](https://github.com/metorial/metorial-platform/blob/dev/LICENSE).

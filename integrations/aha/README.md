@@ -1,6 +1,10 @@
 # <img src="https://provider-logos.metorial-cdn.com/aha.png" height="20"> Aha
 
-Manage product development records in Aha! including features, epics, releases, goals, initiatives, and ideas. Create and update roadmap items, track strategy with goals and OKRs, manage releases and milestones, and organize features by product or epic. Submit and manage ideas through idea portals, including voting, commenting, and promoting ideas to features or epics. Add comments and attachments to records, create to-dos and tasks, track time, manage capacity planning, and link records together. Manage users, teams, custom fields, custom tables, competitors, personas, notes, and knowledge base documents. Configure integrations, retrieve custom reports, and receive webhooks for record activity, audit events, and security events.
+Manage product development records in Aha! including features, epics, releases, goals, initiatives, and ideas. Create and update roadmap items, track strategy with goals and OKRs, manage releases and milestones, and organize features by product or epic. Submit and manage ideas through idea portals, including voting, commenting, and promoting ideas to features or epics. Add comments and attachments to records, create to-dos and tasks, track time, manage capacity planning, and link records together. Manage users, teams, custom fields, custom tables, competitors, personas, notes, and knowledge base documents. Configure integrations and retrieve custom reports.
+
+## Events
+
+Enable record creation, update, or deletion notifications on your Aha! connection. They check the connected account's [Audit API](https://www.aha.io/api/resources/audits) every 15 minutes; no activity webhook setup is needed.
 
 ## Tools
 

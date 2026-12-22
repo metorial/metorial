@@ -44,6 +44,8 @@ import {
   updateProgram,
   updateWebhook
 } from './tools';
+import { cardLinked, programEvents, transactionEvent } from './triggers';
+
 export let provider = Slate.create({
   spec,
   tools: [
@@ -90,5 +92,6 @@ export let provider = Slate.create({
     deleteWebhook,
     updateWebhook
   ],
-  triggers: []
+  triggerGroups: [programEvents],
+  triggers: [transactionEvent, cardLinked]
 });

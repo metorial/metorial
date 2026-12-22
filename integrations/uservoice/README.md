@@ -99,6 +99,10 @@ Change the status of a suggestion and optionally notify supporters. Creates a st
 
 Update an existing suggestion's title, body, category, labels, or status. Only the fields you provide will be updated.
 
+## Triggers
+
+New suggestions, comments, and NPS ratings are checked every 15 minutes.
+
 ## License
 
 This integration is licensed under the [FSL-1.1](https://github.com/metorial/metorial-platform/blob/dev/LICENSE).

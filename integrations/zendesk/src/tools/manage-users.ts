@@ -1,5 +1,6 @@
 import { SlateTool } from '@slates/provider';
 import { z } from 'zod';
+import { standardZendeskToolAuthMethods } from '../auth';
 import { ZendeskClient } from '../lib/client';
 import { spec } from '../spec';
 
@@ -109,6 +110,7 @@ export let createUser = SlateTool.create(spec, {
   description: `Creates a new user in Zendesk. Can create end-users, agents, or admins. Email is required for agent/admin roles.`,
   tags: { destructive: false, readOnly: false }
 })
+  .authMethods(standardZendeskToolAuthMethods)
   .input(
     z.object({
       name: z.string().describe('Full name of the user'),
@@ -157,6 +159,7 @@ export let updateUser = SlateTool.create(spec, {
   description: `Updates an existing Zendesk user. Can modify name, email, role, organization, phone, tags, and suspension status.`,
   tags: { destructive: false, readOnly: false }
 })
+  .authMethods(standardZendeskToolAuthMethods)
   .input(
     z.object({
       userId: z.string().describe('The user ID to update'),
@@ -204,6 +207,7 @@ export let deleteUser = SlateTool.create(spec, {
   description: `Permanently deletes a user from Zendesk. This action cannot be undone.`,
   tags: { destructive: true, readOnly: false }
 })
+  .authMethods(standardZendeskToolAuthMethods)
   .input(
     z.object({
       userId: z.string().describe('The user ID to delete')

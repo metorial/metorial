@@ -77,30 +77,39 @@ Download a design file in native .penpot format, optionally including linked lib
 
 ## Events
 
-Penpot supports **outbound webhooks** for event notifications.
+Connect a [personal access token](https://help.penpot.app/technical-guide/integration/#access-tokens)
+with read access to a project, find the project with `list_projects`, and set
+`projectId` when enabling the `project_files` group. No webhook setup is needed.
+The [Penpot webhook sender](https://github.com/penpot/penpot/blob/main/backend/src/app/loggers/webhooks.clj)
+does not supply a signature or authenticated registration identity, so events
+use the authenticated [get-project-files RPC](https://github.com/penpot/penpot/blob/main/backend/src/app/rpc/commands/files.clj).
 
-When you add a webhook, you specify the URL of a service you own. If the webhook is active, a POST request will be sent to the URL on any event that occurs anywhere in the team.
+- `file_added` (`file.added`): a file appears in the selected project after the
+  first check. This includes newly created, moved, and restored files.
+- `file_updated` (`file.updated`): a file already observed in that project has
+  a different revision, version, or modification time.
 
-**Configuration options:**
+Both events return file and project IDs, name, timestamps, revision, and the
+file version if supplied. For example:
 
-- You can specify the format of the call payload. JSON is a standard format, accepted by almost every web application. Transit is a format, that may be encapsulated inside JSON, that adds datatype information and enriches the content with semantic information.
+```json
+{
+  "fileId": "db601c95-045f-808b-8002-362f08fcb621",
+  "projectId": "db601c95-045f-808b-8002-361312e63531",
+  "name": "Design",
+  "createdAt": "2026-04-23T16:24:33.000Z",
+  "modifiedAt": "2026-04-23T17:08:12.000Z",
+  "revision": 3,
+  "version": 1
+}
+```
 
-Webhooks are configured at the team level. There is no specific documentation for the webhooks yet. For the moment you can use the backend API documentation, generated automatically from source code, as a guide. All backend RPC calls labelled as WEBHOOK trigger webhook calls, if appropriate, with an equivalent payload.
-
-### File Events
-
-Notifications when design files are created, updated, or deleted within a team.
-
-### Comment Events
-
-Notifications when comments are added or modified on design files.
-
-### Project Events
-
-Notifications when projects are created, modified, or deleted.
-
-### Team Membership Events
-
-Notifications related to team membership changes (invitations, role changes).
-
-**Limitations:** Webhooks fire for all events across the entire team — there is no per-file or per-event-type filtering. The exact set of event types is not formally documented and is derived from the backend RPC calls marked as webhook-triggering.
+Event IDs combine the project and file IDs with the creation timestamp for an
+addition, or the modification timestamp and revision/version for an update.
+The first successful check records a baseline, and later checks take one
+complete snapshot every 15 minutes. The RPC does not paginate. Projects above
+250 files or responses above 1 MiB fail the check without advancing the
+checkpoint. Multiple edits to a file between checks are coalesced; files that
+appear and vanish between checks, deletions, comments, and membership changes
+are not reported. This group requires a callback runtime that preserves polling
+checkpoints. Delivery was not verified against a live callback environment.

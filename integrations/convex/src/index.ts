@@ -11,8 +11,10 @@ import {
   runMutation,
   runQuery
 } from './tools';
+import { deploymentAudit, deploymentAuditLogged } from './triggers/deployment-audit';
 export let provider = Slate.create({
   spec,
+  triggerGroups: [deploymentAudit],
   tools: [
     runQuery,
     runMutation,
@@ -24,5 +26,5 @@ export let provider = Slate.create({
     getDeploymentInfo,
     downloadFile
   ],
-  triggers: []
+  triggers: [deploymentAuditLogged]
 });

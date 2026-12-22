@@ -19,4 +19,4 @@ Monetary amounts are exact decimal strings. Line quantity `amount` retains provi
 
 Each administration-scoped tool accepts an optional `administrationId` discovered with `list_administrations`, falling back to a saved default for existing connections. No tool changes account settings or assumes another administration when selection is missing.
 
-Provider failures and incompatible inputs give actionable errors without raw transport context. Financial operations and delivery may leave history or notify recipients. Removal outcomes follow observed provider state rather than relying on HTTP 204 alone. There are no event triggers.
+Provider failures and incompatible inputs give actionable errors without raw transport context. Financial operations and delivery may leave history or notify recipients. Removal outcomes follow observed provider state rather than relying on HTTP 204 alone. See [Sales Invoice Changed](docs/SPEC.md#sales-invoice-change-events) for the polling trigger.

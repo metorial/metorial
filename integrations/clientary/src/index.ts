@@ -50,6 +50,8 @@ import {
   updateTask,
   updateTimeEntry
 } from './tools';
+import { invoiceCreated, leadCreated, recordEvents } from './triggers';
+
 export let provider = Slate.create({
   spec,
   tools: [
@@ -102,5 +104,6 @@ export let provider = Slate.create({
     deleteRecurringSchedule,
     listStaff
   ],
-  triggers: []
+  triggerGroups: [recordEvents],
+  triggers: [leadCreated, invoiceCreated]
 });

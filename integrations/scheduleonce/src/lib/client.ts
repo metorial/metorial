@@ -179,8 +179,8 @@ export class Client {
     return response.data;
   }
 
-  async listWebhooks(): Promise<PaginatedResponse<Webhook>> {
-    return this.list('/webhooks', {});
+  async listWebhooks(params: PaginationParams = {}): Promise<PaginatedResponse<Webhook>> {
+    return this.list('/webhooks', params);
   }
 
   async createWebhook(name: string, url: string, events: string[]): Promise<Webhook> {
@@ -189,7 +189,7 @@ export class Client {
   }
 
   async deleteWebhook(webhookId: string): Promise<void> {
-    await this.http.delete(`/webhooks/${webhookId}`);
+    await this.http.delete(`/webhooks/${encodeURIComponent(webhookId)}`);
   }
 
   async getWebhook(webhookId: string): Promise<Webhook> {

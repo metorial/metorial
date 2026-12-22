@@ -135,6 +135,31 @@ export class Client {
     }
   }
 
+  async listWebhooks(cursor?: string): Promise<unknown> {
+    let response = await this.request('list webhooks', () =>
+      this.http.get('/webhooks', { params: { limit: 100, cursor }, maxRedirects: 0 })
+    );
+    return response.data;
+  }
+
+  async createWebhook(endpoint: string, eventTypes: string[]): Promise<unknown> {
+    let response = await this.request('create webhook', () =>
+      this.http.post('/webhooks', { endpoint, eventTypes }, { maxRedirects: 0 })
+    );
+    if (response.status !== 201)
+      throw browserbaseServiceError('Browserbase did not confirm webhook creation.');
+    return response.data;
+  }
+
+  async deleteWebhook(id: string): Promise<void> {
+    // Restrict path segments independently of the caller's saved registration validation.
+    if (!/^[a-zA-Z0-9_-]{1,128}$/.test(id))
+      throw browserbaseServiceError('Invalid Browserbase webhook ID.');
+    await this.request('delete webhook', () =>
+      this.http.delete(`/webhooks/${id}`, { maxRedirects: 0 })
+    );
+  }
+
   // Sessions
 
   async createSession(params: CreateSessionParams): Promise<Session> {

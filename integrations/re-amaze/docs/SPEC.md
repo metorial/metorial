@@ -49,7 +49,26 @@ Version 0.3.0 preserves existing tool keys, input field types and enum meanings,
 
 Missing credential state is rejected before requests. Conversation status validation accepts integer codes 0 through 9 without changing the public number input type, and conversation updates reject empty payloads. Message writes reject a sender name without an email and validate the returned body and visibility before reporting a posted message; unexpected responses direct callers to inspect the thread before retrying.
 
-Event triggers are unchanged in this tools-only release; their modernization is tracked separately.
+## Conversation events
+
+Enable `conversation_created` (`conversation_events` group) with the existing brand subdomain, login email, and API token. The trigger uses the brand's [conversation list](https://www.reamaze.com/api/get_conversations), including archived conversations via `filter=all`. The signed [Custom SMS callback](https://support.reamaze.com/kb/channel-settings/custom-sms-channels) is for sending staff replies through an SMS provider, not general conversation delivery.
+
+This is a best-effort recent observer, not a complete creation feed. Polling runs every 15 minutes and requires persistent polling state. It starts without backfill. Each poll restarts at page one and checks up to 20 newest-first pages for conversations created in the preceding hour, ending one minute before the poll. The overlapping scans may find recently missed conversations later; repeated observations use the same event ID. The API only offers mutable numbered pages, and its date filters are for latest customer messages, so no page number or time is saved as proof of a complete scan.
+
+The trigger can return observed events even if it runs out of pages in its budget or detects page shifts. It logs those conditions and gaps exceeding the lookback. Unread records can age out after sustained traffic or an outage; deleted, late-visible, or shifted records may also be missed. Replies, edits, and status changes do not emit events; status is the snapshot observed on the conversation.
+
+`conversation.created` uses `<brandSubdomain>:conversation:<conversationSlug>:created` for the event ID and deduplication key. Example output:
+
+```json
+{
+  "brandSubdomain": "example",
+  "conversationSlug": "knock-knock",
+  "channelSlug": "support",
+  "subject": "Knock, knock?",
+  "status": 0,
+  "createdAt": "2026-12-21T18:05:00Z"
+}
+```
 
 ## Provider references
 

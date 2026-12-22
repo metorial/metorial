@@ -6,6 +6,10 @@ Video creation and translation are asynchronous. Use `get_video_status` for vide
 
 Most workflows use HeyGen v3. Legacy avatar layout, dimension, free-test options, and streaming token creation retain compatibility with older APIs; HeyGen plans to retire v1/v2 after October 31, 2026. Prefer standard avatar scenes with `resolution` and the separate [LiveAvatar API](https://developers.heygen.com/live-avatar) for new streaming work.
 
+## Events
+
+Enable the desired HeyGen events with a full-access API key or one with `webhooks:write`. The connection registers and removes a dedicated HTTPS endpoint automatically. A completed avatar video can produce `{ "eventId": "evt_abc123def456", "eventType": "avatar_video.success", "resourceId": "v_abc123", "eventData": { "video_id": "v_abc123" } }`. Redeliveries reuse the event ID. See the [event keys and delivery limits](docs/SPEC.md#workspace-events) and [HeyGen webhook documentation](https://developers.heygen.com/docs/webhooks).
+
 See the [API capability guide](docs/SPEC.md) and [official HeyGen documentation](https://developers.heygen.com/).
 
 ## License

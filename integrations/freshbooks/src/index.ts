@@ -25,6 +25,7 @@ import {
   manageTaxes,
   manageTimeEntries
 } from './tools';
+import { invoiceChanged, invoiceChanges } from './triggers/invoices';
 export let provider = Slate.create({
   spec,
   tools: [
@@ -52,7 +53,8 @@ export let provider = Slate.create({
     listItems,
     manageCreditNotes
   ],
-  triggers: [],
+  triggerGroups: [invoiceChanges],
+  triggers: [invoiceChanged],
   health: {
     publicCheck: createPublicHealthCheck({
       probes: [

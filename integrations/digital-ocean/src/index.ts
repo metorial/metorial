@@ -48,9 +48,12 @@ import {
   manageVPC,
   performDropletAction
 } from './tools';
+import { insightAlertEvents, insightAlertTriggered } from './triggers';
 
 export let provider = Slate.create({
   spec,
+  triggerGroups: [insightAlertEvents],
+  triggers: [insightAlertTriggered],
   tools: [
     listDroplets,
     createDroplet,
@@ -99,7 +102,6 @@ export let provider = Slate.create({
     listCdnEndpoints,
     listCertificates
   ],
-  triggers: [],
   health: {
     publicCheck: createPublicHealthCheck({
       probes: [

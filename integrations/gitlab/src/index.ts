@@ -32,6 +32,7 @@ import {
   runPipeline,
   search
 } from './tools';
+import { projectEvents, projectTriggers } from './triggers/project-trigger-group';
 export let provider = Slate.create({
   spec,
   tools: [
@@ -66,7 +67,8 @@ export let provider = Slate.create({
     createRelease,
     listGroups
   ],
-  triggers: [],
+  triggerGroups: [projectEvents],
+  triggers: projectTriggers,
   health: {
     publicCheck: createPublicHealthCheck({
       probes: [

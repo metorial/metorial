@@ -88,19 +88,27 @@ Official API reference: https://developer.rocketlane.com/reference
 
 ## Events
 
-Rocketlane webhooks are triggered by specific events, such as task updates, project changes, or user actions. Webhooks enable real-time updates, eliminating the need for polling or periodic checks. External systems receive information instantly when a relevant event occurs within Rocketlane.
+Enable `project_created` or `project_updated` on an API key connection with
+project read access. The `projects` source polls every 15 minutes; it needs a
+deployment that persists polling checkpoints. It starts at activation and
+does not deliver historical records. No webhook or automation setup is needed.
+Rocketlane's [automation webhook guide](https://developer.rocketlane.com/docs/setting-up-webhooks-in-rocketlane)
+only documents Basic Auth and does not provide an account identity in
+deliveries to match to the API key.
 
-Webhooks are configured through the Rocketlane UI under Settings > Webhooks, and are used within automations by selecting trigger events and associating a webhook action.
+The [Projects API](https://developer.rocketlane.com/reference/get-all-projects)
+returns the latest state of projects still visible to the key. A project created
+and edited within one read may appear only as a creation with the latest values.
+Intermediate edits, archived/deleted projects, and writes not visible within
+the two-minute indexing allowance are not guaranteed. The ID combines event
+type, project ID, and the creation or last-update timestamp.
 
-### Task Events
+Each poll commits at most one complete slice of up to one hour, using inclusive
+`updatedAt.ge` and exclusive `updatedAt.lt`. Slices with more than 100
+results are split using at most eight requests per poll, and a narrower slice
+is saved if necessary. A single millisecond that exceeds one page blocks
+progress rather than silently dropping projects. The provider's
+[page tokens](https://developer.rocketlane.com/docs/pagination) expire after
+15 minutes and are not saved between polls.
 
-Currently, Rocketlane only supports task triggers for webhooks. Supported event types include:
-
-- **Task Created** — Triggered when a new task is created.
-- **Task Updated** — Triggered when a task is modified (e.g., name, assignees, status, dates, progress). The payload includes a changelog showing which fields changed and their previous/new values.
-
-Webhook payloads include the full task object, actor information (who triggered the event), and timestamps. Rocketlane supports authentication for webhooks to secure communication, though only Basic Authentication is currently supported (username and password on the receiving endpoint).
-
-- Conditions can be configured on automations to filter which task changes trigger the webhook (e.g., only when specific fields change).
-- The order in which events are delivered via webhooks is not guaranteed to be strictly chronological.
-- Rocketlane guarantees exactly one delivery per event.
+Output example: `{"projectId":201,"projectName":"Acme onboarding","createdAt":"2026-10-10T12:00:00.000Z","updatedAt":"2026-10-10T12:02:00.000Z"}`.

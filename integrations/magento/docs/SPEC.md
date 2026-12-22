@@ -93,6 +93,18 @@ Adobe Commerce editions include additional B2B capabilities such as company acco
 
 ## Events
 
+Enable **Order Created** on an HTTPS Magento Open Source or Adobe Commerce
+on-premises/PaaS connection whose token can list sales orders. This trigger
+uses the [REST order search](https://developer.adobe.com/commerce/webapi/rest/use-rest/performing-searches/)
+every 15 minutes. It starts at activation and follows the records visible to
+that token; use the returned `storeId` to distinguish storefronts.
+Example: `{"storeUrl":"https://shop.example.com","storeCode":"default","orderId":3003,"storeId":1,"orderNumber":"WA0003003","createdAt":"2026-12-21T18:00:00.000Z","status":"pending"}`.
+The instance URL and order ID identify the event on retries. Status reflects
+the current record at observation. Catch-up depends on the record remaining
+visible; orders removed before observation or made visible after their window
+closes are not delivered. Busy stores can take multiple checks to finish one
+window.
+
 Magento 2 itself doesn't have a native implementation of webhooks. However, you can implement webhook-like functionality using Magento 2 events and observers.
 
 ### Adobe Commerce Webhooks (Adobe Commerce only)

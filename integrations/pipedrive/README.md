@@ -1,6 +1,12 @@
 # <img src="https://provider-logos.metorial-cdn.com/pipedrive.svg" height="20"> Pipedrive
 
-Manage sales pipelines, deals, leads, contacts, activities, and products in Pipedrive CRM. Create, read, update, delete, and merge deals across configurable pipeline stages. Manage leads in the Leads Inbox and convert them to deals. Create and organize contacts (persons and organizations) with custom fields, followers, and notes. Schedule and track activities like calls, meetings, and tasks linked to deals or contacts. Maintain a product catalog with pricing and attach products to deals. Manage projects with boards, phases, and tasks. Define and track sales goals by user or team. Search across deals, leads, persons, organizations, files, and products. Attach notes, files, and mail threads to entities. Log calls and manage subscriptions. Configure webhooks to receive notifications on deal, lead, contact, activity, product, pipeline, stage, and user events.
+Manage sales pipelines, deals, leads, contacts, activities, and products in Pipedrive CRM. Create, read, update, delete, and merge deals across configurable pipeline stages. Manage leads in the Leads Inbox and convert them to deals. Create and organize contacts (persons and organizations) with custom fields, followers, and notes. Schedule and track activities like calls, meetings, and tasks linked to deals or contacts. Maintain a product catalog with pricing and attach products to deals. Manage projects with boards, phases, and tasks. Define and track sales goals by user or team. Search across deals, leads, persons, organizations, files, and products. Attach notes, files, and mail threads to entities. Log calls and manage subscriptions. Receive notifications when deals are created, updated, or deleted.
+
+## Deal events
+
+Enable callbacks on a Pipedrive connection that can manage webhooks. Registration is automatic and applies only to deals visible to the connected user. `deal_created`, `deal_updated`, and `deal_deleted` return the deal and company IDs, event time, and the current or previous deal data. For example, an update can include `dealId: "8"`, `status: "open"`, and `stageId: 2`. Retries reuse Pipedrive's event ID. See the [Pipedrive Webhooks v2 guide](https://pipedrive.readme.io/docs/guide-for-webhooks-v2) and [event specification](docs/SPEC.md#events).
+
+Pipedrive can delete a webhook after three consecutive days without a successful delivery. New registrations are checked every six hours where automatic renewal is available. If events stop and the webhook remains missing, see [delivery recovery](docs/SPEC.md#delivery-recovery) for how to check and re-enable it without creating a duplicate.
 
 ## Tools
 

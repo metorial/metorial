@@ -24,8 +24,21 @@ Management requests use `https://mailtrap.io/api/contacts`, `/api/domains`, `/ap
 
 Transactional sends use `https://send.api.mailtrap.io/api/send`; bulk sends use `https://bulk.api.mailtrap.io/api/send`. Provide a template UUID or body content, never both.
 
+## Email sending events
+
+Enable the desired events with a Mailtrap API token that may administer a verified sending domain. Webhooks are created and removed automatically for each eligible domain and for both the transactional and bulk streams. The destination uses HTTPS on port 443. Sandbox, inbound, campaign-only, and audit-log webhooks are not covered. Open and click events require tracking. Bulk subscription preference updates are not requested: the webhook guide lists them, but the [registration API schema](https://github.com/mailtrap/mailtrap-openapi/blob/main/specs/email-sending.openapi.yml) does not accept that event name.
+
+- `email_delivered`: delivery.
+- `email_bounced`: hard and soft bounces.
+- `email_blocked`: suspension and rejection.
+- `email_engaged`: opens and clicks.
+- `subscription_changed`: spam complaints and unsubscribes. The API registers spam complaints as `spam_complaint`; deliveries contain `spam`.
+
+Each event includes its Mailtrap event ID, message ID, recipient, domain, stream, Unix timestamp and event-specific details. For example, an `email.click` event includes `messageId`, `sendingDomain`, `sendingStream`, and `details.url`. A repeated event ID is deduplicated for 24 hours. Mailtrap retries every five minutes, up to 35 attempts, and then pauses delivery. It signs the body but does not include a separate signed delivery timestamp.
+
 ## Official references
 
+- [Signed delivery and examples](https://docs.mailtrap.io/general/webhooks) and [Webhook API](https://docs.mailtrap.io/developers/email-sending/webhooks)
 - [Authentication](https://docs.mailtrap.io/developers/authentication)
 - [Official OpenAPI collection](https://github.com/mailtrap/mailtrap-openapi)
 - [Contacts](https://github.com/mailtrap/mailtrap-openapi/blob/main/specs/contacts.openapi.yml)

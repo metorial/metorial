@@ -17,6 +17,7 @@ import {
   shareSecret,
   updateSecretNote
 } from './tools';
+import { projectEvents, secretsUpdated } from './triggers';
 export let provider = Slate.create({
   spec,
   tools: [
@@ -65,5 +66,6 @@ export let provider = Slate.create({
       tools: [shareSecret]
     })
   ],
-  triggers: []
+  triggerGroups: [projectEvents],
+  triggers: [secretsUpdated]
 });

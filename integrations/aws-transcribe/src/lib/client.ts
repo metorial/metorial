@@ -1,6 +1,6 @@
 import { createAxios } from 'slates';
 import { type AwsCredentials, signRequest } from './aws-signer';
-import { transcribeApiError } from './errors';
+import { transcribeApiError, transcribeErrorMapping } from './errors';
 
 export interface TranscribeClientConfig {
   credentials: AwsCredentials;
@@ -98,7 +98,7 @@ export class TranscribeClient {
   }
 
   private async request(target: string, payload: Record<string, any>): Promise<any> {
-    let ax = createAxios();
+    let ax = createAxios({ errorMapping: transcribeErrorMapping });
     let body = JSON.stringify(payload);
     let url = this.baseUrl;
 

@@ -2,6 +2,20 @@
 
 Manage contacts, deals, and marketing automation for customer experience. Create, update, search, and sync contacts with tags, lists, custom fields, and notes. Build and manage sales pipelines with deals, stages, tasks, and custom fields. Create and send email campaigns with templates and personalization. Subscribe and unsubscribe contacts from lists. Add or remove contacts from automations. Track custom events and site visitor behavior. Manage e-commerce data including orders, customers, and abandoned carts. Send SMS broadcasts and WhatsApp template messages. Define custom object schemas and manage records. Create and manage segments with flexible conditions. Configure webhooks for real-time updates on contact, campaign, deal, and SMS activity.
 
+## Deal events
+
+Enable Deal Events using an ActiveCampaign API key with Deals and pipeline
+access. Deal Created checks the read-only deal list every 15 minutes; the first
+check establishes a starting point and does not send historical events.
+
+```json
+{"dealId":"42","title":"Annual contract","pipelineId":"8","stageId":"2","createdAt":"2026-12-21T09:00:00-05:00"}
+```
+
+The event ID combines the account and deal ID; repeated observations share
+that ID. Deals removed or hidden before a check may not be detected.
+See the [deal listing reference](https://developers.activecampaign.com/reference/list-all-deals).
+
 ## Tools
 
 ### Create Note

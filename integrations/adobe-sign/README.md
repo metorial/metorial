@@ -104,6 +104,10 @@ Update an Adobe Acrobat Sign web form state, such as activating, deactivating, m
 
 Upload a file to Adobe Sign as a transient document. Transient documents are temporary files (valid for 7 days) that can be referenced when creating agreements, web forms, or library templates. You must upload a document before using it in any signing workflow.
 
+## Agreement triggers
+
+`any_agreement_completed` and `any_agreement_rejected` cover every agreement in the account through a webhook an administrator adds in Acrobat Sign.
+
 ## License
 
 This integration is licensed under the [FSL-1.1](https://github.com/metorial/metorial-platform/blob/dev/LICENSE).

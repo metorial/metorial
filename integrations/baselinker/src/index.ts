@@ -19,6 +19,7 @@ import {
   updateInventoryStockPrices,
   updateOrder
 } from './tools';
+import { orderEvents, orderTriggers } from './triggers/order-events';
 export let provider = Slate.create({
   spec,
   tools: [
@@ -40,5 +41,6 @@ export let provider = Slate.create({
     manageOrderReturns,
     getExternalStorages
   ],
-  triggers: []
+  triggerGroups: [orderEvents],
+  triggers: orderTriggers
 });

@@ -13,3 +13,7 @@ This integration is licensed under the [FSL-1.1](https://github.com/metorial/met
 <div align="center">
   <sub>Built with ❤️ by <a href="https://metorial.com">Metorial</a></sub>
 </div>
+
+## Triggers
+
+**Lead Collected** receives email, phone, and survey submissions through signed webhooks that you add in Wisepops (one per form type) pointing at the URL shown during setup. Setup asks for the website's API key, which Wisepops uses to sign deliveries.

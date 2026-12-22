@@ -22,8 +22,12 @@ import {
   searchLeads,
   sendEmail
 } from './tools';
+import { crmEvents, crmTriggers } from './triggers';
+
 export let provider = Slate.create({
   spec,
+  triggerGroups: [crmEvents],
+  triggers: crmTriggers,
   tools: [
     manageLeadTool,
     getLeadTool,
@@ -46,7 +50,6 @@ export let provider = Slate.create({
     getTasks,
     deleteTask
   ],
-  triggers: [],
   health: {
     publicCheck: createPublicHealthCheck({
       probes: [

@@ -69,6 +69,28 @@ Access recent logs for API connector errors, emails sent from forms, and email d
 
 ## Events
 
+Enable `form_submissions` with the connected environment-specific API key and
+region, and select the form ID from `list_forms`. The paid-plan [List Form
+Submissions API](https://api-docs.feathery.io/#list-form-submissions) supplies
+completed rows via `completed=true`. The event key is
+`completed_submission_observed` (`submission.completed_observed`):
+
+```json
+{"formId":"abcdef","userId":"user-123","lastSubmittedAt":"2024-10-30T02:07:32Z","submission":{"user_id":"user-123","last_submitted":"2024-10-30T02:07:32Z","values":[{"id":"TestField","value":"Test Value"}]}}
+```
+
+Best-effort polling runs every 15 minutes, scanning up to three 50-record
+pages with a one-hour overlap. The ID combines form, user, and last
+submission time so overlapping observations deduplicate; a new submission
+time may produce a new event. This observes completed records, not an exact
+completion-transition log. Mutable pages, downtime, and bursts beyond the
+page budget can cause misses. No backfill or checkpoint is maintained.
+The [form update API](https://api-docs.feathery.io/#update-a-form) documents
+custom webhook headers but not isolated webhook readback and removal, so no
+webhook is created or modified.
+
+### Provider-side Webhooks
+
 Feathery supports outbound webhooks that can be configured per form.
 
 ### Form Completion

@@ -18,6 +18,12 @@ Workspace CRUD uses current notification event keys with `email.enabled` and `we
 
 List sources/destinations/connections/jobs/workspaces use integer limit/offset pagination. Workspace ID arrays use repeated query parameters. Lists retain `hasMore`; callers advance offset by limit. Permissions, tags and organization/definition discovery follow their documented collection contracts. IDs are encoded and malformed/empty inputs rejected. Unexpected provider collections or response objects fail before mapping. HTTP failures retain status and useful provider detail while configured auth and submitted configuration strings are protected from error echoes.
 
+## Sync job events
+
+Enable `sync_job_events` with an Airbyte application credential that can read jobs in the intended workspaces. This uses the authenticated [job list](https://reference.airbyte.com/reference/listjobs), not the [workspace notification webhook](https://docs.airbyte.com/platform/cloud/managing-airbyte-cloud/manage-airbyte-cloud-notifications), which does not document request signing. No notification settings are modified. Self-managed versions must support the update filters and report job update timestamps.
+
+The group emits `sync_succeeded`, `sync_failed`, and `sync_cancelled` every 15 minutes using separate terminal-status filters and overlapping job update windows. For example, an event may contain `jobId: 9988`, `connectionId: "64d901a1-2520-4d91-93c8-9df438668ff0"`, `status: "succeeded"`, `jobType: "sync"`, update/start times and available counts. Event IDs combine connection ID, job ID and status. The first poll sets a checkpoint without backfilling. Scans use a two-minute indexing buffer and a 30-minute overlap. A range that would require another page is bisected; busy polls resume the next unfinished range. A poll makes at most 75 requests and attempts up to 12 ranges. Only updates tied within one millisecond use offset paging, limited to 20 pages of 100 jobs per status. Late-indexed jobs outside the overlap and jobs no longer retained by Airbyte are not guaranteed.
+
 ## Public API sources
 
 - https://docs.airbyte.com/platform/using-airbyte/configuring-api-access
@@ -31,4 +37,4 @@ List sources/destinations/connections/jobs/workspaces use integer limit/offset p
 
 ## Deliberate exclusions
 
-No account identity endpoint is invented: the public API has organization/user collections, but no suitable current-user endpoint. Custom definition management, embedded templates, connector OAuth flows, admin application/token mutation and agent/context tools are not included. No file export/download tool or webhook/polling registration is exposed.
+No account identity endpoint is invented: the public API has organization/user collections, but no suitable current-user endpoint. Custom definition management, embedded templates, connector OAuth flows, admin application/token mutation and agent/context tools are not included. No file export/download tool or inbound webhook is exposed.

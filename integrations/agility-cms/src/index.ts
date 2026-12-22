@@ -22,6 +22,8 @@ import {
   managePage,
   syncContent
 } from './tools';
+import { contentEvents, contentTriggers } from './triggers/content-events';
+
 export let provider = Slate.create({
   spec,
   tools: [
@@ -46,5 +48,6 @@ export let provider = Slate.create({
     listUsers,
     getLocales
   ],
-  triggers: []
+  triggerGroups: [contentEvents],
+  triggers: contentTriggers
 });

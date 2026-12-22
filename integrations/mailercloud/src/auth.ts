@@ -2,11 +2,13 @@ import { SlateAuth } from 'slates';
 import { z } from 'zod';
 
 import { Client } from './lib/client';
+import { signingSecret } from './triggers/signing-secret';
 
 export let auth = SlateAuth.create()
   .output(
     z.object({
-      token: z.string()
+      token: z.string(),
+      webhookSigningSecret: signingSecret.optional()
     })
   )
   .addTokenAuth({
@@ -17,13 +19,15 @@ export let auth = SlateAuth.create()
     inputSchema: z.object({
       apiKey: z
         .string()
-        .describe('Your Mailercloud API key. Found under Account > Integrations > API Keys.')
+        .describe('Your Mailercloud API key. Found under Account > Integrations > API Keys.'),
+      webhookSigningSecret: signingSecret.optional()
     }),
 
     getOutput: async ctx => {
       return {
         output: {
-          token: ctx.input.apiKey
+          token: ctx.input.apiKey,
+          webhookSigningSecret: ctx.input.webhookSigningSecret
         }
       };
     },

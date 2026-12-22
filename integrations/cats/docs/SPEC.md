@@ -28,6 +28,46 @@ Creating a pipeline with an initial status, or creating a task with a completion
 
 Static package build, scoped formatting/lint, registration, and recursive schema compatibility are checked locally. Provider operations, tenant permissions, and runtime behavior require separate live verification.
 
+## Record events
+
+Turn on **WebHooks** in **Administration → Integrations** with a plan that
+supports it, connect a CATS v3 API key, and enable the `record_events` group.
+The integration finds the connected site and creates and removes its webhook
+subscriptions automatically. Each provider subscription covers one event type.
+
+| Trigger | Provider event types |
+| --- | --- |
+| `candidate_changed` | `candidate.created`, `.updated`, `.deleted` |
+| `job_changed` | `job.created`, `.updated`, `.deleted`, `.status_changed` |
+| `contact_changed` | `contact.created`, `.updated`, `.deleted`, `.status_changed` |
+| `company_changed` | `company.created`, `.updated`, `.deleted`, `.status_changed` |
+| `activity_changed` | `activity.created`, `.updated`, `.deleted` |
+| `user_changed` | `user.created`, `.updated`, `.deleted` |
+| `pipeline_changed` | `pipeline.created`, `.deleted`, `.status_changed` |
+
+Example output: `{"event":"pipeline.status_changed","recordId":664681364,"previousStatusId":1343445,"newStatusId":1262311}`.
+The output also includes links and embedded records when CATS supplies them.
+The event type plus the signed `X-Request-Id` identifies the delivery. CATS
+doesn't publish a signed delivery timestamp or a retry-ID guarantee. Bulk
+changes can produce one notification per record, and CATS can disable a hook
+after 50 consecutive errors in 30 minutes. CATS caps API calls at 500 per
+rolling hour; installing 24 subscriptions takes a create and read per event.
+`candidate.status_changed` is
+shown in an API example but isn't listed as a subscribable event in the
+create endpoint; it is not registered.
+
+When a create response lacks a usable webhook ID, the integration checks a
+complete, authenticated webhook list for the exact registration URL and event
+type. The registration URL contains a unique marker so an older or unrelated
+hook cannot be selected. If the match is ambiguous, not yet visible, or the
+list cannot be read in up to 25 pages (2,500 hooks), automatic recovery cannot
+confirm ownership. Inspect the marked endpoint in CATS before retrying or
+removing a possible leftover hook. Cleanup checks all hooks that returned
+`404` against one bounded list scan and leaves unverified removals retryable.
+
+See the [CATS v3 webhook reference](https://docs.catsone.com/api/v3/#webhooks)
+and [provider setup guide](https://help.catsone.com/article/204-webhooks).
+
 ## Official references
 
 - [API conventions and authentication](https://docs.catsone.com/api/v3/#authentication)

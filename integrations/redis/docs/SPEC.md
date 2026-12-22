@@ -73,8 +73,20 @@ Estimate the cost of planned subscriptions and databases before creating them. A
 
 ## Events
 
-The Redis Cloud REST API does not natively support webhooks or event subscription mechanisms for programmatic consumers.
+### System Log Entry Recorded
 
-Pro and paid Essentials plans can trigger custom webhooks for alerts, but these are limited to operational alerting (e.g., threshold-based monitoring alerts sent to tools like Slack) rather than a general-purpose event subscription system for API integrations.
+Enable this account-wide event on a Redis Cloud connection with API access
+and an **Owner**, **Viewer**, or **Logs viewer** user key. It reports
+`system_log.entry_recorded` for newly recorded entries in the
+[Redis Cloud system log](https://redis.io/docs/latest/operate/rc/api/examples/audit-system-logs/).
 
-The provider does not support events.
+Example output:
+`{"logId":5941,"time":"2019-03-15T14:26:02Z","category":"Database","description":"Example database activity","resource":"Example database"}`.
+The event ID combines an account-key fingerprint and the system log ID. Log
+context such as originator, API key name, or resource may be absent.
+
+The first poll establishes a baseline without backfill. Later polls read
+bounded pages, newest first, and resume through large batches. If the Redis
+Cloud API no longer returns the last checkpoint, polling fails instead of
+silently skipping entries. Changing the account key requires re-enabling the
+event. This does not observe Redis data commands or keyspace notifications.

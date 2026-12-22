@@ -11,3 +11,7 @@ This integration is licensed under the [FSL-1.1](https://github.com/metorial/met
 <div align="center">
   <sub>Built with ❤️ by <a href="https://metorial.com">Metorial</a></sub>
 </div>
+
+## Events
+
+`security_finding_detected` polls the security findings of the configured organization every 15 minutes, newest detection first. The first poll emits nothing. Status changes to existing findings do not emit events.

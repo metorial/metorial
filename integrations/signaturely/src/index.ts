@@ -9,6 +9,7 @@ import {
   listTemplates,
   sendReminders
 } from './tools';
+import { anyDocumentCompleted, completedDocuments } from './triggers/completed-documents';
 export let provider = Slate.create({
   spec,
   tools: [
@@ -20,5 +21,6 @@ export let provider = Slate.create({
     downloadDocument,
     sendReminders
   ],
-  triggers: []
+  triggerGroups: [completedDocuments],
+  triggers: [anyDocumentCompleted]
 });

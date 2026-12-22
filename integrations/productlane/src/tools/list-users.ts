@@ -4,7 +4,7 @@ import { Client } from '../lib/client';
 import { spec } from '../spec';
 
 let memberSchema = z.object({
-  membershipId: z.string().describe('Membership ID'),
+  membershipId: z.string().describe('Same as userId'),
   userId: z.string().describe('User ID'),
   email: z.string().describe('User email'),
   name: z.string().nullable().describe('User name'),
@@ -16,7 +16,7 @@ let memberSchema = z.object({
 export let listUsers = SlateTool.create(spec, {
   name: 'List Workspace Members',
   key: 'list_users',
-  description: `List all members of the current workspace, including their roles and profile information. Useful for finding assignee IDs when creating or updating threads.`,
+  description: `List all members of the current workspace, including their roles and profile information. Useful for finding assignee IDs (userId) when creating or updating threads. Requires an API key with admin access.`,
   tags: {
     readOnly: true
   }
@@ -29,16 +29,14 @@ export let listUsers = SlateTool.create(spec, {
   )
   .handleInvocation(async ctx => {
     let client = new Client({ token: ctx.auth.token });
-    let result = await client.listUsers();
-
-    let members = (Array.isArray(result) ? result : result.members || []).map((m: any) => ({
+    let members = (await client.listMembers()).map((m: any) => ({
       membershipId: m.id,
-      userId: m.userId,
-      email: m.user?.email ?? '',
-      name: m.user?.name ?? null,
-      imageUrl: m.user?.imageUrl ?? null,
+      userId: m.id,
+      email: m.email ?? '',
+      name: m.name ?? null,
+      imageUrl: m.image_url ?? null,
       role: m.role,
-      createdAt: m.createdAt
+      createdAt: m.joined_at
     }));
 
     return {

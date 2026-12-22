@@ -93,6 +93,25 @@ export class Client {
     return this.listCurrentEntities('/entities', query);
   }
 
+  async searchFeaturesByTimestamp(
+    field: 'createdAt' | 'updatedAt',
+    from: string,
+    to: string,
+    pageCursor?: string
+  ): Promise<unknown> {
+    let response = await this.currentApi.post(
+      '/entities/search',
+      {
+        data: {
+          filter: { type: ['feature'], [field]: { from, to } },
+          return: { fields: ['name'] }
+        }
+      },
+      { params: { pageCursor }, maxContentLength: 4 * 1024 * 1024 }
+    );
+    return response.data;
+  }
+
   private async listCurrentEntities(path: string, params: URLSearchParams) {
     let response = await this.currentApi.get<{
       data: Record<string, unknown>[];

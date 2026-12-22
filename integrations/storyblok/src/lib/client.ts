@@ -754,4 +754,55 @@ export class StoryblokClient {
     const spaces = parse(z.array(spaceSchema), own(response.data, 'spaces'));
     return { spaces, region: this.auth.region, discovery: 'regional_spaces' as const };
   }
+  async listWebhookEndpoints() {
+    const response = await this.request('get', this.spacePath('/webhook_endpoints'));
+    return parse(
+      z.array(
+        z.object({
+          id: z.number().int().positive(),
+          deleted_at: z.string().nullish(),
+          space_id: z.number().int().positive().optional(),
+          endpoint: z.string().optional(),
+          actions: z.array(z.string()).optional(),
+          secret: z.string().nullish()
+        })
+      ),
+      own(response.data, 'webhook_endpoints')
+    );
+  }
+  async listWebhookSpaces() {
+    const schema = z.object({
+      id: z.number().int().positive(),
+      name: z.string().min(1),
+      plan: z.string().optional()
+    });
+    if (this.auth.mode === 'oauth') {
+      const response = await this.request('get', '/space_info');
+      const space = parse(schema, own(response.data, 'space'));
+      if (String(space.id) !== id(this.auth.spaceId, 'authorized spaceId'))
+        throw createApiServiceError('Storyblok returned a different authorized space.', {
+          reason: 'space_binding'
+        });
+      return [space];
+    }
+    const response = await this.request('get', '/spaces');
+    return parse(z.array(schema), own(response.data, 'spaces'));
+  }
+  async createWebhookEndpoint(input: {
+    name: string;
+    endpoint: string;
+    secret: string;
+    actions: string[];
+  }) {
+    const response = await this.request('post', this.spacePath('/webhook_endpoints'), {
+      webhook_endpoint: { ...input, activated: true }
+    });
+    return own(response.data, 'webhook_endpoint');
+  }
+  async deleteWebhookEndpoint(endpointId: number) {
+    await this.request(
+      'delete',
+      this.spacePath(`/webhook_endpoints/${id(endpointId, 'webhookEndpointId')}`)
+    );
+  }
 }

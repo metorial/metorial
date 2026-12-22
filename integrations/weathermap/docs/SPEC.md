@@ -17,6 +17,39 @@ Use an OpenWeather API key, sent as the `appid` query parameter. Empty keys are 
 | `get_weather_overview` | Weather summary for today or tomorrow in the requested location's timezone. | [One Call 3.0](https://openweathermap.org/api/one-call-3) |
 | `get_weather_map_tile` | Downloadable PNG for `clouds_new`, `precipitation_new`, `pressure_new`, `wind_new`, or `temp_new`. Existing `tileUrl` is a credential-free endpoint. | [Weather Maps 1.0](https://openweathermap.org/api/weathermaps) |
 
+## Triggers
+
+Enable `government_weather_alert` in `weather_alerts` with a
+[One Call 3.0](https://openweathermap.org/api/one-call-3) subscription and select
+latitude and longitude (use `geocode_location` to find them). One request per
+selection runs every 15 minutes (normally 96 per day); the API's plan limits
+apply. The [old Weather Triggers API](https://openweathermap.org/triggers)
+was retired and is not used.
+
+The first check only records the alerts already active and reports none of
+them. One Call does not publish
+alert IDs: coordinates, sender, headline, and start/end times identify each
+alert. Text-only revisions do not produce new events, changed times can, and
+distinct alerts with the same identity fields are indistinguishable. The
+checkpoint retains up to 1,000 alert IDs until one day after their end. Alerts
+that disappear between checks can be missed; absence does not mean all clear.
+
+Example `weather_alert.detected` output (`description` and `tags` are optional;
+times are Unix seconds):
+
+```json
+{
+  "latitude": 33.44,
+  "longitude": -94.04,
+  "sender": "National Weather Service",
+  "headline": "Flood Warning",
+  "startsAt": 1684952747,
+  "endsAt": 1684988747,
+  "description": "Flooding is expected.",
+  "tags": ["Flood"]
+}
+```
+
 ## Limits
 
 One Call tools require a separate subscription. Timestamp history and day aggregation have different supported date ranges. Overview dates use the location timezone, which is resolved by the provider. Coordinates remain the source of location selection; use geocoding for names or postal codes. Map zoom and tile coordinates must be integers; X/Y range from 0 through `2^zoom - 1`.

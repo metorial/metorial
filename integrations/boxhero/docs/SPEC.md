@@ -32,7 +32,13 @@ Provider cursors are numeric or null. Existing public cursor fields remain strin
 
 The team limit is 5 requests/second and 300 requests/minute across all tokens. Detail reads are paced within an invocation. A transaction list with N results uses N+1 HTTP requests, so smaller page sizes finish sooner. Detail hydration reads the latest state and is not an atomic snapshot. Creation followed by detail lookup is also nontransactional: a failed lookup reports the created ID and instructs callers to retrieve it rather than repeat creation.
 
-HTTP failures retain the provider status, machine-readable code/type, title, field-level messages, and correlation identifiers. There are no file download/export tools or triggers in this integration.
+HTTP failures retain the provider status, machine-readable code/type, title, field-level messages, and correlation identifiers. There are no file download or export tools in this integration.
+
+## Events
+
+Checks every 15 minutes for new stock in, stock out, adjustment, and move transactions. No setup is needed. The first check only records a starting point. Transactions backdated by more than 3 days are not reported.
+
+Reference: [List transactions](https://www.boxhero.io/docs/developers/api/reference/transactions/list-transactions).
 
 ## Official references
 

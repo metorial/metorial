@@ -1,10 +1,16 @@
-These results are mostly about Zapier's platform for building integrations (Developer Platform) and general API education content, not Zapier's own REST API for managing Zaps. Let me search for the actual Zapier API that allows programmatic management of Zaps and related resources.Let me fetch the actual Zapier API documentation pages for more details.Now I have enough information to write a comprehensive specification. Let me compile what I've learned about Zapier's API offerings.
-
-# Slates Specification for Zapier
+# Zapier Specification
 
 ## Overview
 
 Zapier is a no-code automation platform that connects thousands of cloud applications through automated workflows called "Zaps." It provides APIs for partners to embed Zapier's automation capabilities into their own products, enabling programmatic management of Zaps, app connections, and workflow steps. The platform offers both a Workflow API (for building and managing Zaps) and a legacy Partner API (for retrieving Zap templates and app directory data).
+
+## Events
+
+Connect Zapier OAuth and enable events for Classic Zaps. Every 15 minutes, the [Get Zaps v2 API](https://docs.zapier.com/api-reference/workflow/zaps/get-zaps-v2) lists owned Zaps the credential can see. The first successful scan and newly visible Zaps establish a silent baseline. A subsequent increase in `last_successful_run_date` emits `zap_last_success_changed` (`zap.last_success_changed`).
+
+Example: `{"eventType":"zap.last_success_changed","zapId":"00000000-0000-c000-8000-000000012345","title":"My Zap","isEnabled":true,"updatedAt":"2024-03-14T22:02:36+00:00","lastSuccessfulRunAt":"2024-10-16T06:29:10.360001Z"}`. The event type, Zap ID and successful run timestamp form the deduplication key. Scans are bounded to 10 pages of at most 100 Zaps and do not replace the baseline if paging fails or exceeds the limit.
+
+These are latest-state observations, not run history. Changes between scans can coalesce. An edit to a Zap, a Zap removed from the inventory, or a failed run does not emit an event.
 
 ## Authentication
 

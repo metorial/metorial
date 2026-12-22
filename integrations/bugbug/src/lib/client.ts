@@ -4,6 +4,7 @@ import {
   createAuthenticatedAxios,
   pickDefined
 } from 'slates';
+import { z } from 'zod';
 
 export interface PaginatedResponse<T> {
   count: number;
@@ -105,6 +106,20 @@ export interface BugBugProject {
   homepageUrl: string | null;
   organizationId: string | null;
   organizationName: string;
+}
+
+export interface BugBugSchedule {
+  id: string;
+  name: string | null;
+}
+
+export interface BugBugScheduleRun {
+  id: string;
+  scheduleId: string | null;
+  created: string;
+  started: string | null;
+  ended: string | null;
+  status: string;
 }
 
 interface PaginationParams {
@@ -367,6 +382,25 @@ export class Client {
         ordering: params?.ordering
       })
     });
+    return response.data;
+  }
+
+  async listSchedules(params?: PaginationParams): Promise<PaginatedResponse<BugBugSchedule>> {
+    let response = await this.axios.get('/schedules/', { params: pagination(params) });
+    return response.data;
+  }
+
+  async listScheduleRuns(
+    scheduleId: string,
+    params?: PaginationParams
+  ): Promise<PaginatedResponse<BugBugScheduleRun>> {
+    if (!z.uuid().safeParse(scheduleId).success) {
+      throw createApiServiceError('Schedule ID must be a BugBug UUID.');
+    }
+    let response = await this.axios.get(
+      `/schedules/${validateResourceId(scheduleId, 'scheduleId')}/runs/`,
+      { params: { ...pagination(params), ordering: '-created' } }
+    );
     return response.data;
   }
 }

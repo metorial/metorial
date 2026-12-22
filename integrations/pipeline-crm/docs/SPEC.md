@@ -22,4 +22,25 @@ List tools return one page at a time with total counts and page counts. Metadata
 
 [Pipeline CRM API documentation](https://app.pipelinecrm.com/api/docs) and [OpenAPI specification](https://app.pipelinecrm.com/openapi.json).
 
-Provider requests and account-specific behavior require live verification. No event subscriptions are configured by this integration.
+## Triggers
+
+`deal_created`, `deal_updated`, and `deal_deleted` receive signed
+[Pipeline CRM automations](https://app.pipelinecrm.com/llms/automations.md).
+An account administrator enables request signing in the app, creates a
+separate automation and secret for each desired change, and uses the same
+administrator connection and callback URL for those automations. Complete
+callback setup before testing and activating them. Use the automation
+controls to rotate secrets, disable delivery, or remove automations.
+
+The signed `webhook-id` identifies retries of the same delivery. Each attempt
+must have a timestamp within five minutes; deliveries can arrive out of
+order. Pipeline CRM retries failures for roughly a day. The automation
+plan and origin of the record change determine which changes are sent;
+automations can't trigger other automations. The `deal` snapshot and
+`actorId` can be `null`; updates may include old/new field values.
+
+Example update output:
+
+```json
+{"dealId":4521,"timestamp":"2026-09-03 14:22:07","actorId":13,"deal":{"id":4521,"name":"Acme Corporation - Q4 renewal","deal_stage_id":4},"changes":{"deal_stage_id":[3,4]}}
+```

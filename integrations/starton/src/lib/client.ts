@@ -257,7 +257,7 @@ export class StartonClient {
 
   // Watcher - Get one
   async getWatcher(watcherId: string) {
-    let response = await this.axios.get(`/watcher/${watcherId}`);
+    let response = await this.axios.get(`/watcher/${encodeURIComponent(watcherId)}`);
     return response.data;
   }
 
@@ -270,7 +270,7 @@ export class StartonClient {
       isPaused?: boolean;
     }
   ) {
-    let response = await this.axios.patch(`/watcher/${watcherId}`, {
+    let response = await this.axios.patch(`/watcher/${encodeURIComponent(watcherId)}`, {
       name: params.name,
       description: params.description,
       paused: params.isPaused
@@ -280,13 +280,13 @@ export class StartonClient {
 
   // Watcher - Delete
   async deleteWatcher(watcherId: string) {
-    let response = await this.axios.delete(`/watcher/${watcherId}`);
+    let response = await this.axios.delete(`/watcher/${encodeURIComponent(watcherId)}`);
     return response.data;
   }
 
   // Watcher - Get events
   async getWatcherEvents(watcherId: string) {
-    let response = await this.axios.get(`/watcher/${watcherId}/event`);
+    let response = await this.axios.get(`/watcher/${encodeURIComponent(watcherId)}/event`);
     return response.data;
   }
 

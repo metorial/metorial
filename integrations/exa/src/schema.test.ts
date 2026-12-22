@@ -29,11 +29,10 @@ describe('Historical contracts', () => {
       retained(shape.output, z.toJSONSchema(action.outputSchema));
     });
   it('registers only the approved 23 tools with bounded production IDs', () => {
-    expect(provider.actions).toHaveLength(23);
-    expect(provider.actions.every(a => a.type === 'tool' && `exa-${a.key}`.length < 60)).toBe(
-      true
-    );
-    expect(provider.actions.map(a => a.key)).toContain('get_team_info');
+    const tools = provider.actions.filter(a => a.type === 'tool');
+    expect(tools).toHaveLength(23);
+    expect(tools.every(a => `exa-${a.key}`.length < 60)).toBe(true);
+    expect(tools.map(a => a.key)).toContain('get_team_info');
   });
 });
 

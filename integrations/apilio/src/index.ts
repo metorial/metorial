@@ -14,6 +14,7 @@ import {
   updateNumericVariable,
   updateStringVariable
 } from './tools';
+import { logicblockResultChanged, logicblockResults } from './triggers/events';
 
 export let provider = Slate.create({
   spec,
@@ -31,5 +32,6 @@ export let provider = Slate.create({
     evaluateLogicblock,
     manageLogicblock
   ],
-  triggers: []
+  triggerGroups: [logicblockResults],
+  triggers: [logicblockResultChanged]
 });

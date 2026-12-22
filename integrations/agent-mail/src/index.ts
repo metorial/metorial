@@ -36,6 +36,7 @@ import {
   updateMessageLabels,
   updateThreadLabels
 } from './tools';
+import { agentMailEvents, agentMailTriggers } from './triggers';
 export let provider = Slate.create({
   spec,
   tools: [
@@ -75,5 +76,6 @@ export let provider = Slate.create({
     listListEntries,
     manageWebhook
   ],
-  triggers: []
+  triggerGroups: [agentMailEvents],
+  triggers: agentMailTriggers
 });

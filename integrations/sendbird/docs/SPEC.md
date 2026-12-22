@@ -92,37 +92,46 @@ Register and manage GDPR data export requests for user messages, channels, and u
 
 ## Events
 
-Sendbird supports webhooks across its Chat, Calls, Desk, and Business Messaging products. With webhooks turned on in your Sendbird application, your server receives HTTP POST requests from the Sendbird server in the form of a response containing information on all events that occur within the application. Webhooks are configured through the Sendbird Dashboard, where you provide an endpoint URL and select which events to subscribe to.
+| Group | Trigger | Required selection |
+| --- | --- | --- |
+| `channel_events` | `channel_created` (`channel.created`) | `channelType`: `group_channels` or `open_channels` |
+| `message_events` | `message_sent` (`message.sent`) | `channelType` and `channelUrl` from `list_group_channels` or `list_open_channels` |
 
-Webhook payloads include an `x-sendbird-signature` header for verification. This is generated through SHA-256 encryption based on the POST request body and your API token. To verify the request, create a comparison value the same way and check if it matches.
+Both use the connected Chat application and its master or secondary API token.
+Copy the token and case-sensitive Application ID from the same application's
+Dashboard settings. During Sendbird's [staged token/host validation](https://sendbird.com/docs/chat/platform-api/v3/prepare-to-use-api#authentication),
+a mismatched pair can still return data from the token's application, or fail
+with error `400401` where validation is enforced. The Chat listing and history
+responses do not identify the application independently. The [application lookup](https://docs.sendbird.com/docs/chat/platform-api/v3/organization/managing-application/get-an-application)
+requires a separate organization API key, so these credentials alone cannot
+independently verify the pairing.
 
-### Chat Webhook Event Categories
+Sendbird's [Chat webhooks](https://docs.sendbird.com/docs/chat/platform-api/v3/webhook/webhook-overview)
+sign with the master API token only. These triggers leave the application's webhook
+settings unchanged and read authenticated Chat history instead.
 
-Based on the full list of available webhook categories:
+The triggers establish a baseline on their first poll and run every 15 minutes
+with a 30-second holdback. They require a persistent checkpoint. A channel event
+includes `applicationId`, `channelType`, `channelUrl`, `name`, `createdAt`, and
+the channel snapshot. A message result includes `applicationId`, `channelType`,
+`channelUrl`, `messageId`, `sentAt`, optional `senderId`, and the message snapshot.
+For example, message `273778828` in `sendbird_group_channel_1` has type
+`message.sent`, exposes `output.messageId: 273778828`, and uses the application,
+channel type, channel URL, and Sendbird message ID as a stable deduplication
+identity. Channel IDs additionally include Sendbird's creation timestamp to
+distinguish a recreated URL.
 
-- **Open Channel Events**: Channel creation, removal, user enter/exit, message send/update/delete, and reporting.
-- **Group Channel Events**: Channel creation, property changes, removal, member invite/decline/join/leave, message send/read/update/delete, freeze/unfreeze, reaction add/delete, and reporting.
-- **User Events**: User blocking and unblocking of other users, push notification preference changes, and device token registration/unregistration.
-- **Operator Events**: Registration and unregistration of operators by another operator's client app.
-- **Report Events**: Messages reported by users, users reported by other users, and open/group channels reported by users.
-- **Alert Events**: Profanity filter and image moderation alerts triggered when messages violate content policies.
-- **Announcement Events**: Channel creation for announcements and announcement messages sent to target channels and users.
-
-### Calls Webhook Event Categories
-
-There are three webhook events for direct call:
-
-- **direct_call:dial** – When a call is initiated.
-- **direct_call:accept** – When a call is accepted.
-- **direct_call:end** – When a call ends.
-
-### Desk Webhook Event Categories
-
-Desk webhooks notify on customer support activities, including:
-
-- **Ticket Events**: Ticket creation, status changes, and closure.
-- **Transfer Events**: Ticket transfers between agents.
-
-### Business Messaging Webhook Event Categories
-
-Webhooks can notify teams when a certain event takes place in regard to templates and notifications. This occurs whenever a real-time or batch notification is triggered.
+[Group channel listing](https://docs.sendbird.com/docs/chat/platform-api/v3/channel/listing-channels-in-an-application/list-group-channels)
+uses a creation window. [Open channel listing](https://docs.sendbird.com/docs/chat/platform-api/v3/channel/listing-channels-in-an-application/list-open-channels)
+has no creation filter. It reads [newest-created-first](https://community.sendbird.com/t/retrieve-a-list-of-open-channels-in-latest-last-message-order/1284/4)
+and stops after validating the full page that reaches the saved creation
+boundary; older catalog pages do not count toward the limit. Each poll can read
+at most ten 100-channel pages and each [message-history](https://docs.sendbird.com/docs/chat/platform-api/v3/message/messaging-basics/list-messages)
+poll at most ten 200-message pages, including threaded replies in both channel
+types. If the poll cannot prove it reached its boundary or exhausted the result
+within that budget, it leaves the checkpoint unchanged. Repeated cursors,
+out-of-order open channels, and failed reads also leave it unchanged. Open
+channel pagination is not an immutable snapshot, so concurrent catalog changes
+can affect what is visible. Items removed or expired before they are read,
+edits, deletes, reactions, and membership transitions are not delivered. The
+triggers do not use Calls, Desk, or Business Messaging credentials.

@@ -1,21 +1,44 @@
-None of those results are about "CrowTerminal." Let me search more specifically.Based on my extensive research, "CrowTerminal" does not appear to be an established, standalone provider or platform with its own public API. The only reference I found was a single GitHub discussion where it was mentioned as an "OpenClaw skill" — essentially a plugin/skill within the OpenClaw framework for posting to social media platforms. There is no official website, public API documentation, or any other substantive information available about "CrowTerminal" as an independent service provider.
-
-I cannot responsibly create a specification for a provider that I cannot verify exists as a real, documented service. Here is what I can state:
-
 # CrowTerminal API Specification
 
-## Overview
-
-I was unable to find sufficient information to define a reliable specification for "CrowTerminal." The only reference found describes it as a skill/plugin within the OpenClaw agent framework that handles posting content to social media platforms like TikTok, X, and Instagram. There is no official website, public API documentation, or independent product presence that can be verified.
+The [CrowTerminal agent API](https://www.crowterminal.com/llms.txt) documents
+memory, ingestion, validation, posting, and webhook notifications. Existing
+posting and scheduling tools use a distinct `/v1` API surface; the agent
+webhook reference does not establish compatibility of those routes or that
+actions on `/v1` generate agent posting notifications.
 
 ## Authentication
 
-No authentication documentation could be found. Without an official API reference or product documentation, the authentication method(s) supported by CrowTerminal cannot be determined.
-
-## Features
-
-No features documentation could be found. Based on a single community discussion, CrowTerminal may support social media posting and scheduling across platforms such as TikTok, X, and Instagram, but this cannot be confirmed through any official source.
+In the API Token field, enter a bearer key issued for the agent from
+the [Agent Keys dashboard](https://app.crowterminal.com/agent-keys). The
+event source uses the hosted `https://api.crowterminal.com` origin, not a
+custom posting API base URL.
 
 ## Events
 
-No information about event support (webhooks or subscriptions) could be found. It is unclear whether CrowTerminal supports any form of event-driven functionality.
+Enable any of the following triggers. Registration is automatic through
+`POST /api/agent/webhooks` for the connected agent credential; hook discovery
+and removal use the same [documented webhook API](https://www.crowterminal.com/llms.txt).
+After creation, the webhook list must confirm the callback URL, the full
+event set, and that delivery is active. The response may use either the flat
+ID shown in the reference or the nested ID used by the
+[published SDK](https://unpkg.com/crowterminal@0.1.1/dist/index.mjs).
+The provider documents a general agent API limit of 1,000 requests per hour
+per key.
+
+| Trigger | Event type |
+| --- | --- |
+| `skill_updated` | `skill.updated` |
+| `skill_version_created` | `skill.version_created` |
+| `data_ingested` | `data.ingested` |
+| `validation_blocked` | `validation.blocked` |
+| `posting_completed` | `posting.completed` |
+| `posting_failed` | `posting.failed` |
+
+Events contain `event`, `agentId`, `timestamp`, and the provider's
+event-specific `data` object. For example, a skill update can contain
+`event: "skill.updated"`, `agentId: "agent_xxx"`, and
+`timestamp: "2026-02-18T12:00:00Z"`. Only correctly signed deliveries for the
+registered webhook are accepted. CrowTerminal does not document a separate
+delivery ID, retry schedule, or replay window. The event ID is a digest of
+the signed request body: identical deliveries deduplicate for up to 24 hours;
+no deduplication is promised for nonidentical redeliveries.

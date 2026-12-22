@@ -13,3 +13,7 @@ This integration is licensed under the [FSL-1.1](https://github.com/metorial/met
 <div align="center">
   <sub>Built with ❤️ by <a href="https://metorial.com">Metorial</a></sub>
 </div>
+
+## Events
+
+Triggers for pass created, pass added to wallet, pass removed from wallet and pass scanned. Setup: add the receive URL under Webhooks in the PassSlot dashboard, enter its secret during setup and in the connection's optional Webhook Secret field, then verify and enable the webhook.

@@ -39,6 +39,7 @@ export class RaiselyClient {
     sort?: string;
     order?: string;
     private?: boolean;
+    pruneConfig?: boolean;
   }) {
     let response = await this.axios.get('/campaigns', { params });
     return response.data;
@@ -296,18 +297,25 @@ export class RaiselyClient {
 
   // ── Webhooks ───────────────────────────────────────────────
 
-  async listWebhooks() {
-    let response = await this.axios.get('/webhooks');
+  async listWebhooks(campaign: string, offset: number, limit: number) {
+    let response = await this.axios.get('/webhooks', {
+      params: { campaign, offset, limit, private: true, sort: 'uuid', order: 'asc' }
+    });
     return response.data;
   }
 
-  async createWebhook(data: { url: string; campaignUuid?: string; sharedSecret?: string }) {
+  async createWebhook(data: {
+    url: string;
+    campaignUuid: string;
+    secret: string;
+    events: string[];
+  }) {
     let response = await this.axios.post('/webhooks', { data });
     return response.data;
   }
 
   async deleteWebhook(webhookUuid: string) {
-    let response = await this.axios.delete(`/webhooks/${webhookUuid}`);
+    let response = await this.axios.delete(`/webhooks/${encodeURIComponent(webhookUuid)}`);
     return response.data;
   }
 }

@@ -14,6 +14,19 @@ export interface PaginatedResponse<T> {
   items: T[];
 }
 
+export function readPollingPagination(data: Record<string, unknown>) {
+  const { current_page: currentPage, last_page: lastPage, per_page: perPage, total } = data;
+  if (
+    typeof currentPage !== 'number' ||
+    typeof lastPage !== 'number' ||
+    typeof perPage !== 'number' ||
+    typeof total !== 'number'
+  ) {
+    throw createApiServiceError('CustomGPT omitted or returned invalid pagination metadata.');
+  }
+  return { currentPage, lastPage, perPage, total };
+}
+
 export interface Agent {
   projectId: number;
   projectName: string;
@@ -83,6 +96,7 @@ export class CustomGPTClient {
     }
     this.axios = createAuthenticatedAxios({
       baseURL: 'https://app.customgpt.ai/api/v1',
+      allowAbsoluteUrls: false,
       timeout: 60000,
       authHeader: { value: `Bearer ${config.token}` },
       contentType: false,
@@ -218,12 +232,18 @@ export class CustomGPTClient {
       page?: number;
       order?: string;
       orderBy?: string;
+      lastUpdatedAfter?: string;
+      userFilter?: 'all' | 'anonymous' | 'team_member' | 'me';
+      forPolling?: boolean;
     }
   ): Promise<PaginatedResponse<Conversation>> {
     let queryParams: Record<string, string> = {};
     if (params?.page !== undefined) queryParams.page = String(params.page);
     if (params?.order !== undefined) queryParams.order = params.order;
     if (params?.orderBy !== undefined) queryParams.orderBy = params.orderBy;
+    if (params?.lastUpdatedAfter !== undefined)
+      queryParams.lastUpdatedAfter = params.lastUpdatedAfter;
+    if (params?.userFilter !== undefined) queryParams.userFilter = params.userFilter;
 
     let response = await this.axios.get(`/projects/${projectId}/conversations`, {
       params: queryParams
@@ -231,6 +251,13 @@ export class CustomGPTClient {
     let data = response.data?.data;
     if (!isApiErrorRecord(data))
       throw createApiServiceError('CustomGPT returned an invalid paginated response.');
+
+    if (params?.forPolling) {
+      return {
+        ...readPollingPagination(data),
+        items: this.readItems(data).map(c => this.normalizeConversation(c))
+      };
+    }
 
     return {
       currentPage: typeof data.current_page === 'number' ? data.current_page : 1,
@@ -285,6 +312,7 @@ export class CustomGPTClient {
     params?: {
       page?: number;
       order?: string;
+      forPolling?: boolean;
     }
   ): Promise<PaginatedResponse<Message>> {
     let queryParams: Record<string, string> = {};
@@ -298,6 +326,13 @@ export class CustomGPTClient {
     let data = response.data?.messages ?? response.data?.data?.messages ?? response.data?.data;
     if (!isApiErrorRecord(data))
       throw createApiServiceError('CustomGPT returned an invalid paginated response.');
+
+    if (params?.forPolling) {
+      return {
+        ...readPollingPagination(data),
+        items: this.readItems(data).map(m => this.normalizeMessage(m))
+      };
+    }
 
     return {
       currentPage: typeof data.current_page === 'number' ? data.current_page : 1,

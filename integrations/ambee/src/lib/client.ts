@@ -1,3 +1,4 @@
+import { ServiceError, tooManyRequestsError } from '@lowerdeck/error';
 import { buildApiServiceError, createApiServiceError, createAuthenticatedAxios } from 'slates';
 import { validateHistoryRange } from './validation';
 
@@ -372,10 +373,22 @@ export class Client {
       aqiStandard?: string;
       speciesRisk?: boolean;
       units?: string;
-    }
+    },
+    options?: { requireComplete?: boolean }
   ) {
     let path = period === 'forecast' ? `forecast/${hours}hrs` : period;
     let res = await this.http.get(`/v3/${dataset}/${path}`, { params });
+    if (options?.requireComplete && res.status === 206) {
+      throw new ServiceError(
+        tooManyRequestsError({
+          message:
+            'Ambee returned partial air quality data because the API quota was exhausted.',
+          hint: 'Check the Ambee API quota and retry once requests are available.',
+          reason: 'ambee_quota_truncated_response',
+          upstreamStatus: res.status
+        })
+      );
+    }
     return res.data;
   }
 

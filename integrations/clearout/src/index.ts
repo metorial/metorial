@@ -13,6 +13,8 @@ import {
   startBulkVerification,
   verifyEmail
 } from './tools';
+import { clearoutEvents, completionTriggers } from './triggers/events';
+
 export let provider = Slate.create({
   spec,
   tools: [
@@ -28,5 +30,6 @@ export let provider = Slate.create({
     startBulkFinder,
     startBulkVerification
   ],
-  triggers: []
+  triggerGroups: [clearoutEvents],
+  triggers: completionTriggers
 });

@@ -5,6 +5,8 @@ import { provider } from './index';
 import legacy from './legacy-schemas.json';
 import { spec } from './spec';
 
+const registeredTools = provider.actions.filter(action => action.type === 'tool');
+
 describeMcpCompatibleToolSchemas('Lemlist tool inputs', provider.actions);
 const record = (value: unknown) => z.record(z.string(), z.unknown()).parse(value);
 const canonical = (value: unknown): unknown =>
@@ -59,9 +61,9 @@ it.each(Object.entries(legacy))('preserves historical %s schemas', (key, schemas
   );
 });
 it('retains stored auth, all 17 raw keys and short production IDs', () => {
-  expect(provider.actions).toHaveLength(17);
-  expect(new Set(provider.actions.map(tool => tool.key)).size).toBe(17);
-  for (const tool of provider.actions) expect(`lemlist-${tool.key}`.length).toBeLessThan(60);
+  expect(registeredTools).toHaveLength(17);
+  expect(new Set(registeredTools.map(tool => tool.key)).size).toBe(17);
+  for (const tool of registeredTools) expect(`lemlist-${tool.key}`.length).toBeLessThan(60);
   expect(spec.authSchema.parse({ token: 'schema-only-key' })).toEqual({
     token: 'schema-only-key'
   });

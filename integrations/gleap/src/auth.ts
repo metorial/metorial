@@ -14,12 +14,8 @@ export let auth = SlateAuth.create()
     name: 'API Key',
     key: 'api_key',
     inputSchema: z.object({
-      token: z
-        .string()
-        .describe('API key from Gleap dashboard (Project > Settings > Security)'),
-      projectId: z
-        .string()
-        .describe('Project ID from Gleap dashboard (Project > Settings > Security)'),
+      token: z.string().describe('API key from Gleap Settings > Developer > API keys'),
+      projectId: z.string().describe('Project ID from Gleap Settings > Project > General'),
       region: z.enum(['eu', 'us']).optional().describe('Project data region; defaults to eu')
     }),
     getOutput: async ctx => {

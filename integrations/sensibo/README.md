@@ -8,6 +8,10 @@ Use `manage_recurring_schedule` for scheduling with an explicit local time and I
 
 Historical availability depends on the device and account. Airbend organization administration and bulk operations are outside this integration's tool surface.
 
+## Triggers
+
+**New Device Event** checks the event history of every device on the account every 15 minutes and reports new entries, such as AC state changes, Climate React actions and motion. No setup is required. The first check only records a starting point. Sensibo keeps this history for a limited number of days, and at most 7 days are read back after an interruption.
+
 ## License
 
 This integration is licensed under the [FSL-1.1](https://github.com/metorial/metorial-platform/blob/dev/LICENSE).

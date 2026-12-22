@@ -36,6 +36,24 @@ For apps and full API V4 support, you will need to authenticate via OAuth 2.0.
 
 V3 is the legacy API that most older integrations were built on. For any third-party integrations that require a Kit API key to integrate, you'll need to provide them with a V3 API key found in Developer settings under the V3 API key section. V3 uses an `api_key` query parameter (and optionally `api_secret` for write operations). The base URL for V3 is `https://api.convertkit.com/v3/`. V3 is no longer in active development but remains accessible for the foreseeable future.
 
+## Subscriber events
+
+Enable Subscriber Events for a connected account on a plan with API and
+webhook access. Use OAuth or a V4 API key with subscriber read access; setup
+registers a signed endpoint automatically. The supported events are
+`subscriber.created` and `subscriber.unsubscribed`.
+
+```json
+{"subscriberId":987654,"emailAddress":"ada@example.com","firstName":"Ada","state":"active","occurredAt":"2026-07-29T14:32:10Z"}
+```
+
+Each event is identified by its Kit UUID, not the delivery ID; retries share
+the account-scoped deduplication key. Events before activation are not replayed.
+Kit may retry deliveries beyond the 24-hour deduplication window. An endpoint
+created by OAuth can only be removed by the same app; preserve its access until
+cleanup finishes. See the [event types](https://developers.kit.com/webhooks/event-types)
+and [delivery format](https://developers.kit.com/webhooks/delivery-format).
+
 ## Features
 
 ### Subscriber Management

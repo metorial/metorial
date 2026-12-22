@@ -19,6 +19,7 @@ import {
   manageTimesheets,
   updateEmployment
 } from './tools';
+import { onboardingCompleted, timeOffRequested, workforceEvents } from './triggers/workforce';
 export let provider = Slate.create({
   spec,
   tools: [
@@ -40,5 +41,6 @@ export let provider = Slate.create({
     downloadPayslip,
     listContractAmendments
   ],
-  triggers: []
+  triggerGroups: [workforceEvents],
+  triggers: [onboardingCompleted, timeOffRequested]
 });

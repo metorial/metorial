@@ -16,6 +16,12 @@ Current field writes document only name, type and options. Retained description,
 
 Official references: [API setup and user endpoints](https://docs.softr.io/softr-api/api-setup-and-endpoints), [Database API](https://docs.softr.io/softr-api/softr-database-api/index.md), [native OpenAPI](https://docs.softr.io/openapi.yaml).
 
+## Database record events
+
+Enable **Record Created** or **Record Updated** and choose a database and table using `list_databases` and `list_tables`. The connected personal access token needs [record list access](https://docs.softr.io/api/records/list-records). Tables are checked every 15 minutes, with a 2,000-record limit. Events use Softr's creation or latest-update timestamp after activation; there is no history backfill, and deletions or intermediate edits between checks are not reported.
+
+Example: `{"databaseId":"db_example","tableId":"table_example","recordId":"record_example","event":"record.updated","timestamp":"2026-01-02T03:04:05Z"}`. The table, record ID, event type, and normalized timestamp identify the event.
+
 ## License
 
 [FSL-1.1](https://github.com/metorial/metorial-platform/blob/dev/LICENSE).

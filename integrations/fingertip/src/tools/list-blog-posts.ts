@@ -1,13 +1,15 @@
 import { SlateTool } from 'slates';
 import { z } from 'zod';
-import { FingertipClient } from '../lib/client';
+import { rejectFingertipOperation } from '../lib/retirement';
 import { spec } from '../spec';
 
 export let listBlogPosts = SlateTool.create(spec, {
   name: 'List Blog Posts',
   key: 'list_blog_posts',
-  description: `List blog posts for a site with sorting and pagination. Returns published post details including title, excerpt, and publication date.`,
-  tags: { readOnly: true }
+  description:
+    'DEPRECATED — Fingertip closed on May 1, 2026. This operation is unavailable; the tool is retained only for compatibility.',
+  instructions: ['Fingertip has closed. Do not use this tool for new workflows.'],
+  tags: { readOnly: true, deprecated: true }
 })
   .input(
     z.object({
@@ -45,46 +47,16 @@ export let listBlogPosts = SlateTool.create(spec, {
       endCursor: z.string().optional()
     })
   )
-  .handleInvocation(async ctx => {
-    let client = new FingertipClient(ctx.auth.token);
-    let result = await client.listBlogPosts({
-      siteId: ctx.input.siteId,
-      cursor: ctx.input.cursor,
-      pageSize: ctx.input.pageSize,
-      sortBy: ctx.input.sortBy,
-      sortDirection: ctx.input.sortDirection
-    });
-
-    let blogPosts = result.items.map(bp => ({
-      blogPostId: bp.id,
-      slug: bp.slug,
-      title: bp.title,
-      excerpt: bp.excerpt,
-      isFeatured: bp.isFeatured,
-      status: bp.status,
-      siteId: bp.siteId,
-      publishedAt: bp.publishedAt,
-      createdAt: bp.createdAt,
-      updatedAt: bp.updatedAt
-    }));
-
-    return {
-      output: {
-        blogPosts,
-        total: result.total,
-        hasNextPage: result.pageInfo.hasNextPage,
-        endCursor: result.pageInfo.endCursor
-      },
-      message: `Found **${result.total}** blog post(s). Returned ${blogPosts.length} on this page.`
-    };
-  })
+  .handleInvocation(async () => rejectFingertipOperation())
   .build();
 
 export let getBlogPost = SlateTool.create(spec, {
   name: 'Get Blog Post',
   key: 'get_blog_post',
-  description: `Retrieve a specific blog post's full details including HTML content, featured image, and SEO metadata.`,
-  tags: { readOnly: true }
+  description:
+    'DEPRECATED — Fingertip closed on May 1, 2026. This operation is unavailable; the tool is retained only for compatibility.',
+  instructions: ['Fingertip has closed. Do not use this tool for new workflows.'],
+  tags: { readOnly: true, deprecated: true }
 })
   .input(
     z.object({
@@ -109,28 +81,5 @@ export let getBlogPost = SlateTool.create(spec, {
       updatedAt: z.string()
     })
   )
-  .handleInvocation(async ctx => {
-    let client = new FingertipClient(ctx.auth.token);
-    let post = await client.getBlogPost(ctx.input.blogPostId);
-
-    return {
-      output: {
-        blogPostId: post.id,
-        slug: post.slug,
-        title: post.title,
-        excerpt: post.excerpt,
-        html: post.html,
-        featureImageCaption: post.featureImageCaption,
-        isFeatured: post.isFeatured,
-        metaTitle: post.metaTitle,
-        metaDescription: post.metaDescription,
-        status: post.status,
-        siteId: post.siteId,
-        publishedAt: post.publishedAt,
-        createdAt: post.createdAt,
-        updatedAt: post.updatedAt
-      },
-      message: `Retrieved blog post **${post.title}**.`
-    };
-  })
+  .handleInvocation(async () => rejectFingertipOperation())
   .build();

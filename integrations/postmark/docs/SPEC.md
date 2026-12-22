@@ -1,4 +1,4 @@
-# Slates Specification for Postmark
+# Postmark Integration Specification
 
 ## Overview
 
@@ -91,6 +91,12 @@ Programmatically create, list, edit, and delete webhooks for specific message st
 Request removal of recipient data from Postmark's system for compliance purposes.
 
 ## Events
+
+### Outbound Email Bounced trigger
+
+Enable `email_bounced` with a Server API Token for the desired server. It polls the [Bounce API](https://postmarkapp.com/developer/api/bounce-api#bounces) every 15 minutes for `HardBounce`, `SoftBounce`, `Transient`, `DnsError`, `BadEmailAddress`, `Blocked`, and `DMARCPolicy` records on `outbound`. It creates no webhooks and does not change settings.
+
+Example: `{"bounceId":692560173,"messageId":"2c1b63fe-43f2-4db5-91b0-8bdfa44a9316","recipient":"recipient@example.com","bounceType":"HardBounce","streamId":"outbound","bouncedAt":"2026-12-21T18:00:00Z"}`. Identity and retry deduplication are scoped to server, stream, and bounce ID. The trigger starts at activation and scans complete time ranges with a two-minute delay. Records indexed later than that delay, removed by the provider, or beyond its retention are not guaranteed. Very dense intervals that cannot fit a complete result page stop progress rather than skipping records.
 
 Postmark's webhooks notify your application about key message events such as bounces, deliveries, opens, clicks, and spam complaints. Webhooks in Postmark exist in two primary contexts: Outbound Message Stream Webhooks for events related to emails you send, and Inbound Message Stream Webhooks for notifications when Postmark receives and parses emails sent to your inbound addresses.
 

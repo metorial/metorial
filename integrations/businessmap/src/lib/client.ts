@@ -30,6 +30,7 @@ export class Client {
     }
     this.http = createAuthenticatedAxios({
       baseURL: `https://${subdomain}.${domain}/api/v2`,
+      allowAbsoluteUrls: false,
       authHeader: { name: 'apikey', value: config.token },
       errorAdapter: error =>
         buildApiServiceError(error, {
@@ -95,6 +96,40 @@ export class Client {
   async getBoard(boardId: number) {
     let response = await this.http.get(`/boards/${boardId}`);
     return response.data?.data;
+  }
+
+  async listWebhookBoards(boardId?: number): Promise<unknown> {
+    let response = await this.http.get('/boards', {
+      params: pickDefined({
+        board_ids: boardId,
+        is_archived: 0,
+        fields: 'board_id,name,type'
+      })
+    });
+    return response.data?.data;
+  }
+
+  async createBoardWebhook(boardId: number, url: string): Promise<unknown> {
+    let response = await this.http.post('/webhooks', {
+      url,
+      board_id: boardId,
+      is_enabled: 1
+    });
+    return response.data?.data;
+  }
+
+  async getBoardWebhook(id: number): Promise<unknown> {
+    let response = await this.http.get(`/webhooks/${id}`);
+    return response.data?.data;
+  }
+
+  async listBoardWebhooks(boardId: number): Promise<unknown> {
+    let response = await this.http.get('/webhooks', { params: { board_ids: boardId } });
+    return response.data?.data;
+  }
+
+  async deleteBoardWebhook(id: number): Promise<void> {
+    await this.http.delete(`/webhooks/${id}`);
   }
 
   async getBoardStructure(boardId: number) {

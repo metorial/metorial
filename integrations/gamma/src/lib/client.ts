@@ -2,6 +2,7 @@ import {
   buildApiServiceError,
   createApiServiceError,
   createAuthenticatedAxios,
+  requestAxios,
   requestAxiosData
 } from 'slates';
 import { z } from 'zod';
@@ -309,6 +310,32 @@ export class GammaClient {
       () => this.axios.get('/folders', { params }),
       gammaError
     );
+  }
+
+  async getPollIdentity(): Promise<unknown> {
+    return this.readPollPage('/me');
+  }
+
+  async listRegularGammas(after?: string): Promise<unknown> {
+    return this.readPollPage('/gammas', { after, limit: 50, type: 'regular' });
+  }
+
+  private async readPollPage(path: '/gammas' | '/me', params?: Record<string, unknown>) {
+    const response = await requestAxios<unknown>(
+      'read workspace for document events',
+      () =>
+        this.axios.get(path, {
+          params,
+          timeout: 15_000,
+          maxContentLength: 1024 * 1024,
+          maxRedirects: 0
+        }),
+      gammaError
+    );
+    if (response.status !== 200) {
+      throw createApiServiceError('Gamma did not return a complete workspace response.');
+    }
+    return response.data;
   }
 
   async searchGammas(params: {

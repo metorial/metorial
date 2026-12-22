@@ -31,6 +31,22 @@ connection does not infer the token owner from the first user in an account.
   connected bookkeeping system version.
 - Prepare a downloadable ZIP of DATEV CSV accounting data for a date range.
 
+## Invoice and contact events
+
+Enable the Invoice Events or Contact Events group on a connection with the
+corresponding read access. `invoice_created`, `invoice_updated`,
+`contact_created`, and `contact_updated` return `recordId`, `changedAt`, and a
+record summary. An invoice event can, for example, return `recordId: "42"` and
+`record.invoiceNumber: "RE-1000"`. The event ID combines record type, event
+family, ID, and timestamp.
+
+Polling runs every 15 minutes from the initial check and allows two minutes
+for recent records to settle. It uses separate creation and modification
+windows and includes all invoice types. Multiple edits may coalesce into the
+latest version, and deleted records are not visible.
+If more than 1,000 records match the smallest timestamp partition, the poll
+reports an error without skipping that partition. See the [API reference](https://api.sevdesk.de/).
+
 ## Bookkeeping versions and payments
 
 Use `get_bookkeeping_system_version` to determine which accounting model applies.

@@ -24,6 +24,11 @@ import {
   updateAdmin,
   updateUser
 } from './tools';
+import {
+  authenticationDenied,
+  authenticationEvents,
+  authenticationFraud
+} from './triggers/authentications';
 export let provider = Slate.create({
   spec,
   tools: [
@@ -50,5 +55,6 @@ export let provider = Slate.create({
     getTelephonyLogs,
     getAccountSummary
   ],
-  triggers: []
+  triggerGroups: [authenticationEvents],
+  triggers: [authenticationDenied, authenticationFraud]
 });

@@ -1,26 +1,23 @@
-import { createApiServiceError, SlateTool } from 'slates';
+import { SlateTool } from 'slates';
 import { z } from 'zod';
 import { Client } from '../lib/client';
+import { notifyFor, painLevelInput } from '../lib/threads';
 import { spec } from '../spec';
 
 export let createPortalFeedback = SlateTool.create(spec, {
   name: 'Create Portal Feedback',
   key: 'create_portal_feedback',
   description:
-    'Submit customer feedback through the legacy v1 public portal endpoint, optionally linked to a project. Use list_contacts or list_companies to find your workspace ID, or copy it from Settings → API.'
+    'Record customer feedback as a new thread with portal origin, optionally linked to a project.'
 })
   .input(
     z.object({
       workspaceId: z
         .string()
         .optional()
-        .describe(
-          'Workspace ID from list_contacts, list_companies, or Settings → API. Uses the configured workspace when omitted.'
-        ),
+        .describe('Optional. Must match the workspace of the API key.'),
       text: z.string().min(1).describe('Customer feedback text'),
-      painLevel: z
-        .enum(['UNKNOWN', 'LOW', 'MEDIUM', 'HIGH'])
-        .describe('Severity of the feedback'),
+      painLevel: painLevelInput.describe('Severity of the feedback'),
       email: z.email().describe('Email address of the customer submitting feedback'),
       projectId: z.string().optional().describe('Portal project ID from list_projects'),
       notify: z
@@ -36,21 +33,19 @@ export let createPortalFeedback = SlateTool.create(spec, {
     z.object({
       submitted: z.boolean().describe('Whether Productlane accepted the submission'),
       workspaceId: z.string().describe('Workspace receiving the feedback'),
-      response: z.unknown().describe('Feedback response returned by Productlane')
+      response: z.unknown().describe('Thread created by Productlane')
     })
   )
   .handleInvocation(async ctx => {
-    let workspaceId = ctx.input.workspaceId || ctx.config.workspaceId;
-    if (!workspaceId) {
-      throw createApiServiceError(
-        'workspaceId is required. Use list_contacts or list_companies to discover it, or copy it from Settings → API.'
-      );
-    }
-
     let client = new Client({ token: ctx.auth.token });
-    let response = await client.createPortalFeedback({
-      ...ctx.input,
-      workspaceId
+    let workspaceId = await client.workspaceId(ctx.input.workspaceId);
+    let response = await client.createThread({
+      text: ctx.input.text,
+      pain_level: ctx.input.painLevel,
+      contact_email: ctx.input.email,
+      project_id: ctx.input.projectId,
+      origin: 'portal',
+      notify: notifyFor(ctx.input.notify?.slack, ctx.input.notify?.email)
     });
 
     return {

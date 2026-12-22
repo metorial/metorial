@@ -33,4 +33,8 @@ Groups are immutable. Deleting a group preserves its member files. `get_group.ra
 
 Document conversion and video encoding start asynchronous jobs; their status tools report progress and result UUIDs. Use `download_file` after the resulting file becomes available. Existing conversion storage defaults are preserved. Paid add-ons and conversion operations require the corresponding project capabilities.
 
-This integration does not expose direct binary or multipart uploads, secure-delivery URL signing, trigger subscriptions, account administration, or automatic polling.
+This integration does not expose direct binary or multipart uploads, secure-delivery URL signing, account administration, or automatic polling.
+
+## Events
+
+Triggers for uploaded, updated-information (for example scan or recognition results), and deleted files. Webhooks are registered automatically with a signing secret for the connected project and removed on cleanup. The project plan must allow webhooks.

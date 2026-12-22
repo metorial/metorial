@@ -10,6 +10,10 @@ Article content may be truncated to 200 characters; follow the article URL for t
 
 See [API details](docs/SPEC.md) for endpoint, authentication, and error behavior.
 
+## Triggers
+
+The New Article trigger reports new articles matching a search query, checked about every 15 minutes (one API request per check).
+
 ## License
 
 This integration is licensed under the [FSL-1.1](https://github.com/metorial/metorial-platform/blob/dev/LICENSE).

@@ -2,6 +2,10 @@
 
 Manage GitLab projects, repositories, issues, merge requests, releases, and CI/CD workflows from one provider. The GitLab integration includes project and repository tools alongside pipelines, jobs, variables, environments, schedules, triggers, runners, deployments, and test reports.
 
+## Triggers
+
+Enable any of **Project Push** (`project_push`), **Issue Changed** (`issue_changed`), **Merge Request Changed** (`merge_request_changed`), and **Pipeline Status Changed** (`pipeline_status_changed`). Project webhooks are created automatically for active projects where the connection has at least Maintainer access. The connection needs the `api` scope and a GitLab instance that supports [signed webhooks](https://docs.gitlab.com/user/project/integrations/webhooks/#signing-token) (GitLab 19.0 with webhook signing enabled, or 19.1 and later). Confidential issue events are excluded. The [event format and delivery limits](docs/SPEC.md#project-triggers) describe what each trigger reports.
+
 ## Tools
 
 ### Add Comment

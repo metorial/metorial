@@ -16,6 +16,7 @@ import {
   listRoutingForms,
   markNoShow
 } from './tools';
+import { calendlyTriggers, scheduledEvents } from './triggers';
 export let provider = Slate.create({
   spec,
   tools: [
@@ -34,7 +35,8 @@ export let provider = Slate.create({
     listOrganizationMembers,
     listRoutingForms
   ],
-  triggers: [],
+  triggerGroups: [scheduledEvents],
+  triggers: calendlyTriggers,
   health: {
     publicCheck: createPublicHealthCheck({
       probes: [

@@ -22,6 +22,9 @@ import {
   pageSchema,
   searchSchema,
   teamSchema,
+  webhookIdSchema,
+  webhookReceiptSchema,
+  webhookSchema,
   websetSchema
 } from './models';
 
@@ -474,6 +477,31 @@ export class ExaClient {
   }
   async getTeamInfo() {
     return this.request('GET', '/websets/v0/teams/me', teamSchema);
+  }
+  async listWebhooks(cursor?: string) {
+    if (cursor !== undefined) text(cursor, 4096);
+    return this.request('GET', '/websets/v0/webhooks', pageSchema(webhookSchema), undefined, {
+      cursor,
+      limit: 200
+    });
+  }
+  async createWebhook(params: CreateWebhookParams) {
+    // Keep the receipt unprojected so registration can clean up even when the
+    // response has a usable ID but incomplete settings or a missing secret.
+    return this.request(
+      'POST',
+      '/websets/v0/webhooks',
+      webhookReceiptSchema.passthrough(),
+      params
+    );
+  }
+  async getWebhook(webhookId: string) {
+    requireValue(webhookIdSchema.safeParse(webhookId).success, 'Invalid Exa webhook ID.');
+    return this.request('GET', `/websets/v0/webhooks/${id(webhookId)}`, webhookSchema);
+  }
+  async deleteWebhook(webhookId: string) {
+    requireValue(webhookIdSchema.safeParse(webhookId).success, 'Invalid Exa webhook ID.');
+    return this.request('DELETE', `/websets/v0/webhooks/${id(webhookId)}`, webhookSchema);
   }
 }
 

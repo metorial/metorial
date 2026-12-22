@@ -37,6 +37,7 @@ import {
   updateSection,
   updateTask
 } from './tools';
+import { projectEvents, projectTaskTriggers } from './triggers';
 
 export let provider = Slate.create({
   spec,
@@ -77,7 +78,8 @@ export let provider = Slate.create({
     listTimeTrackingEntries,
     typeaheadSearch
   ],
-  triggers: [],
+  triggerGroups: [projectEvents],
+  triggers: projectTaskTriggers,
   health: {
     publicCheck: createPublicHealthCheck({
       probes: [

@@ -1,6 +1,6 @@
-import { createApiServiceError, SlateTool } from 'slates';
+import { SlateTool } from 'slates';
 import { z } from 'zod';
-import { FingertipClient } from '../lib/client';
+import { rejectFingertipOperation } from '../lib/retirement';
 import { spec } from '../spec';
 
 let bookingOutputSchema = z.object({
@@ -24,8 +24,10 @@ let bookingOutputSchema = z.object({
 export let listBookings = SlateTool.create(spec, {
   name: 'List Bookings',
   key: 'list_bookings',
-  description: `List bookings (appointments/scheduled events) for a site. Supports filtering by status with cursor-based pagination.`,
-  tags: { readOnly: true }
+  description:
+    'DEPRECATED — Fingertip closed on May 1, 2026. This operation is unavailable; the tool is retained only for compatibility.',
+  instructions: ['Fingertip has closed. Do not use this tool for new workflows.'],
+  tags: { readOnly: true, deprecated: true }
 })
   .input(
     z.object({
@@ -58,55 +60,16 @@ export let listBookings = SlateTool.create(spec, {
       endCursor: z.string().optional()
     })
   )
-  .handleInvocation(async ctx => {
-    let client = new FingertipClient(ctx.auth.token);
-    let result = await client.listBookings({
-      siteId: ctx.input.siteId,
-      status: ctx.input.status,
-      cursor: ctx.input.cursor,
-      pageSize: ctx.input.pageSize
-    });
-
-    let bookings = result.items.map(b => ({
-      bookingId: b.id,
-      siteId: b.siteId,
-      eventTypeId: b.eventTypeId,
-      title: b.title,
-      description: b.description,
-      status: b.status,
-      startTime: b.startTime,
-      endTime: b.endTime,
-      location: b.location,
-      attendees: b.attendees,
-      cancellationReason: b.cancellationReason,
-      rescheduled: b.rescheduled,
-      isRecorded: b.isRecorded,
-      createdAt: b.createdAt,
-      updatedAt: b.updatedAt
-    }));
-
-    return {
-      output: {
-        bookings,
-        total: result.total,
-        hasNextPage: result.pageInfo.hasNextPage,
-        endCursor: result.pageInfo.endCursor
-      },
-      message: `Found **${result.total}** booking(s). Returned ${bookings.length} on this page.`
-    };
-  })
+  .handleInvocation(async () => rejectFingertipOperation())
   .build();
 
 export let manageBooking = SlateTool.create(spec, {
   name: 'Manage Booking',
   key: 'manage_booking',
-  description: `Perform actions on a booking: accept, decline, complete, reschedule, or cancel. Use the \`action\` field to specify the desired operation.`,
-  instructions: [
-    'For "reschedule", provide newStartTime and newEndTime in ISO 8601 format.',
-    'For "decline" or "cancel", optionally provide a cancellationReason.',
-    'For "complete", optionally mark as noShow or specify a chargeAmountInCents.'
-  ],
-  tags: { destructive: true }
+  description:
+    'DEPRECATED — Fingertip closed on May 1, 2026. This operation is unavailable; the tool is retained only for compatibility.',
+  instructions: ['Fingertip has closed. Do not use this tool for new workflows.'],
+  tags: { destructive: true, deprecated: true }
 })
   .input(
     z.object({
@@ -140,48 +103,5 @@ export let manageBooking = SlateTool.create(spec, {
       success: z.boolean()
     })
   )
-  .handleInvocation(async ctx => {
-    let client = new FingertipClient(ctx.auth.token);
-    let { bookingId, siteId, action } = ctx.input;
-    let result: { success: boolean };
-
-    switch (action) {
-      case 'accept':
-        result = await client.acceptBooking(bookingId, siteId);
-        break;
-      case 'decline':
-        result = await client.declineBooking(bookingId, siteId, ctx.input.cancellationReason);
-        break;
-      case 'complete':
-        result = await client.completeBooking(bookingId, siteId, {
-          noShow: ctx.input.noShow,
-          chargeAmountInCents: ctx.input.chargeAmountInCents
-        });
-        break;
-      case 'reschedule':
-        if (!ctx.input.newStartTime || !ctx.input.newEndTime) {
-          throw createApiServiceError(
-            'newStartTime and newEndTime are required for reschedule action.',
-            { reason: 'fingertip_invalid_booking_input' }
-          );
-        }
-        result = await client.rescheduleBooking(
-          bookingId,
-          ctx.input.newStartTime,
-          ctx.input.newEndTime
-        );
-        break;
-      case 'cancel':
-        result = await client.cancelBooking(bookingId, siteId, {
-          cancellationReason: ctx.input.cancellationReason,
-          chargeCancellationFee: ctx.input.chargeCancellationFee
-        });
-        break;
-    }
-
-    return {
-      output: { success: result.success },
-      message: `Booking **${action}** action completed successfully.`
-    };
-  })
+  .handleInvocation(async () => rejectFingertipOperation())
   .build();

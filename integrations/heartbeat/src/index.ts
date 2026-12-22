@@ -38,6 +38,8 @@ import {
   sendInvitation,
   updateMember
 } from './tools';
+import { communityEvents, eventRsvp, memberJoined, threadCreated } from './triggers/community';
+
 export let provider = Slate.create({
   spec,
   tools: [
@@ -78,5 +80,6 @@ export let provider = Slate.create({
     sendInvitation,
     getRecentPosts
   ],
-  triggers: []
+  triggerGroups: [communityEvents],
+  triggers: [memberJoined, eventRsvp, threadCreated]
 });

@@ -34,6 +34,13 @@ import {
   updateTranscript,
   uploadAudio
 } from './tools';
+import {
+  meetingBotJoined,
+  meetingEvents,
+  meetingSummarized,
+  meetingTranscribed
+} from './triggers/meetings';
+
 export let provider = Slate.create({
   spec,
   tools: [
@@ -70,5 +77,6 @@ export let provider = Slate.create({
     getAiApps,
     getAnalytics
   ],
-  triggers: []
+  triggerGroups: [meetingEvents],
+  triggers: [meetingTranscribed, meetingSummarized, meetingBotJoined]
 });

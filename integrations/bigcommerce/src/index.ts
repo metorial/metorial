@@ -24,6 +24,7 @@ import {
   updateOrder,
   updateProduct
 } from './tools';
+import { orderCreated, orderEvents } from './triggers/order-events';
 export let provider = Slate.create({
   spec,
   tools: [
@@ -50,5 +51,6 @@ export let provider = Slate.create({
     managePriceList,
     listOrderStatuses
   ],
-  triggers: []
+  triggerGroups: [orderEvents],
+  triggers: [orderCreated]
 });

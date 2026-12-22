@@ -1,4 +1,4 @@
-# Slates Specification for Azure Functions
+# Azure Functions Specification
 
 ## Overview
 
@@ -77,13 +77,30 @@ Retrieve function execution logs, host status, and runtime health information th
 
 ## Events
 
-Azure Functions itself does not natively offer webhook subscriptions or event notification mechanisms for changes to function apps or their resources. However, as an Azure resource, function app lifecycle events can be captured via **Azure Event Grid**:
+Enable the `function_app_activity` group, then select a function app by name within the configured Azure subscription and resource group. Use **List Function Apps** to discover app names. The Azure connection needs read access to the app and Activity Log (`Microsoft.Insights/eventtypes/values/read`). No additional Azure resources are created.
 
-### Azure Resource Manager Events (via Event Grid)
+The group checks the [Azure Activity Log API](https://learn.microsoft.com/en-us/rest/api/monitor/activity-logs/list) every 15 minutes. It reports successful [Azure management operations](https://learn.microsoft.com/en-us/azure/azure-functions/monitor-functions-reference#activity-log) on the selected app only:
 
-Azure Event Grid can subscribe to resource-level events on function apps through the `Microsoft.Resources` event source. These include events for resource creation, updates, and deletions occurring on the function app and its sub-resources.
+| Trigger | Event type | Azure operation |
+| --- | --- | --- |
+| `function_app_started` | `function_app.started` | `Microsoft.Web/sites/start/action` |
+| `function_app_stopped` | `function_app.stopped` | `Microsoft.Web/sites/stop/action` |
+| `function_app_restarted` | `function_app.restarted` | `Microsoft.Web/sites/restart/action` |
 
-- Events include: resource write success/failure, delete success/failure, and action success/failure.
-- Event subscriptions specify the endpoint URL that invokes the function. When you create an event subscription from your function's Integration tab in the Azure portal, the URL is supplied for you.
-- Subscriptions can be filtered by event type, subject prefix/suffix, and advanced filtering on event data fields.
-- Requires configuring an Event Grid subscription on the resource group or subscription scope, targeting the `Microsoft.Web/sites` resource type.
+The first successful check records a starting point and does not replay history. Later checks reread one hour to catch late log entries and recover up to seven days after interruptions. An incomplete listing is retried without advancing the checkpoint. The ID `<subscriptionId>:<eventDataId>` is reused if an event is delivered again. This source does not report individual function invocations, deployment status, or implicit runtime restarts.
+
+Example output:
+
+```json
+{
+  "eventId": "44ade6b4-3813-45e6-ae27-7420a95fa2f8",
+  "action": "restarted",
+  "subscriptionId": "089bd33f-d4ec-47fe-8ba5-0753aa5c5b33",
+  "resourceGroupName": "example-resource-group",
+  "appName": "example-functions",
+  "resourceId": "/subscriptions/089bd33f-d4ec-47fe-8ba5-0753aa5c5b33/resourceGroups/example-resource-group/providers/Microsoft.Web/sites/example-functions",
+  "operationName": "Microsoft.Web/sites/restart/action",
+  "eventTimestamp": "2026-03-16T13:12:34.8000000Z",
+  "correlationId": "0123fc10-20cf-4bb9-814d-92dbb510203e"
+}
+```

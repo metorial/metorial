@@ -4,6 +4,10 @@ Send and manage electronic signature documents with Eversign, now Xodo Sign. Cre
 
 Use `list_businesses` to discover a business ID, then pass `businessId` to document, template, and bulk tools. API keys and OAuth are supported; OAuth can access documents created through the connected app. Existing OAuth connections created before version 0.3.0 need to reconnect to enable the corrected Bearer authentication.
 
+## Document events
+
+`any_document_completed` and `any_document_declined` cover every document in the account. Add the webhook URL on the Xodo Sign Developer page.
+
 ## License
 
 This integration is licensed under the [FSL-1.1](https://github.com/metorial/metorial-platform/blob/dev/LICENSE).

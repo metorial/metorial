@@ -1,6 +1,6 @@
 import { SlateTool } from 'slates';
 import { z } from 'zod';
-import { FingertipClient } from '../lib/client';
+import { rejectFingertipOperation } from '../lib/retirement';
 import { spec } from '../spec';
 
 let pageOutputSchema = z.object({
@@ -18,8 +18,10 @@ let pageOutputSchema = z.object({
 export let listPages = SlateTool.create(spec, {
   name: 'List Pages',
   key: 'list_pages',
-  description: `List all pages within a Fingertip site. Pages represent individual sections or views of a website.`,
-  tags: { readOnly: true }
+  description:
+    'DEPRECATED — Fingertip closed on May 1, 2026. This operation is unavailable; the tool is retained only for compatibility.',
+  instructions: ['Fingertip has closed. Do not use this tool for new workflows.'],
+  tags: { readOnly: true, deprecated: true }
 })
   .input(
     z.object({
@@ -41,44 +43,16 @@ export let listPages = SlateTool.create(spec, {
       endCursor: z.string().optional()
     })
   )
-  .handleInvocation(async ctx => {
-    let client = new FingertipClient(ctx.auth.token);
-    let result = await client.listPages(ctx.input.siteId, {
-      cursor: ctx.input.cursor,
-      pageSize: ctx.input.pageSize,
-      sortBy: ctx.input.sortBy,
-      sortDirection: ctx.input.sortDirection
-    });
-
-    let pages = result.items.map(p => ({
-      pageId: p.id,
-      slug: p.slug,
-      name: p.name,
-      siteId: p.siteId,
-      description: p.description,
-      pageThemeId: p.pageThemeId,
-      position: p.position,
-      createdAt: p.createdAt,
-      updatedAt: p.updatedAt
-    }));
-
-    return {
-      output: {
-        pages,
-        total: result.total,
-        hasNextPage: result.pageInfo.hasNextPage,
-        endCursor: result.pageInfo.endCursor
-      },
-      message: `Found **${result.total}** page(s). Returned ${pages.length} on this page.`
-    };
-  })
+  .handleInvocation(async () => rejectFingertipOperation())
   .build();
 
 export let getPage = SlateTool.create(spec, {
   name: 'Get Page',
   key: 'get_page',
-  description: `Retrieve detailed information about a specific page by its ID.`,
-  tags: { readOnly: true }
+  description:
+    'DEPRECATED — Fingertip closed on May 1, 2026. This operation is unavailable; the tool is retained only for compatibility.',
+  instructions: ['Fingertip has closed. Do not use this tool for new workflows.'],
+  tags: { readOnly: true, deprecated: true }
 })
   .input(
     z.object({
@@ -86,31 +60,16 @@ export let getPage = SlateTool.create(spec, {
     })
   )
   .output(pageOutputSchema)
-  .handleInvocation(async ctx => {
-    let client = new FingertipClient(ctx.auth.token);
-    let page = await client.getPage(ctx.input.pageId);
-
-    return {
-      output: {
-        pageId: page.id,
-        slug: page.slug,
-        name: page.name,
-        siteId: page.siteId,
-        description: page.description,
-        pageThemeId: page.pageThemeId,
-        position: page.position,
-        createdAt: page.createdAt,
-        updatedAt: page.updatedAt
-      },
-      message: `Retrieved page **${page.name ?? page.slug}**.`
-    };
-  })
+  .handleInvocation(async () => rejectFingertipOperation())
   .build();
 
 export let createPage = SlateTool.create(spec, {
   name: 'Create Page',
   key: 'create_page',
-  description: `Create a new page within a Fingertip site. Pages are individual views or sections of a website that contain blocks of content.`
+  description:
+    'DEPRECATED — Fingertip closed on May 1, 2026. This operation is unavailable; the tool is retained only for compatibility.',
+  instructions: ['Fingertip has closed. Do not use this tool for new workflows.'],
+  tags: { deprecated: true }
 })
   .input(
     z.object({
@@ -122,37 +81,16 @@ export let createPage = SlateTool.create(spec, {
     })
   )
   .output(pageOutputSchema)
-  .handleInvocation(async ctx => {
-    let client = new FingertipClient(ctx.auth.token);
-    let page = await client.createPage(ctx.input.siteId, {
-      slug: ctx.input.slug,
-      name: ctx.input.name,
-      siteId: ctx.input.siteId,
-      description: ctx.input.description,
-      position: ctx.input.position
-    });
-
-    return {
-      output: {
-        pageId: page.id,
-        slug: page.slug,
-        name: page.name,
-        siteId: page.siteId,
-        description: page.description,
-        pageThemeId: page.pageThemeId,
-        position: page.position,
-        createdAt: page.createdAt,
-        updatedAt: page.updatedAt
-      },
-      message: `Created page **${page.name}** with slug \`${page.slug}\`.`
-    };
-  })
+  .handleInvocation(async () => rejectFingertipOperation())
   .build();
 
 export let updatePage = SlateTool.create(spec, {
   name: 'Update Page',
   key: 'update_page',
-  description: `Update an existing page's properties such as name, slug, description, or position. Only provided fields will be updated.`
+  description:
+    'DEPRECATED — Fingertip closed on May 1, 2026. This operation is unavailable; the tool is retained only for compatibility.',
+  instructions: ['Fingertip has closed. Do not use this tool for new workflows.'],
+  tags: { deprecated: true }
 })
   .input(
     z.object({
@@ -164,34 +102,16 @@ export let updatePage = SlateTool.create(spec, {
     })
   )
   .output(pageOutputSchema)
-  .handleInvocation(async ctx => {
-    let client = new FingertipClient(ctx.auth.token);
-    let { pageId, ...updateData } = ctx.input;
-    let page = await client.updatePage(pageId, updateData);
-
-    return {
-      output: {
-        pageId: page.id,
-        slug: page.slug,
-        name: page.name,
-        siteId: page.siteId,
-        description: page.description,
-        pageThemeId: page.pageThemeId,
-        position: page.position,
-        createdAt: page.createdAt,
-        updatedAt: page.updatedAt
-      },
-      message: `Updated page **${page.name ?? page.slug}**.`
-    };
-  })
+  .handleInvocation(async () => rejectFingertipOperation())
   .build();
 
 export let deletePage = SlateTool.create(spec, {
   name: 'Delete Page',
   key: 'delete_page',
-  description: `Permanently delete a page and all its associated blocks and content.`,
-  tags: { destructive: true },
-  constraints: ['This action is irreversible.']
+  description:
+    'DEPRECATED — Fingertip closed on May 1, 2026. This operation is unavailable; the tool is retained only for compatibility.',
+  instructions: ['Fingertip has closed. Do not use this tool for new workflows.'],
+  tags: { destructive: true, deprecated: true }
 })
   .input(
     z.object({
@@ -203,13 +123,5 @@ export let deletePage = SlateTool.create(spec, {
       success: z.boolean()
     })
   )
-  .handleInvocation(async ctx => {
-    let client = new FingertipClient(ctx.auth.token);
-    let result = await client.deletePage(ctx.input.pageId);
-
-    return {
-      output: { success: result.success },
-      message: `Page deleted successfully.`
-    };
-  })
+  .handleInvocation(async () => rejectFingertipOperation())
   .build();

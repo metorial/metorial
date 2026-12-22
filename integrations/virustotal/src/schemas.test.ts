@@ -4,7 +4,7 @@ import { provider } from './index';
 
 describeMcpCompatibleToolSchemas('VirusTotal tool input schemas', provider.actions);
 describe('VirusTotal retained schema contracts', () => {
-  it('retains all 14 legacy action keys, adds only context, and has no triggers', () => {
+  it('retains all 14 legacy action keys, and adds only context', () => {
     const legacy = [
       'scan_file',
       'scan_url',
@@ -21,14 +21,15 @@ describe('VirusTotal retained schema contracts', () => {
       'manage_livehunt_ruleset',
       'manage_retrohunt'
     ];
-    expect(provider.actions.map(action => action.key).sort()).toEqual(
-      [...legacy, 'get_connection_context'].sort()
-    );
     expect(
-      provider.actions.every(
-        action => action.type === 'tool' && `virustotal-${action.key}`.length < 60
-      )
-    ).toBe(true);
+      provider.actions
+        .filter(action => action.type === 'tool')
+        .map(action => action.key)
+        .sort()
+    ).toEqual([...legacy, 'get_connection_context'].sort());
+    expect(provider.actions.every(action => `virustotal-${action.key}`.length < 60)).toBe(
+      true
+    );
   });
   it('keeps consolidated actions as one object with optional branch fields', () => {
     const hunt = provider.actions.find(action => action.key === 'manage_livehunt_ruleset')!;

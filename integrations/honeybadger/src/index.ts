@@ -18,6 +18,7 @@ import {
   searchErrors,
   sendEvents
 } from './tools';
+import { errorCreated, projectEvents } from './triggers/project-events';
 export let provider = Slate.create({
   spec,
   tools: [
@@ -38,7 +39,8 @@ export let provider = Slate.create({
     reportError,
     manageEnvironments
   ],
-  triggers: [],
+  triggerGroups: [projectEvents],
+  triggers: [errorCreated],
   health: {
     publicCheck: createPublicHealthCheck({
       probes: [

@@ -36,6 +36,31 @@ export class TwoChatClient {
     return (await this.axios.get('/info')).data;
   }
 
+  async listVirtualNumbers(page: number): Promise<unknown> {
+    return (
+      await this.axios.get('/voip/virtual-numbers', {
+        params: { page_number: page, results_per_page: 50 }
+      })
+    ).data;
+  }
+
+  async createIncomingCallWebhook(channelId: string, url: string): Promise<unknown> {
+    return (
+      await this.axios.post('/webhooks/subscribe/call.incoming.completed', {
+        channel_uuid: channelId,
+        hook_url: url
+      })
+    ).data;
+  }
+
+  async listCallWebhooks(): Promise<unknown> {
+    return (await this.axios.get('/webhooks')).data;
+  }
+
+  async deleteCallWebhook(id: string): Promise<unknown> {
+    return (await this.axios.delete(`/webhooks/${encodeURIComponent(id)}`)).data;
+  }
+
   // ── WhatsApp Numbers ────────────────────────────────────────────
 
   async listWhatsAppNumbers(params?: {

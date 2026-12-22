@@ -23,6 +23,26 @@ List endpoints expose optional `limit` and `page`; use page sizes up to 100. Sub
 
 The API allows approximately one request per second per key and can return HTTP 420 or 429 on throttling. No write is retried automatically. Failures identify authentication, permission, resource or request issues without echoing request credentials or provider error bodies.
 
-Public status changes, incident reminders, postmortem publication, Twitter posts and subscription messages can affect external recipients. Use dedicated pages and authorized contacts for testing. No event trigger is registered by this integration.
+Public status changes, incident reminders, postmortem publication, Twitter posts and subscription messages can affect external recipients. Use dedicated pages and authorized contacts for testing.
+
+## Events
+
+Select a page using `list_pages` and connect an API key authorized to read that page and its incidents. **Incident Update Posted** polls the [Management API incident history](https://developer.statuspage.io/#operation/getPagesPageIdIncidents) every 15 minutes. It does not use [unsigned subscriber webhooks](https://support.atlassian.com/statuspage/docs/enable-webhook-notifications/).
+
+For example, `incident.update_posted` emits `{"pageId":"j2mfxwj97wnj","incidentId":"lbkhbwn21v5q","incidentName":"Virginia Is Down","updateId":"drfcwbnpxnr6","status":"monitoring","createdAt":"2013-05-29T22:07:53.000Z"}`, with optional `body` and `incidentUrl`. The event ID combines the page, incident, and update IDs. Updates already present when enabled are not replayed; edits and deletions are not tracked. Component status transitions and incident records without newly posted updates are not included.
+
+Polling requires durable checkpoint support. A scan fixes its upper time bound,
+reads at most 20 pages of up to 100 incidents per poll, and delivers updates
+as it goes. The next poll resumes and rereads the last page to reduce misses
+when the page offsets shift. The completed checkpoint only moves when the
+scan reaches the end of the list. The next scan overlaps that checkpoint by 30
+minutes and remembers up to 4,000 recent update IDs in addition to normal
+delivery deduplication.
+
+Large pages can take several polls to scan; events are ordered within a batch,
+not across an entire scan. The provider's offset pagination is not a snapshot.
+Changes that shift an incident past the reread page, records deleted before
+they are seen, or updates that become visible after the overlap has passed
+can be missed. Heavy activity can also exhaust the local deduplication history.
 
 Sources: [Statuspage management API](https://developer.statuspage.io/), [API types and private-page authentication](https://support.atlassian.com/statuspage/docs/what-are-the-different-apis-under-statuspage/), [subscriber counting and retained records](https://support.atlassian.com/statuspage/docs/how-are-subscribers-counted/).

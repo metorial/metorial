@@ -1,6 +1,7 @@
 {
   "name": "@metorial/botpress",
   "description": "Manage Botpress bots, conversations, participants, messages, users, structured tables, and knowledge files. Discover accounts and workspaces, configure installed integrations and declared states/events, upload and download text files, and inspect bot analytics, logs, and issues.",
+  "timeout": 300,
   "categories": [
     "apis-and-http-requests",
     "email-and-messaging",

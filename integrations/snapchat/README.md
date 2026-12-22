@@ -2,6 +2,21 @@
 
 Manage Snapchat advertising campaigns, creatives, audiences, reporting, and conversion events. Create and update the core ad hierarchy including organizations, ad accounts, campaigns, ad squads, and ads. Create media containers, build ad creatives, manage customer audience segments, estimate audience size and bid ranges, pull campaign performance reports, send or validate Conversions API events, and read funding sources and Snap Pixels.
 
+## Events
+
+Enable **Snapchat Lead Submitted** with a Snapchat Organization Admin’s
+Marketing API OAuth connection. A webhook is registered for each discovered
+lead form that does not already have another destination. Snapchat allows one
+webhook per form; existing destinations are not replaced.
+
+`lead.submitted` returns the lead, account, form, campaign, ad and ad squad
+IDs, submission time, and the answers present on the form. For example:
+`{"leadId":"6ed7a5e5-d6db-4aa4-b141-e0def7bce05c","formId":"21d3409e-8ae4-4417-9a89-9208f6c17bea","submittedAt":"2024-05-18T00:36:03.718Z","answers":{"first_name":"John"}}`.
+Retries are deduplicated by ad account, form, and lead ID. Existing submissions
+are not replayed. Signed Snapchat test deliveries are acknowledged without
+creating lead events. See
+[Lead Generation Ads](https://developers.snap.com/marketing-api/Ads-API/lead-generation-ads#webhook-integrations).
+
 ## Tools
 
 ### Add Users to Segment

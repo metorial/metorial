@@ -17,6 +17,8 @@ import {
   updateFileFields,
   uploadTrainingData
 } from './tools';
+import { predictionAvailable, predictionEvents } from './triggers/predictions';
+
 export let provider = Slate.create({
   spec,
   tools: [
@@ -36,5 +38,6 @@ export let provider = Slate.create({
     extractFullText,
     retryFileProcessing
   ],
-  triggers: []
+  triggerGroups: [predictionEvents],
+  triggers: [predictionAvailable]
 });

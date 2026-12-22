@@ -18,6 +18,7 @@ import {
   updateRows,
   uploadFile
 } from './tools';
+import { rowEvents, rowTriggers } from './triggers/rows';
 export let provider = Slate.create({
   spec,
   tools: [
@@ -38,5 +39,6 @@ export let provider = Slate.create({
     manageField,
     uploadFile
   ],
-  triggers: []
+  triggerGroups: [rowEvents],
+  triggers: rowTriggers
 });

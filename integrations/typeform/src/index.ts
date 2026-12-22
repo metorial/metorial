@@ -20,6 +20,7 @@ import {
   patchForm,
   updateForm
 } from './tools';
+import { formResponses, typeformTriggers } from './triggers';
 export let provider = Slate.create({
   spec,
   tools: [
@@ -42,7 +43,8 @@ export let provider = Slate.create({
     manageTranslation,
     getFormInsights
   ],
-  triggers: [],
+  triggerGroups: [formResponses],
+  triggers: typeformTriggers,
   health: {
     publicCheck: createPublicHealthCheck({
       probes: [

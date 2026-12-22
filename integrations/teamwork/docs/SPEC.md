@@ -4,6 +4,28 @@
 
 Teamwork.com is a project management platform that provides tools for task management, time tracking, resource planning, collaboration, and client work management. It offers multiple product modules including Teamwork (projects), Teamwork Desk (helpdesk/support tickets), and Teamwork Spaces (content/documentation management). The API provides supported V1 endpoints and current V3 endpoints for programmatic access to manage projects, tasks, people, time entries, files, and more.
 
+## Project activity
+
+Enable Project Activity Recorded (`project.activity_recorded`) on an
+[OAuth or API key connection](https://apidocs.teamwork.com/guides/teamwork/authentication)
+that can read the site's project activity. The trigger checks
+[Latest activity (all projects)](https://apidocs.teamwork.com/docs/teamwork/v3/activity/get-projects-api-v3-latestactivity-json)
+for the `project` activity category about every 15 minutes. It reports each
+visible feed row's activity ID, timestamp, and provider activity type, along
+with the project and item identifiers when returned. The connected
+[account](https://apidocs.teamwork.com/docs/teamwork/v1/account/get-account-json)
+and activity IDs identify the event.
+
+The first check only records a starting point and reports
+nothing. Later reads overlap. When Teamwork
+[reports more pages](https://apidocs.teamwork.com/guides/teamwork/how-does-paging-work),
+the time window is split into parts that each fit on a single page. A part
+that still needs multiple pages at one-second resolution, or a window that
+requires more than 31 requests, is retried without advancing the checkpoint.
+This is the recent activity visible to the connection, not a complete audit
+log or a guarantee of Project Created or Time Entry Created notifications.
+No webhook is registered.
+
 ## Authentication
 
 Teamwork supports two authentication methods:

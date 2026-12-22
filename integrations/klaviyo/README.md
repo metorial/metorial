@@ -2,6 +2,12 @@
 
 Manage email, SMS, and push notification marketing campaigns for eCommerce. Create and update customer profiles, manage lists and segments, build automated messaging flows, track events, and query performance reports. Supports product catalog management for recommendations and back-in-stock alerts, coupon creation, email template design, form management, and audience segmentation based on behavioral and predictive data. Subscribe and unsubscribe profiles from marketing channels, request data privacy deletions, and configure webhooks for real-time event forwarding.
 
+## Events
+
+Enable **Inbound SMS Received** to receive new texts sent to a Klaviyo sending number. Setup is automatic for eligible Advanced KDP accounts or Klaviyo app partners whose credentials have `accounts:read`, `events:read`, `webhooks:read`, and `webhooks:write`. Refresh or reconnect older OAuth connections if required.
+
+Each event includes its Klaviyo account and event IDs, timestamp, profile and metric IDs when available, and provider event properties. Retries reuse the account and event ID pair. See the [event format and delivery limits](https://developers.klaviyo.com/en/docs/working_with_system_webhooks) and the [output example](docs/SPEC.md#inbound-sms-events).
+
 ## Tools
 
 ### Create or Update Profile

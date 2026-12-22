@@ -26,6 +26,7 @@ import {
   validateAddress,
   voidLabel
 } from './tools';
+import { trackingEvents, trackingUpdated } from './triggers';
 export let provider = Slate.create({
   spec,
   tools: [
@@ -54,7 +55,8 @@ export let provider = Slate.create({
     listShippingResources,
     downloadShippingDocument
   ],
-  triggers: [],
+  triggerGroups: [trackingEvents],
+  triggers: [trackingUpdated],
   health: {
     publicCheck: createPublicHealthCheck({
       probes: [

@@ -17,6 +17,35 @@ All previous tool keys, input number types and optional fields are retained. The
 
 Version details require an environment name from `list_environments`. Version item lists also require an explicit event: `new`, `repeated`, `reactivated` or `resolved`. These inputs remain optional in the schema for compatibility and are validated when needed. RQL job listing makes jobId/status optional in that tool's output; get/results/cancel retain their existing values.
 
-Ingestion acceptance is asynchronous; numeric occurrence IDs become available after indexing. Permanent occurrence deletion can take minutes and does not update item counts or refund quota. Deploy history has no documented per-deploy deletion endpoint. RQL requires Analyze entitlement; completed queries/results are retained for seven days, while historical job records remain. Symbol upload, session replay, person-data deletion and automatic event subscriptions are outside the implemented surface.
+Ingestion acceptance is asynchronous; numeric occurrence IDs become available after indexing. Permanent occurrence deletion can take minutes and does not update item counts or refund quota. Deploy history has no documented per-deploy deletion endpoint. RQL requires Analyze entitlement; completed queries/results are retained for seven days, while historical job records remain. Symbol upload, session replay, and person-data deletion are outside the implemented surface.
+
+## Project events
+
+The `project_events` source creates per-project webhook rules for `new_item`
+(`item_created`) and `deploy` (`deploy_recorded`). Connect an account token
+with `read` and `write`; personal tokens also need collaborator access to the
+project. Project-only tokens cannot discover project identity. Enable the
+project's Webhook channel first; activation does not change its default URL
+or any unrelated rules. Discovery checks whether the connection can list webhook
+rules for each project it can see. It skips projects that deny access and probes
+at most 50 projects per discovery pass, in ascending project ID order. Projects
+beyond that limit are not discovered; a partial pass does not remove existing
+subscriptions. Creating rules still requires write access.
+
+New items expose project ID, item ID, project counter, title, environment
+and link. Deployments expose project ID, deploy ID, revision, environment and
+start/finish times in Unix seconds. For example, deploy `187585` in project
+`90` maps to `deploy.recorded` with ID `90:deploy:187585`. These resource IDs
+are reused on retries; callbacks can receive late duplicates after the
+deduplication window. Rollbar expects a response within three seconds and may
+retry up to ten times or disable failing rules. The query token is a secret;
+Rollbar does not sign payloads or include a signed replay timestamp.
+Notification rule tools mark this secret as redacted and reject attempts to save
+a URL containing that marker; manage those rules through the event subscription.
+
+See [webhook payloads, security and retries](https://docs.rollbar.com/docs/webhooks),
+[rule listing and collaborator permissions](https://docs.rollbar.com/reference/get_api-1-notifications-webhook-rules),
+[rule creation](https://docs.rollbar.com/reference/post_api-1-notifications-webhook-rules),
+and [rule deletion](https://docs.rollbar.com/reference/delete_api-1-notifications-webhook-rule-rule-id).
 
 Authoritative sources: [REST overview](https://docs.rollbar.com/reference/getting-started-1), [endpoint index](https://docs.rollbar.com/llms.txt), [RQL](https://docs.rollbar.com/docs/rql), and [project token configuration](https://docs.rollbar.com/docs/project-configurations).

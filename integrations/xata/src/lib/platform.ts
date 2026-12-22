@@ -142,6 +142,34 @@ export class XataPlatformClient {
   private branchPath(organizationId: string, projectId: string, branchId: string) {
     return `${this.projectPath(organizationId, projectId)}/branches/${pathId(branchId)}`;
   }
+  async listBranchErrorLogs(
+    branch: { organizationId: string; projectId: string; branchId: string },
+    window: { start: string; end: string; cursor?: string }
+  ) {
+    return this.request(
+      'POST',
+      `${this.branchPath(branch.organizationId, branch.projectId, branch.branchId)}/logs`,
+      z.object({
+        logs: z
+          .array(
+            z.object({
+              timestamp: z.iso.datetime({ offset: true }),
+              instanceID: z.string().min(1),
+              level: z.enum(['debug', 'info', 'warning', 'error']).optional(),
+              process: z.string().nullish(),
+              message: z.string()
+            })
+          )
+          .max(200),
+        nextCursor: z.string().min(1).nullable()
+      }),
+      pickDefined({
+        ...window,
+        limit: 200,
+        filters: [{ field: 'level', op: 'in', values: ['error'] }]
+      })
+    );
+  }
   async listOrganizations() {
     return this.request(
       'GET',

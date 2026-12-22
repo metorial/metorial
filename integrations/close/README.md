@@ -37,6 +37,10 @@ The existing subject and body inputs remain required and override a selected tem
 
 See the [Close API documentation](https://developer.close.com/api/overview) and [package specification](docs/SPEC.md).
 
+## Events
+
+Enable Lead Changed, Contact Changed, or Opportunity Changed with OAuth or a read/write/delete API key. The connection creates a signed Close subscription automatically. See the [event contract](docs/SPEC.md#events) and [Close webhook reference](https://developer.close.com/api/resources/webhooks).
+
 ## License
 
 This integration is licensed under the [FSL-1.1](https://github.com/metorial/metorial-platform/blob/dev/LICENSE).

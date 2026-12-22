@@ -21,6 +21,8 @@ import {
   runActor,
   searchStoreActors
 } from './tools';
+import { actorRunEvents, actorRunFinished } from './triggers';
+
 export let provider = Slate.create({
   spec,
   tools: [
@@ -44,7 +46,8 @@ export let provider = Slate.create({
     buildActor,
     manageWebhook
   ],
-  triggers: [],
+  triggerGroups: [actorRunEvents],
+  triggers: [actorRunFinished],
   health: {
     publicCheck: createPublicHealthCheck({
       probes: [

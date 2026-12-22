@@ -1,4 +1,4 @@
-# Slates Specification for Braze
+# Braze Specification
 
 ## Overview
 

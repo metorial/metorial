@@ -6,6 +6,10 @@ Authenticate with an API key created under **Settings → Integrations → API K
 
 See [the specification](./docs/SPEC.md) for capabilities and compatibility notes, and the [official API documentation](https://docs.givebutter.com/api-reference/authentication) for API-key permissions.
 
+## Triggers
+
+Start automations when a donation succeeds, a contact is created, a ticket is purchased, a refund is processed, or a recurring plan changes. The webhook is set up automatically. CSV imports do not fire events.
+
 ## License
 
 This integration is licensed under the [FSL-1.1](https://github.com/metorial/metorial-platform/blob/dev/LICENSE).

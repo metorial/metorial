@@ -1,6 +1,54 @@
-Now let me fetch the full list of system webhook event types from the Iterable documentation:Now I have enough information to compile the specification.
+# Iterable Specification
 
-# Slates Specification for Iterable
+## System Email Trigger
+
+1. Start receiver setup for **Email Sent or Bounced** (`email_activity`) and
+   copy its HTTPS URL. Do not link the callback connection yet.
+2. With Manage Integrations permission, create an
+   [Iterable system webhook](https://support.iterable.com/hc/en-us/articles/208013936-System-Webhooks)
+   using that exact URL. Select Email Blast Send, Email Triggered Send
+   (`emailSend`), and Email Bounce (`emailBounce`). Choose OAuth 2.0 and set a
+   new random token unique to this webhook. Save the webhook while disabled.
+3. Use your project's server-side API key and data center to
+   [list webhooks](https://support.iterable.com/hc/en-us/articles/204780579-Iterable-API-Endpoints-and-Sample-Payloads#webhooks)
+   and confirm the exact URL and ID. Finish receiver setup with the ID, data
+   center, and token. Link the callback connection using that same project
+   key and data center only after both configurations are saved.
+4. Once the callback connection is active, enable the system webhook and
+   generate a fresh email event. Confirm that the trigger receives it; an HTTP
+   acknowledgment does not prove that the event reached a callback.
+
+Each connection uses one receiver per trigger group. Link only the matching
+project and receiver; multiple receivers do not combine deliveries. If the
+connection was linked too early, or the webhook was replaced or its URL
+changed, verify the exact URL and ID in Iterable, update the receiver setup,
+then unlink and relink the callback connection before testing a new event.
+Relinking refreshes the saved webhook match. A list containing only unrelated
+webhooks cannot confirm that this receiver is linked correctly.
+
+[Iterable requires a 2xx response within two seconds](https://support.iterable.com/hc/en-us/articles/208013936-System-Webhooks#system-webhook-endpoint-requirements).
+Use a receiver deployment that can acknowledge requests within that deadline;
+its own longer timeout does not extend Iterable's deadline. Remove the webhook
+in Iterable when no longer needed.
+
+Example output:
+
+```json
+{
+  "eventName": "emailBounce",
+  "messageId": "9c438a20d26e4e9f8ad4edea23f811cd",
+  "timestamp": "2017-05-15T23:59:47.000Z",
+  "campaignId": 114746,
+  "templateId": 167484,
+  "email": "user@example.com",
+  "recipientState": "HardBounce"
+}
+```
+
+Retries share a key based on the webhook, event name, message ID, timestamp,
+and bounce state. Events identical on these fields cannot be distinguished.
+Iterable does not guarantee delivery or order. There is no historical replay,
+and Iterable's static bearer token does not supply a signed request timestamp.
 
 ## Overview
 

@@ -17,6 +17,13 @@ import {
   listUploads,
   updateSchema
 } from './tools';
+import {
+  headlessEvents,
+  headlessTriggers,
+  uploadCompleted,
+  uploadEvents
+} from './triggers/imports';
+
 export let provider = Slate.create({
   spec,
   tools: [
@@ -36,5 +43,6 @@ export let provider = Slate.create({
     downloadHeadlessImport,
     getFileUrl
   ],
-  triggers: []
+  triggerGroups: [uploadEvents, headlessEvents],
+  triggers: [uploadCompleted, ...headlessTriggers]
 });

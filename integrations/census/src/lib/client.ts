@@ -455,11 +455,29 @@ export const endpoint = (value: string) => {
   return value;
 };
 
+const activationSourceSchema = z.object({
+  id,
+  group_id: z.string().min(1),
+  name: z.string().nullish()
+});
+const activationWebhookSchema = z.object({
+  id,
+  group_id: z.string().min(1).nullish(),
+  endpoint: z.string(),
+  events: z.array(z.string()).nullish()
+});
+
 export class Client {
   private http: ReturnType<typeof createAuthenticatedAxios>;
-  constructor(config: { token: string; region?: Region; credentialType?: CredentialType }) {
+  constructor(config: {
+    token: string;
+    region?: Region;
+    credentialType?: CredentialType;
+    apiVersion?: 'v1' | 'v2';
+  }) {
     this.http = createAuthenticatedAxios({
-      baseURL: `${apiOrigin(config.region ?? 'us')}/api/v1`,
+      baseURL: `${apiOrigin(config.region ?? 'us')}/api/${config.apiVersion ?? 'v1'}`,
+      allowAbsoluteUrls: false,
       timeout: 30000,
       maxRedirects: 0,
       authHeader: { value: `Bearer ${required(config.token, 'Activations token')}` },
@@ -553,6 +571,54 @@ export class Client {
   async getWorkspace() {
     return mapWorkspace(
       parse(workspaceSchema, (await this.request('get', '/workspace', 200, 'success')).data)
+    );
+  }
+  async listActivationSources(page = 1, perPage = 100) {
+    return this.list('/sources', activationSourceSchema, { page, perPage });
+  }
+  async getActivationSource(sourceId: number) {
+    const body = await this.request(
+      'get',
+      `/sources/${positiveId(sourceId, 'sourceId')}`,
+      200
+    );
+    const source = parse(activationSourceSchema, body.data);
+    if (source.id !== sourceId)
+      throw createApiServiceError('Activations returned a different source.');
+    return source;
+  }
+  async assertActivationSyncAccess(syncId: number) {
+    // The v2 sync response exposes its stable ID but not the source's group ID.
+    // https://fivetran.com/docs/activations/rest-api/api-reference/v2/activations-apis/syncs/fetch-sync
+    const body = await this.request(
+      'get',
+      `/syncs/${positiveId(syncId, 'syncId')}`,
+      200,
+      'success'
+    );
+    if (parse(z.object({ id }), body.data).id !== syncId)
+      throw createApiServiceError('Activations returned a different sync.');
+  }
+  async listActivationWebhooks() {
+    const body = await this.request('get', '/webhooks', 200, 'success');
+    return parse(z.array(activationWebhookSchema), body.data);
+  }
+  async createActivationWebhook(groupId: string, url: string, events: string[]) {
+    const body = await this.request('post', '/webhooks', 201, 'created', {
+      name: 'Sync Events',
+      endpoint: endpoint(url),
+      group_id: groupId,
+      events
+    });
+    // The caller needs the ID even if the remaining create response is malformed.
+    return body.data;
+  }
+  async deleteActivationWebhook(webhookId: number) {
+    await this.request(
+      'delete',
+      `/webhooks/${positiveId(webhookId, 'webhookId')}`,
+      200,
+      'deleted'
     );
   }
   async listWorkspaces(params?: PaginationParams) {

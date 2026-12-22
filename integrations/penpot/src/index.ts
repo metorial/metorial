@@ -20,6 +20,12 @@ import {
   manageProjectTool,
   manageTeamTool
 } from './tools';
+import {
+  fileAdded,
+  fileUpdated,
+  projectFileEvents
+} from './triggers/project-files-trigger-group';
+
 export let provider = Slate.create({
   spec,
   tools: [
@@ -42,5 +48,6 @@ export let provider = Slate.create({
     exportFileTool,
     getFileUrl
   ],
-  triggers: []
+  triggerGroups: [projectFileEvents],
+  triggers: [fileAdded, fileUpdated]
 });

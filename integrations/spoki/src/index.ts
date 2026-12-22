@@ -18,6 +18,8 @@ import {
   sendTemplate,
   startAutomation
 } from './tools';
+import { messageEvents, messageTriggers } from './triggers/messages';
+
 export let provider = Slate.create({
   spec,
   tools: [
@@ -38,5 +40,6 @@ export let provider = Slate.create({
     listTemplates,
     manageLists
   ],
-  triggers: []
+  triggerGroups: [messageEvents],
+  triggers: messageTriggers
 });

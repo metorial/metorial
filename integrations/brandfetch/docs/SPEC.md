@@ -40,7 +40,45 @@ The `weights` projection is included only when the complete upstream array consi
 
 ## Boundaries
 
-Batch lookup and prefetch are documented but restricted to paid plans or prepaid credits, so this integration does not expose them. Enterprise GraphQL/webhooks and credential purchasing are also outside this integration's tools. There are no webhook registrations or triggers.
+Batch lookup and prefetch are documented but restricted to paid plans or prepaid credits, so this integration does not expose them. General-purpose GraphQL queries and credential purchasing are not exposed as tools.
+
+## Brand events
+
+Enable the `brand_events` group and select `brandId` from Get Brand or Search
+Brands. The connected organization's paid API key automatically creates,
+subscribes, and removes the HTTPS endpoint. Each registration watches one
+brand. Brandfetch limits an organization to 100 endpoints and subscriptions to
+the plan's monthly credit allowance. Subscriptions cost one credit at creation
+and monthly renewal, except for `brandfetch.com`. Pausing delivery does not
+stop renewal charges; deleting the endpoint removes its subscription.
+
+If creation succeeds but its response is lost or unusable, the integration
+checks the organization's webhook list for a single endpoint with the exact
+callback URL and the unique description assigned to that creation attempt.
+It verifies that endpoint before subscribing or removing it. If the list is
+unavailable, incomplete, ambiguous, or the new endpoint is not yet visible,
+ownership cannot be confirmed. Inspect the matching description in Brandfetch
+before retrying or removing a possible leftover endpoint.
+
+| Trigger | Provider event type |
+| --- | --- |
+| `brand_claimed` | `brand.claimed` |
+| `brand_deleted` | `brand.deleted` |
+| `brand_updated` | `brand.updated` |
+| `brand_rebranded` | `brand.rebranded` |
+| `brand_company_updated` | `brand.company.updated` |
+| `brand_verified` | `brand.verified` |
+
+Example output: `{"brandId":"idL0iThUh6","brandUrn":"urn:brandfetch:brand:idL0iThUh6","domain":"brandfetch.com","occurredAt":"2026-09-23T10:15:00.123Z","brand":{"id":"idL0iThUh6","name":"Brandfetch","domain":"brandfetch.com","claimed":true}}`.
+The signed message ID is the trigger ID; individual attempts have different
+delivery IDs. Test events are acknowledged without notifying subscribers.
+Brandfetch waits 16 seconds and retries failures up to 15 times over nearly
+eight days; delivery order is not guaranteed. A billing pause does not
+replay missed events.
+
+See [event types](https://docs.brandfetch.com/delivery-methods/webhooks/event-types),
+[setup](https://docs.brandfetch.com/delivery-methods/webhooks/setup), and
+[delivery behavior](https://docs.brandfetch.com/delivery-methods/webhooks/delivery-behaviors).
 
 ## Official references
 

@@ -13,3 +13,7 @@ This integration is licensed under the [FSL-1.1](https://github.com/metorial/met
 <div align="center">
   <sub>Built with ❤️ by <a href="https://metorial.com">Metorial</a></sub>
 </div>
+
+## Triggers
+
+`meeting_results_ready` and `meeting_status_changed` use notetaker Meeting webhooks. Add the endpoint under Settings → Webhooks and enter its signing secret and your organization ID.

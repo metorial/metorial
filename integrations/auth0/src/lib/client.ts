@@ -1,10 +1,12 @@
-import { createAxios } from 'slates';
-import { auth0ApiError } from './errors';
+import { createApiServiceError, createAxios } from 'slates';
+import { auth0ApiError, auth0ServiceError } from './errors';
+
+export const LOG_POLL_REQUEST_TIMEOUT_MS = 6000;
 
 export class Auth0Client {
   private http: ReturnType<typeof createAxios>;
 
-  constructor(params: { token: string; domain: string }) {
+  constructor(private readonly params: { token: string; domain: string }) {
     this.http = createAxios({
       baseURL: `https://${params.domain}/api/v2`,
       headers: {
@@ -625,6 +627,40 @@ export class Auth0Client {
         }
       })
     );
+  }
+
+  async pollTenantLogs(query: string): Promise<{
+    items: unknown;
+    nextUrl: string | undefined;
+    quota?: { resetAt: number | null };
+  }> {
+    // Audit bodies may contain credentials/session data and must not enter HTTP traces.
+    const url = new URL(`https://${this.params.domain}/api/v2/logs`);
+    url.search = query;
+    const response = await fetch(url, {
+      headers: { Authorization: `Bearer ${this.params.token}`, Accept: 'application/json' },
+      redirect: 'error',
+      signal: AbortSignal.timeout(LOG_POLL_REQUEST_TIMEOUT_MS)
+    }).catch(() => {
+      throw auth0ServiceError('Auth0 tenant log request failed.');
+    });
+    if (!response.ok)
+      throw createApiServiceError(
+        `Auth0 tenant log request failed (HTTP ${response.status}).`,
+        { upstreamStatus: response.status }
+      );
+    // https://auth0.com/docs/troubleshoot/customer-support/operational-policies/rate-limit-policy/rate-limit-use-cases
+    const reset = response.headers.get('x-ratelimit-reset');
+    const resetAt = reset && /^\d+$/.test(reset) ? Number(reset) * 1000 : Number.NaN;
+    return {
+      items: (await response.json().catch(() => {
+        throw auth0ServiceError('Auth0 returned invalid log JSON.');
+      })) as unknown,
+      nextUrl: response.headers.get('link')?.match(/<([^>]+)>;\s*rel="next"/)?.[1],
+      ...(response.headers.get('x-ratelimit-remaining') === '0'
+        ? { quota: { resetAt: Number.isSafeInteger(resetAt) ? resetAt : null } }
+        : {})
+    };
   }
 
   async getLogEvent(logEventId: string) {

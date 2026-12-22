@@ -6,6 +6,10 @@ The integration uses Affinity's supported V1 API with a Bearer API key from Sett
 
 Search and list tools return one provider page at a time. Keep filters unchanged when following `nextPageToken`. Interaction queries require one external entity, one interaction type and a date range of at most one year. See the [API scope and constraints](docs/SPEC.md).
 
+## Events
+
+Enable **Field Value Changed** and select a field ID from Get Fields. It reports recorded changes after activation, typically on a 15-minute polling interval. For event fields and limits, see the [API scope](docs/SPEC.md#events) and [Affinity field value history](https://api-docs.affinity.co/#get-field-values-changes).
+
 ## License
 
 This integration is licensed under the [FSL-1.1](https://github.com/metorial/metorial-platform/blob/dev/LICENSE).

@@ -23,6 +23,8 @@ Search and lookup do not consume enrichment credits, but provider request and re
 
 The current API has no contact/company CRUD or purchase-history deletion workflow. This integration does not send outreach, manage campaigns or invent administrative cleanup routes.
 
+Enable **Contact Updated** with a current GTM connection and select up to 100 contact IDs from Search Contacts. The trigger checks their latest update timestamps every 15 minutes using [contact search](https://docs.gtm.ai/reference/searchinterface_searchcontact) without enriching records or consuming enrichment credits. The first sighting of each contact is a baseline; only later updates emit an event.
+
 Official reference: [GTM Data API](https://docs.gtm.ai/reference/data-api-overview), [OAuth](https://docs.gtm.ai/docs/authorization-code-flow-pkce), [API usage](https://docs.gtm.ai/reference/userinterface_userusage).
 
 ## License

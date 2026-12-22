@@ -26,3 +26,24 @@ Plan updates default to affecting existing subscriptions. An omitted subscriptio
 Recipient deactivation and payment-request archiving require matching-resource state readback. Any unconfirmed mutation must be reconciled before retrying. Customers, plans, subaccounts and financial history are retained. Payment pages and checkout links are provider payment destinations, not downloadable files. No file-export capability is registered.
 
 Primary references: [API introduction](https://paystack.com/docs/api/), [authentication](https://paystack.com/docs/api/authentication/), [pagination](https://paystack.com/docs/api/pagination/), [transactions](https://paystack.com/docs/api/transaction/), [plans](https://paystack.com/docs/api/plan/), [payment requests](https://paystack.com/docs/api/payment-request/), [transfer recipients](https://paystack.com/docs/api/transfer-recipient/).
+
+## Payment events
+
+Enable `payment_succeeded` in `payments` with an existing test or live secret
+key permitted to [list transactions](https://paystack.com/docs/api/transaction/#list).
+No webhook or signing secret is needed. The first poll records activation
+time; later polls run every 15 minutes, waiting five minutes before closing a
+payment-time window so records have time to become visible. The search overlaps
+the prior two days to find transactions created before they were paid. Payments
+created earlier or listed after the window closes can be missed.
+[Cursor paging](https://paystack.com/docs/api/pagination/) processes up to 20
+pages of 50 records per poll and resumes unfinished windows. Catch-up depends
+on the provider’s three-year date range and support for saved cursors.
+Durable state is required.
+
+Delivery type: `payment.succeeded`. Delivery ID is `<mode>:<transactionId>`,
+using the exact Paystack ID. Amount is in minor units.
+
+```json
+{"transactionId":"4099260516","reference":"re4lyvq3s3","status":"success","mode":"test","amount":40333,"currency":"NGN","paidAt":"2024-08-22T09:15:02.000Z"}
+```

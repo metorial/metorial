@@ -3,11 +3,13 @@ import { describe, expect, it } from 'vitest';
 import { z } from 'zod';
 import { provider } from './index';
 
+const registeredTools = provider.actions.filter(action => action.type === 'tool');
+
 describeMcpCompatibleToolSchemas('incident.io tool schemas', provider.actions);
 
 describe('incident.io compatibility schemas', () => {
   it('retains the eighteen established keys and short public tool IDs', () => {
-    const keys = provider.actions.map(action => action.key);
+    const keys = registeredTools.map(action => action.key);
     expect(keys).toHaveLength(25);
     for (const key of [
       'list_incidents',

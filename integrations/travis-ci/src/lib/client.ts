@@ -1,4 +1,9 @@
-import { buildApiServiceError, createApiServiceError, createAuthenticatedAxios } from 'slates';
+import {
+  buildApiServiceError,
+  createApiServiceError,
+  createAuthenticatedAxios,
+  createAxios
+} from 'slates';
 import type {
   Branch,
   Build,
@@ -66,6 +71,14 @@ export class TravisCIClient {
   private token: string;
   private baseUrl: string;
   private axios: ReturnType<typeof createAuthenticatedAxios>;
+
+  static async getHostedWebhookConfig(): Promise<unknown> {
+    return (
+      await createAxios({ baseURL: hostedBaseUrl, maxRedirects: 0, timeout: 10_000 }).get(
+        '/config'
+      )
+    ).data;
+  }
 
   constructor(params: { token: string; baseUrl?: string }) {
     this.token = params.token.trim();

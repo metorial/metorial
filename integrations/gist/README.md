@@ -18,10 +18,14 @@ values are `priority` and `not_priority`; use `contactTags` for store tagging.
 Responses include the original provider data alongside compatibility summaries.
 List tools return one page; follow the returned pagination metadata. Conversation
 messages beyond the first page are available through `list_conversation_messages`.
-No webhook triggers are registered.
+No webhooks are received; new records are detected by polling.
 
 See the [API reference](https://developers.getgist.com/api/) and
 [integration specification](docs/SPEC.md).
+
+## Events
+
+Triggers for new contacts and new conversations, checked every 15 minutes.
 
 ## License
 

@@ -23,6 +23,8 @@ import {
   submitDocument,
   updateMailbox
 } from './tools';
+import { mailboxEvents, mailboxTriggers } from './triggers/mailbox-events';
+
 export let provider = Slate.create({
   spec,
   tools: [
@@ -48,5 +50,6 @@ export let provider = Slate.create({
     createWebhook,
     deleteWebhooks
   ],
-  triggers: []
+  triggerGroups: [mailboxEvents],
+  triggers: mailboxTriggers
 });

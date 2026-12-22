@@ -80,6 +80,15 @@ List, create, delete tags, or tag/untag resources. Tags are labels you can apply
 
 List block storage volumes in your DigitalOcean account. Optionally filter by region or name.
 
+## Events
+
+Enable **Insights Alert Triggered** (`insights_alert_triggered`) on a DigitalOcean
+connection that can read the team account and Insights. The event includes alert
+and rule IDs, severity, the resource identifier when present, and the threshold
+measurement. Repeated observations of the same alert instance share an event ID.
+See the [event contract and polling limits](docs/SPEC.md#events) and
+[DigitalOcean's alert instances API](https://docs.digitalocean.com/reference/api/reference/insights/#insights_list_alert_instances).
+
 ## License
 
 This integration is licensed under the [FSL-1.1](https://github.com/metorial/metorial-platform/blob/dev/LICENSE).

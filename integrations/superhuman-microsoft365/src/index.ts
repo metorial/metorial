@@ -7,6 +7,7 @@ import {
   sendReply,
   triageConversation
 } from './tools';
+import { conversationChanges, inboxConversations } from './triggers';
 export let provider = Slate.create({
   spec,
   tools: [
@@ -16,5 +17,6 @@ export let provider = Slate.create({
     manageReplyDraft,
     sendReply
   ],
-  triggers: []
+  triggerGroups: [inboxConversations],
+  triggers: [conversationChanges]
 });

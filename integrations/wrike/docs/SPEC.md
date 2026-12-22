@@ -4,6 +4,26 @@
 
 Wrike is a cloud-based work management and project management platform. It provides tools for managing tasks, projects, folders, time tracking, approvals, workflows, and team collaboration. The API (v4) is RESTful and allows programmatic access to all core Wrike data and functionality.
 
+## Task events
+
+Enable Task Created (`task.created`) with the existing OAuth connection or a
+permanent token with permission to read the account's
+[tasks](https://developers.wrike.com/reference/gettasksempty). The event
+returns the task ID (for example `IEAAABC6KQAB5FKW`), account ID, title,
+status, creation time, parent IDs, and permalink when available. The account
+and task IDs identify the event.
+
+Polling runs about every 15 minutes using Wrike's `createdDate` filter.
+The first check only records a starting point and reports
+nothing. Later reads overlap. Only visible
+tasks can be reported; a deleted task may disappear before it can be read.
+When the first page fills or Wrike returns an offset token, the creation
+window is split until each part fits on one page. If a one-second part is
+still full or the read would take more than 31 requests, polling retries
+without advancing the checkpoint. No webhook is changed:
+[secure webhooks](https://developers.wrike.com/docs/webhooks#secure-webhooks)
+require a synchronous signing challenge during registration.
+
 ## Authentication
 
 Wrike supports two authentication methods:

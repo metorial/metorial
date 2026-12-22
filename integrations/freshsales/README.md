@@ -2,6 +2,18 @@
 
 Manage leads, contacts, accounts, and deals in Freshsales CRM. Create, view, update, delete, and list leads with lead scoring and conversion to contacts. Manage contacts and accounts. Track and manage deals through pipelines. Create, view, update, delete, and list tasks, appointments, notes, and sales activities. Search across entities using keywords or exact contact filters, work with saved views, and retrieve field metadata.
 
+## Events
+
+Enable **Contact Created** and select a contact view your Freshsales API key
+can read. The view is checked every 15 minutes without backfill. Each event
+is identified by the CRM account and contact ID.
+
+Example: `{"contactId":42,"viewId":4,"name":"Jamie Doe","createdAt":"2026-12-21T18:00:00Z"}`.
+
+The trigger reports new records visible in the selected view, not older
+records that later match its filter. Changing view results can affect paging.
+See the [Freshsales contact list reference](https://developers.freshworks.com/crm/api/#list_all_contacts).
+
 ## Tools
 
 ### Convert Lead

@@ -224,7 +224,11 @@ export class Client {
   }
 
   async getAgreementEvents(agreementId: string): Promise<any> {
-    let response = await this.ax.get(`/api/rest/v6/agreements/${agreementId}/events`);
+    if (!agreementId || agreementId === '.' || agreementId === '..')
+      throw adobeSignServiceError('A valid Adobe Acrobat Sign agreement ID is required.');
+    let response = await this.ax.get(
+      `/api/rest/v6/agreements/${encodeURIComponent(agreementId)}/events`
+    );
     return response.data;
   }
 

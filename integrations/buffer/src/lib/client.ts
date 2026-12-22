@@ -326,6 +326,53 @@ export class Client {
     );
     return this.parse(organizationsSchema, this.parse(row, data.account).organizations);
   }
+  async listPostsCreatedBetween(
+    organizationId: string,
+    start: string,
+    end: string,
+    after?: string
+  ) {
+    if (this.apiVersion !== 'graphql')
+      throw invalid('Post triggers require a current Buffer API key or OAuth connection.');
+    const data = await this.graph(
+      `query($input: PostsInput!, $after: String) {
+        posts(input: $input, first: 100, after: $after) {
+          edges { node { id text status channelId channelService createdAt } }
+          pageInfo { hasNextPage endCursor }
+        }
+      }`,
+      pickDefined({
+        input: {
+          organizationId: identifier(organizationId, 'organization ID'),
+          filter: { createdAt: { start: dateTime(start), end: dateTime(end) } },
+          sort: [{ field: 'createdAt', direction: 'asc' }]
+        },
+        after
+      })
+    );
+    return this.parse(
+      z.object({
+        edges: z
+          .array(
+            z.object({
+              node: graphPostSchema
+                .pick({
+                  id: true,
+                  text: true,
+                  status: true,
+                  channelId: true,
+                  channelService: true,
+                  createdAt: true
+                })
+                .extend({ createdAt: z.iso.datetime({ offset: true }) })
+            })
+          )
+          .nullable(),
+        pageInfo: z.object({ hasNextPage: z.boolean(), endCursor: optionalText })
+      }),
+      data.posts
+    );
+  }
   private async organization(id?: string) {
     if (id !== undefined) return identifier(id, 'organization ID');
     const organizations = await this.getOrganizations();

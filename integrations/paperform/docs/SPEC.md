@@ -64,6 +64,40 @@ List Papersign spaces to view how documents are organized at the top level.
 
 ## Events
 
+Enable `form_submissions` using a Standard API key and identify the form ID
+(not its slug) from `list_forms`. Finish setup and then add a dedicated
+[New Submission webhook](https://paperform.com/help/articles/how-to-use-webhooks/)
+in that form's editor with the exact URL and private `X-Paperform-Webhook-Secret`
+header shown during setup. Remove that webhook in Paperform when you stop
+using it.
+
+`submission_created` emits `submission.created` only after a
+[form-scoped submission lookup](https://paperform.readme.io/reference/getformsubmission)
+with the connection's API key confirms the submission and form IDs. Answers
+come from the authenticated lookup, not the incoming body. For example:
+
+```json
+{"formId":"myFormId","submissionId":"5d40fdaf174b4c0007043072","createdAt":"2026-01-15T12:05:00Z","answers":{"tgp8":"Test 123"}}
+```
+
+Paperform does not sign the body or provide a delivery timestamp. The private
+header authenticates the request and identifies the configured form; the
+authenticated API lookup confirms the actual form. Routing discovers forms
+on the first ten API pages of up to 100. Duplicate suppression on form and
+submission ID lasts 24 hours. Paperform retries some connection failures
+but does not retry HTTP errors and can disable a repeatedly failing webhook.
+There is no backfill. The [Business create
+API](https://paperform.readme.io/reference/createformwebhook) does not
+document custom headers, so setup uses the form editor.
+Partial submissions are not emitted: the trigger is for completed forms.
+Papersign events are not emitted: the [Papersign webhook
+API](https://paperform.readme.io/reference/postpapersignfolderwebhooks) does
+not document a verification secret, and the [document
+list](https://paperform.readme.io/reference/listpapersigndocuments) is
+ordered by creation, not by changes to signing state.
+
+### Provider-side Webhooks
+
 Paperform supports webhooks for both form submissions and Papersign document events. Webhooks can be managed via the API (Business API tier required) or configured through the form editor UI.
 
 ### Form Submission Events

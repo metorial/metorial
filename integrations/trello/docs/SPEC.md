@@ -119,7 +119,28 @@ Retrieve available emoji for use in reactions.
 
 ## Events
 
-Trello supports webhooks for real-time event notifications.
+Enable `card_created` (`createCard`), `card_updated` (`updateCard`), or
+`card_comment_posted` (`commentCard`) and select an accessible board by its
+full ID (use Get Boards). OAuth 1.0 or a Trello API key and user token with
+board read access works. The triggers poll the
+[board action history](https://developer.atlassian.com/cloud/trello/rest/api-group-boards/#api-boards-id-actions-get)
+every 15 minutes instead of creating a webhook, which would require a
+successful synchronous HEAD request before registration.
+
+The board and action IDs form the event and deduplication ID. Example output:
+`{"actionId":"51f9424bcd6e040f3c002412","event":"commentCard","boardId":"4d5ea62fd76aa1136000000c","cardId":"51a79e72dbb7e23c7c003778","actorId":"4fc78a59a885233f4b349bd9","occurredAt":"2013-07-31T16:58:51.949Z","data":{"text":"Ready to review"}}`.
+The optional `cardName` and recorded action-specific `data` reflect the event,
+not the current card. Only the documented
+[included action types](https://developer.atlassian.com/cloud/trello/guides/rest-api/action-types/)
+above are returned; not every change to a card produces an `updateCard` action.
+
+Polling starts without backfill and reads activity at least two minutes after
+the recorded time. Busy ranges are split to avoid skipping actions with tied
+timestamps. If the poll uses its request budget before completing a read,
+it saves a narrower range for the next poll without moving the checkpoint.
+A range still full at millisecond resolution reports an error without
+advancing. Activity indexed later than the delay or no longer
+available to the history endpoint cannot be recovered.
 
 ### Webhook Model
 

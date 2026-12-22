@@ -5,6 +5,8 @@ import { provider } from './index';
 import legacy from './legacy-schemas.json';
 import { spec } from './spec';
 
+const registeredTools = provider.actions.filter(action => action.type === 'tool');
+
 describeMcpCompatibleToolSchemas('Ashby tool input schemas', provider.actions);
 const record = (value: unknown) => z.record(z.string(), z.unknown()).parse(value);
 const preserves = (previous: unknown, current: unknown, input: boolean) => {
@@ -35,15 +37,14 @@ it.each(Object.entries(legacy))('retains %s original fields and types', (key, sc
   preserves(schemas.input, z.toJSONSchema(action.inputSchema as z.ZodType), true);
   preserves(schemas.output, z.toJSONSchema(action.outputSchema as z.ZodType), false);
 });
-it('keeps 13 legacy keys, 15 public tools, one file renewal helper and no triggers', () => {
+it('keeps 13 legacy keys, 15 public tools, one file renewal helper', () => {
   expect(Object.keys(legacy)).toHaveLength(13);
-  expect(provider.actions).toHaveLength(16);
-  expect(provider.actions.filter(action => action.key !== 'metorial$getFileUrl')).toHaveLength(
+  expect(registeredTools).toHaveLength(16);
+  expect(registeredTools.filter(action => action.key !== 'metorial$getFileUrl')).toHaveLength(
     15
   );
-  expect(new Set(provider.actions.map(action => action.key)).size).toBe(16);
-  for (const action of provider.actions) expect(`ashby-${action.key}`.length).toBeLessThan(60);
-  expect(provider.triggerGroups).toHaveLength(0);
+  expect(new Set(registeredTools.map(action => action.key)).size).toBe(16);
+  for (const action of registeredTools) expect(`ashby-${action.key}`.length).toBeLessThan(60);
   expect(spec.configSchema.parse({})).toEqual({});
   expect(spec.authSchema.parse({ token: 'contract-only-key' })).toEqual({
     token: 'contract-only-key'

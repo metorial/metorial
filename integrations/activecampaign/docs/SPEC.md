@@ -22,6 +22,27 @@ Your API URL and Key are located on the Developer Settings page: Click "Settings
 
 Each user in your ActiveCampaign account has their own API URL and Key.
 
+## Deal events
+
+Enable Deal Events with the ActiveCampaign API URL and an API key with Deals
+permission and access to the relevant pipelines. Deal Created polls the
+read-only deal list every 15 minutes. Its first check sets the starting
+point without emitting existing deals.
+
+```json
+{"dealId":"42","title":"Annual contract","pipelineId":"8","stageId":"2","createdAt":"2026-12-21T09:00:00-05:00"}
+```
+
+The event ID combines the ActiveCampaign account URL and the deal ID.
+Repeated observations share that ID. Each check allows two minutes for newly
+created deals to appear and resumes paged scans as needed. Only deals still
+present in visible pipelines are observable. The list is not a historical log
+or a stable snapshot: deals that appear after their window closes, are removed
+before a check, or move between pages during concurrent edits may be missed.
+Titles and stages reflect the deal when observed. See [deal listing]
+(https://developers.activecampaign.com/reference/list-all-deals) and
+[pagination](https://developers.activecampaign.com/reference/pagination).
+
 ## Features
 
 ### Contact Management

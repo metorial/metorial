@@ -12,6 +12,14 @@ Resend returns bearer access tokens, not API keys. Access tokens expire after 15
 
 Users can revoke access in Resend Team settings. Operators can also [revoke the refresh token](https://resend.com/docs/api-reference/oauth/revoke) with client authentication, which revokes its grant. Automatic disconnect revocation is not implemented.
 
+## Received email trigger
+
+Enable Email Received with full-access OAuth or an API key with Full access. Receiving must already be configured for the connected team. The trigger checks the [received email API](https://resend.com/docs/api-reference/emails/list-received-emails) every 15 minutes without changing settings.
+
+Example: `{"emailId":"a39999a6-88e3-48b1-888b-beaabcde1b33","from":"sender@example.com","to":["support@example.com"],"subject":"Hello World","receivedAt":"2026-10-09T14:37:40.951Z","messageId":"<111-222-333@email.example.com>"}`. Resend's received email ID distinguishes each message from retries. The trigger does not backfill before activation; data outside the team's retention window or indexed after its range was scanned can be missed.
+
+If Resend confirms that an unfinished range has expired, polling reports the gap and resumes with mail still in retention.
+
 ## License
 
 This integration is licensed under the [FSL-1.1](https://github.com/metorial/metorial-platform/blob/dev/LICENSE).

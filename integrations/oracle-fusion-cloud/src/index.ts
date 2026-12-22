@@ -9,6 +9,7 @@ import {
   scmTools,
   whoAmITool
 } from './tools';
+import { purchaseOrderCreated, purchaseOrderEvents } from './triggers/purchase-orders';
 
 export let provider = Slate.create({
   spec,
@@ -20,6 +21,7 @@ export let provider = Slate.create({
     ...Object.values(hcmTools),
     ...Object.values(scmTools)
   ],
-  triggers: [],
+  triggerGroups: [purchaseOrderEvents],
+  triggers: [purchaseOrderCreated],
   toolCategories
 });

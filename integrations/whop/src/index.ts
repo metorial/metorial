@@ -19,6 +19,7 @@ import {
   managePromoCode,
   refundPayment
 } from './tools';
+import { accountEvents, membershipEvent, paymentEvent } from './triggers/account-events';
 export let provider = Slate.create({
   spec,
   tools: [
@@ -40,5 +41,6 @@ export let provider = Slate.create({
     getUser,
     listInvoices
   ],
-  triggers: []
+  triggerGroups: [accountEvents],
+  triggers: [paymentEvent, membershipEvent]
 });

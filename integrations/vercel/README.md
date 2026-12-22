@@ -2,6 +2,12 @@
 
 Manage web application deployments, projects, and infrastructure on Vercel's cloud platform. Create and configure projects with build settings, framework presets, and Git repository connections. Deploy applications programmatically, promote deployments to production, and manage rolling releases. Register, transfer, and configure domains with DNS records and SSL certificates. Create and manage environment variables scoped to production, preview, or development environments. Manage team members, roles, and access groups for fine-grained RBAC. Configure Edge Config stores for ultra-low-latency key-value data at the edge. Set up log drains to forward logs to external services. Register deployment checks for custom validation before promotion. Create deploy hooks to trigger builds from external systems. Upload and manage files with Vercel Blob storage. Configure Web Application Firewall rules, rate limiting, and IP blocking. Schedule cron jobs and retrieve billing and usage information.
 
+## Events
+
+Enable Deployment Changed with a Vercel access token that can manage webhooks for a Pro or Enterprise team. Account webhooks register automatically for the configured team, or eligible teams visible to the token if none is configured. They cover all projects in those teams and notify on deployment creation, success, and error. The output includes team, project, and deployment IDs. Retries reuse a team-scoped delivery ID. Integration OAuth and Hobby teams are not supported for these events.
+
+See the [output example](docs/SPEC.md#available-trigger) and [Vercel webhook reference](https://vercel.com/docs/webhooks/webhooks-api).
+
 ## Authentication
 
 OAuth uses a connectable integration from the [Vercel Integrations Console](https://vercel.com/docs/integrations/create-integration), with its client ID, client secret, and URL slug. Register the exact callback URL as the integration's Redirect URL (`http://127.0.0.1:45873/callback` for the local CLI). Existing Sign in with Vercel credentials must be replaced and reauthorized. For a Private integration, supply `teamSlug` to authorize through the owner or allowed team dashboard and select Connect Account. The public installation page returns 404 for Private integrations.

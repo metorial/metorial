@@ -8,6 +8,12 @@ Results preserve native identifiers, exact decimal strings and unknown noncreden
 
 See [supported contracts and compatibility](docs/SPEC.md).
 
+## Purchase order and invoice changes
+
+Enable `purchase_order_changed` or `invoice_changed` on an existing Coupa connection with read permission for the corresponding resource. The triggers check the [Core API](docs/SPEC.md#document-changes) every 15 minutes. They return the instance, document type, ID, number when present, status and update time. For example, purchase order `42` updated at `2026-12-21T18:05:00Z` has event ID `42:2026-12-21T18:05:00.000Z`.
+
+The triggers need saved polling progress, do not backfill changes before activation, and observe only current records: intermediate edits and deletions are not reported. Live delivery has not been verified.
+
 ## License
 
 This integration is licensed under the [FSL-1.1](https://github.com/metorial/metorial-platform/blob/dev/LICENSE).

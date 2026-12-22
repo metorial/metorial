@@ -27,6 +27,7 @@ import {
   searchInstitutionsTool,
   syncTransactionsTool
 } from './tools';
+import { transferEvents, transferStatusChanged } from './triggers/transfer-events';
 export let provider = Slate.create({
   spec,
   tools: [
@@ -56,5 +57,6 @@ export let provider = Slate.create({
     cancelTransferTool,
     removeAssetReportTool
   ],
-  triggers: []
+  triggerGroups: [transferEvents],
+  triggers: [transferStatusChanged]
 });

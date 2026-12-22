@@ -24,3 +24,9 @@ The integration uses the administrative [Kaleido platform API](https://api.kalei
 Call `list_consortia`, then the list actions of `manage_environment` and `manage_membership` to discover resource IDs. Contract versions require `contractProjectId`; the existing `contractId` field continues to identify the compiled version. Create requires an owning membership and a description. GitHub projects use `contractUrl`; precompiled projects use an ABI array or JSON string plus bytecode. Raw Solidity text is not accepted by the platform compilation endpoint.
 
 The consortium creation API does not accept the legacy `mode` field. Node updates accept name and size; initial consensus participation belongs to creation. Node start and stop are documented for PoA/IBFT environments. Provisioning and deletion requests may be accepted before their lifecycle transition completes.
+
+## Events
+
+- **Consortium Audit Entry Recorded** (`audit_entry_recorded` in `audit_events`): Select a consortium the administrative key can audit. The trigger reads the unpaginated [consortium audit history](https://api.kaleido.io/platform.html#tag/Audit), skips the initial history, and emits up to 250 new entries per poll in timestamp and ID order. It retains the latest 500 processed entries to detect late records in that portion of history. Entries arriving behind that range, or dropped from provider history during an outage, cannot be recovered. IDs combine region, consortium, and audit ID. Example output: `{"region":"us","consortiumId":"consortium","auditLogId":"audit-1","action":"create","resourceType":"membership","resourceId":"membership-1","timestamp":1797854400000}`.
+
+The trigger polls every 15 minutes. Contract log streams are separate from these platform events: [REST API Gateway streams](https://api.kaleido.io/ethconnect.html) use runtime credentials scoped to a specific environment and node or service.

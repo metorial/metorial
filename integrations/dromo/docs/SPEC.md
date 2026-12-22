@@ -57,22 +57,29 @@ Dromo integrates with services across your existing stack, from Google Drive and
 
 ## Events
 
-Dromo supports webhooks to get notified when users complete an import. Dromo provides two kinds of webhooks: managed webhooks and basic webhooks.
+Connect with your existing [Dromo backend API key](https://developer.dromo.io/api-reference/authentication).
+There is no webhook or schema setup for these events. The key must be able to
+read the organization's uploads or Headless imports, respectively.
 
-- **Managed webhooks** are configured in the Dromo dashboard and can be applied to multiple schemas. A Development Mode toggle controls whether the webhook fires for development or production imports. You can filter by Import Identifiers to control which schemas trigger the webhook.
-- **Basic webhooks** are configured dynamically per import by setting a `webhookUrl` in the import settings. They are triggered on import completion and deliver only the `uploadId` via POST request in URL-encoded form format.
+| Group | Event keys | Source |
+| --- | --- | --- |
+| `uploads` | `upload_completed` | [`GET /uploads/`](https://developer.dromo.io/api-reference/uploads/get-all-uploads), currently `PROCESSED` uploads whose `created_date` is recent. Embedded uploads must be available through Dromo's REST API, which requires [`FULL_DATA` backend sync](https://developer.dromo.io/reference/settings/settings). |
+| `headless_imports` | `headless_import_completed`, `headless_import_needs_review`, `headless_import_failed` | [Headless imports](https://developer.dromo.io/api-reference/headless/list-headless-imports), currently `SUCCESSFUL`, `NEEDS_REVIEW`, or `FAILED` with a recent `modified_date`. Requires the Headless add-on. |
 
-### Import Completed
+Example outputs: `{"uploadId":"64b07421-f291-4449-a7d4-0f2e6ab912c4","createdAt":"2023-11-07T05:31:56Z","filename":"my_file.csv","rowCount":30,"importMetadata":{"assetId":"A-1042"}}`
+and `{"importId":"94187d21-9820-420f-b08c-a80cbbf52604","status":"NEEDS_REVIEW","filename":"user_data.csv","createdAt":"2023-11-07T05:31:56Z","modifiedAt":"2023-11-07T05:31:56Z"}`.
 
-- **Event**: `import_completed`
-- Triggered when any import (embedded or headless) is completed successfully. Includes import ID, filename, user info, status, row count, and whether data is available for retrieval.
+The upload UUID or `<importId>:<status>` identifies repeat observations.
+Each group polls every 15 minutes, scanning up to five 200-record ranges
+for uploads created in the previous 12 hours and Headless imports modified in
+the previous hour. The listings have no documented stable
+ordering or replay cursor. Deletions, transitions between scans, uploads
+processed after their creation time falls outside the window, records outside
+the scanned ranges, and outages longer than the lookback can result in missed
+events. No historical watermark is advanced. Re-entering the same Headless
+status can be deduplicated.
 
-### Headless Import Needs Review
-
-- **Event**: `headless_import_needs_review`
-- Triggered when a headless import enters the "needs review" state (e.g., columns couldn't be auto-mapped or validation errors require human intervention).
-
-### Headless Import Failed
-
-- **Event**: `headless_import_failed`
-- Triggered when a headless import encounters an unrecoverable error and goes to the failed state.
+Dromo's [native webhooks](https://developer.dromo.io/reference/webhooks)
+document dashboard-managed JSON notifications and per-import form-encoded
+callbacks but do not document sender verification. The integration uses
+authenticated reads instead.

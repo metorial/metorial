@@ -28,6 +28,7 @@ import {
   updateTrack,
   uploadTrack
 } from './tools';
+import { trackUploaded, uploadEvents } from './triggers';
 
 export let provider = Slate.create({
   spec,
@@ -59,5 +60,6 @@ export let provider = Slate.create({
     resolveUrl,
     getOEmbed
   ],
-  triggers: []
+  triggerGroups: [uploadEvents],
+  triggers: [trackUploaded]
 });

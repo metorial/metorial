@@ -4,7 +4,7 @@ Send customer, order, product, cart, and custom events to Remarkety. Manage news
 
 Connect with a Remarkety API key and Store ID from **Settings > API Keys**. Batch uploads use the user API token in `X-Token`; contact unsubscription uses `x-api-key`.
 
-The integration does not expose outgoing engagement notifications or coupon generation. See the [API specification](./docs/SPEC.md) for supported tools and documentation limits.
+To receive engagement events, ask Remarkety Support to enable **Outgoing Webhooks** for your store, complete event setup with your Store ID and shared secret, then add the topic-specific HTTPS URLs in **Settings > Outgoing Webhooks**. See the [API specification](./docs/SPEC.md) for supported topics, delivery limits, and examples.
 
 ## License
 

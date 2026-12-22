@@ -39,6 +39,14 @@ const pageFields = 'pageInfo { hasNextPage hasPreviousPage startCursor endCursor
 const userFields = 'id name externalUserId isTestUser';
 const instanceFields =
   'id name enabled created owner solution { id } solutionVersionFlags { hasNewerVersion requiresUserInputToUpdateVersion requiresSystemInputToUpdateVersion } authValues { externalId authId } configValues { externalId value }';
+const instanceSummarySchema = instanceSchema.pick({
+  id: true,
+  name: true,
+  enabled: true,
+  created: true,
+  owner: true,
+  solution: true
+});
 const solutionFields =
   'id title description tags configSlots { externalId title defaultValue } customFields { key value }';
 const quote = (value: string) => JSON.stringify(value);
@@ -358,6 +366,25 @@ export class TrayGraphqlClient extends HttpClient {
       input
     );
     return { items: resultPage.items.map(instanceOutput), pageInfo: resultPage.pageInfo };
+  }
+  async listSolutionInstanceSummaries(input: Page) {
+    const p = page(input);
+    const result = await this.graphql(
+      `query ListInstanceSummaries { viewer { solutionInstances(first: ${p.first}${p.after === undefined ? '' : `, after: ${quote(p.after)}`}) { edges { node { id name enabled created owner solution { id } } cursor } ${pageFields} } } }`
+    );
+    const { items, pageInfo } = this.connection(
+      instanceSummarySchema,
+      own(result.viewer, 'solutionInstances'),
+      input
+    );
+    return {
+      pageInfo,
+      items: items.map(({ id, solution, ...fields }) => ({
+        ...fields,
+        solutionInstanceId: id,
+        solutionId: solution?.id
+      }))
+    };
   }
   async getSolutionInstance(solutionInstanceId: string) {
     const target = id(solutionInstanceId, 'solutionInstanceId');

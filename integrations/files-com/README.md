@@ -8,7 +8,9 @@ Sixteen tools preserve all twelve original keys. Copy and move may return pendin
 
 Folder name search is an ad-hoc operation and may be delayed or truncated. Paths retain spelling and significant whitespace; use `/` separators and explicit resource identities. Root is valid for reads and folder rules, never for file removal. Provider-specific Unicode/accent equivalence is not replaced with guessed local matching.
 
-Administration capabilities require native permissions. Account changes, recursive deletion, share links, notifications and automation runs can have lasting effects; authorize them explicitly. No triggers or replacement webhook registration are provided.
+Administration capabilities require native permissions. Account changes, recursive deletion, share links, notifications and automation runs can have lasting effects; authorize them explicitly.
+
+Enable Folder Activity events for create, read, update, delete, move or copy. A Full Access key must have administrator rights over the folder or workspace. Eligible folder trees in the key's current workspace are discovered automatically. [Folder webhook delivery](https://www.files.com/docs/automation-and-flow/outbound-webhooks/folder-webhooks) may take several minutes and retries can arrive out of order.
 
 API references: [official REST documentation](https://www.developers.files.com/rest/) and [official JavaScript SDK](https://github.com/Files-com/files-sdk-javascript).
 

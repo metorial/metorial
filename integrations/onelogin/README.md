@@ -10,7 +10,11 @@ Role updates support name only. The retained apps/users/admins update fields are
 
 App reads may intentionally return native SSO configuration secrets. MFA enrollment returns native setup data when OneLogin supplies it; keep verification tokens and TOTP setup URLs private. These are requested resource outputs, distinct from connection credentials. Supported MFA factors and enrollment lifecycle depend on the user's policy and API permissions. Pre-verification requires the existing phone or email contact for the selected SMS, OneLogin Voice or OneLogin Email factor. A conflicting returned authenticator family is refused; reconcile any enrollment before retrying. The two MFA inventory reads are not atomic.
 
-This package does not implement person login/session generation, authorization-server administration, Smart Hooks, SCIM server endpoints, group mutations, directory synchronization or triggers. No download/export endpoint is claimed. API fidelity and limitations are recorded in [the capability specification](docs/SPEC.md).
+This package does not implement person login/session generation, authorization-server administration, Smart Hooks, SCIM server endpoints, group mutations or directory synchronization. No download/export endpoint is claimed. API fidelity and limitations are recorded in [the capability specification](docs/SPEC.md).
+
+## User lifecycle events
+
+Enable `user_created` or `user_deleted` on a tenant-bound connection with an API credential that can already read users. No webhook or additional scope is needed. The connection checks [OneLogin Events](https://developers.onelogin.com/api-docs/1/events/get-events/) every 15 minutes. It requests only creation and deletion and returns `eventId`, `accountId`, `userId` (if recorded), and `occurredAt`. For example, `user.created` with ID `55555:999999999` has `{"eventId":999999999,"accountId":55555,"userId":88888888,"occurredAt":"2026-12-21T12:06:00.000Z"}`. The account and native event IDs make retries deduplicable. See the [polling limits](docs/SPEC.md#user-lifecycle-triggers).
 
 ## License
 

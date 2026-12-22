@@ -121,9 +121,30 @@ Manage sites within an account, domains, team members, and reseller operations. 
 
 ## Events
 
-Webhooks are triggered by real-time events relevant to your app and the sites where your app is installed, enabling your app to execute code directly in response to events. Webhook events cover site operations like product creation and purchases, along with app-related actions such as installation or plan upgrades.
+### Order Created
 
-Webhooks are configured in the app's dashboard by specifying a callback URL and selecting event types. When you subscribe to a webhook, you specify the endpoint where Wix should send webhook data. When the event occurs, Wix sends a POST request to your handler containing event data.
+Enable the event on a Wix site connection granted **Read Orders**
+(`SCOPE.DC-STORES.READ-ORDERS`). Use OAuth (Site Owner) or a site-scoped API key;
+an account-scoped connection cannot search site orders.
+
+The event reads [Search Orders](https://dev.wix.com/docs/api-reference/business-solutions/e-commerce/orders/search-orders)
+in bounded creation-time windows at a 15-minute interval with a five-minute
+settling delay. It begins at activation without backfill. Wix never returns
+`INITIALIZED` orders in search; an order that is unavailable during its creation
+window can be missed. Wix does not document a cursor lifetime; if a saved page
+cursor is rejected, the same time window is read again from its first page, and
+orders already reported keep the same event ID. After three such restarts in one
+window the check fails with the Wix error instead of rereading again.
+This does not report later status changes or prove payment.
+
+Example `order.created` output:
+`{"orderId":"43e92791-45f1-452b-ac5c-85233300255e","createdDate":"2026-11-01T00:05:00.000Z","status":"APPROVED"}`.
+The event ID combines the site or app installation and order ID so repeated
+search results identify the same order. Order number and payment status are
+included when returned.
+
+Other [Wix webhook capabilities](https://dev.wix.com/docs/build-apps/develop-your-app/api-integrations/events-and-webhooks/about-webhooks)
+below are not enabled by this integration.
 
 ### eCommerce Events
 

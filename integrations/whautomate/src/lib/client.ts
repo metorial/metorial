@@ -823,8 +823,8 @@ export class Client {
 
   // ---- Locations ----
 
-  async listLocations() {
-    let res = await this.axios.get('/locations');
+  async listLocations(params?: { page?: number; pageSize?: number }) {
+    let res = await this.axios.get('/locations', { params: this.query(params) });
     return res.data;
   }
 

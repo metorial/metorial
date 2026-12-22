@@ -56,6 +56,14 @@ Reminders remain available for existing IDs and schedules, but all three reminde
 
 Completion can optionally be supplied when creating a task; ordinary update cannot change it. Content fields are rejected on read, deletion and reopen actions. Task responses expose provider state and identifiers, and remain open to future provider string enum values. Reminder IDs and task IDs are distinct.
 
+## Events
+
+Enable Person Changed, Company Changed, or Deal Changed. An existing workspace API key with webhook create, list and delete permission registers an HTTPS webhook automatically; no workspace ID or separate signing secret is needed. After key rotation, the replacement key can remove the old webhook if the [workspace listing](https://developer.folk.app/api-reference/webhooks/list-webhooks) shows its exact saved ID and callback URL. An empty listing alone does not establish access to the old workspace. Older registrations without a saved callback URL still need the original key for automatic removal.
+
+Supported events are `person`, `company`, and `object`, each with `.created`, `.updated`, and `.deleted`. Deal Changed accepts only object events whose resource URL identifies the exact, case-sensitive [`Deals` object type](https://developer.folk.app/core-concepts/custom-objects#webhooks); other custom objects are ignored. Output exposes the event ID, event type, resource ID and URL, creation time, and the original data object, including documented changes and deletion details. For example: `{"eventId":"evt_123","eventType":"person.updated","resourceId":"per_123","resourceUrl":"https://api.folk.app/v1/people/per_123","createdAt":"2025-09-30T09:55:52.715Z","details":{"id":"per_123","url":"https://api.folk.app/v1/people/per_123"}}`.
+
+The [Folk event ID](https://developer.folk.app/webhooks/events-and-payloads) identifies repeat deliveries. Folk expects acknowledgement within 20 seconds, retries failures, and does not guarantee order. Delivery can repeat after the 24-hour deduplication window. A deactivated webhook must be reactivated in Folk. See [delivery behavior](https://developer.folk.app/webhooks/handle-deliveries) and [subscription management](https://developer.folk.app/api-reference/webhooks/create-a-webhook).
+
 ## Official references
 
 - [Authentication](https://developer.folk.app/api-reference/authentication), [versioning](https://developer.folk.app/api-reference/versioning), [current user](https://developer.folk.app/api-reference/users/get-the-current-user), [rate limits](https://developer.folk.app/api-reference/rate-limits).

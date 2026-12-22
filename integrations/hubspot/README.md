@@ -64,6 +64,15 @@ Create a new support ticket in HubSpot. Provide ticket properties such as subjec
 
 Search for CRM objects in HubSpot using filters, query text, and sorting. Supports searching contacts, companies, deals, tickets, and any other object type. Filter groups use OR logic between groups and AND logic within each group.
 
+## Triggers
+
+With a HubSpot developer platform OAuth app, enable `contact_changed`,
+`company_changed`, or `deal_changed`. Complete the webhook setup with your
+app ID and client secret, then set the supplied URL in the app’s
+[webhook configuration](https://developers.hubspot.com/docs/apps/developer-platform/add-features/configure-webhooks).
+Subscribe to object creation, deletion, or specific property changes. Requests
+must carry a v3 signature. See the [event format and setup](docs/SPEC.md#events).
+
 ## License
 
 This integration is licensed under the [FSL-1.1](https://github.com/metorial/metorial-platform/blob/dev/LICENSE).

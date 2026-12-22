@@ -81,6 +81,8 @@ Data forwarding allows CommCare cases to be sent to remote FHIR services. The FH
 
 ## Events
 
+The **Form Submitted** and **Case Created or Updated** triggers check the configured project space every 15 minutes. No data forwarding setup is needed. Data that existed when the trigger was enabled is not reported, and several updates to one case between two checks are reported once.
+
 CommCare supports outbound data forwarding (webhooks) that can POST data to external URLs when certain events occur in the system.
 
 ### Form Forwarding

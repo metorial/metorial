@@ -33,6 +33,8 @@ import {
   updateCompanyTool,
   updatePostTool
 } from './tools';
+import { postChanged, postEvents } from './triggers/post-events';
+
 export let provider = Slate.create({
   spec,
   tools: [
@@ -68,7 +70,8 @@ export let provider = Slate.create({
     enqueueAutopilotFeedbackTool,
     listOpportunitiesTool
   ],
-  triggers: [],
+  triggerGroups: [postEvents],
+  triggers: [postChanged],
   health: {
     publicCheck: createPublicHealthCheck({
       probes: [

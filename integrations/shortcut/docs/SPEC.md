@@ -22,6 +22,14 @@ There are no OAuth flows or scopes — a single API token grants full access to 
 
 The base URL for all API requests is: `https://api.app.shortcut.com/api/v3/`
 
+## Story events
+
+`story_created` and `story_updated` use [V3 Query Stories](https://developer.shortcut.com/api/rest/v3#Query-Stories) with separate ISO timestamp ranges for creation and updates, and the existing workspace API token. Polls run every 15 minutes after an initial baseline and overlap by 15 minutes for late results. For example, `story.updated` outputs `storyId: 16927`, `name`, `url`, `storyType`, `workflowStateId` when available, `createdAt`, `updatedAt`, and `observedAt`. The event type, story ID, and observed source timestamp identify the event.
+
+Query Stories returns current snapshots, not a change log. Edits can coalesce and deleted stories are not reported. It provides no cursor or total, so a response with at least 250 stories is treated as potentially incomplete and split into narrower timestamp ranges. A dense second is further partitioned by story type and archive state. Each poll makes at most 16 requests; unfinished ranges resume from saved state. A partition still too dense leaves the checkpoint unchanged. This source does not use the [1,000-match Search Stories endpoint](https://developer.shortcut.com/api/rest/v3#Search-Stories).
+
+The [webhook setup guide](https://www.shortcut.com/help/admin/webhooks/) describes a create response with an integration ID, but the [V3 reference](https://developer.shortcut.com/api/rest/v3#Create-Generic-Integration) documents `204 No Content` without an ID and does not document a list route to recover it. The polling source does not create webhook registrations.
+
 ## Features
 
 ### Story Management

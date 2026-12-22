@@ -1,4 +1,5 @@
 import { describeMcpCompatibleToolSchemas } from '@slates/test';
+import { getDiscoveryInputSchema } from 'slates';
 import { describe, expect, it } from 'vitest';
 import { z } from 'zod';
 import { auth } from './auth';
@@ -65,6 +66,7 @@ const adjustedOutput = (key: string, value: unknown): Row => {
 
 describeMcpCompatibleToolSchemas('Plaid tool input schemas', provider.actions);
 describe('Plaid legacy contracts and approved scope', () => {
+  const tools = provider.actions.filter(action => action.type === 'tool');
   for (const [key, saved] of Object.entries(original)) {
     it(key + ' preserves all original input fields, types and requiredness', () => {
       const current = schema(
@@ -81,7 +83,7 @@ describe('Plaid legacy contracts and approved scope', () => {
     });
   }
   it('retains all 22 keys and only the three approved additions', () => {
-    expect(provider.actions.map(action => action.key).sort()).toEqual(
+    expect(tools.map(action => action.key).sort()).toEqual(
       [
         ...Object.keys(original),
         'manage_transfer_authorization',
@@ -89,13 +91,14 @@ describe('Plaid legacy contracts and approved scope', () => {
         'remove_asset_report'
       ].sort()
     );
-    for (const action of provider.actions)
-      expect(('plaid-' + action.key).length).toBeLessThan(60);
-    expect(provider.triggerGroups).toHaveLength(0);
+    for (const action of tools) expect(('plaid-' + action.key).length).toBeLessThan(60);
   });
   it('preserves credential keys and tool-scoped environment configuration', () => {
     expect(auth.authStack.map(method => method.key)).toEqual(['api_credentials']);
-    expect(schema(auth.authStack[0]!.inputSchema!, true)).toMatchObject({
+    const method = auth.authStack[0];
+    expect(method).toBeDefined();
+    if (!method) return;
+    expect(schema(getDiscoveryInputSchema(method), true)).toMatchObject({
       properties: { clientId: { type: 'string' }, secret: { type: 'string' } },
       required: ['clientId', 'secret']
     });

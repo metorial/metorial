@@ -17,6 +17,7 @@ import {
   updateWorkspace,
   uploadMediaAsset
 } from './tools';
+import { templateImageCreated, templateImages } from './triggers/template-images';
 export let provider = Slate.create({
   spec,
   tools: [
@@ -36,5 +37,6 @@ export let provider = Slate.create({
     getMediaAsset,
     deleteMediaAsset
   ],
-  triggers: []
+  triggerGroups: [templateImages],
+  triggers: [templateImageCreated]
 });

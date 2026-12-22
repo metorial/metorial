@@ -123,6 +123,21 @@ List and inspect configured workflows and their statuses.
 
 ## Events
 
+Enable `record_created`, `record_updated`, or `record_deleted` on a connection
+whose user can read the [Audit API](https://www.aha.io/api/resources/audits).
+Each notification carries the audit ID, record type and ID, action, occurrence
+time, and any related record, actor, and changed fields. For example, an update
+can include `{ "auditId": "123", "recordId": "456", "recordType": "Feature", "action": "update" }`.
+The account subdomain and Aha! audit ID identify the event.
+
+The integration polls every 15 minutes from activation, waits five minutes for
+recent audit activity to settle, and only advances after finishing a page scan.
+Busy windows resume from the last audit ID; the time boundary stays fixed until
+the whole window is read.
+It reads only the audits visible to the connection; Aha! retains recent audits
+for 12 calendar months and can collate updates. It does not subscribe to the
+provider webhooks described below.
+
 Aha! supports three types of outbound webhooks that can be configured at either the account or workspace level.
 
 ### Activity Webhooks

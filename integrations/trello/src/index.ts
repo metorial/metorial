@@ -22,6 +22,8 @@ import {
   manageList,
   search
 } from './tools';
+import { boardActions, boardActionTriggers } from './triggers';
+
 export let provider = Slate.create({
   spec,
   tools: [
@@ -46,7 +48,8 @@ export let provider = Slate.create({
     getNotifications,
     getActivity
   ],
-  triggers: [],
+  triggerGroups: [boardActions],
+  triggers: boardActionTriggers,
   health: {
     publicCheck: createPublicHealthCheck({
       probes: [

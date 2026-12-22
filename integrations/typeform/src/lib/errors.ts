@@ -16,11 +16,13 @@ export let typeformApiError = (action: string, error: unknown) => {
     ? `HTTP ${status} ${STATUS_CODES[status] ?? 'error'}`
     : 'No HTTP error status was available';
 
-  return new ServiceError(
+  const serviceError = new ServiceError(
     createError({
       status,
       code: status === 422 ? 'invalid_data' : 'typeform_api_error',
       message: `Typeform API request failed while ${action}: ${details}.`
     })
   );
+  if (hasHttpError) serviceError.data.upstreamStatus = upstreamStatus;
+  return serviceError;
 };

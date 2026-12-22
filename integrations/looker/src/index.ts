@@ -18,6 +18,11 @@ import {
   searchLooks,
   validateContent
 } from './tools';
+import {
+  scheduledPlanEvents,
+  scheduledPlanRunObserved
+} from './triggers/scheduled-plan-events';
+
 export let provider = Slate.create({
   spec,
   tools: [
@@ -38,5 +43,6 @@ export let provider = Slate.create({
     createEmbedUrl,
     validateContent
   ],
-  triggers: []
+  triggerGroups: [scheduledPlanEvents],
+  triggers: [scheduledPlanRunObserved]
 });

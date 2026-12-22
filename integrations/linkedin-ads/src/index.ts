@@ -23,6 +23,7 @@ import {
   updateCampaignGroup,
   updateCreative
 } from './tools';
+import { leadSubmitted, sponsoredLeads } from './triggers/sponsored-leads';
 export let provider = Slate.create({
   spec,
   tools: [
@@ -48,7 +49,8 @@ export let provider = Slate.create({
     listLeadForms,
     getLeadFormResponses
   ],
-  triggers: [],
+  triggerGroups: [sponsoredLeads],
+  triggers: [leadSubmitted],
   health: {
     publicCheck: createPublicHealthCheck({
       probes: [

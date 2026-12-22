@@ -30,6 +30,7 @@ import {
   updateOrder,
   updatePageSettings
 } from './tools';
+import { cmsItemCreated, cmsItems, formSubmissions, formSubmitted } from './triggers';
 export let provider = Slate.create({
   spec,
   tools: [
@@ -62,7 +63,8 @@ export let provider = Slate.create({
     listAssets,
     manageWebhook
   ],
-  triggers: [],
+  triggerGroups: [cmsItems, formSubmissions],
+  triggers: [cmsItemCreated, formSubmitted],
   health: {
     publicCheck: createPublicHealthCheck({
       probes: [

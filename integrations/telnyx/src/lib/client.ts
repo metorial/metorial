@@ -154,6 +154,25 @@ export class TelnyxClient {
   listMessagingProfiles(input?: Page) {
     return this.list('/messaging_profiles', profileSchema, paging(input));
   }
+  async getWebhookPublicKey() {
+    const result = await this.request(
+      'get',
+      '/public_key',
+      z.object({ public: z.string().regex(/^[A-Za-z0-9+/]{43}=$/) })
+    );
+    return result.public;
+  }
+  async setMessagingWebhook(id: string, webhookUrl: string | null) {
+    if (webhookUrl !== null) httpUrl(webhookUrl, 'webhook URL', true);
+    const result = await this.request(
+      'patch',
+      `/messaging_profiles/${segment(id, 'profileId')}`,
+      profileSchema,
+      { webhook_url: webhookUrl }
+    );
+    exact(result.id, id, 'profile ID');
+    return result;
+  }
   async getMessagingProfile(id: string) {
     const result = await this.request(
       'get',

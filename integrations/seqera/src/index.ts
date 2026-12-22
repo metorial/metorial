@@ -23,6 +23,13 @@ import {
   managePipeline,
   manageSecrets
 } from './tools';
+import {
+  workflowCancelled,
+  workflowEvents,
+  workflowFailed,
+  workflowSubmitted,
+  workflowSucceeded
+} from './triggers/workflows-trigger-group';
 export let provider = Slate.create({
   spec,
   tools: [
@@ -48,5 +55,6 @@ export let provider = Slate.create({
     manageLabels,
     listParticipants
   ],
-  triggers: []
+  triggerGroups: [workflowEvents],
+  triggers: [workflowSubmitted, workflowSucceeded, workflowFailed, workflowCancelled]
 });

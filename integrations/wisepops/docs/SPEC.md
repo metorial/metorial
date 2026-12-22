@@ -42,6 +42,8 @@ Automatically delete and suppress data about end-users for GDPR and CCPA complia
 
 ## Events
 
+**Lead Collected** receives email, phone, and survey submissions through signed webhooks that you add in Wisepops (one per form type) pointing at the URL shown during setup. Setup asks for the website's API key, which Wisepops uses to sign deliveries.
+
 Wisepops supports webhooks for real-time data delivery when form submissions occur in campaigns.
 
 ### Email Submissions

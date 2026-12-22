@@ -71,9 +71,8 @@ Use `move_items` to move selected monitors, folders, or both to a destination fo
 
 ## Events
 
-Wachete supports **webhooks** as a notification endpoint for monitors. When creating or updating a wachet, you can configure a webhook URL as a notification endpoint. Wachete will send an HTTP request to that URL when a configured alert condition is triggered.
+Enable **Monitor Alert Triggered** (`monitor_alert_triggered` in `notifications`) with an API key connection for the same Wachete account. Enter the User ID and webhook secret from Profile → API to complete registration. Then set the provided URL in each monitor's Advanced → Notifications → Webhook field. Changing a field already in use may replace that destination. Remove the URL when you stop using the trigger. An existing connection may require a refresh or reconnection to associate it with the account.
 
-### Content Change Events
+Wachete sends a [signed POST](https://www.wachete.com/faq) when a configured monitor alert fires. The trigger verifies the signature and the account in the request, deduplicates by Wachete alert ID, and does not replay notification history. Wachete does not document a signed delivery timestamp or delivery retry guarantee. Its [monitor API](https://www.wachete.com/api) can update notification destinations as part of a monitor update, but does not document access to the signing secret.
 
-- **Description**: Triggered when monitored web page content changes or an error occurs, based on the alert conditions configured on the wachet (e.g., `NotEq` for content differences, `Error` for page errors).
-- **Configuration**: Set the `notificationEndpoints` array on a wachet to include `{"type": "Webhook", "value": "https://your-endpoint-url"}`. Alert types (`NotEq`, `Error`) determine which conditions trigger the webhook.
+Example output: `{"notificationId":"alert-1","monitorId":"monitor-1","monitorName":"News","current":"New value","previous":"Old value"}`. The monitored URL and the URL for the alert are included when present.

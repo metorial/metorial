@@ -434,6 +434,33 @@ export class Client {
     const value = id(purchaseId);
     return this.get(`/purchases/${value}`, value, 'purchaseId', mapPurchase);
   }
+  listPurchaseEvents(dateMin: string, dateMax: string, page: number) {
+    return this.list(
+      '/purchases',
+      this.params({ date_min: dateMin, date_max: dateMax }),
+      page,
+      raw =>
+        mapped(
+          raw,
+          z.object({
+            purchaseId: z.number().int().positive(),
+            storefrontId: z.number().int().positive().optional(),
+            createdAt: z.number().int().nonnegative().optional(),
+            status: z.string().min(1).optional(),
+            currency: z.string().optional(),
+            total: z.string().optional()
+          }),
+          {
+            purchaseId: ['id', identifier],
+            storefrontId: ['storefront_id', identifier],
+            createdAt: ['created_at', number],
+            status: 'status',
+            currency: 'currency',
+            total: ['total', decimal]
+          }
+        )
+    );
+  }
   listCustomers(params: CustomerListParams = {}) {
     return this.list(
       '/customers',

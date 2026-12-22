@@ -39,6 +39,8 @@ import {
   updateUser,
   updateUserKpi
 } from './tools';
+import { kpiEntries, kpiEntryCreated, kpiEntryUpdated } from './triggers';
+
 export let provider = Slate.create({
   spec,
   tools: [
@@ -80,5 +82,6 @@ export let provider = Slate.create({
     createKpiUnit,
     deleteKpiUnit
   ],
-  triggers: []
+  triggerGroups: [kpiEntries],
+  triggers: [kpiEntryCreated, kpiEntryUpdated]
 });

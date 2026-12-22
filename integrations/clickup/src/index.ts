@@ -49,6 +49,8 @@ import {
   updateTask,
   updateTimeEntry
 } from './tools';
+import { taskEvents, taskTriggers } from './triggers';
+
 export let provider = Slate.create({
   spec,
   tools: [
@@ -100,7 +102,8 @@ export let provider = Slate.create({
     getWorkspaces,
     getWorkspaceMembers
   ],
-  triggers: [],
+  triggerGroups: [taskEvents],
+  triggers: taskTriggers,
   health: {
     publicCheck: createPublicHealthCheck({
       probes: [

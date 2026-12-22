@@ -6,6 +6,8 @@ import { config } from './config';
 import { provider } from './index';
 import baseline from './legacy-schemas.json';
 
+const registeredTools = provider.actions.filter(action => action.type === 'tool');
+
 describeMcpCompatibleToolSchemas('Outreach tool input schemas', provider.actions);
 type Schema = Record<string, unknown>;
 const object = (value: unknown): Schema =>
@@ -39,12 +41,11 @@ describe('Outreach established contracts', () => {
       compatible(old.input, z.toJSONSchema(action!.inputSchema, { unrepresentable: 'any' }));
       compatible(old.output, z.toJSONSchema(action!.outputSchema, { unrepresentable: 'any' }));
     });
-  it('retains OAuth, empty configuration, 19 tools and no triggers', () => {
+  it('retains OAuth, empty configuration, 19 tools', () => {
     expect(auth.authStack.map(method => method.key)).toEqual(['oauth']);
     expect(z.toJSONSchema(config.configSchema).properties).toEqual({});
-    expect(provider.actions).toHaveLength(19);
-    expect(provider.triggerGroups).toHaveLength(0);
-    for (const action of provider.actions)
+    expect(registeredTools).toHaveLength(19);
+    for (const action of registeredTools)
       expect(`outreach-${action.key}`.length).toBeLessThan(60);
   });
   it('keeps compatibility fields with explicit read-only/provider-managed guidance', () => {

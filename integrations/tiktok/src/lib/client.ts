@@ -43,7 +43,16 @@ export class TikTokConsumerClient {
     cursor?: number;
     maxCount?: number;
   }): Promise<{ videos: TikTokVideo[]; cursor: number; hasMore: boolean }> {
-    let data = await this.requestData<{
+    let data = await this.listVideoPage(params);
+    return {
+      videos: data.videos ?? [],
+      cursor: data.cursor ?? 0,
+      hasMore: data.has_more ?? false
+    };
+  }
+
+  async listVideoPage(params: { fields: string[]; cursor?: number; maxCount?: number }) {
+    return this.requestData<{
       videos?: TikTokVideo[];
       cursor?: number;
       has_more?: boolean;
@@ -53,11 +62,6 @@ export class TikTokConsumerClient {
         max_count: params.maxCount ?? 20
       })
     );
-    return {
-      videos: data.videos ?? [],
-      cursor: data.cursor ?? 0,
-      hasMore: data.has_more ?? false
-    };
   }
 
   async queryVideos(params: { videoIds: string[]; fields: string[] }): Promise<TikTokVideo[]> {

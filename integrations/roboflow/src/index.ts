@@ -23,10 +23,31 @@ import {
   uploadImageTool,
   whoAmITool
 } from './tools';
+import {
+  annotationJobCompleted,
+  annotationJobInReview,
+  annotationJobs,
+  datasetVersionReady,
+  datasetVersions,
+  trainingCancelled,
+  trainingFailed,
+  trainingFinished,
+  trainingStopped,
+  trainings
+} from './triggers';
 
 export let provider = Slate.create({
   spec,
-  triggers: [],
+  triggerGroups: [datasetVersions, trainings, annotationJobs],
+  triggers: [
+    datasetVersionReady,
+    trainingFinished,
+    trainingFailed,
+    trainingCancelled,
+    trainingStopped,
+    annotationJobInReview,
+    annotationJobCompleted
+  ],
   tools: [
     listProjectsTool,
     whoAmITool,

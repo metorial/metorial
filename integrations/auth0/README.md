@@ -2,6 +2,25 @@
 
 Manage users, roles, permissions, and identity provider connections for authentication and authorization. Create, read, update, and delete users across identity connections. Configure social, enterprise, and passwordless authentication methods. Assign roles and permissions using role-based access control (RBAC). Register and manage applications and API resource servers. Set up multi-factor authentication (MFA) including SMS, email, TOTP, and WebAuthn. Create organizations for multi-tenant B2B scenarios and invite members. Build custom serverless Actions for login, registration, and password change flows. Configure custom domains, email templates, branding, and attack protection. Import and export users in bulk. Retrieve authentication logs and audit events. Manage client grants and log streams for event delivery.
 
+## Administrative events
+
+Enable the Tenant Administrative Lifecycle event group with an Auth0
+Machine-to-Machine connection that has Management API `read:logs`. Reconnect
+older connections so access-token expiry is tracked. No webhook setup is needed.
+
+The group emits `user.deleted` and `organization.member.added`. Example output:
+`{"logId":"90020261221000000000001","occurredAt":"2026-12-21T00:00:00Z","userId":"auth0|example"}`.
+The tenant and log ID together identify a retry of the same event. Only
+documented IDs and time are emitted, never raw log details.
+
+Polling runs every 15 minutes and starts at the newest indexed log. It reads
+up to 1,200 records per run when catching up, across all log types. Shared
+Management API limits and response times can reduce throughput. When a run
+hits a limit, the next run resumes from the last processed log; sustained
+traffic above that throughput can result in delays or logs expiring before
+delivery. See the [event types](https://auth0.com/docs/deploy-monitor/logs/log-event-type-codes)
+and [log retention](https://auth0.com/docs/deploy-monitor/logs/log-data-retention).
+
 ## Tools
 
 ### Create User

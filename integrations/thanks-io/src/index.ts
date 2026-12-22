@@ -19,6 +19,7 @@ import {
   sendNotecard,
   sendPostcard
 } from './tools';
+import { mailEvents, mailTriggers } from './triggers/events';
 export let provider = Slate.create({
   spec,
   tools: [
@@ -40,5 +41,6 @@ export let provider = Slate.create({
     listOrderItems,
     countRadiusSearch
   ],
-  triggers: []
+  triggerGroups: [mailEvents],
+  triggers: mailTriggers
 });

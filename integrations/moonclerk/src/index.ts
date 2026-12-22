@@ -8,6 +8,7 @@ import {
   listFormsTool,
   listPaymentsTool
 } from './tools';
+import { paymentCreated, payments, planCreated, plans } from './triggers/billing';
 export let provider = Slate.create({
   spec,
   tools: [
@@ -18,5 +19,6 @@ export let provider = Slate.create({
     listCustomersTool,
     getCustomerTool
   ],
-  triggers: []
+  triggerGroups: [payments, plans],
+  triggers: [paymentCreated, planCreated]
 });

@@ -101,6 +101,25 @@ Send faxes and manage fax lines through the API. This is a separate feature from
 
 Dropbox Sign API offers various branding options to create a seamless, fully branded experience for your signers. Includes custom logos for embedded flows and white-labeling options for colors, button styles, and other UI elements (available on certain plans).
 
+## Integration triggers
+
+Enable the `signature_request_created` callback from the `signature_requests`
+group with an API key or OAuth account and signature request access. No
+Dropbox Sign webhook setup is needed. The connection observes creation
+timestamps through the [signature request list](https://developers.hellosign.com/api/reference/operation/signatureRequestList/)
+and [creation-date search](https://developers.hellosign.com/api/manual-reference-pages/search.md).
+
+```json
+{"accountId":"account-1","signatureRequestId":"d10338cad145e1cb68afc828","title":"FHA","createdAt":"2019-10-07T17:57:47.000Z","requesterEmail":"me@example.com"}
+```
+
+Identity combines account and signature request ID. The first poll starts a
+checkpoint without reporting history; later polls run every 15 minutes using
+a five-minute settlement delay and resume unfinished search windows. Requests
+must remain visible and be indexed by the time their window is read;
+requests only copied to the connected account are not returned by the API.
+This trigger does not report signing, completion, or other status changes.
+
 ## Events
 
 HelloSign supports webhooks (called "Events" or "Callbacks") that send real-time notifications to your application when actions occur.

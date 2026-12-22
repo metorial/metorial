@@ -6,6 +6,10 @@ Use `list_workspaces` to discover a destination workspace before importing a def
 
 The `manage_api` tool retains compatibility with Postman's deprecated API Builder endpoints. Availability depends on the account and provider API support. This integration uses the global Postman API; EU Enterprise API routing is not currently configurable.
 
+## Events
+
+Watch the latest completed run of a selected Postman monitor, changes to a selected collection, or new team audit entries with an Enterprise administrator key. See [setup, outputs, and polling limits](docs/SPEC.md#events).
+
 ## License
 
 This integration is licensed under the [FSL-1.1](https://github.com/metorial/metorial-platform/blob/dev/LICENSE).

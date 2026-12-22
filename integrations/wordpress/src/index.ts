@@ -39,6 +39,7 @@ import {
   updateTagTool,
   uploadMediaTool
 } from './tools';
+import { postPublished, publishedPosts } from './triggers/published-posts';
 export let provider = Slate.create({
   spec,
   tools: [
@@ -80,7 +81,8 @@ export let provider = Slate.create({
     getSiteStatsTool,
     searchContentTool
   ],
-  triggers: [],
+  triggerGroups: [publishedPosts],
+  triggers: [postPublished],
   health: {
     publicCheck: createPublicHealthCheck({
       probes: [

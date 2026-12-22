@@ -2,7 +2,15 @@
 
 Manage Zendesk Support tickets, ticket comments, users, organizations, Help Center articles, ticket views, groups, ticket fields, and macros. Create, update, resolve, and delete support tickets with assignments, priorities, tags, comments, and custom fields. Search across tickets, users, groups, and organizations, and inspect Help Center categories and sections before managing articles.
 
+## Events
+
+Enable callbacks with a Zendesk administrator API token, or connect as an administrator using **OAuth 2.0 (Ticket Events)** with `webhooks:read`, `webhooks:write`, `users:read`, and `tickets:read`. The ordinary OAuth connection does not request webhook permissions. The [ticket event webhook](https://developer.zendesk.com/api-reference/webhooks/event-types/ticket-events/) is registered automatically for `ticket_created`, `ticket_status_changed`, and `ticket_comment_added` (including internal notes).
+
+A status change includes fields such as `{"accountId":"17839070","ticketId":"1244","previousStatus":"NEW","currentStatus":"OPEN","occurredAt":"2025-01-10T17:27:48.105316520Z"}`. Redeliveries use the same account-and-event ID.
+
 ## Tools
+
+**OAuth 2.0 (Ticket Events)** can get and list tickets and users, and list ticket comments. Use ordinary OAuth or an API token for other tools, including ticket updates.
 
 ### Create Ticket
 

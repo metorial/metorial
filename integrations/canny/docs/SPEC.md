@@ -75,9 +75,24 @@ Enqueue text content (call transcripts, conversations) for AI-powered feature re
 
 ## Events
 
-By setting up webhooks, your server will be notified of Canny events as they happen. For example, if a user creates a new post, we would send a request to your server to let you know. You can set up webhooks for your account in the API & Webhooks settings page.
+`post_changed` supports the post event types below. A Canny admin with Manage
+webhooks permission must configure the webhook in **Settings > API & Webhooks**.
+Use the connected workspace's API key and `whsec_` signing secret to finish
+setup before entering the callback URL in Canny. The API key is used once
+to discover authorized board IDs and is not retained with the webhook. A
+signed post is accepted only for an authorized board, and is delivered only
+to connections whose API keys can list that board. Renaming a subdomain or
+board does not affect delivery. Configure the webhook again to include boards
+created after setup.
 
-Webhook requests include signature headers (`canny-timestamp`, `canny-nonce`, `canny-signature`) for verification using HMAC SHA-256 with your API key.
+[Canny's Standard Webhooks signatures](https://developers.canny.io/api-reference#webhook-signatures)
+authenticate the raw body and timestamp; requests outside a five-minute
+window are rejected. The `webhook-id` identifies retries. Canny signs with both
+the old and the new key for 24 hours after rotation.
+
+Outputs include `postId`, `boardId`, `eventType`, `occurredAt`, and the post
+object. For example `eventType` is `post.status_changed` when a post moves to
+another status. Comment, vote, and changelog events are not emitted.
 
 ### Post Events
 

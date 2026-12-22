@@ -6,6 +6,8 @@ import { config } from './config';
 import { provider } from './index';
 import legacy from './legacy-schemas.json';
 
+const registeredTools = provider.actions.filter(action => action.type === 'tool');
+
 const object = (value: unknown) => z.record(z.string(), z.unknown()).parse(value);
 function compatible(before: unknown, after: unknown) {
   const previous = object(before),
@@ -41,12 +43,11 @@ it.each(
 });
 it('retains all 23 keys and only approved native capability discovery', () => {
   expect(Object.keys(legacy)).toHaveLength(23);
-  expect(provider.actions).toHaveLength(24);
+  expect(registeredTools).toHaveLength(24);
   expect(
-    provider.actions.filter(action => !(action.key in legacy)).map(action => action.key)
+    registeredTools.filter(action => !(action.key in legacy)).map(action => action.key)
   ).toEqual(['discover_api']);
-  expect(provider.triggerGroups).toHaveLength(0);
-  for (const action of provider.actions) expect(`n8n-${action.key}`.length).toBeLessThan(60);
+  for (const action of registeredTools) expect(`n8n-${action.key}`.length).toBeLessThan(60);
   expect(auth.authStack.map(method => method.key)).toEqual(['api_key']);
 });
 it('preserves actual legacy instance config without duplicate setup fields', () => {

@@ -6,6 +6,15 @@ Use a current API v2 key; keys labelled legacy cannot authenticate these tools. 
 
 Original uppercase subscription and field-type inputs remain supported. Optional typed field values, tag removal controls and cursor limits extend existing contracts. See [API behavior and compatibility](docs/SPEC.md).
 
+## Events
+
+Add the registration URL in the webhook dashboard for the connected
+EmailOctopus team. Use that endpoint's secret to finish registration
+before receiving or testing deliveries. Contact and engagement events identify
+the list, contact and event, and include campaign, automation or engagement
+details when available. See the [setup steps](docs/SPEC.md#contact-and-engagement-events)
+and [EmailOctopus webhooks](https://help.emailoctopus.com/article/314-webhooks).
+
 ## License
 
 This integration is licensed under the [FSL-1.1](https://github.com/metorial/metorial-platform/blob/dev/LICENSE).

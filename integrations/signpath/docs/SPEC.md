@@ -77,11 +77,20 @@ SignPath supports webhooks for signing request status changes.
 
 ### Signing Request Status Changes
 
-You can add a Webhook notification in your project's Integration section to react on completed signing requests. Notifications are sent for the following status changes: Completed, Failed, Denied and Canceled. The webhook payload includes the Organization ID, Signing Request ID, and Status.
+Complete setup for your SignPath organization before saving or testing the URL.
+Then a [project configurator](https://docs.signpath.io/projects#webhooks) sets
+the URL and the generated `Authentication` value under Webhooks for each
+watched project. Do not reuse the API token for delivery authentication.
 
-- The webhook URL is configured per project.
-- Webhooks will send the Authentication header exactly as specified in the project configuration, allowing you to secure the receiving endpoint.
-- A handler for this Webhook can use the Web API for further activities, such as pushing the signed artifact to a repository. Use the Web API to get signing request data including build information.
+The `signing_request_status` group provides `signing_request_completed`,
+`signing_request_failed`, `signing_request_denied`, and `signing_request_canceled`.
+For example:
+`{"organizationId":"094f5736-6b8c-4ca7-9514-0933c8b928e2","signingRequestId":"b4596ce6-1b8d-4527-9cce-16b3e174fb3d","status":"Completed"}`.
+Only documented final statuses are emitted. Event IDs combine organization,
+request, and status; repeat deliveries of the same status deduplicate for 24
+hours. SignPath retries failed webhook attempts up to five times and provides
+no per-delivery ID, project ID, or timestamp in the notification. See
+[Webhook notifications](https://docs.signpath.io/build-system-integration#webhook-notifications).
 
 ## API references
 

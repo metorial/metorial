@@ -1,4 +1,4 @@
-# Slates Specification for Apify
+# Apify integration specification
 
 ## Overview
 
@@ -65,6 +65,44 @@ Trigger and manage builds for your Actors. Builds compile Actor source code into
 Retrieve account details, usage statistics, and plan information for the authenticated user.
 
 ## Events
+
+### Actor run finished trigger
+
+Enable `actor_run_finished` in `actor_runs` on a connection whose API token
+can [list its Actor runs](https://docs.apify.com/api/v2/actor-runs-get). No
+webhook is installed: [Apify's delivery docs](https://docs.apify.com/integrations/webhooks/actions#security-considerations)
+describe a static shared token but no raw-body signature. The trigger does not
+start Actors or return inputs, targets, datasets, or results.
+
+An event has type `actor_run.finished`. The event ID and deduplication key
+are the run ID plus the canonical UTC finish time, separated by a colon.
+An observed re-finish after resurrection can therefore produce another event.
+
+```json
+{
+  "runId": "HG7ML7M8z78YcAPEB",
+  "actorId": "HDSasDasz78YcAPEB",
+  "actorTaskId": null,
+  "startedAt": "2026-07-14T08:30:00Z",
+  "finishedAt": "2026-07-14T08:32:00Z",
+  "status": "SUCCEEDED"
+}
+```
+
+The other terminal statuses are `FAILED`, `ABORTED`, and `TIMED-OUT`.
+Polling requires durable callback state. Every 15 minutes it reads up to
+the runs that started in the prior 24 hours, in pages of 1,000. Above 50,000
+such runs only the newest 50,000 are checked.
+Each checkpoint belongs to the [user or organization](https://docs.apify.com/api/v2/users-me-identity-get)
+the token acts for, so replacing the token does not reset that account's checkpoint.
+An initial scan establishes the activation
+boundary without replaying older completions. A one-hour reread overlap
+handles delayed visibility, and failures or over-limit scans do not advance
+the durable checkpoint. Runs that start more than 24 hours before the
+successful scan, disappear from the API, or change terminal state between
+polls may be missed. No live delivery has been verified.
+
+### Provider webhooks
 
 Apify supports webhooks that send HTTP POST requests to a specified URL when system events occur. Webhooks allow you to configure the Apify platform to perform an action when a certain system event occurs. Webhooks can be created persistently (tied to an Actor or task) or as ad-hoc webhooks for individual runs.
 

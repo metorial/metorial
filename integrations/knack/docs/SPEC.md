@@ -32,3 +32,7 @@ Record-file download reads `<fieldKey>_raw` via an authorized record request, va
 - [Object update](https://docs.knack.com/reference/object-based-put), [view update](https://docs.knack.com/reference/view-based-put), [object deletion](https://docs.knack.com/reference/object-based-delete), [view deletion](https://docs.knack.com/reference/view-based-delete)
 - [File/image upload and raw download metadata](https://docs.knack.com/reference/fileimage-uploads)
 - [Browser schema access](https://docs.knack.com/reference/schema-access-methods), [user tokens](https://docs.knack.com/reference/user-tokens)
+
+## Events
+
+A trigger reports new records of one object you select. The object needs an Auto Increment field, which you also select, and API Key authentication is required. It checks about every 15 minutes and starts from the current state. Updates and deletions are not reported. More than 10,000 new records between checks are only partly reported.

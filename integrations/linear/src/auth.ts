@@ -198,7 +198,7 @@ export let auth = SlateAuth.create()
         },
         {
           headers: {
-            Authorization: `Bearer ${ctx.output.token}`,
+            Authorization: ctx.output.token,
             'Content-Type': 'application/json'
           }
         }

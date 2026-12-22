@@ -65,6 +65,14 @@ const connection = z.object({
   created_at: optionalText,
   setup_tests: setupTests
 });
+const syncHistoryRow = z.object({
+  sync_id: text,
+  start: z.string().datetime({ offset: true }).nullish(),
+  end: z.string().datetime({ offset: true }).nullish(),
+  status: text,
+  reason: z.string().nullish(),
+  stages: json
+});
 const destination = z.object({
   id: text,
   group_id: text,
@@ -321,7 +329,7 @@ export class FivetranClient {
       data: body,
       params,
       headers:
-        /^\/(?:connections(?:\/[^/]+(?:\/(?:sync|resync))?)?|destinations(?:\/[^/]+)?)$/.test(
+        /^\/(?:connections(?:\/[^/]+(?:\/(?:sync|resync|sync-history))?)?|destinations(?:\/[^/]+)?)$/.test(
           path
         )
           ? { Accept: 'application/json;version=2' }
@@ -433,6 +441,25 @@ export class FivetranClient {
   }
   async listConnections() {
     return this.paginate('/connections', connection);
+  }
+  async listConnectionsPage(cursor?: string) {
+    return parse(
+      z.object({ items: z.array(connection), next_cursor: optionalText }),
+      (await this.request('get', '/connections', undefined, { cursor, limit: 100 })).data
+    );
+  }
+  async listSyncHistoryPage(id: string, startTime: string, endTime: string, cursor?: string) {
+    return parse(
+      z.object({ items: z.array(syncHistoryRow), next_cursor: optionalText }),
+      (
+        await this.request('get', `/connections/${identifier(id)}/sync-history`, undefined, {
+          start_time: startTime,
+          end_time: endTime,
+          cursor,
+          limit: 1000
+        })
+      ).data
+    );
   }
   async getConnection(id: string) {
     return this.resource('get', `/connections/${identifier(id)}`, connection, undefined, id);

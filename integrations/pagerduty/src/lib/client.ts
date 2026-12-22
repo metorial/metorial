@@ -41,18 +41,26 @@ export class PagerDutyClient {
 
   // ─── Generic helpers ────────────────────────────────────────
 
-  private async get<T>(path: string, params?: Record<string, any>): Promise<T> {
+  private async get<T>(
+    path: string,
+    params?: Record<string, any>,
+    headers?: Record<string, string>
+  ): Promise<T> {
     try {
-      let response = await this.axios.get(path, { params });
+      let response = await this.axios.get(path, { params, headers });
       return response.data as T;
     } catch (error) {
       throw pagerDutyApiError(error, `GET ${path}`);
     }
   }
 
-  private async post<T>(path: string, body?: Record<string, any>): Promise<T> {
+  private async post<T>(
+    path: string,
+    body?: Record<string, any>,
+    headers?: Record<string, string>
+  ): Promise<T> {
     try {
-      let response = await this.axios.post(path, body || {});
+      let response = await this.axios.post(path, body || {}, { headers });
       return response.data as T;
     } catch (error) {
       throw pagerDutyApiError(error, `POST ${path}`);
@@ -68,9 +76,9 @@ export class PagerDutyClient {
     }
   }
 
-  private async delete(path: string): Promise<void> {
+  private async delete(path: string, headers?: Record<string, string>): Promise<void> {
     try {
-      await this.axios.delete(path);
+      await this.axios.delete(path, { headers });
     } catch (error) {
       throw pagerDutyApiError(error, `DELETE ${path}`);
     }
@@ -886,7 +894,11 @@ export class PagerDutyClient {
 
   // ─── Webhook Subscriptions ──────────────────────────────────
 
-  async listWebhookSubscriptions(params?: { limit?: number; offset?: number }): Promise<{
+  async listWebhookSubscriptions(params?: {
+    limit?: number;
+    offset?: number;
+    serviceId?: string;
+  }): Promise<{
     webhook_subscriptions: PagerDutyWebhookSubscription[];
     more: boolean;
     total: number;
@@ -894,12 +906,18 @@ export class PagerDutyClient {
     let query: Record<string, any> = {};
     if (params?.limit) query.limit = params.limit;
     if (params?.offset) query.offset = params.offset;
+    if (params?.serviceId) {
+      query.filter_type = 'service';
+      query.filter_id = params.serviceId;
+    }
 
     let data = await this.get<{
       webhook_subscriptions: PagerDutyWebhookSubscription[];
       more: boolean;
       total: number;
-    }>('/webhook_subscriptions', query);
+    }>('/webhook_subscriptions', query, {
+      Accept: 'application/vnd.pagerduty+json;version=2'
+    });
     return data;
   }
 
@@ -931,13 +949,16 @@ export class PagerDutyClient {
 
     let data = await this.post<{ webhook_subscription: PagerDutyWebhookSubscription }>(
       '/webhook_subscriptions',
-      { webhook_subscription: subscription }
+      { webhook_subscription: subscription },
+      { Accept: 'application/vnd.pagerduty+json;version=2' }
     );
     return data.webhook_subscription;
   }
 
   async deleteWebhookSubscription(subscriptionId: string): Promise<void> {
-    await this.delete(`/webhook_subscriptions/${subscriptionId}`);
+    await this.delete(`/webhook_subscriptions/${encodeURIComponent(subscriptionId)}`, {
+      Accept: 'application/vnd.pagerduty+json;version=2'
+    });
   }
 
   // ─── Events API v2 ─────────────────────────────────────────

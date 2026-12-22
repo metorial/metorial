@@ -22,6 +22,8 @@ import {
   manageSale,
   manageVariants
 } from './tools';
+import { saleCreated, saleEvents } from './triggers/sale-events';
+
 export let provider = Slate.create({
   spec,
   tools: [
@@ -46,5 +48,6 @@ export let provider = Slate.create({
     getEarnings,
     getUser
   ],
-  triggers: []
+  triggerGroups: [saleEvents],
+  triggers: [saleCreated]
 });

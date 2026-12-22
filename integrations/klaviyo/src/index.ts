@@ -24,8 +24,11 @@ import {
   trackEvent,
   updateFlowStatus
 } from './tools';
+import { smsEvents, smsReceived } from './triggers';
 export let provider = Slate.create({
   spec,
+  triggerGroups: [smsEvents],
+  triggers: [smsReceived],
   tools: [
     getAccount,
     getProfiles,
@@ -50,7 +53,6 @@ export let provider = Slate.create({
     manageCoupons,
     requestProfileDeletion
   ],
-  triggers: [],
   health: {
     publicCheck: createPublicHealthCheck({
       probes: [

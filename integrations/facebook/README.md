@@ -56,6 +56,12 @@ Search for Pages or Places on Facebook. Returns matching results with basic deta
 
 Send a message from a Facebook Page to a user via Messenger. Can also list conversations and retrieve message history for a Page. Requires the \
 
+## Events
+
+Enable **New Page Post** on a Facebook connection with permission to list and read its Pages. No webhook setup is required. The trigger checks for newly published posts every 15 minutes. Its first check establishes a baseline; existing posts and edits do not trigger it. Each event includes the Page and post IDs, Page name, publication time, and, when available, the message and permalink.
+
+The event ID combines the Page and post IDs to deduplicate overlapping checks. See the [event specification](docs/SPEC.md#events) and Meta’s [published Page posts reference](https://developers.facebook.com/docs/graph-api/reference/page/published_posts/).
+
 ## License
 
 This integration is licensed under the [FSL-1.1](https://github.com/metorial/metorial-platform/blob/dev/LICENSE).

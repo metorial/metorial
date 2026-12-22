@@ -94,6 +94,29 @@ Create and manage out-of-office entries for users, specifying date ranges when t
 
 Register webhook subscriptions at the user, event type, team, or organization level. Webhooks can be configured with custom payload templates and secured with a secret key for signature verification.
 
+## Integration triggers
+
+Enable booking callbacks with an API key or OAuth with `PROFILE_READ`,
+`WEBHOOK_READ`, and `WEBHOOK_WRITE`, and an HTTPS API instance. No separate
+webhook setup is needed. The connection subscribes to personal bookings it
+organizes, not team or organization subscriptions.
+
+The `booking_events` group supports `booking_created`, `booking_rescheduled`,
+and `booking_cancelled` ([provider reference](https://cal.com/help/webhooks)).
+Example output:
+
+```json
+{"bookingUid":"new-booking-unique-id","bookingId":201,"seatUid":"00000000-0000-4000-8000-000000000001","organizerId":1,"title":"Consultation","occurredAt":"2026-07-04T10:00:00Z","startTime":"2026-07-05T10:00:00Z","endTime":"2026-07-05T10:30:00Z","previousBookingUid":"old-booking-id"}
+```
+
+The identity combines API instance, organizer, event type, and booking UID,
+plus `seatUid` when the signed payload identifies a specific seat. Separate
+seats on the same booking produce separate events. `seatUid` is `null` for
+booking-level deliveries and when a payload does not identify a specific seat.
+Rescheduling includes the previous UID when present. Deliveries more than
+24 hours old or more than five minutes in the future are not accepted.
+Past bookings are not replayed.
+
 ## Events
 
 Cal.com supports webhooks that send real-time HTTP POST notifications to a subscriber URL when specific events occur. Webhooks can be scoped to a user, a specific event type, a team, or an entire organization.

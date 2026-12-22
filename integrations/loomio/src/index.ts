@@ -12,6 +12,8 @@ import {
   manageMemberships,
   updateDiscussion
 } from './tools';
+import { discussionCreated, groupActivity, pollCreated } from './triggers/group-activity';
+
 export let provider = Slate.create({
   spec,
   tools: [
@@ -26,5 +28,6 @@ export let provider = Slate.create({
     manageMemberships,
     updateDiscussion
   ],
-  triggers: []
+  triggerGroups: [groupActivity],
+  triggers: [discussionCreated, pollCreated]
 });

@@ -1,6 +1,4 @@
-Now let me get the full list of webhook events and OAuth scopes:Now I have comprehensive information. Let me compile the specification.
-
-# Slates Specification for Adobe Sign
+# Adobe Sign Specification
 
 ## Overview
 
@@ -101,48 +99,4 @@ Retrieve agreement data and form field values programmatically. Export field dat
 
 ## Events
 
-Adobe Sign supports webhooks that deliver real-time HTTPS POST notifications with JSON payloads when events occur. Webhooks can be created via the API or the admin UI.
-
-**Webhook Scopes:** Webhooks can be scoped to Account, Group, User, or a specific Resource (individual agreement, web form, etc.). Only one scope per webhook.
-
-**Verification:** When registering a webhook, Adobe Sign sends a GET request to the webhook URL with an `X-AdobeSign-ClientId` header. The URL must respond with a 2XX status and echo back the client ID to confirm intent.
-
-**Notification Parameters:** Webhook payloads can be customized to include or exclude specific data sections (agreement info, document info, participant info, signed document) to reduce payload size.
-
-### Agreement Events
-
-Notifications related to the lifecycle of agreements. Includes events for:
-
-- Agreement created, sent, expired, canceled, rejected, deleted
-- Participant action completed (signed, approved, etc.)
-- Full workflow completed (all parties done)
-- Agreement delegated, participant replaced
-- Agreement modified and modification acknowledged
-- Email/WhatsApp/SMS bounced, email viewed, document viewed
-- Reminder sent and initiated
-- KBA, email OTP, and social identity authentication events
-- Agreement vaulted, offline sync, expiration updated, signer name changed
-- Use `AGREEMENT_ALL` to subscribe to all agreement events including future ones
-
-### Send in Bulk (MegaSign) Events
-
-Notifications related to bulk send operations. Includes events for:
-
-- Send in Bulk created, shared, recalled
-- Reminder sent and initiated
-- Use `MEGASIGN_ALL` to subscribe to all bulk send events
-
-### Web Form (Widget) Events
-
-Notifications related to web form lifecycle. Includes events for:
-
-- Web form created, enabled, disabled, modified, shared
-- Web form creation failed
-- Use `WIDGET_ALL` to subscribe to all web form events
-
-### Library Template Events (API Only)
-
-Notifications related to library document templates. Only available via API (not in the admin UI). Includes events for:
-
-- Library document created, modified, creation failed
-- Use `LIBRARY_DOCUMENT_ALL` to subscribe to all library template events
+`any_agreement_completed` and `any_agreement_rejected` (`account_agreements` group) come from a [webhook](https://developer.adobe.com/acrobat-sign/docs/overview/acrobat_sign_events) an account administrator adds in Acrobat Sign (manual setup). Acrobat Sign does not sign deliveries, so the URL carries a generated secret. Include agreement information in the webhook and leave signed documents out.

@@ -11,6 +11,10 @@ Invitation and registration requests do not confirm how many people were success
 API reference: [Eventee Public API](https://docs.eventee.com/).
 
 
+## Triggers
+
+Registration Created and Registration Status Changed check the registrations of the event identified by your API token every 15 minutes. See [trigger setup and limits](./docs/SPEC.md#triggers).
+
 ## License
 
 This integration is licensed under the [FSL-1.1](https://github.com/metorial/metorial-platform/blob/dev/LICENSE).

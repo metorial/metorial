@@ -1,4 +1,4 @@
-# Slates Specification for Segment
+# Segment Specification
 
 ## Overview
 
@@ -31,6 +31,37 @@ Choose between writeKey authentication, basic authentication and OAuth to authen
 3. **OAuth 2.0 (client credentials):** Uses a JWT-based client assertion flow. To use the access token in the HTTP API Source, use access_token in the header and write_key in the payload. You can reuse the access token until the expiry period specified on the OAuth application. OAuth apps are configured in workspace settings under Access Management > OAuth application.
 
 - **Base URL:** `https://api.segment.io/v1/` (US) or regional endpoints for EU.
+
+## Workspace Audit Trigger
+
+On a Business workspace, connect in the correct region using a Workspace Owner
+Public API token and enable **Workspace Audit Event Recorded** (`audit_event_recorded`).
+No forwarding destination is needed. The trigger emits all activity recorded by
+[Segment Audit Trail](https://www.twilio.com/docs/segment/segment-app/iam/audit-trail)
+through the [List Audit Events API](https://github.com/segmentio/public-api-sdk-python/blob/master/docs/AuditTrailApi.md#list_audit_events).
+
+Example output:
+
+```json
+{
+  "workspaceId": "workspace-123",
+  "auditEventId": "audit-456",
+  "eventType": "source.created",
+  "timestamp": "2026-12-21T18:00:00Z",
+  "actor": "user-789",
+  "resourceId": "source-123",
+  "resourceType": "SOURCE",
+  "resourceName": "Production Website"
+}
+```
+
+Retries share the same workspace and audit event ID. The first successful
+poll establishes a starting point and does not replay older activity. Polls
+run at least 15 minutes apart, wait five minutes for new entries to appear,
+and resume larger result sets by page. Delivery order is not guaranteed.
+Records published after their time window closes may be missed, and recovery
+cannot go past Segment's 90-day retention: an expired checkpoint resumes from
+the oldest retained activity.
 
 ## Features
 

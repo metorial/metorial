@@ -20,6 +20,7 @@ import {
   updateClient,
   updateUser
 } from './tools';
+import { events, eventTriggers } from './triggers/events-trigger-group';
 export let provider = Slate.create({
   spec,
   tools: [
@@ -42,5 +43,6 @@ export let provider = Slate.create({
     updateUser,
     deleteUser
   ],
-  triggers: []
+  triggerGroups: [events],
+  triggers: eventTriggers
 });

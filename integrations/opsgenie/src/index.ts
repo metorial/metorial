@@ -30,6 +30,8 @@ import {
   manageUser,
   updateAlert
 } from './tools';
+import { alertCreated, alertEvents } from './triggers/alert-events';
+
 export let provider = Slate.create({
   spec,
   tools: [
@@ -62,7 +64,8 @@ export let provider = Slate.create({
     listServices,
     getAccount
   ],
-  triggers: [],
+  triggerGroups: [alertEvents],
+  triggers: [alertCreated],
   health: {
     publicCheck: createPublicHealthCheck({
       probes: [

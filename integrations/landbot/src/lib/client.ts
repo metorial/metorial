@@ -148,9 +148,10 @@ export class PlatformClient {
 
   // --- Channels ---
 
-  async listChannels() {
+  async listChannels(params?: { offset?: number; limit?: number; active?: boolean }) {
     let response = await this.api.get('/channels/', {
-      headers: this.headers
+      headers: this.headers,
+      params
     });
     return response.data;
   }
@@ -160,6 +161,38 @@ export class PlatformClient {
       headers: this.headers
     });
     return response.data;
+  }
+
+  private messageHooksPath(channelId: number, hookId?: number) {
+    if (
+      !Number.isSafeInteger(channelId) ||
+      channelId < 1 ||
+      (hookId !== undefined && (!Number.isSafeInteger(hookId) || hookId < 1))
+    ) {
+      throw createApiServiceError('Invalid Landbot channel or message hook ID.');
+    }
+    return `/channels/${channelId}/message_hooks/${hookId === undefined ? '' : `${hookId}/`}`;
+  }
+
+  async listMessageHooks(channelId: number): Promise<unknown> {
+    let response = await this.api.get(this.messageHooksPath(channelId), {
+      headers: this.headers
+    });
+    return response.data;
+  }
+
+  async createMessageHook(
+    channelId: number,
+    hook: { url: string; token: string; name: string }
+  ): Promise<unknown> {
+    let response = await this.api.post(this.messageHooksPath(channelId), hook, {
+      headers: this.headers
+    });
+    return response.data;
+  }
+
+  async deleteMessageHook(channelId: number, hookId: number): Promise<void> {
+    await this.api.delete(this.messageHooksPath(channelId, hookId), { headers: this.headers });
   }
 
   // --- WhatsApp Templates ---

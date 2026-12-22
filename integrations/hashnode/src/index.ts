@@ -16,6 +16,7 @@ import {
   subscribeNewsletter,
   updatePost
 } from './tools';
+import { posts, postTriggers } from './triggers/posts';
 export let provider = Slate.create({
   spec,
   tools: [
@@ -34,7 +35,8 @@ export let provider = Slate.create({
     listStaticPages,
     subscribeNewsletter
   ],
-  triggers: []
+  triggerGroups: [posts],
+  triggers: postTriggers
 });
 
 export { z } from 'zod';

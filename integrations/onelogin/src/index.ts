@@ -21,6 +21,8 @@ import {
   updateUser,
   verifyMfaFactor
 } from './tools';
+import { userCreated, userDeleted, userLifecycleEvents } from './triggers/user-lifecycle';
+
 export let provider = Slate.create({
   spec,
   tools: [
@@ -44,7 +46,8 @@ export let provider = Slate.create({
     enrollMfaFactor.build(),
     verifyMfaFactor.build()
   ],
-  triggers: [],
+  triggerGroups: [userLifecycleEvents],
+  triggers: [userCreated, userDeleted],
   health: {
     publicCheck: createPublicHealthCheck({
       probes: [

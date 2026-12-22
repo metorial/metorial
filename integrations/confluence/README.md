@@ -80,6 +80,18 @@ Search Confluence content by plain text or advanced CQL. Use `query` for normal 
 
 Update an existing Confluence page's title, body, or status. Requires the current version number to prevent conflicts. If you don't know the current version, use **Get Page** first to retrieve it.
 
+## Triggers
+
+Enable the Published Page Changes callback on a Confluence Cloud connection.
+`page_published` observes version 1; `page_updated` observes later published versions.
+Each event carries the page and space IDs, title, version, and version timestamp
+(for example, `pageId: "12345"`, `spaceId: "42"`, `version: 3`).
+The event ID is `cloudId:pageId:version`, so rereading the same revision does
+not produce a new event. Checks run every 15 minutes using the
+[Confluence Cloud pages API](https://developer.atlassian.com/cloud/confluence/rest/v2/api-group-page/#api-pages-get).
+Only the latest visible version is observable, so intermediate revisions can be
+missed. Data Center connections are not supported by these triggers.
+
 ## License
 
 This integration is licensed under the [FSL-1.1](https://github.com/metorial/metorial-platform/blob/dev/LICENSE).

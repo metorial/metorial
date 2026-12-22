@@ -20,6 +20,7 @@ import {
   syncCustomerAttributes,
   unsubscribeCustomers
 } from './tools';
+import { feedbackEvents, feedbackReceived } from './triggers/feedback-events';
 
 export let provider = Slate.create({
   spec,
@@ -43,5 +44,6 @@ export let provider = Slate.create({
     syncCustomerAttributes,
     importFeedback
   ],
-  triggers: []
+  triggerGroups: [feedbackEvents],
+  triggers: [feedbackReceived]
 });

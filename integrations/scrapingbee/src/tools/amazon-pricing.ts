@@ -35,4 +35,5 @@ export let amazonPricing = SlateTool.create(spec, {
       output: { asin: ctx.input.asin, results },
       message: `Retrieved Amazon pricing for ASIN **${ctx.input.asin}**.`
     };
-  });
+  })
+  .build();

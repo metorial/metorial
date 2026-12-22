@@ -4,6 +4,10 @@ Create and publish electronic signature requests, manage signers and documents, 
 
 Connect with a current API key beginning with `skv2_` from the IgniSign Console. The application and environment are identified automatically. Existing stored connections retain their legacy application configuration as a fallback.
 
+## Events
+
+Enable **Signature Request Closed** on an app-environment API key that can [list signature requests](https://ignisign.io/docs/ignisign-api/get-signature-requests-by-app-id-and-app-env). It polls every 15 minutes and reports the request ID, terminal status, and close time. It does not import history and supports environments with up to 20 list pages.
+
 ## License
 
 This integration is licensed under the [FSL-1.1](https://github.com/metorial/metorial-platform/blob/dev/LICENSE).

@@ -30,6 +30,12 @@ List endpoints accept optional `page` and `perPage`. Proposal listing also accep
 
 This integration uses documented REST endpoints. No native webhook endpoint, identity/profile endpoint, file-download endpoint, or email-send endpoint is documented in the API reference. Proposal lifecycle information is available through listing and detail tools. Pricing-block and cover-edit endpoints are documented but are not exposed by this integration.
 
+## Events
+
+Checks every 15 minutes for newly signed and newly opened proposals. The first check only records a starting point. Each proposal is reported once per status, and at most 100 pages per status are read, so very large accounts may miss some.
+
+Reference: [Better Proposals API](https://betterproposals.io/resources/api/).
+
 ## Official source
 
 [Better Proposals API reference](https://betterproposals.io/resources/api/) — authentication, errors, proposals, templates, document types, companies, quotes, currencies, and settings. Reviewed 2026-10-15.

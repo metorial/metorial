@@ -1,6 +1,6 @@
 Now I have enough information to write the specification.
 
-# Slates Specification for Salesforce
+# Salesforce Specification
 
 ## Overview
 
@@ -98,7 +98,26 @@ The Tooling API simplifies how developers manage and optimize their applications
 
 ## Events
 
-Salesforce supports several event-driven mechanisms for real-time data streaming and integration.
+Enable `record_changed` (`record.changed`) in `record_changes`, select
+`Account`, `Contact`, `Lead`, or `Opportunity`, and connect via OAuth with API and
+object read access. The first check establishes a checkpoint. Subsequent
+checks run every 15 minutes using Salesforce [Get Updated](https://developer.salesforce.com/docs/platform/api-rest/guide/resources-getupdated.html)
+and [sObject Collections](https://developer.salesforce.com/docs/platform/api-rest/guide/resources-composite-sobjects-collections-retrieve.html).
+
+Example: `{"objectType":"Account","organizationId":"00D000000000001EAA","recordId":"001xx000003DGb1AAG","name":"Acme","systemModifiedAt":"2026-01-20T12:17:00.000Z"}`.
+
+The event ID combines organization, object type, record ID and
+`SystemModstamp`. Salesforce may coalesce multiple edits, and records
+deleted or inaccessible before snapshot retrieval are not reported.
+The checkpoint needs durable storage and must be less than 30 days old.
+Dense minutes are handled over multiple checks, reading at most 1,000
+candidate records per check. The next time window starts only after the
+current one has been fully read. If Salesforce itself refuses a one-minute
+window because it exceeds the provider’s 600,000-ID limit, the checkpoint
+is preserved and the check reports an error.
+
+Salesforce also supports the following native event mechanisms, which are not
+part of this callback integration.
 
 ### Change Data Capture (CDC)
 

@@ -12,12 +12,17 @@ export let createChangelog = SlateTool.create(spec, {
     z.object({
       title: z.string().describe('Changelog title'),
       content: z.string().describe('Changelog content in Markdown format'),
-      date: z.string().optional().describe('Changelog date (ISO 8601)'),
+      date: z.string().optional().describe('Changelog date (ISO 8601 date-time)'),
       published: z
         .boolean()
         .optional()
         .describe('Publish immediately (defaults to false/draft)'),
-      language: z.string().optional().describe('Language code')
+      language: z
+        .string()
+        .optional()
+        .describe(
+          'Store the text as the translation for this language code, leaving the default-language text empty. Omit to write in the default language. Requires the Pro plan and an enabled language.'
+        )
     })
   )
   .output(
@@ -30,14 +35,17 @@ export let createChangelog = SlateTool.create(spec, {
   )
   .handleInvocation(async ctx => {
     let client = new Client({ token: ctx.auth.token });
-    let result = await client.createChangelog(ctx.input);
+    let result = await client.createChangelog({
+      ...ctx.input,
+      published: ctx.input.published ?? false
+    });
 
     return {
       output: {
         changelogId: result.id,
         title: result.title,
-        published: result.published ?? false,
-        createdAt: result.createdAt
+        published: result.published,
+        createdAt: result.created_at
       },
       message: `Created changelog **${result.title}** (${result.published ? 'published' : 'draft'}).`
     };

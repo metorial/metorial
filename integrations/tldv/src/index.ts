@@ -10,6 +10,8 @@ import {
   importMeeting,
   listMeetings
 } from './tools';
+import { meetingEvents, meetingTriggers } from './triggers/meeting-events';
+
 export let provider = Slate.create({
   spec,
   tools: [
@@ -22,5 +24,6 @@ export let provider = Slate.create({
     importMeeting,
     getFileUrl
   ],
-  triggers: []
+  triggerGroups: [meetingEvents],
+  triggers: meetingTriggers
 });

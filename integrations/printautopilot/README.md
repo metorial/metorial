@@ -15,7 +15,14 @@ Record successful results only after printing completes. The documented job-list
 
 If a queued document has invalid PDF content, `list_print_jobs` retains its ID and metadata with a `pdfError` and continues retrieving valid PDFs. Use that ID to record the failed printing result.
 
-API reference: [PrintAutopilot's Postman documentation](https://documenter.getpostman.com/view/1334461/TW6wJonb).
+**Document Observed in Print Queue** uses the connection token to check for
+waiting documents every 15 minutes. The API shows at most five waiting
+documents per queue and hides all waiting documents when credits run out.
+Previously seen waiting documents are remembered across empty responses.
+A document printed between checks may not be seen, and the trigger does not
+report print success or failure.
+
+API reference: [PrintAutopilot API documentation](https://printautopilot.com/docs/api).
 
 ## License
 

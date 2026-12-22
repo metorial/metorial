@@ -178,6 +178,29 @@ export class Client {
 
   // ─── Inbox ───────────────────────────────────────────────────
 
+  async listInboxEventsPage(params: {
+    per_page: number;
+    next_page_cursor?: string;
+  }): Promise<unknown> {
+    let response = await this.axios.get<ArrayBuffer>('/v2/inbox/messages', {
+      headers: this.getHeaders(),
+      params,
+      // The SDK records metadata before we decode the private inbox body.
+      responseType: 'arraybuffer',
+      maxRedirects: 0,
+      validateStatus: () => true
+    });
+    if (response.status < 200 || response.status >= 300)
+      throw createApiServiceError('Unable to read Woodpecker inbox messages.', {
+        upstreamStatus: response.status
+      });
+    try {
+      return JSON.parse(new TextDecoder('utf-8', { fatal: true }).decode(response.data));
+    } catch {
+      throw createApiServiceError('Woodpecker returned invalid inbox JSON.');
+    }
+  }
+
   async listInboxMessages(params?: Record<string, any>): Promise<any> {
     let { page = 1, ...query } = params ?? {};
     if (!Number.isInteger(page) || page < 1) {

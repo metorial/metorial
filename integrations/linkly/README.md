@@ -9,3 +9,7 @@ See the [API reference](https://linklyhq.com/url-shortener-api-reference), [link
 ## License
 
 This integration is licensed under the [FSL-1.1](https://github.com/metorial/metorial-platform/blob/dev/LICENSE).
+
+## Events
+
+Triggers for link clicked and link created across the workspace. The webhook is added and removed automatically; Linkly webhooks need a paid plan and an Admin or Owner key. Linkly does not sign or retry deliveries, so the receive URL carries a secret token and failed deliveries are lost.

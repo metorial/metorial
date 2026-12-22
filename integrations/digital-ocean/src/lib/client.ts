@@ -29,6 +29,13 @@ export class Client {
     return response.data.account;
   }
 
+  async listAlertInstances(page: number) {
+    let response = await this.axios.get<unknown>('/insights/alert-instances', {
+      params: { page, per_page: 200 }
+    });
+    return response.data;
+  }
+
   // ─── Droplets ───────────────────────────────────────────────────
 
   async listDroplets(params?: {

@@ -535,12 +535,12 @@ export class Client {
       p.nextHref
     );
   }
-  getMyTracks(p: Paging = {}) {
+  getMyTracks(p: Paging & { sort?: 'asc' | 'desc' } = {}) {
     this.userAccess();
     return this.page(
       '/me/tracks',
       trackSchema,
-      { limit: limit(p.limit), linked_partitioning: true },
+      { limit: limit(p.limit), linked_partitioning: true, sort: p.sort },
       p.nextHref
     );
   }

@@ -5,6 +5,8 @@ import { provider } from './index';
 import legacy from './legacy-schemas.json';
 import { spec } from './spec';
 
+const registeredTools = provider.actions.filter(action => action.type === 'tool');
+
 describeMcpCompatibleToolSchemas('Salesflare input schemas', provider.actions);
 const record = (value: unknown) => z.record(z.string(), z.unknown()).parse(value);
 const canonical = (value: unknown): unknown =>
@@ -77,9 +79,9 @@ it.each(
   );
 });
 it('retains all raw keys, short production IDs and stored API-key auth', () => {
-  expect(provider.actions).toHaveLength(36);
-  expect(new Set(provider.actions.map(action => action.key)).size).toBe(36);
-  for (const action of provider.actions)
+  expect(registeredTools).toHaveLength(36);
+  expect(new Set(registeredTools.map(action => action.key)).size).toBe(36);
+  for (const action of registeredTools)
     expect(`salesflare-${action.key}`.length).toBeLessThan(60);
   expect(spec.authSchema.parse({ token: 'schema-only-key' })).toEqual({
     token: 'schema-only-key'

@@ -22,6 +22,7 @@ import {
   manageSalesOrder,
   manageSalesOrderLine
 } from './tools';
+import { accountEvents, accountTriggers } from './triggers';
 export let provider = Slate.create({
   spec,
   tools: [
@@ -46,5 +47,6 @@ export let provider = Slate.create({
     getValues,
     lookupExternalId
   ],
-  triggers: []
+  triggerGroups: [accountEvents],
+  triggers: accountTriggers
 });

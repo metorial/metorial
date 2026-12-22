@@ -43,3 +43,7 @@ No account/self endpoint or webhook API was found for these products. Hotel avai
 - [Cancel requests](https://developer-tripadvisor.com/connectivity-solutions/review-express-api/documentation/cancel/)
 - [Property mappings and opt-in](https://developer-tripadvisor.com/connectivity-solutions/review-express-api/documentation/check-opt-in-status/)
 - [Provider errors](https://developer-tripadvisor.com/connectivity-solutions/review-express-api/documentation/errors/)
+
+## Events
+
+New Review (`review_published`) polls every 15 minutes. When enabling the trigger, select up to 20 location IDs to watch (find them with `search_locations`). The Content API returns only the 5 most recent reviews in the configured language, so more than 5 new reviews between checks are not all reported. Each location uses one API call per check, which counts toward your Content API quota.

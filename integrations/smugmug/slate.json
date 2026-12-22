@@ -1,6 +1,7 @@
 {
   "name": "@metorial/smugmug",
   "description": "Manage SmugMug albums, images, folders, and page nodes. Upload media from direct URLs, update image details, move or collect images, search content, browse paginated results, export image metadata as JSON, update your biography, list watermarks, and retrieve sharing links.",
+  "timeout": 150,
   "categories": ["apis-and-http-requests", "document-processing", "e-commerce-and-retail"],
   "skills": [
     "upload photos and videos from direct URLs",

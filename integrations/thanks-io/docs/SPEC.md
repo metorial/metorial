@@ -24,4 +24,10 @@ Saved creatives cannot be combined with design, message, handwriting, background
 - [Bearer tokens](https://docs.thanks.io/authentication/bearer-token)
 - [Cost estimates](https://help.thanks.io/api/estimating-order-cost/)
 
-Provider webhook management is subscription-gated and is not exposed by this integration. No webhook triggers are registered. Creatives are designed in the provider dashboard. The integration does not currently expose message-template editing, magnacard sending, order replay, or gift card invalidation.
+Provider webhook management is subscription-gated and is not exposed as a tool. Creatives are designed in the provider dashboard. The integration does not currently expose message-template editing, magnacard sending, order replay, or gift card invalidation.
+
+## Events
+
+`order_status_updated`, `mail_piece_delivered` and `qr_code_scanned` report order progress, delivery and QR code scans. Signed webhooks are created and removed automatically.
+
+Thanks.io allows webhooks on paid plans only.

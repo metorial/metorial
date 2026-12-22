@@ -47,6 +47,23 @@ an ID from `list_projects`. Creation in the inbox by omitting this ID is not
 verified. Empty create responses produce a clear error advising discovery before
 retrying; empty update responses are followed by a read of the updated resource.
 
+## Events
+
+Enable `task_activity` with an OAuth connection granting `tasks:read` and
+select one project ID from `list_projects`. `task_completed` emits
+`task.completed` when a completion is read. Example output:
+`{"taskId":"69a850f8b9061f374d54a046","projectId":"69a850f41c20d2030e148fdf","title":"update","completedAt":"2026-03-04T23:58:20.000Z"}`.
+The project ID, task ID, and completion timestamp form the event ID.
+
+The [Open API](https://developer.ticktick.com/docs/openapi.md) documents no
+webhook lifecycle. The poller checks the completed-task endpoint every 15
+minutes, without backfilling history on activation. It reads through one minute
+before the current time. A full 200-result response causes the time slice to
+split; at most eight requests are made per poll and a full one-millisecond
+slice fails without advancing. Completion records removed or reopened before
+being read, and records not yet visible after the one-minute lag, can be missed.
+No creation, update, deletion, or reopening events are inferred.
+
 ## Verification limits
 
 Local builds and static checks do not establish live-provider acceptance.

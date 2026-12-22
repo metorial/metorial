@@ -1,6 +1,13 @@
 import { encodeFormBody } from './client';
 import { createTwilioAxios } from './http';
-import { pathId } from './validation';
+import { pathId, sid } from './validation';
+
+export type TaskEventFilters = {
+  StartDate: string;
+  EndDate: string;
+  EventType: 'task.created' | 'task.completed';
+  PageSize: number;
+};
 
 export class TaskRouterClient {
   private axios: ReturnType<typeof createTwilioAxios>;
@@ -205,6 +212,24 @@ export class TaskRouterClient {
     params?: Record<string, string | undefined>
   ): Promise<any> {
     let response = await this.axios.get(`/${pathId(workspaceSid)}/Tasks`, { params });
+    return response.data;
+  }
+
+  async listTaskEvents(
+    workspaceSid: string,
+    filters: TaskEventFilters,
+    pageToken?: string
+  ): Promise<unknown> {
+    sid(workspaceSid, 'WS', 'Workspace SID');
+    const response = await this.axios.get(`/${pathId(workspaceSid)}/Events`, {
+      params: {
+        StartDate: filters.StartDate,
+        EndDate: filters.EndDate,
+        EventType: filters.EventType,
+        PageSize: filters.PageSize,
+        PageToken: pageToken
+      }
+    });
     return response.data;
   }
 

@@ -21,7 +21,7 @@ Personal tokens are supported for testing the token owner's account. Canvas requ
 - Files: list course files and download a file by ID, preserving its complete metadata and actual URL. Downloads always use the authenticated same-instance `/files/:file_id/download` endpoint with the real ID from the metadata response. OAuth requires both the metadata and canonical download endpoint scopes. The original provider URL is preserved in metadata; no expiring URL or file-content transformation is needed.
 - Analytics: read course activity, assignment statistics, and paginated student summaries, subject to Canvas permissions.
 
-All existing tool keys and schemas are retained. Optional fields expose original provider responses. Lists follow the provider's opaque next-page Link URLs and reject invalid responses, repeated links, and links outside the authenticated API origin. Mutations report validation and upstream failures as structured service errors. No Live Events or triggers are registered.
+All existing tool keys and schemas are retained. Optional fields expose original provider responses. Lists follow the provider's opaque next-page Link URLs and reject invalid responses, repeated links, and links outside the authenticated API origin. Mutations report validation and upstream failures as structured service errors.
 
 ## Official API references
 
@@ -40,3 +40,7 @@ All existing tool keys and schemas are retained. Optional fields expose original
 - [Classic quizzes](https://canvas.instructure.com/doc/api/quizzes.html)
 - [Files](https://canvas.instructure.com/doc/api/files.html)
 - [Analytics](https://canvas.instructure.com/doc/api/analytics.html)
+
+## Triggers
+
+Triggers for assignment, course, enrollment, grade, submission and quiz activity use Canvas Data Services Live Events. A Canvas administrator creates the HTTPS subscription manually with Sign Payload on and the Canvas format; enter the root account UUID, Canvas hostname and administrator user ID during setup. Canvas does not guarantee ordering or delivery of every event.

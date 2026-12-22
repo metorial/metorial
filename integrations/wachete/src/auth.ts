@@ -44,6 +44,7 @@ let login = async (input: { userId: string; apiKey: string }) => {
 
   return {
     token: response.token,
+    userId: input.userId.trim().toLowerCase(),
     expiresAt: getOAuthExpiresAtFromExpiresIn(response.expiresInSec, {
       expiresInType: 'number',
       message: 'Wachete returned an invalid access token lifetime.'
@@ -55,6 +56,7 @@ export let auth = SlateAuth.create()
   .output(
     z.object({
       token: z.string(),
+      userId: z.string().optional(),
       expiresAt: z.string().optional()
     })
   )

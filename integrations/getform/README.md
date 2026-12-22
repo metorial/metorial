@@ -6,6 +6,12 @@ Retrieved submissions expose the provider's identifier as `id`. The legacy numer
 
 Official API references: [submit form](https://forminit.com/docs/submit-form-api/), [list submissions](https://forminit.com/docs/list-submissions-api/), and [form blocks](https://forminit.com/docs/form-blocks/).
 
+Use Form Submitted with the default Forminit connection to receive new
+submissions from a configured **Send webhook** workflow step. Enter the step's
+signing secret in the connection and the webhook setup, then test and publish
+the step. See [Forminit webhooks](https://forminit.com/docs/webhooks/) and
+[output and setup details](docs/SPEC.md#form-submission-events).
+
 ## License
 
 This integration is licensed under the [FSL-1.1](https://github.com/metorial/metorial-platform/blob/dev/LICENSE).

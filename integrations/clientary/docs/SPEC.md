@@ -42,3 +42,10 @@ Use action `0` to send generated invoices, `1` to leave them as drafts, or `2` t
 - [Payment profiles](https://www.clientary.com/api/payment_profiles)
 - [Recurring schedules](https://www.clientary.com/api/recurring_schedules)
 - [Staff](https://www.clientary.com/api/staff)
+
+## Events
+
+- `lead_created` (open leads) and `invoice_created`, checked every 15 minutes.
+- The first check only records a starting point. New records are recognized by their increasing ID.
+- Output: `recordId` and the full `record`.
+- Reference: [leads](https://www.clientary.com/api/leads) and [invoices](https://www.clientary.com/api/invoices).

@@ -20,8 +20,11 @@ import {
   scaleFormation,
   updateApp
 } from './tools';
+import { appEvents, buildChanged, releaseChanged } from './triggers';
 export let provider = Slate.create({
   spec,
+  triggerGroups: [appEvents],
+  triggers: [buildChanged, releaseChanged],
   tools: [
     listApps,
     getApp,
@@ -42,7 +45,6 @@ export let provider = Slate.create({
     createLogSession,
     getAccount
   ],
-  triggers: [],
   health: {
     publicCheck: createPublicHealthCheck({
       probes: [

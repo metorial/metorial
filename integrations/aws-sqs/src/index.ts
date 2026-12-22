@@ -15,6 +15,8 @@ import {
   sendMessage,
   sendMessageBatch
 } from './tools';
+import { redriveTaskEvents, redriveTaskFinished } from './triggers/redrive-task-events';
+
 export let provider = Slate.create({
   spec,
   tools: [
@@ -32,7 +34,8 @@ export let provider = Slate.create({
     changeMessageVisibility,
     manageMessageMoveTask
   ],
-  triggers: [],
+  triggerGroups: [redriveTaskEvents],
+  triggers: [redriveTaskFinished],
   health: {
     publicCheck: createPublicHealthCheck({
       probes: [

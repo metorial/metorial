@@ -12,6 +12,15 @@ The integration exposes `list_events`, `get_event`, `list_orders`, `get_order`, 
 
 See the [Humanitix API documentation](https://api.humanitix.com/v1/documentation/) and [API key guide](https://help.humanitix.com/en/articles/8888275-public-api-documentation).
 
+## Events
+
+Accounts with the Humanitix Insiders webhooks feature can receive order,
+ticket, and event changes. Configure the receiving URL in **Account >
+Advanced > Webhooks**, save the signing secret and your private pairing token,
+and use **Send test event**. Confirm that the delivery log shows exactly
+**204 No Content** before enabling deliveries. See the [webhook guide](https://humanitix.stoplight.io/docs/humanitix-public-api/webhooks)
+and [event reference](https://api.humanitix.com/v1/alpha/documentation/json).
+
 ## License
 
 This integration is licensed under the [FSL-1.1](https://github.com/metorial/metorial-platform/blob/dev/LICENSE).

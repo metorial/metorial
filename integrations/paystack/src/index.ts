@@ -43,6 +43,7 @@ import {
   verifyTransaction,
   verifyTransfer
 } from './tools';
+import { paymentSucceeded, payments } from './triggers/payments';
 export let provider = Slate.create({
   spec,
   tools: [
@@ -88,7 +89,8 @@ export let provider = Slate.create({
     deleteTransferRecipient,
     archivePaymentRequest
   ],
-  triggers: [],
+  triggerGroups: [payments],
+  triggers: [paymentSucceeded],
   health: {
     publicCheck: createPublicHealthCheck({
       probes: [

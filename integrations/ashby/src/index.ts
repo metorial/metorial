@@ -18,6 +18,7 @@ import {
   updateCandidateTool,
   updateJob
 } from './tools';
+import { applicationCreated, applicationEvents } from './triggers/application-events';
 export let provider = Slate.create({
   spec,
   tools: [
@@ -38,7 +39,8 @@ export let provider = Slate.create({
     downloadFile,
     getFileUrl
   ],
-  triggers: [],
+  triggerGroups: [applicationEvents],
+  triggers: [applicationCreated],
   health: {
     publicCheck: createPublicHealthCheck({
       probes: [

@@ -569,6 +569,22 @@ export class WhopClient {
     return response.data;
   }
 
+  async createWebhook(data: { url: string; resource_id: string; events: string[] }) {
+    let response = await this.axios.post('/webhooks', data);
+    return response.data;
+  }
+
+  async listWebhooks(params: { accountId: string; after?: string }) {
+    let response = await this.axios.get('/webhooks', {
+      params: { account_id: params.accountId, after: params.after, first: 50 }
+    });
+    return response.data;
+  }
+
+  async deleteWebhook(webhookId: string) {
+    await this.axios.delete(`/webhooks/${encodeURIComponent(webhookId)}`);
+  }
+
   async getCurrentUser() {
     let response = await this.axios.get('https://api.whop.com/oauth/userinfo', {
       allowAbsoluteUrls: true
@@ -592,22 +608,6 @@ export class WhopClient {
         'product_ids[]': params.productIds
       }
     });
-    return response.data;
-  }
-
-  // ── Webhooks ──────────────────────────────────────────────
-
-  async createWebhook(data: { url: string; events?: string[]; enabled?: boolean }) {
-    let response = await this.axios.post('/webhooks', {
-      url: data.url,
-      events: data.events,
-      enabled: data.enabled
-    });
-    return response.data;
-  }
-
-  async deleteWebhook(webhookId: string) {
-    let response = await this.axios.delete(`/webhooks/${webhookId}`);
     return response.data;
   }
 }

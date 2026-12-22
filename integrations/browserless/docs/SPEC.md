@@ -97,16 +97,8 @@ Browserless comes with a built-in mechanism to proxy to residential IPs. These I
 
 ## Events
 
-Browserless supports webhooks only for self-hosted Enterprise Docker deployments. These are configured via environment variables and are not available through the cloud API.
+Enable **Crawl Finished** with a Browserless Cloud token that can list crawls in the connected region. The trigger checks for terminal crawl status (`completed`, `failed`, `cancelled`) using the [Crawl API](https://docs.browserless.io/rest-apis/crawl#listing-all-crawls). Per-crawl webhooks are set only at submission and do not provide a signed account-wide subscription.
 
-For each URL, when the associated event happens, Browserless will do a GET call on the provided URL. It doesn't listen to responses or failures.
+Example output: `{"crawlId":"crawl_123","status":"failed","totalPages":3,"completedPages":0,"createdAt":"2026-12-21T18:00:00Z","completedAt":"2026-12-21T18:05:00Z"}`. The event type is `crawl.finished`; its stable event ID is the crawl ID. The output omits URLs, page content, and provider error text.
 
-The following webhook categories are available (Enterprise Docker only):
-
-- **Queue Alert:** Triggered when queuing begins to happen. Configured via `QUEUE_ALERT_URL`.
-- **Reject Alert:** Triggered when request rejections occur. Configured via `REJECT_ALERT_URL`.
-- **Timeout Alert:** Triggered when sessions time out. Configured via `TIMEOUT_ALERT_URL`.
-- **Error Alert:** Triggered when the limiter encounters errors during job execution. The error message is passed as a parameter to the webhook URL. Configured via `ERROR_ALERT_URL`.
-- **Failed Health:** Triggered when the health of the instance is critical (over 99% on CPU and memory). You can use this event to potentially restart or replace the instance. Configured via `FAILED_HEALTH_URL`.
-
-For the cloud-hosted service, Browserless does not provide webhook or event subscription capabilities.
+Checks run every 15 minutes; the first check starts tracking without replaying older completions. A token or region change starts a new baseline. Large crawl histories may need several checks to finish one scan. Crawl history expires after 1–90 days depending on plan. Crawls that expire before being read, or finish but are not yet visible when their time window is read, can be missed. This reports one terminal state per crawl, not page-level activity.

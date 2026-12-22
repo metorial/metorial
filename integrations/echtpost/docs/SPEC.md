@@ -31,4 +31,14 @@ Cancellation is queued asynchronously. A successful cancellation request confirm
 
 Existing tool keys and field types remain available. Contact, group, template, and card results include the complete provider response for metadata and relationship IDs. Documented null company names and template preview links are omitted from legacy string fields and remain null in the complete response. Malformed objects, lists, required identifiers, and incompatible field values produce errors instead of fabricated successful results.
 
-Preview links remain links. No tool downloads or generates image or print files. Custom-content cards, text-fit checks, motive browsing/uploads, OAuth setup, and webhook triggers are outside this integration's current scope. EchtPost advertises account-configured `card.sent` webhooks; this package does not register or receive them.
+Preview links remain links. No tool downloads or generates image or print files. Custom-content cards, text-fit checks, motive browsing/uploads, and OAuth setup are outside this integration's current scope.
+
+## Events
+
+Enable **Postcard Sent** (`card_events` / `card_sent`) with a live API key. The subscription is created automatically for the connected live account. EchtPost allows 10 subscriptions per account. Sandbox credentials cannot register subscriptions, and sandbox cards never generate `card.sent` events.
+
+EchtPost marks a card as sent once on its print day; this is not confirmation of recipient delivery. The card ID is also the event ID, and repeat attempts for the same card are deduplicated. The event includes card type, account ID, event creation time (`sentAt`), and related print IDs, statuses, and available contact references; it omits postcard text and street addresses. For example: `{"cardId":"18a5ddf8-1f53-45b1-8a1b-5930767c022b","accountId":2,"type":"CardSingle","status":"sent","sentAt":"2026-11-24T10:33:21Z","prints":[{"id":"0a48de0a-36cb-437b-bb6b-84e9057e1260","status":"sent"}]}`.
+
+The [OpenAPI webhook reference](https://api.echtpost.de/v2/openapi.json) documents eight delivery attempts over roughly 80 minutes and deactivation after 20 consecutive finished failures. If EchtPost deactivates the subscription, it must be re-enabled in EchtPost; it does not replay events missed while inactive. Only events signed within the last two hours are accepted, allowing five minutes of clock skew into the future.
+
+EchtPost returns the signing secret only when it creates a subscription. If setup receives an invalid creation response or an uncertain result such as a timeout, it looks up the hook in the live account’s subscription list and removes it only when the exact callback URL and unique setup description identify a single match. EchtPost does not document how quickly a newly created hook appears in this list. If setup fails and a hook may have appeared after that check, review the account’s webhook subscriptions before retrying.

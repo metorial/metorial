@@ -17,6 +17,7 @@ import {
   updateFile,
   uploadFile
 } from './tools';
+import { fileEvents, fileTriggers } from './triggers/files';
 export let provider = Slate.create({
   spec,
   tools: [
@@ -36,5 +37,6 @@ export let provider = Slate.create({
     manageFolders,
     manageFileVersions
   ],
-  triggers: []
+  triggerGroups: [fileEvents],
+  triggers: fileTriggers
 });

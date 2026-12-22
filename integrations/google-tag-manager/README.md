@@ -48,6 +48,18 @@ Create, list, get, publish, or delete container versions. Versions are snapshots
 
 Create, list, update, delete, or sync GTM workspaces. Workspaces allow concurrent modifications to a container's configuration. Use "list" to see all workspaces, "sync" to pull the latest container version into a workspace, or "status" to check for pending changes.
 
+## Events
+
+Enable **Live Version Changed** and select an already-published container using
+the account and container IDs from **List Accounts & Containers**. The OAuth
+connection needs read access to that container, using `tagmanager.readonly` or
+`tagmanager.edit.containers`.
+
+The watch checks the [current live version](https://developers.google.com/tag-platform/tag-manager/api/reference/rest/v2/accounts.containers.versions/live)
+every 15 minutes. Events include the previous and current version IDs. Retries
+reuse the same event ID, and multiple publishes between checks can be missed.
+See the [event specification](docs/SPEC.md#events) for an example.
+
 ## License
 
 This integration is licensed under the [FSL-1.1](https://github.com/metorial/metorial-platform/blob/dev/LICENSE).

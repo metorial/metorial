@@ -6,6 +6,8 @@ Use `get_current_user` to confirm identity, `list_forms` and `get_form` to inspe
 
 API keys require a paid DailyBot plan and inherit their owner's permissions. See the [API reference](https://www.dailybot.com/developers/api/) and [integration specification](docs/SPEC.md) for coverage and limitations.
 
+Enable callbacks on a connection whose key can manage organization webhooks. DailyBot delivers permitted check-in and form responses, kudos, user activation, and team membership changes. Plan beta task, board, project, and goal events also require Plan access. Events include a stable deduplication ID, provider event name, timestamp, and event data. See the [event reference](https://www.dailybot.com/developers/webhooks) and [output example and delivery limits](docs/SPEC.md#events).
+
 ## License
 
 This integration is licensed under the [FSL-1.1](https://github.com/metorial/metorial-platform/blob/dev/LICENSE).

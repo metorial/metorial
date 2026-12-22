@@ -1,4 +1,4 @@
-# Slates Specification for Fly.io
+# Fly.io Integration Specification
 
 ## Overview
 
@@ -84,4 +84,8 @@ The endpoint is `https://api.fly.io/graphql` and provides additional capabilitie
 
 ## Events
 
-The provider does not support webhooks or event subscriptions for general users. Receiving machine/application events through webhooks has been requested a few times on the community forum; it's on Fly.io's feature radar. Before they allocate resources towards it, they're trying to gather more information on how it's actually useful for users. Machine event webhooks are only available as part of the Extensions API for registered Fly.io extension providers, not for general API consumers.
+Enable **Fly Machine Started** (`start` with `started` status) or **Fly Machine Exited** (`exit`) for an app and Machine ID. The connection must use `https://api.machines.dev` and a Fly.io token with access to the selected Machine.
+
+Example: `{"appName":"example-app","machineId":"3d8d344b17d089","eventId":"01ARZ3NDEKTSV4RRFFQ69G5FAV","status":"started","source":"flyd","timestamp":1698719726615}`
+
+The event ID includes the app, Machine, and provider event ULID. The first check skips existing history. Subsequent 15-minute checks read up to [50 Machine events](https://docs.fly.io/api/machines/machines/list-events). This endpoint has no continuation token: bursts, Machine deletion, or outages can prevent delivery of older records. A process exit is not necessarily a failure.

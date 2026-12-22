@@ -13,6 +13,13 @@ import {
   updateEntityTool,
   uploadFileTool
 } from './tools';
+import {
+  entityCreated,
+  entityDeleted,
+  entityHistory,
+  entityUpdated
+} from './triggers/entity-history';
+
 export let provider = Slate.create({
   spec,
   tools: [
@@ -28,5 +35,6 @@ export let provider = Slate.create({
     uploadFileTool,
     batchCreateOrUpdateTool
   ],
-  triggers: []
+  triggerGroups: [entityHistory],
+  triggers: [entityCreated, entityUpdated, entityDeleted]
 });

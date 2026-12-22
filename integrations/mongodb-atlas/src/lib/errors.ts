@@ -1,10 +1,5 @@
 import { badRequestError, ServiceError } from '@lowerdeck/error';
-
-type ErrorResponse = {
-  status?: number;
-  statusText?: string;
-  data?: unknown;
-};
+import { getApiErrorResponseWithBody } from 'slates';
 
 let isRecord = (value: unknown): value is Record<string, unknown> =>
   typeof value === 'object' && value !== null;
@@ -35,7 +30,7 @@ let collectAtlasMessage = (value: unknown, messages: string[]) => {
 };
 
 let extractAtlasMessage = (error: unknown) => {
-  let response = isRecord(error) ? (error.response as ErrorResponse | undefined) : undefined;
+  let response = getApiErrorResponseWithBody(error);
   let data = response?.data;
   let messages: string[] = [];
 
@@ -60,7 +55,7 @@ export let atlasApiError = (error: unknown, operation = 'request') => {
     return error;
   }
 
-  let response = isRecord(error) ? (error.response as ErrorResponse | undefined) : undefined;
+  let response = getApiErrorResponseWithBody(error);
   let status = response?.status;
   let statusLabel =
     status !== undefined

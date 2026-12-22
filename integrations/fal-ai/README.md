@@ -4,7 +4,9 @@ Discover model endpoints and their OpenAPI input/output schemas, inspect current
 
 Use an API-scoped key for ordinary inference and model discovery. `get_account` identifies the account and reads its credit balance with an ADMIN-scoped key; it is optional and is not required to connect or run models.
 
-Model parameters vary by endpoint. Call `search_models` with `endpointId` and `includeSchema: true` before selecting model-specific options. Slow generation is best submitted with `submit_queue_request`. A caller-supplied `webhookUrl` sends results to your own server; this package exposes no event triggers.
+Model parameters vary by endpoint. Call `search_models` with `endpointId` and `includeSchema: true` before selecting model-specific options. Slow generation is best submitted with `submit_queue_request`. A caller-supplied `webhookUrl` sends results to your own server.
+
+Enable `request_succeeded` or `request_failed` to watch account request history for a selected model or owned Serverless endpoint. See the [trigger setup and delivery limits](./docs/SPEC.md#triggers).
 
 See [the tool reference](./docs/SPEC.md) and [fal.ai's official documentation](https://fal.ai/docs/documentation/model-apis/inference/queue).
 

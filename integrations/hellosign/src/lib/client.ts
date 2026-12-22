@@ -313,16 +313,21 @@ export class Client {
   async listSignatureRequests(
     params?: ListParams
   ): Promise<{ signatureRequests: any[]; listInfo: ListInfo }> {
+    let data = await this.fetchSignatureRequestPage(params);
+    return {
+      signatureRequests: data.signature_requests || [],
+      listInfo: this.mapListInfo(data.list_info)
+    };
+  }
+
+  async fetchSignatureRequestPage(params?: ListParams) {
     let query: Record<string, any> = {};
     if (params?.page) query.page = params.page;
     if (params?.pageSize) query.page_size = params.pageSize;
     if (params?.query) query.query = params.query;
 
     let response = await this.axios.get('/signature_request/list', { params: query });
-    return {
-      signatureRequests: response.data.signature_requests || [],
-      listInfo: this.mapListInfo(response.data.list_info)
-    };
+    return response.data;
   }
 
   async cancelSignatureRequest(signatureRequestId: string): Promise<void> {

@@ -15,6 +15,8 @@ Use API Credentials with a management bearer token and monitoring access key, or
 
 Historical results include the original provider response. Array-valued history rows are available under each entry's `values` field. Worker telemetry must match the required output fields; missing or incompatible metrics return a response-validation error instead of fabricated readings.
 
+Enable **Worker Status Changed** with a monitoring access key. The integration checks the [Minerstat Monitoring API](https://medium.com/minerstat/minerstat-api-coins-monitoring-management-7a7bad7fecb2) every 15 minutes. A change includes the worker name, previous and current status, and observation time; retries reuse the same event ID. The first check establishes the baseline. See [the integration reference](docs/SPEC.md#triggers) for the polling limits.
+
 ## License
 
 This integration is licensed under the [FSL-1.1](https://github.com/metorial/metorial-platform/blob/dev/LICENSE).

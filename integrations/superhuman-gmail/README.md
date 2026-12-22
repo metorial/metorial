@@ -28,6 +28,10 @@ Explicit body replacement retains existing files and inline content IDs, but can
 
 Sending mail can notify real recipients and cannot be undone. A timeout or response-validation failure can occur after Gmail accepts a send or creates a draft. Inspect Gmail and the conversation before retrying. Permanent deletion removes the selected mailbox's messages; it does not promise erasure of recipient copies or provider/Vault history.
 
+## Inbox events
+
+Enable the Inbox Message Added callback with an existing Google connection that has Gmail read access. Every 15 minutes it checks [Gmail history](https://developers.google.com/workspace/gmail/api/reference/rest/v1/users.history/list) for messages added in the signed-in user's inbox, starting from the first check. It uses no native Superhuman events and does not monitor a mailbox selected only in `userId`.
+
 ## License
 
 [FSL-1.1](https://github.com/metorial/metorial-platform/blob/dev/LICENSE).

@@ -10,6 +10,7 @@ import {
   searchGammasTool,
   searchTemplatesTool
 } from './tools';
+import { documentEvents, gammaCreated } from './triggers/documents-trigger-group';
 
 export let provider = Slate.create({
   spec,
@@ -23,5 +24,6 @@ export let provider = Slate.create({
     searchTemplatesTool.build(),
     getGammaTool.build()
   ],
-  triggers: []
+  triggerGroups: [documentEvents],
+  triggers: [gammaCreated]
 });

@@ -2,6 +2,8 @@ import { describeMcpCompatibleToolSchemas } from '@slates/test';
 import { expect, it } from 'vitest';
 import { provider } from './index';
 
+const registeredTools = provider.actions.filter(action => action.type === 'tool');
+
 describeMcpCompatibleToolSchemas('Hightouch tool input schemas', provider.actions);
 it('retains all historical tool keys and short production IDs', () => {
   for (const key of [
@@ -27,6 +29,6 @@ it('retains all historical tool keys and short production IDs', () => {
     'get_sync_sequence_run'
   ])
     expect(provider.actions.some(tool => tool.key === key)).toBe(true);
-  expect(provider.actions).toHaveLength(22);
-  for (const tool of provider.actions) expect(`hightouch-${tool.key}`.length).toBeLessThan(60);
+  expect(registeredTools).toHaveLength(22);
+  for (const tool of registeredTools) expect(`hightouch-${tool.key}`.length).toBeLessThan(60);
 });

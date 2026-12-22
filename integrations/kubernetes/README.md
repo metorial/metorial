@@ -58,6 +58,14 @@ Create or update RBAC resources: Roles, ClusterRoles, RoleBindings, and ClusterR
 
 Create or update a Kubernetes Service, including ClusterIP, NodePort, LoadBalancer, and ExternalName types. Also manages Ingress resources for HTTP(S) routing.
 
+## Events
+
+Enable **Kubernetes Namespace Warning** and choose a namespace. The connection needs a reachable HTTPS API server with TLS verification enabled and `list` access to `events` in the `events.k8s.io` API group for that namespace.
+
+Example: `{"eventUid":"f3ba4751-2be2-4c79-b124-687359c56c76","eventName":"worker.abc123","namespace":"default","observedAt":"2026-01-01T12:15:00Z","reason":"FailedScheduling","regarding":{"kind":"Pod","name":"worker"}}`
+
+The first check records existing warnings without emitting them. The 15-minute checks report each newly observed [Warning event object](https://kubernetes.io/docs/reference/kubernetes-api/events/event-v1/) by UID, not repeats in the same event series. Expired events may be missed.
+
 ## License
 
 This integration is licensed under the [FSL-1.1](https://github.com/metorial/metorial-platform/blob/dev/LICENSE).

@@ -17,3 +17,7 @@ This integration is licensed under the [FSL-1.1](https://github.com/metorial/met
 <div align="center">
   <sub>Built with ❤️ by <a href="https://metorial.com">Metorial</a></sub>
 </div>
+
+## Events
+
+`invoice_updated` and `payout_updated` use webhooks that are created and removed automatically for each store and verified with the `BTCPay-Sig` signature. The API key needs `btcpay.store.webhooks.canmodifywebhooks`, and the server must be able to reach the receiving URL.

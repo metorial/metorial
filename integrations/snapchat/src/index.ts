@@ -23,6 +23,8 @@ import {
   managePixel,
   sendConversionEvent
 } from './tools';
+import { leadFormEvents, leadSubmitted } from './triggers';
+
 export let provider = Slate.create({
   spec,
   tools: [
@@ -48,7 +50,8 @@ export let provider = Slate.create({
     getAudienceSize,
     getBidEstimate
   ],
-  triggers: [],
+  triggerGroups: [leadFormEvents],
+  triggers: [leadSubmitted],
   health: {
     publicCheck: createPublicHealthCheck({
       probes: [

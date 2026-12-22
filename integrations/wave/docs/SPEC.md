@@ -1,6 +1,6 @@
 # Wave Financial integration
 
-This package uses the public GraphQL API at `https://gql.waveapps.com/graphql/public`. All 28 original tool keys remain, with three additions: consolidated exact `get_resource`, `get_invoice_pdf` and `record_invoice_payment`. No triggers are registered. The [README](../README.md) describes the capability groups and compatibility constraints.
+This package uses the public GraphQL API at `https://gql.waveapps.com/graphql/public`. All 28 original tool keys remain, with three additions: consolidated exact `get_resource`, `get_invoice_pdf` and `record_invoice_payment`. The [README](../README.md) describes the capability groups and compatibility constraints.
 
 Authentication uses the documented OAuth authorization code/refresh endpoints, or the documented full-access owner token. OAuth state and callback URI are preserved; refresh requires the original callback URI and keeps the previous refresh token when no replacement is returned. The scope list contains only used permissions, including the distinct invoice-send permission. The current subscription gate is documented in the [OAuth guide](https://developer.waveapps.com/hc/en-us/articles/360019493652-OAuth-Guide). Owner token use is described in the [business-owner guide](https://developer.waveapps.com/hc/en-us/articles/360020596571-Permitted-Use-Wave-Business-Owners).
 
@@ -15,3 +15,9 @@ PDF delivery reads the exact invoice, validates its HTTPS Wave-hosted `pdfUrl`, 
 The accounting-entry tool uses the [documented creation mutation](https://developer.waveapps.com/hc/en-us/articles/360057230751-Mutation-Create-Money-Transaction); its receipt is not proof of funds movement or a reversible operation. Transaction querying, editing, deleting, transfers and automatic duplicate prevention are not claimed. Catalog archiving does not erase history. Estimate, payment edit/receipt, vendor mutation and business mutation expansions are deferred to keep the agreed tool surface bounded.
 
 Structural API contracts and rounding boundaries come from the [current reference](https://developer.waveapps.com/hc/en-us/articles/360019968212-API-Reference), with pagination from the [pagination guide](https://developer.waveapps.com/hc/en-us/articles/360018856791-Pagination) and permissions from the [scope reference](https://developer.waveapps.com/hc/en-us/articles/360032818132-OAuth-Scopes).
+
+## Invoice Activity events
+
+The `invoice_events` group exposes `invoice_activity` for `invoice.approved`, `invoice.overdue`, `invoice.viewed`, and `invoice.paid`. Configure the signed endpoint manually in your [Wave app's Webhooks dashboard](https://developer.waveapps.com/hc/en-us/articles/51070420388628-Webhooks-Setup-Guide), using the setup steps in the README. A Pro account and the same OAuth app that authorizes the connection are required. Grant `business:read` for routing and `invoice:read` or `invoice:*` for delivery. The endpoint accepts deliveries for the saved businesses; the connection must also be authorized for the delivered business.
+
+A payment event includes `eventId`, `eventType: "invoice.paid"`, the encoded `businessId`, `invoiceId`, `customerId`, `currencyCode: "USD"`, `amountPaid: "8.98"`, `remainingBalance: "0.00"`, and `paidDate: "2026-04-29"`. Other events include their respective date, amount or balance fields when provided. Wave's event ID identifies repeated deliveries, the signed timestamp must be within five minutes, and missed events are not backfilled. Wave's dashboard provides delivery logs and retry controls.

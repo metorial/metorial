@@ -2,6 +2,8 @@ import { describeMcpCompatibleToolSchemas } from '@slates/test';
 import { describe, expect, it } from 'vitest';
 import { provider } from './index';
 
+const registeredTools = provider.actions.filter(action => action.type === 'tool');
+
 describeMcpCompatibleToolSchemas('ShipEngine input schemas', provider.actions);
 const legacyKeys = [
   'validate_address',
@@ -28,7 +30,7 @@ const legacyKeys = [
 ];
 describe('ShipEngine compatibility', () => {
   it('retains all21 legacy keys and only three approved additions', () => {
-    const keys = provider.actions.map(action => action.key);
+    const keys = registeredTools.map(action => action.key);
     for (const key of legacyKeys) expect(keys).toContain(key);
     expect(keys).toHaveLength(24);
     for (const key of [
@@ -39,7 +41,7 @@ describe('ShipEngine compatibility', () => {
       expect(keys).toContain(key);
   });
   it('uses production IDs below60 characters', () => {
-    for (const action of provider.actions)
+    for (const action of registeredTools)
       expect(`shipengine-${action.key}`.length).toBeLessThan(60);
   });
   it('retains legacy sort and radius enums without pretending unsupported values work', () => {

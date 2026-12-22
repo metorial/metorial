@@ -30,6 +30,8 @@ import {
   updateAsset,
   updateWorkOrder
 } from './tools';
+import { workOrderEvents, workOrderTriggers } from './triggers/work-orders';
+
 export let provider = Slate.create({
   spec,
   tools: [
@@ -62,5 +64,6 @@ export let provider = Slate.create({
     listConversations,
     sendMessage
   ],
-  triggers: []
+  triggerGroups: [workOrderEvents],
+  triggers: workOrderTriggers
 });

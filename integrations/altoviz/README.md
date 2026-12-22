@@ -13,6 +13,10 @@ Use an API key from your Altoviz account's API access settings. Requests use the
 - The quote-update tool retains its existing API route for compatibility. The current public API reference does not document this operation; its availability remains unverified.
 - Optional recipient lists let you select email addresses when sending invoices or quotes.
 
+## Triggers
+
+Webhooks are registered and removed automatically and each delivery is verified with its signature. Triggers cover invoices, quotes, and customers and contacts being created, updated, or deleted. Credit note and product events are not covered.
+
 ## License
 
 This integration is licensed under the [FSL-1.1](https://github.com/metorial/metorial-platform/blob/dev/LICENSE).

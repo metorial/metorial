@@ -80,6 +80,17 @@ export class EgnyteClient {
   ) {
     return record((await this.request(method, path, data, params)).data);
   }
+  getEventCursor() {
+    return this.object('get', '/pubapi/v1/events/cursor');
+  }
+  async listFilesystemEvents(cursor: number) {
+    const response = await this.request('get', '/pubapi/v1/events', undefined, {
+      id: integer(cursor, 0, Number.MAX_SAFE_INTEGER),
+      type: 'file_system',
+      count: 100
+    });
+    return response.status === 204 ? null : response.data;
+  }
   private page(options: Page, maximum = 100) {
     return {
       offset: optionalPage(options.offset),

@@ -32,6 +32,17 @@ import {
   updatePhoneNumber,
   updateRetellLlm
 } from './tools';
+import {
+  callAnalyzed,
+  callEnded,
+  callEvents,
+  callStarted,
+  chatAnalyzed,
+  chatEnded,
+  chatEvents,
+  chatStarted
+} from './triggers/history';
+
 export let provider = Slate.create({
   spec,
   tools: [
@@ -66,7 +77,8 @@ export let provider = Slate.create({
     listVoices,
     getConcurrency
   ],
-  triggers: [],
+  triggerGroups: [callEvents, chatEvents],
+  triggers: [callStarted, callEnded, callAnalyzed, chatStarted, chatEnded, chatAnalyzed],
   health: {
     publicCheck: createPublicHealthCheck({
       probes: [

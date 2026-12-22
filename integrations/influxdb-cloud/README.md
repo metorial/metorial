@@ -17,3 +17,7 @@ This integration is licensed under the [FSL-1.1](https://github.com/metorial/met
 <div align="center">
   <sub>Built with ❤️ by <a href="https://metorial.com">Metorial</a></sub>
 </div>
+
+## Triggers
+
+`check_status_changed` fires when a monitoring check changes level. Checked every 15 minutes.

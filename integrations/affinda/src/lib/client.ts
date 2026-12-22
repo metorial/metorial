@@ -20,6 +20,7 @@ export class Client {
     let baseURL = BASE_URLS[config.region ?? 'global'] ?? BASE_URLS.global!;
     this.axios = createAxios({
       baseURL,
+      allowAbsoluteUrls: false,
       headers: {
         Authorization: `Bearer ${config.token}`
       }
@@ -140,7 +141,7 @@ export class Client {
     if (params?.createdDt) queryParams.created_dt = params.createdDt;
     if (params?.offset !== undefined) queryParams.offset = params.offset;
     if (params?.limit !== undefined) queryParams.limit = params.limit;
-    if (params?.ordering) queryParams.ordering = params.ordering;
+    if (params?.ordering?.length) queryParams.ordering = params.ordering.join(',');
     if (params?.includeData !== undefined) queryParams.include_data = params.includeData;
     if (params?.exclude) queryParams.exclude = params.exclude;
     if (params?.inReview !== undefined) queryParams.in_review = params.inReview;
@@ -201,7 +202,9 @@ export class Client {
   }
 
   async getWorkspace(identifier: string): Promise<any> {
-    return this.request('get workspace', () => this.axios.get(`/workspaces/${identifier}`));
+    return this.request('get workspace', () =>
+      this.axios.get(`/workspaces/${encodeURIComponent(identifier)}`)
+    );
   }
 
   async createWorkspace(data: Record<string, any>): Promise<any> {

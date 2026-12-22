@@ -7,8 +7,11 @@ import {
   previewContent,
   queryContent
 } from './tools';
+import { assetEvents, assetPublished } from './triggers/assets-trigger-group';
+
 export let provider = Slate.create({
   spec,
   tools: [queryContent, previewContent, introspectSchema, listContentTypes, listSpaces],
-  triggers: []
+  triggerGroups: [assetEvents],
+  triggers: [assetPublished]
 });

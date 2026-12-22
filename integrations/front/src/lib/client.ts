@@ -843,6 +843,24 @@ export class Client {
     return response.data;
   }
 
+  async listEventsForPolling(input: {
+    after: number;
+    before: number;
+    types: readonly string[];
+    pageToken?: string;
+  }): Promise<unknown> {
+    const params = new URLSearchParams({
+      'q[after]': String(input.after),
+      'q[before]': String(input.before),
+      limit: '15',
+      sort_by: 'created_at',
+      sort_order: 'asc'
+    });
+    for (const type of input.types) params.append('q[types]', type);
+    if (input.pageToken) params.set('page_token', input.pageToken);
+    return (await this.axios.get('/events', { params })).data;
+  }
+
   async getEvent(eventId: string): Promise<FrontEvent> {
     let response = await this.axios.get(`/events/${eventId}`);
     return response.data;

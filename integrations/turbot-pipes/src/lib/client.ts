@@ -256,6 +256,26 @@ export class Client {
     return (await this.getActor()).handle;
   }
 
+  async listActorWorkspaceRecords(nextToken?: string) {
+    let response = await this.axios.get('/actor/workspace', {
+      params: { limit: 100, next_token: nextToken }
+    });
+    return readPage(response.data);
+  }
+
+  async listProcessRecords(
+    ownerType: 'user' | 'org',
+    ownerHandle: string,
+    workspaceHandle: string,
+    params: { where: string; nextToken?: string }
+  ) {
+    let response = await this.axios.get(
+      `/${ownerType}/${pathPart(ownerHandle)}/workspace/${pathPart(workspaceHandle)}/process`,
+      { params: { where: params.where, limit: 100, next_token: params.nextToken } }
+    );
+    return readPage(response.data);
+  }
+
   // ---- Actor ----
 
   async getActor(): Promise<Actor> {

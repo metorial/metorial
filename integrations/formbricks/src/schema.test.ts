@@ -35,13 +35,12 @@ it.each(Object.entries(legacy))('preserves legacy %s fields and enums', (key, va
     false
   );
 });
-it('retains seventeen keys, three approved native reads, and no triggers', () => {
+it('retains seventeen tool keys and three approved native reads', () => {
   expect(Object.keys(legacy)).toHaveLength(17);
-  expect(provider.actions).toHaveLength(20);
-  expect(new Set(provider.actions.map(tool => tool.key)).size).toBe(20);
-  expect(provider.triggerGroups).toHaveLength(0);
-  for (const tool of provider.actions)
-    expect(`formbricks-${tool.key}`.length).toBeLessThan(60);
+  const tools = provider.actions.filter(action => action.type === 'tool');
+  expect(tools).toHaveLength(20);
+  expect(new Set(tools.map(tool => tool.key)).size).toBe(20);
+  for (const tool of tools) expect(`formbricks-${tool.key}`.length).toBeLessThan(60);
   expect(auth.authStack.map(method => method.key)).toEqual(['api_key']);
 });
 it.each([

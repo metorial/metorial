@@ -92,7 +92,8 @@ export class SanityClient {
     params?: Record<string, unknown>,
     management = false,
     cdn = false,
-    contentType = 'application/json'
+    contentType = 'application/json',
+    statuses = [200]
   ) {
     const baseURL = management
       ? `https://api.sanity.io/v${this.apiVersion}`
@@ -117,7 +118,7 @@ export class SanityClient {
         }),
       serviceFailure
     );
-    if (response.status !== 200) throw malformed();
+    if (!statuses.includes(response.status)) throw malformed();
     privateReceipt(this.token)(response.data);
     return parse(shape, response.data);
   }
@@ -221,15 +222,8 @@ export class SanityClient {
       { returnIds: true, returnDocuments: false, ...options }
     );
   }
-  async listProjects() {
-    return this.request(
-      z.array(nativeProject),
-      'GET',
-      '/projects',
-      undefined,
-      undefined,
-      true
-    );
+  async listProjects(params?: { includeMembers: boolean; includeFeatures: boolean }) {
+    return this.request(z.array(nativeProject), 'GET', '/projects', undefined, params, true);
   }
   async getProject(id = this.project()) {
     const exact = input(projectId, id, 'Provide an exact project ID.');
@@ -301,13 +295,21 @@ export class SanityClient {
     if (result.id !== id) throw malformed();
     return result;
   }
-  async createWebhook(body: Record<string, unknown>) {
-    const result = await this.request(
-      nativeHook,
+  async createWebhookReceipt(body: Record<string, unknown>) {
+    return this.request(
+      z.unknown(),
       'POST',
       `/hooks/projects/${this.project()}`,
-      body
+      body,
+      undefined,
+      false,
+      false,
+      'application/json',
+      [200, 201]
     );
+  }
+  async createWebhook(body: Record<string, unknown>) {
+    const result = parse(nativeHook, await this.createWebhookReceipt(body));
     const read = await this.getWebhook(result.id);
     for (const key of [
       'type',
@@ -330,11 +332,12 @@ export class SanityClient {
     return read;
   }
   async deleteWebhook(id: string) {
-    await this.request(
-      z.object({ deleted: z.literal(1) }),
+    const receipt = await this.request(
+      z.object({ id: opaqueId.optional(), deleted: z.literal(1) }),
       'DELETE',
       `/hooks/projects/${this.project()}/${encodeURIComponent(input(opaqueId, id, 'Provide an exact webhook ID.'))}`
     );
+    if (receipt.id !== undefined && receipt.id !== id) throw malformed();
     if ((await this.listWebhooks()).some(hook => hook.id === id && !hook.deletedAt))
       throw malformed();
     return { deleted: true };

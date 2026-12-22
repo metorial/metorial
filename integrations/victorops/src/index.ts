@@ -20,8 +20,12 @@ import {
   searchIncidentHistory,
   sendChatMessage
 } from './tools';
+import { incidentEvents, incidentTriggers } from './triggers/incident-events-trigger-group';
+
 export let provider = Slate.create({
   spec,
+  triggerGroups: [incidentEvents],
+  triggers: incidentTriggers,
   tools: [
     getIncident,
     deleteRoutingKey,
@@ -42,7 +46,6 @@ export let provider = Slate.create({
     getTeamRotations,
     getShiftLog
   ],
-  triggers: [],
   health: {
     publicCheck: createPublicHealthCheck({
       probes: [

@@ -100,6 +100,23 @@ export class Client {
     return response.data;
   }
 
+  async listJobChangePage(params: {
+    pageSize: number;
+    pageStartIndex: number;
+    startDate?: string;
+    endDate: string;
+    dateFilterType: 'CreatedDate' | 'ModifiedDate';
+  }) {
+    let response = await this.api.get('/jobs', {
+      params: {
+        ...params,
+        sortBy: params.dateFilterType,
+        sortOrder: 'Descending'
+      }
+    });
+    return response.data;
+  }
+
   async createJob(data: {
     contactId: string;
     tradeType?: string;

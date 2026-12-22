@@ -78,6 +78,20 @@ ServiceNow automates routine business processes to reduce inefficiencies and imp
 
 ## Events
 
+### Supported Trigger
+
+Enable `incident_created` on an instance connection allowed to read the
+Incident table, including `sys_id` and `sys_created_on`. It polls the
+[Table API](https://www.servicenow.com/docs/r/api-reference/rest-apis/c_TableAPI.html)
+every 15 minutes without custom server-side setup.
+
+Example output: `{"instance":"example","incidentId":"00000000000000000000000000000001","number":"INC0000001","createdAt":"2026-09-10T12:00:21.000Z"}`.
+The instance and record ID form the event and retry key. The poll uses the
+database creation timestamp in UTC and resumes bounded pages in creation-time
+and record-ID order. It does not report updates or replay existing history.
+Deleted or inaccessible rows, backdated inserts and records that become visible
+after their creation window has been checkpointed may be missed.
+
 ServiceNow does not provide a built-in, first-class webhook subscription mechanism through its API. Instead, outbound event notifications are constructed using a combination of Business Rules and Outbound REST Messages.
 
 ### Outbound REST Messages (Business Rule-triggered Webhooks)

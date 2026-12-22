@@ -21,6 +21,8 @@ import {
   sendConversions,
   updatePin
 } from './tools';
+import { campaignCreated, campaignEvents } from './triggers';
+
 export let provider = Slate.create({
   spec,
   tools: [
@@ -44,7 +46,8 @@ export let provider = Slate.create({
     manageAudience,
     savePin
   ],
-  triggers: [],
+  triggerGroups: [campaignEvents],
+  triggers: [campaignCreated],
   health: {
     publicCheck: createPublicHealthCheck({
       probes: [

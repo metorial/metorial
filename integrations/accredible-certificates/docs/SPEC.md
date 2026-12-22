@@ -24,3 +24,7 @@ Creating credentials without sufficient credits can save them without publishing
 
 - [REST API documentation](https://docs.api.accredible.com/)
 - [Provider-maintained OpenAPI specification](https://github.com/accredible/api-documentation/blob/master/openapi.json)
+
+## Triggers
+
+The credential trigger checks credential search every 15 minutes, optionally for one group, and emits credentials that are new or edited since the previous check. The first check only records a baseline.

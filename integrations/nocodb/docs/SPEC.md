@@ -19,6 +19,34 @@ Complete provider metadata is returned alongside selected fields. Field creation
 
 One NocoDB product is represented; endpoint groups are not separate product categories. Administrative membership, scripts, and view creation are omitted because of scope and plan-specific availability. No suitable documented read-only identity endpoint accepting this API-token connection was established during the audit.
 
+## Record events
+
+Enable `records_inserted`, `records_updated`, or `records_deleted` in
+`record_events`. Automatic registration uses the
+[v3 Hook API](https://nocodb.com/apis/v3/meta/create-hook), available on Cloud
+Business and licensed self-hosted Business plans or higher. Connect as a
+base Owner or Creator with token permissions to read Workspaces, Projects
+and Tables and read/write Webhooks. The Workspaces permission requires an
+all-resources token; the token still inherits the owner's role permissions.
+No manual hook setup is needed. The NocoDB instance must be able to send HTTPS
+requests to the callback URL. The separate v2 webhook management tool is unchanged.
+
+The [v3 record payload](https://nocodb.com/docs/product/tables/table-operations/webhook/create-webhook)
+provides a delivery ID and one batch of affected rows, not one event per row.
+Example: type `records.after.update`, ID `f5e6a827-fb37-4a04-8cd9-be7831f9d897`,
+and output `{ "tableId": "mbmppjnstflsqq1", "tableName": "Features",
+"viewId": null, "rows": [{ "Id": 3, "Status": "Complete" }],
+"previousRows": [{ "Id": 3, "Status": null }] }`. The ID deduplicates
+retried deliveries; `previousRows` is null when not sent. A per-hook secret
+header and saved table ID verify delivery; NocoDB does not sign a timestamp.
+
+Discovery scans at most 25 workspaces, up to 250 bases per workspace and 50
+base pages per scan. Cloud automation quotas and per-table/workspace hook limits
+apply. This uses the provider's default single delivery attempt and cannot
+recover missed rows. Bulk events above 2 MiB cannot be processed. See
+[provider retry and quota rules](https://nocodb.com/docs/product/tables/table-operations/webhook/actions-on-webhook)
+for provider limits.
+
 ## References
 
 - [Published v2 Data API](https://nocodb.com/apis/v2/data)

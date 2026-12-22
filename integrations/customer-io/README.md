@@ -2,6 +2,14 @@
 
 Track customer behavior and attributes, send targeted messages (email, SMS, push, in-app, Slack), and manage marketing automation workflows. Create and update people profiles, track events and page views, manage segments, trigger transactional messages and broadcasts, manage objects and relationships, handle collections of reusable data, register devices for push notifications, and bulk import/export people data.
 
+## Trigger: Email Sent or Delivered
+
+Save a disabled [Customer.io reporting webhook](https://docs.customer.io/integrations/data-out/connections/webhooks/)
+for Email Sent and Email Delivered before linking the callback connection. Use the
+exact HTTPS endpoint and App API credentials for the same workspace and region.
+If you linked too early, unlink and relink after saving the webhook and finishing setup.
+The receiver must respond within four seconds. See the [setup order and example](docs/SPEC.md#email-delivery-trigger).
+
 ## Tools
 
 ### Delete Person

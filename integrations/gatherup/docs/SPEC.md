@@ -49,3 +49,7 @@ partial updates; the existing optional business type input is retained.
 
 No suitable current-user/profile endpoint is documented. API v2 includes
 additional reporting and administration endpoints beyond this integration.
+
+## Events
+
+**Feedback Received** and **Online Review Received** check every 15 minutes for new first-party feedback and third-party reviews, scoped to the configured agent when set. The first check only records what already exists. The checks look back 3 days (feedback) and 14 days (reviews) by received date.

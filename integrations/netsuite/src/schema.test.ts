@@ -38,11 +38,10 @@ describe('Released native tool contracts', () => {
       retained(shape.input, z.toJSONSchema(action.inputSchema));
       retained(shape.output, z.toJSONSchema(action.outputSchema));
     });
-  it('contains only the ten approved tools with bounded IDs and no triggers', () => {
-    expect(provider.actions).toHaveLength(10);
-    expect(
-      provider.actions.every(a => a.type === 'tool' && `netsuite-${a.key}`.length < 60)
-    ).toBe(true);
-    expect(provider.actions.map(a => a.key)).toContain('list_record_types');
+  it('contains only the ten approved tools with bounded IDs', () => {
+    const tools = provider.actions.filter(a => a.type === 'tool');
+    expect(tools).toHaveLength(10);
+    expect(tools.every(a => `netsuite-${a.key}`.length < 60)).toBe(true);
+    expect(tools.map(a => a.key)).toContain('list_record_types');
   });
 });

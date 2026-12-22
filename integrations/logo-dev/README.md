@@ -6,6 +6,8 @@ Configure a secret API key for brand, search, and file tools. Add a publishable 
 
 Use `search_brands` to resolve a company name, `lookup_brand` for the current brand profile or a stable brand ID, and `download_brand_image` for a downloadable logo or brandmark. When a brand is still indexing, follow the returned retry guidance. `describe_brand` remains available for existing accounts enabled for the retired Describe API and is deprecated in favor of `lookup_brand`.
 
+Enable **Brand Updated** or **Brand Indexed** on a paid team connection with an owner or admin secret key. A webhook endpoint is created automatically. **Brand Updated** needs existing team brand subscriptions; the event setup does not add or remove them. See the [event format and delivery limits](docs/SPEC.md#events).
+
 See the [specification](docs/SPEC.md) for supported options and limitations.
 
 ## License

@@ -23,6 +23,8 @@ import {
   updateAction,
   updateIssue
 } from './tools';
+import { inspectionEvents, inspectionStarted } from './triggers/inspections';
+
 export let provider = Slate.create({
   spec,
   tools: [
@@ -48,5 +50,6 @@ export let provider = Slate.create({
     manageSchedules,
     manageAssets
   ],
-  triggers: []
+  triggerGroups: [inspectionEvents],
+  triggers: [inspectionStarted]
 });

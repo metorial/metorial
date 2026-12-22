@@ -8,6 +8,7 @@ import {
   getStatisticsTool,
   listWebsitesTool
 } from './tools';
+import { customEventRecorded, websiteActivity } from './triggers';
 
 export let provider = Slate.create({
   spec,
@@ -19,5 +20,6 @@ export let provider = Slate.create({
     listWebsitesTool,
     addWebsiteTool
   ],
-  triggers: []
+  triggerGroups: [websiteActivity],
+  triggers: [customEventRecorded]
 });

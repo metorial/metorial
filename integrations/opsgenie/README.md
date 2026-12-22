@@ -2,6 +2,24 @@
 
 Create, manage, and resolve alerts and incidents with priority levels, responders, and rich metadata. Track asynchronous alert and incident request status. Configure on-call schedules with rotations and temporary overrides, and query who is currently on-call. Define escalation policies to notify responders in order when alerts go unacknowledged. Manage teams, users, and services.
 
+## Alert events
+
+Enable the **Alert Created** callback on your Opsgenie connection. Select the account's US or EU region and use an API key with read access to [account information](https://docs.opsgenie.com/docs/account-api) (configuration access) and [List Alerts](https://docs.opsgenie.com/docs/alert-api#list-alerts). No webhook setup is required.
+
+Example output:
+
+```json
+{
+  "alertId": "70413a06-38d6-4c85-92b8-5ebc900d42e2",
+  "createdAt": "2017-03-21T20:32:52.353Z",
+  "message": "Our servers are in danger",
+  "alias": "event_573",
+  "priority": "P4"
+}
+```
+
+Only alerts created after the first successful check are eligible. Checks run no more often than every 15 minutes, allow five minutes for indexing, and use the account, region, and alert ID for deduplication. Repeated occurrences of the same alert and later changes do not create events. Message and priority reflect when the alert was read. Alerts deleted, expired, or still unindexed when their range is read can be missed; very dense ranges can take multiple checks. See [alert search filters](https://support.atlassian.com/opsgenie/docs/search-queries-for-alerts/).
+
 ## Tools
 
 ### Alert Action

@@ -1,4 +1,4 @@
-# Slates Specification for Cloudflare Workers
+# Cloudflare Workers Integration Specification
 
 ## Overview
 
@@ -77,6 +77,8 @@ Enables multi-tenant use cases where you can manage user-deployed Workers under 
 
 ## Events
 
-The provider does not support webhooks or event subscriptions in the traditional sense. Cloudflare Workers does not offer a webhook system where you can register a callback URL to receive notifications about changes to Worker resources (e.g., deployment completed, script updated).
+**Worker Deployment Created** reads the [Worker Deployments API](https://developers.cloudflare.com/api/resources/workers/subresources/scripts/subresources/deployments/methods/list/). Enable it with the Worker name in the connected account. Use an account-authorized API token with Workers Scripts Read or another accepted permission, or a Global API Key with access.
 
-The **Tail** API provides real-time log streaming via WebSocket, but this is a live debugging tool rather than an event subscription mechanism. **Logpush** can push Workers execution logs to external destinations, but is a log-forwarding pipeline rather than an event notification system.
+Example: `{"accountId":"023e105f4ecef8ad9ca31a8372d0c353","scriptName":"example","deploymentId":"497f6eca-6276-4993-bfeb-53cbbbba6f08","createdAt":"2019-08-24T14:15:22Z","source":"api","strategy":"percentage","versions":[{"versionId":"023e105f-2a42-4f8b-a1c1-73f6a2a30c0f","percentage":100}]}`
+
+The event ID combines account, Worker name, and deployment ID. The first check does not replay existing deployments. Later checks run every 15 minutes using bounded pages of deployment history and wait one minute for records to appear. Deployments deleted, expired, or indexed too late can be missed. Version uploads and execution logs are not deployment events.

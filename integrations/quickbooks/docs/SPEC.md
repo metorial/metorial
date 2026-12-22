@@ -1,4 +1,4 @@
-Let me get more details on the specific webhook entities and API features.Now let me get the full list of webhook-supported entities and the API entity categories.# Slates Specification for QuickBooks
+# QuickBooks Specification
 
 ## Overview
 
@@ -12,7 +12,7 @@ QuickBooks Online uses **OAuth 2.0** exclusively for authentication. There is no
 
 - **Client ID** and **Client Secret**: Obtained from the Intuit Developer portal (https://developer.intuit.com) under the app's Keys tab.
 - **Redirect URI**: Must exactly match one of the URIs configured in the app settings.
-- **Company ID (Realm ID)**: A unique identifier for the QuickBooks company being accessed, returned during the authorization flow and required for all API calls. The integration captures this from the OAuth callback when available; it can also be supplied explicitly in config.
+- **Company ID (Realm ID)**: A unique identifier for the QuickBooks company being accessed, returned during the authorization flow and required for all API calls. The integration captures it from the OAuth callback.
 
 **OAuth 2.0 Endpoints:**
 
@@ -36,6 +36,20 @@ The integration records accounting `Payment` entities through the Accounting API
 
 - Sandbox: `https://sandbox-quickbooks.api.intuit.com`
 - Production: `https://quickbooks.api.intuit.com`
+
+## Events
+
+Use the [Intuit Developer dashboard](https://developer.intuit.com/app/developer/qbo/docs/develop/webhooks/configure-webhooks) to configure a CloudEvents endpoint on the same app and environment used to authorize the company. Save the app's Client ID, environment and Webhooks Verifier Token in the event setup first; then enter the supplied URL in Intuit, select operations and save. Production and sandbox registrations use different credentials. Refresh or reconnect authorizations that predate app-aware routing. To stop sending, remove or disable the endpoint in Intuit.
+
+| Trigger | CloudEvent type pattern | Operations |
+| --- | --- | --- |
+| `account_changed` | `qbo.account.<operation>.v1` | `created`, `updated`, `deleted`, `merged` |
+| `customer_changed` | `qbo.customer.<operation>.v1` | `created`, `updated`, `deleted`, `merged` |
+| `invoice_changed` | `qbo.invoice.<operation>.v1` | `created`, `updated`, `deleted` |
+| `payment_changed` | `qbo.payment.<operation>.v1` | `created`, `updated`, `deleted` |
+| `sales_receipt_changed` | `qbo.salesreceipt.<operation>.v1` | `created`, `updated`, `deleted` |
+
+Output example: `{"eventId":"88cd52aa-33b6-4351-9aa4-47572edbd068","realmId":"310687","entityId":"1234","entity":"account","operation":"created","occurredAt":"2025-09-10T21:31:25.179851517Z","data":{}}`. `data` is optional and may contain provider-specific fields (for example `deletedid` on a customer merge). The delivery and mapped event use Intuit's stable CloudEvent ID for deduplication. Intuit authenticates the body but does not sign a delivery timestamp, so a valid delayed retry may be older than its occurrence time.
 
 ## Features
 

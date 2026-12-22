@@ -28,6 +28,7 @@ import {
   updateSavedSearch,
   updateSystem
 } from './tools';
+import { logEvents, logMatched } from './triggers/log-events';
 export let provider = Slate.create({
   spec,
   tools: [
@@ -58,5 +59,6 @@ export let provider = Slate.create({
     getAccountUsage,
     listDestinations
   ],
-  triggers: []
+  triggerGroups: [logEvents],
+  triggers: [logMatched]
 });

@@ -1,4 +1,4 @@
-# Slates Specification for Snowflake
+# Snowflake Specification
 
 ## Overview
 
@@ -88,8 +88,33 @@ You can configure Snowflake to send notifications to a queue provided by a cloud
 
 ## Events
 
-Snowflake does not support inbound webhooks or event subscriptions where external consumers can listen for events from Snowflake via a push mechanism.
+Enable `task_run_finished` in the `task_runs` group and specify the selected
+task's database, schema, and unquoted name. Use a connection with a warehouse
+and a role that can read
+[`SNOWFLAKE.ACCOUNT_USAGE.TASK_HISTORY`](https://docs.snowflake.com/en/sql-reference/account-usage/task_history).
+This watch does not configure a notification integration or modify any tasks.
 
-Unlike traditional incoming webhooks, Snowflake focuses on outbound notifications for pipeline alerts, task failures, and data pipeline monitoring. Snowflake doesn't natively support receiving and processing events from arbitrary external systems. It only supports notification integrations for sending data to certain webhooks.
+Checks run every 15 minutes. The first check starts at the current time without
+replaying history. The view may lag by 45 minutes, so checks stop one hour
+behind the current time and read at most one hour and 100 runs per check.
+Lag beyond that buffer may cause a run to be missed. Outages can be recovered
+from the saved completion-time and query-ID checkpoint within Snowflake's
+365-day retention; high-volume windows can take multiple checks to drain.
+Only executed runs with a query ID and status `SUCCEEDED`, `FAILED`, or
+`CANCELLED` are included. Skipped, pending and unexecuted runs are not reported.
 
-Snowflake's notification system is designed for Snowflake to push alerts _out_ to external systems (e.g., when a task fails or a Snowpipe encounters an error), not for external systems to subscribe to Snowflake events. These outbound notifications are configured via SQL and notification integrations, not via an event subscription API.
+The event type is `task.run_finished`; its ID is the account identifier and
+query ID joined by a colon, stable across retries. Example output:
+
+```json
+{
+  "accountIdentifier": "myorg-myaccount",
+  "database": "ANALYTICS",
+  "schema": "JOBS",
+  "task": "DAILY_REFRESH",
+  "queryId": "e4ce975e-f7ff-4b5e-b15e-bf25f59371ae",
+  "status": "SUCCEEDED",
+  "completedAt": "2026-03-26T20:51:16.012345678Z",
+  "errorCode": null
+}
+```

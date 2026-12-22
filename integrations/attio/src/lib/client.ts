@@ -451,6 +451,11 @@ export class AttioClient {
 
   // ---- Webhooks ----
 
+  async identifyWebhookCredential(): Promise<unknown> {
+    let response = await this.axios.get('/v2/self');
+    return response.data;
+  }
+
   async createWebhook(
     targetUrl: string,
     subscriptions: Array<{
@@ -463,16 +468,16 @@ export class AttioClient {
         target_url: targetUrl,
         subscriptions: subscriptions.map(s => ({
           event_type: s.eventType,
-          ...(s.filter ? { filter: s.filter } : {})
+          filter: s.filter ?? null
         }))
       }
     });
     return response.data.data;
   }
 
-  async listWebhooks(params?: { limit?: number; offset?: number }): Promise<any[]> {
+  async listWebhooks(params?: { limit?: number; offset?: number }): Promise<unknown> {
     let response = await this.axios.get('/v2/webhooks', { params });
-    return response.data.data ?? [];
+    return response.data?.data;
   }
 
   async getWebhook(webhookId: string): Promise<any> {
@@ -501,6 +506,6 @@ export class AttioClient {
   }
 
   async deleteWebhook(webhookId: string): Promise<void> {
-    await this.axios.delete(`/v2/webhooks/${webhookId}`);
+    await this.axios.delete(`/v2/webhooks/${encodeURIComponent(webhookId)}`);
   }
 }

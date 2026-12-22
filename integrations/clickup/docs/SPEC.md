@@ -80,33 +80,26 @@ Retrieve members of a selected Workspace, including available user IDs, names, e
 
 Query and filter tasks by status, assignee, tags, due dates, creation dates, update dates, Space, or List.
 
-## Provider Event Reference
+## Task events
 
-ClickUp supports these webhook event families for external receivers. This integration does not expose event triggers.
+Enable the desired task event on an OAuth or personal API token connection.
+ClickUp webhooks are created automatically for up to 200 Workspaces authorized
+for the connected user. ClickUp keeps ownership with that user. Lost access,
+a disabled owner, or [delivery suspension](https://developer.clickup.com/docs/webhookhealth)
+can interrupt delivery; missed deliveries are not backfilled.
 
-### Task Events
+| Trigger | Provider event |
+| --- | --- |
+| `task_created` | `taskCreated` |
+| `task_status_updated` | `taskStatusUpdated` (including initial status) |
+| `task_deleted` | `taskDeleted` |
 
-Covers the full lifecycle and updates to tasks:
-
-- Task created, updated, deleted
-- Priority, status, assignee, due date, and tag changes
-- Task moved to a new List
-- Comment posted or updated on a task
-- Time estimate updated
-- Time tracked added, updated, or deleted
-
-### List Events
-
-Covers creation, update, and deletion of Lists.
-
-### Folder Events
-
-Covers creation, update, and deletion of Folders.
-
-### Space Events
-
-Covers creation, update, and deletion of Spaces.
-
-### Goal Events
-
-Covers creation, update, and deletion of Goals.
+Each event returns `eventId`, `workspaceId`, and `taskId`, with optional
+`userId`, `listId`, `occurredAtMs`, `field`, and `before`/`after` when present.
+For example:
+`{"eventId":"7fa3ec74-69a8-4530-a251-8a13730bd204:taskStatusUpdated:2800787326392370170","workspaceId":"108","taskId":"1vj38vv","field":"status","after":{"status":"in progress"}}`.
+Status events use one ID per history item; creation and deletion use one ID
+per task and event type within each webhook. This distinguishes status changes
+without duplicating retries. ClickUp signs the body and supplies no separate
+delivery timestamp. See the [webhook guide](https://developer.clickup.com/docs/webhooks)
+and [task payloads](https://developer.clickup.com/docs/webhooktaskpayloads).

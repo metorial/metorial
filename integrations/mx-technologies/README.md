@@ -15,7 +15,16 @@ Use your MX client ID and API key from the Client Dashboard. Select the developm
 - Pagination returns one page; pass `page` and `recordsPerPage` to continue. Standard maximum page size is 1000; default categories and insights allow 100.
 - Widget URLs expire after ten minutes or their first use. Request a fresh URL on each page load.
 
-Microdeposit flows, the separate Reporting API, and webhook subscriptions are not exposed by this package.
+Microdeposit flows and the separate Reporting API are not exposed by this package.
+
+## Events
+
+Finish webhook setup for the same MX client ID and environment as the
+connection, then use the displayed HTTPS URL and separate Basic credentials
+under Developers → Webhooks in the MX Client Dashboard. Ask MX Support for
+topics not shown in the dashboard. For example, a transaction change includes
+its action, transaction GUID, user GUID, account GUID and revision. See
+[supported events and delivery limits](docs/SPEC.md#client-events).
 
 ## Documentation
 

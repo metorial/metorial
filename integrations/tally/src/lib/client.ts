@@ -228,6 +228,31 @@ export class Client {
     if (result.id !== formId) incomplete();
     return { ...result, blocks: rows(data.blocks).map(block), settings: row(data.settings) };
   }
+  async listFormWebhooks(formId: string, pageNumber: number) {
+    return this.request('get', '/webhooks', undefined, {
+      formId: id(formId),
+      page: integer(pageNumber),
+      limit: 100
+    });
+  }
+  async createFormWebhook(formId: string, url: string, signingSecret: string) {
+    return this.request(
+      'post',
+      '/webhooks',
+      { formId: id(formId), url, eventTypes: ['FORM_RESPONSE'], signingSecret },
+      undefined,
+      [201]
+    );
+  }
+  async deleteFormWebhook(webhookId: string) {
+    await this.request(
+      'delete',
+      `/webhooks/${encodeURIComponent(id(webhookId))}`,
+      undefined,
+      undefined,
+      [204]
+    );
+  }
   async createForm(params: CreateFormParams) {
     const status = params.status ?? 'DRAFT';
     if (!['DRAFT', 'PUBLISHED', 'BLANK'].includes(status))

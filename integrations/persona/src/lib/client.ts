@@ -1,14 +1,17 @@
 import { buildApiServiceError, createApiServiceError, createAuthenticatedAxios } from 'slates';
 
 let BASE_URL = 'https://api.withpersona.com/api/v1';
+const webhookApiVersion = '2026-09-29';
 
 export class PersonaClient {
   private axios: ReturnType<typeof createAuthenticatedAxios>;
+  private token: string;
 
   constructor(opts: { token: string }) {
     if (!opts.token.trim()) {
       throw createApiServiceError('Provide a non-empty Persona API key.');
     }
+    this.token = opts.token;
     this.axios = createAuthenticatedAxios({
       baseURL: BASE_URL,
       authHeader: { value: `Bearer ${opts.token}` },
@@ -574,32 +577,95 @@ export class PersonaClient {
 
   // ── Webhooks ─────────────────────────────────────────────
 
-  async createWebhook(attributes: {
-    url: string;
-    enabledEvents: string[];
-    apiKeyInflection?: string;
-    secret?: string;
-  }): Promise<any> {
-    let res = await this.axios.post('/webhooks', {
-      data: {
-        attributes: {
-          url: attributes.url,
-          'enabled-events': attributes.enabledEvents,
-          'api-key-inflection': attributes.apiKeyInflection || 'snake'
+  private async webhookRequest(
+    path: string,
+    params: Record<string, string>,
+    method: 'GET' | 'POST',
+    body?: unknown,
+    idempotencyKey?: string
+  ) {
+    let response: Response;
+    try {
+      // Unlike the tools client, registration must not put webhook signing credentials
+      // or raw provider errors into request diagnostics.
+      response = await fetch(`${BASE_URL}${path}?${new URLSearchParams(params)}`, {
+        method,
+        headers: {
+          Accept: 'application/json',
+          Authorization: `Bearer ${this.token}`,
+          'Key-Inflection': 'kebab',
+          'Persona-Version': webhookApiVersion,
+          ...(body === undefined ? {} : { 'Content-Type': 'application/json' }),
+          ...(idempotencyKey ? { 'Idempotency-Key': idempotencyKey } : {})
+        },
+        body: body === undefined ? undefined : JSON.stringify(body),
+        redirect: 'error',
+        signal: AbortSignal.timeout(10_000)
+      });
+    } catch {
+      throw createApiServiceError('Could not complete the Persona webhook request.');
+    }
+    if (!response.ok) {
+      throw createApiServiceError('Persona webhook request failed.', {
+        upstreamStatus: response.status
+      });
+    }
+    let result: unknown;
+    try {
+      result = await response.json();
+    } catch {
+      throw createApiServiceError('Persona returned an invalid webhook response.');
+    }
+    return {
+      environmentId: response.headers.get('Persona-Environment-Id') ?? undefined,
+      body: result
+    };
+  }
+
+  async createInquiryWebhook(
+    url: string,
+    name: string,
+    events: readonly string[],
+    idempotencyKey: string
+  ) {
+    return this.webhookRequest(
+      '/webhooks',
+      { 'fields[webhook]': 'status,secrets,secret' },
+      'POST',
+      {
+        data: {
+          attributes: {
+            name,
+            url,
+            'enabled-events': events,
+            'api-version': webhookApiVersion,
+            'api-key-inflection': 'kebab',
+            'included-allowlist': { state: 'include_none' }
+          }
         }
-      }
-    });
-    return res.data;
+      },
+      idempotencyKey
+    );
   }
 
-  async deleteWebhook(webhookId: string): Promise<any> {
-    let res = await this.axios.delete(`/webhooks/${webhookId}`);
-    return res.data;
+  async changeWebhookStatus(webhookId: string, action: 'enable' | 'archive') {
+    return this.webhookRequest(
+      `/webhooks/${encodeURIComponent(webhookId)}/${action}`,
+      { 'fields[webhook]': 'status' },
+      'POST'
+    );
   }
 
-  async listWebhooks(): Promise<any> {
-    let res = await this.axios.get('/webhooks');
-    return res.data;
+  async listWebhookStatus(pageSize: number, after?: string) {
+    return this.webhookRequest(
+      '/webhooks',
+      {
+        'page[size]': String(pageSize),
+        ...(after ? { 'page[after]': after } : {}),
+        'fields[webhook]': 'status'
+      },
+      'GET'
+    );
   }
 
   // ── Graph ────────────────────────────────────────────────

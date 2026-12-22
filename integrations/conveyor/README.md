@@ -15,3 +15,7 @@ This integration is licensed under the [FSL-1.1](https://github.com/metorial/met
 <div align="center">
   <sub>Built with ❤️ by <a href="https://metorial.com">Metorial</a></sub>
 </div>
+
+## Events
+
+`access_requested`, `questionnaire_created` and `questionnaire_completed` poll every 15 minutes. The first poll emits nothing. Test questionnaires are ignored. The API key needs read access to authorization requests and questionnaires. Access request checks read the whole request list and stop with an error past 5,000 requests.

@@ -11,6 +11,7 @@ import {
   manageTrustedPublishers,
   searchPackages
 } from './tools';
+import { packageReleases, packageVersionPublished } from './triggers/package-releases';
 
 export let provider = Slate.create({
   spec,
@@ -25,7 +26,8 @@ export let provider = Slate.create({
     manageTrustedPublishers,
     getUserProfile
   ],
-  triggers: [],
+  triggerGroups: [packageReleases],
+  triggers: [packageVersionPublished],
   health: {
     publicCheck: createPublicHealthCheck({
       probes: [

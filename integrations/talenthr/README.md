@@ -8,6 +8,10 @@ Directory, candidate, and time-off request tools return one page. Their `count` 
 
 Creating a location requires `name`, `address`, and `isRemote`. Employee updates accept partial input: when a required first name, last name, or work email is omitted, the tool reads the current profile and sends the existing values with the update. This extra read must succeed before the update can proceed.
 
+## Events
+
+New job candidates (`candidate_created`) and new directory employees (`employee_added`) are checked every 15 minutes. The first check only sets a baseline. A candidate who applies again is not reported again. Only the first 20,000 directory employees are checked.
+
 ## License
 
 This integration is licensed under the [FSL-1.1](https://github.com/metorial/metorial-platform/blob/dev/LICENSE).

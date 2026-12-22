@@ -17,3 +17,7 @@ Every public legacy action and input field is retained. Output additions are opt
 Provider errors become user-facing service failures with safe operation/status/code metadata and no raw transport parent. Known connection-key reflections are screened from full response data before projection; this is bounded protection, not a claim that shared internal trace capture or every unknown encoding is secret-free. No shared transport semantics were changed.
 
 [Public/Premium limits](https://docs.virustotal.com/reference/public-vs-premium-api), [quota consumption](https://docs.virustotal.com/docs/quota-consumption) and [dataset inclusion](https://docs.virustotal.com/reference/domain-info) are provider prerequisites. Hunting coverage does not imply broader account entitlements. Private tests require explicit isolated/retained-effect acceptance before any submission or mutation and gate destructive ruleset cleanup when complete native association proof is unavailable. No trigger registrations, sample transfers, graph/administration breadth or fabricated cleanup are implemented.
+
+## Events
+
+`livehunt_match` polls your Livehunt notifications every 15 minutes. It requires a premium (VirusTotal Enterprise) API key with Livehunt rulesets.

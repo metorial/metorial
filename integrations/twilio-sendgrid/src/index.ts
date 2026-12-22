@@ -29,6 +29,8 @@ import {
   validateDomain,
   validateEmail
 } from './tools';
+import { emailDelivered, emailDeliveryFailed, emailEvents } from './triggers/email-events';
+
 export let provider = Slate.create({
   spec,
   tools: [
@@ -60,7 +62,8 @@ export let provider = Slate.create({
     manageEventWebhooks,
     manageScheduledSends
   ],
-  triggers: [],
+  triggerGroups: [emailEvents],
+  triggers: [emailDelivered, emailDeliveryFailed],
   health: {
     publicCheck: createPublicHealthCheck({
       probes: [

@@ -59,6 +59,8 @@ import {
   updateGroupPropertyTool,
   updateSurveyTool
 } from './tools';
+import { capturedEvents, eventCaptured } from './triggers/captured-events';
+
 export let provider = Slate.create({
   spec,
   tools: [
@@ -120,7 +122,8 @@ export let provider = Slate.create({
     listProjectsTool
   ],
   toolCategories,
-  triggers: [],
+  triggerGroups: [capturedEvents],
+  triggers: [eventCaptured],
   health: {
     publicCheck: createPublicHealthCheck({
       probes: [

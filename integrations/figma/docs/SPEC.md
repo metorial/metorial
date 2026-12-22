@@ -1,8 +1,27 @@
-Let me get the full list of webhook event types from the official docs.Now I have enough information to compile the specification. Let me also fetch the webhook events page to get the complete list of event types.# Slates Specification for Figma
+# Figma Integration Specification
 
 ## Overview
 
 Figma is a collaborative interface design tool for creating, prototyping, and handing off digital designs. Its REST API provides programmatic access to files, comments, components, variables, projects, users, and webhooks across Figma Design and FigJam. The API base URL is `https://api.figma.com`.
+
+## File Version Trigger
+
+Enable `file_version_changed` and select a file or branch key from the Figma URL. The connection must be able to read the selected file and have `file_metadata:read` and `current_user:read`. The trigger reads the [file metadata endpoint](https://developers.figma.com/docs/rest-api/file-endpoints/#get-file-metadata) every 15 minutes. The first successful observation of a selection never sends a historical event. Later observations emit `file.version_changed` when the saved version ID differs. The event identity and deduplication key are the JSON pair `[fileKey, versionId]`.
+
+Example output:
+
+```json
+{
+  "fileKey": "AbC123",
+  "fileName": "Mobile checkout",
+  "versionId": "123456789",
+  "previousVersionId": "123456000",
+  "lastTouchedAt": "2026-10-12T10:15:00Z",
+  "fileUrl": "https://www.figma.com/design/AbC123/Mobile-checkout"
+}
+```
+
+This is a latest-version observation, not a design edit log or named-version history. Intermediate versions can be missed between successful checks. Figma’s native webhook passes a shared passcode in the delivery body and does not document raw-body signing or signed replay verification.
 
 ## Authentication
 

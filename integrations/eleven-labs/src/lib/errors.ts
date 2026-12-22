@@ -1,4 +1,5 @@
 import { badRequestError, ServiceError } from '@lowerdeck/error';
+import { getUpstreamErrorStatus } from 'slates';
 
 type ErrorResponse = {
   status?: number;
@@ -85,7 +86,7 @@ export let elevenLabsApiError = (error: unknown, operation = 'request') => {
     `ElevenLabs API ${operation} failed: ${statusLabelFor(response)}${extractElevenLabsMessage(error)}`
   );
   serviceError.data.reason = 'elevenlabs_api_error';
-  serviceError.data.upstreamStatus = response?.status;
+  serviceError.data.upstreamStatus = getUpstreamErrorStatus(error);
   serviceError.data.upstreamCode = upstreamCodeFor(response);
 
   if (error instanceof Error) {

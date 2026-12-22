@@ -26,7 +26,19 @@ Manage records, file fields, exports, comments, and configured action buttons in
 
 Successful raw provider response objects are retained in existing response/field outputs. Creation IDs are omitted when Ragic omits them, rather than inventing an identifier. Export MIME type is omitted when the provider omits its Content-Type header. Provider error bodies, including HTTP-success error envelopes, produce actionable errors.
 
-The API guide does not document a standalone profile/self endpoint for API-key connections. Login details require email/password authentication, so this integration does not advertise an identity operation available to all connections. There are no registered event triggers. Periodic URL imports, mass operations, approval workflows, and webhook administration are outside the current tool surface.
+The API guide does not document a standalone profile/self endpoint for API-key connections. Login details require email/password authentication, so this integration does not advertise an identity operation available to all connections. Periodic URL imports, mass operations, approval workflows, and webhook administration are outside the current tool surface.
+
+## Record creation events
+
+Enable `record_created` in `record_creations` and select the sheet folder (for example `sales`) and sheet index (for example `1`). Use an existing API key or session with permission to list that sheet. No webhook or Ragic administrator permission is required for polling. Output example:
+
+```json
+{"tabFolder":"sales","sheetIndex":1,"recordId":36,"createdAt":"2020/12/23 11:28:44","record":{"_ragicId":36,"_create_date":"2020/12/23 11:28:44","1000527":"17"}}
+```
+
+Polling requires durable checkpoints, starts without historical replay, and checks every 15 minutes. The [HTTP API list and date filters](https://www.ragic.com/docs/api/en/) use Create Date (field `105`) and `info=true`; event IDs combine the server, database, sheet, record ID and creation timestamp. The checkpoint is the newest creation time returned by Ragic, so it does not depend on the sheet's time zone. Busy periods split across polls. Over 100 records in one second use overlapping offsets; unstable ordering or concurrent deletion can still hide records in that case. Records imported with an earlier creation time, records that become visible after newer ones were read, and records created during a repeated daylight-saving hour can be missed. Updates, deletions and subtable-only changes are not reported.
+
+Ragic's [signed full-content webhook](https://www.ragic.com/docs/api/en/#tag/webhook) does not sign sheet identity, event type, or a replay timestamp and is not signed on private hosts. The separate [n8n registration](https://www.ragic.com/intl/en/doc/156/n8n-integration) does not document a signature for its payload. Real delivery and API date behavior have not been verified against a connected account.
 
 ## Provider reference
 

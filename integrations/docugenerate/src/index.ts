@@ -14,6 +14,8 @@ import {
   updateDocument,
   updateTemplate
 } from './tools';
+import { documentEvents, documentGenerated } from './triggers/creation';
+
 export let provider = Slate.create({
   spec,
   tools: [
@@ -30,5 +32,6 @@ export let provider = Slate.create({
     updateDocument,
     deleteDocument
   ],
-  triggers: []
+  triggerGroups: [documentEvents],
+  triggers: [documentGenerated]
 });

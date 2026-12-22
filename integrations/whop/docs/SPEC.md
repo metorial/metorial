@@ -87,6 +87,8 @@ Build and distribute Whop apps. Manage app builds, files, and app installations 
 
 ## Events
 
+The **Payment Succeeded or Failed** and **Membership Activated or Deactivated** triggers use signed webhooks that are created and removed automatically. The connection needs permission to manage webhooks (`developer:manage_webhook`), so connect with an API key; the OAuth connection does not request it. Set the company ID in the configuration to watch a single account.
+
 Whop supports webhooks to receive payment, membership, and other events programmatically. Whop follows the Standard Webhooks spec to send webhooks. There are two webhook modes:
 
 - **Company webhooks**: Receive events only for your own company. No special permissions required.

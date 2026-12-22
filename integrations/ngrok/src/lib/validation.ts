@@ -50,11 +50,17 @@ export const requireUpdate = (fields: Record<string, unknown>) => {
 
 export const paginationQuery = (path: string, params?: PaginationParams) => {
   const query: Record<string, string> = {};
+  const supportsFilter = path === '/endpoints' || path === '/tunnel_sessions';
+  const fixedFilter = path === '/tunnel_sessions' ? params?.filter : undefined;
+  if (params?.filter !== undefined && (!supportsFilter || !params.filter.trim()))
+    throw createApiServiceError(
+      'A nonempty filter is supported only for endpoints and tunnel sessions.'
+    );
   if (params?.nextPageUri !== undefined) {
     if (
       params.beforeId !== undefined ||
       params.limit !== undefined ||
-      params.filter !== undefined
+      (params.filter !== undefined && fixedFilter === undefined)
     )
       throw createApiServiceError('Use nextPageUri alone, without beforeId, limit or filter.');
     let url: URL;
@@ -77,7 +83,7 @@ export const paginationQuery = (path: string, params?: PaginationParams) => {
       );
     for (const [key, value] of url.searchParams) {
       if (
-        !['before_id', 'limit', ...(path === '/endpoints' ? ['filter'] : [])].includes(key) ||
+        !['before_id', 'limit', ...(supportsFilter ? ['filter'] : [])].includes(key) ||
         key in query
       )
         throw createApiServiceError('nextPageUri contains unsupported pagination parameters.');
@@ -85,19 +91,18 @@ export const paginationQuery = (path: string, params?: PaginationParams) => {
     }
     if (!query.before_id)
       throw createApiServiceError('nextPageUri must contain a nonempty before_id cursor.');
+    if (fixedFilter !== undefined) {
+      if (query.filter !== undefined && query.filter !== fixedFilter)
+        throw createApiServiceError('The next page changed the ngrok tunnel session filter.');
+      query.filter = fixedFilter;
+    }
   } else {
     if (params?.beforeId !== undefined) {
       pathId(params.beforeId);
       query.before_id = params.beforeId;
     }
     if (params?.limit !== undefined) query.limit = String(params.limit);
-    if (params?.filter !== undefined) {
-      if (path !== '/endpoints' || !params.filter.trim())
-        throw createApiServiceError(
-          'A nonempty filter is supported only for endpoint listing.'
-        );
-      query.filter = params.filter;
-    }
+    if (params?.filter !== undefined) query.filter = params.filter;
   }
   if (
     query.limit !== undefined &&

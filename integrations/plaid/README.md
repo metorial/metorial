@@ -22,7 +22,15 @@ Asset Reports are asynchronous. Poll after `PRODUCT_NOT_READY` or use your confi
 
 Use only Items, accounts and tokens the user has authorized. Product access and usage charges vary by account. Transfers move money in Production, and cancellation may become unavailable after submission to the network. This integration does not provide income verification, bank statement downloads, recurring transfers, identity matching, ledgers or consumer-report products.
 
-No webhook triggers are registered. Provider webhook URLs remain optional inputs to supported requests.
+Enable `transfer_status_changed` (`transfer_events`) with a connection that has
+Plaid Transfer access in the selected environment. No webhook URL or Item
+token is needed. The first poll records the latest
+[Transfer event](https://plaid.com/docs/api/products/transfer/reading-transfers/#transfereventsync)
+without replaying history. Subsequent polls read up to 100 events every 15
+minutes, using the last saved event ID to catch up while Plaid retains history.
+Supported stages: `pending`, `posted`, `settled`, `funds_available`,
+`cancelled`, `failed`, and `returned`. The event ID combines environment and
+Plaid event ID (e.g. `sandbox:2`); see [the output](docs/SPEC.md#transfer-events).
 
 See the [official API reference](https://plaid.com/docs/api/) and [versioning documentation](https://plaid.com/docs/api/versioning/).
 

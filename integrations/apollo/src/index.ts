@@ -43,6 +43,8 @@ import {
   updateContactStages,
   updateDeal
 } from './tools';
+import { dealCreated, dealEvents } from './triggers/deals';
+
 export let provider = Slate.create({
   spec,
   tools: [
@@ -88,7 +90,8 @@ export let provider = Slate.create({
     listEmailAccounts,
     getUsageStats
   ],
-  triggers: [],
+  triggerGroups: [dealEvents],
+  triggers: [dealCreated],
   health: {
     publicCheck: createPublicHealthCheck({
       probes: [

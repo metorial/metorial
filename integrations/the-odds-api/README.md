@@ -8,6 +8,8 @@ sport-wide historical snapshots and require a paid provider plan. Event odds
 retain player descriptions, and optional request flags expose bookmaker links,
 source identifiers, bet limits and rotation numbers when available.
 
+Enable `game_completed` and choose a sport key with [Scores & Results coverage](https://the-odds-api.com/sports-odds-data/sports-apis.html). The trigger polls every four hours for completed games and returns the event ID, sport, teams, times, and scores when available. It reports each newly observed completion once per sport and event ID, with a three-day provider lookback and no replay of the initial baseline.
+
 [Provider API documentation](https://the-odds-api.com/liveapi/guides/v4/)
 
 ## License

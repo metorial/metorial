@@ -23,6 +23,7 @@ import {
   updateOrder,
   updateProduct
 } from './tools';
+import { activity, activityTriggers } from './triggers';
 
 export let provider = Slate.create({
   spec,
@@ -49,5 +50,6 @@ export let provider = Slate.create({
     listVariants,
     getVariant
   ],
-  triggers: []
+  triggerGroups: [activity],
+  triggers: activityTriggers
 });

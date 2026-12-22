@@ -62,3 +62,7 @@ Legacy numeric IDs must not be converted into current ULIDs. Discover current
 IDs with `list_records`. There is no documented current `paid` field; use
 `billedAt` only when recording billing time. The continued availability of legacy
 routes has not been verified.
+
+## Events
+
+New Time Entry (`time_entry_created`) polls every 15 minutes for time entries created after the trigger is enabled, including newly started timers. Edits and deletions are not reported. A check fails when more than 1,000 entries arrive between two checks.

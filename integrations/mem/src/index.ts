@@ -16,6 +16,7 @@ import {
   updateCollection,
   updateNote
 } from './tools';
+import { noteChanged, noteEvents } from './triggers/notes';
 
 export let provider = Slate.create({
   spec,
@@ -35,5 +36,6 @@ export let provider = Slate.create({
     updateCollection,
     manageCollectionMembership
   ],
-  triggers: []
+  triggerGroups: [noteEvents],
+  triggers: [noteChanged]
 });

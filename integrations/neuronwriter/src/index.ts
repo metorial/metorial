@@ -10,6 +10,8 @@ import {
   listProjects,
   listQueries
 } from './tools';
+import { contentRevisionSaved, contentRevisions } from './triggers/content-revisions';
+import { queryCreated, queryEvents, queryReady } from './triggers/query-events';
 
 export let provider = Slate.create({
   spec,
@@ -23,5 +25,6 @@ export let provider = Slate.create({
     importContent,
     evaluateContent
   ],
-  triggers: []
+  triggerGroups: [queryEvents, contentRevisions],
+  triggers: [queryCreated, queryReady, contentRevisionSaved]
 });

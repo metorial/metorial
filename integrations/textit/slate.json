@@ -1,6 +1,7 @@
 {
   "name": "@metorial/textit",
   "description": "Manage TextIt contacts, groups, fields, and global variables. Send individual messages and multilingual broadcasts, start conversational flows, inspect runs and asynchronous status, configure campaign events, manage ticket actions, and discover workspace users, topics, labels, channels, and identity.",
+  "timeout": 900,
   "categories": ["crm-and-sales-tools", "email-and-messaging", "task-and-project-management"],
   "skills": [
     "send messages and broadcasts",

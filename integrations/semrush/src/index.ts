@@ -15,6 +15,7 @@ import {
   manageSiteAudit,
   researchKeyword
 } from './tools';
+import { siteAuditFailed, siteAuditFinished, siteAudits } from './triggers/site-audits';
 
 export let provider = Slate.create({
   spec,
@@ -33,5 +34,6 @@ export let provider = Slate.create({
     manageListing,
     getMapRankings
   ],
-  triggers: []
+  triggerGroups: [siteAudits],
+  triggers: [siteAuditFinished, siteAuditFailed]
 });

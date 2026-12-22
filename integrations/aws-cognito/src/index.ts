@@ -15,6 +15,8 @@ import {
   manageUserPool,
   manageUserPoolDomain
 } from './tools';
+import { userCreated, userPoolUsers } from './triggers';
+
 export let provider = Slate.create({
   spec,
   tools: [
@@ -32,5 +34,6 @@ export let provider = Slate.create({
     manageResourceServer,
     manageUserPoolDomain
   ],
-  triggers: []
+  triggerGroups: [userPoolUsers],
+  triggers: [userCreated]
 });

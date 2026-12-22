@@ -2,6 +2,12 @@
 
 Manage business finances and accounting in QuickBooks Online. Create, send, and track invoices. Manage bills and accounts payable, record bill payments. Create and update customer and vendor records with contact details and hierarchies. Record payments against invoices and credit memos. Create estimates, sales receipts, and journal entries. Track expenses and categorize against the chart of accounts. Manage items, products, services, and inventory levels. Query entities using SQL-like syntax and sync incremental changes via Change Data Capture. Generate financial reports including profit and loss, balance sheet, and cash flow. Process credit card and bank account (ACH) payments via the Payments API. Manage the chart of accounts for tracking income, expenses, assets, and liabilities.
 
+## Events
+
+Set up an [Intuit webhook](https://developer.intuit.com/app/developer/qbo/docs/develop/webhooks/configure-webhooks) in the app used to authorize the QuickBooks company. In the event setup, save that app's Client ID, environment, and Webhooks Verifier Token before replacing the endpoint in Intuit with the displayed URL. Enable CloudEvents and the desired record operations in the matching Production or Development tab. If you connected before this feature, refresh or reconnect QuickBooks so the connection knows its Intuit app.
+
+Triggers: `account_changed`, `customer_changed`, `invoice_changed`, `payment_changed`, and `sales_receipt_changed`. All support create, update and delete; accounts and customers also support merge. For example, an invoice creation includes `realmId: "310687"`, `entityId: "1234"`, `entity: "invoice"`, `operation: "created"`, and `occurredAt`. The callback ID and `eventId` are the original Intuit CloudEvent ID, reused on retries; `data` is included when Intuit provides it. Remove the endpoint in Intuit when you no longer want notifications.
+
 ## Tools
 
 ### Create Invoice

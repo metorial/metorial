@@ -218,6 +218,19 @@ export class Client {
     return response.data;
   }
 
+  async listWorkflowCampaigns(offset: number, limit: number) {
+    let response = await this.http.get('/workflow-campaigns', { params: { offset, limit } });
+    return response.data;
+  }
+
+  async listWorkflowExecutions(campaignId: string, offset: number, limit: number) {
+    let response = await this.http.get(
+      `/workflow-campaigns/${encodeURIComponent(campaignId)}/executions`,
+      { params: { offset, limit, sort_by: 'updated_at', order: 'desc' } }
+    );
+    return response.data;
+  }
+
   // ── Knowledge Base ──
 
   async createKnowledgeBaseFromUrl(

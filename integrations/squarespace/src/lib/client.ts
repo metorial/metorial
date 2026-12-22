@@ -660,15 +660,15 @@ export class Client {
   }
 
   async deleteWebhookSubscription(subscriptionId: string): Promise<void> {
-    await apiV1.delete(`/webhook_subscriptions/${subscriptionId}`, {
+    await apiV1.delete(`/webhook_subscriptions/${encodeURIComponent(subscriptionId)}`, {
       headers: this.headers
     });
   }
 
-  async listWebhookSubscriptions(): Promise<any[]> {
+  async listWebhookSubscriptions(): Promise<unknown> {
     let response = await apiV1.get('/webhook_subscriptions', {
       headers: this.headers
     });
-    return response.data.webhookSubscriptions || [];
+    return response.data;
   }
 }

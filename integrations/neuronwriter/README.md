@@ -6,6 +6,8 @@ Use **Export Content** to download a saved revision as HTML for editing or publi
 
 Connect with an API key from Profile > Neuron API access. API access requires a Gold plan or higher. See the [official API guide](https://neuronwriter.com/faqs/neuronwriter-api-how-to-use/) for the current request and response reference.
 
+Select a project for **Query Created** or **Query Analysis Ready**, or enter a query ID for **Content Revision Saved**. Checks run every 15 minutes. See [events](docs/SPEC.md#events) for output and coverage limits.
+
 ## License
 
 This integration is licensed under the [FSL-1.1](https://github.com/metorial/metorial-platform/blob/dev/LICENSE).

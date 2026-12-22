@@ -80,6 +80,10 @@ Upload and manage files used across tests within a workspace, such as test scrip
 
 ## Events
 
+`monitoring_runs` uses the [Advanced webhooks integration](https://help.blazemeter.com/docs/guide/api-monitoring-advanced-webhooks.html) and an API Monitoring OAuth connection for the team. Ask BlazeMeter Support to enable this feature, obtain the team UUID with Get Current User, complete registration with a dedicated secret, and set it as `X-BlazeMeter-Webhook-Secret` in Connected Services. Enable the service for the environment and choose its notification threshold. Basic URL-only webhooks do not send a verification header. `monitoring_run_completed` reports both outcomes; for example `{"testRunId":"9c15aa62-21f0-48f2-a819-c99bdf8e4543","testName":"Buckets Test","result":"fail","finishedAt":1384281310.680218}`. Team and test-run ID identify duplicate events. Variables and test trigger URLs are omitted.
+
+`performance_runs` uses an API key with read access to a workspace discovered via List Workspaces. There is no webhook to configure. `performance_run_ended` polls the [Masters API](https://help.blazemeter.com/apidocs/performance/masters_list_masters.htm) every 15 minutes; for example `{"workspaceId":123456,"masterId":12345678,"testId":1234567,"ended":1599076624,"reportStatus":"pass"}`. This indicates the run ended, not that report aggregation finished. Existing history is not replayed at activation. Polling reads up to ten pages of up to 100 runs; outages beyond the 48-hour overlap or results pushed past the page limit can be missed. Workspace and master ID identify duplicate events. Persistent polling state is required.
+
 BlazeMeter supports webhook notifications for API Monitoring tests:
 
 ### API Monitoring Test Run Webhooks

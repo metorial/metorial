@@ -24,7 +24,7 @@ export let auth = SlateAuth.create()
       apiKey: z
         .string()
         .describe(
-          'Your Semrush API key. Find it on the API Units tab of the Subscription Info page.'
+          'Use a Version 4 API key from your Semrush profile for Site Audit events. For legacy reports, use the key from Subscription Info.'
         )
     }),
     getOutput: async ctx => {

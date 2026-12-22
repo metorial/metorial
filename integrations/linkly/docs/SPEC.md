@@ -15,7 +15,7 @@ Bulk upsert accepts up to 1000 items and returns the complete provider response 
 
 Analytics filters accept comma-separated or hyphen-separated link IDs; requests use hyphens. Zero click counts are retained. CSV and TSV exports return downloadable files. Downloads consume the workspace analytics API allowance; provider rate limits and caching apply.
 
-Webhook subscriptions can receive clicks and link lifecycle events. The integration manages subscriptions; it does not expose event triggers. Missing action-specific inputs and upstream API failures produce structured errors.
+Webhook subscriptions can receive clicks and link lifecycle events. The integration manages subscriptions and offers click and link-created triggers. Missing action-specific inputs and upstream API failures produce structured errors.
 
 ## Documentation and limits
 
@@ -24,4 +24,8 @@ Webhook subscriptions can receive clicks and link lifecycle events. The integrat
 - [Analytics limits and export guide](https://linklyhq.com/support/analytics-api)
 - [QR code API guide](https://linklyhq.com/support/qr-code-generator-api)
 
-The reference offers no suitable current-user/profile endpoint; workspace discovery remains available. Domain mutation, link restoration, link-list export, QR generation, and event triggers are outside this package's current tool surface. QR guidance labels availability as Pro and above, so this refresh does not add that plan-dependent capability. No live provider behavior or downloadable file contents were verified during this refresh.
+The reference offers no suitable current-user/profile endpoint; workspace discovery remains available. Domain mutation, link restoration, link-list export, and QR generation are outside this package's current tool surface. QR guidance labels availability as Pro and above, so this refresh does not add that plan-dependent capability. No live provider behavior or downloadable file contents were verified during this refresh.
+
+## Events
+
+Triggers for link clicked and link created across the workspace. The webhook is added and removed automatically; Linkly webhooks need a paid plan and an Admin or Owner key. Linkly does not sign or retry deliveries, so the receive URL carries a secret token and failed deliveries are lost.

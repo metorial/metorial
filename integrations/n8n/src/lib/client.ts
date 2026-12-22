@@ -38,6 +38,8 @@ export interface ExecutionListParams extends PaginationParams {
   status?: string;
   workflowId?: string;
   projectId?: string;
+  startedAfter?: string;
+  startedBefore?: string;
 }
 export interface UserListParams extends PaginationParams {
   includeRole?: boolean;

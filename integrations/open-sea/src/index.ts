@@ -11,6 +11,11 @@ import {
   listNfts,
   refreshNftMetadata
 } from './tools';
+import {
+  collectionEvents,
+  collectionTriggers
+} from './triggers/collection-events-trigger-group';
+
 export let provider = Slate.create({
   spec,
   tools: [
@@ -24,5 +29,6 @@ export let provider = Slate.create({
     getAccount,
     refreshNftMetadata
   ],
-  triggers: []
+  triggerGroups: [collectionEvents],
+  triggers: collectionTriggers
 });

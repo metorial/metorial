@@ -16,6 +16,7 @@ import {
   updateUserTool,
   userLifecycleTool
 } from './tools';
+import { lifecycleTriggers, systemLogLifecycle } from './triggers';
 export let provider = Slate.create({
   spec,
   tools: [
@@ -34,5 +35,6 @@ export let provider = Slate.create({
     listPoliciesTool,
     manageUserFactorsTool
   ],
-  triggers: []
+  triggerGroups: [systemLogLifecycle],
+  triggers: lifecycleTriggers
 });

@@ -1,13 +1,15 @@
 import { SlateTool } from 'slates';
 import { z } from 'zod';
-import { FingertipClient } from '../lib/client';
+import { rejectFingertipOperation } from '../lib/retirement';
 import { spec } from '../spec';
 
 export let listWorkspaces = SlateTool.create(spec, {
   name: 'List Workspaces',
   key: 'list_workspaces',
-  description: `List workspaces in your Fingertip account. Workspaces serve as organizational containers for sites and team collaboration.`,
-  tags: { readOnly: true }
+  description:
+    'DEPRECATED — Fingertip closed on May 1, 2026. This operation is unavailable; the tool is retained only for compatibility.',
+  instructions: ['Fingertip has closed. Do not use this tool for new workflows.'],
+  tags: { readOnly: true, deprecated: true }
 })
   .input(
     z.object({
@@ -37,32 +39,5 @@ export let listWorkspaces = SlateTool.create(spec, {
       endCursor: z.string().optional()
     })
   )
-  .handleInvocation(async ctx => {
-    let client = new FingertipClient(ctx.auth.token);
-    let result = await client.listWorkspaces({
-      cursor: ctx.input.cursor,
-      pageSize: ctx.input.pageSize,
-      sortBy: ctx.input.sortBy,
-      sortDirection: ctx.input.sortDirection
-    });
-
-    let workspaces = result.items.map(w => ({
-      workspaceId: w.id,
-      name: w.name,
-      slug: w.slug,
-      siteCount: w.sites?.length ?? 0,
-      createdAt: w.createdAt,
-      updatedAt: w.updatedAt
-    }));
-
-    return {
-      output: {
-        workspaces,
-        total: result.total,
-        hasNextPage: result.pageInfo.hasNextPage,
-        endCursor: result.pageInfo.endCursor
-      },
-      message: `Found **${result.total}** workspace(s). Returned ${workspaces.length} on this page.`
-    };
-  })
+  .handleInvocation(async () => rejectFingertipOperation())
   .build();

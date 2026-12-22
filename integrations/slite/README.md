@@ -17,3 +17,7 @@ Custom indexing uses provider-deprecated endpoints that remain documented. It re
 Deleting a note permanently deletes its children. Archive state is reversible; deletion is not. Provider audit history, notifications, webhooks, and automation effects can remain after cleanup.
 
 Official sources: [API reference](https://developers.slite.com/reference/listnotes), [authentication](https://developers.slite.com/docs/getting-started), [current OpenAPI](https://api.slite.com/openapi.json), [API help](https://slite.com/help/OBsom1-PF7S6Tb/Slite-API).
+
+## Recent note edits
+
+Enable **Note Edited** with your Slite personal API key. About every 15 minutes it checks up to four pages of the most recently edited notes visible to that key. The first check can include edits from the previous hour. It reports the latest visible edit per note at scan time, including a new note's initial edit when Slite reports one. Busy workspaces, overlapping updates and outages can cause gaps; this is not an edit history.

@@ -1,6 +1,6 @@
 # Vonage integration contract
 
-The public scope is the eleven retained tools. No triggers, Video API, Reports API, identity inventions or file-export capabilities are registered.
+The public scope is the eleven retained tools and application-level Messages events. No Video API, Reports API, identity inventions or file-export capabilities are registered.
 
 | Tool | Native contract |
 | --- | --- |
@@ -21,3 +21,7 @@ No API secret is placed in a URL. Sensitive credentials and bounded decoded refl
 Compatibility exceptions: application keys.private_key and subaccount secret are intentionally omitted; optional publicKey and subaccountSecret remain optional in schemas but are prerequisites for creation. Unsupported channel/type combinations remain schema-valid and fail locally with remediation. Audio numeric level inputs map to documented native decimal strings. Page metadata is additive. Application updates preserve omitted current native fields but cannot prevent concurrent provider changes.
 
 Official contracts: [Messages](https://developer.vonage.com/en/api/messages), [SMS](https://developer.vonage.com/en/api/sms), [Voice](https://developer.vonage.com/en/api/voice), [Verify](https://developer.vonage.com/en/api/verify.v2), [Numbers](https://developer.vonage.com/en/api/numbers), [Applications](https://developer.vonage.com/en/api/application.v2), [Account](https://developer.vonage.com/en/api/account), [Subaccounts](https://developer.vonage.com/en/api/subaccounts), [Number Insight](https://developer.vonage.com/en/api/number-insight), [Authentication](https://developer.vonage.com/en/getting-started/concepts/authentication).
+
+## Messages events
+
+The manually configured `messages` callback exposes `message.received` and `message.status_changed`. Connect with Application JWT credentials; an account API key and secret alone cannot identify the Messages application. Use a dedicated application's Inbound and Status URLs; never replace callbacks another service needs. Verification follows [signed webhooks](https://developer.vonage.com/en/getting-started/concepts/webhooks) and binds each POST to its signed account, application and body. Vonage queues callbacks per message and retries unacknowledged deliveries; status updates may arrive up to 30 days after sending depending on channel. Inbound deduplication uses the message UUID; status deduplication uses UUID, status and event timestamp. Output includes `messageId`, `channel`, `timestamp`, `from`, `to`, `status` if present (e.g. `delivered`), and the native Messages `payload`.

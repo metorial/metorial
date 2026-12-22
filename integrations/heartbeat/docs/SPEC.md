@@ -131,3 +131,7 @@ is an independent alternative workflow and does not send an email. No permission
 scopes or account identities are guessed. The single community API does not need
 separate product categories. Webhook registration and inbound triggers are
 outside this tool refresh.
+
+## Events
+
+Webhooks are created and removed automatically: `member_joined` and `event_rsvp` for the community, `thread_created` for each selected posts channel. Heartbeat does not sign deliveries, so each webhook URL carries a secret token. See [Webhooks](https://heartbeat.readme.io/reference/webhooks).

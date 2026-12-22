@@ -8,6 +8,12 @@ Connect with a DocsBot user API key. Call `list_teams`, then pass the selected `
 
 For document uploads, call `get_upload_url`, upload bytes to its returned URL using PUT, and pass the returned path to `create_source`. Multi-file documents may use an uploaded directory prefix in `fileDir`. The question tool returns completed responses rather than a live token stream.
 
+## Events
+
+Connect as a bot owner or admin and add the bot's signing key from
+**Configure → Webhooks** to the connection. With callbacks enabled, the
+connection automatically subscribes that bot to the [supported DocsBot events](https://docsbot.ai/documentation/developer/webhooks-api).
+
 ## License
 
 This integration is licensed under the [FSL-1.1](https://github.com/metorial/metorial-platform/blob/dev/LICENSE).

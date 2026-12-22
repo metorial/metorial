@@ -24,6 +24,15 @@ export type ApolloClientConfig = {
   authType: ApolloAuthType;
 };
 
+type DealListParams = {
+  sortByField?: string;
+  sortAscending?: boolean;
+  createdFrom?: string;
+  createdUntil?: string;
+  page?: number;
+  perPage?: number;
+};
+
 let compact = <T extends Record<string, any>>(value: T) => {
   let output: Record<string, any> = {};
 
@@ -647,24 +656,39 @@ export class Client {
 
   // ========== Deals (Opportunities) ==========
 
-  async listDeals(params?: {
-    sortByField?: string;
-    page?: number;
-    perPage?: number;
-  }): Promise<{ deals: ApolloDeal[]; pagination: any }> {
+  private async requestDealPage(params?: DealListParams) {
     return await this.request('list deals', async () => {
       let response = await this.axios.get('/opportunities/search', {
         params: {
           sort_by_field: params?.sortByField,
+          sort_ascending: params?.sortAscending,
+          'opportunity_created_at_date_range[min]': params?.createdFrom,
+          'opportunity_created_at_date_range[max]': params?.createdUntil,
           page: params?.page || 1,
           per_page: params?.perPage || 25
         }
       });
 
-      return {
-        deals: response.data.opportunities || [],
-        pagination: response.data.pagination || {}
-      };
+      return response.data;
+    });
+  }
+
+  async listDeals(params?: DealListParams): Promise<{ deals: ApolloDeal[]; pagination: any }> {
+    let response = await this.requestDealPage(params);
+    return {
+      deals: response.opportunities || [],
+      pagination: response.pagination || {}
+    };
+  }
+
+  async listDealsForPolling(params: DealListParams): Promise<unknown> {
+    return await this.requestDealPage(params);
+  }
+
+  async getApiProfile(): Promise<unknown> {
+    return await this.request('get API profile', async () => {
+      let response = await this.axios.get('/users/api_profile');
+      return response.data;
     });
   }
 

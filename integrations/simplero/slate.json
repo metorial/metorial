@@ -1,6 +1,7 @@
 {
   "name": "@metorial/simplero",
   "description": "Manage contacts, mailing lists, products, purchases, invoices, and account administrators for an all-in-one online course and membership platform. Create and update contacts with custom fields, tags, GDPR consent, and affiliate attribution. Subscribe and unsubscribe contacts to mailing lists individually or in bulk. List products, look up purchases, and add people to products via webhooks. Retrieve invoices filtered by date or number range. Manage account administrators with role assignments.",
+  "timeout": 600,
   "categories": ["crm-and-sales-tools", "e-commerce-and-retail", "education-and-learning"],
   "skills": [
     "manage contacts and tags",

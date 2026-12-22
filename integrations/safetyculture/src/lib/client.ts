@@ -827,6 +827,18 @@ export class Client {
     return response.data.webhooks || [];
   }
 
+  async getWebhookOrganization(): Promise<unknown> {
+    return (await this.http.get('/share/connections')).data;
+  }
+
+  async getWebhookSigningSecret(): Promise<unknown> {
+    return (await this.http.get('/webhooks/v1/token')).data;
+  }
+
+  async listWebhookConfigurations(): Promise<unknown> {
+    return (await this.http.get('/webhooks/v1/webhooks')).data;
+  }
+
   // ─── Issue Categories ───
 
   async getIssueCategories(): Promise<any[]> {

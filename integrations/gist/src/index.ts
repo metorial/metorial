@@ -34,6 +34,8 @@ import {
   searchConversations,
   trackEvent
 } from './tools';
+import { contactCreated, conversationCreated, newRecords } from './triggers';
+
 export let provider = Slate.create({
   spec,
   tools: [
@@ -70,7 +72,8 @@ export let provider = Slate.create({
     manageProduct,
     manageCustomer
   ],
-  triggers: [],
+  triggerGroups: [newRecords],
+  triggers: [contactCreated, conversationCreated],
   health: {
     publicCheck: createPublicHealthCheck({
       probes: [

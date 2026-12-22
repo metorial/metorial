@@ -10,6 +10,8 @@ import {
   manageAccessList,
   manageCategory
 } from './tools';
+import { resultEvents, resultTriggers } from './triggers/result-events';
+
 export let provider = Slate.create({
   spec,
   tools: [
@@ -22,5 +24,6 @@ export let provider = Slate.create({
     createOrUpdateQuestion,
     manageAccessList
   ],
-  triggers: []
+  triggerGroups: [resultEvents],
+  triggers: resultTriggers
 });

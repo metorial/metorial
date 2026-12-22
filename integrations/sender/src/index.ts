@@ -19,6 +19,8 @@ import {
   startWorkflow,
   updateSubscriber
 } from './tools';
+import { subscriberEvents, subscriberTriggers } from './triggers/subscribers';
+
 export let provider = Slate.create({
   spec,
   tools: [
@@ -40,5 +42,6 @@ export let provider = Slate.create({
     listWorkflows,
     getCampaignStatistics
   ],
-  triggers: []
+  triggerGroups: [subscriberEvents],
+  triggers: subscriberTriggers
 });

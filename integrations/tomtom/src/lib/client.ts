@@ -22,6 +22,19 @@ export class TomTomClient {
     });
   }
 
+  async searchTrafficStatsJobs(params: {
+    completedAfter: string;
+    completedBefore: string;
+    state: string;
+    pageIndex: number;
+    perPage: number;
+  }) {
+    let response = await this.axios.get('/traffic/trafficstats/job/search/1', {
+      params: { ...params, key: this.apiKey }
+    });
+    return response.data;
+  }
+
   // ─── Search & Geocoding ───────────────────────────────────────────
 
   async fuzzySearch(params: {

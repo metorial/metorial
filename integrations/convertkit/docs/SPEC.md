@@ -1,4 +1,4 @@
-# Slates Specification for ConvertKit
+# ConvertKit Integration Specification
 
 ## Overview
 
@@ -77,24 +77,42 @@ API key authentication is intended for personal account automation and testing. 
 
 ## Events
 
-The integration supports Kit webhook automation events for:
+Enable **Broadcast Completed** (`broadcast_completed`, group `broadcast_events`)
+on a Kit connection with API access. OAuth and V4 API keys are supported; a
+restricted key needs [`emails:read`](https://developers.kit.com/api-reference/authentication).
+There is no webhook to configure. The event type is `broadcast.completed`.
 
-- Subscriber activation
-- Subscriber unsubscribe
-- Subscriber bounce
-- Subscriber complaint
-- Form subscription
-- Tag added
-- Tag removed
-- Sequence subscription
-- Sequence completion
-- Purchase created
-- Link click
-- Product purchase
+[Kit's broadcast list](https://developers.kit.com/api-reference/broadcasts/list-broadcasts)
+is checked every 15 minutes using `status=completed` and a date range. An
+event confirms that the send completed; the reported `scheduledSendAt` is the
+broadcast's `send_at`, not its completion time. Example output:
+
+```json
+{
+  "accountId": 4,
+  "broadcastId": 5001,
+  "publicationId": 12,
+  "subject": "This week's update",
+  "scheduledSendAt": "2026-07-29T14:00:00Z"
+}
+```
+
+In this example the event ID is `convertkit:4:broadcast.completed:5001`.
+It is the same when the same account and broadcast appear on a retry or in an
+overlapping scan. `publicationId` and `subject` may be null.
+
+The first successful check records the start time without replaying prior
+sends. Later checks rescan up to 48 hours before the last finished window and
+resume unfinished pages. Only broadcasts with a scheduled send time at or
+after the start are eligible. Broadcasts without `send_at`, deleted before
+observation, or visible only after their rescan window has closed are not
+reported. Recovery after an outage is limited to records Kit still exposes,
+and large backlogs can delay delivery. An oversized scan fails instead of
+silently dropping records. This trigger requires persistent polling checkpoints.
 
 ## Non-Goals
 
-The integration intentionally does not expose every administrative or dashboard-only detail from Kit. Low-value or highly UI-specific dashboard workflows are left out unless they become necessary for agent-driven automation. File-returning/export workflows are not currently exposed; any future file-producing tool must return content through Slate attachments instead of inline payload fields.
+The integration intentionally does not expose every administrative or dashboard-only detail from Kit. Low-value or highly UI-specific dashboard workflows are left out unless they become necessary for agent-driven automation. Downloadable exports are not currently exposed.
 
 ## Validation and Error Handling
 

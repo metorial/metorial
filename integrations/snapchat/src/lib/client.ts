@@ -180,6 +180,59 @@ export class SnapchatClient {
     return unwrapFirstEntity(data, 'adaccounts', 'adaccount', 'get ad account');
   }
 
+  async listOrganizationsWithAdAccounts(): Promise<unknown> {
+    return this.request('list organizations with ad accounts', () =>
+      adsApi.get('/me/organizations', {
+        headers: this.headers,
+        params: { with_ad_accounts: true }
+      })
+    );
+  }
+
+  async listLeadForms(adAccountId: string, cursor?: string): Promise<unknown> {
+    return this.request('list lead forms', () =>
+      adsApi.get(`/adaccounts/${safeSegment(adAccountId)}/lead_generation_forms`, {
+        headers: this.headers,
+        params: { cursor }
+      })
+    );
+  }
+
+  async getLeadForm(formId: string): Promise<unknown> {
+    return this.request('get lead form', () =>
+      adsApi.get(`/lead_generation_forms/${safeSegment(formId)}`, { headers: this.headers })
+    );
+  }
+
+  async listLeadWebhooks(formId: string): Promise<unknown> {
+    return this.request('list lead webhooks', () =>
+      adsApi.get(`/lead_gen/forms/${safeSegment(formId)}/integrations`, {
+        headers: this.headers,
+        params: { partner_type: 'PUBLIC_WEBHOOK' }
+      })
+    );
+  }
+
+  async createLeadWebhook(formId: string, webhookUrl: string): Promise<unknown> {
+    return this.request('create lead webhook', () =>
+      adsApi.post(
+        '/lead_gen/integrations/public_webhook',
+        {
+          webhook_integrations: [{ form_id: formId, webhook_url: webhookUrl }]
+        },
+        { headers: this.headers }
+      )
+    );
+  }
+
+  async deleteLeadWebhook(integrationId: string): Promise<unknown> {
+    return this.request('delete lead webhook', () =>
+      adsApi.delete(`/lead_gen/integrations/${safeSegment(integrationId)}`, {
+        headers: this.headers
+      })
+    );
+  }
+
   async listCampaigns(adAccountId: string, limit?: number, cursor?: string) {
     let data = await this.request<any>('list campaigns', () =>
       adsApi.get(`/adaccounts/${safeSegment(adAccountId)}/campaigns`, {

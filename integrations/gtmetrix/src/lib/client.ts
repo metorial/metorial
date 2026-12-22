@@ -1,5 +1,11 @@
 import { createHash } from 'node:crypto';
-import { buildApiServiceError, createApiServiceError, createAuthenticatedAxios } from 'slates';
+import {
+  buildApiServiceError,
+  createApiServiceError,
+  createAuthenticatedAxios,
+  parseWithServiceError
+} from 'slates';
+import { activityRow, alertRow, pageId as pageIdSchema, pageOf } from './event-schemas';
 
 export interface StartTestParams {
   url: string;
@@ -301,6 +307,39 @@ export class Client {
       nextPage: response.data.links?.next,
       prevPage: response.data.links?.prev
     };
+  }
+
+  async listFinishedTests(from: number, until: number, page: number) {
+    const params = new URLSearchParams({
+      'page[size]': '500',
+      'page[number]': String(page),
+      sort: 'finished,created',
+      'filter[finished:gt]': String(from),
+      'filter[finished:lte]': String(until)
+    });
+    for (const source of ['api', 'on-demand', 'monitored'])
+      params.append('filter[source]', source);
+    const response = await this.axios.get('/tests', { params });
+    return parseWithServiceError(
+      pageOf(activityRow),
+      response.data,
+      'Invalid GTmetrix test activity page.'
+    );
+  }
+
+  async listPerformanceAlertEvents(pageId: string, page: number) {
+    const id = parseWithServiceError(pageIdSchema, pageId, 'Invalid GTmetrix page ID.');
+    const response = await this.axios.get(
+      `/pages/${encodeURIComponent(id)}/performance_alert_events`,
+      {
+        params: { 'page[size]': 500, 'page[number]': page }
+      }
+    );
+    return parseWithServiceError(
+      pageOf(alertRow),
+      response.data,
+      'Invalid GTmetrix alert events page.'
+    );
   }
 
   async listSimulatedDevices(): Promise<

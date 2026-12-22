@@ -20,8 +20,12 @@ import {
   validateToken
 } from './tools';
 
+import { recordEvents, triggers } from './triggers';
+
 export let provider = Slate.create({
   spec,
+  triggerGroups: [recordEvents],
+  triggers,
   tools: [
     createUser,
     deleteUser,
@@ -40,6 +44,5 @@ export let provider = Slate.create({
     updateRecord,
     deleteRecord,
     searchRecords
-  ],
-  triggers: []
+  ]
 });

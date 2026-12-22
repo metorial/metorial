@@ -29,8 +29,12 @@ import {
   updateContact,
   updateLead
 } from './tools';
+import { activityEvents, crmTriggers } from './triggers';
+
 export let provider = Slate.create({
   spec,
+  triggerGroups: [activityEvents],
+  triggers: crmTriggers,
   tools: [
     createContact,
     getContact,
@@ -59,6 +63,5 @@ export let provider = Slate.create({
     getRecord,
     deleteRecord,
     listCustomFields
-  ],
-  triggers: []
+  ]
 });

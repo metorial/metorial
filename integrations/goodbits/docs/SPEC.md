@@ -81,5 +81,6 @@ Retrieve performance analytics for sent newsletter emails, including:
 
 ## Events
 
-No triggers are registered. A current provider webhook or event subscription
-contract could not be verified during the audit.
+`newsletter_email_sent` reports newly sent newsletter emails, checked every 15 minutes.
+
+The first check records existing emails without events.

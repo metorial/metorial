@@ -22,6 +22,7 @@ import {
   queryDisasters,
   queryEnvironment
 } from './tools';
+import { airQuality, airQualityReadingPublished } from './triggers/air-quality-trigger-group';
 export let provider = Slate.create({
   spec,
   tools: [
@@ -46,5 +47,6 @@ export let provider = Slate.create({
     queryEnvironment,
     queryDisasters
   ],
-  triggers: []
+  triggerGroups: [airQuality],
+  triggers: [airQualityReadingPublished]
 });

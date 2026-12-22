@@ -10,6 +10,22 @@ type Context = {
   input: unknown;
 };
 
+const lifecycleId = z.number().int().positive();
+const lifecyclePage = contracts.v1Status.extend({
+  data: z
+    .array(
+      z.object({
+        id: lifecycleId,
+        account_id: lifecycleId,
+        user_id: lifecycleId.nullish(),
+        event_type_id: z.union([z.literal(13), z.literal(17)]),
+        created_at: z.iso.datetime()
+      })
+    )
+    .max(50),
+  pagination: z.object({ after_cursor: z.string().min(1).max(4096).nullable() })
+});
+
 export class OneLoginClient {
   private readonly axios;
   private readonly guard;
@@ -285,6 +301,21 @@ export class OneLoginClient {
   }
   listEvents(params: Params = {}) {
     return this.v1Page('/api/1/events', contracts.event, params);
+  }
+  async listUserLifecycleEvents(since: string, until: string, cursor?: string) {
+    // v1 supports field projection; v2 and the Event Broadcaster return full records.
+    const response = await this.request('GET', '/api/1/events', undefined, {
+      since,
+      until,
+      after_cursor: cursor,
+      event_type_id: '13,17',
+      fields: 'id,account_id,user_id,event_type_id,created_at',
+      sort: '+id',
+      limit: 50
+    });
+    const { data, pagination } = contracts.parse(lifecyclePage, response.data);
+    // Never follow next_link: reuse our fixed tenant URL and query filters.
+    return { data, next: pagination.after_cursor };
   }
   async getEventTypes() {
     return contracts.parse(

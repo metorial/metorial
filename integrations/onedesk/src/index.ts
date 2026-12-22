@@ -14,6 +14,8 @@ import {
   searchUsers,
   updateItem
 } from './tools';
+import { activityEvents, projectCreated, workItemCreated } from './triggers/activities';
+
 export let provider = Slate.create({
   spec,
   tools: [
@@ -30,5 +32,6 @@ export let provider = Slate.create({
     searchUsers,
     searchTeams
   ],
-  triggers: []
+  triggerGroups: [activityEvents],
+  triggers: [workItemCreated, projectCreated]
 });

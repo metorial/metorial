@@ -14,6 +14,8 @@ Creating enrollment immediately starts automation. Check the intended prospect, 
 
 Compatibility inputs remain available with explicit validation: `bodyText` is derived and read-only, so write `bodyHtml`; snippet `read_only` sharing is unsupported; opportunity `externalSource` and call `disposition` are unsupported writable attributes. Calls require the current `outcome` plus direction, prospect and user. Enrollment `disabled` is provider-managed; request `paused`, `active` or `finished`. Task completion is written through the provider's `completed` attribute. A supplied prospect email or phone replaces that corresponding list with one value; an empty string clears it.
 
-API errors conceal tokens and provider response details. Read back uncertain writes before retrying. No webhook or polling triggers are registered.
+API errors conceal tokens and provider response details. Read back uncertain writes before retrying.
+
+Enable **Prospect Changed** to check for new or updated prospects visible to the connected Outreach user every 15 minutes. Large backlogs continue from the last saved page on the next poll. The event includes a current snapshot with prospect, account and owner IDs when available. It does not emit deletions or every intermediate edit. See [Outreach prospect date filters](https://developers.outreach.io/api/making-requests).
 
 [Official REST API documentation](https://developers.outreach.io/api/reference)

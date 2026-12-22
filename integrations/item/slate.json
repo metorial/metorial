@@ -1,6 +1,7 @@
 {
   "name": "@metorial/item",
   "description": "Manage people, companies, and custom objects in item. Query shared views, inspect schema, batch upsert records, list users, and trigger webhook-based skills.",
+  "timeout": 750,
   "categories": [
     "apis-and-http-requests",
     "crm-and-sales-tools",

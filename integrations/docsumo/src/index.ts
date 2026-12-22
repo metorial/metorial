@@ -20,6 +20,8 @@ import {
   updateReviewStatus,
   uploadDocument
 } from './tools';
+import { documentEvents, documentProcessed } from './triggers/documents';
+
 export let provider = Slate.create({
   spec,
   tools: [
@@ -42,5 +44,6 @@ export let provider = Slate.create({
     updateCase,
     runCaseWorkflow
   ],
-  triggers: []
+  triggerGroups: [documentEvents],
+  triggers: [documentProcessed]
 });

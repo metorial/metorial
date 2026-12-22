@@ -20,6 +20,14 @@ Paginated lists return `nextPage`; null means the last page. Cancellation and ag
 
 See the [integration specification](./docs/SPEC.md) and [Buildkite API documentation](https://buildkite.com/docs/apis/rest-api).
 
+## Events
+
+Enable `build_scheduled`, `build_running`, or `build_finished` to watch eligible
+pipelines automatically. Use an organization administrator's API token, or an
+organization member's token where Manage Notification Services is enabled.
+See the [required scopes and delivery limits](docs/SPEC.md#build-events) and
+[Buildkite build webhook events](https://buildkite.com/docs/apis/webhooks/pipelines/build-events).
+
 ## License
 
 This integration is licensed under the [FSL-1.1](https://github.com/metorial/metorial-platform/blob/dev/LICENSE).

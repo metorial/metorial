@@ -36,6 +36,8 @@ import {
   updateTemplate,
   upsertContacts
 } from './tools';
+import { emailReportedAsSpam, spamReportEvents } from './triggers/spam-reports';
+
 export let provider = Slate.create({
   spec,
   tools: [
@@ -74,7 +76,8 @@ export let provider = Slate.create({
     resendSenderVerification.build(),
     listEventWebhooks.build()
   ],
-  triggers: [],
+  triggerGroups: [spamReportEvents],
+  triggers: [emailReportedAsSpam],
   health: {
     publicCheck: createPublicHealthCheck({
       probes: [

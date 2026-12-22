@@ -14,6 +14,18 @@ V2 results use cursor pagination and string identifiers. Display `displayedDate`
 for events, especially for estimated dates. Features and available date ranges
 depend on the authenticated plan.
 
+## Crypto calendar events
+
+With an Elite or Enterprise workspace, enable callbacks and follow the setup
+instructions to create an endpoint in the [CoinMarketCal developer dashboard](https://coinmarketcal.com/developer/dashboard/webhooks).
+Restrict the registration to the connected credential from that workspace and
+save the endpoint's signing secret and API key fingerprint before enabling
+deliveries. Select published, updated,
+cancelled, or high-impact events. A cancellation includes the calendar event
+ID, title, and slug, such as `48291` and `ethereum-pectra-upgrade`; other
+notifications also include the event snapshot. Retries reuse a delivery ID
+distinct from the calendar event ID. See the [provider webhook reference](https://coinmarketcal.com/developer/docs/webhooks).
+
 ## License
 
 This integration is licensed under the [FSL-1.1](https://github.com/metorial/metorial-platform/blob/dev/LICENSE).

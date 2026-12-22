@@ -104,12 +104,56 @@ A content query API that provides a GraphQL interface for querying indexed conte
 
 Optimizely supports webhooks across several of its products:
 
+### Available triggers
+
+Use Experimentation OAuth or a personal access token. Reconnect if the
+connection predates these triggers so the credential is identified as an
+Experimentation credential. For `datafile_updated`, create a webhook in the
+[Feature Experimentation project settings](https://docs.optimizely.com/feature-experimentation/docs/configure-webhooks).
+Choose **Default** and select only **Datafile Updated**. Enter the project ID
+and signing secret shown after saving, and complete the subscription before
+testing or sending traffic. Only connections with access to that project
+receive its events. The [create-a-webhook REST response](https://docs.optimizely.com/web-experimentation/api/create-a-webhook)
+does not document returning the signing secret.
+
+Datafile updates emit `project.datafile_updated` and are keyed by project,
+environment and revision. Example output:
+`{"projectId":1234,"environment":"Production","revision":1,"occurredAt":"2016-07-13T21:58:33.000Z","originUrl":"https://optimizely.s3.amazonaws.com/json/1234.json","cdnUrl":"https://cdn.optimizely.com/json/1234.json"}`.
+
+Configuration and [change approval](https://docs.optimizely.com/feature-experimentation/docs/QZ9N-change-approval-webhooks)
+webhooks (`project.approval_created`, `project.approval_updated`, and
+`project.approval_archived`) are excluded: project access alone cannot verify
+a recipient's read access to the affected entity. Datafile signatures are
+verified against the raw body; the notification does not fetch the datafile
+or grant access to secured datafiles.
+Deliveries are accepted for 24 hours after their signed timestamp with up to
+five minutes of future clock skew.
+
+For `project_audit_change_recorded` (`project.audit_change_recorded`), select
+one project from Manage Project (list). The
+[Change History API](https://docs.optimizely.com/web-experimentation/api/retrieve-changes-for-a-project)
+is queried every 15 minutes using time-bounded windows. The first successful
+read establishes the start time; no historical entries are sent. Polls wait
+one minute for indexing and catch up in fixed windows of at most one hour.
+Each poll reads up to 20 pages of 25 entries; a full final page resumes at the
+next page of the same window on the following poll. The completed watermark
+advances only after the end of pagination, and a failed poll saves no progress.
+IDs use the project and change ID. Late indexing can change the provider's
+numbered pages or cause entries to arrive after their window has closed.
+Example audit output:
+`{"projectId":1234,"changeId":"41933132","changedAt":"2024-06-27T15:04:50.890414Z","changeType":"update","entityType":"ruleset","entityId":"251219","entityName":"Production rules","summary":"Updated ruleset","changes":[{"property":"enabled","before":false,"after":true}]}`.
+
+The other event sources below are provider capabilities, not currently
+available triggers. CMP and Campaign's documented delivery credentials do not
+sign the event body; Graph authenticates separately from the supported CMS
+management connection.
+
 ### Feature Experimentation Webhooks
 
 Webhooks in Optimizely Feature Experimentation can notify your server when certain events occur. This lets you send relevant and actionable user activity notifications to any external system. Using a webhook also lets you notify your server when the datafile updates, eliminating the need to constantly poll and determine if there are changes in the Feature Experimentation configuration.
 
 - **Datafile Updated (`project.datafile_updated`):** Triggered when the project datafile is updated due to changes in feature flags, experiments, or other configuration. Includes the environment name, revision number, and datafile URLs.
-- You can subscribe to notifications for any event captured in the Feature Experimentation change history.
+- Optimizely also offers webhooks for change history; only datafile updates are supported here.
 - Webhooks are secured using a secret token with an `X-Hub-Signature` header for verification.
 
 ### Content Marketing Platform (CMP) Webhooks

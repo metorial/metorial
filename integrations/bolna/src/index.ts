@@ -19,6 +19,13 @@ import {
   stopCall,
   updateAgent
 } from './tools';
+import {
+  executionCompleted,
+  executionEvents,
+  executionUnsuccessful
+} from './triggers/executions';
+import { workflowCompleted, workflowEvents, workflowInterrupted } from './triggers/workflows';
+
 export let provider = Slate.create({
   spec,
   tools: [
@@ -40,5 +47,6 @@ export let provider = Slate.create({
     listVoiceProviders,
     getAccountInfo
   ],
-  triggers: []
+  triggerGroups: [executionEvents, workflowEvents],
+  triggers: [executionCompleted, executionUnsuccessful, workflowCompleted, workflowInterrupted]
 });

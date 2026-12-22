@@ -28,7 +28,9 @@ Messages can optionally be scheduled for future delivery.`,
         .string()
         .max(4096)
         .optional()
-        .describe('Message body text (required for TEXT, optional for IMAGE/VIDEO/DOCUMENT)'),
+        .describe(
+          'Message body text (required for TEXT, optional for IMAGE/VIDEO/DOCUMENT, not sent with AUDIO or TEMPLATE)'
+        ),
       messageTemplateId: z
         .string()
         .optional()
@@ -46,7 +48,7 @@ Messages can optionally be scheduled for future delivery.`,
         .string()
         .optional()
         .describe(
-          'File ID for media messages (required for IMAGE, VIDEO, DOCUMENT, AUDIO types)'
+          'File ID for media messages (required for IMAGE, VIDEO, DOCUMENT, AUDIO types). For TEMPLATE, replaces the media in the template header.'
         ),
       scheduledAt: z
         .string()
@@ -58,7 +60,12 @@ Messages can optionally be scheduled for future delivery.`,
     z.object({
       messageId: z.string().describe('Unique identifier of the sent message'),
       phoneNumber: z.string().describe('Recipient phone number'),
-      status: z.string().describe('Message delivery status'),
+      status: z
+        .string()
+        .describe(
+          'Message delivery status: none, pending, sent, delivered, read, scheduled, deleted, or failed'
+        ),
+      chatId: z.string().optional().describe('Chat the message was added to'),
       createdAt: z.string().optional().describe('When the message was created')
     })
   )
@@ -79,25 +86,55 @@ Messages can optionally be scheduled for future delivery.`,
     }
 
     let client = new Client({ token: ctx.auth.token });
+    let { channelId, phoneNumber, type, bodyText, fileId, scheduledAt } = ctx.input;
+    let chat = { channelId, phoneNumber };
+    let result: any;
 
-    let result = await client.sendWhatsAppMessage(ctx.input.channelId, {
-      phoneNumber: ctx.input.phoneNumber,
-      type: ctx.input.type,
-      bodyText: ctx.input.bodyText,
-      messageTemplateId: ctx.input.messageTemplateId,
-      variables: ctx.input.variables,
-      fileId: ctx.input.fileId,
-      scheduledAt: ctx.input.scheduledAt
-    });
+    if (type === 'TEMPLATE') {
+      let templateId = ctx.input.messageTemplateId!;
+      let attachments: Array<{ id: string; fileId: string }> | undefined;
+      if (fileId !== undefined) {
+        let template = await client.getMessageTemplate(templateId);
+        let media = template.messageContent?.attachments?.find((attachment: any) =>
+          ['image', 'video', 'document'].includes(attachment.type)
+        );
+        if (!media) {
+          throw createApiServiceError(
+            'This message template has no media to replace. Remove fileId and try again.'
+          );
+        }
+        attachments = [{ id: media.id, fileId }];
+      }
+      result = await client.sendTemplateMessage({
+        chat,
+        messageTemplate: {
+          id: templateId,
+          variables:
+            ctx.input.variables &&
+            Object.fromEntries(ctx.input.variables.map(v => [v.name, v.value])),
+          attachments
+        },
+        scheduledAt
+      });
+    } else {
+      result = await client.sendMessage({
+        chat,
+        body: type === 'AUDIO' ? undefined : bodyText,
+        attachments:
+          type === 'TEXT' ? undefined : [{ type: type.toLowerCase(), fileId: fileId! }],
+        scheduledAt
+      });
+    }
 
     return {
       output: {
         messageId: result.id,
-        phoneNumber: result.phoneNumber,
-        status: result.status,
-        createdAt: result.createdAt
+        phoneNumber,
+        status: result.status ?? 'none',
+        chatId: result.chatId ?? undefined,
+        createdAt: result.createdAt ?? undefined
       },
-      message: `Sent **${ctx.input.type}** message to **${ctx.input.phoneNumber}** — status: **${result.status}**.`
+      message: `Submitted **${type}** message to **${phoneNumber}** — status: **${result.status}**.`
     };
   })
   .build();

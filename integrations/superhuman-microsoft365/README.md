@@ -1,6 +1,15 @@
 # Superhuman Microsoft 365
 
-Work Microsoft 365 mail the way fast email clients do: **threads first**, not raw message CRUD. Search and group by **conversation**, pull full **thread context**, **triage** whole conversations (archive, move, read state, flags, categories, delete), build **reply drafts** with native Graph `createReply` / `createReplyAll`, **send** either from a draft or with an instant reply/reply-all. Built on [Slates](https://slates.dev) and the same OAuth + Graph patterns as the Outlook provider, but scoped to **mail workflows** only—no calendar, contacts, or tasks.
+Work Microsoft 365 mail the way fast email clients do: **threads first**, not raw message CRUD. Search and group by **conversation**, pull full **thread context**, **triage** whole conversations (archive, move, read state, flags, categories, delete), build **reply drafts** with native Graph `createReply` / `createReplyAll`, **send** either from a draft or with an instant reply/reply-all. This integration is scoped to **mail workflows** only—no calendar, contacts, or tasks.
+
+## Triggers
+
+Enable **Inbox Conversation Message Changed** on your Microsoft 365 connection.
+It checks your Inbox every 15 minutes using
+[Microsoft Graph message delta](https://learn.microsoft.com/en-us/graph/delta-query-messages)
+and starts with a baseline, so existing mail is not replayed. Each change includes
+a message ID and, when Graph supplies it, a `conversationId` you can use to load
+the thread. See the [event example and ID rules](docs/SPEC.md#triggers).
 
 ## Tools
 

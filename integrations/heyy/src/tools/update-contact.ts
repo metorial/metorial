@@ -1,6 +1,13 @@
-import { SlateTool } from 'slates';
+import { createApiServiceError, SlateTool } from 'slates';
 import { z } from 'zod';
 import { Client } from '../lib/client';
+import {
+  contactOutput,
+  mapContacts,
+  resolveAttributes,
+  resolveLabelIds
+} from '../lib/contacts';
+import { runSteps, type Step } from '../lib/steps';
 import { spec } from '../spec';
 
 export let updateContactTool = SlateTool.create(spec, {
@@ -9,7 +16,9 @@ export let updateContactTool = SlateTool.create(spec, {
   description: `Update an existing contact's details in your Heyy business account. You can modify names, labels, and custom attributes. Note that email and phone number cannot be changed after creation.`,
   constraints: [
     'Email and phone number cannot be updated after contact creation.',
-    'Custom attribute externalId must start with a letter and contain only alphanumeric characters and underscores.'
+    'Labels and custom attributes must already exist in Heyy.',
+    'Labels are added to the current ones. Set replaceLabels to true to also remove every label that is not listed.',
+    'Changes are applied one request at a time, so a failure can leave earlier changes in place.'
   ]
 })
   .input(
@@ -24,63 +33,99 @@ export let updateContactTool = SlateTool.create(spec, {
           })
         )
         .optional()
-        .describe('Updated labels for the contact'),
+        .describe(
+          'Labels to add to the contact. Current labels are kept unless replaceLabels is true.'
+        ),
+      replaceLabels: z
+        .boolean()
+        .optional()
+        .describe(
+          'Set to true to make labels the complete list, removing all other labels. With an empty list this removes every label. Default false.'
+        ),
       attributes: z
         .array(
           z.object({
-            externalId: z.string().describe('Attribute identifier'),
+            externalId: z.string().describe('Name or ID of an existing custom attribute'),
             value: z.string().describe('Attribute value')
           })
         )
         .optional()
-        .describe('Updated custom attributes')
-    })
-  )
-  .output(
-    z.object({
-      contactId: z.string().describe('Unique identifier of the contact'),
-      firstName: z.string().nullable().optional().describe('First name'),
-      lastName: z.string().nullable().optional().describe('Last name'),
-      phoneNumber: z.string().nullable().optional().describe('Phone number'),
-      email: z.string().nullable().optional().describe('Email address'),
-      labels: z.array(z.string()).optional().describe('Assigned labels'),
-      attributes: z
-        .array(
-          z.object({
-            name: z.string(),
-            value: z.string()
-          })
+        .describe(
+          'Custom attributes to set. Attributes not listed are kept. For a multi-select attribute, the value becomes its only selection.'
         )
-        .optional()
-        .describe('Custom attributes'),
-      updatedAt: z.string().optional().describe('When the contact was last updated')
     })
   )
+  .output(z.object(contactOutput))
   .handleInvocation(async ctx => {
     let client = new Client({ token: ctx.auth.token });
+    let { contactId, firstName, lastName, replaceLabels } = ctx.input;
+    if (replaceLabels && !ctx.input.labels) {
+      throw createApiServiceError('Provide labels when replaceLabels is true.');
+    }
+    if (ctx.input.labels?.length === 0 && !replaceLabels) {
+      throw createApiServiceError(
+        'An empty labels list changes nothing. To remove every label, also set replaceLabels to true.'
+      );
+    }
+    let labelIds = ctx.input.labels && (await resolveLabelIds(client, ctx.input.labels));
+    let changes = await resolveAttributes(client, ctx.input.attributes);
+    let updated = await client.getContact(contactId);
+    let steps: Step[] = [];
 
-    let updateData: Record<string, any> = {};
-    if (ctx.input.firstName !== undefined) updateData.firstName = ctx.input.firstName;
-    if (ctx.input.lastName !== undefined) updateData.lastName = ctx.input.lastName;
-    if (ctx.input.labels !== undefined) updateData.labels = ctx.input.labels;
-    if (ctx.input.attributes !== undefined) updateData.attributes = ctx.input.attributes;
+    if (firstName !== undefined || lastName !== undefined || changes) {
+      // Send the existing values too, so attributes that are not listed cannot be dropped.
+      let attributes = changes && [
+        ...(updated.attributes ?? []).flatMap((entry: any) =>
+          entry.attribute &&
+          entry.value != null &&
+          !changes.some(change => change.id === entry.attribute.id)
+            ? [{ id: entry.attribute.id as string, value: entry.value }]
+            : []
+        ),
+        ...changes
+      ];
+      steps.push({
+        label: 'contact details',
+        run: async () => {
+          updated = await client.updateContact(contactId, {
+            firstName,
+            lastName,
+            attributes
+          });
+        }
+      });
+    }
 
-    let contact = await client.updateContact(ctx.input.contactId, updateData);
+    if (labelIds) {
+      let current: string[] = (updated.labels ?? []).map((label: any) => label.id);
+      let added = labelIds.filter(id => !current.includes(id));
+      let removed = replaceLabels ? current.filter(id => !labelIds.includes(id)) : [];
+      if (added.length) {
+        steps.push({
+          label: 'adding labels',
+          run: async () => {
+            updated = await client.addContactLabels(contactId, added);
+          }
+        });
+      }
+      if (removed.length) {
+        steps.push({
+          label: 'removing labels',
+          run: async () => {
+            updated = await client.removeContactLabels(contactId, removed);
+          }
+        });
+      }
+    }
 
-    let name = [contact.firstName, contact.lastName].filter(Boolean).join(' ') || 'Unnamed';
+    await runSteps(steps);
+
+    let [contact] = await mapContacts(client, [updated]);
+    let name = [contact!.firstName, contact!.lastName].filter(Boolean).join(' ') || 'Unnamed';
 
     return {
-      output: {
-        contactId: contact.id,
-        firstName: contact.firstName ?? null,
-        lastName: contact.lastName ?? null,
-        phoneNumber: contact.phoneNumber ?? null,
-        email: contact.email ?? null,
-        labels: contact.labels,
-        attributes: contact.attributes,
-        updatedAt: contact.updatedAt
-      },
-      message: `Updated contact **${name}** (${contact.id}).`
+      output: contact!,
+      message: `Updated contact **${name}** (${contact!.contactId}).`
     };
   })
   .build();

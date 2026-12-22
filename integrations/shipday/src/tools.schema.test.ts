@@ -2,10 +2,12 @@ import { describeMcpCompatibleToolSchemas } from '@slates/test';
 import { describe, expect, it } from 'vitest';
 import { provider } from './index';
 
+const registeredTools = provider.actions.filter(action => action.type === 'tool');
+
 describeMcpCompatibleToolSchemas('Shipday input schemas', provider.actions);
 describe('Shipday legacy contracts', () => {
   it('retains exactly the eight approved keys', () => {
-    expect(provider.actions.map(action => action.key).sort()).toEqual([
+    expect(registeredTools.map(action => action.key).sort()).toEqual([
       'create_delivery_order',
       'delete_delivery_order',
       'get_delivery_orders',
@@ -15,7 +17,7 @@ describe('Shipday legacy contracts', () => {
       'track_delivery',
       'update_delivery_order'
     ]);
-    for (const action of provider.actions)
+    for (const action of registeredTools)
       expect(`shipday-${action.key}`.length).toBeLessThan(60);
   });
   it('preserves legacy actions and documented additive identifiers', () => {

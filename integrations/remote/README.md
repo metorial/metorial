@@ -47,6 +47,17 @@ Existing tool keys and legacy fields remain discoverable. Unsupported legacy com
 
 List tools expose the pagination information actually returned by Remote; missing metadata is not replaced with invented counts. Dynamic country forms remain provider-validated, and access depends on token permissions, enabled company products, country, and record state. This integration has no event subscriptions.
 
+## Workforce events
+
+Enable callbacks with a company-scoped Remote customer API token with
+`webhook:write`. Callback setup and removal are automatic for the connected
+company and environment. The existing OAuth setup does not request that scope.
+`employment_onboarding_completed` and `time_off_requested` expose company
+and employment IDs plus the time-off ID when applicable.
+
+Remote retries transport failures up to five times, but never retries an HTTP
+error response. See [Receiving Webhooks](https://developer.remote.com/docs/receiving-webhooks).
+
 ## Sources
 
 [Authentication](https://developer.remote.com/docs/authentication), [scopes](https://developer.remote.com/docs/scopes), [money format](https://developer.remote.com/docs/money-format), [employment forms](https://developer.remote.com/docs/create-new-employment), [time off](https://developer.remote.com/docs/working-with-time-off), [expenses](https://developer.remote.com/docs/working-with-expenses), [incentives](https://developer.remote.com/docs/working-with-incentives), and [cost estimation](https://developer.remote.com/docs/employment-cost-estimation).

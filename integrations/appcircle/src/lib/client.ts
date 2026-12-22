@@ -644,6 +644,7 @@ export class Client {
     module?: string;
     secretKey?: string;
     profileId?: string;
+    organizationId?: string;
   }) {
     let response = await this.http.post('/webhook/v2/webhooks', data);
     return response.data;

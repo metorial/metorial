@@ -33,8 +33,24 @@ HTTP failures and invalid input combinations produce structured service errors. 
 
 Existing output field types remain intact. Paginated list tools expose optional cursors and preserve the complete response under `raw`; progress already returns the complete response. No tool downloads or generates files.
 
-Memberspot advertises webhooks, but the reviewed public REST definition supplies no webhook registration or callback-verification contract. This package currently provides tools without triggers.
+## Triggers
+
+Enable the desired trigger on a school API-key connection. Polling uses the [published API](https://api.memberspot.de/api-json) at 15-minute intervals and reads up to 5,000 rows per group per poll; a larger list continues on the next poll, so its events arrive later. A failed poll publishes no partial results.
+
+Polls in the same worker share a request queue for each API key. New requests start at least 260 ms apart (at most four per rolling second). Each worker can track up to 256 active key queues, each with a maximum of 16 pending starts; a full queue causes the poll to fail for retry. Other workers and direct API calls do not share this local queue, so provider `429` responses still propagate for normal retry.
+
+| Trigger | Selection | Output and identity |
+| --- | --- | --- |
+| `member_created` | None | User ID, email, name, and creation time. ID combines the user ID and creation instant. |
+| `exam_completed` | Exam ID from `list_exams` | Exam, course, chapter, lesson, user, and attempt IDs plus completion time, score, and pass result. ID combines exam, user, and attempt IDs. |
+| `course_progress_changed` | Course ID from `list_courses` | User/course IDs, email, previous and current completed/available lesson counts, observation time, and provider update time when present. Stable IDs identify each observed change in the connection's course snapshot. |
+
+For example, `exam.completed` can return `{"examId":"exam1","courseId":"course1","chapterId":"chapter1","postId":"post1","userId":"user1","runId":"run1","email":"member@example.com","endedAt":"2026-12-21T21:59:00Z","passed":false,"pointsScored":0,"possibleScore":100}`.
+
+The first member or exam poll only records a starting point. Later polls include the hour before the previous complete scan began, but nothing from before that starting point. Overlapping scans use the same event IDs. Outages or records that become visible after this window can miss activity; deleted users and reset exam attempts cannot be recovered. The course poll requires saved polling state and baselines on the first successful scan. It compares available values between snapshots: new or missing rows and timestamp-only changes do not emit. Progress is kept for at most 20,000 members of a course; members beyond that are not watched. If a visible user row omits progress or either count, the poll keeps the last known counts and emits nothing for that row. Changes between scans can be missed, and lesson counts do not represent SCORM completion or access changes.
+
+[Memberspot advertises webhooks](https://www.memberspot.de/en/features/integrationen-und-sicherheit), but its public REST definition supplies no webhook registration or callback-verification contract. These triggers do not configure webhooks.
 
 ## Official reference
 
-Reviewed 2026-10-15: [Memberspot API documentation](https://api.memberspot.de/api), using its [published OpenAPI definition](https://api.memberspot.de/api/swagger-ui-init.js). The definition covers the implemented routes, request DTOs, response DTOs, authentication, and pagination.
+[Memberspot API documentation](https://api.memberspot.de/api) and its [published OpenAPI definition](https://api.memberspot.de/api-json) cover the implemented routes, request DTOs, response DTOs, authentication, and pagination.

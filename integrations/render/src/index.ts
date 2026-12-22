@@ -28,6 +28,7 @@ import {
   scaleService,
   updateService
 } from './tools';
+import { deployEvents, deployTriggers } from './triggers/deploy-events';
 export let provider = Slate.create({
   spec,
   tools: [
@@ -58,7 +59,8 @@ export let provider = Slate.create({
     manageMaintenance,
     listWorkspaces
   ],
-  triggers: [],
+  triggerGroups: [deployEvents],
+  triggers: deployTriggers,
   health: {
     publicCheck: createPublicHealthCheck({
       probes: [

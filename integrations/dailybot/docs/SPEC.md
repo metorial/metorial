@@ -53,11 +53,56 @@ optional `type` inputs, with optional `url` for link buttons and `callbackUrl`
 for interactive buttons. The default type is `interactive`. Reusing
 `botMessageId` within 72 hours requests an edit of the original message.
 
+## Events
+
+Enable callbacks using a paid-plan API key allowed to create and delete
+organization webhooks. Subscriptions are created automatically for the
+connected organization; DailyBot honors the key owner's read permissions and
+anonymity rules.
+
+| Trigger                    | DailyBot event types                                                                                                                                          |
+| -------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `checkin_response_events`  | `followups.response.completed`, `.updated`, `.deleted`                                                                                                        |
+| `form_response_events`     | `forms.response.created`, `.updated`, `.deleted`                                                                                                              |
+| `kudos_posted`             | `kudos.posted`                                                                                                                                                |
+| `organization_user_events` | `organization.user_activated`, `organization.user_deactivated`                                                                                                |
+| `team_membership_events`   | `organization.team_user_added`, `organization.team_user_removed`                                                                                              |
+| `plan_task_events`         | `tasks.task.created`, `.updated`, `.state_changed`, `.owner_changed`, `.moved`, `.comment_created`, `.archived`, `.participant_added`, `.participant_removed` |
+| `plan_board_events`        | `tasks.board.created`, `.updated`, `.archived`, `.restored`, `.member_added`, `.member_removed`                                                               |
+| `plan_project_events`      | `tasks.project.created`, `.updated`, `.member_added`, `.member_removed`, `.archived`, `.restored`                                                             |
+| `plan_goal_events`         | `tasks.goal.created`, `.updated`, `.archived`, `.restored`                                                                                                    |
+
+Plan events use a separate subscription and require Plan beta access and
+`tasks:read` (inherited by eligible personal keys; enable separately for agent
+or organization keys). Plan payloads contain identifiers, not titles or other
+user-written text. Every output includes `event`, `occurredAt`, `webhookId`, and
+the provider record as `data`. A Plan task output also includes
+`organizationId`, `entityType: "task"`, `entityId`, and, when present,
+`entityKey: "ENG-142"` for a downstream lookup. For example, an organization
+event returns:
+
+```json
+{
+  "event": "followups.response.completed",
+  "occurredAt": "2026-02-14T09:15:00Z",
+  "webhookId": "wh-1234-abcd",
+  "data": {}
+}
+```
+
+Core event IDs are derived from event name, timestamp, and canonical body.
+Plan event IDs use entity UUID, event name, and precise occurrence timestamp.
+Duplicate deliveries are suppressed for up to 24 hours. DailyBot authenticates
+deliveries with an HTTPS bearer token, not a signed timestamp or body. Events
+more than 24 hours old or more than 5 minutes ahead are ignored. There is no
+historical backfill. The API does not expose a documented read/list endpoint
+to confirm removal after a webhook deletion returns `404`.
+
 ## Compatibility and limits
 
 Existing public tool keys, fields, types, optionality, template enums, and raw
 provider output fields remain available. No file-producing tool is exposed.
-There are no registered triggers or normalized chat adapters.
+There are no normalized chat adapters.
 
 Current official documentation uses `/checkins/create/`, `/config/`, and
 `/archive/` for check-in authoring, with inline questions, participants, and a
@@ -83,3 +128,7 @@ verification before claiming current support.
 - [Templates](https://www.dailybot.com/developers/api/templates/)
 - [Messaging](https://www.dailybot.com/developers/api/messaging/)
 - [Kudos](https://www.dailybot.com/developers/api/kudos/)
+- [Webhook API](https://www.dailybot.com/developers/api/webhooks/)
+- [Webhooks & Events](https://www.dailybot.com/developers/webhooks)
+- [Plan webhook events](https://www.dailybot.com/developers/plan/recipes/webhooks)
+- [Plan credentials and permissions](https://www.dailybot.com/developers/plan/authentication/)

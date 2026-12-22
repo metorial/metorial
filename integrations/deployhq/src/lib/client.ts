@@ -357,6 +357,17 @@ export class Client {
     );
   }
 
+  async listDeploymentRecords(
+    projectPermalink: string,
+    params: { page: number }
+  ): Promise<unknown> {
+    let response = await this.axios.get(
+      `/projects/${encodeURIComponent(projectPermalink)}/deployments`,
+      { params }
+    );
+    return response.data;
+  }
+
   async getDeployment(projectPermalink: string, deploymentIdentifier: string): Promise<any> {
     let response = await this.axios.get(
       `/projects/${encodeURIComponent(projectPermalink)}/deployments/${encodeURIComponent(deploymentIdentifier)}`

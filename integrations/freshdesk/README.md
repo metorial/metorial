@@ -2,6 +2,18 @@
 
 Manage Freshdesk support tickets, contacts, companies, conversations, knowledge base articles, time entries, and helpdesk metadata. Create, update, search, and delete the core records agents use every day, inspect field definitions and routing metadata, and read account, SLA, business-hour, product, satisfaction-rating, and canned-response information.
 
+## Events
+
+Enable **Ticket Created** on a Freshdesk connection with an API key that can
+list tickets. It checks every 15 minutes, starts at activation without backfill,
+and identifies each event by the helpdesk and ticket ID.
+
+Example: `{"ticketId":20,"subject":"Support request","status":2,"priority":1,"createdAt":"2026-12-21T18:00:00Z"}`.
+
+This is a best-effort list scan, not change history. Deleted, spam, or otherwise
+invisible tickets may be missed, and concurrent list changes can affect paging.
+See the [Freshdesk ticket list reference](https://developers.freshdesk.com/api/#list_all_tickets).
+
 ## Tools
 
 ### Add Ticket Reply

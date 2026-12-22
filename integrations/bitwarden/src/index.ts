@@ -23,6 +23,8 @@ import {
   updateMember,
   updatePolicy
 } from './tools';
+import { loginActivity, memberActivity, organizationEvents } from './triggers/events';
+
 export let provider = Slate.create({
   spec,
   tools: [
@@ -48,7 +50,8 @@ export let provider = Slate.create({
     queryEvents,
     importOrganization
   ],
-  triggers: [],
+  triggerGroups: [organizationEvents],
+  triggers: [memberActivity, loginActivity],
   health: {
     publicCheck: createPublicHealthCheck({
       probes: [

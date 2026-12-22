@@ -2,6 +2,7 @@ import { buildApiServiceError, createApiServiceError, createAuthenticatedAxios }
 import {
   commentsResponseSchema,
   discussionsResponseSchema,
+  groupPageSchema,
   groupsResponseSchema,
   membershipsResultSchema,
   parseLoomioResponse,
@@ -49,9 +50,10 @@ export interface MembershipSyncParams {
 export class Client {
   private axios: ReturnType<typeof createAuthenticatedAxios>;
 
-  constructor(config: { token: string; baseUrl: string }) {
+  constructor(config: { token: string; baseUrl: string; apiVersion?: 'user0' }) {
     this.axios = createAuthenticatedAxios({
-      baseURL: `${config.baseUrl.replace(/\/+$/, '')}/api/b2`,
+      baseURL: `${config.baseUrl.replace(/\/+$/, '')}/api/${config.apiVersion ?? 'b2'}`,
+      allowAbsoluteUrls: false,
       authHeader: { value: `Bearer ${config.token}` },
       errorAdapter: error =>
         buildApiServiceError(error, { providerLabel: 'Loomio', reason: 'loomio_api_error' })
@@ -90,6 +92,7 @@ export class Client {
     status?: 'open' | 'closed' | 'all';
     limit?: number;
     offset?: number;
+    compact?: boolean;
   }) {
     if (params.groupId === undefined) {
       throw createApiServiceError('Provide groupId from list_groups to list discussions.');
@@ -99,7 +102,8 @@ export class Client {
         group_id: params.groupId,
         status: params.status,
         limit: params.limit,
-        offset: params.offset
+        offset: params.offset,
+        compact: params.compact ? 1 : undefined
       }
     });
     return parseLoomioResponse(discussionsResponseSchema, response.data);
@@ -178,6 +182,7 @@ export class Client {
     status?: 'active' | 'closed' | 'all';
     limit?: number;
     offset?: number;
+    compact?: boolean;
   }) {
     let discussion =
       params.discussionId === undefined
@@ -195,7 +200,8 @@ export class Client {
         group_id: groupId,
         status: params.status,
         limit: params.limit,
-        offset: params.offset
+        offset: params.offset,
+        compact: params.compact ? 1 : undefined
       }
     });
     let result = parseLoomioResponse(pollsResponseSchema, response.data);
@@ -222,5 +228,12 @@ export class Client {
   async listGroups() {
     let response = await this.axios.get('/groups');
     return parseLoomioResponse(groupsResponseSchema, response.data);
+  }
+
+  async listGroupPage(params: { limit: number; offset: number }) {
+    let response = await this.axios.get('/groups', {
+      params: { ...params, compact: 1 }
+    });
+    return parseLoomioResponse(groupPageSchema, response.data);
   }
 }

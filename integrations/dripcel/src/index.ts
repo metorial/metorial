@@ -22,6 +22,7 @@ import {
   uploadContacts,
   uploadSales
 } from './tools';
+import { replyEvents, replyReceived } from './triggers/replies';
 export let provider = Slate.create({
   spec,
   tools: [
@@ -46,5 +47,6 @@ export let provider = Slate.create({
     createExchangeTransactions,
     getCreditBalance
   ],
-  triggers: []
+  triggerGroups: [replyEvents],
+  triggers: [replyReceived]
 });

@@ -14,6 +14,12 @@ The active controlled private suite is live-unverified. No calls, messages, numb
 
 Official references: [API documentation](https://developers.telnyx.com/api-reference/messages/send-a-message), [current OpenAPI](https://github.com/team-telnyx/openapi/blob/master/openapi/spec3.json), [v2 API keys](https://support.telnyx.com/en/articles/4305158-api-keys-and-how-to-use-them).
 
+## Messaging events
+
+Enable **Message Received**, **Message Sent**, or **Message Finalized** for an enabled v2 messaging profile with no existing callback or failover URL. Assign numbers to the profile for inbound delivery and use an API key with messaging-profile and webhook public-key permissions. An explicit per-message webhook takes priority over the profile callback. See the [Telnyx messaging webhook guide](https://developers.telnyx.com/docs/messaging/messages/receiving-webhooks).
+
+If you [rotate your Telnyx webhook signing key](https://support.telnyx.com/en/articles/8370064-update-webhook-sign-key-guide), disable and re-enable the watch to pick up the new key.
+
 ## License
 
 [FSL-1.1](https://github.com/metorial/metorial-platform/blob/dev/LICENSE)

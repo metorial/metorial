@@ -18,6 +18,9 @@ import {
   runMonitoringTest,
   runTest
 } from './tools';
+import { monitoringRunCompleted, monitoringRuns } from './triggers/monitoring';
+import { performanceRunEnded, performanceRuns } from './triggers/performance';
+
 export let provider = Slate.create({
   spec,
   tools: [
@@ -38,5 +41,6 @@ export let provider = Slate.create({
     manageMonitoringEnvironment,
     manageWorkspaceUsers
   ],
-  triggers: []
+  triggerGroups: [monitoringRuns, performanceRuns],
+  triggers: [monitoringRunCompleted, performanceRunEnded]
 });

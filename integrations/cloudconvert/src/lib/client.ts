@@ -241,6 +241,17 @@ export class Client {
     );
     return this.parse(jobPageSchema, response.data);
   }
+  async listJobEventsPage(page: number) {
+    this.validatePage({ page });
+    const response = await this.request(
+      { method: 'GET', url: '/jobs', params: { per_page: 1000, page } },
+      'list job events'
+    );
+    return this.parse(
+      jobPageSchema.extend({ data: z.array(jobSchema.omit({ tasks: true })) }),
+      response.data
+    );
+  }
   private validatePage(params: { perPage?: number; page?: number }) {
     if (
       params.perPage !== undefined &&

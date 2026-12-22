@@ -24,6 +24,7 @@ import {
   trainUnsupervisedModel,
   updateResource
 } from './tools';
+import { resourceCompleted, resourceEvents } from './triggers/resources';
 export let provider = Slate.create({
   spec,
   tools: [
@@ -50,5 +51,6 @@ export let provider = Slate.create({
     deleteResource,
     manageProject
   ],
-  triggers: []
+  triggerGroups: [resourceEvents],
+  triggers: [resourceCompleted]
 });

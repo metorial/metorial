@@ -4,6 +4,8 @@ import { z } from 'zod';
 import { provider } from './index';
 import legacy from './legacy-contract.json';
 
+const registeredTools = provider.actions.filter(action => action.type === 'tool');
+
 const node = z
   .object({
     type: z.unknown().optional(),
@@ -28,11 +30,10 @@ function preserved(before: unknown, after: unknown) {
 }
 describeMcpCompatibleToolSchemas('Spotify tool schemas', provider.actions);
 describe('Spotify genuine legacy input contracts', () => {
-  it('retains eleven unique public keys and bounded IDs without triggers', () => {
-    expect(provider.actions).toHaveLength(11);
-    expect(new Set(provider.actions.map(tool => tool.key)).size).toBe(11);
-    for (const tool of provider.actions) expect(`spotify-${tool.key}`.length).toBeLessThan(60);
-    expect(provider.actions.every(action => action.type === 'tool')).toBe(true);
+  it('retains eleven unique public keys and bounded IDs', () => {
+    expect(registeredTools).toHaveLength(11);
+    expect(new Set(registeredTools.map(tool => tool.key)).size).toBe(11);
+    for (const tool of registeredTools) expect(`spotify-${tool.key}`.length).toBeLessThan(60);
   });
   it.each(
     Object.entries(legacy)

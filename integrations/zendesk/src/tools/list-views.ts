@@ -1,5 +1,6 @@
 import { SlateTool } from '@slates/provider';
 import { z } from 'zod';
+import { standardZendeskToolAuthMethods } from '../auth';
 import { ZendeskClient } from '../lib/client';
 import { spec } from '../spec';
 
@@ -9,6 +10,7 @@ export let listViews = SlateTool.create(spec, {
   description: `Lists saved ticket views in Zendesk. Views are pre-defined ticket filters that agents use to organize and manage their ticket queues. Can also retrieve tickets within a specific view.`,
   tags: { readOnly: true }
 })
+  .authMethods(standardZendeskToolAuthMethods)
   .input(
     z.object({
       viewId: z

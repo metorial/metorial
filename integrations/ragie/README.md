@@ -11,3 +11,7 @@ This integration is licensed under the [FSL-1.1](https://github.com/metorial/met
 <div align="center">
   <sub>Built with ❤️ by <a href="https://metorial.com">Metorial</a></sub>
 </div>
+
+## Triggers
+
+The Document Status Changed and Connection Sync Finished triggers receive signed Ragie webhooks. Add an endpoint with the provided URL in Ragie, then enter its signing secret both in the webhook setup and in the optional Webhook Signing Secret field of the connection. Events are delivered only to connections that have the matching secret.

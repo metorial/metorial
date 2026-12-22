@@ -44,6 +44,28 @@ The Events API is available to all customers, and any user with a Manager role o
 
 **Note:** PagerDuty has separate API base URLs for US and EU regions. The default is `https://api.pagerduty.com` (US) with EU accounts using `https://api.eu.pagerduty.com`.
 
+## Incident events
+
+Enable incident callbacks with a write-capable PagerDuty REST API key that has webhook-management permission for the services, or with scoped OAuth granting `services.read`, `incidents.read`, `webhook_subscriptions.read`, and `webhook_subscriptions.write`. Use the connection region matching the account. Subscriptions are created automatically, one [V3 service subscription](https://developer.pagerduty.com/docs/webhooks/v3-overview/) per discovered service the connection can manage. Discovery scans at most 1,000 services per pass; PagerDuty limits each service to ten subscriptions.
+
+The `incident_events` group supports `incident_triggered` (`incident.triggered`), `incident_acknowledged` (`incident.acknowledged`), and `incident_resolved` (`incident.resolved`). Example output:
+
+```json
+{
+  "eventId": "5ac64822-4adc-4fda-ade0-410becf0de4f",
+  "occurredAt": "2020-10-02T18:45:22.169Z",
+  "incidentId": "PGR0VU2",
+  "serviceId": "PF9KMXH",
+  "incidentNumber": 2,
+  "title": "A little bump in the road",
+  "status": "triggered",
+  "urgency": "high",
+  "incidentUrl": "https://acme.pagerduty.com/incidents/PGR0VU2"
+}
+```
+
+Event IDs identify individual transitions and are reused on retries; deduplication is scoped to the service subscription for 24 hours. Test pings are acknowledged without creating events. Delivery is forward-only. PagerDuty retries eligible failures for up to 48 hours and can drop events or temporarily disable a failing subscription. The signed occurrence time is accepted for up to seven days to allow queued deliveries. See [signature verification](https://docs.pagerduty.com/developer/verifying-webhook-signatures) and [delivery behavior](https://docs.pagerduty.com/developer/webhook-behavior).
+
 ## Features
 
 ### Incident Management

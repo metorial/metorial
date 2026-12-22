@@ -44,6 +44,7 @@ import {
   updateRule,
   updateTemplate
 } from './tools';
+import { messageEvents, messageTriggers } from './triggers/message-events';
 export let provider = Slate.create({
   spec,
   tools: [
@@ -90,5 +91,6 @@ export let provider = Slate.create({
     searchSalesforce,
     manageSalesforceRecord
   ],
-  triggers: []
+  triggerGroups: [messageEvents],
+  triggers: messageTriggers
 });

@@ -18,6 +18,7 @@ import {
   sendRawTransaction,
   simulateTransaction
 } from './tools';
+import { addressActivity, addressActivityEvents } from './triggers';
 export let provider = Slate.create({
   spec,
   tools: [
@@ -38,5 +39,6 @@ export let provider = Slate.create({
     callContract
   ],
   toolCategories,
-  triggers: []
+  triggerGroups: [addressActivityEvents],
+  triggers: [addressActivity]
 });

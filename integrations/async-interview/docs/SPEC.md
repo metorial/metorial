@@ -17,4 +17,23 @@ An API token is required. Request failures and unexpected list payloads are repo
 
 The provider's [pricing page](https://www.asyncinterview.ai/pricing/) advertises API access, interview downloads, and AI transcriptions. Its [help center](https://asyncinterview.io/help-center/) describes product workflows. Product capabilities do not establish an API endpoint contract.
 
-This integration does not expose invitations, job mutations, downloads, transcription retrieval, or triggers. No current-user API endpoint was verified from the public official resources, so no identity tool is registered. Recording URLs are metadata returned by the response-listing tool.
+This integration does not expose invitations, job mutations, downloads, or transcription retrieval. No current-user API endpoint was verified from the public official resources, so no identity tool is registered. Recording URLs are metadata returned by the response-listing tool.
+
+## Interview events
+
+Enable Interview Response Received (`interview.response_received`) with a Bearer
+API token that can call the [interview list](https://app.asyncinterview.ai/docs/api).
+For example, the event returns a stable opaque `responseKey`,
+`jobTitle: "Software Engineer"`, `interviewTitle: "Technical Questions"`, and
+`recordedAt: "2021-08-05T02:51:18+00:00"`. The event does not include
+candidate contact details, recordings, or the share link. The published list
+has no response ID; the response key is derived from the share link and
+remains stable as long as that link is unchanged. Rows without a link
+have no response identity and are not emitted.
+
+Polling runs about every 15 minutes. The first check only records a starting point and reports
+no responses. Later reads overlap to pick up delayed responses. The published
+list has no paging or time filter, so each check reads the full list and
+fails without advancing above 10,000 rows or 8 MiB. Deleted responses
+cannot be recovered. The Zapier-specific webhook has no documented signing or
+lookup contract and is not modified.

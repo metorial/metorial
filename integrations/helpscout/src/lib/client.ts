@@ -399,6 +399,32 @@ export class HelpScoutClient {
     return response.data;
   }
 
+  async listWebhooks(page: number) {
+    let response = await this.http.get('/webhooks', { params: { page } });
+    return response.data;
+  }
+
+  async createConversationWebhook(url: string, mailboxId: number, secret: string) {
+    let response = await this.http.post('/webhooks', {
+      url,
+      events: ['convo.created'],
+      secret,
+      payloadVersion: 'V3',
+      notification: false,
+      mailboxIds: [mailboxId]
+    });
+    return getCreatedResourceId(response.headers);
+  }
+
+  async getWebhook(id: number) {
+    let response = await this.http.get(`/webhooks/${id}`);
+    return response.data;
+  }
+
+  async deleteWebhook(id: number) {
+    await this.http.delete(`/webhooks/${id}`);
+  }
+
   async listMailboxFolders(mailboxId: number) {
     let response = await this.http.get(`/mailboxes/${mailboxId}/folders`);
     return response.data;

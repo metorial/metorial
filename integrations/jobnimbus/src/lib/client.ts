@@ -6,6 +6,8 @@ export interface ListParams {
   from?: number;
   size?: number;
   filter?: Record<string, unknown>;
+  sortField?: string;
+  sortDirection?: 'asc' | 'desc';
 }
 
 export interface ListResponse<T> {
@@ -41,6 +43,8 @@ export class Client {
     query.from = String(from);
     query.size = String(size);
     if (params?.filter) query.filter = JSON.stringify(params.filter);
+    if (params?.sortField) query.sort_field = params.sortField;
+    if (params?.sortDirection) query.sort_direction = params.sortDirection;
     return query;
   }
 

@@ -2,8 +2,48 @@ import {
   buildApiServiceError,
   createApiServiceError,
   createAuthenticatedAxios,
+  getResponseHeaderValue,
   isApiErrorRecord
 } from 'slates';
+
+const mapboxOrigin = 'https://api.mapbox.com';
+const validJobsCursor = (cursor: string) => cursor.length > 0 && cursor.length <= 512;
+const invalidJobsLink = () =>
+  createApiServiceError('Mapbox returned an invalid tileset job continuation link.');
+
+const nextJobsCursor = (link: string | undefined, path: string): string | null => {
+  if (!link) return null;
+  const isNext = (parameters: string) => {
+    const relation = /;\s*rel\s*=\s*(?:"([^"]*)"|([^;,\s]+))/i.exec(parameters);
+    return (relation?.[1] ?? relation?.[2])?.split(/\s+/).includes('next') ?? false;
+  };
+  const [target, ambiguous] = Array.from(link.matchAll(/<([^<>]+)>\s*([^,<]*)/g))
+    .filter(match => isNext(match[2] ?? ''))
+    .map(match => match[1]);
+  if (!target) {
+    if (isNext(link)) throw invalidJobsLink();
+    return null;
+  }
+  if (ambiguous) throw invalidJobsLink();
+  let url: URL;
+  try {
+    url = new URL(target, `${mapboxOrigin}${path}`);
+  } catch {
+    throw invalidJobsLink();
+  }
+  if (
+    url.origin !== mapboxOrigin ||
+    url.pathname !== path ||
+    url.username ||
+    url.password ||
+    url.hash
+  )
+    throw invalidJobsLink();
+  const [cursor, duplicate] = url.searchParams.getAll('start');
+  if (cursor === undefined || !validJobsCursor(cursor) || duplicate !== undefined)
+    throw invalidJobsLink();
+  return cursor;
+};
 
 export class MapboxClient {
   private http: ReturnType<typeof createAuthenticatedAxios>;
@@ -14,7 +54,7 @@ export class MapboxClient {
     this.token = config.token;
     this.username = config.username;
     this.http = createAuthenticatedAxios({
-      baseURL: 'https://api.mapbox.com',
+      baseURL: mapboxOrigin,
       timeout: 30000,
       errorAdapter: error =>
         buildApiServiceError(error, {
@@ -641,6 +681,28 @@ export class MapboxClient {
       })
     });
     return response.data;
+  }
+
+  async listTilesetJobsPage(
+    tilesetId: string,
+    options: { limit: number; start: string | null }
+  ) {
+    if (
+      !/^[A-Za-z0-9_-]+\.[A-Za-z0-9_-]{1,32}$/.test(tilesetId) ||
+      tilesetId.split('.')[0] !== this.username
+    )
+      throw createApiServiceError('Choose a tileset owned by the connected Mapbox account.');
+    if (options.start !== null && !validJobsCursor(options.start)) throw invalidJobsLink();
+    const path = `/tilesets/v1/${tilesetId}/jobs`;
+    const response = await this.http.get<unknown>(path, {
+      maxRedirects: 0,
+      params: this.params({ limit: options.limit, start: options.start ?? undefined })
+    });
+    // Reuse only the provider's cursor, never credentials or filters from a link.
+    return {
+      rows: response.data,
+      next: nextJobsCursor(getResponseHeaderValue(response.headers, 'link'), path)
+    };
   }
 
   // ── Fonts API ──

@@ -26,6 +26,7 @@ import {
   triggerBroadcast,
   upsertPerson
 } from './tools';
+import { emailDelivery, emailReporting } from './triggers/email-reporting';
 export let provider = Slate.create({
   spec,
   tools: [
@@ -54,7 +55,8 @@ export let provider = Slate.create({
     manageCollection,
     listCollections
   ],
-  triggers: [],
+  triggerGroups: [emailReporting],
+  triggers: [emailDelivery],
   health: {
     publicCheck: createPublicHealthCheck({
       probes: [

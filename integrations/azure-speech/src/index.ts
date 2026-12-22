@@ -15,8 +15,14 @@ import {
   synthesizeSpeech,
   verifySpeaker
 } from './tools';
+import {
+  batchTranscriptionEvents,
+  batchTranscriptionFinished
+} from './triggers/batch-transcriptions';
 export let provider = Slate.create({
   spec,
+  triggerGroups: [batchTranscriptionEvents],
+  triggers: [batchTranscriptionFinished],
   tools: [
     synthesizeSpeech,
     fastTranscribeAudio,
@@ -32,7 +38,6 @@ export let provider = Slate.create({
     verifySpeaker,
     identifySpeaker
   ],
-  triggers: [],
   health: {
     publicCheck: createPublicHealthCheck({
       probes: [

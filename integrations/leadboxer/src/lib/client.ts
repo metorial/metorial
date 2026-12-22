@@ -19,6 +19,7 @@ export interface LeadFilters {
   criteriaTextFilter?: string;
   criteriaNumberFilter?: string;
   timeField?: 'eventEsTimestamp' | 'first_session_unix_timestamp';
+  timeZone?: string;
 }
 
 export interface TrackEventParams {
@@ -176,6 +177,7 @@ export class LeadBoxerClient {
         sortBy: filters.sortBy,
         nextToken: filters.nextToken,
         timeField,
+        timeZone: filters.timeZone,
         criteriaTimeFilter:
           filters.criteriaTimeFilter ??
           timeFilterForPeriod(filters.period ?? '30d', timeField),

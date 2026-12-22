@@ -22,6 +22,12 @@ import {
   updateKnowledgeGraph,
   uploadFile
 } from './tools';
+import {
+  fileEvents,
+  fileProcessingCompleted,
+  fileProcessingFailed,
+  fileUploaded
+} from './triggers/files';
 
 export let provider = Slate.create({
   spec,
@@ -47,7 +53,8 @@ export let provider = Slate.create({
     getAgentDetails,
     listModels
   ],
-  triggers: [],
+  triggerGroups: [fileEvents],
+  triggers: [fileUploaded, fileProcessingCompleted, fileProcessingFailed],
   health: {
     publicCheck: createPublicHealthCheck({
       probes: [

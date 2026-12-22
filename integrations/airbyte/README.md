@@ -9,3 +9,7 @@ There are 35 tools. All 31 original keys remain; `get_workspace`, `list_organiza
 Connection stream updates replace the configured stream set. Supply every desired stream, use namespaces to distinguish duplicate names, and optionally select specific fields. Empty updates and incompatible schedule/permission branches fail clearly. A reset may clear destination data; syncs, connector validation and provisioning can consume resources. Cancellation is a request whose completion should be checked with `get_job`. Only `failed`, `succeeded` and `cancelled` are terminal; `incomplete` can retry.
 
 Workspace and organization permissions depend on the deployment edition and user role. The public API does not grant `instance_admin`. Existing deployments may support different connector catalogs or features. No embedded-template, connector-OAuth authorization or notification-receiver tools are included.
+
+## Sync job events
+
+Enable Sync Job Events with an application that can read jobs in the intended workspaces. Choose `sync_succeeded`, `sync_failed`, or `sync_cancelled`. The integration reads [job history](https://reference.airbyte.com/reference/listjobs) every 15 minutes; events contain job and connection IDs, timestamps, status, and available counts. No notification URL is required. Only changes observed after activation are reported.

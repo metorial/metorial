@@ -21,6 +21,7 @@ import {
   updateSolutionInstance,
   upgradeSolutionInstance
 } from './tools';
+import { solutionInstanceCreated, solutionInstances } from './triggers/solution-instances';
 export let provider = Slate.create({
   spec,
   tools: [
@@ -44,5 +45,6 @@ export let provider = Slate.create({
     createAuthentication,
     deleteAuthentication
   ],
-  triggers: []
+  triggerGroups: [solutionInstances],
+  triggers: [solutionInstanceCreated]
 });

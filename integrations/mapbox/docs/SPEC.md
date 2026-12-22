@@ -98,4 +98,14 @@ An access token provides access to Mapbox resources on behalf of a user. The Map
 
 ## Events
 
-The provider does not support events. Mapbox does not offer webhooks or server-side event subscription mechanisms through its APIs. The events referenced in Mapbox documentation relate to client-side SDK events (e.g., map interaction events in Mapbox GL JS) rather than server-to-server webhook or event subscription systems.
+Mapbox does not provide webhooks for these jobs. Enable one or both groups to watch for results by polling.
+
+- **Mapbox Uploads** (`uploads`): `upload.completed` and `upload.failed`. Connect the account username and a token with `uploads:list` for [recent upload statuses](https://docs.mapbox.com/api/maps/uploads/#retrieve-recent-upload-statuses). Output includes upload and tileset IDs, status, timestamps, and any processing error; for example, `{ "uploadId": "hij456", "tilesetId": "example.markers", "status": "completed", "name": null, "error": null, "createdAt": "2026-07-14T08:30:01Z", "modifiedAt": "2026-07-14T08:30:02Z" }`.
+- **Mapbox Tileset Jobs** (`tileset_jobs`): `tileset_job.success`, `tileset_job.failed` and `tileset_job.superseded`. Use a token with `tilesets:list` and select a tileset owned by your account (use Manage Tilesets → List to find the ID). Watches [Mapbox Tiling Service v1 jobs](https://docs.mapbox.com/api/maps/mapbox-tiling-service/#list-information-about-all-jobs-for-a-tileset). Output includes the tileset ID, job ID, status, creation time and successful publication time, if available.
+
+Both groups check every 15 minutes, ignore historical outcomes on activation, and deduplicate by job ID and outcome (including the selected tileset for publish jobs).
+
+- **Uploads:** Each poll checks up to 100 recent records within Mapbox’s 1 MB response limit. Rows without usable creation and modification timestamps are skipped. Uploads that leave the recent listing before polling may be missed.
+- **Tileset Jobs:** Each poll follows Mapbox’s next-page links for up to four pages of 100 jobs. Longer scans resume on the next poll and retain their original time window, so notifications can be delayed. The next scan overlaps the previous window by one hour for late listings. An older job that was never observed in progress, jobs removed before they are seen, or jobs indexed outside the overlap may be missed. Tracking retains up to 1,000 pending jobs and 2,000 recently reported jobs per selected tileset.
+
+The groups do not observe client-side map events or MTS v2 jobs.

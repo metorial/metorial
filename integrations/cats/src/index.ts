@@ -44,6 +44,8 @@ import {
   updatePipelineStatus,
   updateTask
 } from './tools';
+import { recordEvents, recordTriggers } from './triggers/events';
+
 export let provider = Slate.create({
   spec,
   tools: [
@@ -90,5 +92,6 @@ export let provider = Slate.create({
     listUsers,
     manageTags
   ],
-  triggers: []
+  triggerGroups: [recordEvents],
+  triggers: recordTriggers
 });

@@ -14,6 +14,7 @@ export class Client {
     let baseURL = regionBaseUrls[config.region || 'us'] || regionBaseUrls.us;
     this.http = createAxios({
       baseURL,
+      allowAbsoluteUrls: false,
       headers: {
         Authorization: `Bearer ${config.token}`,
         'Content-Type': 'application/json',
@@ -26,6 +27,11 @@ export class Client {
       response => response,
       error => Promise.reject(intercomApiError(error))
     );
+  }
+
+  async identifyAdmin(): Promise<unknown> {
+    let response = await this.http.get('/me');
+    return response.data;
   }
 
   // ──────── Contacts ────────

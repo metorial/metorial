@@ -114,6 +114,12 @@ Manage custom fields on products to collect additional information from buyers a
 
 ## Events
 
+Enable `sale_created` in **Sale Events** on a seller connection with `view_sales` access. The first check establishes the start time without delivering history. Every 15 minutes, the trigger reads [successful sales](https://gumroad.com/api#sales), continuing through pages and matching each sale's exact timestamp within the current window. It does not configure Gumroad Ping or resource subscriptions and does not emit refunds or disputes.
+
+Example: `{"saleId":"B28UKN-dvxYabdavG97Y-Q==","sellerId":"seller-id","productId":"product-id","productName":"Pencil Icon PSD","priceCents":1000,"currency":"usd","createdAt":"2021-01-05T19:38:56Z"}`. The seller and sale IDs form the stable event ID. The five-minute indexing delay reduces late arrivals, but does not recover purchases that become visible only after a window has completed or no longer appear in sales history. High-volume windows can span multiple checks.
+
+### Provider webhooks (not used by this trigger)
+
 Gumroad supports two webhook mechanisms: **Gumroad Ping** and **Resource Subscriptions**.
 
 ### Gumroad Ping

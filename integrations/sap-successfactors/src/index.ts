@@ -18,6 +18,7 @@ import {
   searchEmployees,
   searchJobRequisitions
 } from './tools';
+import { jobRecordChanged, jobRecordEvents } from './triggers/job-record-events';
 export let provider = Slate.create({
   spec,
   tools: [
@@ -38,5 +39,6 @@ export let provider = Slate.create({
     getSuccessionPlanning,
     queryOdataEntity
   ],
-  triggers: []
+  triggerGroups: [jobRecordEvents],
+  triggers: [jobRecordChanged]
 });

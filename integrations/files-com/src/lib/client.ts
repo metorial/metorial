@@ -42,6 +42,7 @@ export class FilesComClient {
     this.axios = createAuthenticatedAxios({
       baseURL: `${this.baseUrl}/api/rest/v1`,
       authHeader: { name: 'X-FilesAPI-Key', value: config.token },
+      allowAbsoluteUrls: false,
       timeout: 30000,
       maxRedirects: 0
     });
@@ -252,10 +253,10 @@ export class FilesComClient {
     )
       incomplete();
   }
-  async listFolder(path: string, params: Pages & { search?: string } = {}) {
+  async listFolder(path: string, params: Pages & { search?: string; type?: 'folder' } = {}) {
     const result = await this.list(`/folders/${encodedPath(path, true)}`, {
       ...this.paging(params),
-      ...pickDefined({ search: params.search })
+      ...pickDefined({ search: params.search, type: params.type })
     });
     result.data.forEach(item => this.validateFile(item));
     return { entries: result.data, cursor: result.cursor };
@@ -487,6 +488,31 @@ export class FilesComClient {
     const current = await this.exact('/api_key');
     nativeId(current.id);
     return current;
+  }
+  async listFolderBehaviors(path: string, cursor?: string) {
+    const folder = encodedPath(path, true);
+    return this.list(
+      folder ? `/behaviors/folders/${folder}` : '/behaviors',
+      this.paging({ cursor, perPage: 100 })
+    );
+  }
+  async createFolderWebhook(path: string, value: Row) {
+    return row(
+      (
+        await this.request('post', '/behaviors', {
+          path: filePath(path, true) || '/',
+          behavior: 'webhook',
+          recursive: true,
+          value
+        })
+      ).data
+    );
+  }
+  getFolderWebhook(id: number) {
+    return this.exact(`/behaviors/${integer(id)}`, id);
+  }
+  async deleteFolderWebhook(id: number) {
+    await this.request('delete', `/behaviors/${integer(id)}`);
   }
   async downloadFile(path: string) {
     const file = row((await this.request('get', `/files/${encodedPath(path)}`)).data);

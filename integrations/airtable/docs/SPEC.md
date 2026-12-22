@@ -72,24 +72,18 @@ Available only on Enterprise plans. Provides programmatic access to enterprise-l
 
 ## Events
 
-The Webhooks API allows developers to be notified in real-time about changes in their base, from newly created records to a field being updated in an existing record, to a record moving in or out of a view.
+Enable **Record events** to automatically discover and subscribe to Airtable bases where the connection has creator access. OAuth and personal access tokens need `schema.bases:read`, `data.records:read`, and `webhook:manage`. Discovery checks up to 5,000 bases per scan.
 
-Webhooks are created per base via the API. When creating a webhook, the return value will contain a unique MAC secret that must be saved to validate payloads. Airtable sends a lightweight POST notification to the registered URL, and the actual change payloads must then be fetched separately via the API using a cursor-based mechanism.
+Airtable allows [10 webhooks per base and two per OAuth app per base](https://airtable.com/developers/web/api/create-a-webhook). Eligible connections using the same OAuth app can share one webhook for the same base within their tenant. Each connection still needs the required scopes and access to the base. Other tenants, other apps, or existing Airtable webhooks can still exhaust the provider's limits. Personal access token subscriptions remain separate; cleanup treats a missing webhook as removed only if the same Airtable user can list the base's webhooks and the ID is absent.
 
-Webhooks have an expiration time and must be periodically refreshed to remain active.
+- `record_created` emits `record.created` when a record is added.
+- `record_updated` emits `record.updated` when a record’s cell values change.
+- `record_deleted` emits `record.deleted` when Airtable reports a record deletion. Deleting a table does not synthesize events for its former records.
 
-### Event Filtering
+Each event includes `baseId`, `tableId`, `recordId`, `changedAt`, `transactionNumber`, and `source`. Created records include `recordCreatedAt`; created and updated records include reported values by field ID. For example, an update to `rec00000000000001` may return `cellValuesByFieldId: {"fld00000000000001": "hello world"}`. This is a change payload, not a complete record snapshot. IDs combine the hook, payload sequence, table, record, and change kind, so repeated deliveries have the same ID even when Airtable splits a transaction into multiple payloads.
 
-Webhooks are configured with a specification that controls which data types to monitor. The `dataTypes` filter accepts:
+Webhooks are renewed before their seven-day expiry. Signed notifications prompt reads from Airtable’s change log, and checks every 15 minutes pick up changes after dropped notifications. Delivery starts with webhook activation; recovery is subject to Airtable’s seven-day payload retention and may take additional checks during large bursts.
 
-- **`tableData`** — Notifications for record-level changes: records created, updated, or deleted.
-- **`tableFields`** — Notifications for field-level changes, such as when a field is created, updated, or deleted.
-- **`tableMetadata`** — Notifications for table-level changes, such as tables being created, renamed, or deleted.
+An [Airtable error entry](https://airtable.com/developers/web/api/model/webhooks-payload) does not produce a record event. Other available changes still get delivered. If Airtable invalidates or disables the webhook itself, recreate the record-event subscription for that base. A replacement cannot recover changes Airtable did not record while the webhook was invalid.
 
-### Scope Filtering
-
-The `recordChangeScope` parameter allows limiting monitoring to a specific table ID. Leave empty to monitor all tables in the base.
-
-### Webhook Security
-
-Notifications can be validated using the `X-Airtable-Content-MAC` header and the MAC secret provided when the webhook was created.
+See the [Airtable webhook guide](https://airtable.com/developers/web/api/webhooks-overview), [payload API](https://airtable.com/developers/web/api/list-webhook-payloads), and [table change fields](https://airtable.com/developers/web/api/model/webhooks-table-changed).

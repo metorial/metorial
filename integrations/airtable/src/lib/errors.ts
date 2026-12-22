@@ -1,4 +1,5 @@
 import { badRequestError, ServiceError } from '@lowerdeck/error';
+import { getUpstreamErrorStatus } from 'slates';
 
 type ErrorResponse = {
   status?: number;
@@ -83,7 +84,7 @@ export let airtableApiError = (error: unknown, operation = 'request') => {
     `Airtable API ${operation} failed: ${statusLabelFor(response)}${extractAirtableMessage(error)}`
   );
   serviceError.data.reason = 'airtable_api_error';
-  serviceError.data.upstreamStatus = response?.status;
+  serviceError.data.upstreamStatus = getUpstreamErrorStatus(error);
 
   if (error instanceof Error) {
     serviceError.setParent(error);

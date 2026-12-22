@@ -144,6 +144,19 @@ Generate an image from a text prompt and return it as a downloadable image file.
 
 Run generic inference on a Hugging Face model with task-specific inputs and parameters. Media outputs such as generated audio or images are returned as downloadable files.
 
+## Events
+
+Connect using a User Access Token that can manage webhooks. Enable **Repository Content
+Changed**, **Discussion Changed**, or **Discussion Comment Changed** to automatically watch the
+connected user's personal namespace. OAuth connections are not supported for these events.
+Organization and other users' namespaces are not watched.
+
+The Hub's `Webhook-Id` is the event ID. Retries reuse it and are deduplicated per registered hook
+for 24 hours. Deliveries may arrive out of order and are limited to 1,000 per hook per 24 hours
+by default. See the [event reference](https://huggingface.co/docs/hub/webhooks).
+
+Example output: `{"deliveryId":"delivery-123","repoId":"6366c000a2abcdf2fd69a080","repoName":"some-user/some-repo","repoType":"model","repoUrl":"https://huggingface.co/some-user/some-repo","scope":"repo.content","updatedRefs":[{"ref":"refs/heads/main","oldSha":null,"newSha":"575db8b7a51b6f85eb06eee540738584589f131c"}]}`.
+
 ## License
 
 This integration is licensed under the [FSL-1.1](https://github.com/metorial/metorial-platform/blob/dev/LICENSE).

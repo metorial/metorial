@@ -166,7 +166,9 @@ export class HootsuiteClient {
         ? isApiErrorRecord(metadata.cursor)
           ? metadata.cursor.next
           : metadata.cursor
-        : envelope.cursor;
+        : isApiErrorRecord(envelope.cursor)
+          ? envelope.cursor.next
+          : envelope.cursor;
     if (
       cursorValue !== undefined &&
       cursorValue !== null &&

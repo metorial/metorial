@@ -61,6 +61,16 @@ The IP-Enrich API allows you to uncover company information related to an IPv4 o
 
 Industry objects are returned as industry name strings. Numeric CRM and visitor IDs are returned as strings. IP-Enrich revenue and employee counts are converted from provider numeric strings to the existing numeric output fields. `employeeRangeBounds` preserves nullable and open-ended employee bounds; the original `employeesRange` remains nullable and only contains a range when both bounds are numeric.
 
+## Events
+
+Connect an existing legacy API token and select a Leadfeeder account. Enable `website_visited` for individual visits, or `company_lead_discovered` for companies first observed on a watched date. A visit returns `accountId`, `leadId`, and a `visit` with its unique `visitId` and `startedAt` (for example `2018-04-13T06:23:00.000Z`). A company delivery includes `accountId`, `leadId`, and `lead` with its `name` and `firstVisitDate`. Event identity combines account, event family, and provider visit or lead ID.
+
+The [legacy visits and leads endpoints](https://docs.leadfeeder.com/api/) are polled every 15 minutes. Visits have minute precision and use a six-hour overlap for visits that are listed late. The activation minute is excluded, and companies visible during the first date scan are baselined because their first-visit field is only a date.
+
+The poller reads one account-local date at a time and saves separate lead and visit page numbers for busy dates. Each poll reads up to 24 pages per source, and the completed checkpoint moves after both sources finish. Late results can shift numbered pages, so the overlap and deduplication are best effort. The legacy leads API exposes only the first 10,000 rows for a date; at that ceiling the poller warns that results may be incomplete and continues with visits and later dates. Durable polling state is required.
+
+Leadfeeder [Workflows webhooks](https://help.leadfeeder.com/en/articles/13974609-using-webhooks-with-leadfeeder) document a destination URL but no signature or shared-secret verification. The [current search API](https://docs.leadfeeder.com/api/public/search-web-visits-4160957e0) requires separately issued credentials and is not supported by this legacy connection.
+
 ## Official documentation
 
 - [Legacy Leadfeeder API](https://docs.leadfeeder.com/api/)

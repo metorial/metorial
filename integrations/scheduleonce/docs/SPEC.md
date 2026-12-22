@@ -21,6 +21,16 @@ Existing tool keys and output field types remain available. List `count` describ
 
 Classic booking-page `active` maps to the existing `published` boolean. User display names combine `first_name` and `last_name`. Booking resource references retain their IDs when expanded. The provider's single cancellation object is represented as a one-entry `cancelRescheduleInformation` array. Custom-field `value` stays text; structured values are JSON text and `valueData` retains the original value.
 
+## Booking events
+
+Enable Booking Events callbacks on a connected OnceHub Enterprise account. The account API key registers a dedicated HTTPS subscription to the seven booking families documented for Booking Pages: `booking.scheduled`, `booking.rescheduled`, `booking.canceled_then_rescheduled`, `booking.canceled_reschedule_requested`, `booking.canceled`, `booking.completed`, and `booking.no_show`. Trigger keys replace the dot with an underscore.
+
+For example, `booking_scheduled` emits `{"notificationId":"EVNT-123","bookingId":"BKNG-456","occurredAt":"2026-07-06T14:00:00Z","status":"scheduled","bookingPageId":"BP-789","booking":{"object":"booking","id":"BKNG-456","status":"scheduled"}}`. The output retains the booking record and any available owner, booking page, or booking calendar ID. Deduplicate deliveries by `notificationId`, not `bookingId`.
+
+The [provider signature](https://help.oncehub.com/developers/webhooks/webhook-signatures/) is verified with the subscription secret and a five-minute timestamp tolerance. A notification whose signed creation time is more than 23 hours old is rejected, even if its signature timestamp is fresh, so it cannot outlive the 24-hour deduplication window.
+
+[OnceHub retries unsuccessful deliveries](https://help.oncehub.com/developers/webhooks/using-webhooks/) for approximately three days, then disables persistently failing subscriptions. Its official guides do not say whether retry signatures get a fresh timestamp. [Hookdeck reports](https://hookdeck.com/webhooks/platforms/guide-to-oncehub-webhooks-features-and-best-practices) that OnceHub preserves the original timestamp. If so, a retry more than five minutes after signing will be rejected; the full provider retry window is not guaranteed. The bookings API can help reconcile current booking state after an outage, but it does not expose a history of the seven notification types.
+
 ## Provider references
 
 - [ScheduleOnce Booking Pages API](https://help.oncehub.com/scheduleonce/developers/api/)

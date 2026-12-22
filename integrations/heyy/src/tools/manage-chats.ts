@@ -1,6 +1,7 @@
-import { SlateTool } from 'slates';
+import { createApiServiceError, SlateTool } from 'slates';
 import { z } from 'zod';
 import { Client } from '../lib/client';
+import { runSteps, type Step } from '../lib/steps';
 import { spec } from '../spec';
 
 let chatSchema = z.object({
@@ -16,43 +17,61 @@ let chatSchema = z.object({
   updatedAt: z.string().optional().describe('When the chat was last updated')
 });
 
+let mapChat = (chat: any) => ({
+  chatId: chat.id as string,
+  channelId: chat.channelId as string,
+  contactId: chat.contactId ?? undefined,
+  status: String(chat.status).toUpperCase(),
+  isUnread: chat.isUnread ?? undefined,
+  assignedUserId: chat.assignedUserId ?? null,
+  assignedTeamId: chat.assignedTeamId ?? null,
+  lastMessageAt: chat.latestMessage?.timestamp ?? null,
+  createdAt: chat.createdAt ?? undefined,
+  updatedAt: chat.updatedAt ?? undefined
+});
+
 export let listChatsTool = SlateTool.create(spec, {
   name: 'List Chats',
   key: 'list_chats',
-  description: `List all chats on a specific channel. Returns chat IDs, statuses, contact associations, assignment details, and message timestamps. Use this to find ongoing conversations.`,
+  description: `List chats on a specific channel, most recent message first, one page at a time. Returns chat IDs, statuses, contact associations, assignment details, and message timestamps. Use this to find ongoing conversations.`,
   tags: {
     readOnly: true
   }
 })
   .input(
     z.object({
-      channelId: z.string().describe('Channel ID to list chats for')
+      channelId: z.string().describe('Channel ID to list chats for'),
+      page: z.number().int().min(0).optional().describe('Page number, starting at 0'),
+      limit: z
+        .number()
+        .int()
+        .min(1)
+        .max(100)
+        .optional()
+        .describe('Chats per page (default 100)')
     })
   )
   .output(
     z.object({
-      chats: z.array(chatSchema).describe('List of chats')
+      chats: z.array(chatSchema).describe('List of chats'),
+      total: z.number().optional().describe('Total number of chats on the channel')
     })
   )
   .handleInvocation(async ctx => {
     let client = new Client({ token: ctx.auth.token });
-    let result = await client.listChats(ctx.input.channelId);
-
-    let chats = (Array.isArray(result) ? result : (result?.chats ?? [])).map((c: any) => ({
-      chatId: c.id,
-      channelId: c.channelId,
-      contactId: c.contactId,
-      status: c.status,
-      isUnread: c.isUnread,
-      assignedUserId: c.assignedUserId ?? null,
-      assignedTeamId: c.assignedTeamId ?? null,
-      lastMessageAt: c.lastMessageAt ?? null,
-      createdAt: c.createdAt,
-      updatedAt: c.updatedAt
-    }));
+    let { channelId, page = 0, limit = 100 } = ctx.input;
+    if (!/^[\w-]+$/.test(channelId)) {
+      throw createApiServiceError('Invalid channel ID. Use List Channels to find it.');
+    }
+    let result = await client.searchChats({
+      query: `equals(channelId, '${channelId}')`,
+      sortBy: "desc(latestMessageTimestamp, 'nulls last')",
+      pagination: { page, limit }
+    });
+    let chats = result.data.map(mapChat);
 
     return {
-      output: { chats },
+      output: { chats, total: result.pagination?.total },
       message: `Found **${chats.length}** chat(s).`
     };
   })
@@ -61,7 +80,7 @@ export let listChatsTool = SlateTool.create(spec, {
 export let updateChatTool = SlateTool.create(spec, {
   name: 'Update Chat',
   key: 'update_chat',
-  description: `Update a chat's properties including status, read state, and assignment. Use this to close or reopen chats, mark them as read/unread, or assign them to team members.`
+  description: `Update a chat's properties including status, read state, and assignment. Use this to close or reopen chats, mark them as read/unread, or assign them to team members. Each change is applied separately; if one fails, the error lists which changes were already applied.`
 })
   .input(
     z.object({
@@ -85,30 +104,42 @@ export let updateChatTool = SlateTool.create(spec, {
   .handleInvocation(async ctx => {
     let client = new Client({ token: ctx.auth.token });
 
-    let updateData: Record<string, any> = {};
-    if (ctx.input.isUnread !== undefined) updateData.isUnread = ctx.input.isUnread;
-    if (ctx.input.status !== undefined) updateData.status = ctx.input.status;
-    if (ctx.input.assignedUserId !== undefined)
-      updateData.assignedUserId = ctx.input.assignedUserId;
-    if (ctx.input.assignedTeamId !== undefined)
-      updateData.assignedTeamId = ctx.input.assignedTeamId;
+    let { channelId, chatId, isUnread, status, assignedUserId, assignedTeamId } = ctx.input;
 
-    let chat = await client.updateChat(ctx.input.channelId, ctx.input.chatId, updateData);
+    let chat = await client.getChatById(chatId);
+    if (chat.channelId !== channelId) {
+      throw createApiServiceError('This chat does not belong to the given channel.');
+    }
+
+    let steps: Step[] = [];
+    let step = (
+      label: string,
+      ...action: [Parameters<Client['chatAction']>[1], Record<string, string | null>?]
+    ) =>
+      steps.push({
+        label,
+        run: async () => {
+          chat = await client.chatAction(chatId, ...action);
+        }
+      });
+
+    if (status !== undefined) step('status', 'status', { status: status.toLowerCase() });
+    if (assignedUserId !== undefined) {
+      step('user assignment', 'assign_user', { userId: assignedUserId });
+    }
+    if (assignedTeamId !== undefined) {
+      step('team assignment', 'assign_team', { teamId: assignedTeamId });
+    }
+    if (isUnread !== undefined) {
+      step('read state', isUnread ? 'mark_as_unread' : 'mark_as_read');
+    }
+    await runSteps(steps);
+
+    let output = mapChat(chat);
 
     return {
-      output: {
-        chatId: chat.id,
-        channelId: chat.channelId,
-        contactId: chat.contactId,
-        status: chat.status,
-        isUnread: chat.isUnread,
-        assignedUserId: chat.assignedUserId ?? null,
-        assignedTeamId: chat.assignedTeamId ?? null,
-        lastMessageAt: chat.lastMessageAt ?? null,
-        createdAt: chat.createdAt,
-        updatedAt: chat.updatedAt
-      },
-      message: `Updated chat **${chat.id}** — status: **${chat.status}**.`
+      output,
+      message: `Updated chat **${output.chatId}** — status: **${output.status}**.`
     };
   })
   .build();

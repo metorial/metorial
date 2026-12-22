@@ -8,6 +8,22 @@ Generate a hashed API key in Lessonspace Settings > Developer. Requests use `Aut
 
 The documented organisation-key API has no suitable current-account or current-user endpoint, so this integration does not invent an identity tool.
 
+## Session events
+
+Session Ended (`session.ended`) checks the [organisation session list](https://www.thelessonspace.com/docs/api)
+using the connected organisation key and the documented end-time filters.
+For example, the event returns `sessionId: "b27e6d4a-3f1c-4e8b-9a5d-6c2f8e1b7a39"`,
+the Space UUID when available, the session name, and ISO `startTime` and `endTime`.
+The session UUID identifies a unique end event.
+
+The list is checked about every 15 minutes. The first check only records a starting point and reports
+no sessions. Later reads overlap to pick up delayed records. Results must be
+visible in the session list. A read is retried if the reported count changes
+between pages, a session UUID repeats, the final count does not match, or the
+window exceeds 30 pages.
+There is no webhook setup: [Space webhook overrides](https://www.thelessonspace.com/docs/guide/webhooks)
+would replace existing overrides and organisation deliveries require each Space's secret.
+
 ## Tools
 
 | Tool | Outcome |

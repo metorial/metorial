@@ -10,4 +10,10 @@ Video tag and embed-domain updates replace their existing sets using separate na
 
 Downloads require an eligible Vimeo membership plus public, private and video_files scopes. The tool selects a native downloadable rendition and uses its unchanged, dated redirect URL. Renewal verifies the original viewer, owner, video and rendition identity before requesting a fresh link. Adaptive playlists are excluded. Only native HTTPS Vimeo redirect origins are accepted; credentials are never sent to signed storage. Native size is approximate. Media bytes, redirects and entitlement behavior require live verification.
 
-Uploads, live streaming, player administration, captions and webhook triggers are outside this package's tools. Private verification is active but has not been run against a live Vimeo account. Destructive and retained effects require explicit controlled fixtures and prerequisites.
+## Video transcode triggers
+
+Enable `video_transcode_completed` or `video_transcode_failed` with an authenticated Vimeo connection. The integration checks the account's own videos every 15 minutes; the token needs access to those videos (`private` for private videos). [Vimeo exposes status by API, not by webhook](https://help.vimeo.com/hc/en-us/articles/12427776744593-Get-video-transcode-status-from-the-API).
+
+An event includes `accountId`, `videoId`, `title`, `createdAt` (video creation, not transcode completion), and `status` (`complete` or `error`). The same account, video, and status identify a single event while the video is tracked. The first check establishes a baseline without replaying old results. Only videos created in the previous 48 hours are watched; older, hidden, deleted, or transient statuses may be missed.
+
+Uploads, live streaming, player administration and captions are outside this package's tools. Private verification is active but has not been run against a live Vimeo account. Destructive and retained effects require explicit controlled fixtures and prerequisites.

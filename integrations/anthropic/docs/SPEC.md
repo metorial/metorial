@@ -110,4 +110,26 @@ There are five organization-level roles. Workspace-level roles include workspace
 
 ## Events
 
-The provider does not support events. Anthropic does not offer webhooks or purpose-built polling mechanisms for subscribing to changes or notifications. Streaming (SSE) is available for real-time token delivery during message generation, but this is a response-streaming mechanism, not an event subscription system.
+Enable **Message Batch Ended** (`message_batch_ended`) with a standard API key
+that can [list batches](https://platform.claude.com/docs/en/api/messages/batches/list)
+in its workspace. The first check establishes the start time; every 15 minutes
+thereafter the integration looks for terminal batches. It reads batch metadata
+only. An ended batch may contain successful, errored, canceled, or expired requests.
+
+The event type is `message_batch.ended` and its stable ID is `<batchId>:ended`.
+Repeated observations are deduplicated across overlapping checks. Example output:
+
+```json
+{
+  "batchId": "msgbatch_01HkcTjaV5uDC8jWR4ZsDV8d",
+  "processingStatus": "ended",
+  "createdAt": "2024-09-24T18:37:24.100Z",
+  "endedAt": "2024-09-24T18:39:54.011Z",
+  "requestCounts": { "processing": 0, "succeeded": 50, "errored": 1, "canceled": 0, "expired": 0 }
+}
+```
+
+Use the batch ID with Manage Message Batch to retrieve batch details. Polling
+requires a saved checkpoint and scans up to 10,000 batches per check. If a scan
+cannot cover its completion window within that limit it fails without advancing
+the checkpoint. Changing credentials starts a fresh observation window.

@@ -12,4 +12,6 @@ Some native mutations return no object. Variable writes and project updates expo
 
 Retrying executes workflow nodes again. Stopping reports the returned native status and does not reverse earlier external effects. Deleting resources/history, transfers, project membership changes and source-control pulls can have irreversible or partial effects. A pull returns per-resource results; inspect conflicts and publication errors. Variable overrides are not part of the verified pull contract; use explicit variable operations or your deployment-specific native contract. Deletion does not promise removal of backups, logs or external effects.
 
-No triggers, administrative expansion, new execution-creation endpoint or fabricated identity is included.
+Enable **Workflow Run Succeeded**, **Workflow Run Failed**, or **Workflow Run Cancelled** using an n8n connection with `execution:list` access and the [Executions API](https://docs.n8n.io/connect/n8n-api/build-and-run/executions/). The watch checks saved execution history every 15 minutes. It reports observed terminal runs that stopped after activation and started within the preceding six hours. Runs started earlier, unsaved runs, and executions pruned before a check can be missed. Example output: `{"workflowId":"w1","executionId":"1000","status":"success","startedAt":"2026-12-21T19:58:00Z","occurredAt":"2026-12-21T20:00:00Z","mode":"trigger"}`. The execution ID identifies the event.
+
+No separate execution-creation endpoint or fabricated identity is included.

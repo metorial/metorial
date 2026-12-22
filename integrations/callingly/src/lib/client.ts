@@ -434,4 +434,25 @@ export class Client {
     });
     return response.data;
   }
+
+  // ── API v2 ─────────────────────────────────────────────
+  // https://callingly.com/developers/api/openapi.yaml
+  async getMe() {
+    let response = await this.axios.get('https://api.callingly.com/v2/me');
+    return response.data;
+  }
+
+  async createSubscription(data: { url: string; events: readonly string[] }) {
+    let response = await this.axios.post('https://api.callingly.com/v2/webhooks', data);
+    return response.data;
+  }
+
+  async listSubscriptions(params: { cursor?: string; limit: number }) {
+    let response = await this.axios.get('https://api.callingly.com/v2/webhooks', { params });
+    return response.data;
+  }
+
+  async deleteSubscription(id: string) {
+    await this.axios.delete(`https://api.callingly.com/v2/webhooks/${encodeURIComponent(id)}`);
+  }
 }

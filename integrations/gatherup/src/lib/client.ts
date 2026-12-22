@@ -115,6 +115,14 @@ export class Client {
     };
   }
 
+  async listReceived(path: string, params: Record<string, unknown>): Promise<unknown> {
+    let res = await this.http.get(path, {
+      params: this.buildQuery(params),
+      headers: this.headers
+    });
+    return res.data;
+  }
+
   // ==================== Test ====================
 
   async testConnection(): Promise<{ errorCode: number; errorMessage: string }> {

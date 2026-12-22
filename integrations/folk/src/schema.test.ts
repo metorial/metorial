@@ -6,6 +6,8 @@ import legacyInputs from './legacy-input-contracts.json';
 import legacyOutputs from './legacy-output-contracts.json';
 import { spec } from './spec';
 
+const registeredTools = provider.actions.filter(action => action.type === 'tool');
+
 describeMcpCompatibleToolSchemas('Folk tool input schemas', provider.actions);
 const canonical = (value: unknown): unknown => {
   if (Array.isArray(value)) return value.map(canonical);
@@ -65,9 +67,9 @@ it.each([
   ).toBe(true);
 });
 it('retains the complete inventory and existing stored auth/config', () => {
-  expect(provider.actions).toHaveLength(27);
-  expect(new Set(provider.actions.map(action => action.key)).size).toBe(27);
-  for (const action of provider.actions) expect(`folk-${action.key}`.length).toBeLessThan(60);
+  expect(registeredTools).toHaveLength(27);
+  expect(new Set(registeredTools.map(action => action.key)).size).toBe(27);
+  for (const action of registeredTools) expect(`folk-${action.key}`.length).toBeLessThan(60);
   expect(spec.authSchema.parse({ token: 'schema-only-token' })).toEqual({
     token: 'schema-only-token'
   });

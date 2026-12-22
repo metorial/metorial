@@ -12,6 +12,7 @@ import {
   manageWorkspaces,
   sendMessage
 } from './tools';
+import { messageBatchEnded, messageBatchEvents } from './triggers/message-batches';
 
 export let provider = Slate.create({
   spec,
@@ -27,7 +28,8 @@ export let provider = Slate.create({
     manageFiles,
     getUsageReport
   ],
-  triggers: [],
+  triggerGroups: [messageBatchEvents],
+  triggers: [messageBatchEnded],
   health: {
     publicCheck: createPublicHealthCheck({
       probes: [

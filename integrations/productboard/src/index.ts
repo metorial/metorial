@@ -45,6 +45,7 @@ import {
   updateReleaseTool,
   updateUserTool
 } from './tools';
+import { featureCreated, featureEvents, featureUpdated } from './triggers';
 export let provider = Slate.create({
   spec,
   tools: [
@@ -92,7 +93,8 @@ export let provider = Slate.create({
     getCustomFieldValuesTool,
     setCustomFieldValueTool
   ],
-  triggers: [],
+  triggerGroups: [featureEvents],
+  triggers: [featureCreated, featureUpdated],
   health: {
     publicCheck: createPublicHealthCheck({
       probes: [

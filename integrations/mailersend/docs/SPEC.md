@@ -17,7 +17,18 @@ Use an API token with Bearer authentication at `https://api.mailersend.com/v1`. 
 
 List outputs expose provider pagination metadata and adjacent-page links when available. Existing `total` fields use the provider total when supplied and otherwise report the number of records on the current page. Failed provider requests raise an error with the provider's status and message.
 
-The documented account-user API retrieves users by ID and does not identify the authenticated token's current user. No current-user tool is exposed. This integration does not expose inbound routing, API-token administration, SMTP users, team permissions, DMARC reports, bulk email sending, or triggers.
+The documented account-user API retrieves users by ID and does not identify the authenticated token's current user. No current-user tool is exposed. This integration does not expose inbound routing, API-token administration, SMTP users, team permissions, DMARC reports, or bulk email sending.
+
+## Email activity events
+
+Select one sending domain by its MailerSend domain ID and use an API token with `activity_read` or `activity_full` for that domain. Use `list_domains` to find the ID; that tool also needs domain access. MailerSend [validates webhook URLs before saving](https://developers.mailersend.com/api/v1/account/webhooks#url-validation), so these triggers read the Activity API instead.
+
+- `email_delivery_activity`: sent and delivered.
+- `email_failure_activity`: hard and soft bounces, deferred and suppressed messages. The last two require eligible plans.
+- `email_engagement_activity`: opens, clicks, and their unique variants.
+- `email_subscription_activity`: unsubscribes and spam complaints.
+
+An event such as `email.clicked` includes `activityId`, `domainId`, `event`, `occurredAt`, and the email ID, subject, and recipient when available. The domain and activity ID identify a single event. Polling begins at activation, checks every 15 minutes, and allows five minutes for records to appear. Each check makes at most five API requests. A window that reaches the provider's 1,000-page cap is split into smaller time ranges and resumed without advancing past unread activity. If even a one-second range reaches that cap, polling reports an error and keeps its checkpoint. Activity indexed after its window closes, past plan retention, or removed before it is read cannot be recovered. MailerSend also rate-limits reads per account.
 
 ## Official API references
 

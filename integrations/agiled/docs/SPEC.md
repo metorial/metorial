@@ -55,7 +55,7 @@ HTTP status, provider messages, and field validation details. Calls use a
 unhandled property access failures.
 
 Verification is local build, formatting, registration, and schema review.
-Provider calls, live E2E, evals, and webhook behavior were not run or changed.
+Provider calls, live E2E and evals were not run.
 
 ## Official references
 
@@ -65,3 +65,10 @@ Provider calls, live E2E, evals, and webhook behavior were not run or changed.
 - [Token context](https://docs.agiled.app/docs/api/core/getPublicApiMe/)
 - [Accounts](https://docs.agiled.app/docs/api/accounts/listAccounts/)
 - [Time entries](https://docs.agiled.app/docs/api/time-entries/listTimeEntries/)
+
+## Events
+
+- `contact_created`, `deal_created`, `invoice_paid` and `form_submission_received`, delivered by signed webhooks.
+- Requires the **Public API Key** connection. The webhook subscription is created and removed automatically.
+- Output: `eventId`, `recordId`, `occurredAt` and the `record` Agiled sent. Repeated deliveries share the event ID.
+- Reference: [webhooks](https://docs.agiled.app/docs/developers/webhooks) and [signatures](https://docs.agiled.app/docs/developers/webhook-signatures).

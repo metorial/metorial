@@ -36,8 +36,10 @@ import {
   listProjects,
   updateProjectBranch
 } from './tools/platform';
+import { branchLogError, branchLogs } from './triggers/branch-logs';
 export let provider = Slate.create({
   spec,
+  triggerGroups: [branchLogs],
   tools: [
     listOrganizations,
     listProjects,
@@ -72,5 +74,5 @@ export let provider = Slate.create({
     addTableColumn,
     executeTransaction
   ],
-  triggers: []
+  triggers: [branchLogError]
 });

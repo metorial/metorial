@@ -88,4 +88,5 @@ export let googleSearch = SlateTool.create(spec, {
       },
       message: `Google ${ctx.input.searchType || 'web'} search completed for **"${ctx.input.query}"**.`
     };
-  });
+  })
+  .build();

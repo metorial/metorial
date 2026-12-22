@@ -13,6 +13,7 @@ import {
   listTags,
   manageTag
 } from './tools';
+import { bookmarkAdded, bookmarkEvents } from './triggers/bookmarks';
 export let provider = Slate.create({
   spec,
   tools: [
@@ -28,5 +29,6 @@ export let provider = Slate.create({
     getBookmarkDates,
     getBookmarkHashes
   ],
-  triggers: []
+  triggerGroups: [bookmarkEvents],
+  triggers: [bookmarkAdded]
 });

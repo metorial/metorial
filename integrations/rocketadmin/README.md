@@ -8,6 +8,8 @@ Start with `list_connections`, then `list_tables`. Use `get_my_company` to disco
 
 Bulk mutations return the provider's success result; Rocketadmin does not report how many rows were affected. CSV exports provide a downloadable file and retain the existing CSV text output for compatibility.
 
+With an Email & Password connection, enable row action notifications. Row actions are registered automatically on eligible tables you can edit. See the [event specification](docs/SPEC.md#events) for permissions, limits, and examples.
+
 See the [API reference](https://docs.rocketadmin.com/api-reference/rocketadmin) and [official source](https://github.com/rocket-admin/rocketadmin) for provider behavior and permissions. This integration does not include CSV import, AI querying, secret management, dashboard-widget editing, or audit-log export.
 
 ## License

@@ -13,6 +13,8 @@ import {
   updateAppointmentConfig,
   updateBooking
 } from './tools';
+import { bookingCreated, bookingEvents } from './triggers/booking-events';
+
 export let provider = Slate.create({
   spec,
   tools: [
@@ -28,5 +30,6 @@ export let provider = Slate.create({
     updateAppointmentConfig,
     listSubscriptionContracts
   ],
-  triggers: []
+  triggerGroups: [bookingEvents],
+  triggers: [bookingCreated]
 });

@@ -63,7 +63,13 @@ API requests accept an optional query parameter for filtering results alongside 
 
 ## Events
 
-JobNimbus supports outbound webhooks through its **automation system**. Webhooks are configured as actions within event-based automations.
+Enable **Contact and Job Changes** using a key whose access profile can read both record types. `contact_created`, `contact_updated`, `job_created`, and `job_updated` use separate `date_created` and `date_updated` windows for [Contacts](https://developer.jobnimbus.com/v0-legacy/reference/retrieveallcontacts) and [Jobs](https://developer.jobnimbus.com/v0-legacy/reference/retrievealljobs) every 15 minutes. No provider automation setup is needed.
+
+The first check records a starting point. Events include `accountId`, `recordType`, `recordId` (the JobNimbus ID), `change`, `createdAt` and `updatedAt` in Unix seconds, and available `name` and `status` fields. For example, an update with `accountId: "29a"`, `recordId: "3pg"`, and `updatedAt: 1472567572` has ID `29a:job:3pg:updated:1472567572`.
+
+Only the latest visible version is observed, so interim edits, same-second edits, and deletions are not reported. Each window reads at most one hour of backlog plus a 15-minute overlap. Each poll requests at most 20 pages across the four scans and resumes unfinished work at the last record number without advancing the time window. Records indexed after the overlap has elapsed can be missed.
+
+JobNimbus also supports outbound webhooks through its **automation system**. The public [webhook action documentation](https://support.jobnimbus.com/what-are-the-different-actions-i-can-have-an-automation-execute) does not specify how to verify the sender and account, so these events do not use that action.
 
 ### Event-Based Automation Triggers
 

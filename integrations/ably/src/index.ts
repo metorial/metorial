@@ -18,6 +18,7 @@ import {
   revokeTokens,
   whoAmI
 } from './tools';
+import { channelEvents, messagePublished, presenceChanged } from './triggers';
 export let provider = Slate.create({
   spec,
   tools: [
@@ -71,5 +72,6 @@ export let provider = Slate.create({
       ]
     })
   ],
-  triggers: []
+  triggerGroups: [channelEvents],
+  triggers: [messagePublished, presenceChanged]
 });

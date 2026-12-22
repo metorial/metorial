@@ -61,12 +61,10 @@ export interface AirtableListCommentsResponse {
 
 export interface AirtableWebhook {
   id: string;
-  type: string;
   isHookEnabled: boolean;
-  expirationTime?: string;
+  expirationTime?: string | null;
   cursorForNextPayload?: number;
   areNotificationsEnabled: boolean;
-  createdTime: string;
   specification: {
     options: WebhookSpecificationOptions;
   };
@@ -133,11 +131,13 @@ export interface WebhookPayloadsResponse {
     timestamp: string;
     baseTransactionNumber: number;
     payloadFormat: string;
+    error?: true;
+    code?: string;
     actionMetadata: {
       source: string;
       sourceMetadata?: Record<string, any>;
     };
-    changedTablesById: Record<string, any>;
+    changedTablesById?: Record<string, any>;
   }[];
   cursor: number;
   mightHaveMore: boolean;

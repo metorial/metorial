@@ -104,4 +104,10 @@ Celigo can receive webhooks from external applications to trigger integration fl
 - integrator.io has webhook connectors for certain applications. In such cases, select the application itself instead of using the generic webhook item, then click the webhook radio button (instead of API) during configuration.
 - Custom success response codes, headers, media types, and body content can be configured.
 
-Note: Celigo does not emit outbound webhook events from its own platform. It acts as a webhook receiver (listener) to trigger flows based on events from connected applications. Monitoring of platform-level changes (e.g., flow errors, connection status) is available only through email notifications and the dashboard UI, not through webhooks or event subscriptions.
+These listeners receive external events. Celigo documents [email notifications](https://docs.celigo.com/hc/en-us/articles/360048814732-Monitor-errors) for monitoring; the flow job event below reads the Jobs API.
+
+## Flow job events
+
+`flow_job_created` polls [List all jobs](https://developer.celigo.com/api/api-reference/monitoring/jobs) every 15 minutes using an account/environment token with permission to query jobs by creation time. It emits only parent jobs of `type=flow`, not retries or child steps. It starts at activation and scans closed creation-time windows two minutes behind the current time, with native Link pagination and a saved cursor. The job ID identifies repeat observations; jobs purged or first made visible after their window closes can be missed. Status reflects the observation, not a completion event.
+
+Example output: `{"jobId":"69f54d6f47185f8c7a500597","flowId":"69f54d6b7009ea11abad707a","integrationId":"6842261335b64c0bcb308e4f","status":"completed","createdAt":"2026-05-02T01:03:43.640Z"}`.

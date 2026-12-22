@@ -10,6 +10,13 @@ The 12 existing tools remain available, with sender discovery added. Legacy `Sub
 
 See the [official API documentation](https://docs.moosend.com/api-documentation/articles/KnowledgeBase/54561-Introduction-to-the-Moosend-API?lang=en_US) for provider permissions and feature availability.
 
+## Events
+
+Enable `campaign_sent` on a connection using an account owner/admin API key.
+It checks for newly sent campaigns every 15 minutes. Results include the
+campaign ID, name, subject, delivery time, and mailing list IDs.
+See the [campaign listing reference](https://docs.moosend.com/api-documentation/articles/KnowledgeBase/54585-Get-all-campaigns-by-page-and-page-size?lang=en_US).
+
 ## License
 
 This integration is licensed under the [FSL-1.1](https://github.com/metorial/metorial-platform/blob/dev/LICENSE).

@@ -96,6 +96,10 @@ Send a dbt Cloud test event to a webhook subscription endpoint and return the te
 
 Trigger a new run for a dbt Cloud job. Supports overriding dbt version, threads, target name, timeout, doc generation, and execution steps. If the job is already running, the new run will be enqueued. Returns the created run's details including its ID for monitoring.
 
+## Job run events
+
+Enable Job Run Events using a [dbt token allowed to manage webhooks](https://docs.getdbt.com/docs/deploy/webhooks#prerequisites). Eligible accounts are discovered automatically, and their subscriptions cover all jobs. Select `job_run_started`, `job_run_completed`, or `job_run_errored`. Events include the account, job, run, status and source payload, and deduplicate by the dbt event ID. A failed run can raise both completed and errored events.
+
 ## License
 
 This integration is licensed under the [FSL-1.1](https://github.com/metorial/metorial-platform/blob/dev/LICENSE).

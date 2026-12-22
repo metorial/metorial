@@ -8,6 +8,10 @@ Paginated results include provider cursors. Pass the corresponding cursor back w
 
 [API documentation](https://docs.beaconcha.in/api/overview)
 
+## Triggers
+
+Select a validator dashboard ID. Every 15 minutes its validators are checked for lifecycle status or slashing changes and for online/offline changes. Dashboards with more than 500 validators are read over several checks, so their changes can arrive later. The first check only records a starting point.
+
 ## License
 
 This integration is licensed under the [FSL-1.1](https://github.com/metorial/metorial-platform/blob/dev/LICENSE).

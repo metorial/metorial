@@ -63,3 +63,10 @@ published there; an identity tool has not been invented from that mention.
 No file download, export, or generation tools are exposed. Current behavior was
 checked against official documentation and local builds; provider execution and
 credential compatibility have not been verified.
+
+## Events
+
+- `invoice_created`, checked every 15 minutes. The first check only records a starting point.
+- Up to 5,000 new invoices are read per check; a larger burst skips the oldest. Later status changes are not reported.
+- The client payment link token is left out of events.
+- Reference: [invoice list](https://docs.hellobonsai.com/api).

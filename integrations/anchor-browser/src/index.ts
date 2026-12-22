@@ -23,6 +23,8 @@ import {
   screenshotWebpage,
   signalEvent
 } from './tools';
+import { anchorEvents, anchorTriggers } from './triggers/events';
+
 export let provider = Slate.create({
   spec,
   tools: [
@@ -48,5 +50,6 @@ export let provider = Slate.create({
     manageIntegration,
     manageAgent
   ],
-  triggers: []
+  triggerGroups: [anchorEvents],
+  triggers: anchorTriggers
 });

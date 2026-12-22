@@ -73,6 +73,29 @@ Amazon Cognito provides both a customizable, pre-packaged, managed login interfa
 
 ## Events
 
+Enable `user_created` with the `user_pool_users` selection
+`{"userPoolId":"us-east-1_EXAMPLE"}`. Use List User Pools to find the ID.
+The connection must allow `cognito-idp:DescribeUserPool` and `cognito-idp:ListUsers`
+on the selected pool in the connected region.
+
+`user.created` output example:
+
+```json
+{"userPoolId":"us-east-1_EXAMPLE","userPoolArn":"arn:aws:cognito-idp:us-east-1:123456789012:userpool/us-east-1_EXAMPLE","userId":"eaad0219-2117-439f-8d46-4db20e59268f","username":"testuser","createdAt":"2026-12-21T18:00:00.000Z"}
+```
+
+The pool ARN and Cognito `sub` provide the stable event and retry ID. The
+15-minute poll starts at activation, scans at most four pages per run,
+resumes within the same scan window, and overlaps completed scans by one
+hour. [ListUsers](https://docs.aws.amazon.com/cognito-user-identity-pools/latest/APIReference/API_ListUsers.html)
+is unordered and eventually consistent. Large pools take several runs to
+scan. An expired continuation restarts the same window and may replay events.
+This only reports visible profile creation, including federated profiles.
+It can miss users deleted before observation or profiles that appear too late
+for the overlap, and does not report confirmation, sign-in, or other changes.
+
+### Provider Lambda Events
+
 The official AWS Cognito API does not have traditional webhooks. Instead, it uses AWS Lambda triggers to customize user pool workflows and respond to events.
 
 AWS Cognito uses Lambda triggers to modify authentication behavior and customize user pool operations. These Lambda triggers are invoked at various stages of the authentication flow, allowing you to customize the behavior before, during, and after authentication events.

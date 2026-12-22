@@ -60,7 +60,7 @@ for (let [key, before] of Object.entries(legacy)) {
     }
   });
 }
-it('registers exactly the five approved tools and no triggers', () => {
+it('registers exactly the five approved tools', () => {
   expect(tools.map(tool => tool.key).sort()).toEqual([
     'introspect_schema',
     'list_content_types',
@@ -68,6 +68,5 @@ it('registers exactly the five approved tools and no triggers', () => {
     'preview_content',
     'query_content'
   ]);
-  expect(provider.actions.every(action => action.type === 'tool')).toBe(true);
   expect(tools.every(tool => `contentful-graphql-${tool.key}`.length < 60)).toBe(true);
 });

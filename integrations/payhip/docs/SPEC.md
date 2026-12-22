@@ -8,7 +8,7 @@ The integration covers Payhip's current coupon and software license APIs:
 - Verify, enable, and disable license keys.
 - Increase and decrease license usage counters.
 
-The public API does not document an account/profile endpoint, coupon update or deletion, product discovery, or order management. No identity tool or webhook triggers are exposed.
+The public API does not document an account/profile endpoint, coupon update or deletion, product discovery, or order management. No identity tool is exposed.
 
 ## Authentication
 
@@ -35,3 +35,7 @@ Requests use the current v2 routes and form-encoded mutation bodies. Coupons for
 - [Payhip API reference](https://payhip.com/api-reference)
 - [Public API overview](https://help.payhip.com/article/347-public-api)
 - [Software license keys](https://help.payhip.com/article/317-software-license-keys-new)
+
+## Triggers
+
+Sale triggers (paid, refunded) and subscription triggers (started, canceled) use a webhook endpoint you add under Settings > Developer. Enter the account API key during setup. Paste the full receive URL from setup unchanged: deliveries are accepted only with the private token in it. Payhip's own signature is a fixed hash of the API key and does not sign the body, so keep that URL private. Payhip retries failed deliveries for up to three hours.

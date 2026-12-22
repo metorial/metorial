@@ -2,6 +2,8 @@ import { describeMcpCompatibleToolSchemas } from '@slates/test';
 import { describe, expect, it } from 'vitest';
 import { provider } from './index';
 
+const registeredTools = provider.actions.filter(action => action.type === 'tool');
+
 describeMcpCompatibleToolSchemas('ImageKit tool input schemas', provider.actions);
 const legacy = [
   'upload_file',
@@ -19,7 +21,7 @@ const legacy = [
 ];
 describe('ImageKit compatibility', () => {
   it('preserves all12 keys and only two approved additions plus reserved renewal', () => {
-    const keys = provider.actions.map(a => a.key);
+    const keys = registeredTools.map(a => a.key);
     for (const key of [
       ...legacy,
       'download_file',
@@ -30,7 +32,7 @@ describe('ImageKit compatibility', () => {
     expect(keys).toHaveLength(15);
   });
   it('keeps all production IDs below60 characters', () => {
-    for (const a of provider.actions) expect(`imagekit-${a.key}`.length).toBeLessThan(60);
+    for (const a of registeredTools) expect(`imagekit-${a.key}`.length).toBeLessThan(60);
   });
   it.each([
     ['manage_folders', ['create', 'delete', 'copy', 'move']],

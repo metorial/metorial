@@ -2,10 +2,12 @@ import { describeMcpCompatibleToolSchemas } from '@slates/test';
 import { describe, expect, it } from 'vitest';
 import { provider } from './index';
 
+const registeredTools = provider.actions.filter(action => action.type === 'tool');
+
 describeMcpCompatibleToolSchemas('Cloudinary input schemas', provider.actions);
 describe('Cloudinary compatible public contracts', () => {
   it('retains nine legacy keys and the two approved additions', () => {
-    expect(provider.actions.map(action => action.key).sort()).toEqual([
+    expect(registeredTools.map(action => action.key).sort()).toEqual([
       'delete_assets',
       'download_asset',
       'get_asset',
@@ -18,7 +20,7 @@ describe('Cloudinary compatible public contracts', () => {
       'update_asset',
       'upload_asset'
     ]);
-    for (const action of provider.actions)
+    for (const action of registeredTools)
       expect(`cloudinary-${action.key}`.length).toBeLessThan(60);
   });
   for (const [key, inputs] of [

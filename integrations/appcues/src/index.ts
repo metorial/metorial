@@ -22,6 +22,8 @@ import {
   updateSegment,
   updateUserProfile
 } from './tools';
+import { experienceEvents, experienceTriggers } from './triggers/events';
+
 export let provider = Slate.create({
   spec,
   tools: [
@@ -46,5 +48,6 @@ export let provider = Slate.create({
     listJobs,
     exportEvents
   ],
-  triggers: []
+  triggerGroups: [experienceEvents],
+  triggers: experienceTriggers
 });

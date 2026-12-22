@@ -35,6 +35,39 @@ The synchronous response provides doc_id, parsing_in_progress, status, metadata,
 and extracted json. Nullable metadata is omitted from optional fields. When
 parsing_in_progress is true, fetch the document later with get_document.
 
+## Triggers
+
+Enable the manual `mailbox_events` group on the intended Parsio API-key
+connection. Generate a private 32-byte hexadecimal pairing token and enter it
+both on that connection and in callback setup. It is not sent to Parsio.
+In **Integrations → Webhooks**, create one Parsio webhook per mailbox and
+document event, or per parsed table. Copy the Signing Secret displayed for each
+webhook into callback setup along with its mailbox and event (and table ID
+for `table.parsed`). Use a non-resolving placeholder URL or leave the provider
+hook disabled until callback setup is saved; then set the real URL in Parsio
+and enable delivery. Disable or delete the webhooks in Parsio when no longer
+needed. The webhook management API does not document retrieval of the Signing Secret.
+
+| Trigger | Parsio event |
+|---|---|
+| `document_received` | `doc.received` |
+| `document_parsed` | `doc.parsed` |
+| `document_parsed_flat` | `doc.parsed.flat` |
+| `document_failed` | `doc.fail` |
+| `table_parsed` | `table.parsed` |
+
+Example: `{ "mailboxId": "mailbox_1", "documentId": "document_1", "status": "parsed", "data": { "doc_id": "document_1", "field1": "value1" } }`.
+Table events include `tableId` and may omit `documentId` when only table data
+is delivered. Nested and flat data are preserved. When the document ID is
+available, byte-identical redeliveries deduplicate for 24 hours per configured
+target. Table-only requests without a document ID are not deduplicated because
+different documents can produce identical rows. Parsio does not document a
+signed delivery timestamp. One callback setup accepts up to 25 webhooks with
+distinct Signing Secrets; requests over 2 MiB cannot be delivered.
+
+See the [webhook API](https://help.parsio.io/public-api/parsio-public-api#manage-webhooks)
+and [signature protocol](https://help.parsio.io/data-export-integrations/send-data-to-webhook-1).
+
 ## Sources
 
 - https://help.parsio.io/public-api/parsio-public-api
@@ -43,5 +76,5 @@ parsing_in_progress is true, fetch the document later with get_document.
 - Public Postman collection linked from the API reference:
   https://help.parsio.io/file/90921d2e-8d34-431e-8072-d43f93114c0c
 
-No account/self endpoint is documented. File upload, download/export, template
-creation, and webhook callback processing are outside this package's tool coverage.
+No account/self endpoint is documented. File upload, download/export, and
+template creation are outside this package's tool coverage.

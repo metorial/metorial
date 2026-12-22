@@ -155,6 +155,12 @@ export class WorkableClient {
     );
   }
 
+  listCandidateEventPage(params: URLSearchParams) {
+    return this.request<unknown>('list candidate events', () =>
+      this.axios.get('/candidates', { params, maxRedirects: 0 })
+    );
+  }
+
   async getCandidate(candidateId: string): Promise<any> {
     return await this.request('get candidate', () =>
       this.axios.get(`/candidates/${candidateId}`)

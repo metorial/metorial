@@ -119,6 +119,23 @@ Create and manage web link bookmarks within Box folders.
 
 ## Events
 
+### User Item Events
+
+Enable `item_uploaded` (`ITEM_UPLOAD`) or `item_trashed` (`ITEM_TRASH`) with a
+Box connection authorized to read the user’s activity. The first check starts
+at the current position; subsequent checks run every 15 minutes. This uses
+the connected user’s `changes` stream without enterprise-admin access or a
+webhook on each file or folder. [Box V2 webhooks cannot watch the root folder](https://developer.box.com/guides/webhooks/v2/limitations-v2/).
+
+Example: `{"eventId":"f82c3ba03e41f7e8a7608363cc6c0390183c3f83","eventType":"ITEM_UPLOAD","occurredAt":"2026-01-01T10:00:00Z","itemId":"73835521473","itemType":"file","name":"Report.pdf"}`.
+The same user and Box event ID identify a repeated delivery. Box may deliver
+events out of order or more than once. User event retention is two weeks to
+two months, so older outages may leave gaps. See
+[Get User Events](https://developer.box.com/guides/events/user-events/for-user/)
+and [List Events](https://developer.box.com/reference/get-events/).
+
+### Provider Webhooks
+
 Box supports webhooks (V2 recommended) that send HTTP POST notifications to a specified HTTPS URL when events occur on monitored files or folders.
 
 ### Configuration
@@ -128,7 +145,7 @@ Box supports webhooks (V2 recommended) that send HTTP POST notifications to a sp
 - Each webhook specifies a target (file or folder ID), a notification URL, and a list of trigger events.
 - Webhook payloads are signed using HMAC-SHA256 with configurable primary and secondary signature keys for verification.
 - The application must have the **Manage Webhooks** scope enabled.
-- Failed deliveries are retried up to 10 times.
+- [Failed deliveries are retried up to five times](https://developer.box.com/guides/webhooks/v2/#retries).
 
 ### File Events
 

@@ -45,6 +45,12 @@ import {
   updateCustomer,
   updateCustomerStatus
 } from './tools';
+import {
+  affiliateCreated,
+  affiliateEvents,
+  conversionCreated,
+  conversionEvents
+} from './triggers/program-events';
 export let provider = Slate.create({
   spec,
   tools: [
@@ -92,5 +98,6 @@ export let provider = Slate.create({
     deleteAffiliateProspect,
     manageMlmParent
   ],
-  triggers: []
+  triggerGroups: [conversionEvents, affiliateEvents],
+  triggers: [conversionCreated, affiliateCreated]
 });

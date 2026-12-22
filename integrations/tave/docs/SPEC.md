@@ -44,3 +44,7 @@ All existing tool keys and input/output types remain available. Existing `raw` a
 ## Verification boundary
 
 This specification is grounded in the official public OpenAPI document and provider-authored legacy plugin source. No live account or provider mutation was used for the refresh. Large filtered collections and searches can require many API calls, and multi-request job creation can partially succeed. API acceptance, rate limits, and live legacy submissions require separate account verification.
+
+## Events
+
+The **Job Created**, **Contact Created** and **Payment Created** triggers check for new records every 15 minutes. They require the API Key (Public API V2) authentication method. Records that existed when the trigger was enabled are not reported.

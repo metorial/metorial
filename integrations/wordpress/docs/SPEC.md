@@ -119,6 +119,8 @@ By creating custom endpoints and post types, you can tailor the API to meet the 
 
 ## Events
 
+The **Post Published** trigger needs no post ID: it reports every post published on the connected site. Posts published with a backdated time more than a day old are not reported.
+
 WordPress core does not include a built-in webhook system. Webhook functionality isn't part of the WordPress core—it's added through plugins.
 
 ### WooCommerce Webhooks (if WooCommerce is installed)

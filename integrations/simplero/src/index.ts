@@ -15,6 +15,8 @@ import {
   startAutomation,
   tagContact
 } from './tools';
+import { accountEvents, contactCreated, invoicePaid } from './triggers';
+
 export let provider = Slate.create({
   spec,
   tools: [
@@ -32,5 +34,6 @@ export let provider = Slate.create({
     getRequestStatus,
     listSegments
   ],
-  triggers: []
+  triggerGroups: [accountEvents],
+  triggers: [contactCreated, invoicePaid]
 });

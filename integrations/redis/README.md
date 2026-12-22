@@ -88,6 +88,18 @@ Update an existing Redis Cloud database. Modify name, memory, persistence, repli
 
 Update an existing Redis Cloud subscription. Supports renaming, changing payment methods, and updating plan (Essentials only). Returns a task ID to track the asynchronous update.
 
+## Events
+
+Enable **System Log Entry Recorded** on an API-enabled Redis Cloud account
+with an Owner, Viewer, or Logs viewer user key. It reports account-wide
+activity from the [Redis Cloud system log](https://redis.io/docs/latest/operate/rc/api/examples/audit-system-logs/).
+
+Example: `{"logId":5941,"time":"2019-03-15T14:26:02Z","category":"Database","description":"Example database activity"}`.
+An event ID combines the account-key fingerprint and log ID so retries
+deduplicate. Polling begins from the latest entry at activation and cannot
+recover beyond log retention. Re-enable the event after changing the account
+key. This does not report Redis key changes.
+
 ## License
 
 This integration is licensed under the [FSL-1.1](https://github.com/metorial/metorial-platform/blob/dev/LICENSE).

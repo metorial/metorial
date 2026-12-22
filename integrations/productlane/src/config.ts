@@ -6,8 +6,6 @@ export let config = SlateConfig.create(
     workspaceId: z
       .string()
       .optional()
-      .describe(
-        'Productlane workspace ID. Required for portal, changelog, and workspace endpoints.'
-      )
+      .describe('Optional and no longer used: the API key determines the workspace.')
   })
 );

@@ -38,4 +38,8 @@ OAuth requests the declared scopes, including the documented `core:*:*` fallback
 - Assignment submission summaries identify individual submissions and count each submission’s files; group submitters are identified through `entityId` and `entityType`.
 - Award issuance requires an award already associated with the org unit, an enrolled recipient, and nonempty criteria/evidence. Existing optional input schemas remain compatible; invalid omissions are rejected with an actionable message.
 - Forum locking is a legacy API field ignored by LE 1.56 and later. Module and calendar updates retain existing locked/all-day state where appropriate.
-- No triggers, file uploads/downloads, quiz authoring, survey administration, Data Hub exports, LTI administration, or SIS operations are implemented.
+- No file uploads/downloads, quiz authoring, survey administration, Data Hub exports, LTI administration, or SIS operations are implemented.
+
+## Triggers
+
+The grade trigger checks one course offering (selected by organization unit ID) every 15 minutes and emits changed grade values. It needs permission to read grade values and Learning Platform API 1.85 or newer on the institution; that route is used even when an older default is configured. The first check only sets a starting point, and a watch idle for more than 364 days must be re-enabled.

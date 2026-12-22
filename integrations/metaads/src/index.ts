@@ -36,6 +36,9 @@ import {
   updateAdSet,
   updateCampaign
 } from './tools';
+import { adAccountActivity, adCreated, adSetCreated, campaignCreated } from './triggers';
+import { leadCreated, leadFormSubmissions } from './triggers/leads';
+
 export let provider = Slate.create({
   spec,
   tools: [
@@ -74,7 +77,8 @@ export let provider = Slate.create({
     listLeadForms,
     getLeads
   ],
-  triggers: [],
+  triggerGroups: [adAccountActivity, leadFormSubmissions],
+  triggers: [campaignCreated, adSetCreated, adCreated, leadCreated],
   health: {
     publicCheck: createPublicHealthCheck({
       probes: [

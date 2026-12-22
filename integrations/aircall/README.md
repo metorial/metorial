@@ -1,8 +1,10 @@
 # Aircall
 
-Manage calls, shared contacts, users, teams, number discovery and text messaging through Aircall's Public API. Seventeen tools retain all fourteen existing action keys and add company summary, exact contact detail and existing call-audio download. No event subscriptions are registered.
+Manage calls, shared contacts, users, teams, number discovery and text messaging through Aircall's Public API. Seventeen tools retain all fourteen existing action keys and add company summary, exact contact detail and existing call-audio download.
 
 Use Basic authentication for one company's API-key settings or OAuth for an authorized company integration. OAuth access tokens do not expire according to the current API reference. Basic company summary does not expose a company ID or identify a person; OAuth integration details provide a native company ID. Reconnect if authorization is revoked.
+
+Enable the `call_answered` or `call_ended` callback to register an HTTPS webhook automatically. Events include the exact call ID, direction, status, timestamps and available number/agent IDs. OAuth sees numbers authorized for that installation; Basic sees all company numbers. Aircall delivers at least once and can deliver out of order. See [Aircall webhooks](https://developer.aircall.io/docs/webhooks-overview) and [the event contract](docs/SPEC.md).
 
 Call IDs are native Int64 values. Use `callIdExact` from list/get tools. The legacy numeric `callId` remains available only when safely representable. Page size is at most fifty; calls and contacts expose at most 10,000 results per query, and calls have a six-month history window. Follow native continuation metadata and narrow time ranges rather than assuming an exhaustive collection. The retained `contactId` call-search field has no documented native filter; select a phone number with `get_contact` instead. Tag filters use decimal ID strings.
 

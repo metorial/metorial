@@ -332,6 +332,27 @@ export class Client {
     });
   }
 
+  async subscribeWebhook(params: { targetUrl: string; event: string; secret: string }) {
+    await this.getAxios().post(
+      '/webhooks/',
+      new URLSearchParams({
+        target_url: params.targetUrl,
+        event: params.event,
+        signing_secret: params.secret,
+        is_active: 'true',
+        version: '0.7'
+      }),
+      { headers: { 'Content-Type': 'application/x-www-form-urlencoded' } }
+    );
+  }
+
+  async unsubscribeWebhook(targetUrl: string) {
+    await this.getAxios().delete('/webhooks/unsubscribe/', {
+      data: new URLSearchParams({ target_url: targetUrl }),
+      headers: { 'Content-Type': 'application/x-www-form-urlencoded' }
+    });
+  }
+
   // ── Project ──
 
   async getProject(): Promise<ProjectObject> {

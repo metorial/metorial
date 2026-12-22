@@ -17,6 +17,7 @@ import {
   manageCollectionRequests,
   searchProducts
 } from './tools';
+import { resultSetCompleted, resultSetEvents } from './triggers';
 export let provider = Slate.create({
   spec,
   tools: [
@@ -36,5 +37,6 @@ export let provider = Slate.create({
     listErrorLogs,
     getAccount
   ],
-  triggers: []
+  triggerGroups: [resultSetEvents],
+  triggers: [resultSetCompleted]
 });

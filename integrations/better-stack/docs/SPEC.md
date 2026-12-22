@@ -10,6 +10,39 @@ The optional connection team name supplies the default team selection. Tools tha
 
 Requests use https://incidents.betterstack.com/api for Uptime and https://telemetry.betterstack.com/api for Telemetry. Monitors, heartbeats, status pages, calendars and incoming webhooks use v2; incidents and escalation policies use v3; telemetry resources use v2. The official uptime.betterstack.com alias is accepted for list continuation links.
 
+## Events
+
+Enable the desired family using a writable Incidents team token or Global token
+with permission to manage integrations (Responder or higher where roles apply).
+The Better Stack plan must include outgoing webhooks. Telemetry-only credentials
+are not eligible. The [Teams API](https://betterstack.com/docs/uptime/api/teams/list/)
+discovers teams; there is one [outgoing webhook](https://betterstack.com/docs/uptime/api/create-outgoing-webhook-integration/)
+per enabled family per accessible team. Discovery reads at most 2,500 teams per scan.
+
+| Group | Event keys |
+| --- | --- |
+| `incident_events` | `incident_started`, `incident_acknowledged`, `incident_resolved`, `incident_reopened`, `incident_commented` |
+| `on_call_events` | `on_call_changed`, `on_call_holiday_changed` |
+
+Output includes `teamId`, `resourceId` (incident or calendar ID),
+`change`, and the original JSON `payload`. For example:
+`{"teamId":"t123","resourceId":"456","change":"started","payload":{"event":"started","data":{"id":"456","attributes":{"name":"Checkout"}}}}`.
+Each webhook uses a private HTTPS receiver URL with a per-hook token. Keep
+that URL private. The [native delivery body](https://betterstack.com/docs/uptime/api/create-outgoing-webhook-integration/)
+contains the event discriminator; a custom body template or headers can enable
+a template that omits it. Registration checks that Better Stack saved no
+template. Better Stack does not document a signed timestamp or delivery ID for
+these requests. Event IDs combine the hook ID and a digest of the original
+request body; byte-identical deliveries within 24 hours are treated as
+duplicates, even if they represent different occurrences. Events are not
+backfilled. Better Stack can
+[pause delivery](https://betterstack.com/docs/uptime/webhooks/#pause-a-webhook)
+after repeated receiver failures; restore the receiver and unpause in Better Stack.
+See [get](https://betterstack.com/docs/uptime/api/single-outgoing-webhook-integration/),
+[list](https://betterstack.com/docs/uptime/api/list-all-outgoing-webhook-integrations/),
+and [delete](https://betterstack.com/docs/uptime/api/delete-outgoing-webhook-integration/)
+for the webhook lifecycle.
+
 ## Tools
 
 | Tool | Supported operations |

@@ -11,6 +11,14 @@ The connection automatically selects the API transport:
 
 Available models, fields, methods, and records always depend on the installed modules, edition, plan, connected user's permissions, record rules, and company context.
 
+## Change events
+
+Enable **Contact Changed** (`contact.changed`) with model `res.partner` or **Sales Order Changed** (`sales_order.changed`) with model `sale.order`. The selected model must be installed and readable by the connection, including access to its last-update field. The poller uses [Odoo's external API](https://www.odoo.com/documentation/19.0/developer/reference/external_api.html) and the [ORM access-log timestamp](https://www.odoo.com/documentation/19.0/developer/reference/backend/orm.html#access-log-fields). No Studio rule is required.
+
+Polling runs every 15 minutes, begins without historical replay, and reads up to 400 record versions per poll. It resumes by UTC update second, paging by record ID within a busy second, and allows two minutes for writes to become visible. More than one edit between visits can collapse into a single observation. Hard deletions, records the user cannot read, and unusually late commits or backdated timestamps are not guaranteed to appear. The event identity includes the instance, database, model, record ID and observed UTC write time.
+
+Example `contact.changed` output: `{"model":"res.partner","recordId":42,"displayName":"Example Co.","writeDate":"2026-01-02T12:01:00Z"}`.
+
 ## Authentication and configuration
 
 The instance URL and database belong to authentication; no separate connection configuration is required. Existing connections created before this change retain their saved configuration as a fallback. Every connection needs an absolute Odoo instance URL. The integration removes trailing slashes and rejects URLs containing credentials, query parameters, or fragments.

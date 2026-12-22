@@ -8,7 +8,7 @@ Use an API key from Developer settings or Fillout OAuth. Configure the public HT
 
 `create_submission` checks current form field IDs before importing and returns native receipts plus requested/received counts. An incomplete, malformed, or failed response may follow retained writes: inspect the form before retrying. Scheduling/payment fields import provider data; no appointment creation, charge, currency-unit conversion, or verified login is promised. Official documentation says API imports do not trigger Fillout email notifications, workflows, or integrations. Deletion acceptance does not promise history, logs, or downstream copies are erased. No automatic write retries are performed.
 
-All legacy trigger/webhook helpers and claims are removed. Private coverage is active but live-unverified; no provider operation was performed during this refresh.
+Enable **Submission Finished** and select an accessible form. The event polls for [finished submissions](https://www.fillout.com/help/api-reference/get-all-submissions) about every 15 minutes. It returns the form ID, submission ID and time, and native submission details. It excludes previews and does not backfill submissions that predate activation. If the provider shifts a page while it is being read, polling can rescan that date range. Live event delivery has not been verified.
 
 ## License
 

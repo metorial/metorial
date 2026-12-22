@@ -3,6 +3,7 @@ import { circleCiApiError } from './errors';
 
 export class Client {
   private http: ReturnType<typeof createAxios>;
+  private v3: ReturnType<typeof createAxios>;
 
   constructor(config: { token: string }) {
     this.http = createAxios({
@@ -14,6 +15,16 @@ export class Client {
       }
     });
     this.http.interceptors.response.use(
+      response => response,
+      error => Promise.reject(circleCiApiError(error))
+    );
+    this.v3 = createAxios({
+      allowAbsoluteUrls: false,
+      baseURL: 'https://circleci.com/api/v3',
+      maxRedirects: 0,
+      headers: { Accept: 'application/json', Authorization: `Bearer ${config.token}` }
+    });
+    this.v3.interceptors.response.use(
       response => response,
       error => Promise.reject(circleCiApiError(error))
     );
@@ -208,6 +219,25 @@ export class Client {
   }
 
   // ---- Projects ----
+
+  async listManageableOrganizations(cursor?: string): Promise<unknown> {
+    const response = await this.v3.get('/orgs', {
+      params: { 'filter[can_manage]': true, 'page[limit]': 50, 'page[cursor]': cursor }
+    });
+    return response.data;
+  }
+
+  async listOrganizationProjects(orgId: string, cursor?: string): Promise<unknown> {
+    const response = await this.v3.get('/projects', {
+      params: { 'filter[org_id]': orgId, 'page[limit]': 50, 'page[cursor]': cursor }
+    });
+    return response.data;
+  }
+
+  async getProjectById(projectId: string): Promise<unknown> {
+    const response = await this.v3.get(`/projects/${encodeURIComponent(projectId)}`);
+    return response.data;
+  }
 
   async getProject(projectSlug: string) {
     let response = await this.http.get(`/project/${projectSlug}`);

@@ -1,6 +1,4 @@
-Now let me check the webhook details and Content Sync API:Now I have enough information to write the specification.
-
-# Slates Specification for Agility CMS
+# Agility CMS API Reference
 
 ## Overview
 
@@ -78,22 +76,55 @@ Instance users can be listed, created/updated, and deleted through the Managemen
 
 ### Webhook Management
 
-Webhooks can be created, listed, retrieved, updated, and deleted programmatically via the Management API. Each webhook can be configured for specific event types (publish, save, workflow events).
+Webhooks are created, retrieved, listed, and deleted via the regional
+[Management API](https://agilitycms.com/docs/api-reference/management) under
+`/api/v1/instance/{guid}/webhook`. The webhook belongs to an instance, not a
+locale. Use the existing regional OAuth method with webhook management
+permission. Full Control allows recovery of the signing secret if the create
+response is lost. Fetch and preview keys cannot manage webhooks. See the
+[webhook lifecycle](https://agilitycms.com/docs/javascript/management-sdk/webhooks).
+When verifying an existing hook or confirming removal after a `404`, the
+integration reads up to ten pages of 20 hooks. If the list does not finish,
+it surfaces an error instead of creating a possible duplicate or confirming
+an unverified removal.
 
 ## Events
 
-Webhooks allow external services to become aware of content changes that occur within your Agility CMS instance. Each time content changes in the CMS, Agility will notify each endpoint of the change and pass-on a message representing the exact change that occurred.
+Enable callbacks on the OAuth connection. The `content_events` group
+automatically subscribes the configured instance to Content Save, Content
+Publish, and Content Workflow events.
 
-Webhooks are configured in Settings > Webhooks or via the Management API. Each webhook subscribes to a URL endpoint and one or more event types. Webhooks are not retried; all calls are fire and forget.
+| Agility state | Trigger | Event type |
+| --- | --- | --- |
+| `Saved` | `content_saved` | `content.saved` |
+| `Published` | `content_published` | `content.published` |
+| `Deleted` | `content_removed` | `content.removed` |
+| `AwaitingApproval` | `approval_requested` | `content.awaiting_approval` |
+| `Approved` | `content_approved` | `content.approved` |
+| `Declined` | `content_declined` | `content.declined` |
 
-### Content Publish Events
+`Deleted` covers deletion, unpublishing, and scheduled unpublishing. Deliveries
+without a content or page ID (for example, some redirect or list changes) are
+not item or page triggers. The output describes the change, not the content:
 
-Notifies subscribed endpoints when a Content Item or Page is published. The payload includes the state ("Published"), instance GUID, language code, content/page ID, version ID, and change date. For content items, the reference name is also included.
+```json
+{
+  "instanceGuid": "046a1a87",
+  "state": "Published",
+  "resourceType": "content",
+  "resourceId": 39,
+  "versionId": 300,
+  "languageCode": "en-us",
+  "referenceName": "posts",
+  "changedAt": "2019-11-06T15:10:24.9905899Z"
+}
+```
 
-### Content Save Events
-
-Notifies subscribed endpoints when a Content Item or Page is created or updated (saved). The payload includes the state ("Saved"), instance GUID, language code, content/page ID, version ID, and change date.
-
-### Content Workflow Events
-
-Notifies endpoints about Content or Page approval, decline, or approval requests. These events fire when workflow actions (request approval, approve, decline) are performed on content items or pages.
+The event ID is Agility's opaque `webhook-id`, reused across retries.
+[Secure delivery](https://agilitycms.com/docs/developers/verifying-signed-webhooks)
+signs the raw request with a per-hook secret and a five-minute timestamp
+tolerance; the body must identify the configured instance. The subscription
+enables three fast retries (~30 seconds first, then four times each delay with
+jitter). Agility does not follow redirects, and attempts time out after 30
+seconds. There is no ordering guarantee or historical backfill. See
+[events and delivery limits](https://agilitycms.com/docs/developers/webhook-events-and-payloads).

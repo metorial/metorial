@@ -27,6 +27,7 @@ import {
   uploadJobFileTool,
   whoAmITool
 } from './tools';
+import { jobChanges, jobTriggers } from './triggers';
 export let provider = Slate.create({
   spec,
   tools: [
@@ -56,5 +57,6 @@ export let provider = Slate.create({
     getJobCustomFieldsTool,
     whoAmITool
   ],
-  triggers: []
+  triggerGroups: [jobChanges],
+  triggers: jobTriggers
 });

@@ -18,6 +18,7 @@ import {
   listWebhookEndpoints,
   manageWebhookEndpoint
 } from './tools';
+import { noteCreated, systemEvents } from './triggers/system-events';
 export let provider = Slate.create({
   spec,
   tools: [
@@ -38,7 +39,8 @@ export let provider = Slate.create({
     manageWebhookEndpoint,
     listWebhookEndpoints
   ],
-  triggers: [],
+  triggerGroups: [systemEvents],
+  triggers: [noteCreated],
   health: {
     publicCheck: createPublicHealthCheck({
       probes: [

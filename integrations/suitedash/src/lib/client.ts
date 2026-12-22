@@ -170,6 +170,16 @@ export class Client {
     return result;
   }
 
+  async listCreatedSince(kind: 'contact' | 'company', createdMin: string, page: number) {
+    return this.request(
+      `list new ${kind} records`,
+      'GET',
+      kind === 'contact' ? '/contacts' : '/companies',
+      undefined,
+      { createdMin, orderBy: 'created', page }
+    );
+  }
+
   async listAllContacts(): Promise<Record<string, unknown>[]> {
     let contacts: Record<string, unknown>[] = [];
     let page = 1;

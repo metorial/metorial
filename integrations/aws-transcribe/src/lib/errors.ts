@@ -1,9 +1,25 @@
 import { badRequestError, ServiceError } from '@lowerdeck/error';
+import {
+  getApiErrorResponseWithBody,
+  getResponseHeaderValue,
+  isApiErrorRecord,
+  type SlateAxiosErrorOptions,
+  SlateError
+} from 'slates';
 
-type ErrorResponse = {
-  status?: number;
-  statusText?: string;
-  data?: unknown;
+export const transcribeErrorMapping: SlateAxiosErrorOptions = {
+  mapAxiosError: ({ response }) => {
+    const body = isApiErrorRecord(response?.data) ? response.data : undefined;
+    const code =
+      getResponseHeaderValue(response?.headers, 'x-amzn-errortype') ??
+      body?.code ??
+      body?.__type ??
+      body?.Code;
+    // https://smithy.io/2.0/aws/protocols/aws-json-1_0-protocol.html#operation-error-serialization
+    return typeof code === 'string'
+      ? { upstreamCode: code.split(':')[0]?.split('#').at(-1)?.trim() }
+      : undefined;
+  }
 };
 
 let isRecord = (value: unknown): value is Record<string, unknown> =>
@@ -21,7 +37,7 @@ let addDetail = (details: string[], value: unknown) => {
 };
 
 let extractTranscribeMessage = (error: unknown) => {
-  let response = isRecord(error) ? (error.response as ErrorResponse | undefined) : undefined;
+  let response = getApiErrorResponseWithBody(error);
   let data = response?.data;
   let details: string[] = [];
 
@@ -51,13 +67,18 @@ let extractTranscribeStatus = (error: unknown) => {
     return undefined;
   }
 
-  let response = error.response as ErrorResponse | undefined;
-  let status = response?.status ?? error.statusCode ?? error.status;
+  let metadata = isRecord(error.$metadata) ? error.$metadata : undefined;
+  let status =
+    getApiErrorResponseWithBody(error)?.status ??
+    metadata?.httpStatusCode ??
+    error.statusCode ??
+    error.status;
 
   return typeof status === 'number' || typeof status === 'string' ? status : undefined;
 };
 
 let extractTranscribeCode = (error: unknown) => {
+  if (SlateError.is(error)) return error.data.upstreamCode;
   if (!isRecord(error)) {
     return undefined;
   }
@@ -68,7 +89,7 @@ let extractTranscribeCode = (error: unknown) => {
   }
   if (typeof error.name === 'string' && error.name !== 'Error') return error.name;
 
-  let response = error.response as ErrorResponse | undefined;
+  let response = getApiErrorResponseWithBody(error);
   let data = response?.data;
   if (isRecord(data)) {
     if (typeof data.Code === 'string') return data.Code;
@@ -87,7 +108,7 @@ export let transcribeApiError = (error: unknown, operation = 'request') => {
     return error;
   }
 
-  let response = isRecord(error) ? (error.response as ErrorResponse | undefined) : undefined;
+  let response = getApiErrorResponseWithBody(error);
   let status = extractTranscribeStatus(error);
   let code = extractTranscribeCode(error);
   let statusLabel =

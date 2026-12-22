@@ -8,6 +8,12 @@ import { z } from 'zod';
 import * as native from './native';
 import { ConnectionGuard, fail, id, publicUrl, text } from './validation';
 
+export const CANVA_CONTINUATION_INVALID = 'canva_continuation_invalid';
+const invalidDesignContinuation = z.object({
+  code: z.literal('bad_query_params'),
+  message: z.string().regex(/^Invalid continuation(?::|$)/i)
+});
+
 export class Client {
   private readonly http;
   private readonly guard;
@@ -21,12 +27,15 @@ export class Client {
     client.guard.check(ctx.input);
     return client;
   }
-  constructor(config: {
-    token: string;
-    refreshToken?: string;
-    userId?: string;
-    teamId?: string;
-  }) {
+  constructor(
+    config: {
+      token: string;
+      refreshToken?: string;
+      userId?: string;
+      teamId?: string;
+    },
+    timeout = 30_000
+  ) {
     const token = text(config.token, 'Canva access token');
     if (/\s/.test(token)) fail('The Canva access token must not contain whitespace.');
     this.guard = new ConnectionGuard([token, config.refreshToken]);
@@ -34,7 +43,7 @@ export class Client {
     this.http = createAuthenticatedAxios({
       baseURL: 'https://api.canva.com/rest/v1',
       authHeader: { value: `Bearer ${token}` },
-      timeout: 30000,
+      timeout,
       maxRedirects: 0,
       validateStatus: () => true
     });
@@ -88,6 +97,17 @@ export class Client {
       );
     }
     this.guard.check([response.data, response.headers]);
+    if (
+      method === 'GET' &&
+      path === '/designs' &&
+      params?.continuation &&
+      response.status === 400 &&
+      invalidDesignContinuation.safeParse(response.data).success
+    )
+      throw createApiServiceError('Canva rejected the design continuation.', {
+        reason: CANVA_CONTINUATION_INVALID,
+        upstreamStatus: 400
+      });
     const expected =
       statuses ?? (method === 'DELETE' || path === '/folders/move' ? [204] : [200]);
     if (!expected.includes(response.status))
@@ -120,8 +140,9 @@ export class Client {
     if (page.continuation !== undefined) {
       text(page.continuation, 'Returned continuation');
       if (page.continuation === requested)
-        fail(
-          'Canva repeated the requested continuation. Reconcile the current page before continuing.'
+        throw createApiServiceError(
+          'Canva repeated the requested continuation. Reconcile the current page before continuing.',
+          { reason: CANVA_CONTINUATION_INVALID }
         );
     }
     return page;

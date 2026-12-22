@@ -1,6 +1,4 @@
-Now let me get the OAuth details and the full list of scopes.Now I have enough information to compile the specification. Let me note the key webhook event categories from the sidebar navigation: Call recording events, Comment events, List events, List attribute events, List entry events, Object attribute events, Note events, Note content events, Record events, Task events, Workspace member events. And Record events include: created, merged, updated, deleted.
-
-# Slates Specification for Attio
+# Attio Integration Specification
 
 ## Overview
 
@@ -71,56 +69,26 @@ Read information about members of the workspace, including their roles and detai
 
 Access meeting data and call recording information including transcripts.
 
-### Webhooks Management
-
-Programmatically create, list, update, and delete webhook subscriptions. Subscriptions support filters (e.g., filtering events by specific object or record).
-
 ## Events
 
-Attio supports webhooks for real-time event subscriptions. Webhooks are created via the API with a target URL and a list of event subscriptions, which can include filters. Subscriptions can filter events by fields like `parent_object_id` using operators such as `equals`.
+Enable callbacks on a workspace-level connection with `webhook:read-write`. Registration and removal are automatic for that workspace and Attio app. The subscriptions cover standard and custom objects:
 
-The following webhook event categories are available:
+| Trigger | Attio event |
+| --- | --- |
+| `record_created` | [`record.created`](https://docs.attio.com/rest-api/webhook-reference/record-events/recordcreated) |
+| `record_updated` | [`record.updated`](https://docs.attio.com/rest-api/webhook-reference/record-events/recordupdated) |
+| `record_deleted` | [`record.deleted`](https://docs.attio.com/rest-api/webhook-reference/record-events/recorddeleted) |
 
-### Record Events
+Example `record.updated` output:
 
-Events for when records (people, companies, deals, custom objects) are created, updated, merged, or deleted. Update events include the specific attribute that changed.
+```json
+{
+  "workspaceId": "14beef7a-99f7-4534-a87e-70b564330a4c",
+  "objectId": "97052eb9-e65e-443f-a297-f2d9a4a7f795",
+  "recordId": "bf071e1f-6035-429d-b874-d83ea64ea13b",
+  "attributeId": "41252299-f8c7-4b5e-99c9-4ff8321d2f96",
+  "actor": { "type": "workspace-member", "id": "50cf242c-7fa3-4cad-87d0-75b1af71c57b" }
+}
+```
 
-### List Events
-
-Events for when a list is created or updated (e.g., name or icon changes).
-
-### List Entry Events
-
-Events for when records are added to, updated within, or removed from lists.
-
-### List Attribute Events
-
-Events for changes to attribute definitions on lists.
-
-### Object Attribute Events
-
-Events for changes to attribute definitions on objects.
-
-### Note Events
-
-Events for when notes are created or updated. Note: body content updates do not currently trigger webhooks — this event is fired whenever the title of a note is modified. Body updates do not currently trigger webhooks.
-
-### Note Content Events
-
-Events related to note content changes (separate from title-level note events).
-
-### Task Events
-
-Events for when tasks are created, updated, or completed.
-
-### Comment Events
-
-Events for when comments are created, updated, or deleted.
-
-### Call Recording Events
-
-Events related to call recording activity.
-
-### Workspace Member Events
-
-Events for changes to workspace membership.
+`attributeId` is specific to updates. The webhook does not include record field values. Event IDs combine Attio's retry-stable `Idempotency-Key` and the event's position in the delivery. Attio signs the body but does not supply a signed timestamp, so deliveries cannot be aged independently of duplicate detection. See the [webhook guide](https://docs.attio.com/rest-api/guides/webhooks).

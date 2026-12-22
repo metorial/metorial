@@ -92,6 +92,10 @@ Update a Chameleon microsurvey's settings. You can publish/unpublish, add/remove
 
 Update a Chameleon product tour's settings. You can publish/unpublish, add/remove environment associations, and add/remove tags. To add an environment or tag, prefix the ID with "+". To remove, prefix with "-".
 
+## Triggers
+
+Receive submitted surveys and completed microsurveys. Add the outgoing webhook signing secret to the Chameleon connection, then enable [survey events](docs/SPEC.md#integration-triggers).
+
 ## License
 
 This integration is licensed under the [FSL-1.1](https://github.com/metorial/metorial-platform/blob/dev/LICENSE).

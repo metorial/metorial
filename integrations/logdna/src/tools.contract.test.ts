@@ -10,10 +10,12 @@ import {
   suspendIngestion
 } from './tools';
 
+const registeredTools = provider.actions.filter(action => action.type === 'tool');
+
 describeMcpCompatibleToolSchemas('LogDNA tool input schemas', provider.actions);
 describe('LogDNA compatibility and deprecation contracts', () => {
   it('preserves the thirty established tool keys', () => {
-    const keys = provider.actions.map(action => action.key);
+    const keys = registeredTools.map(action => action.key);
     for (const key of [
       'ingest_logs',
       'export_logs',
@@ -49,8 +51,8 @@ describe('LogDNA compatibility and deprecation contracts', () => {
       expect(keys).toContain(key);
   });
   it('retains legacy export while directing new downloads to the replacement', () => {
-    expect(provider.actions).toContain(exportLogs);
-    expect(provider.actions).toContain(downloadLogExport);
+    expect(registeredTools).toContain(exportLogs);
+    expect(registeredTools).toContain(downloadLogExport);
     expect(exportLogs.tags?.deprecated).toBe(true);
     expect(exportLogs.description).toMatch(
       /^DEPRECATED — use `download_log_export` instead\./

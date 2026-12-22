@@ -58,7 +58,7 @@ export let listTranscriptions = SlateTool.create(spec, {
     let offset = ctx.input.offset ?? 0;
     let limit = ctx.input.limit ?? 20;
     let kind = ctx.input.kind ?? 'pre-recorded';
-    let result = await new Client({ token: ctx.auth.token }).listTranscriptions({
+    let result = await new Client(ctx.auth).listTranscriptions({
       kind,
       offset,
       limit,

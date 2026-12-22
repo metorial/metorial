@@ -19,4 +19,8 @@ Official sources:
 - https://developers.dialpad.com/reference/smssend
 - https://developers.dialpad.com/reference/calllist
 
-The current versioned public OpenAPI document embedded in the call-transfer reference is the exact route/schema authority; its captured source metadata is retained in implementation evidence. No unsupported catalog capability, recording download, event delivery or trigger is claimed.
+The current versioned public OpenAPI document embedded in the call-transfer reference is the exact route/schema authority for tools; its captured source metadata is retained in implementation evidence. No recording download is claimed.
+
+## Call events
+
+The automatic `calls` callback creates a separate signed webhook and company-wide [call event subscription](https://developers.dialpad.com/reference/webhook_call_event_subscriptioncreate). It handles `ringing`, `connected`, `missed` and `hangup` without requesting recording-export access. Dialpad allows up to 10 company-wide subscriptions per type, expects a 2xx in 5 seconds and typically retries 5xx up to three times. See [delivery limits](https://developers.dialpad.com/docs/webhook-delivery-failures). IDs combine call leg, state and provider event timestamp. Example output fields are `callId`, `state` (such as `hangup`), `eventTimestamp` (Unix milliseconds), `direction`, associated call identifiers when supplied, and the original event `payload`.

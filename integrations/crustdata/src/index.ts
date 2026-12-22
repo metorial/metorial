@@ -14,6 +14,8 @@ import {
   searchPeople,
   webSearch
 } from './tools';
+import { batchEvents, batchFinished } from './triggers/batch-events';
+
 export let provider = Slate.create({
   spec,
   tools: [
@@ -30,5 +32,6 @@ export let provider = Slate.create({
     getCreditBalance,
     listEndpointPermissions
   ],
-  triggers: []
+  triggerGroups: [batchEvents],
+  triggers: [batchFinished]
 });

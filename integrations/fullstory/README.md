@@ -68,6 +68,17 @@ List all configured webhook endpoints in FullStory. Shows each endpoint's URL, s
 
 Create, update, or delete a webhook endpoint in FullStory. Webhook endpoints receive notifications for system events such as notes, segments, custom events, and metric alerts. **To create**: provide url and eventTypes. **To update**: provide endpointId along with any fields to change. **To delete**: provide endpointId and set deleteEndpoint to true.
 
+## Events
+
+Enable **Note Created** with an Admin or Architect API
+key on a paid Fullstory plan that supports system webhooks. The event endpoint
+is registered automatically for the connected organization where the event is
+available. Delivery is not ordered; retries use the same event ID derived from
+the organization, event type, and created resource ID.
+
+Example `note.created`: `{"orgId":"TN1","id":"798ith22928347","author":"alice@example.com","text":"Modal bug here"}`.
+See the [Fullstory system webhook reference](https://developer.fullstory.com/anywhere/v1/webhooks/getting-started/).
+
 ## License
 
 This integration is licensed under the [FSL-1.1](https://github.com/metorial/metorial-platform/blob/dev/LICENSE).

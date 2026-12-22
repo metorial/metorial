@@ -29,6 +29,8 @@ import {
   updateProject,
   updateTimeEntry
 } from './tools';
+import { projectCreated, projectEvents } from './triggers/projects';
+
 export let provider = Slate.create({
   spec,
   tools: [
@@ -60,5 +62,6 @@ export let provider = Slate.create({
     getReport,
     manageDayLock
   ],
-  triggers: []
+  triggerGroups: [projectEvents],
+  triggers: [projectCreated]
 });

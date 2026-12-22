@@ -63,6 +63,36 @@ export class Client {
     }
   }
 
+  async listWebhooks(pageSize: number, pageToken?: string): Promise<unknown> {
+    return this.request('list webhooks', () =>
+      this.axios.get('/webhooks', {
+        params: { page_size: pageSize, page_token: pageToken }
+      })
+    );
+  }
+
+  async createWebhook(input: {
+    name: string;
+    uri: string;
+    subscribed_events: readonly string[];
+  }): Promise<unknown> {
+    return this.request('create webhook', () => this.axios.post('/webhooks', input));
+  }
+
+  async getWebhook(id: string): Promise<unknown> {
+    return this.request('get webhook', () => this.axios.get(this.webhookPath(id)));
+  }
+
+  async deleteWebhook(id: string): Promise<unknown> {
+    return this.request('delete webhook', () => this.axios.delete(this.webhookPath(id)));
+  }
+
+  private webhookPath(id: string) {
+    if (!/^[A-Za-z0-9_-]{1,256}$/.test(id))
+      throw geminiServiceError('Invalid Gemini webhook ID.');
+    return `/webhooks/${id}`;
+  }
+
   // Resource names are interpolated into request paths, so every segment must be a plain
   // identifier: no empty segments (leading "//"), "." / "..", "?", "#", "\\" or "://".
   private safeResourceName(name: string, label: string) {

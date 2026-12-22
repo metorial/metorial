@@ -1,15 +1,15 @@
 import { SlateTool } from 'slates';
 import { z } from 'zod';
-import { FingertipClient } from '../lib/client';
+import { rejectFingertipOperation } from '../lib/retirement';
 import { spec } from '../spec';
 
 export let listSites = SlateTool.create(spec, {
   name: 'List Sites',
   key: 'list_sites',
-  description: `List and search sites (websites) in your Fingertip account. Supports filtering by workspace, status, and search query with cursor-based pagination.`,
-  tags: {
-    readOnly: true
-  }
+  description:
+    'DEPRECATED — Fingertip closed on May 1, 2026. This operation is unavailable; the tool is retained only for compatibility.',
+  instructions: ['Fingertip has closed. Do not use this tool for new workflows.'],
+  tags: { readOnly: true, deprecated: true }
 })
   .input(
     z.object({
@@ -59,39 +59,5 @@ export let listSites = SlateTool.create(spec, {
       endCursor: z.string().optional()
     })
   )
-  .handleInvocation(async ctx => {
-    let client = new FingertipClient(ctx.auth.token);
-    let result = await client.listSites({
-      search: ctx.input.search,
-      workspaceId: ctx.input.workspaceId,
-      statuses: ctx.input.statuses,
-      cursor: ctx.input.cursor,
-      pageSize: ctx.input.pageSize,
-      sortBy: ctx.input.sortBy,
-      sortDirection: ctx.input.sortDirection
-    });
-
-    let sites = result.items.map(s => ({
-      siteId: s.id,
-      name: s.name,
-      slug: s.slug,
-      description: s.description,
-      businessType: s.businessType,
-      status: s.status,
-      timeZone: s.timeZone,
-      workspaceId: s.workspaceId,
-      createdAt: s.createdAt,
-      updatedAt: s.updatedAt
-    }));
-
-    return {
-      output: {
-        sites,
-        total: result.total,
-        hasNextPage: result.pageInfo.hasNextPage,
-        endCursor: result.pageInfo.endCursor
-      },
-      message: `Found **${result.total}** site(s). Returned ${sites.length} on this page.`
-    };
-  })
+  .handleInvocation(async () => rejectFingertipOperation())
   .build();

@@ -3,6 +3,8 @@ import { describe, expect, it } from 'vitest';
 import { z } from 'zod';
 import { provider } from './index';
 
+const registeredTools = provider.actions.filter(action => action.type === 'tool');
+
 describeMcpCompatibleToolSchemas('Sanity tool input schemas', provider.actions);
 const legacy = {
   get_document: ['documentId', 'documentIds', 'revision', 'time'],
@@ -51,11 +53,11 @@ describe('Legacy Sanity contracts', () => {
     ).toBe(true);
   });
   it('keeps production tool IDs below the bridge limit', () => {
-    for (const action of provider.actions)
+    for (const action of registeredTools)
       expect(`sanity-${action.key}`.length).toBeLessThan(60);
   });
   it('registers exactly the bounded nine public keys', () => {
-    expect(provider.actions.map(action => action.key).sort()).toEqual(
+    expect(registeredTools.map(action => action.key).sort()).toEqual(
       [...Object.keys(legacy), 'get_current_user', 'download_asset'].sort()
     );
   });

@@ -32,12 +32,11 @@ let action = (key: string) => {
 describeMcpCompatibleToolSchemas('SurveyMonkey object input schemas', provider.actions);
 describe('SurveyMonkey compatibility contracts', () => {
   it('retains nineteen legacy keys, twenty-three public tools and one reserved file helper', () => {
-    expect(legacy.every(key => provider.actions.some(action => action.key === key))).toBe(
-      true
-    );
-    expect(provider.actions).toHaveLength(24);
+    const tools = provider.actions.filter(action => action.type === 'tool');
+    expect(legacy.every(key => tools.some(action => action.key === key))).toBe(true);
+    expect(tools).toHaveLength(24);
     expect(
-      provider.actions
+      tools
         .filter(action => !action.key.startsWith('metorial$'))
         .every(action => `surveymonkey-${action.key}`.length < 60)
     ).toBe(true);

@@ -2,6 +2,10 @@
 
 Discover available booking slots, create and cancel events, and manage scheduling links in SavvyCal. Retrieve event details, custom fields, workflow listings, the current user, and supported time zones.
 
+## Scheduling events
+
+Enable the Scheduling Events callbacks on an OAuth or personal access token connection. A dedicated webhook is registered automatically. Subscribe to created, requested, approved, declined, rescheduled, changed, or canceled events. Results provide the SavvyCal event ID and a separate notification ID for deduplication. See the [webhook guide](https://docs.savvycal.com/developers/webhooks).
+
 ## Tools
 
 ### Cancel Event

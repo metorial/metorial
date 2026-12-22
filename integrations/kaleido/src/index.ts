@@ -15,6 +15,7 @@ import {
   manageNode,
   manageService
 } from './tools';
+import { auditEntryRecorded, auditEvents } from './triggers/audit-trigger-group';
 export let provider = Slate.create({
   spec,
   tools: [
@@ -32,5 +33,6 @@ export let provider = Slate.create({
     getAuditLogs,
     manageInvitation
   ],
-  triggers: []
+  triggerGroups: [auditEvents],
+  triggers: [auditEntryRecorded]
 });

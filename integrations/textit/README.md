@@ -6,6 +6,10 @@ Read tools discover labels, fields, globals, topics, workspace users, broadcasts
 
 Authenticate with a TextIt API token from your workspace API documentation page. The connection uses HTTPS at `https://textit.com/api/v2`.
 
+## Events
+
+Incoming messages (`message_received`), completed flow runs (`flow_run_completed`), and new contacts (`contact_created`) are checked every 15 minutes. The first check only sets a baseline. No setup is required. A backlog is processed up to one hour of activity per check, and a very busy hour can take several checks.
+
 ## License
 
 This integration is licensed under the [FSL-1.1](https://github.com/metorial/metorial-platform/blob/dev/LICENSE).

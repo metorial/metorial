@@ -1,4 +1,4 @@
-import { createAxios } from 'slates';
+import { createAxios, getResponseHeaderValue } from 'slates';
 import { freshdeskApiError, freshdeskServiceError } from './errors';
 
 export interface FreshdeskClientConfig {
@@ -33,7 +33,7 @@ export class FreshdeskClient {
 
   // ============ TICKETS ============
 
-  async listTickets(params?: {
+  async listTicketPage(params?: {
     filter?: string;
     orderBy?: string;
     orderType?: 'asc' | 'desc';
@@ -41,7 +41,7 @@ export class FreshdeskClient {
     perPage?: number;
     include?: string;
     updatedSince?: string;
-  }): Promise<any[]> {
+  }) {
     let queryParams: Record<string, any> = {};
     if (params?.filter) queryParams.filter = params.filter;
     if (params?.orderBy) queryParams.order_by = params.orderBy;
@@ -51,7 +51,16 @@ export class FreshdeskClient {
     if (params?.include) queryParams.include = params.include;
     if (params?.updatedSince) queryParams.updated_since = params.updatedSince;
     let response = await this.axios.get('/tickets', { params: queryParams });
-    return response.data;
+    return {
+      tickets: response.data,
+      hasNext: Boolean(getResponseHeaderValue(response.headers, 'link'))
+    };
+  }
+
+  async listTickets(
+    params?: Parameters<FreshdeskClient['listTicketPage']>[0]
+  ): Promise<any[]> {
+    return (await this.listTicketPage(params)).tickets;
   }
 
   async getTicket(ticketId: number, include?: string): Promise<any> {

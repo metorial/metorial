@@ -6,6 +6,8 @@ import { provider } from './index';
 import original from './legacy-schemas.json';
 import { spec } from './spec';
 
+const registeredTools = provider.actions.filter(action => action.type === 'tool');
+
 describeMcpCompatibleToolSchemas('Egnyte tool input schemas', provider.actions);
 const object = (value: unknown) => z.record(z.string(), z.unknown()).parse(value);
 const compatible = (previous: unknown, current: unknown, input: boolean) => {
@@ -46,10 +48,8 @@ it.each(Object.entries(original))('preserves original %s field contracts', (key,
 it('retains 35 legacy tools and exactly five bounded additions, with domain only in auth', () => {
   expect(Object.keys(original)).toHaveLength(35);
   expect(provider.actions.filter(action => action.type === 'tool')).toHaveLength(40);
-  expect(new Set(provider.actions.map(action => action.key)).size).toBe(40);
-  for (const action of provider.actions)
-    expect(`egnyte-${action.key}`.length).toBeLessThan(60);
-  expect(provider.triggerGroups).toHaveLength(0);
+  expect(new Set(registeredTools.map(action => action.key)).size).toBe(40);
+  for (const action of registeredTools) expect(`egnyte-${action.key}`.length).toBeLessThan(60);
   expect(z.toJSONSchema(spec.configSchema).properties).toEqual({});
   expect(auth.authStack.map(method => method.key)).toEqual(['oauth']);
 });

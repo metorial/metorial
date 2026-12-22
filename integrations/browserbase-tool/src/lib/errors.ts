@@ -1,4 +1,5 @@
 import { badRequestError, ServiceError } from '@lowerdeck/error';
+import { getUpstreamErrorStatus } from 'slates';
 
 type ErrorResponse = {
   status?: number;
@@ -72,11 +73,12 @@ export let browserbaseApiError = (error: unknown, operation = 'request') => {
   }
 
   let response = isRecord(error) ? (error.response as ErrorResponse | undefined) : undefined;
+  let status = getUpstreamErrorStatus(error);
   let serviceError = browserbaseServiceError(
-    `Browserbase API ${operation} failed: ${statusLabelFor(response)}${extractBrowserbaseMessage(error)}`
+    `Browserbase API ${operation} failed: ${statusLabelFor({ status, statusText: response?.statusText })}${extractBrowserbaseMessage(error)}`
   );
   serviceError.data.reason = 'browserbase_api_error';
-  serviceError.data.upstreamStatus = response?.status;
+  serviceError.data.upstreamStatus = status;
 
   if (error instanceof Error) {
     serviceError.setParent(error);

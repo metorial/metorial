@@ -13,7 +13,9 @@ The integration uses the regional Management API, with account Personal Access T
 | Manage Release | Native unpaged discovery, exact reads, creation/scheduling, deployment and deletion |
 | Get Space Info, List Activities | Exact space, available workflows/stages/roles, paged tags and activities; auxiliary 403 results are omitted with warnings |
 
-All 13 historical tool keys, names and input/output fields remain. Five manage tools add a read action; every space tool accepts an optional explicit numeric space ID. Saved legacy space settings remain a fallback, and newly authorized plugin credentials are restricted to their verified callback space. The two new read tools need no configured space. Historical triggers are removed.
+All 13 historical tool keys, names and input/output fields remain. Five manage tools add a read action; every space tool accepts an optional explicit numeric space ID. Saved legacy space settings remain a fallback, and newly authorized plugin credentials are restricted to their verified callback space. The two new read tools need no configured space.
+
+Story Events automatically registers `story.published`, `story.unpublished`, `story.deleted`, and `story.moved` on eligible paid spaces. Signed webhooks require administrator or owner access. For example, a move returns `{"spaceId":184738,"storyId":166888799188279,"storyUuid":"9a3f1c2e-5b7d-4e8a-b6c4-2d1f0e9a7b35","fullSlug":"marketing-articles/home-2","oldFullSlug":"home-2"}`. Storyblok [does not retry](https://www.storyblok.com/docs/concepts/webhooks) and supplies no timestamp or delivery ID; the signed body fingerprint and receipt minute identify duplicate deliveries.
 
 New OAuth connections retain PKCE state, refresh tokens, expiry, callback redirect URI and the native authorized space. Regional token endpoints follow the current official plugin SDK. Older saved tokens retain raw authorization behavior; old OAuth credentials need reconnection for bearer mode and renewal. Both legacy OAuth scopes are requested, and management operations still depend on provider permissions and plan. The premium scoped-grant API is a separate flow.
 

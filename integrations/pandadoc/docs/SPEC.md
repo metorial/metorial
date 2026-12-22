@@ -80,6 +80,24 @@ Create and manage notarization requests for documents, and list available notari
 
 Retrieve API request logs for monitoring and debugging integration activity.
 
+## Integration triggers
+
+Enable the `document_state_changed` callback from the `document_events` group
+with a PandaDoc API key or OAuth connection allowed to manage webhooks. A
+subscription is created automatically for the active workspace and does not
+replay prior changes. See the [provider event reference](https://developers.pandadoc.com/reference/webhooks-overview).
+
+Example output:
+
+```json
+{"workspaceId":"exampleWorkspace","documentId":"eHCjisfzWydzJnbqnBbvAj","name":"Agreement","status":"document.completed","modifiedAt":"2024-03-18T16:26:46.286951Z"}
+```
+
+Event identity combines workspace, subscription, delivery ID, and original
+position within the delivery. PandaDoc does not retry failed deliveries
+automatically. A manual retry uses the same delivery ID and is deduplicated
+for up to 24 hours. PandaDoc does not supply a signed delivery timestamp.
+
 ## Events
 
 PandaDoc supports webhooks that deliver real-time HTTP POST notifications to your endpoint when events occur in a workspace. Webhooks are assigned to a specific workspace and will be triggered by using both Sandbox and Production API keys. Webhook subscriptions can be created via the Developer Dashboard UI or the API, and you can select which events to subscribe to. Payloads can optionally include fields, tokens, products, and pricing data. Webhook authenticity can be verified using HMAC-SHA256 signature validation with a shared key.

@@ -18,6 +18,8 @@ import {
   respondTimeOffRequest,
   updateEmployee
 } from './tools';
+import { candidateCreated, employeeAdded, hrActivity } from './triggers/events';
+
 export let provider = Slate.create({
   spec,
   tools: [
@@ -38,5 +40,6 @@ export let provider = Slate.create({
     listOrganizationalStructure,
     listJobApplications
   ],
-  triggers: []
+  triggerGroups: [hrActivity],
+  triggers: [candidateCreated, employeeAdded]
 });

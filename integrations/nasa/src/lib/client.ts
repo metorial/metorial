@@ -21,11 +21,20 @@ let eonetApi = createAuthenticatedAxios({
   baseURL: 'https://eonet.gsfc.nasa.gov/api/v3'
 });
 
+let ccmcApi = createAuthenticatedAxios({
+  errorAdapter: nasaError,
+  timeout: 60000,
+  baseURL: 'https://ccmc.gsfc.nasa.gov',
+  allowAbsoluteUrls: false
+});
+
 let tleApi = createAuthenticatedAxios({
   errorAdapter: nasaError,
   timeout: 60000,
   baseURL: 'https://tle.ivanstanojevic.me/api/tle'
 });
+
+export const apodPollingLookbackDays = 3;
 
 export class NasaClient {
   private token: string;
@@ -77,6 +86,24 @@ export class NasaClient {
         end_date: opts.endDate,
         count: opts.count
       })
+    });
+    return data;
+  }
+
+  async listApodForPolling(startDate: string, endDate: string): Promise<unknown> {
+    validateDateRange(startDate, endDate, apodPollingLookbackDays);
+    // The WordPress list route takes legacy YYMMDD codes and is public.
+    let { data } = await createAuthenticatedAxios({
+      baseURL: 'https://science.nasa.gov',
+      allowAbsoluteUrls: false,
+      errorAdapter: nasaError,
+      timeout: 60000
+    }).get('/wp-json/wp/v2/apod-basic', {
+      params: {
+        date_from: startDate.slice(2).replaceAll('-', ''),
+        date_to: endDate.slice(2).replaceAll('-', ''),
+        per_page: 25
+      }
     });
     return data;
   }
@@ -168,6 +195,7 @@ export class NasaClient {
       category?: string;
       start?: string;
       end?: string;
+      days?: number;
     } = {}
   ) {
     let { data } = await eonetApi.get('/events', {
@@ -177,7 +205,8 @@ export class NasaClient {
         source: opts.source,
         category: opts.category,
         start: opts.start,
-        end: opts.end
+        end: opts.end,
+        days: opts.days
       }
     });
     return data;
@@ -199,6 +228,17 @@ export class NasaClient {
         startDate: opts.startDate,
         endDate: opts.endDate
       })
+    });
+    return data;
+  }
+
+  async listDonkiNotificationsForPolling(
+    startDate: string,
+    endDate: string
+  ): Promise<unknown> {
+    validateDateRange(startDate, endDate, 60);
+    let { data } = await ccmcApi.get('/DONKI-API/get/notifications', {
+      params: { startDate, endDate }
     });
     return data;
   }

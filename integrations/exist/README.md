@@ -18,6 +18,8 @@ Values use metric units and dates local to the connected user. Read unit prefere
 
 The current attribute-values reference lists `date_max` but omits `date_min`; the existing `dateMin` input remains forwarded for compatibility, and its provider filtering behavior is unverified. Combining owned-only listing with included values is unsupported by the documented endpoints; list owned names first, then request their values.
 
+Enable **Daily Attribute Value Changed** and select an attribute name from `get_attributes`. It checks the latest seven local dates every 15 minutes. See the [event behavior and output](docs/SPEC.md#events).
+
 See the [official API reference](https://developer.exist.io/reference/important_values/).
 
 ## License

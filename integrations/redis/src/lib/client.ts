@@ -427,8 +427,13 @@ export class RedisCloudClient {
 
   // ===== System Logs =====
 
-  async getLogs(params?: { offset?: number; limit?: number }) {
-    return await this.request('get system logs', () => this.http.get('/logs', { params }));
+  async getLogs(params?: { offset?: number; limit?: number }, boundedRead = false) {
+    return await this.request('get system logs', () =>
+      this.http.get('/logs', {
+        params,
+        ...(boundedRead && { maxContentLength: 2 * 1024 * 1024, timeout: 7500 })
+      })
+    );
   }
 
   // ===== Database Configuration Metadata =====

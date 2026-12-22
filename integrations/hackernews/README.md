@@ -9,3 +9,7 @@ This integration is licensed under the [FSL-1.1](https://github.com/metorial/met
 <div align="center">
   <sub>Built with ❤️ by <a href="https://metorial.com">Metorial</a></sub>
 </div>
+
+## Triggers
+
+`item_matched` fires for new stories or comments matching your words. Checked every 15 minutes.

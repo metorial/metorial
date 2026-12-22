@@ -21,6 +21,8 @@ import {
   ListBucketsCommand,
   ListObjectsV2Command,
   ListObjectVersionsCommand,
+  type ListObjectVersionsCommandInput,
+  type ListObjectVersionsCommandOutput,
   PutBucketLifecycleConfigurationCommand,
   PutBucketPolicyCommand,
   PutBucketTaggingCommand,
@@ -711,10 +713,16 @@ export class S3Client {
 
   // === Versioning ===
 
-  async getBucketVersioning(bucket: string): Promise<{ status: string; mfaDelete?: string }> {
+  async getBucketVersioning(
+    bucket: string,
+    expectedBucketOwner?: string
+  ): Promise<{ status: string; mfaDelete?: string }> {
     let response: any = await this.send(
       'GetBucketVersioning',
-      new GetBucketVersioningCommand({ Bucket: bucket })
+      new GetBucketVersioningCommand({
+        Bucket: bucket,
+        ExpectedBucketOwner: expectedBucketOwner
+      })
     );
 
     return {
@@ -744,18 +752,13 @@ export class S3Client {
       versionIdMarker?: string;
     }
   ): Promise<ListVersionsResult> {
-    let response: any = await this.send(
-      'ListObjectVersions',
-      new ListObjectVersionsCommand(
-        withoutUndefined({
-          Bucket: bucket,
-          Prefix: options?.prefix,
-          MaxKeys: options?.maxKeys,
-          KeyMarker: options?.keyMarker,
-          VersionIdMarker: options?.versionIdMarker
-        })
-      )
-    );
+    let response = await this.listObjectVersionPage({
+      Bucket: bucket,
+      Prefix: options?.prefix,
+      MaxKeys: options?.maxKeys,
+      KeyMarker: options?.keyMarker,
+      VersionIdMarker: options?.versionIdMarker
+    });
 
     let versions: S3ObjectVersion[] = (response.Versions || []).map((version: any) => ({
       objectKey: version.Key || '',
@@ -789,6 +792,12 @@ export class S3Client {
       nextKeyMarker: response.NextKeyMarker,
       nextVersionIdMarker: response.NextVersionIdMarker
     };
+  }
+
+  listObjectVersionPage(
+    input: ListObjectVersionsCommandInput
+  ): Promise<ListObjectVersionsCommandOutput> {
+    return this.send('ListObjectVersions', new ListObjectVersionsCommand(input));
   }
 
   // === Tags ===

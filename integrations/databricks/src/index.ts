@@ -24,6 +24,7 @@ import {
   runJob,
   searchRuns
 } from './tools';
+import { databricksJobRunStarted, databricksJobRuns } from './triggers/job-runs';
 export let provider = Slate.create({
   spec,
   tools: [
@@ -50,5 +51,6 @@ export let provider = Slate.create({
     manageFiles,
     manageVectorSearch
   ],
-  triggers: []
+  triggerGroups: [databricksJobRuns],
+  triggers: [databricksJobRunStarted]
 });

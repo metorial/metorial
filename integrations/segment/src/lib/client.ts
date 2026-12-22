@@ -20,7 +20,9 @@ export class SegmentClient {
   // ─── Workspace ──────────────────────────────────────────────────
 
   async getWorkspace() {
-    let response = await this.http.get('/v1/workspace');
+    let response = await this.http.get('/', {
+      headers: { Accept: 'application/vnd.segment.v1+json' }
+    });
     return response.data?.data?.workspace;
   }
 
@@ -841,7 +843,10 @@ export class SegmentClient {
     if (params.count) query['pagination.count'] = params.count;
     if (params.cursor) query['pagination.cursor'] = params.cursor;
 
-    let response = await this.http.get('/v1/audit-events', { params: query });
+    let response = await this.http.get('/audit-events', {
+      params: query,
+      headers: { Accept: 'application/vnd.segment.v1+json' }
+    });
     return response.data?.data;
   }
 }

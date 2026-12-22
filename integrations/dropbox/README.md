@@ -68,6 +68,17 @@ Share a folder with other users or manage shared folder membership. Use action "
 
 Upload a file to Dropbox at the specified path. Supports text or base64 content, creating new files, overwriting existing files, or updating a specific revision.
 
+## Events
+
+Enable **File Changed** with a Dropbox connection that grants `files.metadata.read`
+and `account_info.read`. Checks run every 15 minutes within the app’s
+accessible Dropbox root. Existing files are not replayed.
+
+Example: `{"accountId":"dbid:example","fileId":"id:example","revision":"a1c10ce0dd78","name":"Notes.txt","path":"/Notes.txt","pathLower":"/notes.txt","serverModified":"2026-01-01T10:00:00Z"}`.
+The same account, file ID, revision and paths produce the same event ID.
+Folders, removals and sharing-only changes are not reported; multiple changes
+can coalesce. See the [Dropbox file access guide](https://developers.dropbox.com/dbx-file-access-guide).
+
 ## License
 
 This integration is licensed under the [FSL-1.1](https://github.com/metorial/metorial-platform/blob/dev/LICENSE).

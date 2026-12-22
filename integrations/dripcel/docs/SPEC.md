@@ -27,3 +27,7 @@ Upload sale conversions; duplicates are rejected. V2 campaigns require internati
 Use `create_exchange_transactions` to submit 1 to 1,000 marketplace leads as a buyer. Each lead requires a unique resource ID, a cell number, and exactly one campaign, send, or click identifier. The requested initial status can be overridden by duplicate detection or offer caps. Completed transactions deduct credits; search through `manage_exchange_transactions` to confirm the resulting status, or accept/reject pending transactions.
 
 See [Sales](https://docs.dripcel.com/API/sales), [Compliance](https://docs.dripcel.com/API/compliance), [Credit balance](https://docs.dripcel.com/API/balance), [Exchange transactions](https://docs.dripcel.com/API/exchange-transactions), and [Tags](https://docs.dripcel.com/API/tags).
+
+## Events
+
+Triggers: reply_received. No setup needed. The integration checks for new replies every 15 minutes. Replies that are reclassified later are not reported again.

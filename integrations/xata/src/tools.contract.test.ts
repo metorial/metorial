@@ -1,4 +1,5 @@
 import { describeMcpCompatibleToolSchemas } from '@slates/test';
+import { SlateContext, SlateLogger } from 'slates';
 import { describe, expect, it } from 'vitest';
 import { auth } from './auth';
 import { provider } from './index';
@@ -10,7 +11,7 @@ describe('Xata Lite retirement contracts', () => {
   const retired = tools.filter(tool => tool.tags?.deprecated);
   it('preserves all twenty-four retired tools and adds only the current core surface', () => {
     expect(retired).toHaveLength(24);
-    expect(provider.actions).toHaveLength(32);
+    expect(tools).toHaveLength(32);
     for (const key of [
       'list_organizations',
       'list_projects',
@@ -21,22 +22,26 @@ describe('Xata Lite retirement contracts', () => {
       'update_project_branch',
       'delete_project_branch'
     ]) {
-      const tool = provider.actions.find(tool => tool.key === key);
+      const tool = tools.find(tool => tool.key === key);
       expect(tool).toBeDefined();
       expect(tool?.tags?.deprecated).not.toBe(true);
     }
-    for (const tool of provider.actions) expect(`xata-${tool.key}`.length).toBeLessThan(60);
+    for (const tool of tools) expect(`xata-${tool.key}`.length).toBeLessThan(60);
   });
   for (const tool of retired)
     it(`${tool.key} retains explicit remediation and rejects before retired transport`, async () => {
       expect(tool.description).toMatch(/^DEPRECATED — Xata Lite/);
       expect(tool.instructions?.join(' ')).toContain('list_organizations');
       await expect(
-        tool.handleInvocation({
-          auth: { token: 'retirement-contract-no-credential' },
-          config: { workspaceId: 'retired-contract', region: 'us-east-1', branch: 'main' },
-          input: {}
-        } as Parameters<typeof tool.handleInvocation>[0])
+        tool.handleInvocation(
+          new SlateContext(
+            { workspaceId: 'retired-contract', region: 'us-east-1', branch: 'main' },
+            {},
+            { token: 'retirement-contract-no-credential' },
+            provider.spec,
+            new SlateLogger()
+          )
+        )
       ).rejects.toThrow(/Xata Lite was permanently retired on February 28, 2026/);
     });
   it('retains both retired clients as local pre-transport failures', () => {

@@ -22,6 +22,7 @@ import {
   searchResources,
   searchTimeEntries
 } from './tools';
+import { accountTriggers, events } from './triggers/events-trigger-group';
 export let provider = Slate.create({
   spec,
   tools: [
@@ -46,5 +47,6 @@ export let provider = Slate.create({
     manageHoliday,
     listBookingCategories
   ],
-  triggers: []
+  triggerGroups: [events],
+  triggers: accountTriggers
 });

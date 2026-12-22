@@ -94,13 +94,25 @@ export class MySQLClient {
   }
 
   async query(sql: string, timeoutMs?: number): Promise<QueryResult> {
+    return this.withQuerySession(run => run(sql), timeoutMs);
+  }
+
+  // Keep related reads on one server when an endpoint can route new connections
+  // to different backends (for example during a failover).
+  async withQuerySession<T>(
+    run: (query: (sql: string) => Promise<QueryResult>) => Promise<T>,
+    timeoutMs?: number
+  ): Promise<T> {
     let timeout = timeoutMs || this.config.queryTimeout || 30000;
     let connection: mysql.Connection | undefined;
 
     try {
       connection = await mysql.createConnection(this.connectionOptions(timeout));
-      let [rows, fields] = await connection.query({ sql, timeout, rowsAsArray: false });
-      return this.toQueryResult(sql, rows, fields);
+      const session = connection;
+      return await run(async sql => {
+        let [rows, fields] = await session.query({ sql, timeout, rowsAsArray: false });
+        return this.toQueryResult(sql, rows, fields);
+      });
     } catch (error) {
       throw mysqlApiError(error, 'query');
     } finally {

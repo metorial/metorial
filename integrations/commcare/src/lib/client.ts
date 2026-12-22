@@ -395,6 +395,30 @@ export class Client {
     return response.data;
   }
 
+  async listReceivedForms(params: { start: string; limit: number; offset: number }) {
+    let response = await this.axios.get('/form/v1/', {
+      params: {
+        received_on_start: params.start,
+        order_by: 'received_on',
+        limit: params.limit,
+        offset: params.offset
+      }
+    });
+    return response.data;
+  }
+
+  async listIndexedCases(params: { start: string; limit: number; offset: number }) {
+    let response = await this.axios.get('/case/v1/', {
+      params: {
+        indexed_on_start: params.start,
+        order_by: 'indexed_on',
+        limit: params.limit,
+        offset: params.offset
+      }
+    });
+    return response.data;
+  }
+
   async getForm(formId: string): Promise<FormData> {
     let response = await this.axios.get(`/form/v1/${encodeURIComponent(formId)}/`);
     return response.data;

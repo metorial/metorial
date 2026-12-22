@@ -12,6 +12,8 @@ import {
   manageTask,
   uploadFile
 } from './tools';
+import { tasks, taskTriggers } from './triggers/tasks';
+
 export let provider = Slate.create({
   spec,
   tools: [
@@ -26,5 +28,6 @@ export let provider = Slate.create({
     uploadFile,
     downloadFile
   ],
-  triggers: []
+  triggerGroups: [tasks],
+  triggers: taskTriggers
 });

@@ -22,6 +22,29 @@ Bill readback exposes a string prepaid-utility redemption token from the documen
 
 The current bill API supports Nigerian billers only. Its separate customer-validation API is recommended for cable and utilities but is not exposed by this surface; callers must supply the confirmed customer identifier. The provider does not require validation for airtime/data, or a validation token in the payment payload.
 
-No charge collection, checkout generation, payout subaccount, dispute, BVN lookup, webhook registration or trigger is advertised by this package. No undocumented account-profile endpoint is fabricated. Private test scenarios use exact account binding from a controlled test transaction and refuse live keys. Financial histories and implicit payout beneficiaries can be retained; cancellation/expiry never implies refunds or data deletion.
+No charge collection, checkout generation, payout subaccount, dispute, BVN lookup or webhook registration is advertised by this package. No undocumented account-profile endpoint is fabricated. Private test scenarios use exact account binding from a controlled test transaction and refuse live keys. Financial histories and implicit payout beneficiaries can be retained; cancellation/expiry never implies refunds or data deletion.
+
+## Payment events
+
+Enable `payment_succeeded` in `payments` with an API v3 Secret Key and matching
+environment. Every 15 minutes the
+[transaction list](https://developer.flutterwave.com/api/transactions/get-all-transactions)
+is searched for successful transactions created after activation. Overlapping
+the last two days of creation times captures later success when the API
+returns it within that period; success reported after the creation time
+falls outside the overlap can be missed. Outages can delay polling; each
+poll advances through up to one day of backlog, while still checking the
+overlap. If Flutterwave changes the transaction or page total during a scan,
+the poll fails without advancing and retries from the same checkpoint.
+Exceeding 100 pages or 3,000 retained IDs also prevents the checkpoint from
+advancing. Durable polling state is required. No webhook settings need to
+change.
+
+Delivery type: `payment.succeeded`; the delivery ID joins environment and the
+exact transaction ID, serialized as a string. Amount is in the transaction's currency units.
+
+```json
+{"transactionId":"285959875","reference":"Links-616626414629","flutterwaveReference":"JohnDoe/FLW270177170","status":"successful","amount":100,"currency":"NGN","paymentType":"card","createdAt":"2020-07-06T19:17:04.000Z","environment":"production"}
+```
 
 Official references: [v3 authentication](https://developer.flutterwave.com/docs/authentication), [v4 authentication](https://developer.flutterwave.com/v4.0.0/docs/authentication), [API index](https://developer.flutterwave.com/llms.txt), [testing](https://developer.flutterwave.com/docs/testing), [bill payments](https://developer.flutterwave.com/docs/bill-payment), [virtual accounts](https://developer.flutterwave.com/docs/ngn-virtual-accounts).

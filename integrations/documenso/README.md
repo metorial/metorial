@@ -16,4 +16,8 @@ Deletion of draft/pending documents and templates can erase their native records
 
 This integration uses the current envelope API. Legacy document/template APIs and the beta base path are scheduled for retirement on March 1, 2027. Team administration, embedding, recipient signing and legacy document migration are outside this tool set.
 
+## Signing events
+
+A team administrator can enable [Documenso V1 document, recipient and template-use webhooks](https://docs.documenso.com/docs/developers/webhooks/setup). Use the generated secret both on the same team's API connection and in the Documenso webhook. Complete event setup before saving or testing the HTTPS URL. Events expose the envelope ID, title, status, timestamp and related IDs where supplied. Delivery retries depend on the team's Documenso deployment.
+
 Official references: [API authentication](https://docs.documenso.com/docs/developers/getting-started/authentication), [current API schema](https://app.documenso.com/api/v2/openapi.json), [envelope migration](https://docs.documenso.com/docs/developers/api/migrate-to-envelopes).

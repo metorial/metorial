@@ -2,6 +2,12 @@
 
 Send transactional and marketing emails at scale. Create and manage dynamic email templates with Handlebars substitution. Manage contact lists, segments, and custom fields for marketing campaigns. Schedule and automate email sequences. Track email delivery and engagement statistics including opens, clicks, bounces, and spam reports. Manage suppression groups, global unsubscribes, bounces, blocks, and invalid emails. Validate email addresses in real-time. Configure sender authentication (SPF, DKIM, DMARC), branded links, and verified sender identities. Manage dedicated IP addresses and IP pools.
 
+## Spam report trigger
+
+Enable Email Reported as Spam with a SendGrid API key that can read the account username and spam reports in the configured region. It checks the [Spam Reports API](https://www.twilio.com/docs/sendgrid/api-reference/spam-reports-api/retrieve-all-spam-reports) every 15 minutes without changing settings.
+
+Example: `{"recipient":"user1@example.com","reportedAt":"2015-09-30T22:12:21.000Z"}`. Account, region, recipient, and report second identify retries; reports for the same recipient in the same second cannot be distinguished. It only detects retained reports after activation from providers that participate in feedback loops.
+
 ## Tools
 
 ### Get Email Stats

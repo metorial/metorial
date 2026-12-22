@@ -28,6 +28,7 @@ import {
   updateLead,
   verifyEmail
 } from './tools';
+import { campaignEvents, campaignTriggers } from './triggers/campaign-events';
 export let provider = Slate.create({
   spec,
   tools: [
@@ -58,7 +59,8 @@ export let provider = Slate.create({
     getEmail,
     getBackgroundJob
   ],
-  triggers: [],
+  triggerGroups: [campaignEvents],
+  triggers: campaignTriggers,
   health: {
     publicCheck: createPublicHealthCheck({
       probes: [

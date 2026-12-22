@@ -13,6 +13,7 @@ import {
   listParticipantsTool,
   listPresentationsTool
 } from './tools';
+import { eventOrders, orderUpdated } from './triggers/events';
 
 export let provider = Slate.create({
   spec,
@@ -29,5 +30,6 @@ export let provider = Slate.create({
     listPresentationsTool,
     getPresentationTool
   ],
-  triggers: []
+  triggerGroups: [eventOrders],
+  triggers: [orderUpdated]
 });

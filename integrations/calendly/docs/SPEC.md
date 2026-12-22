@@ -79,24 +79,18 @@ Retrieve user profiles and information, including scheduling URLs and organizati
 
 ## Events
 
-Calendly supports webhooks for real-time notifications. Access to webhooks is reserved for members on paid premium subscriptions and above. Webhook subscriptions can be scoped to a single user or an entire organization.
+Enable **Scheduled events** to automatically subscribe to bookings and cancellations for the connected user. Calendly offers these events on all plans, including Free. Organization-wide events and routing-form submissions are not included.
+
+OAuth and personal access tokens both support these subscriptions. Grant `users:read` for target discovery, `scheduled_events:read` for invitee events, and `webhooks:write` to create and delete subscriptions. The latter [implies `webhooks:read`](https://developer.calendly.com/docs/authentication/scopes), which is used to confirm removal when a subscription is already missing. If Calendly reports a missing scope, reconnect OAuth with the required permissions or create a new personal access token with them. No separate webhook signing key is needed during connection setup.
 
 ### Invitee Created (`invitee.created`)
 
-Fires when a new event is scheduled by an invitee. The payload includes event details, invitee information, and tracking data. Can be scoped to user or organization level.
+`invitee_created` fires when an invitee books a meeting.
 
 ### Invitee Canceled (`invitee.canceled`)
 
-Fires when an event is canceled by an invitee. Rescheduled events trigger both a cancellation of the original and creation of the new event. Can be scoped to user or organization level.
+`invitee_canceled` fires when a booking is canceled, including cancellation of the old booking when a meeting is rescheduled. Group meeting cancellations send one event for each affected invitee.
 
-### Routing Form Submission (`routing_form_submission.created`)
+Both events include `inviteeUri`, `scheduledEventUri`, `name`, `email`, `status`, `occurredAt`, and the invitee payload, with event name, start/end times, cancellation, and reschedule details when present. For example, `invitee.created` includes `status: "active"` and the canonical `scheduledEventUri` for the meeting. The ID is the provider event name plus invitee URI; retries keep that ID, and booking and cancellation IDs are distinct.
 
-Fires anytime someone submits a routing form, whether they book or not. The only allowed subscription scope for routing form submissions is organization.
-
-**Configuration options for all webhook types:**
-
-- `url`: The endpoint URL to receive webhook payloads.
-- `scope`: Either `user` (events for a specific user) or `organization` (events across the entire organization). Routing form submissions only support organization scope.
-- `organization`: The organization URI (required for both scopes).
-- `user`: The user URI (required for user scope).
-- Webhook signing keys are provided when creating an OAuth application, enabling payload signature verification.
+See the [Calendly webhook guide](https://developer.calendly.com/docs/webhooks/overview) and [sample payloads](https://developer.calendly.com/api-docs/calendly-api/webhooks/get-sample-webhook-data).

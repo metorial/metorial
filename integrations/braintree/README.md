@@ -48,6 +48,12 @@ Generates a settlement batch summary report for a given date. Returns aggregated
 
 Voids a Braintree transaction that has not yet settled. Once a transaction is voided, the authorization hold on the customer's payment method is released. Only transactions with status "authorized", "submitted_for_settlement", or "settlement_pending" can be voided.
 
+## Events
+
+Connect Braintree API keys with transaction search access, choose sandbox or production, and enable **Transaction Created**. New records are checked every 15 minutes using [Braintree transaction search](https://developer.paypal.com/braintree/graphql/guides/search/). There is no initial backfill. This event describes a new record, not settlement or any later status change.
+
+Example: `{"transactionId":"dHJhbnNhY3Rpb25fZzN5Z2NmM2c","legacyId":"g3ygcf3g","status":"SETTLED","amount":"10.00","currency":"USD","createdAt":"2026-12-01T10:05:00Z","environment":"sandbox"}`. Retries reuse an ID based on environment, merchant, and transaction. Each check reads up to five pages (250 records); busier windows resume on the next check. Records indexed late or removed from search may be missed. See [the specification](docs/SPEC.md#events).
+
 ## License
 
 This integration is licensed under the [FSL-1.1](https://github.com/metorial/metorial-platform/blob/dev/LICENSE).

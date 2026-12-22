@@ -7,8 +7,8 @@
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
-    "@aws-sdk/client-s3": "^3.1043.0",
-    "@aws-sdk/s3-request-presigner": "^3.1043.0",
+    "@aws-sdk/client-s3": "^3.1195.0",
+    "@aws-sdk/s3-request-presigner": "^3.1195.0",
     "@lowerdeck/error": "^1.1.0",
     "@slates/aws-sdk-http-handler": "1.0.0-rc.13",
     "@types/node": "^20",
@@ -18,5 +18,5 @@
   "devDependencies": {
     "typescript": "^5"
   },
-  "version": "0.2.3"
+  "version": "0.2.4"
 }

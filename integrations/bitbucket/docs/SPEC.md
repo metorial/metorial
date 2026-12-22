@@ -1,4 +1,4 @@
-# Slates Specification for Bitbucket
+# Bitbucket Integration Specification
 
 ## Overview
 
@@ -99,6 +99,42 @@ View and manage deployment environments and track deployment history within Bitb
 External tools can attach reports and annotations to commits, enabling code quality and security insights within pull requests.
 
 ## Events
+
+Enable callbacks on a Bitbucket Cloud connection. Hooks are registered
+automatically on repositories where that connection has admin rights in the
+configured workspace. Each connection registers its own hooks so Bitbucket can
+check that credential's event permissions. OAuth consumers need the `account`,
+`repository`, `pullrequest`, and `webhook` scopes or their supersets. Scoped API
+tokens need `read:user:bitbucket` for connection verification via
+[`GET /user`](https://developer.atlassian.com/cloud/bitbucket/rest/api-group-users/#api-user-get),
+`read:repository:bitbucket` and `read:pullrequest:bitbucket` for event access,
+and `read:webhook:bitbucket`, `write:webhook:bitbucket`, and
+`delete:webhook:bitbucket` to manage registrations. See the
+[repository REST API](https://developer.atlassian.com/cloud/bitbucket/rest/api-group-repositories/).
+
+| Trigger | Bitbucket event | Callback type |
+| --- | --- | --- |
+| `repository_push` | `repo:push` | `repository.push` |
+| `pull_request_opened` | `pullrequest:created` | `pull_request.opened` |
+| `pull_request_closed` | `pullrequest:fulfilled`, `pullrequest:rejected` | `pull_request.merged`, `pull_request.declined` |
+
+Example `pull_request.merged` output:
+
+```json
+{"deliveryId":"72d3162e-cc78-11e3-81ab-4c9367dc0958","repositoryId":"673a6070-3421-46c9-9d48-90745f7bfe8e","repositoryName":"widgets","repositoryFullName":"example/widgets","pullRequestId":42,"title":"Fix the widget build","state":"MERGED","sourceBranch":"fix-ci","destinationBranch":"main","pullRequestUrl":"https://bitbucket.org/example/widgets/pull-requests/42"}
+```
+
+Push output includes `refNames` and `changes` with old and new ref states.
+The SHA-256 digest of the signed body is the event ID, so identical payloads
+are deduplicated during the retry window; `deliveryId` is the provider's
+request UUID. Bitbucket does not sign a delivery timestamp. See the official
+[event payloads](https://support.atlassian.com/bitbucket-cloud/docs/event-payloads/)
+and [signature format](https://support.atlassian.com/bitbucket-cloud/docs/manage-webhooks/).
+
+### Other Bitbucket events
+
+The categories below describe provider capabilities, not additional integration
+triggers.
 
 Webhooks provide a way to configure Bitbucket Cloud to make requests to your self-hosted server (or another external service) whenever certain events occur in Bitbucket Cloud. Webhooks can be configured at the repository or workspace level. Each webhook specifies a URL and one or more event triggers.
 

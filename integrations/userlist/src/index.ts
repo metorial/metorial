@@ -9,6 +9,8 @@ import {
   sendMessage,
   trackEvent
 } from './tools';
+import { activity, activityTriggers } from './triggers/events';
+
 export let provider = Slate.create({
   spec,
   tools: [
@@ -20,5 +22,6 @@ export let provider = Slate.create({
     trackEvent,
     sendMessage
   ],
-  triggers: []
+  triggerGroups: [activity],
+  triggers: activityTriggers
 });

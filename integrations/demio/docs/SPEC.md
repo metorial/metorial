@@ -27,7 +27,39 @@ In `get_event`, an on-demand session has no fixed schedule. Its normalized time 
 
 Demio documents a limit of 180 requests per endpoint per minute and daily account limits of 100 API calls for trials or 5,000 for paying customers. This integration does not automatically retry registration requests.
 
-The public API reference does not document account identity, event creation/update/deletion, file exports, or webhook registration endpoints. No tools or triggers are advertised for those operations. Join links and registration URLs are provider links, not generated files.
+The public API reference does not document account identity, event creation/update/deletion, file exports, or webhook registration endpoints. Join links and registration URLs are provider links, not generated files.
+
+## Triggers
+
+Select `eventId` and `dateId` from **List Events** and **Get Event** for
+each enabled group. Both IDs are strings. `session_completion` polls
+[`GET /event/{id}`](https://api-docs.demio.com/openapi.yaml) every 30 minutes
+until the session is finished and never reads the participant report.
+`session_activity` polls both the event and `GET /report/{date_id}/participants`
+every 30 minutes using the connected API credentials.
+
+| Trigger | Group | Event type | When it delivers |
+| --- | --- | --- | --- |
+| `webinar_registration_reported` | `session_activity` | `webinar.registration_reported` | A non-banned registrant is newly observed in the session report. |
+| `webinar_finished` | `session_completion` | `webinar.finished` | The selected session is newly observed in Demio's `finished` state. |
+| `webinar_attendance_reported` | `session_activity` | `webinar.attendance_reported` | The finished report shows a non-banned participant attended. |
+| `webinar_no_show_reported` | `session_activity` | `webinar.no_show_reported` | The finished report marks a participant `did not attend` with `attended: false`. |
+
+A completion output looks like `{"eventId":"86","dateId":"1575","eventName":"Product Walkthrough","scheduledAt":1790000000}`.
+Participant events add `participant`, for example
+`{"email":"jane.doe@example.com","name":"Jane Doe","attended":true,"status":"completed","custom_fields":[{"id":"company","name":"Company","value":"Example Inc."}]}`.
+`scheduledAt` is the provider's Unix time in seconds, or `null` for an undated
+session. IDs are stable by event type and session, plus a fingerprint of the
+participant's normalized email for participant events.
+
+Each group saves polling state and treats its first successful read as a
+baseline. Activity tracks up to 5,000 distinct reported participants per
+session. One activity callback can make 96 scheduled requests per day;
+one completion callback can make up to 48 until the session finishes.
+Trial accounts allow 100 total per day, so both groups together can exceed
+that allowance. Activity removed before a poll cannot be recovered. No-shows
+are not inferred from upcoming, running, or on-demand sessions. Neither group
+provides real-time joins.
 
 ## Official Documentation
 

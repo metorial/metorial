@@ -25,6 +25,7 @@ import {
   updateExpense,
   updateUser
 } from './tools';
+import { expenseCreated, expenseEvents, expenseUpdated } from './triggers/expenses';
 export let provider = Slate.create({
   spec,
   tools: [
@@ -52,5 +53,6 @@ export let provider = Slate.create({
     getCurrencies,
     getCategories
   ],
-  triggers: []
+  triggerGroups: [expenseEvents],
+  triggers: [expenseCreated!, expenseUpdated!]
 });

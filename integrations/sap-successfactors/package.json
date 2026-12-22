@@ -9,7 +9,7 @@
   },
   "dependencies": {
     "@types/node": "^20",
-    "slates": "1.0.0-rc.25",
+    "slates": "1.0.0-rc.37",
     "zod": "^4.2",
     "@lowerdeck/error": "^1.0.5",
     "xml-crypto": "^6.3.3",
@@ -20,5 +20,5 @@
     "@slates/test": "1.0.0-rc.23",
     "vitest": "^4.1.12"
   },
-  "version": "0.3.1"
+  "version": "0.3.3"
 }

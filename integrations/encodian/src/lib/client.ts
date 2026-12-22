@@ -9,6 +9,8 @@ import {
 } from 'slates';
 
 let apiUrl = 'https://api.apps-encodian.com/api/v1';
+export const archiveExtractionStatusPath =
+  '/api/v1/General/GetOperationStatusExtractFromArchiveV2';
 
 export interface EncodianBaseResponse {
   HttpStatusCode: number;
@@ -215,6 +217,35 @@ export class Client {
         })
     );
     return this.receive(path, response);
+  }
+
+  async getOperationStatus(path: string, queryParams?: Record<string, string>) {
+    const response = await requestAxios<ArrayBuffer>(
+      path,
+      () =>
+        this.axiosInstance.get(path, {
+          params: queryParams,
+          // Keep the body binary until Axios tracing has finished, including for errors.
+          responseType: 'arraybuffer'
+        }),
+      (error, operation) =>
+        buildApiServiceError(error, {
+          providerLabel: 'Encodian',
+          reason: 'encodian_request_failed',
+          operation,
+          detailKeys: ['HttpStatusMessage', 'httpStatusMessage', 'message'],
+          nestedKeys: ['Errors', 'errors']
+        })
+    );
+    let data: Record<string, unknown>;
+    try {
+      data = JSON.parse(new TextDecoder('utf-8', { fatal: true }).decode(response.data));
+    } catch {
+      throw createApiServiceError('Encodian returned invalid operation status JSON.', {
+        reason: 'encodian_invalid_operation_response'
+      });
+    }
+    return this.receive(path, { data, status: response.status, headers: response.headers });
   }
 
   // PDF Operations

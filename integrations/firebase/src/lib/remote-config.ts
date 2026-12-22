@@ -1,4 +1,5 @@
-import { createAxios } from '@slates/provider';
+import { createAxios, parseWithServiceError } from '@slates/provider';
+import { z } from 'zod';
 import { firebaseServiceError, withFirebaseApiError } from './errors';
 
 let hasControlChars = (value: string): boolean => {
@@ -57,6 +58,31 @@ export interface RemoteConfigTemplate {
     description?: string;
   };
 }
+
+export let remoteConfigVersionNumberSchema = z.string().regex(/^[1-9]\d{0,18}$/);
+
+let remoteConfigVersionPageSchema = z.object({
+  versions: z
+    .array(
+      z.object({
+        versionNumber: remoteConfigVersionNumberSchema,
+        updateTime: z.string(),
+        updateUser: z
+          .object({
+            name: z.string().optional(),
+            email: z.string().optional(),
+            imageUrl: z.string().optional()
+          })
+          .optional(),
+        description: z.string().optional(),
+        updateOrigin: z.string().optional(),
+        updateType: z.string().optional(),
+        rollbackSource: remoteConfigVersionNumberSchema.optional()
+      })
+    )
+    .default([]),
+  nextPageToken: z.string().optional()
+});
 
 export class RemoteConfigClient {
   private token: string;
@@ -120,34 +146,32 @@ export class RemoteConfigClient {
     };
   }
 
-  async listVersions(params?: { pageSize?: number; pageToken?: string }): Promise<{
-    versions: Array<{
-      versionNumber: string;
-      updateTime: string;
-      updateUser?: { email?: string };
-      updateOrigin?: string;
-      updateType?: string;
-      description?: string;
-    }>;
-    nextPageToken?: string;
-  }> {
+  async listVersions(params?: {
+    pageSize?: number;
+    pageToken?: string;
+    endVersionNumber?: string;
+    timeoutMs?: number;
+  }) {
     let response = await withFirebaseApiError('Remote Config list versions', () =>
       remoteConfigAxios.get(
         `/projects/${safeSegment(this.projectId, 'projectId')}/remoteConfig:listVersions`,
         {
           headers: this.headers,
+          timeout: params?.timeoutMs,
           params: {
             pageSize: params?.pageSize || 10,
-            pageToken: params?.pageToken
+            pageToken: params?.pageToken,
+            endVersionNumber: params?.endVersionNumber
           }
         }
       )
     );
 
-    return {
-      versions: response.data.versions || [],
-      nextPageToken: response.data.nextPageToken
-    };
+    return parseWithServiceError(
+      remoteConfigVersionPageSchema,
+      response.data,
+      'Firebase returned invalid Remote Config version history.'
+    );
   }
 
   async rollback(versionNumber: string): Promise<RemoteConfigTemplate> {

@@ -1,4 +1,4 @@
-import { createAxios } from '@slates/provider';
+import { createAxios, getResponseHeaderValue } from '@slates/provider';
 import { bitbucketApiError, bitbucketServiceError } from './errors';
 
 type BitbucketRef = {
@@ -47,6 +47,7 @@ export class Client {
 
     this.api = createAxios({
       baseURL: 'https://api.bitbucket.org/2.0',
+      allowAbsoluteUrls: false,
       headers: {
         Authorization: authorization,
         'Content-Type': 'application/json'
@@ -549,6 +550,40 @@ export class Client {
 
   // ─── Webhooks ───
 
+  private webhookPageQuery(path: string, next: string | null) {
+    if (!next) return new URLSearchParams({ pagelen: '100' });
+    let url = URL.canParse(next) ? new URL(next) : null;
+    if (
+      url?.origin === 'https://api.bitbucket.org' &&
+      !url.username &&
+      !url.password &&
+      !url.hash
+    ) {
+      try {
+        if (decodeURIComponent(url.pathname) === decodeURIComponent(`/2.0${path}`)) {
+          return url.searchParams;
+        }
+      } catch {
+        // Malformed path escapes are not valid pagination links.
+      }
+    }
+    throw bitbucketServiceError('Invalid Bitbucket pagination link.');
+  }
+
+  async listWebhookRepositoryPermissions(next: string | null) {
+    let path = `/user/workspaces/${encodePathSegment(this.params.workspace)}/permissions/repositories`;
+    let params = this.webhookPageQuery(path, next);
+    if (!next) params.set('q', 'permission="admin"');
+    let response = await this.api.get(path, { params });
+    return response.data as unknown;
+  }
+
+  async listRepositoryWebhookPage(repoUuid: string, next: string | null) {
+    let path = `${this.getRepositoryPath(repoUuid)}/hooks`;
+    let response = await this.api.get(path, { params: this.webhookPageQuery(path, next) });
+    return response.data as unknown;
+  }
+
   async listWebhooks(repoSlug: string, opts?: { page?: number; pageLen?: number }) {
     let params: Record<string, string> = {};
     if (opts?.page) params.page = String(opts.page);
@@ -561,6 +596,14 @@ export class Client {
   async createWebhook(repoSlug: string, body: Record<string, any>) {
     let response = await this.api.post(`${this.getRepositoryPath(repoSlug)}/hooks`, body);
     return response.data;
+  }
+
+  async createRepositoryWebhook(repoUuid: string, body: Record<string, unknown>) {
+    let response = await this.api.post(`${this.getRepositoryPath(repoUuid)}/hooks`, body);
+    return {
+      data: response.data as unknown,
+      location: getResponseHeaderValue(response.headers, 'location')
+    };
   }
 
   async getWebhook(repoSlug: string, webhookUuid: string) {

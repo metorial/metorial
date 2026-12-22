@@ -34,6 +34,7 @@ import {
   updatePerson,
   updateTask
 } from './tools';
+import { salesEvents, salesTriggers } from './triggers/sales-events';
 export let provider = Slate.create({
   spec,
   tools: [
@@ -70,7 +71,8 @@ export let provider = Slate.create({
     deleteNote,
     listCadenceMemberships
   ],
-  triggers: [],
+  triggerGroups: [salesEvents],
+  triggers: salesTriggers,
   health: {
     publicCheck: createPublicHealthCheck({
       probes: [

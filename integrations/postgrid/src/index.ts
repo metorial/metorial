@@ -20,6 +20,7 @@ import {
   verifyAddress,
   verifyInternationalAddress
 } from './tools';
+import { mailingEvents, mailingTriggers } from './triggers';
 export let provider = Slate.create({
   spec,
   tools: [
@@ -42,5 +43,6 @@ export let provider = Slate.create({
     autocompleteAddress,
     autocompleteInternationalAddress
   ],
-  triggers: []
+  triggerGroups: [mailingEvents],
+  triggers: mailingTriggers
 });

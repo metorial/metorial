@@ -2,6 +2,16 @@
 
 Manage online stores on the Magento/Adobe Commerce eCommerce platform. Create, update, and delete products across multiple types (simple, configurable, bundle, grouped, virtual). Manage product catalogs, categories, attributes, images, and pricing. Process the full order lifecycle: create carts, add items, set shipping and billing addresses, estimate shipping costs, place orders, create invoices, generate shipments, and issue credit memo refunds. Manage customer accounts, profiles, addresses, and customer groups. Handle multi-source inventory across warehouses, check stock salability, and assign products to sources. Support the complete shopping cart and checkout flow for both logged-in customers and guests, including coupon codes, shipping estimation, and payment method selection. Manage CMS pages and content blocks. Configure store settings, tax rules, tax rates, and tier pricing. Search and filter across collections using complex criteria with pagination and sorting. B2B features include company accounts, shared catalogs, negotiable quotes, and purchase orders.
 
+## Events
+
+Enable **Order Created** on an HTTPS Magento Open Source or Adobe Commerce
+connection with permission to list sales orders. It checks every 15 minutes
+from activation. Example:
+`{"storeUrl":"https://shop.example.com","storeCode":"default","orderId":3003,"storeId":1,"orderNumber":"WA0003003","createdAt":"2026-12-21T18:00:00.000Z","status":"pending"}`.
+The store URL and order ID identify the event on retries. Status is current at
+observation; removed orders cannot be recovered. See
+[Search using REST endpoints](https://developer.adobe.com/commerce/webapi/rest/use-rest/performing-searches/).
+
 ## Tools
 
 ### Fulfill Order

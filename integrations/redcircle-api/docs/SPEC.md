@@ -32,7 +32,17 @@ Collections hold up to 15,000 requests, or 100 when HTML is included. Result set
 
 Existing tool keys, field types, enum values and schema requiredness are retained. Invalid branch-specific input is reported with a clear validation message. HTTP failures and provider `request_info.success=false` responses retain provider error details. Product URL and GTIN precedence follows the provider API. No OAuth scopes or token refresh are required.
 
-The integration registers no triggers. Collection notification URLs can be configured through the collection tool; callback delivery is not verified by static builds.
+## Collection completion events
+
+Enable `collection_completed` in `collection_results` and select a collection that your existing API key can read. The selection list uses the [collections listing](https://docs.trajectdata.com/redcircleapi/collections-api/collections/list). This watches [result-set history](https://docs.trajectdata.com/redcircleapi/collections-api/results/list) every 15 minutes using durable state. The first poll sets a baseline without replaying older completions. It sends at most 100 results per poll, then continues with any remaining retained results. The event identity pairs the collection ID with RedCircle's result-set ID. Results can be recovered only while retained by RedCircle (up to 14 days); deleted results and outages beyond retention can cause missed events.
+
+The [provider webhook](https://docs.trajectdata.com/redcircleapi/collections-api/collections/webhook) does not document request authentication. Polling does not replace existing provider notification URLs, alter destinations, or run a collection. Live callback delivery has not been verified.
+
+Example event output:
+
+```json
+{"collectionId":"123456","collectionName":"My First Collection","resultSetId":1,"startedAt":"2019-01-02T00:00:00.000Z","endedAt":"2019-01-02T00:00:10.000Z","expiresAt":"2019-01-08T00:00:10.000Z","requestsCompleted":1,"requestsFailed":0}
+```
 
 ## Official documentation
 

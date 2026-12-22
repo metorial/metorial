@@ -9,6 +9,12 @@
 
 Official references: [Rows](https://developers.smartsheet.com/api/smartsheet/openapi/rows/row-get), [Sharing](https://developers.smartsheet.com/api/smartsheet/openapi/sharing/get-asset-share), [OAuth](https://developers.smartsheet.com/api/smartsheet/guides/advanced-topics/oauth), and [API changelog](https://developers.smartsheet.com/api/smartsheet/changelog).
 
+## Sheet events
+
+`sheet_created` and `sheet_updated` use [List sheets](https://developers.smartsheet.com/api/smartsheet/openapi/sheets/list-sheets) with `modifiedSince`. Enable them with an API token or OAuth connection with `READ_SHEETS`. The first poll sets a baseline; later polls run every 15 minutes and reread 15 minutes of overlap. A sheet ID and its relevant timestamp identify each observed change. For example, `sheet.updated` outputs `sheetId: "123"`, `name`, `createdAt`, `modifiedAt`, `observedAt`, and an optional `permalink`.
+
+Only the latest visible version is available: multiple edits can coalesce, and a sheet deleted before the next poll is not reported. The poll requests all results matching `modifiedSince` at once so deletions cannot shift an offset between reads. An incomplete response or one exceeding 3,000 sheets or 4 MiB leaves the checkpoint unchanged. [Webhook activation](https://developers.smartsheet.com/api/smartsheet/guides/webhooks/webhook-verification) requires answering a challenge during registration; these events do not need webhook management permissions.
+
 ## Overview
 
 Smartsheet is a cloud-based work management and collaboration platform that organizes work into spreadsheet-like "sheets" with rows, columns, and cells. It provides features for project management, task tracking, file attachments, discussions, dashboards, reports, and sharing. The API allows programmatic access to manage sheets, rows, columns, workspaces, folders, users, and related resources.

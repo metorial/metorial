@@ -15,6 +15,8 @@ import {
   sendDocument,
   sendFromTemplate
 } from './tools';
+import { documents, documentTriggers } from './triggers';
+
 export let provider = Slate.create({
   spec,
   tools: [
@@ -32,5 +34,6 @@ export let provider = Slate.create({
     listContacts,
     listBrands
   ],
-  triggers: []
+  triggerGroups: [documents],
+  triggers: documentTriggers
 });

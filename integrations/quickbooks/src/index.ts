@@ -27,6 +27,7 @@ import {
   updateCustomer,
   updateItem
 } from './tools';
+import { accountingEvents, triggers } from './triggers';
 export let provider = Slate.create({
   spec,
   tools: [
@@ -56,7 +57,8 @@ export let provider = Slate.create({
     searchCustomersAndVendors,
     getCompanyInfo
   ],
-  triggers: [],
+  triggerGroups: [accountingEvents],
+  triggers,
   health: {
     publicCheck: createPublicHealthCheck({
       probes: [

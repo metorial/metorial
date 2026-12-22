@@ -47,3 +47,7 @@ Inputs are forwarded as supplied, and omitted pagination inputs are left for the
 [NewsAPI errors](https://newsapi.org/docs/errors) include an HTTP status, provider `code`, and remediation `message`. Upstream failures return a structured service error retaining the provider message, status, and code when supplied, including authentication, quota, rate-limit, and parameter failures.
 
 The documented API is read-only. It exposes no suitable current-user/account identity endpoint or webhook registration endpoint.
+
+## Events
+
+A trigger reports new articles matching a search query (and optionally a language). It checks about every 15 minutes, using one API request per check (about 96 a day), and reads the newest 100 matches, so narrow broad queries. The NewsAPI developer plan delays articles by 24 hours and allows 100 requests per day.

@@ -21,6 +21,13 @@ import {
   updateStarterQuestion,
   uploadTrainingData
 } from './tools';
+import {
+  conversationCreated,
+  conversations,
+  conversationUpdated,
+  formSubmitted,
+  messageCreated
+} from './triggers/conversations';
 
 export let provider = Slate.create({
   spec,
@@ -45,5 +52,6 @@ export let provider = Slate.create({
     getConversation,
     endChat
   ],
-  triggers: []
+  triggerGroups: [conversations],
+  triggers: [conversationCreated, conversationUpdated, messageCreated, formSubmitted]
 });

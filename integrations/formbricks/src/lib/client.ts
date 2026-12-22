@@ -85,6 +85,38 @@ const meSchema = z
     ...timestamps
   })
   .passthrough();
+const workspacePermission = z.object({
+  workspaceId: z.string().min(1),
+  permission: z.enum(['read', 'write', 'manage'])
+});
+const webhookPermissions = z
+  .union([
+    // Current implementation wraps permissions in the standard v2 data envelope.
+    z
+      .object({
+        data: z.object({
+          workspacePermissions: z.array(
+            workspacePermission.omit({ permission: true }).extend({
+              permissions: workspacePermission.shape.permission
+            })
+          )
+        })
+      })
+      .transform(({ data }) =>
+        data.workspacePermissions.map(({ workspaceId, permissions }) => ({
+          workspaceId,
+          permission: permissions
+        }))
+      ),
+    // The published /me contract uses an unwrapped list of workspaces.
+    z
+      .object({ workspaces: z.array(workspacePermission) })
+      .transform(({ workspaces }) => workspaces)
+  ])
+  .refine(
+    permissions =>
+      new Set(permissions.map(entry => entry.workspaceId)).size === permissions.length
+  );
 export type Survey = z.infer<typeof surveySchema>;
 export type ResponseData = z.infer<typeof responseSchema>;
 export type Contact = z.infer<typeof contactSchema>;
@@ -332,6 +364,7 @@ function surveyBody(data: Record<string, unknown>, create: boolean) {
 export class Client {
   private http: ReturnType<typeof createAuthenticatedAxios>;
   private secrets: string[];
+  readonly origin: string;
   constructor(params: { token: string; baseUrl?: unknown; instanceUrl?: string }) {
     if (
       !params.token ||
@@ -340,6 +373,7 @@ export class Client {
     )
       throw invalid('Provide a valid Formbricks Management API key.');
     const origin = instanceUrl(params.instanceUrl ?? params.baseUrl);
+    this.origin = origin;
     this.secrets = [
       params.token,
       encodeURIComponent(params.token),
@@ -429,6 +463,15 @@ export class Client {
     if (response.status !== 200) throw malformed();
     return this.parse(meSchema, response.data);
   }
+  async listWorkspacePermissions() {
+    const response = await this.http.request<unknown>({
+      baseURL: `${this.origin}/api/v2`,
+      method: 'get',
+      url: '/me'
+    });
+    if (response.status !== 200) throw malformed();
+    return this.parse(webhookPermissions, response.data);
+  }
   async listSurveys(params?: Paging) {
     const query = page(params);
     return this.request(
@@ -444,6 +487,38 @@ export class Client {
     );
     targetId(survey);
     return survey;
+  }
+  async listWebhookSurveys(offset: number) {
+    // The v1 list, shared with the existing survey tools, includes the workspace identity.
+    return this.request(
+      'get',
+      `/management/surveys?${page({ limit: 250, offset })}`,
+      z.array(z.object({ id: z.string().min(1), name: z.string(), ...relation })).max(250)
+    );
+  }
+  private async webhookRequest(
+    method: 'get' | 'post' | 'delete',
+    id?: string,
+    data?: Record<string, unknown>
+  ): Promise<unknown> {
+    if (data !== undefined) this.protect(data);
+    const response = await this.http.request<unknown>({
+      baseURL: `${this.origin}/api/v2`,
+      method,
+      url: id === undefined ? '/management/webhooks' : `/management/webhooks/${pathId(id)}`,
+      ...(data === undefined ? {} : { data })
+    });
+    if (response.status !== (method === 'post' ? 201 : 200)) throw malformed();
+    return this.parse(z.object({ data: z.unknown() }), response.data).data;
+  }
+  createResponseWebhook(data: Record<string, unknown>) {
+    return this.webhookRequest('post', undefined, data);
+  }
+  getResponseWebhook(id: string) {
+    return this.webhookRequest('get', id);
+  }
+  deleteResponseWebhook(id: string) {
+    return this.webhookRequest('delete', id);
   }
   async createSurvey(data: Record<string, unknown>) {
     const body = surveyBody(data, true);

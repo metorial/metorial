@@ -113,11 +113,31 @@ Cloud Functions for Firebase is a serverless framework that lets you automatical
 
 ## Events
 
-Firebase does not natively support webhooks as similar services do. You can, however, replicate webhook-like behavior using Firebase Cloud Functions.
+### Remote Config Version Changes
 
-Firebase provides two built-in mechanisms for listening to changes:
+Enable the `remote_config_events` group on a Google OAuth connection for the configured Firebase project. The connection needs `cloud-platform` scope, permission to list Remote Config versions (for example, Firebase Remote Config Viewer), and [`serviceusage.services.use`](https://cloud.google.com/docs/authentication/rest#set-the-quota-project-with-a-rest-request) on the configured project used for quota. Service Account Key connections do not refresh their access tokens and do not support this group. No Cloud Functions or Eventarc deployment is needed.
 
-### Realtime Database Streaming (Server-Sent Events)
+The group checks [client-side template version history](https://firebase.google.com/docs/reference/remote-config/rest/v1/projects.remoteConfig/listVersions) every 15 minutes. `remote_config_published` maps Firebase `INCREMENTAL_UPDATE` and `FORCED_UPDATE` entries to `remote_config.published`. `remote_config_rolled_back` maps `ROLLBACK` entries to `remote_config.rolled_back`. Unknown update types do not emit either event. Each event's ID is `<projectId>:firebase:<versionNumber>` and is stable across retries. The first successful check records the current version without emitting history. Later checks use the saved version to recover missed updates within [Firebase's retention limits](https://firebase.google.com/docs/remote-config/templates#version_limits_and_retention); expired versions cannot be recovered.
+
+Example rollback output ([Version fields](https://firebase.google.com/docs/reference/remote-config/rest/v1/Version)):
+
+```json
+{
+  "projectId": "example-project",
+  "versionNumber": "42",
+  "updateTime": "2026-03-16T13:00:00Z",
+  "updateType": "ROLLBACK",
+  "updateOrigin": "CONSOLE",
+  "updateUser": { "name": "Release Operator", "email": "release@example.test" },
+  "rollbackSource": "39"
+}
+```
+
+### Other Firebase event mechanisms
+
+The following are developer capabilities, not triggers offered by this integration.
+
+#### Realtime Database Streaming (Server-Sent Events)
 
 Firebase REST endpoints support the EventSource / Server-Sent Events protocol, making it easy to stream changes to a single location in our Firebase database.
 
@@ -126,7 +146,7 @@ Firebase REST endpoints support the EventSource / Server-Sent Events protocol, m
 - Can be scoped to any path in the database.
 - Requires authentication (same as regular REST requests).
 
-### Cloud Functions Event Triggers
+#### Cloud Functions Event Triggers
 
 Cloud Functions can be configured to trigger on various Firebase events and call external HTTP endpoints (acting as webhooks). Key event categories include:
 

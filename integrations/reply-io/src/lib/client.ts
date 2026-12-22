@@ -93,6 +93,33 @@ const identitySchema = z.object({
   username: z.string().optional(),
   teamId: z.number().int().positive().safe().optional()
 });
+const inboxThreadPage = z.object({
+  items: z.array(
+    z.object({
+      id: z.int().positive(),
+      contact: z.object({ id: z.int().positive().nullable() }).nullish(),
+      sequence: z.object({ id: z.int().positive() }).nullish()
+    })
+  ),
+  hasMore: z.boolean()
+});
+const inboxMessagePage = z.object({
+  items: z.array(
+    z.discriminatedUnion('channel', [
+      z.object({
+        channel: z.literal('email'),
+        messageId: z.string().nullish(),
+        date: z.iso.datetime({ offset: true }).optional(),
+        isOutbound: z.boolean().optional(),
+        subject: z.string().nullish(),
+        fromAddress: z.string().nullish(),
+        to: z.array(z.string()).nullish()
+      }),
+      z.object({ channel: z.literal('linkedIn') })
+    ])
+  ),
+  hasMore: z.boolean()
+});
 export class Client {
   private readonly http: ReturnType<typeof createAuthenticatedAxios>;
   private readonly legacyHttp: ReturnType<typeof createAuthenticatedAxios>;
@@ -262,6 +289,30 @@ export class Client {
   }
   getCurrentUser() {
     return this.request('GET', '/v3/whoami', identitySchema);
+  }
+  listInboundEmailThreads(userId: number, from: string, skip: number, to?: string) {
+    return this.request(
+      'POST',
+      '/v3/inbox/threads/filter',
+      inboxThreadPage,
+      {
+        channels: ['email'],
+        source: 'inbox',
+        from,
+        ...(to === undefined ? {} : { to }),
+        ownerUserId: requireId(userId, 'userId')
+      },
+      { top: 100, skip }
+    );
+  }
+  listInboxThreadMessages(threadId: number, skip: number) {
+    return this.request(
+      'GET',
+      `/v3/inbox/threads/${requireId(threadId, 'threadId')}/messages`,
+      inboxMessagePage,
+      undefined,
+      { top: 100, skip }
+    );
   }
   listSequences(params?: SequenceListParams) {
     return this.request(

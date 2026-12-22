@@ -56,6 +56,19 @@ Converts text into natural-sounding synthesized speech audio using Azure neural 
 
 Verifies whether a speaker matches a previously enrolled voice profile. Compares the provided audio against the enrolled profile and returns a confidence score and accept/reject decision. Uses text-independent verification — the speaker can say anything.
 
+## Events
+
+Enable **Batch Transcription Finished** with the subscription key and region
+of a Speech resource that supports batch transcription. The first check
+establishes a baseline; later checks run every 15 minutes and report jobs
+entering `Succeeded` or `Failed` after activation. Checks allow 15 minutes for
+results to become visible. Jobs removed before they can be read, including
+automatic expiry (6 hours to 31 days), cannot be recovered.
+
+Example: `{"transcriptionId":"ba7ea6f5-3065-40b7-b49a-a90f48584683","region":"westus","displayName":"Interview","locale":"en-US","status":"Succeeded","createdAt":"2026-12-21T11:34:12Z","finishedAt":"2026-12-21T11:36:07Z"}`.
+The event ID combines region, job ID, status and status-entry time. See
+[Transcriptions — List](https://learn.microsoft.com/en-us/rest/api/speechtotext/transcriptions/list?view=rest-speechtotext-2025-10-15).
+
 ## License
 
 This integration is licensed under the [FSL-1.1](https://github.com/metorial/metorial-platform/blob/dev/LICENSE).

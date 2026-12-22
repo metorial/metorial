@@ -35,7 +35,11 @@ Renewal requires a nonblank filename plus a known size or nonblank posted date, 
 
 ## Scope
 
-The 12 tools cover all 19 GET endpoints in the published HigherGov data API. HigherGov does not document a suitable current-user or account-profile endpoint for this API. This integration has no triggers or write operations. HigherGov's separate Zapier pipeline integration uses a pipeline secret, requires a Standard or Leader subscription, and is not exposed by these tools.
+The 12 tools cover all 19 GET endpoints in the published HigherGov data API. HigherGov does not document a suitable current-user or account-profile endpoint for this API. This integration has no write operations. HigherGov's separate Zapier pipeline integration uses a pipeline secret, requires a Standard or Leader subscription, and is not exposed by these tools.
+
+## Events
+
+`new_opportunity` polls the opportunity endpoint for a saved search (`searchId`), filtered by capture date. Each day is read once after it ends, so an opportunity arrives up to about a day and a half after capture and every record counts once against the monthly API quota. Monitoring starts with opportunities captured on the day it is enabled. A large day is read over several checks.
 
 ## Official references
 

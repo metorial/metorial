@@ -2,6 +2,12 @@
 
 Programmatically manage automated workflows (Zaps) that connect thousands of cloud applications. Browse the app directory, create and configure multi-step Zaps with triggers and actions, manage user authentications for connected apps, retrieve Zap templates, and monitor Zap run history. Create workflow steps with webhook URLs for on-demand action execution. Supports embedded Zap editor integration and pre-filled Zap generation for seamless in-product automation experiences.
 
+## Events
+
+Connect Zapier OAuth and enable `zap_last_success_changed` to watch owned Classic Zaps visible to the connection through the [Zapier Workflow API](https://docs.zapier.com/api-reference/workflow/zaps/get-zaps-v2). The first poll records a baseline without events. Subsequent polls run about every 15 minutes. No Zap steps or webhooks are required.
+
+An event includes `zapId`, `title`, `isEnabled`, `updatedAt`, and `lastSuccessfulRunAt`; for example, `eventType: "zap.last_success_changed"` with `lastSuccessfulRunAt: "2024-10-16T06:29:10.360001Z"`. The event ID uses the Zap ID and the successful run timestamp. This reports the latest observed state, so several successful runs between polls may produce only one event. It does not report failed runs.
+
 ## Tools
 
 ### Create Authentication

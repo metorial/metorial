@@ -72,6 +72,18 @@ Send a direct message to a user or into an existing conversation. Can also creat
 
 Upload image or subtitle media for use in posts and direct messages, or check upload processing status.
 
+## Events
+
+Enable the `new_mention` callback with an X OAuth user connection. Every
+15 minutes it checks that account's mentions timeline for new posts. The
+first check does not replay existing mentions. Events identify the mentioning
+post and the mentioned account; their IDs remain stable across retries.
+
+An app-only bearer token cannot enable this callback. X API reads can incur
+charges. See the [X mentions reference](https://docs.x.com/x-api/users/get-mentions)
+and [the event specification](docs/SPEC.md#events) for an example and
+coverage limits.
+
 ## License
 
 This integration is licensed under the [FSL-1.1](https://github.com/metorial/metorial-platform/blob/dev/LICENSE).

@@ -17,7 +17,7 @@ Control-plane hosts are `https://api.rudderstack.com` and `https://api.eu.rudder
 
 ## Contracts
 
-All 15 established tool keys and schemas remain; List Tracking Plan Events and Cancel Regulation complete readback and cancellation workflows. Inputs serialize as object schemas. No trigger implementation is registered.
+All 15 established tool keys and schemas remain; List Tracking Plan Events and Cancel Regulation complete readback and cancellation workflows. Inputs serialize as object schemas.
 
 Code publishing is a query parameter on create/update. Bulk publish resolves each resource's latest revision ID and sends `versionId` with optional transformation `testInput`. Python uses the provider's `pythonfaas` value. Library name and language remain immutable. Published-resource deletion does not erase revision history.
 
@@ -28,6 +28,12 @@ Audit/regulation windows return `nextCursor`, `nextOffset`, and `hasMore`. Use t
 Test stages use the provider's boolean stage object. Default destination transformation skips user code and delivery; user transformation can make external requests; router enables user code, destination transformation and delivery. Source tests fan out to every connected destination. Transport preview credentials and raw downstream responses are concealed; user transformation results, destination identifiers and stage status remain available.
 
 Ingestion supports six event types, identity validation, 32 KiB per event and 4 MiB per batch. Acknowledgement is distinct from collector readback. Suppression can affect all resources when IDs are omitted. Destination deletion and suppression cancellation never imply restored deleted data.
+
+## Reverse ETL sync events
+
+Enable `retl_sync_events` with a workspace Service Access Token for the selected US or EU region. Follow the [Reverse ETL API prerequisites](https://www.rudderstack.com/docs/api/retl-connections-api/#prerequisites) for source and destination permissions, and select the Reverse ETL connection ID from its Settings tab. Its [sync history](https://www.rudderstack.com/docs/api/retl-connections-api/#all-syncs) is polled every 15 minutes. The [workspace alert webhook](https://www.rudderstack.com/docs/monitor/alerts/delivery-channels/#webhook) does not document request signing and is not used.
+
+`retl_sync_succeeded` and `retl_sync_failed` report finished runs. Example result: `connectionId: "connection_1"`, `id: "sync_id"`, `status: "succeeded"`, `startedAt`, `finishedAt` and `metrics.succeeded.total` when reported. Deduplication combines connection ID, sync ID and status. Historical completions at activation are suppressed. Polls scan starts within the last 24 hours, up to 1,000 runs; longer-running jobs and outages that outlast the window can be missed. Cancellation does not have a separate documented sync-history status.
 
 ## Official references
 

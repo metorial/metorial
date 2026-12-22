@@ -1,4 +1,4 @@
-# Slates Specification for Lemon Squeezy
+# Lemon Squeezy Integration Specification
 
 ## Overview
 
@@ -87,6 +87,14 @@ Access digital files associated with your products for download delivery.
 Webhooks are used to send event data to an external system (i.e. your application). Using the API, you can set up webhooks and subscribe to events programmatically. Create, update, delete, and list webhooks via the API. Each webhook requires a signing secret for request verification and is associated with a specific store.
 
 ## Events
+
+Enable `order_events` or `subscription_events` in **Store Events**. Choose live or test mode to match the supplied API key. The key must list stores and create, retrieve and delete webhooks for them. The integration discovers stores automatically and subscribes to `order_created`, `order_refunded`, `subscription_created`, and `subscription_updated` via the [webhook API](https://docs.lemonsqueezy.com/api/webhooks/create-webhook). See [available event types](https://docs.lemonsqueezy.com/help/webhooks/event-types).
+
+Example: `{"resourceId":"1","storeId":"1","customerId":"1","status":"paid","testMode":false,"createdAt":"2021-08-17T09:45:53Z","updatedAt":"2021-08-17T09:45:53Z"}`. This is the resource snapshot at delivery time. The event ID combines store, mode and a digest of the signed body. Byte-identical deliveries are indistinguishable and deduplicate within the delivery window. The provider does not include a signed delivery timestamp, so an older valid request can be indistinguishable from a genuine retry. These triggers do not backfill missed webhooks. If a webhook was deleted externally, keep the creating key available to confirm cleanup.
+
+### Provider event reference
+
+For [order webhook payloads](https://docs.lemonsqueezy.com/help/webhooks/webhook-requests), the signed first order item can supply the mode when the order-level flag is absent. Its order ID must match and conflicting mode flags are rejected.
 
 Webhooks enable Lemon Squeezy to automatically send data to your application in response to specific store events, ensuring your users remain informed and maintain access to their products.
 

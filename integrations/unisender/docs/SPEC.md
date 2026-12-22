@@ -45,3 +45,7 @@ The existing `getUserInfo`, `validateSender`, and `getCheckedEmail` endpoints ar
 ## Verification
 
 Local package build, scoped formatting/lint, registration, schema compatibility, and diff checks are recorded in the refresh report. Provider execution and live delivery were not checked during this refresh.
+
+## Events
+
+Triggers: email_status_changed, subscription_changed and campaign_status_changed. The webhook is set up manually: finish the setup, then create the webhook with the `setHook` command it shows. Delete it with `removeHook`; disconnecting does not remove it. SMS events are not included.

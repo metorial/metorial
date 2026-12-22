@@ -230,7 +230,7 @@ export let transcribeAudio = SlateTool.create(spec, {
     })
   )
   .handleInvocation(async ctx => {
-    let client = new Client({ token: ctx.auth.token });
+    let client = new Client(ctx.auth);
 
     let configuredFeatures = [
       ['diarization', ['numberOfSpeakers', 'minSpeakers', 'maxSpeakers']],

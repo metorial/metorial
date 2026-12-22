@@ -95,7 +95,32 @@ A simplified, GET-only API designed for no-code integrations (e.g., Zapier, Make
 
 ## Events
 
-NoCRM.io supports webhooks that send POST requests to a registered URL when specific events occur. Webhooks are created and managed via the API or the Admin Panel. Each webhook event includes a signature (SHA1 of the object ID and the API key) for verification. Webhook events are retained for up to 10 days and can be listed and retrieved via the API.
+### Integration triggers
+
+Enable `lead_changed` with an existing API-key or user-token connection. The
+trigger reads the authenticated [lead list](https://www.nocrm.io/en/api#list-the-leads)
+using an update-date range, every 15 minutes from activation. Results follow the
+connection's record visibility. API-key connections also request unassigned
+leads. The lead ID and update time identify an observed version:
+
+```json
+{"leadId":8113,"title":"Loretta Inc.","status":"standby","stepId":45,"userId":514,"change":"updated","createdAt":"2014-02-28T17:37:33.000Z","updatedAt":"2014-02-28T17:38:05.000Z"}
+```
+
+Deletes and intermediate changes aren't reported. The integration checks the
+exact update timestamps within the provider's wider calendar-date range.
+Up to 12 requests are made per poll; larger scans resume at the previous
+lead ID's offset while keeping the same time window. A change to the result
+count or the boundary ID restarts that window. Sustained changes can delay
+progress, and equal-count changes that leave the boundary ID unchanged can
+still hide records: noCRM.io does not provide a snapshot or keyset cursor.
+A 30-minute overlap rechecks recent versions, but does not recover all late
+changes. Large scans or repeated restarts can replay versions when earlier
+deduplication entries expire.
+
+### Provider webhooks
+
+NoCRM.io supports webhooks that send POST requests to a registered URL when specific events occur. Webhooks are created and managed via the API or the Admin Panel. The documented signature covers the object ID only, not the event body, so this trigger uses the authenticated lead list. The separate webhook delivery history contains events already sent, requires admin access, and is retained for up to 10 days.
 
 ### Lead Events
 

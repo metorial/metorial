@@ -11,6 +11,7 @@ import {
   listTickets,
   manageTicketCheckIn
 } from './tools';
+import { humanitixEvents, humanitixTriggers } from './triggers/events';
 export let provider = Slate.create({
   spec,
   tools: [
@@ -24,5 +25,6 @@ export let provider = Slate.create({
     getTag,
     manageTicketCheckIn
   ],
-  triggers: []
+  triggerGroups: [humanitixEvents],
+  triggers: humanitixTriggers
 });

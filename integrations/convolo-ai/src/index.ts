@@ -8,6 +8,13 @@ import {
   getSpeedToLeadReports,
   triggerCall
 } from './tools';
+import {
+  dialerCallReported,
+  dialerCalls,
+  speedToLeadCallCompleted,
+  speedToLeadCalls,
+  speedToLeadLeadCreated
+} from './triggers/calls';
 export let provider = Slate.create({
   spec,
   tools: [
@@ -18,5 +25,6 @@ export let provider = Slate.create({
     getDialerAgents,
     getDialerCallsCount
   ],
-  triggers: []
+  triggerGroups: [speedToLeadCalls, dialerCalls],
+  triggers: [speedToLeadCallCompleted, speedToLeadLeadCreated, dialerCallReported]
 });

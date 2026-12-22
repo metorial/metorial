@@ -64,6 +64,36 @@ Track email conversations with contacts. Salesmate supports two-way email sync a
 
 ## Events
 
+### Integration triggers
+
+`contact_changed` and `deal_changed` receive deliveries from a
+[Record Created or Updated](https://support.salesmate.io/hc/en-us/articles/36764030469785-Record-Created-or-Updated)
+Smart Flow. A user with permission to manage Smart Flows sets up one flow
+per module using the [API Call/ Webhook action](https://support.salesmate.io/hc/en-us/articles/38138525618969-API-Call-Webhook).
+Complete callback setup before saving or testing the provider URL. Use the
+provided private header and populate the JSON body with the workspace
+subdomain, module, record ID, and the record's Last Modified At value.
+The private header isn't a payload signature; use it only in these flows
+and disable or remove the actions when no longer needed.
+
+The workspace, module, record ID, and normalized modification timestamp
+identify the delivery for deduplication. Two changes with the same record
+timestamp are treated as the same delivery. Only changes that enroll in the
+Smart Flow are sent; no replay or catch-up is promised.
+
+Before delivering a callback, the integration uses the receiving connection
+to read the exact contact or deal. Workspace membership alone does not grant
+record visibility. Records that have been deleted, no longer visible, or
+cannot be read at delivery time do not produce a callback on that attempt.
+
+Example output:
+
+```json
+{"workspace":"demo","module":"contact","recordId":"42","modifiedAt":"2026-01-02T03:04:05.000Z"}
+```
+
+### Provider automation events
+
 Salesmate supports webhooks through its workflow/automation features. Webhooks are set up as part of Salesmate's automation features (not a standalone API offering). The events you can subscribe to are limited to create/update actions on main entities (Company, Contact, Activity, Deal).
 
 Webhooks are configured by creating automation rules (workflows/smart flows) that trigger a "Call Webhook" action, posting data to a specified URL when conditions are met.

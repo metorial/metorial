@@ -6,7 +6,16 @@ Generate AI-powered presentations, documents, social media posts, and webpages f
 
 Generate content from text or an existing workspace template, poll generation status, list themes and folders, search documents and templates, and retrieve document metadata. Use `search_templates` to discover workspace template file IDs before calling `generate_from_template`; official explore template IDs are not eligible.
 
-API key access requires a Pro, Ultra, Teams, or Business plan. Generation consumes credits. Exports become downloadable when generation completes, and their provider links expire after approximately one week. Treat the legacy `exportUrl` result as a secret and download promptly.
+API keys are available on all plans unless restricted by a workspace administrator. Generation consumes credits. Exports become downloadable when generation completes, and their provider links expire after approximately one week. Treat the legacy `exportUrl` result as a secret and download promptly.
+
+## Events
+
+Connect a workspace API key and enable `gamma_created` to detect new non-template
+documents visible to that key. The event includes the workspace ID, document ID,
+title, link, and creation and update timestamps. The first check establishes a
+baseline; later checks use Gamma's [document list](https://developers.gamma.app/management/list-gammas)
+every 15 minutes, with one page per check. Archived documents, edits, and
+generation-job outcomes are not detected. See the [event contract](docs/SPEC.md#events).
 
 ## License
 

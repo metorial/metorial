@@ -28,6 +28,8 @@ import {
   vaultPaymentMethod,
   voidTransaction
 } from './tools';
+import { transactionCreated, transactionEvents } from './triggers/transaction-events';
+
 export let provider = Slate.create({
   spec,
   tools: [
@@ -58,5 +60,6 @@ export let provider = Slate.create({
     deletePaymentMethod,
     getSettlementReport
   ],
-  triggers: []
+  triggerGroups: [transactionEvents],
+  triggers: [transactionCreated]
 });

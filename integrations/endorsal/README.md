@@ -11,3 +11,7 @@ This integration is licensed under the [FSL-1.1](https://github.com/metorial/met
 <div align="center">
   <sub>Built with ❤️ by <a href="https://metorial.com">Metorial</a></sub>
 </div>
+
+## Triggers
+
+**Testimonial Received** checks the property for new testimonials every 15 minutes. The first check only records what already exists. Up to 20,000 testimonials are supported.

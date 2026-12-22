@@ -21,6 +21,7 @@ import {
   requestTimeOff,
   updateCustomObject
 } from './tools';
+import { workerEvents, workerTriggers } from './triggers/worker-events';
 export let provider = Slate.create({
   spec,
   tools: [
@@ -44,5 +45,6 @@ export let provider = Slate.create({
     updateCustomObject,
     deleteCustomObject
   ],
-  triggers: []
+  triggerGroups: [workerEvents],
+  triggers: workerTriggers
 });

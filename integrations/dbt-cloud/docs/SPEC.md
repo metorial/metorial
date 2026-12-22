@@ -1,4 +1,4 @@
-# Slates Specification for dbt Cloud
+# dbt Cloud specification
 
 ## Overview
 
@@ -68,18 +68,16 @@ Webhook subscriptions can be created, updated, listed, and deleted via the API. 
 
 ## Events
 
-dbt Cloud supports outbound webhooks for job run events. With dbt, you can create outbound webhooks to send events (notifications) about your dbt jobs to your other systems.
+Enable `job_run_events` with a dbt account token in a supported tenancy and plan. For Enterprise, the token must have Account Admin, Admin, Developer, or Notification Manager permissions. The integration discovers accounts from the configured dbt instance, registers one signed subscription per eligible account for all jobs, and deletes it when the last subscriber is removed. Discovery is limited to 50 accounts per scan.
+
+If creation times out or returns an incomplete subscription, the integration checks the account's subscription list for the exact callback URL and that callback's unique subscription name. It removes only matching subscriptions before retrying. Cleanup cannot be confirmed unless the available subscription list can be read in full.
 
 ### Job Run Events
 
 The available event types are:
 
-- **`job.run.started`** — Triggered when a dbt job run begins execution.
-- **`job.run.completed`** — Triggered when a dbt job run finishes successfully. Note: failed runs may also trigger this event depending on configuration.
-- **`job.run.errored`** — Triggered when a dbt job run encounters an error and fails.
+- **`job_run_started`** (`job.run.started`) — A run begins execution.
+- **`job_run_completed`** (`job.run.completed`) — A run succeeds or fails and its metadata and artifacts are available.
+- **`job_run_errored`** (`job.run.errored`) — A run fails; metadata may not be available yet. The same run may also produce a separate completed event.
 
-**Configuration options:**
-
-- Events — Choose the event you want to trigger this webhook. You can subscribe to more than one event.
-- Jobs — Specify the job(s) you want the webhook to trigger on. Or, you can leave this field empty for the webhook to trigger on all jobs in your account. By default, dbt configures your webhook at the account level.
-- dbt provides a secret token (HMAC) that you can use to check for the authenticity of a webhook.
+Event output includes `accountId`, `jobId`, `runId`, `timestamp`, available status and resource fields, and the original `payload`. A completed event might have `accountId: "1"`, `jobId: "123"`, `runId: "12345"` and `runStatus: "Success"`. Deduplication uses dbt's per-event `eventId`, not the run ID. dbt expects acknowledgement within 10 seconds, retries five times, and may archive persistently failed subscriptions. See the [provider event and lifecycle reference](https://docs.getdbt.com/docs/deploy/webhooks).

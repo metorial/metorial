@@ -19,8 +19,12 @@ import {
   manageUserTool,
   sendSmsTool
 } from './tools';
+import { callEvents, triggers } from './triggers';
+
 export let provider = Slate.create({
   spec,
+  triggerGroups: [callEvents],
+  triggers,
   tools: [
     listUsersTool,
     getUserTool,
@@ -40,7 +44,6 @@ export let provider = Slate.create({
     getResourceTool,
     listResourcesTool
   ],
-  triggers: [],
   health: {
     publicCheck: createPublicHealthCheck({
       probes: [

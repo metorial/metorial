@@ -255,20 +255,37 @@ export class Client {
     beforeEndedAt?: string,
     mode?: string
   ) {
-    return collection(
-      await this.request(
-        'GET',
-        '/containers/fetch-all',
-        undefined,
-        pickDefined({
-          agentId: identifier(agentId, 'Phantom ID'),
-          limit: pageNumber(limit, 'Limit', 1),
-          beforeEndedAt,
-          mode
-        })
-      ),
-      'execution'
+    return (await this.fetchContainerHistoryPage(agentId, limit, beforeEndedAt, mode))
+      .containers;
+  }
+  async fetchContainerHistoryPage(
+    agentId: string,
+    limit?: number,
+    beforeEndedAt?: string,
+    mode?: string
+  ) {
+    const data = await this.request(
+      'GET',
+      '/containers/fetch-all',
+      undefined,
+      pickDefined({
+        agentId: identifier(agentId, 'Phantom ID'),
+        limit: pageNumber(limit, 'Limit', 1),
+        beforeEndedAt,
+        mode
+      })
     );
+    if (Array.isArray(data))
+      return { containers: collection(data, 'execution'), maxLimitReached: false };
+    const page = object(data, 'execution history page');
+    if (typeof page.maxLimitReached !== 'boolean')
+      throw createApiServiceError(
+        'PhantomBuster returned an invalid execution history limit flag.'
+      );
+    return {
+      containers: collection(page, 'execution', 'containers'),
+      maxLimitReached: page.maxLimitReached
+    };
   }
   async fetchContainerOutput(containerId: string) {
     const result = await this.request('GET', '/containers/fetch-output', undefined, {

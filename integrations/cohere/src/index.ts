@@ -19,6 +19,7 @@ import {
   tokenizeTool,
   transcribeAudioTool
 } from './tools';
+import { accountEmbedJobs, anyEmbedJobFinished } from './triggers/account-embed-jobs';
 
 export let provider = Slate.create({
   spec,
@@ -41,7 +42,8 @@ export let provider = Slate.create({
     cancelEmbedJobTool,
     transcribeAudioTool
   ],
-  triggers: [],
+  triggerGroups: [accountEmbedJobs],
+  triggers: [anyEmbedJobFinished],
   health: {
     publicCheck: createPublicHealthCheck({
       probes: [

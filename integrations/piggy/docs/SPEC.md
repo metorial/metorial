@@ -37,3 +37,9 @@ Voucher updates require `status` to be `ACTIVE` or `DEACTIVATED`; the other exis
 Only automations with event `contact_updated` can be triggered through the automation-run endpoint. The list response may omit automation UUIDs, so obtain the UUID from the provider dashboard when absent.
 
 Outputs preserve provider resource data in their existing passthrough fields or an additive `raw` object. Typed aliases omit unavailable/null values rather than inventing balances or statuses. Gift card transaction responses identify the card but may omit its post-transaction balance; use the get action to retrieve the current balance separately.
+
+## Events
+
+Two triggers use webhook subscriptions that are created and removed automatically: **Contact Created** and **Credits Received** (a new credit reception). Deliveries are signed and verified.
+
+Piggy keeps one subscription per event type for an integration and replaces it on create, so registration is refused when the account already has a different subscription for that event.

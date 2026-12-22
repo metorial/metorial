@@ -1,4 +1,4 @@
-# Slates Specification for Reddit
+# Reddit Integration Specification
 
 ## Overview
 
@@ -80,4 +80,33 @@ Read and edit subreddit wiki pages. List wiki pages and view revision history.
 
 ## Events
 
-The provider does not support events. Reddit does not offer native webhooks; you'll need to build your own webhook-like system by regularly querying Reddit's API and triggering events when new content appears.
+Enable `new_subreddit_post` with a Reddit OAuth connection that has `identity`
+and `read`. For the `subreddit_posts` group, set the `subreddit` selection to
+a single subreddit name without `r/`, for example `gardening`. The connection
+must be able to read that subreddit. The first check sets a baseline without
+replaying old posts; subsequent checks run every 15 minutes.
+
+Event type: `post.created`. The event ID is the Reddit post fullname (`t3_…`).
+A 30-minute overlap catches posts that become visible shortly after submission
+and suppresses repeats by fullname. This reports submissions, not post edits,
+deletions, comments, or changes in subreddit visibility. The event contains
+identifiers, not stored copies of Reddit post text; use Get Post for the
+current content.
+
+Example output:
+
+```json
+{
+  "postId": "t3_abc123",
+  "subredditId": "t5_2qjpg",
+  "subredditName": "gardening",
+  "createdAt": "2026-10-12T12:05:10.000Z"
+}
+```
+
+The source is Reddit's [new-post listing](https://www.reddit.com/dev/api/#GET_%5Br_subreddit%5D_new)
+and [Listing and link response contract](https://github.com/reddit-archive/reddit/wiki/JSON).
+Only posts visible in the listing can be detected. Long outages, very busy
+subreddits, or posts that become visible outside the overlap may leave gaps.
+Each check reads at most 10 listing pages; an unfinished check does not move
+its checkpoint.

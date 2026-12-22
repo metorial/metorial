@@ -50,6 +50,23 @@ export class ElasticsearchClient {
     return ax;
   }
 
+  async getClusterInfo() {
+    let response = await this.axios.get('/');
+    return response.data;
+  }
+
+  async getSnapshotLifecyclePolicy(policyId: string) {
+    if (!/^[A-Za-z0-9][A-Za-z0-9_-]{0,254}$/.test(policyId)) {
+      throw createApiServiceError('Select one snapshot lifecycle policy.');
+    }
+    let response = await this.axios.get(`/_slm/policy/${encodeURIComponent(policyId)}`, {
+      params: { master_timeout: '5s', timeout: '5s' },
+      maxContentLength: 1024 * 1024,
+      timeout: 7500
+    });
+    return response.data;
+  }
+
   // ===== Document Management =====
 
   async indexDocument(

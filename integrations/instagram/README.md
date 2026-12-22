@@ -44,6 +44,12 @@ Search for recent or top public posts tagged with a specific hashtag. This is th
 
 Send a direct message to an Instagram user, or send a private reply to a comment. Supports text messages, image attachments, and media-share attachments. Also supports fetching recent conversations.
 
+## Events
+
+Enable **New Instagram Media** on a connected Instagram professional account. It checks every 15 minutes for newly published photos, videos, reels, and carousels. Existing media, edits, and Stories do not trigger it. Events include the account and media IDs, timestamp, media type, and permalink when available. Facebook Login connections can also receive the caption and publishing surface.
+
+The event ID combines the account and media IDs to deduplicate overlapping checks. See the [event specification](docs/SPEC.md#events) and Meta’s [IG User Media reference](https://developers.facebook.com/documentation/instagram-platform/instagram-graph-api/reference/ig-user/media).
+
 ## License
 
 This integration is licensed under the [FSL-1.1](https://github.com/metorial/metorial-platform/blob/dev/LICENSE).

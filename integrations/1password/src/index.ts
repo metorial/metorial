@@ -18,6 +18,7 @@ import {
   searchItems,
   updateItem
 } from './tools';
+import { auditLifecycle, lifecycleTriggers } from './triggers';
 export let provider = Slate.create({
   spec,
   tools: [
@@ -38,5 +39,6 @@ export let provider = Slate.create({
     getServerHealth,
     getPrometheusMetrics
   ],
-  triggers: []
+  triggerGroups: [auditLifecycle],
+  triggers: lifecycleTriggers
 });

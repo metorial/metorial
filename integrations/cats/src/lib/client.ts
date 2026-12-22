@@ -555,4 +555,29 @@ export class Client {
     let response = await this.axios.get('/site');
     return response.data;
   }
+
+  async createWebhook(event: string, url: string, secret: string) {
+    let response = await this.axios.post('/webhooks', {
+      events: [event],
+      target_url: url,
+      secret
+    });
+    const location = getResponseHeaderValue(response.headers, 'location') ?? '';
+    const id = /^(?:(?:https:\/\/api\.catsone\.com)?\/v3)?\/webhooks\/([1-9]\d*)\/?$/.exec(
+      location
+    )?.[1];
+    return requiredId(id, 'webhook');
+  }
+
+  async getWebhook(id: string) {
+    return (await this.axios.get(`/webhooks/${requiredId(id, 'webhook')}`)).data;
+  }
+
+  async listWebhooks(page: number) {
+    return (await this.axios.get('/webhooks', { params: { page, per_page: 100 } })).data;
+  }
+
+  async deleteWebhook(id: string) {
+    await this.axios.delete(`/webhooks/${requiredId(id, 'webhook')}`);
+  }
 }

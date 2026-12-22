@@ -14,6 +14,7 @@ import {
   listCustomers,
   uploadMedia
 } from './tools';
+import { postPublished, publishing } from './triggers/publishing';
 export let provider = Slate.create({
   spec,
   tools: [
@@ -30,7 +31,8 @@ export let provider = Slate.create({
     getCases.build(),
     getPublishingPost.build()
   ],
-  triggers: [],
+  triggerGroups: [publishing],
+  triggers: [postPublished],
   health: {
     publicCheck: createPublicHealthCheck({
       probes: [

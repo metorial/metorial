@@ -520,6 +520,17 @@ export class DataRobotClient {
       'batch prediction job'
     );
   }
+  async listBatchPredictionJobs(params: {
+    offset: number;
+    limit: number;
+    startDateTime: string;
+  }) {
+    return this.request('get', '/batchJobs/', undefined, {
+      ...params,
+      batchJobType: 'prediction',
+      orderBy: '-created'
+    });
+  }
   async getBatchPredictionJob(jobId: string) {
     return this.entity(
       await this.request('get', `/batchPredictions/${encodeURIComponent(jobId)}/`),

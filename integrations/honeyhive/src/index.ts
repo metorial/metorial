@@ -46,10 +46,12 @@ import {
 } from './tools/manage-runs';
 import { deleteSession, getSession, startSession } from './tools/manage-sessions';
 import { postFeedback } from './tools/post-feedback';
+import { sessionStarted, traceSessions } from './triggers';
 
 export let provider = Slate.create({
   spec,
-  triggers: [],
+  triggerGroups: [traceSessions],
+  triggers: [sessionStarted],
   tools: [
     listProjects,
     createProject,

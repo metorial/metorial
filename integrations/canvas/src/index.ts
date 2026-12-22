@@ -35,6 +35,8 @@ import {
   sendMessageTool,
   whoAmITool
 } from './tools';
+import { liveEvents, liveEventTriggers } from './triggers/live-events';
+
 export let provider = Slate.create({
   spec,
   tools: [
@@ -72,5 +74,6 @@ export let provider = Slate.create({
     listFilesTool,
     getCourseAnalyticsTool
   ],
-  triggers: []
+  triggerGroups: [liveEvents],
+  triggers: liveEventTriggers
 });

@@ -40,8 +40,11 @@ import {
   updateSnippet,
   updateSplitTest
 } from './tools';
+import { deployEvents, deployFailed, deploySucceeded } from './triggers';
 export let provider = Slate.create({
   spec,
+  triggerGroups: [deployEvents],
+  triggers: [deploySucceeded, deployFailed],
   tools: [
     listSites,
     getSite,
@@ -82,7 +85,6 @@ export let provider = Slate.create({
     manageSiteMetadata,
     manageSiteFiles
   ],
-  triggers: [],
   health: {
     publicCheck: createPublicHealthCheck({
       probes: [

@@ -12,10 +12,12 @@ import {
   searchMemories,
   updateMemory
 } from './tools';
+import { memoryOperations, operationFailed } from './triggers';
 
 export let provider = Slate.create({
   spec,
-  triggers: [],
+  triggerGroups: [memoryOperations],
+  triggers: [operationFailed],
   tools: [
     addMemory,
     searchMemories,

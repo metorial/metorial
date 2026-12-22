@@ -10,8 +10,8 @@ let projectSchema = z.object({
   color: z.string().nullable().describe('Project color'),
   icon: z.string().nullable().describe('Project icon'),
   state: z.string().nullable().describe('Project state'),
-  progress: z.number().nullable().describe('Progress percentage (0-100)'),
-  upvotes: z.number().describe('Number of upvotes'),
+  progress: z.number().nullable().describe('Project progress'),
+  upvotes: z.number().optional().describe('No longer returned. Use list_upvotes.'),
   importanceScore: z.number().describe('Importance score'),
   createdAt: z.string().describe('Creation timestamp')
 });
@@ -19,7 +19,7 @@ let projectSchema = z.object({
 export let listProjects = SlateTool.create(spec, {
   name: 'List Portal Projects',
   key: 'list_projects',
-  description: `List projects from the public portal/roadmap. Projects represent roadmap items that customers can view and upvote. Requires a workspace ID (uses config if not provided).`,
+  description: `List all projects visible on the public portal/roadmap. Projects represent roadmap items that customers can view and upvote.`,
   tags: {
     readOnly: true
   }
@@ -29,8 +29,11 @@ export let listProjects = SlateTool.create(spec, {
       workspaceId: z
         .string()
         .optional()
-        .describe('Workspace ID (uses config workspace if not provided)'),
-      language: z.string().optional().describe('Language code for localized content')
+        .describe('Optional. Must match the workspace of the API key.'),
+      language: z
+        .string()
+        .optional()
+        .describe('No longer supported by Productlane; the request fails if set.')
     })
   )
   .output(
@@ -39,17 +42,15 @@ export let listProjects = SlateTool.create(spec, {
     })
   )
   .handleInvocation(async ctx => {
-    let workspaceId = ctx.input.workspaceId || ctx.config.workspaceId;
-    if (!workspaceId) {
+    if (ctx.input.language) {
       throw createApiServiceError(
-        'workspaceId is required. Provide it in the input or set it in the config.'
+        'Productlane no longer offers translated roadmap projects here. Omit language.'
       );
     }
 
     let client = new Client({ token: ctx.auth.token });
-    let result = await client.listProjects(workspaceId, { language: ctx.input.language });
-
-    let projects = (Array.isArray(result) ? result : result.projects || []).map((p: any) => ({
+    await client.workspaceId(ctx.input.workspaceId);
+    let projects = (await client.listProjects()).map((p: any) => ({
       projectId: p.id,
       name: p.name,
       description: p.description ?? null,
@@ -57,9 +58,8 @@ export let listProjects = SlateTool.create(spec, {
       icon: p.icon ?? null,
       state: p.state ?? null,
       progress: p.progress ?? null,
-      upvotes: p.upvotes ?? 0,
-      importanceScore: p.importanceScore ?? 0,
-      createdAt: p.createdAt
+      importanceScore: p.total_score ?? 0,
+      createdAt: p.created_at
     }));
 
     return {

@@ -6,6 +6,10 @@ Connect with the API login and password generated in **Company → Settings → 
 
 For reference, see the [Firmao API documentation](https://firmao.io/API-Documentation_EN.pdf) and the [current Polish API documentation](https://firmao.pl/API%20Firmao.pdf).
 
+## Events
+
+Enable **Customer and Task Changes** with Firmao API credentials that can read customers and tasks in the configured organization. Events are checked every 15 minutes. See [event outputs and limits](docs/SPEC.md#events).
+
 ## License
 
 This integration is licensed under the [FSL-1.1](https://github.com/metorial/metorial-platform/blob/dev/LICENSE).

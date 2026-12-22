@@ -23,6 +23,7 @@ import {
   triggerAutomation,
   updateContact
 } from './tools';
+import { contactCreated, creditReceptionCreated, loyaltyEvents } from './triggers';
 export let provider = Slate.create({
   spec,
   tools: [
@@ -48,5 +49,6 @@ export let provider = Slate.create({
     getLoyaltyProgram,
     triggerAutomation
   ],
-  triggers: []
+  triggerGroups: [loyaltyEvents],
+  triggers: [contactCreated, creditReceptionCreated]
 });

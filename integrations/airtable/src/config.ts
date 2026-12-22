@@ -7,7 +7,7 @@ export let config = SlateConfig.create(
       .string()
       .optional()
       .describe(
-        'Optional default Airtable base ID (e.g. appXXXXXXXXXXXXXX). Tools ask for baseId when needed; this is only used for webhook trigger auto-registration.'
+        'Legacy Airtable base setting. Tools use the base you select for each action, and event subscriptions discover eligible bases automatically.'
       )
   })
 );

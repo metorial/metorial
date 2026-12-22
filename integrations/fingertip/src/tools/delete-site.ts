@@ -1,18 +1,15 @@
 import { SlateTool } from 'slates';
 import { z } from 'zod';
-import { FingertipClient } from '../lib/client';
+import { rejectFingertipOperation } from '../lib/retirement';
 import { spec } from '../spec';
 
 export let deleteSite = SlateTool.create(spec, {
   name: 'Delete Site',
   key: 'delete_site',
-  description: `Permanently delete a Fingertip site and all its associated data including pages, blocks, contacts, and bookings.`,
-  tags: {
-    destructive: true
-  },
-  constraints: [
-    'This action is irreversible. The site and all associated data will be permanently removed.'
-  ]
+  description:
+    'DEPRECATED — Fingertip closed on May 1, 2026. This operation is unavailable; the tool is retained only for compatibility.',
+  instructions: ['Fingertip has closed. Do not use this tool for new workflows.'],
+  tags: { destructive: true, deprecated: true }
 })
   .input(
     z.object({
@@ -24,13 +21,5 @@ export let deleteSite = SlateTool.create(spec, {
       success: z.boolean()
     })
   )
-  .handleInvocation(async ctx => {
-    let client = new FingertipClient(ctx.auth.token);
-    let result = await client.deleteSite(ctx.input.siteId);
-
-    return {
-      output: { success: result.success },
-      message: `Site deleted successfully.`
-    };
-  })
+  .handleInvocation(async () => rejectFingertipOperation())
   .build();

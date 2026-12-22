@@ -1,6 +1,6 @@
 # Lexoffice integration specification
 
-The package retains its 15 original public action keys and adds get_resource, download_document and list_reference_data. Legacy triggers have been removed; no replacement triggers or subscriptions are registered.
+The package retains its 15 original public action keys and adds get_resource, download_document and list_reference_data.
 
 ## API and authentication
 
@@ -34,6 +34,14 @@ Voucher PUT sends the current version and exact existing files array because omi
 Contact name and voucher-number filters receive the documented HTML encoding before normal query encoding. Article filters retain ordinary text. Contact and sales country validation accepts provider-specific tax-region codes. Date-only inputs become UTC midnight and timestamps retain their timezone with exactly three millisecond digits; impossible clock values fail before writes.
 
 Financial values retain their documented precision: totals and bookkeeping amounts up to two decimal places, sales quantities and unit prices up to four. Unsafe numeric values fail; no value is rounded. get_payment exposes an exact decimal companion and actual provider status, including balanced amounts for voided vouchers.
+
+## Invoice observation
+
+The `invoices` polling group exposes `invoice_observed`. It uses the existing connection with read access to [Profile](https://developers.lexware.io/docs/#profile-endpoint) and [Voucherlist](https://developers.lexware.io/docs/#voucherlist-endpoint). Polling needs no endpoint setup; automatic registration isn't offered because Lexware sends a [synchronous HEAD probe](https://developers.lexware.io/docs/#event-subscriptions-endpoint-create-an-event-subscription) before the hosted callback is ready.
+
+The first successful poll records the organization and activation time without delivering history. Later polls run about every 15 minutes. They request `voucherType=invoice` and `voucherStatus=any`, including drafts, with `createdDateFrom`/`createdDateTo` in CET/CEST. The event reports the organization ID, invoice ID, creation timestamp, observed status and optional voucher number. Its identity is the organization and invoice UUID; edits and status changes do not retrigger it. Bookkeeping sales vouchers, down payments, deletions and contact changes are not covered. An invoice must be visible when the list is read.
+
+Enable this trigger only where durable polling state is supported. Polls allow five minutes for indexing, re-read one hour of overlap, and catch up by at most one hour per run. This rechecks each newly covered interval on the next scan because equal-count insertions and deletions can shift offset pages. Inconsistent, failed, or oversized results leave the same checkpoint without partial events. More than 3,000 rows or 12 pages across the queried full calendar dates blocks that window. Invoices not visible until after the overlap has passed, or missed by repeated page shifts, can be missed.
 
 ## Private verification
 

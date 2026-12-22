@@ -2,6 +2,8 @@
 
 Create, copy, update, and delete collaborative whiteboard boards. Add and manage sticky notes, cards, text, shapes, images from URLs, embeds, and frames. Connect items, manage tags, discover frame contents, share boards, and manage board members. Retrieve the connected user and authorized team.
 
+Enable Board Created or Board Updated to watch boards visible in your authorized Miro team. These events use `boards:read` and poll about every 15 minutes. They report the latest visible board metadata, not a history of canvas edits. See the [event setup and limits](docs/SPEC.md#board-events).
+
 ## Tools
 
 ### Copy Board

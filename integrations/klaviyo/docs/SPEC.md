@@ -1,10 +1,26 @@
-Now let me search for more details on the OAuth scopes and the full API feature set:Now let me get the full list of available scopes and webhook topics:Now I have all the information I need to write the specification.
-
-# Slates Specification for Klaviyo
+# Klaviyo Specification
 
 ## Overview
 
 Klaviyo is a marketing automation platform primarily used by eCommerce brands to manage email, SMS, and push notification marketing campaigns. It provides tools for customer profile management, audience segmentation, automated messaging flows, product catalog management, and performance reporting. The platform integrates with eCommerce stores to leverage customer and behavioral data for personalized marketing.
+
+## Inbound SMS Events
+
+Enable **Inbound SMS Received** for an eligible Advanced KDP account or
+Klaviyo app partner. The connection must have `accounts:read`, `events:read`,
+`webhooks:read`, and `webhooks:write`; refresh or reconnect older OAuth
+connections. The webhook subscribes to `event:klaviyo.sent_sms`, which despite
+its name represents texts sent **to** a Klaviyo sending number.
+
+```json
+{"accountId":"abc123","eventId":"4L3cwQae2TX","occurredAt":"2023-11-20T18:12:21.000Z","profileId":"01HFAD5MDRT48NN8VN7H1NB0BH","metricId":"Utt3N2","properties":{"Message Body":"Hello!"}}
+```
+
+The Klaviyo account and external event ID identify the event across retries.
+Activation can take three minutes; existing messages are not backfilled.
+Klaviyo limits accounts to ten webhooks and may disable delivery after 48
+hours of errors. To resume, re-enable the webhook in Klaviyo after addressing
+the delivery failure. See the [official payload and retry contract](https://developers.klaviyo.com/en/docs/working_with_system_webhooks).
 
 ## Authentication
 

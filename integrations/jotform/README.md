@@ -2,6 +2,16 @@
 
 Create, manage, and collect data through online forms. Build forms programmatically by defining questions, properties, and email notifications. Retrieve, create, update, and delete form submissions with filtering by date, status, or custom fields. Manage form fields/questions, configure form properties, and set up webhooks for submission notifications. List form folders, generate reports (Excel, CSV, charts), and list uploaded file metadata and download URLs from forms. Access user account details and usage statistics.
 
+## Events
+
+Enable **Form Submission Created** and select a form in the connected Jotform
+account. A read-access API key is sufficient. The trigger checks every 15
+minutes after setting a baseline; it does not import historical submissions.
+The API region, account, form ID, and submission ID deduplicate retries.
+Example output fields: `{"formId":"251234567890123","submissionId":"6246813579000012345"}`.
+Edits do not create new events. See [full output and limits](docs/SPEC.md#form-submission-created) and
+[Jotform's submission reference](https://www.jotform.com/developers/api/form-submissions/).
+
 ## Tools
 
 ### Clone Form

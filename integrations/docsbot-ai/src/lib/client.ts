@@ -327,6 +327,30 @@ export class DocsBotAdminClient {
     return response.data;
   }
 
+  private botWebhooksPath(teamId: string, botId: string) {
+    return `/teams/${encodeURIComponent(teamId)}/bots/${encodeURIComponent(botId)}/webhooks`;
+  }
+
+  async listBotWebhooks(teamId: string, botId: string): Promise<unknown> {
+    return (await this.axios.get(this.botWebhooksPath(teamId, botId))).data;
+  }
+
+  async createBotWebhook(
+    teamId: string,
+    botId: string,
+    config: { targetUrl: string; events: string[]; label: string }
+  ): Promise<unknown> {
+    return (await this.axios.post(this.botWebhooksPath(teamId, botId), config)).data;
+  }
+
+  async deleteBotWebhook(teamId: string, botId: string, webhookId: string): Promise<unknown> {
+    return (
+      await this.axios.delete(
+        `${this.botWebhooksPath(teamId, botId)}/${encodeURIComponent(webhookId)}`
+      )
+    ).data;
+  }
+
   async createBot(teamId: string, params: CreateBotParams): Promise<Bot> {
     let response = await this.axios.post(`/teams/${encodeURIComponent(teamId)}/bots`, params);
     return response.data;

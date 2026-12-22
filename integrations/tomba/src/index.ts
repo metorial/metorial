@@ -23,6 +23,7 @@ import {
   updateLead,
   updateLeadList
 } from './tools';
+import { leadCreated, leadEvents } from './triggers/leads';
 export let provider = Slate.create({
   spec,
   tools: [
@@ -48,5 +49,6 @@ export let provider = Slate.create({
     getAccount,
     getUsage
   ],
-  triggers: []
+  triggerGroups: [leadEvents],
+  triggers: [leadCreated]
 });

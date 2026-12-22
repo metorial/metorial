@@ -1,6 +1,4 @@
-Now let me get the specific Excel API permission scopes:Now I have enough information to write the specification.
-
-# Slates Specification for Excel Online
+# Excel Online Specification
 
 ## Overview
 

@@ -3,6 +3,8 @@ import { describe, expect, it } from 'vitest';
 import { provider } from './index';
 import legacy from './legacy-contracts.json';
 
+const registeredTools = provider.actions.filter(action => action.type === 'tool');
+
 describeMcpCompatibleToolSchemas('Paystack tool input schemas', provider.actions);
 type Schema =
   | boolean
@@ -102,7 +104,6 @@ describe('Paystack legacy contracts and explicit output exceptions', () => {
       'list_transfer_recipients',
       'verify_transfer'
     ]);
-    expect(provider.actions.filter(action => action.type !== 'tool')).toHaveLength(0);
     for (const tool of tools) expect(`paystack-${tool.key}`.length).toBeLessThan(60);
   });
   it('every legacy numeric resource ID has an exact string companion', () => {
@@ -117,7 +118,7 @@ describe('Paystack legacy contracts and explicit output exceptions', () => {
       }
       if (schema.items && !Array.isArray(schema.items)) inspect(schema.items);
     };
-    for (const tool of provider.actions)
+    for (const tool of registeredTools)
       if (tool.type === 'tool')
         inspect(tool.outputSchema.toJSONSchema({ unrepresentable: 'any' }));
   });

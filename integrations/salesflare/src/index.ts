@@ -38,6 +38,7 @@ import {
   updateTag,
   updateTask
 } from './tools';
+import { contactCreated, contactEvents, contactUpdated } from './triggers/contact-events';
 export let provider = Slate.create({
   spec,
   tools: [
@@ -78,7 +79,8 @@ export let provider = Slate.create({
     listNotes,
     listCustomFields
   ],
-  triggers: [],
+  triggerGroups: [contactEvents],
+  triggers: [contactCreated, contactUpdated],
   health: {
     publicCheck: createPublicHealthCheck({
       probes: [

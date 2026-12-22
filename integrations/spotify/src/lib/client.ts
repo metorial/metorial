@@ -731,21 +731,23 @@ export class SpotifyClient {
         throw createApiServiceError(
           'Recently played cursors must be nonnegative safe integer millisecond timestamps.'
         );
+    const historyPage = cursorSchema(historySchema);
     const result = await this.request(
       'get',
       '/me/player/recently-played',
-      cursorSchema(historySchema),
+      historyPage.extend({ cursors: historyPage.shape.cursors.nullable() }),
       pickDefined(params)
     );
     validatePageLinks(result, '/me/player/recently-played');
     if (
       (params.limit !== undefined && result.limit !== params.limit) ||
-      result.items.length > result.limit
+      result.items.length > result.limit ||
+      (result.cursors === null && (result.items.length > 0 || result.next !== null))
     )
       throw createApiServiceError(
         'Spotify returned inconsistent recent-history paging metadata.'
       );
-    return result;
+    return { ...result, cursors: result.cursors ?? { after: null, before: null } };
   }
   followArtistsOrUsers(type: 'artist' | 'user', values: string[]) {
     return this.library('put', type, values);

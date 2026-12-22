@@ -139,10 +139,19 @@ export class Client {
   async getMyPages(
     fields: string = 'id,name,category,access_token,fan_count,followers_count,link,picture.type(large)'
   ): Promise<FacebookPage[]> {
+    let response = await this.getMyPagesPage({ fields });
+    return response.data || [];
+  }
+
+  async getMyPagesPage(options: {
+    fields: string;
+    limit?: number;
+    after?: string;
+  }): Promise<PaginatedResponse<FacebookPage>> {
     let response = await this.axios.get('/me/accounts', {
-      params: { ...this.defaultParams, fields }
+      params: { ...this.defaultParams, ...options }
     });
-    return response.data.data || [];
+    return response.data;
   }
 
   async getPage(
@@ -167,6 +176,16 @@ export class Client {
   }
 
   // ── Posts / Content Publishing ────────────────────────
+
+  async getPublishedPagePosts(
+    pageId: string,
+    options: { since: number; until: number; after?: string; limit: number; fields: string }
+  ): Promise<PaginatedResponse<FacebookPost>> {
+    let response = await this.axios.get(`/${safeSegment(pageId)}/published_posts`, {
+      params: { ...this.defaultParams, ...options }
+    });
+    return response.data;
+  }
 
   async getPagePosts(
     pageId: string,

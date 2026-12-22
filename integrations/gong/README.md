@@ -2,6 +2,12 @@
 
 Access and analyze sales call recordings, transcripts, and conversation intelligence data. Retrieve call details including participants, topics, trackers, scorecards, and full transcripts with speaker labels. Upload and manage call recordings from external systems. Retrieve user activity statistics such as talk ratios and interaction metrics. Manage CRM data by uploading accounts, contacts, deals, and leads. List and manage Engage outreach automation flows, assign or unassign prospects, and override flow content for campaigns. Browse and manage the call library and folders. Push digital interaction events like content shares and views. Create, validate, and delete meetings. Handle data privacy operations including GDPR-compliant erasure of user data. Retrieve audit logs, tracker configurations, workspace details, and permission profiles.
 
+## Events
+
+Enable `call_recording_available` to watch for calls that appear in your connected account's [recorded-call list](https://help.gong.io/apidocs/list-all-calls). No automation rule is required. The account is checked every 15 minutes. Transcripts and call analysis may still be processing.
+
+The output includes the call ID and available metadata, such as `{"callId":"5599332235511222779","title":"Account review","duration":2159}`. Gong supplies the workspace ID when available. Repeat observations use the same call ID. The [event specification](docs/SPEC.md#events) explains how far back the integration checks for late recordings.
+
 ## Tools
 
 ### Browse Library

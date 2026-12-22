@@ -20,6 +20,11 @@ import {
   manageUsers,
   manageWorkbook
 } from './tools';
+import {
+  extractRefreshEvents,
+  extractRefreshFailed,
+  extractRefreshSucceeded
+} from './triggers';
 export let provider = Slate.create({
   spec,
   tools: [
@@ -42,5 +47,6 @@ export let provider = Slate.create({
     manageAlerts,
     getSiteInfo
   ],
-  triggers: []
+  triggerGroups: [extractRefreshEvents],
+  triggers: [extractRefreshSucceeded, extractRefreshFailed]
 });

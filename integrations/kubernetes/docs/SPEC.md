@@ -1,4 +1,4 @@
-# Slates Specification for Kubernetes
+# Kubernetes Integration Specification
 
 ## Overview
 
@@ -97,6 +97,14 @@ Scale workloads dynamically based on metrics:
 The Kubernetes API is also extensible. You can add your own APIs and register them with Kubernetes. CRDs allow users to define and manage custom resource types, enabling operators and controllers to extend Kubernetes functionality for domain-specific use cases.
 
 ## Events
+
+### Kubernetes Namespace Warning
+
+Enable the event for a selected namespace. The connection must reach the cluster over verified HTTPS and have RBAC permission to `list` `events` in `events.k8s.io` for the namespace. No additional cluster-wide grants are needed.
+
+Example: `{"eventUid":"f3ba4751-2be2-4c79-b124-687359c56c76","eventName":"worker.abc123","namespace":"default","observedAt":"2026-01-01T12:15:00Z","reason":"FailedScheduling","regarding":{"kind":"Pod","name":"worker"}}`
+
+The first check records existing UIDs without emitting. Later checks compare complete, paginated [`events.k8s.io/v1` Warning lists](https://kubernetes.io/docs/reference/kubernetes-api/events/event-v1/) every 15 minutes. An Event object's UID identifies it within the selected cluster and namespace; updates to an Event series do not emit again. Events that expire before a check are missed (the [API server default is one hour](https://kubernetes.io/docs/reference/command-line-tools-reference/kube-apiserver/)). If the snapshot exceeds 10 pages of 100 or fails partway through, the next check starts a fresh snapshot without discarding the previous baseline.
 
 Kubernetes provides a built-in **Watch** mechanism on its API for real-time change streaming.
 

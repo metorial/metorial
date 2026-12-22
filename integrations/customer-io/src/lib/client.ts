@@ -169,6 +169,12 @@ export class AppClient {
     }
   }
 
+  async listReportingWebhooks(): Promise<unknown> {
+    return this.request('list reporting webhooks', () =>
+      this.axios.get('/reporting_webhooks')
+    );
+  }
+
   // ---- People / Customers ----
 
   async getCustomerByEmail(email: string) {

@@ -19,6 +19,7 @@ import {
   updateCachedContent,
   uploadFile
 } from './tools';
+import { geminiJobTriggers, geminiProjectEvents } from './triggers/project-events';
 
 export let provider = Slate.create({
   spec,
@@ -41,7 +42,8 @@ export let provider = Slate.create({
     updateCachedContent,
     deleteCachedContent
   ],
-  triggers: [],
+  triggerGroups: [geminiProjectEvents],
+  triggers: geminiJobTriggers,
   health: {
     publicCheck: createPublicHealthCheck({
       probes: [

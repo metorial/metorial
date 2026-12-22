@@ -108,7 +108,16 @@ export class Client {
 
   // ====== People ======
 
-  async listPeople(params?: PaginationParams & { includes?: string }) {
+  async listPeople(
+    params?: PaginationParams & {
+      includes?: string;
+      order?: 'new-asc' | 'update-asc';
+      'filter[created_at][between]'?: string;
+      'filter[updated_at][between]'?: string;
+      'filter[id][between]'?: string;
+      'filter[id][larger_than]'?: number;
+    }
+  ) {
     let response = await this.axios.get('/people.json', { params });
     return response.data;
   }

@@ -14,6 +14,7 @@ import {
   sendFcmMessage,
   updateRemoteConfig
 } from './tools';
+import { triggerGroups, triggers } from './triggers';
 export let provider = Slate.create({
   spec,
   tools: [
@@ -30,7 +31,8 @@ export let provider = Slate.create({
     manageStorage,
     getFirebaseApps
   ],
-  triggers: [],
+  triggerGroups,
+  triggers,
   health: {
     publicCheck: createPublicHealthCheck({
       probes: [

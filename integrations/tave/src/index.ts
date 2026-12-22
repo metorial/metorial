@@ -12,6 +12,7 @@ import {
   getStudio,
   searchContacts
 } from './tools';
+import { contactCreated, jobCreated, paymentCreated, recordEvents } from './triggers/records';
 export let provider = Slate.create({
   spec,
   tools: [
@@ -26,5 +27,6 @@ export let provider = Slate.create({
     getJobTypes,
     getJobs
   ],
-  triggers: []
+  triggerGroups: [recordEvents],
+  triggers: [jobCreated, contactCreated, paymentCreated]
 });

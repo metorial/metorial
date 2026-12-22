@@ -19,15 +19,36 @@ export class Client {
     }
     this.axios = createAuthenticatedAxios({
       baseURL: BASE_URL,
+      allowAbsoluteUrls: false,
       timeout: 30000,
       authHeader: { value: token },
-      headers: { Accept: 'application/json' },
+      headers: { Accept: 'application/json', 'Content-Type': 'application/json' },
       errorAdapter: error =>
         buildApiServiceError(error, {
           providerLabel: 'Hub Planner',
           reason: 'hub_planner_api_error'
         })
     });
+  }
+
+  async listWebhookSubscriptions(): Promise<unknown> {
+    const response = await this.axios.get('/subscription');
+    return response.data;
+  }
+
+  async createWebhookSubscription(input: {
+    event: string;
+    target_url: string;
+    authorization_token: string;
+  }): Promise<unknown> {
+    const response = await this.axios.post('/subscription', input);
+    return response.data;
+  }
+
+  async deleteWebhookSubscription(id: string): Promise<void> {
+    if (!/^[a-f0-9]{24}$/i.test(id))
+      throw createApiServiceError('Invalid Hub Planner webhook subscription ID.');
+    await this.axios.delete(`/subscription/${id}`);
   }
 
   // --- Projects ---

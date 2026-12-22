@@ -13,3 +13,11 @@ Messages and cases return opaque `pageCursor` continuation from native `next_cur
 `upload_media` submits a public HTTP/HTTPS URL using multipart encoding and returns the provider media ID and expiration time. The simple upload is limited to 50 MiB and can time out while the provider downloads the source. Media ordinarily expires after 24 hours unless used by a post; no expiry/deletion observation is promised. No draft/media deletion endpoint is documented. Mutations can leave retained or ambiguous resources requiring calendar/media reconciliation before retrying.
 
 Listening excludes X data and Reddit message-level data. WEB is accepted as an alias for WWW; sentiment names are mapped to the provider's lowercase filter values. Default Listening message fields are guid/created_time; explicit field lists must not be empty. Social network, DM-media and review-network restrictions still apply.
+
+## Publishing events
+
+Enable `publishing` using the existing OAuth connection or personal API token. Select a customer and then one of its groups. To look up the IDs, use `list_customers` and `get_metadata` with the selected `customerId` and `resourceType: "groups"`.
+
+`post_published` reports messages in that group returned by the [Messages API](https://api.sproutsocial.com/docs/#messages-endpoint) with a Sprout Publishing Calendar post ID. Example: `{"customerId":"12345","groupId":"78910","messageId":"ig:1234","publishingPostId":"4567890","createdAt":"2026-12-21T12:09:17Z","network":"INSTAGRAM"}`. The customer ID and message GUID identify the event.
+
+The poll runs every 15 minutes after a one-hour settling delay. It starts at activation and catches up after outages while records remain visible. Polling progress is specific to the selected customer and group. Drafts, failures, messages unlinked to the calendar, and posts indexed after their time window was checked are not reported.

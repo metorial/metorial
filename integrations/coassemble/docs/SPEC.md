@@ -28,4 +28,17 @@ Course, user, and client lookup tools preserve the provider response fields. Lis
 - [Course Builder](https://developers.coassemble.com/embeddables/course-builder)
 - [Course Player](https://developers.coassemble.com/embeddables/course-player)
 
-Provider webhooks and browser events are outside this integration's current tool scope.
+- [Webhook delivery and event reference](https://developers.coassemble.com/webhooks)
+- [Webhook management API](https://developers.coassemble.com/api/webhooks)
+
+## Events
+
+Enable the `events` callback using **Workspace API Key** (`COASSEMBLE:<workspaceId>:<secret>`). Registration and removal are automatic. A client-locked key receives only its client's events; a workspace-wide key also receives unscoped events. Older bearer and user API keys are not used to manage webhooks.
+
+If creation times out or returns an unusable response, cleanup removes an endpoint only when the API confirms it is new and matches the exact callback URL. If cleanup cannot be confirmed, registration reports an error and does not remove existing or ambiguous endpoints.
+
+The callback subscribes to supported events available from the API: `course.created`, `course.generated`, `course.commenced`, `course.completed`, `quiz.completed`, `quiz.failed`, `migration.progress`, and `migration.completed`. Migration events require a multi-course Classic migration batch. Browser embed messages are separate.
+
+Example `course.completed` output: `{"eventId":"17fd9df8-c77a-4b7d-a281-267b74f8cbf3","deliveryId":"26fd9df8-c77a-4b7d-a281-267b74f8cbf3","workspaceId":1234,"testMode":false,"occurredAt":"2026-02-22T10:15:30.000Z","courseId":4321,"trackingId":8888,"data":{"course":{"id":4321},"tracking":{"id":8888}}}`. Output preserves the provider's nested `data`. Test events from actual activity have `testMode: true` and should not drive production actions. Manual diagnostics and unclassified legacy messages do not fire a trigger.
+
+Coassemble expects a response within ten seconds and retries failures for about 8.5 hours. Event IDs use the signed body ID for deduplication; the provider's delivery ID is also available for troubleshooting. The receiver accepts signed timestamps up to nine hours old to accommodate retries; manual replays signed with older timestamps are not accepted.

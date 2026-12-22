@@ -1,6 +1,7 @@
 import { SlateTool } from 'slates';
 import { z } from 'zod';
 import { Client } from '../lib/client';
+import { stateOf } from '../lib/threads';
 import { spec } from '../spec';
 
 let tagSchema = z.object({
@@ -30,9 +31,10 @@ export let getThread = SlateTool.create(spec, {
     z.object({
       threadId: z.string().describe('Unique ID of the thread'),
       title: z.string().nullable().describe('Thread title'),
-      text: z.string().describe('Thread body text'),
+      text: z.string().describe('Thread body (HTML)'),
       painLevel: z.string().describe('Pain level'),
-      state: z.string().describe('Thread state'),
+      state: z.string().describe('NEW, UNSNOOZED (open), SNOOZED, or PROCESSED (done)'),
+      status: z.string().describe('Thread status: open, snoozed, or done'),
       origin: z.string().describe('Source of the thread'),
       contactId: z.string().nullable().describe('Associated contact ID'),
       contactEmail: z.string().nullable().describe('Contact email'),
@@ -46,6 +48,7 @@ export let getThread = SlateTool.create(spec, {
         .array(z.any())
         .optional()
         .describe('Full conversation history (when requested)'),
+      comments: z.array(z.any()).optional().describe('Internal comments (when requested)'),
       createdAt: z.string().describe('Creation timestamp'),
       updatedAt: z.string().describe('Last updated timestamp')
     })
@@ -54,33 +57,36 @@ export let getThread = SlateTool.create(spec, {
     let client = new Client({ token: ctx.auth.token });
     let t = await client.getThread(ctx.input.threadId, ctx.input.includeConversation);
 
-    let tags = (t.tags || []).map((tag: any) => ({
+    let tags = (t.tags ?? []).map((tag: any) => ({
       tagId: tag.id,
       name: tag.name,
       color: tag.color ?? null
     }));
+    let state = stateOf(t);
 
     return {
       output: {
         threadId: t.id,
         title: t.title ?? null,
         text: t.text,
-        painLevel: t.painLevel,
-        state: t.state,
+        painLevel: t.pain_level,
+        state,
+        status: t.status,
         origin: t.origin,
-        contactId: t.contactId ?? null,
+        contactId: t.contact?.id ?? null,
         contactEmail: t.contact?.email ?? null,
         contactName: t.contact?.name ?? null,
-        companyId: t.companyId ?? null,
+        companyId: t.company?.id ?? null,
         companyName: t.company?.name ?? null,
-        assigneeId: t.assigneeId ?? null,
+        assigneeId: t.assignee?.id ?? null,
         assigneeName: t.assignee?.name ?? null,
         tags,
-        conversation: t.conversation,
-        createdAt: t.createdAt,
-        updatedAt: t.updatedAt
+        conversation: t.messages,
+        comments: t.comments,
+        createdAt: t.created_at,
+        updatedAt: t.updated_at
       },
-      message: `Retrieved thread **${t.title || t.id}** (state: ${t.state}, pain: ${t.painLevel}).`
+      message: `Retrieved thread **${t.title || t.id}** (state: ${state}, pain: ${t.pain_level}).`
     };
   })
   .build();

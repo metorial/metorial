@@ -15,6 +15,8 @@ import {
   listTaskTemplates,
   listTeamMembers
 } from './tools';
+import { invoiceCreated, invoiceEvents } from './triggers';
+
 export let provider = Slate.create({
   spec,
   tools: [
@@ -32,5 +34,6 @@ export let provider = Slate.create({
     listTaskStatuses,
     listTeamMembers
   ],
-  triggers: []
+  triggerGroups: [invoiceEvents],
+  triggers: [invoiceCreated]
 });

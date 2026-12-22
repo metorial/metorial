@@ -18,6 +18,8 @@ import {
   updateTemplate,
   withdrawContract
 } from './tools';
+import { contracts, contractTriggers } from './triggers';
+
 export let provider = Slate.create({
   spec,
   tools: [
@@ -38,5 +40,6 @@ export let provider = Slate.create({
     updateDocumentContent,
     getFileUrl
   ],
-  triggers: []
+  triggerGroups: [contracts],
+  triggers: contractTriggers
 });

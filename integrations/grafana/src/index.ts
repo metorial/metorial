@@ -56,6 +56,7 @@ import {
   updatePlaylist,
   updateTeam
 } from './tools';
+import { alertEvents, alertFiring, alertResolved } from './triggers/alert-events';
 export let provider = Slate.create({
   spec,
   tools: [
@@ -114,5 +115,6 @@ export let provider = Slate.create({
     updateOrgUserRole,
     removeOrgUser
   ],
-  triggers: []
+  triggerGroups: [alertEvents],
+  triggers: [alertFiring, alertResolved]
 });

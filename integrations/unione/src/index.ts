@@ -31,6 +31,7 @@ import {
   validateDomain,
   validateEmail
 } from './tools';
+import { emailEvents, emailStatusChanged } from './triggers/email-events';
 export let provider = Slate.create({
   spec,
   tools: [
@@ -64,5 +65,6 @@ export let provider = Slate.create({
     listProjects,
     deleteProject
   ],
-  triggers: []
+  triggerGroups: [emailEvents],
+  triggers: [emailStatusChanged]
 });

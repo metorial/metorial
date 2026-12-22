@@ -27,3 +27,9 @@ Read tools retain the provider response in `raw`, with credential values removed
 ## Boundaries
 
 No SMS, WhatsApp, general webhook subscription, or automation-building tools are claimed by this email surface. The per-import callback is a completion notification, not a general event system. Account creation, Client Manager administration, integrations access credentials, legacy SOAP APIs, and specialist reports remain outside this package.
+
+## Events
+
+### Available trigger
+
+**Contact Unsubscribed** polls every 15 minutes for contacts unsubscribed or removed from the account after the trigger was enabled.

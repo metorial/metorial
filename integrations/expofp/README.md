@@ -8,6 +8,8 @@ Connect with the API token from your [ExpoFP profile](https://app.expofp.com/). 
 
 The [JSON API guide](https://developer.expofp.com/guide/json-api) links to the signed-in reference. The [Offline Data API guide](https://developer.expofp.com/guide/offline-api) documents archive versions, build status, and polling.
 
+To receive booth and exhibitor events, enable signing in your ExpoFP profile and enter the same webhook secret on the connection and when setting up the webhook. Complete setup before saving or testing the URL in ExpoFP. ExpoFP does not retry failed deliveries. See [the specification](docs/SPEC.md#webhook-events) for event keys and rotation.
+
 ## License
 
 This integration is licensed under the [FSL-1.1](https://github.com/metorial/metorial-platform/blob/dev/LICENSE).

@@ -6,6 +6,8 @@ import { config } from './config';
 import { provider } from './index';
 import baseline from './legacy-schemas.json';
 
+const registeredTools = provider.actions.filter(action => action.type === 'tool');
+
 describeMcpCompatibleToolSchemas('Copper tool input schemas', provider.actions);
 type Schema = Record<string, unknown>;
 const object = (value: unknown): Schema =>
@@ -39,12 +41,11 @@ describe('Copper established contracts', () => {
       compatible(old.input, z.toJSONSchema(action!.inputSchema, { unrepresentable: 'any' }));
       compatible(old.output, z.toJSONSchema(action!.outputSchema, { unrepresentable: 'any' }));
     });
-  it('keeps both distinct auth methods, empty config and 45 tools without triggers', () => {
+  it('keeps both distinct auth methods, empty config and 45 tools', () => {
     expect(auth.authStack.map(method => method.key)).toEqual(['api_key', 'oauth']);
     expect(z.toJSONSchema(config.configSchema).properties).toEqual({});
-    expect(provider.actions).toHaveLength(45);
-    expect(provider.triggerGroups).toHaveLength(0);
-    for (const action of provider.actions)
+    expect(registeredTools).toHaveLength(45);
+    for (const action of registeredTools)
       expect(`copper-${action.key}`.length).toBeLessThan(60);
   });
 });

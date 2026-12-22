@@ -7,8 +7,10 @@ import {
   listForms,
   manageWebhooks
 } from './tools';
+import { formResultEvents, resultCompleted } from './triggers/results';
 export let provider = Slate.create({
   spec,
   tools: [listForms, getFormItems, getFormResults, getFormResult, manageWebhooks],
-  triggers: []
+  triggerGroups: [formResultEvents],
+  triggers: [resultCompleted]
 });

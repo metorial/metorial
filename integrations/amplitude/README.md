@@ -11,6 +11,12 @@ OAuth tools call `developer-api.amplitude.com` (US) or `developer-api.eu.amplitu
 
 Project-key tools already know their project and do not require OAuth context discovery. OAuth tokens do not authorize the legacy project-key or Experiment Management APIs.
 
+## Cohort membership events
+
+On a paid Amplitude plan, connect a project API key and secret. Link one webhook registration to that connection for both membership triggers. Save the region, project ID, one cohort ID, and a unique webhook secret. Wait for the registration to be active before saving or testing an [Amplitude Cohorts webhook](https://amplitude.com/docs/data/destination-catalog/cohort-webhooks). Use the provided URL, default payload, and `X-Amplitude-Webhook-Secret` header with that secret. Under the selected cohort's **Sync** menu, select this destination and a cadence.
+
+**Cohort Users Included** and **Cohort Users Excluded** report a batch as sent by Amplitude, not each underlying transition. Example: `{"region":"US","projectId":"123456","cohortId":"7khm89cz","cohortName":"Trial","inCohort":true,"computedAtEpochSeconds":1692206763,"messageId":"m42","userIds":["user-21"]}`. Confirm the first batch receives HTTP 200 within Amplitude's 1–2 second limit, including network latency. Late acknowledgements can cause retries with the same message ID. Amplitude controls the sync cadence; there is no historical backfill. Disable the cohort sync in Amplitude to stop delivery.
+
 ## Added REST tools
 
 | Tool | Supported behavior |

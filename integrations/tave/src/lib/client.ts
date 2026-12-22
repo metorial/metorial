@@ -220,6 +220,15 @@ export class TavePublicClient {
     }
   }
 
+  listNewest(path: '/job' | '/address-book' | '/payment', page: number) {
+    return this.list(path, {
+      page,
+      pageSize: 100,
+      sortBy: 'created desc',
+      includeClosed: path === '/job' ? true : undefined
+    });
+  }
+
   async resolveNamedId(path: NamedResource, value: string, label: string) {
     let records = await this.listAll(path, { includeHidden: true });
     let exactId = records.find(record => record.id === value);

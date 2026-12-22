@@ -32,7 +32,20 @@ The synchronous API and long video generation may require a long-running call. U
 
 ## Caller-managed webhooks
 
-No event triggers are exposed. You may set `webhookUrl` on a queue submission to deliver the result to your own server. Your server must implement the [official ED25519 signature and timestamp verification](https://fal.ai/docs/documentation/model-apis/inference/webhooks). Callback delivery and receiver configuration are the caller's responsibility.
+You may set `webhookUrl` on a queue submission to deliver the result to your own server. Your server must implement the [official ED25519 signature and timestamp verification](https://fal.ai/docs/documentation/model-apis/inference/webhooks). fal supports assigning that URL per request, not creating it as an account-wide push subscription through this API.
+
+## Triggers
+
+The `request_history` group checks one selected `endpointId` approximately every 15 minutes. Use `source: "model"` (default) for Model APIs with `models:requests:read`, or `source: "serverless"` for an app or route your account owns with `serverless:requests:read`. The [API key preset](https://fal.ai/docs/documentation/model-apis/authentication/key-based#permissions) includes these history permissions; a custom key must carry the relevant permission. Use `search_models` to look up model IDs; an owned Serverless app ID includes all of its routes.
+
+| Trigger | Event | Selection |
+| --- | --- | --- |
+| `request_succeeded` | `request.succeeded` | Finished request with HTTP 2xx |
+| `request_failed` | `request.failed` | Finished request with any other recorded HTTP status |
+
+Example: `{"requestId":"a1b2c3d4-e5f6-7890-abcd-ef1234567890","endpointId":"fal-ai/flux/dev","source":"model","endedAt":"2025-01-01T00:00:08Z","statusCode":200,"durationSeconds":7.8}`. Callback IDs and deduplication use the source and request ID. Request bodies and generated results are not included. Results without both a completion timestamp and a status code are not events.
+
+[Model request history](https://fal.ai/docs/platform-apis/v1/models/requests/by-endpoint) and [Serverless request history](https://fal.ai/docs/platform-apis/v1/serverless/requests/by-endpoint) are warehouse-backed. The poller leaves a five-minute delay and rechecks the previous 30 minutes. A scan covers up to one hour of new history; busy windows can span multiple polls, reporting successfully read pages as they go and rechecking the newly covered time on the next scan. Failed polls do not advance progress. Older late arrivals or records the provider no longer retains can be missed. Very high volumes can cause duplicate reports after the 24-hour deduplication period. A runtime with durable checkpoints is required. There is no pre-activation backfill.
 
 ## Official API contracts
 

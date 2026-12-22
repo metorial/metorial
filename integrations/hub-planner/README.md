@@ -4,6 +4,8 @@ Manage resource scheduling, project planning, bookings, and timesheets. Create, 
 
 Use a generated API key from Settings > API. Mutations require a read/write key. Timesheets and vacations require their corresponding account extensions; custom booking category groups require the Booking Category Groups extension.
 
+Enable callbacks using a read/write key to receive [account webhooks](https://github.com/hubplanner/API/blob/master/Sections/webhooks.md) for projects, resources, bookings, and time entries. No provider-side webhook setup is required.
+
 ## License
 
 This integration is licensed under the [FSL-1.1](https://github.com/metorial/metorial-platform/blob/dev/LICENSE).

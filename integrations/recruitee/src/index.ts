@@ -20,6 +20,7 @@ import {
   updateCandidate,
   updateOffer
 } from './tools';
+import { candidateCreated, recruitingEvents } from './triggers/recruiting-events';
 export let provider = Slate.create({
   spec,
   tools: [
@@ -42,5 +43,6 @@ export let provider = Slate.create({
     listDepartmentsLocations,
     listDisqualifyReasons
   ],
-  triggers: []
+  triggerGroups: [recruitingEvents],
+  triggers: [candidateCreated]
 });

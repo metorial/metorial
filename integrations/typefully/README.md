@@ -10,6 +10,10 @@ Media upload initiation returns a presigned URL. Upload raw bytes with a plain P
 
 See the [official API reference](https://typefully.com/docs/api) for permissions and provider limits.
 
+## Triggers
+
+Draft Published (`draft_published`) polls every 15 minutes for drafts published after the trigger is enabled, across all accessible social sets. No webhook setup is needed.
+
 ## License
 
 This integration is licensed under the [FSL-1.1](https://github.com/metorial/metorial-platform/blob/dev/LICENSE).

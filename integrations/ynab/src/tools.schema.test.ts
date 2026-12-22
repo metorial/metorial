@@ -2,6 +2,8 @@ import { describeMcpCompatibleToolSchemas } from '@slates/test';
 import { expect, it } from 'vitest';
 import { provider } from './index';
 
+const registeredTools = provider.actions.filter(action => action.type === 'tool');
+
 describeMcpCompatibleToolSchemas('YNAB tool input schemas', provider.actions);
 
 it('retains nineteen legacy keys and only the two approved additions', () => {
@@ -26,7 +28,7 @@ it('retains nineteen legacy keys and only the two approved additions', () => {
     'update_payee',
     'update_transaction'
   ];
-  expect(provider.actions.map(action => action.key).sort()).toEqual(
+  expect(registeredTools.map(action => action.key).sort()).toEqual(
     [...legacy, 'get_current_user', 'create_payee'].sort()
   );
 });

@@ -1,4 +1,4 @@
-import { createApiServiceError, SlateTool } from 'slates';
+import { SlateTool } from 'slates';
 import { z } from 'zod';
 import { Client } from '../lib/client';
 import { spec } from '../spec';
@@ -17,7 +17,7 @@ export let getChangelog = SlateTool.create(spec, {
       workspaceId: z
         .string()
         .optional()
-        .describe('Workspace ID (uses config workspace if not provided)')
+        .describe('Optional. Must match the workspace of the API key.')
     })
   )
   .output(
@@ -35,28 +35,22 @@ export let getChangelog = SlateTool.create(spec, {
     })
   )
   .handleInvocation(async ctx => {
-    let workspaceId = ctx.input.workspaceId || ctx.config.workspaceId;
-    if (!workspaceId) {
-      throw createApiServiceError(
-        'workspaceId is required. Provide it in the input or set it in the config.'
-      );
-    }
-
     let client = new Client({ token: ctx.auth.token });
-    let c = await client.getChangelog(workspaceId, ctx.input.changelogId);
+    let workspaceId = await client.workspaceId(ctx.input.workspaceId);
+    let c = await client.getChangelog(ctx.input.changelogId);
 
     return {
       output: {
         changelogId: c.id,
         title: c.title,
-        notes: c.notes,
-        published: c.published ?? false,
-        archived: c.archived ?? false,
+        notes: c.content,
+        published: c.published,
+        archived: c.archived,
         date: c.date ?? null,
-        imageUrl: c.imageUrl ?? null,
-        workspaceId: c.workspaceId,
-        createdAt: c.createdAt,
-        updatedAt: c.updatedAt
+        imageUrl: c.image_url ?? null,
+        workspaceId,
+        createdAt: c.created_at,
+        updatedAt: c.updated_at
       },
       message: `Retrieved changelog **${c.title}** (${c.published ? 'published' : 'draft'}).`
     };

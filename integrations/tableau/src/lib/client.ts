@@ -639,11 +639,13 @@ export class TableauClient {
     pageSize?: number;
     pageNumber?: number;
     filter?: string;
+    sort?: string;
   }): Promise<any> {
     let queryParams: Record<string, string> = {};
     if (params?.pageSize) queryParams.pageSize = String(params.pageSize);
     if (params?.pageNumber) queryParams.pageNumber = String(params.pageNumber);
     if (params?.filter) queryParams.filter = params.filter;
+    if (params?.sort) queryParams.sort = params.sort;
 
     let response = await this.http.get(`/sites/${this.siteId}/jobs`, { params: queryParams });
     return response.data;

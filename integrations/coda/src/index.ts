@@ -47,8 +47,11 @@ import {
   updateRowTool,
   upsertRowsTool
 } from './tools';
+import { rowChanged, rowChanges } from './triggers/row-changes';
 export let provider = Slate.create({
   spec,
+  triggerGroups: [rowChanges],
+  triggers: [rowChanged],
   tools: [
     listDocsTool,
     getDocTool,
@@ -96,7 +99,6 @@ export let provider = Slate.create({
     getDocAnalyticsTool,
     getUserInfoTool
   ],
-  triggers: [],
   health: {
     publicCheck: createPublicHealthCheck({
       probes: [

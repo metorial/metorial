@@ -18,4 +18,6 @@ Creating time off requires `workflowConfirmed: true`, valid dates and the compan
 
 `get_employee`, `search_employees`, `manage_employee`, `get_job_info`, `get_org_structure`, `search_job_requisitions`, `get_job_application`, `manage_time_off`, `get_time_accounts`, `get_performance_reviews`, `get_goals`, `get_compensation`, `get_succession_planning`, `query_odata_entity`, `get_current_context`, `get_api_metadata`.
 
-No event triggers, payroll execution, onboarding, learning administration or recruitment lifecycle automation is provided.
+## Events
+
+`employee_job_record_changed` checks Employee Central Job Information every 15 minutes using the connected account's existing OData permissions. SAP must expose `EmpJob` and grant Job Information access for the target population. The event includes the employee user ID, effective start date, record sequence number, and SAP last-modified time. This is a record change, not a hire, termination, or workflow notification. Dense periods are retried in smaller intervals, which can delay delivery; an over-limit one-second interval is reported as an error without being skipped. See the [event contract](docs/SPEC.md) and [SAP EmpJob documentation](https://help.sap.com/docs/successfactors-platform/sap-successfactors-api-reference-guide-odata-v2/empjob).

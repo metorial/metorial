@@ -29,6 +29,7 @@ import {
   updateDocument,
   updateRecipient
 } from './tools';
+import { documentEvents, documentStateChanged } from './triggers';
 export let provider = Slate.create({
   spec,
   tools: [
@@ -60,7 +61,8 @@ export let provider = Slate.create({
     createDocumentFolder,
     renameDocumentFolder
   ],
-  triggers: [],
+  triggerGroups: [documentEvents],
+  triggers: [documentStateChanged],
   health: {
     publicCheck: createPublicHealthCheck({
       probes: [

@@ -10,6 +10,15 @@ Bill creation automatically approves the bill and can initiate payment. Archivin
 
 See the [implemented tool surface](docs/SPEC.md) and [Ramp API documentation](https://docs.ramp.com/developer-api/v1/).
 
+## Events
+
+Enable `card_transaction_recorded` (`card_transactions`) on a Ramp connection
+with `transactions:read` and `business:read`. The trigger checks for new
+[card transactions](https://docs.ramp.com/developer-api/v1/api/transactions)
+every 15 minutes without registering a webhook. It includes declines; it
+does not report later changes to the same transaction. See
+[output and delivery limits](docs/SPEC.md#card-transaction-events).
+
 ## License
 
 This integration is licensed under the [FSL-1.1](https://github.com/metorial/metorial-platform/blob/dev/LICENSE).

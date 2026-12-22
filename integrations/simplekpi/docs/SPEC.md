@@ -46,6 +46,27 @@ as server failures. Tool errors retain the upstream status and include guidance.
 Unexpected collection/object response shapes fail instead of producing empty
 success results.
 
+## Triggers
+
+With the Classic Developer API enabled, select `kpi_entry_created`
+(`kpi_entry.created`) or `kpi_entry_updated` (`kpi_entry.updated`). Select one
+KPI from List KPIs to narrow the results, or omit the selection to watch all
+visible KPIs. The first successful scan establishes the activation time.
+
+The [KPI Entries API](https://support.simplekpi.com/Developers/KPIEntries)
+filters by reporting date, not change time. Every 15 minutes the trigger pages
+from 30 days before the start of the unprocessed change window through tomorrow
+(UTC date labels), then selects rows by their creation or most recent update
+time. This retains the oldest watched date across UTC midnight. Changes to
+older or further-future reporting periods, deletes, and intermediate edits
+between reads are not observable. Scans over 10,000 rows must be narrowed to
+one KPI; a failed or incomplete scan does not advance progress.
+
+IDs combine event type, entry ID and UTC change time. The poller overlaps
+normal scans by 30 minutes to tolerate delayed visibility, using these IDs
+for deduplication. Example:
+`{"entryId":12345,"userId":1234,"kpiId":5678,"entryDate":"2026-12-20","actual":50,"target":110,"notes":"This is a note","changedAt":"2026-12-21T11:21:00.000Z"}`.
+
 ## Official references
 
 - [Overview and authentication](https://support.simplekpi.com/Developers)

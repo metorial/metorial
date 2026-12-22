@@ -32,6 +32,8 @@ To send an invoice, pass a complete, well-formed UTF-8 FA(3) XML document to `su
 
 Use `get_session_status` to discover a generated session UPO reference. Invoice and session UPOs become available after successful processing. The download tools return XML files; they do not insert the XML into their text results.
 
+Enable `invoice_registered` to watch newly stored invoices for one taxpayer role. It uses the connection's `InvoiceRead` permission and checks approximately every 15 minutes. See [trigger setup and delivery limits](./docs/SPEC.md#triggers).
+
 ## License
 
 This integration is licensed under the [FSL-1.1](https://github.com/metorial/metorial-platform/blob/dev/LICENSE).

@@ -21,6 +21,8 @@ import {
   manageSubtasksTool,
   updateCardTool
 } from './tools';
+import { boardEvents, boardEventTriggers } from './triggers/board-events';
+
 export let provider = Slate.create({
   spec,
   tools: [
@@ -44,5 +46,6 @@ export let provider = Slate.create({
     logTimeTool,
     blockCardTool
   ],
-  triggers: []
+  triggerGroups: [boardEvents],
+  triggers: boardEventTriggers
 });

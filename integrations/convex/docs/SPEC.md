@@ -1,6 +1,14 @@
 # Convex API coverage
 
-The integration operates on the deployment origin configured by the user. Its seven original tool keys and field types remain available. Deployment identity and file download are the two additional capabilities. No triggers or hosted Management API mutations are included.
+The integration operates on the deployment origin configured by the user. Its seven original tool keys and field types remain available. Deployment identity and file download are the two additional tool capabilities. No hosted Management API mutations are included.
+
+## Events
+
+Enable `deployment_audit` → `deployment_audit_logged` on the connected deployment using a deploy key or team/project OAuth token with [`deployment:auditLog:view`](https://docs.convex.dev/team-management/role-actions#data-plane-and-runtime). A [Professional plan or another plan with deployment audit history](https://docs.convex.dev/dashboard/deployments/history) is required. The authenticated request to the [deployment audit API](https://docs.convex.dev/deployment-api/list-audit-log-events.md) verifies access on the configured deployment origin. The watch does not call Deployment Info or require its separate deployment data-view permission. This feed does not report function executions or database row changes and does not configure [webhook log streams](https://docs.convex.dev/production/integrations/log-streams).
+
+Example: `{"deploymentUrl":"https://happy-animal-123.convex.cloud","createTime":1715879172882,"action":"push_config","actor":{"kind":"member","member_id":42},"metadata":{"added":[]}}`. Metadata has the provider's JSON structure and may vary by action. Event IDs hash deployment, timestamp, actor, action and metadata because the API does not include a log-entry ID; indistinguishable entries coalesce.
+
+The first successful poll starts the watch without replaying older audit entries. Polls run about every 15 minutes using saved state and a one-minute ingestion delay, reading up to five 100-entry pages per check. Unfinished windows resume with the same timestamp and cursor. If Convex returns [`AuditLogsTooOld`](https://github.com/get-convex/convex-backend/blob/main/crates/application/src/lib.rs), the watch drops the expired cursor only after probing a new retained start time, and warns about the gap. It uses the reported retention boundary plus a one-hour buffer, or a fresh recent baseline if that is unavailable. Permissions, plan failures and other errors do not advance the checkpoint. Entries outside retention or arriving after their polling window can be missed.
 
 | Capability | Contract |
 | --- | --- |

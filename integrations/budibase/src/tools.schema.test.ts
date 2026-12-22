@@ -3,6 +3,8 @@ import { expect, it } from 'vitest';
 import { config } from './config';
 import { provider } from './index';
 
+const registeredTools = provider.actions.filter(action => action.type === 'tool');
+
 describeMcpCompatibleToolSchemas('Budibase tool inputs', provider.actions);
 const legacy = [
   'search_applications',
@@ -18,11 +20,11 @@ const legacy = [
   'execute_query'
 ];
 it('retains every legacy key and only adds the licensed export', () =>
-  expect(provider.actions.map(action => action.key).sort()).toEqual(
+  expect(registeredTools.map(action => action.key).sort()).toEqual(
     [...legacy, 'export_application'].sort()
   ));
 it('keeps every production ID under sixty characters', () => {
-  for (const action of provider.actions)
+  for (const action of registeredTools)
     expect(`budibase-${action.key}`.length).toBeLessThan(60);
 });
 it('retains legacy baseUrl through actual stored configuration parsing', () => {

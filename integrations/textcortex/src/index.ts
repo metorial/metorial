@@ -15,6 +15,12 @@ import {
   summarizeText,
   translateText
 } from './tools';
+import {
+  knowledgeFileEvents,
+  knowledgeFileIndexed,
+  knowledgeFileIndexingFailed,
+  knowledgeFileReindexRequired
+} from './triggers/knowledge-files';
 
 export let provider = Slate.create({
   spec,
@@ -33,5 +39,6 @@ export let provider = Slate.create({
     getModel,
     getBalance
   ],
-  triggers: []
+  triggerGroups: [knowledgeFileEvents],
+  triggers: [knowledgeFileIndexed, knowledgeFileIndexingFailed, knowledgeFileReindexRequired]
 });

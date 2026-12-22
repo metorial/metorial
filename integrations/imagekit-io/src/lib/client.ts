@@ -78,6 +78,7 @@ export class Client {
   private key: string;
   private api = createAxios({
     baseURL: 'https://api.imagekit.io/v1',
+    allowAbsoluteUrls: false,
     timeout: 30000,
     maxRedirects: 0
   });
@@ -88,6 +89,39 @@ export class Client {
   });
   constructor(config: { token: string }) {
     this.key = token(config.token);
+  }
+  async listWebhooks() {
+    return parse(
+      z.array(z.object({ id: z.string().min(1), endpoint: z.string().min(1) })),
+      (await this.request('get', '/accounts/webhooks')).data
+    );
+  }
+  async createWebhook(endpoint: string, events: readonly string[]) {
+    return (
+      await this.request(
+        'post',
+        '/accounts/webhooks',
+        { endpoint, events, enabled: true },
+        undefined,
+        false,
+        [200, 201]
+      )
+    ).data;
+  }
+  async getWebhook(webhookId: string) {
+    return (
+      await this.request('get', `/accounts/webhooks/${encodeURIComponent(id(webhookId))}`)
+    ).data;
+  }
+  async deleteWebhook(webhookId: string) {
+    await this.request(
+      'delete',
+      `/accounts/webhooks/${encodeURIComponent(id(webhookId))}`,
+      undefined,
+      undefined,
+      false,
+      [200, 204]
+    );
   }
   private headers() {
     return { Authorization: `Basic ${Buffer.from(`${this.key}:`).toString('base64')}` };

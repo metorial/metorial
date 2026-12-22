@@ -12,4 +12,6 @@ Removal is verified by reading the exact resource afterward. Used recurring invo
 
 The PDF download uses Moneybird's authenticated endpoint, which creates a fresh short-lived storage redirect. UBL downloads provide XML. Refreshing a prepared download validates the same invoice and administration again. No signed storage URL or file bytes are exposed in ordinary tool output.
 
+Enable Sales Invoice Changed for a selected administration with `sales_invoices` access. It checks for new or revised invoice versions every 15 minutes using [Moneybird invoice synchronization](https://developer.moneybird.com/api/sales-invoices). The first scan is a baseline. Catch-up delivers up to 500 changes per poll; a snapshot over 8,000 invoice versions cannot be processed. Results are not an audit log of edits or deletions. See the [trigger specification](docs/SPEC.md#sales-invoice-change-events).
+
 See [Moneybird's API documentation](https://developer.moneybird.com/) for scopes, supported lifecycle transitions and administration-specific requirements.

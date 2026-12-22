@@ -54,6 +54,23 @@ Optional configuration:
 
 Tool outputs expose stable fields such as ids, names, URLs, status/result, timestamps, queue ids, build numbers, log cursors, counts, SCM summaries, and test summaries. Raw Jenkins response objects are optional and only returned when the relevant `includeRaw` input is true.
 
+## Build events
+
+Select one job by full name when enabling `build_completed` (`build.completed`).
+The [Remote Access API](https://www.jenkins.io/doc/book/using/remote-access-api/)
+must be reachable and the Jenkins token must have
+[Overall/Read and Job/Read](https://www.jenkins.io/doc/book/security/access-control/permissions/).
+The poll uses the latest 20 builds every 15 minutes. The first poll only records a starting point and reports no
+builds; a build still running then is reported when it finishes. With saved state, later polls report new
+builds and final results for previously observed running builds. Deleted builds
+and builds that fall out of the latest 20 may be missed. The estimate adds
+duration to Jenkins's scheduled timestamp and excludes queue time; deployments
+without saved poll state use only the two-hour window.
+Duplicates are identified by controller URL, job full name, build number,
+and scheduled timestamp. No webhook or Jenkins plugin is needed.
+
+Example output: `{"jobFullName":"team/pipeline","buildNumber":42,"result":"SUCCESS","url":"https://jenkins.example/job/team/job/pipeline/42/","scheduledAt":"2026-07-01T10:00:00.000Z","estimatedCompletedAt":"2026-07-01T10:01:00.000Z","durationMs":60000}`.
+
 ## REST Gaps
 
 Some Jenkins plugin capabilities do not have a stable stock REST endpoint. These tools throw clear `ServiceError` failures instead of falling back to unsafe mechanisms:

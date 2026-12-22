@@ -34,9 +34,21 @@ Tables must first exist in the Memberstack dashboard. Call `list_data_tables` to
 
 Data Table operations use `/v2/data-tables`. The Members and Data Tables tool categories can be selected independently.
 
-## Scope and limitations
+## Triggers
 
-No downloadable files or trigger subscriptions are exposed. Memberstack supports dashboard-managed webhooks, but this integration does not register or receive them. The REST API has no webhook-signature verification endpoint.
+Enable the desired triggers and follow the manual webhook setup instructions. In the Memberstack dashboard, open **Developer → Webhooks** in the app associated with the connected secret API key. Set up a dedicated endpoint, enter its `whsec_` signing secret and the locally generated fingerprint of the connection's API key, and finish setup before saving or testing the final endpoint URL. Select only the events you want to receive. If either credential changes, repeat setup. Remove the endpoint in Memberstack when it is no longer needed.
+
+| Trigger | Memberstack event |
+| --- | --- |
+| `member_created`, `member_updated`, `member_deleted` | `member.created`, `member.updated`, `member.deleted` |
+| `member_plan_added`, `member_plan_updated`, `member_plan_canceled` | `member.plan.added`, `member.plan.updated`, `member.plan.canceled` |
+| `team_member_added`, `team_member_removed` | `team.member.added`, `team.member.removed` |
+
+Outputs include the Svix delivery ID, event type and time, member ID, and relevant plan or team IDs, plus the provider's nested data. For example, `team.member.added` can return `{"deliveryId":"msg_example","eventType":"team.member.added","timestamp":1794916800000,"memberId":"mem_abc123","teamId":"team_abc123","ownerId":"mem_owner123","data":{"teamId":"team_abc123","ownerId":"mem_owner123","memberId":"mem_abc123"}}`.
+
+The endpoint-specific signature and five-minute delivery-attempt timestamp window are verified before processing. The signed Svix message ID remains stable on retries and is the event ID. Memberstack documents exponential retries over approximately 24 hours; delayed manual redelivery can outlive the 24-hour deduplication window. Webhook delivery depends on the dashboard configuration: the Admin REST API does not expose endpoint management. Use a current Svix endpoint; recreate older endpoints that only emit `ms-signature`. The documented webhook envelope does not identify Test versus Live mode, and the receiving API key does not filter deliveries by mode. Use a separate Memberstack app if test callbacks must be isolated from production activity.
+
+## Scope and limitations
 
 Requests use a 30-second timeout. Upstream errors, including nested error bodies, become structured service errors. Local schema/build checks do not establish provider runtime behavior or account-specific permissions.
 
@@ -46,4 +58,6 @@ Requests use a 30-second timeout. Upstream errors, including nested error bodies
 - [Member actions](https://developers.memberstack.com/admin-rest-api/member-actions)
 - [Data Tables](https://developers.memberstack.com/admin-rest-api/data-tables)
 - [Token verification](https://developers.memberstack.com/admin-rest-api/verification)
+- [Webhook events](https://docs.memberstack.com/hc/en-us/articles/7329156946587-Webhook-Events-Reference)
+- [Svix signing protocol](https://docs.svix.com/receiving/verifying-payloads/how-manual)
 - [Official Admin SDK](https://github.com/Memberstack/memberstack-admin)

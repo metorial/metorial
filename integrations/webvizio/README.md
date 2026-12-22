@@ -6,6 +6,10 @@ Connect with a personal access token from the Webhooks tab in your Webvizio acco
 
 See the [tool and API reference](docs/SPEC.md) and [Webvizio incoming-webhook documentation](https://webvizio.com/help-center/incoming-webhooks/).
 
+## Events
+
+The `task_created` and `comment_created` triggers subscribe through Webvizio REST Hooks, available on Advanced and Enterprise plans. Webvizio only reports actions taken in its own interface, not those made through the API or other integrations. Deliveries are unsigned, so each receive URL carries its own secret.
+
 ## License
 
 This integration is licensed under the [FSL-1.1](https://github.com/metorial/metorial-platform/blob/dev/LICENSE).

@@ -22,6 +22,8 @@ import {
   validateAddress,
   whoAmI
 } from './tools';
+import { orderEvents, orderStatusChanged } from './triggers';
+
 export let provider = Slate.create({
   spec,
   tools: [
@@ -46,5 +48,6 @@ export let provider = Slate.create({
     browseFraming,
     listOrderStatusDefinitions
   ],
-  triggers: []
+  triggerGroups: [orderEvents],
+  triggers: [orderStatusChanged]
 });

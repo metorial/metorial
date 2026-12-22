@@ -55,7 +55,7 @@ HTTP failures and rejected provider statuses become structured service errors co
 
 ## Scope
 
-The tools cover one fulfillment API; tool categories are unnecessary. No trigger is registered. An existing order callback URL can be passed during submission, but this integration does not receive or verify callbacks. Account editing, billing transactions, application-key administration, galleries, templates and pending-cart management are outside this tool set.
+The tools cover one fulfillment API; tool categories are unnecessary. An existing order callback URL can be passed during submission, but this integration does not receive or verify callbacks. Account editing, billing transactions, application-key administration, galleries, templates and pending-cart management are outside this tool set.
 
 ## Official references
 
@@ -68,3 +68,7 @@ The tools cover one fulfillment API; tool categories are unnecessary. No trigger
 - [Virtual inventory](https://v2.api.finerworks.com/Help/Api/POST-v3-list_virtual_inventory)
 - [Frame preview and pricing](https://v2.api.finerworks.com/Help/Api/POST-v3-frame_builder)
 - [Render options](https://v2.api.finerworks.com/Help/ResourceModel?modelName=frame_render_config)
+
+## Events
+
+`order_status_changed` polls orders placed in the last 30 days every 15 minutes and fires for new orders and status changes. The first check only records the current state. Orders older than 30 days are not watched, and several changes between two checks are reported as one. See [list orders](https://v2.api.finerworks.com/Help/Api/POST-v3-list_orders).

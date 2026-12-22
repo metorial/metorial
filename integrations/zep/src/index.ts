@@ -17,6 +17,7 @@ import {
   searchGraph,
   setUserSummaryInstructions
 } from './tools';
+import { batchIngestionCompleted, episodeProcessed, zepEvents } from './triggers/events';
 export let provider = Slate.create({
   spec,
   tools: [
@@ -36,5 +37,6 @@ export let provider = Slate.create({
     listUsers,
     getProject
   ],
-  triggers: []
+  triggerGroups: [zepEvents],
+  triggers: [episodeProcessed, batchIngestionCompleted]
 });

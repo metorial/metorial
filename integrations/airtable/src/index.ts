@@ -14,6 +14,7 @@ import {
   uploadAttachmentTool,
   upsertRecordsTool
 } from './tools';
+import { airtableTriggers, recordEvents } from './triggers';
 export let provider = Slate.create({
   spec,
   tools: [
@@ -30,7 +31,8 @@ export let provider = Slate.create({
     listBasesTool,
     uploadAttachmentTool
   ],
-  triggers: [],
+  triggerGroups: [recordEvents],
+  triggers: airtableTriggers,
   health: {
     publicCheck: createPublicHealthCheck({
       probes: [

@@ -17,6 +17,7 @@ import {
   listWorkspaces,
   updateForm
 } from './tools';
+import { formSubmissions, formSubmitted } from './triggers';
 export let provider = Slate.create({
   spec,
   tools: [
@@ -36,7 +37,8 @@ export let provider = Slate.create({
     createWorkspace,
     deleteWorkspace
   ],
-  triggers: [],
+  triggerGroups: [formSubmissions],
+  triggers: [formSubmitted],
   health: {
     publicCheck: createPublicHealthCheck({
       probes: [

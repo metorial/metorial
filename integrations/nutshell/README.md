@@ -10,6 +10,11 @@ and the effective user's permissions determine which records and operations are
 available. API access is documented for all Nutshell plans; account permissions
 and enabled workflows still apply.
 
+Enable Lead Created, Contact Created, or Company Created to watch the Nutshell
+[event feed](https://developers.nutshell.com/reference/975fac2bed2a6a346717a88cfcdb9324).
+These triggers poll every 15 minutes without manual webhook setup. See the
+[event contract](docs/SPEC.md#events) for output and delivery limits.
+
 The existing tools use the supported JSON-RPC API and integer API IDs. A displayed
 lead number is not the lead's API ID. Custom-field discovery uses the current REST
 API, whose field identifiers are strings; use field names as keys in the existing

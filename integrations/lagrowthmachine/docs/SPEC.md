@@ -18,6 +18,10 @@ Use an API key from Settings > Integrations & API. Requests use `Authorization: 
 - Queue a LinkedIn message to an existing lead conversation. Provide a connected identity and optionally a workspace member for attribution; omitted member IDs resolve to the authenticated member. Queue acceptance does not establish delivery.
 - Create, list, and delete inbox webhooks for sent and received LinkedIn or email messages. Omit campaign IDs to receive events from all campaigns; an empty filter receives no events. Deletion is idempotent according to the provider.
 
+## Lead messages
+
+`lead_message_received` (`lead_messages` group) covers every LinkedIn or email message received from a lead across the workspace. An [inbox webhook](https://developers.lagrowthmachine.com/api-reference/) is created and removed automatically; its URL carries a generated secret. La Growth Machine sends about a minute after a message is recorded and calls once, for the latest message, when several arrive for one lead in that time; received messages from the two minutes before it in the same call are reported too. Sent messages are ignored.
+
 ## Official references
 
 - [Authentication](https://developers.lagrowthmachine.com/guides/authentication/)

@@ -19,6 +19,8 @@ import {
   updateCheck,
   updateStatusPage
 } from './tools';
+import { checkEvents, checkTriggers } from './triggers/events';
+
 export let provider = Slate.create({
   spec,
   tools: [
@@ -40,5 +42,6 @@ export let provider = Slate.create({
     listNodes,
     listNodeIps
   ],
-  triggers: []
+  triggerGroups: [checkEvents],
+  triggers: [...checkTriggers]
 });

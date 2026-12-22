@@ -91,28 +91,22 @@ Create and retrieve tasks within chat rooms. Tasks can be assigned to one or mor
 
 List file metadata with an optional uploader filter, or request a specific file for download. Specific-file output preserves the provider download URL. The URL expires after 30 seconds and downloads renew through the stable room and file IDs with a 10-second margin. Upload is available in the provider API but is not exposed by this integration.
 
-## Events
-
-Chatwork supports webhooks for real-time event notifications. Webhook URLs are configured through the Chatwork webhook management UI. Each account can register up to 5 webhooks. Webhook payloads are delivered via HTTPS POST and include an HMAC-SHA256 signature (in the `X-ChatWorkWebhookSignature` header) for verification.
-
-### Message Created (`message_created`)
-
-Triggered when a new message is posted in any chat room the user participates in. The payload includes the message ID, room ID, sender account ID, message body, and timestamp.
-
-### Message Updated (`message_updated`)
-
-Triggered when a message is edited in any chat room the user participates in. The payload structure is the same as the message created event, with an updated timestamp.
-
-### Mention to Me (`mention_to_me`)
-
-Triggered when the authenticated user is mentioned in a message. The payload includes the sender's account ID, the recipient's account ID, room ID, message ID, message body, and timestamp.
-
 ## Direct resource lookup
 
 - `get_message`: GET `/rooms/{room_id}/messages/{message_id}` returns a known message with sender, body, and timestamps.
 - `get_task`: GET `/rooms/{room_id}/tasks/{task_id}` returns a known task with its originating message, assignee, assigner, status, and deadline.
 
 The `get_tasks` room branch sends the status and optional assignee filter to Chatwork before its 100-item limit. Its existing assigner filter retains its personal-task-only meaning. Task-status updates send the provider form field `body` and return the confirmed input status; the upstream response contains only a string task ID. The existing public task ID remains numeric.
+
+## Events
+
+Enable the `message_events` callback and follow the setup instructions. In Chatwork's [webhook settings](https://help.chatwork.com/hc/ja/articles/115000169541), choose **Room Events** for `message_created` and/or `message_updated` in one selected room, or **Account Events** for `mention_to_me`. Each watched room needs its own Chatwork webhook setting and callback registration. Set up another registration for account mentions. Chatwork allows five settings total per account, including existing webhooks.
+
+Keep each webhook disabled during setup. Submit its settings ID, webhook token, and the connected user's numeric account ID before enabling it. OAuth connections use `users.profile.me:read` to identify the account. Organization-managed accounts may need administrator approval for API access.
+
+The [webhook reference](https://developer.chatwork.com/docs/webhook) documents the signed HTTPS POST and event payloads. Example mention output: `{"roomId":567890123,"messageId":"789012345","fromAccountId":123456,"toAccountId":1484814,"body":"[To:1484814] Hello","sentAt":1498028125,"updatedAt":0,"eventTime":1498028130}`. Times are Unix seconds; `updatedAt: 0` means no known edit. Message creation and edit events omit `toAccountId`.
+
+The event ID is a fingerprint of the verified body, since Chatwork supplies no delivery ID. Requests more than five minutes from their signed event time are rejected. Chatwork expects an HTTP 200 within ten seconds, does not retry, and may disable endpoints with repeated failures. Delete or disable the Chatwork setting when you stop using the callback.
 
 ## Official documentation
 

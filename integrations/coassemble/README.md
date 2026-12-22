@@ -6,6 +6,10 @@ Use **Workspace API Key** with the full `COASSEMBLE:<workspaceId>:<secret>` key 
 
 Endpoint availability depends on your workspace's API access. SCORM export requires partner access. AI generation defaults to a general audience, beginner familiarity, a professional tone, and six screens when those optional inputs are omitted.
 
+## Events
+
+Enable the Coassemble Events callback with a **Workspace API Key** to register a [Coassemble webhook](https://developers.coassemble.com/webhooks) automatically. It receives course creation, generation, starts and completions, standalone quiz outcomes, and Classic migration updates. Test-mode events are labeled; keep them separate from live workflows.
+
 ## License
 
 This integration is licensed under the [FSL-1.1](https://github.com/metorial/metorial-platform/blob/dev/LICENSE).

@@ -2,6 +2,18 @@
 
 Create, manage, and delete DynamoDB tables with configurable capacity modes, key schemas, deletion protection, secondary indexes, streams, and tags. Perform CRUD operations on items using primary keys, including conditional writes and attribute-level updates. Query items by partition and sort key conditions, or scan tables with filter and projection expressions. Support PartiQL (SQL-compatible) syntax for data operations. Execute multi-item read and write transactions with all-or-nothing guarantees across tables. Create, inspect, delete, and restore from on-demand backups, describe point-in-time recovery settings, and set TTL for automatic item expiration. Inspect DynamoDB Streams and read shard records for near-real-time change data capture.
 
+## Events
+
+Enable DynamoDB Streams on the table and find its ARN with **List Streams**.
+Select that ARN and enable **Item Inserted**, **Item Modified**, or **Item
+Removed**. The connection needs `dynamodb:DescribeStream`,
+`dynamodb:GetShardIterator`, and `dynamodb:GetRecords` on the selected stream.
+
+Example: `{"streamArn":"arn:aws:dynamodb:us-east-1:123456789012:table/Orders/stream/2026-12-21T18:00:00.000","tableName":"Orders","region":"us-east-1","eventId":"e2fd9c34eff2d779b297b26f5fef4206","change":"INSERT","sequenceNumber":"300000000000000499659","keys":{"OrderId":{"S":"1001"}}}`.
+The stream ARN and record ID identify retries. Changes made before activation are
+skipped, and unread records expire after 24 hours. Use a new selection if the stream
+is re-created. See [DynamoDB Streams](https://docs.aws.amazon.com/amazondynamodb/latest/developerguide/Streams.html).
+
 ## Tools
 
 ### Batch Get Items

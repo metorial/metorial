@@ -20,6 +20,8 @@ import {
   sendCampaign,
   sendTransactionalEmail
 } from './tools';
+import { mailcoachEvents, mailcoachTriggers } from './triggers/events';
+
 export let provider = Slate.create({
   spec,
   tools: [
@@ -42,5 +44,6 @@ export let provider = Slate.create({
     importSubscribers.build(),
     getSubscriberImport.build()
   ],
-  triggers: []
+  triggerGroups: [mailcoachEvents],
+  triggers: mailcoachTriggers
 });

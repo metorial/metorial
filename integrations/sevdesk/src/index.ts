@@ -32,6 +32,7 @@ import {
   sendInvoice,
   updateContact
 } from './tools';
+import { contacts, invoices } from './triggers/record-events';
 export let provider = Slate.create({
   spec,
   tools: [
@@ -66,5 +67,6 @@ export let provider = Slate.create({
     addCommunicationWay,
     manageAccountingContact
   ],
-  triggers: []
+  triggerGroups: [contacts.group, invoices.group],
+  triggers: [contacts.created, contacts.updated, invoices.created, invoices.updated]
 });

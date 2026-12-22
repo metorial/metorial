@@ -8,6 +8,10 @@ Incident declarations, status changes, alert events and schedule overrides can r
 
 List responses expose the provider's continuation cursor. Continue until no cursor is returned, including after a short or empty page. `returnedCount` is the current page length; optional `totalCount` is emitted only when the provider returns a total.
 
+## Events
+
+Enable **Incident Created**, **Incident Updated**, or **Incident Status Updated**. In the workspace that issued your API key, create an endpoint under **Settings → Webhooks** for the three public Incident V2 events. Enter its signing secret and your workspace dashboard URL to finish setup before saving or testing the final receive URL in incident.io. The connected API key needs incident read access. See the [event specification](docs/SPEC.md#events) and [incident.io webhook guide](https://docs.incident.io/api-reference/webhooks).
+
 ## License
 
 This integration is licensed under the [FSL-1.1](https://github.com/metorial/metorial-platform/blob/dev/LICENSE).

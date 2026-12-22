@@ -1,4 +1,4 @@
-# Slates Specification for Gong
+# Gong Integration Specification
 
 ## Overview
 
@@ -87,15 +87,22 @@ Retrieve tracker configuration details (keywords and smart trackers used to iden
 
 ## Events
 
-Gong supports webhook-based event notifications through automation rules configured in the Gong UI.
+Enable `call_recording_available` callbacks with a Gong connection that can
+[list recorded calls](https://help.gong.io/apidocs/list-all-calls) and
+[list workspaces](https://help.gong.io/apidocs/list-all-company-workspaces)
+(`api:calls:read:basic` and `api:workspaces:read` for OAuth). No automation rule is required.
+Gong's [automation webhook example](https://help.gong.io/docs/payload-sent-to-webhooks)
+does not identify the workspace, so this trigger reads the authenticated call list instead.
 
-### Call Events (Webhook Rules)
+The trigger emits `call.recording_available` when a recorded call appears in the list.
+Example: `{"callId":"5599332235511222779","title":"Account review","started":"2019-10-18T14:03:37.041977-07:00","duration":2159,"direction":"Conference"}`.
+The output can also include the workspace ID, Gong URL, scheduled time, and primary user ID.
+Repeat observations use the same Gong call ID. The event does not guarantee that the
+transcript, analysis, or playable media has finished processing.
 
-Create a rule defining which calls you want to be sent to another destination. When the rule is triggered, the call data is sent out of Gong to the specified URL.
-
-- Rules are configured in the **Automation Rules** page within Gong's settings.
-- The payload sent to the webhook when a rule is triggered is composed of call data and an isTest flag.
-- The call data structure and element definitions are identical to the API.
-- Webhook rules can be scoped to specific call criteria (e.g., tracker matches, call participants, or other conditions).
-- Authentication for receiving webhooks can use signed JWT headers.
-- These webhooks are primarily triggered when calls are processed and match the configured rule criteria (e.g., a call containing specific tracker keywords or involving certain participants).
+The 15-minute polling loop starts with the most recent 15 minutes. It revisits a rolling
+window of up to six hours to find late recordings, and resumes large result sets on later
+polls. Gong filters by scheduled time for web conferences and actual start time for other
+calls, not ingestion time. Recordings that first appear outside the window, after a longer
+outage, or after a busy scan's cursor expires may be missed. Resuming large scans requires
+a callback environment that persists polling checkpoints.

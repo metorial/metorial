@@ -459,12 +459,27 @@ export class MakeClient {
   getScenarioUsage(sid: number) {
     return this.request(usage, 'GET', `/scenarios/${exactId(sid, 'scenarioId')}/usage`);
   }
-  getScenarioLogs(sid: number, options: { limit?: number; offset?: number }) {
+  getScenarioLogs(
+    sid: number,
+    options: {
+      limit?: number;
+      offset?: number;
+      from?: number;
+      to?: number;
+      ascending?: boolean;
+    }
+  ) {
     return this.page(
       'scenarioLogs',
       nativeLog,
       `/scenarios/${exactId(sid, 'scenarioId')}/logs`,
-      pageParams(options)
+      {
+        ...pageParams(options),
+        from: options.from,
+        to: options.to,
+        'pg[sortBy]': options.ascending ? 'imtId' : undefined,
+        'pg[sortDir]': options.ascending ? 'asc' : undefined
+      }
     );
   }
   getExecution(sid: number, eid: string) {

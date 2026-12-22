@@ -103,27 +103,8 @@ The API supports reading and managing grading period configurations for courses 
 
 ## Events
 
-The Classroom API push notifications feature allows applications to subscribe for notifications when data changes in Classroom. Notifications are delivered to a Cloud Pub/Sub topic, usually within a few minutes of the change.
+Enable **Published Coursework Changed** (`coursework_changed`, group `coursework_events`) and select a course. The account needs coursework read access and its existing profile and email grants. The picker requires course-list access. No push notification setup is needed.
 
-To use push notifications, you must:
+`coursework.changed` outputs `{"courseId":"12345","courseWorkId":"56789","title":"Week 2","state":"PUBLISHED","creationTime":"2026-12-01T10:00:00Z","updateTime":"2026-12-02T10:00:00Z"}` and may also include `workType` and `alternateLink`. The retry ID is derived from the account, course, coursework ID, and provider update timestamp, including fractional seconds.
 
-1. Set up a Google Cloud Pub/Sub topic.
-2. Grant `classroom-notifications@system.gserviceaccount.com` the `projects.topics.publish` permission on your topic.
-3. Create a registration via the Classroom API specifying the feed type and the Pub/Sub topic.
-4. The `classroom.push-notifications` scope is required, along with relevant data scopes.
-
-Registrations last for one week but can be extended by making an identical request.
-
-**Limitations:** Domain-wide delegation of authority is not currently supported for push notifications. Notifications may not be sent for changes in courses where the course owner is not part of a Google Workspace for Education domain.
-
-### Roster Changes (Domain-wide)
-
-Each domain has a roster changes feed which exposes notifications when students and teachers join and leave courses in that domain. Requires the rosters scope.
-
-### Roster Changes (Per Course)
-
-Each course has a roster changes feed which exposes notifications when students and teachers join and leave that specific course. Requires the rosters scope. A specific `courseId` must be provided when registering.
-
-### Course Work Changes (Per Course)
-
-Each course has a course work changes feed which exposes notifications when any course work or student submission objects are created or modified in that course. Requires the coursework students scope. A specific `courseId` must be provided when registering.
+The first check records an activation timestamp without backfill. Later checks run every 15 minutes using [the `courses.courseWork.list` update-time ordering](https://developers.google.com/workspace/classroom/reference/rest/v1/courses.courseWork/list), with a two-minute visibility allowance and up to four pages per check; longer windows resume on subsequent checks. Saved polling progress is required. The source is not an edit log: successive edits can coalesce, concurrent listing changes or long outages can hide intermediate states, and deleted, draft, or otherwise invisible work is not reported. The [Classroom push feeds](https://developers.google.com/workspace/classroom/best-practices/push-notifications) for rosters and submissions are not enabled.

@@ -26,6 +26,8 @@ import {
   runProject,
   updateProjectStatus
 } from './tools';
+import { projectRunEvents, projectRunFinished } from './triggers/project-run-events';
+
 export let provider = Slate.create({
   spec,
   tools: [
@@ -54,5 +56,6 @@ export let provider = Slate.create({
     getCollection,
     exportProject
   ],
-  triggers: []
+  triggerGroups: [projectRunEvents],
+  triggers: [projectRunFinished]
 });

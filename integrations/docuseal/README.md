@@ -13,3 +13,7 @@ Archive operations retain documents and history. Submission updates can restore 
 Document downloads return available PDFs: previews for pending submissions and completed documents after completion. Retrieval may generate retained previews. Native URL expiry is account-configured and not included in the document metadata, so this integration delivers bounded content instead of assigning a guessed expiry. The combined download limit is 64 MiB; larger files remain accessible directly in DocuSeal. Existing `get_submission` requests with `mergeDocuments=true` also provide the merged PDFs for download.
 
 See [the official API reference](https://www.docuseal.com/docs/api). API permissions, signing behavior, email delivery, regional behavior and live cleanup need verification in your own controlled account.
+
+## Signing events
+
+Use the [DocuSeal Console's webhook setup](https://www.docuseal.com/resources/use-webhooks) for the cloud team and mode that issued your API key. Enter the endpoint’s HMAC signing secret in event setup and on the matching API connection. Complete setup before saving or testing the receive URL. Events cover form and submission changes and include resource IDs and the event timestamp.

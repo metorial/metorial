@@ -13,3 +13,7 @@ This integration is licensed under the [FSL-1.1](https://github.com/metorial/met
 <div align="center">
   <sub>Built with ❤️ by <a href="https://metorial.com">Metorial</a></sub>
 </div>
+
+## Events
+
+`scan_received` polls the account scan history every 15 minutes, newest scan ID first, including invalid scans and offline scans uploaded later. The first poll emits nothing. Edits and deletions do not emit events. Scan times are reported in UTC.

@@ -23,6 +23,7 @@ import {
   updateRecords,
   updateTable
 } from './tools';
+import { recordEvents, recordTriggers } from './triggers/records-trigger-group';
 export let provider = Slate.create({
   spec,
   tools: [
@@ -48,5 +49,6 @@ export let provider = Slate.create({
     manageWebhook,
     linkRecords
   ],
-  triggers: []
+  triggerGroups: [recordEvents],
+  triggers: recordTriggers
 });

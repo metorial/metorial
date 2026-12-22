@@ -2,6 +2,17 @@
 
 Create, manage, and analyze Pins and Boards on Pinterest. Manage advertising campaigns, ad groups, audiences, and targeting. Track conversions via server-to-server connection. Access organic and ad performance analytics. Manage product catalogs and shopping ads. Discover trending topics and categories. Read user account information and manage business accounts with member access and asset permissions.
 
+## Events
+
+Enable **Pinterest Campaign Created** and pick one ad account. The connection
+needs `ads:read` and Owner, Admin, Analyst, or Campaign Manager access.
+The first check records a baseline; later checks run every 15 minutes.
+`campaign.created` returns the campaign ID, ad account ID, name, status,
+and creation time, for example `{"campaignId":"549755885176","adAccountId":"549755885175","name":"ACME Tools","status":"ACTIVE","createdAt":"2015-05-27T16:39:04.000Z"}`.
+Delivery is deduplicated by ad account and campaign ID; updates and campaigns
+that disappear before they are listed are not reported.
+See [List campaigns](https://developers.pinterest.com/docs/api/v5/campaigns-list/).
+
 ## Tools
 
 ### Create Pin

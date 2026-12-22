@@ -19,6 +19,7 @@ import {
   getWiimsTool,
   searchNewsTool
 } from './tools';
+import { newsArticlePublished, newsEvents } from './triggers/news';
 export let provider = Slate.create({
   spec,
   toolCategories: categories,
@@ -40,5 +41,6 @@ export let provider = Slate.create({
     getShortInterestTool,
     getWiimsTool
   ],
-  triggers: []
+  triggerGroups: [newsEvents],
+  triggers: [newsArticlePublished]
 });

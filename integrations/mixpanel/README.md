@@ -2,6 +2,12 @@
 
 Track, import, and query product analytics data. Send events, manage user and group profiles, query analytics reports including funnels, retention, segmentation, cohorts, event counts, and event property breakdowns, export raw event data as attachments, manage annotations, manage identities, and sync cohort membership changes via webhooks.
 
+## Cohort membership events
+
+On a paid Mixpanel plan, connect a service account with access to the project. Link one webhook registration to that connection for both membership triggers. Enter the project ID, one cohort ID, and a unique password. Save the setup and wait for the registration to be active before saving or testing a [Mixpanel Webhook destination](https://docs.mixpanel.com/docs/cohort-sync/webhooks). Use the provided URL, enable Basic Authentication with username `mixpanel` and that password, then schedule a recurring sync only for the selected cohort.
+
+**Cohort Members Added** and **Cohort Members Removed** emit one change batch per page. Example: `{"projectId":"1","cohortId":"1000","cohortName":"Trial","syncId":"sync-42","page":1,"totalPages":1,"distinctIds":["user-21"]}`. Retries reuse the project/cohort/sync/action/page identity. Mixpanel syncs every 30 minutes and can retry transient failures five times over 60 seconds before waiting for the next sync. Confirm the first delivery is acknowledged before relying on changes. Full refreshes and empty batches emit nothing, and rebuilt diffs can repeat users in a new sync. Disconnect the destination in Mixpanel to stop delivery.
+
 ## Tools
 
 ### Export Raw Events

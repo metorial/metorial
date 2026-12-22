@@ -38,6 +38,14 @@ List removals return `notFoundInList` usernames, because a successful HTTP statu
 
 HeyReach also documents campaign creation, sequence/schedule configuration, tags, account management, organization administration, and webhooks. Those capabilities are outside this integration's current tool surface; no triggers are registered.
 
+## Events
+
+Enable `ai_draft_awaiting_review` with an API key from a workspace with an active subscription and AI Messages enabled. The [open review-task API](https://docs.heyreach.io/hey-reach-api/message-tasks/list) is polled every 15 minutes. `ai_draft.awaiting_review` uses the task ID for deduplication and returns IDs and review metadata, for example `{"id":9001,"draftId":7001,"campaignId":501,"linkedInAccountId":301,"leadId":"ACoAAExampleLeadMemberId","stepType":"AI_MESSAGE","createdAt":"2026-12-01T09:00:00Z","dueAt":null,"reviewFlags":[]}`.
+
+The first successful poll only records a starting point and reports no tasks; later polls use a saved checkpoint and a 30-minute overlap. Tasks resolved, expired, or made obsolete before the poll are not reported. The queue is capped at 1,000 tasks per poll; incomplete reads do not advance the checkpoint. The [push API](https://docs.heyreach.io/hey-reach-api/webhooks/create-webhook) does not document a writable signing secret for delivery, and no provider hook is changed.
+
+`reply_received` and `connection_request_accepted` (`engagement` group) are webhooks created automatically for all campaigns through [CreateWebhook](https://docs.heyreach.io/hey-reach-api/webhooks/create-webhook) and removed on disable. `reply_received` covers every reply, not only the first. HeyReach signs no deliveries, so each webhook URL carries a generated secret. The payload fields for these two events are not fully documented; lead, sender, campaign, and message objects are passed through as received.
+
 ## Official references
 
 - [API documentation and endpoint index](https://docs.heyreach.io/llms.txt)

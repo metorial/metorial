@@ -2,6 +2,15 @@
 
 Manage Power BI workspaces, datasets, reports, dashboards, and dataflows. Create and refresh datasets, trigger data refreshes, execute DAX queries, and push real-time data into tables. Import PBIX and Excel files into workspaces. Generate embed tokens for embedding reports and dashboards in custom applications. Clone, rebind, and export reports to PDF, PPTX, or PNG. Manage workspace membership and user roles. Administer deployment pipelines to promote content across development, test, and production stages. Perform tenant-wide admin operations including scanning workspaces, listing all content, and managing capacities. Manage on-premises data gateways and their data sources. Retrieve published apps and template apps.
 
+## Triggers
+
+Enable the semantic model refresh triggers and select one dataset ID from **List Datasets**. Also supply its workspace ID from **List Workspaces** for shared workspaces; leave it empty for My workspace. The connection must have permission to read that model's refresh history (Power BI requires write permission for shared-workspace models).
+
+- `dataset_refresh_completed` — `dataset.refresh.completed`
+- `dataset_refresh_failed` — `dataset.refresh.failed`
+
+Each event includes the workspace ID (or `null`), dataset ID, refresh request ID, status, and start and end times. The request ID within the selected model identifies repeats. Checks run every 15 minutes; only retained entries in [Power BI's refresh history](https://learn.microsoft.com/en-us/rest/api/power-bi/datasets/get-refresh-history-in-group) can be reported. See [the specification](docs/SPEC.md#events) for an example.
+
 ## Tools
 
 ### Assign Workspace to Capacity

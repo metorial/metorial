@@ -14,6 +14,14 @@ Create and bulk-create return native record IDs. Bulk creation sends 1–1000 ne
 
 `trigger_workflow` invokes an already configured exposed endpoint with its documented POST or GET method. Both methods can change data or send messages. Workflow authentication, conditions and response type belong to the app; a successful HTTP response cannot prove downstream effects completed. Redirect responses are refused. Credential fields are withheld from returned data; do not use this tool to distribute generated login tokens.
 
+## Record events
+
+Enable Record Created or Record Changed for an exposed type on the connected app branch. Its Data API privacy rules must allow listing records and reading `Created Date` and `Modified Date`. The watch uses the connection's existing access and requires no workflow or plugin setup.
+
+The first 15-minute poll starts watching without backfill. Later polls use the native dates with a two-minute settling period, reading up to 1,000 matches per event kind per poll; a larger backlog continues on later polls. Record Changed also includes new records with a new modification timestamp; it is not an edit-by-edit log. Deletes, intermediate updates, timestamp visibility delays, and records lost to concurrent offset shifts may not be observed.
+
+For example, `record.created` includes `dataType: "rentalunit"`, `recordId: "1671702337369x488321592367327900"`, `createdAt`, `modifiedAt`, and the visible `record` fields. The event ID combines the type name, event kind, record ID and corresponding timestamp. See the [Bubble Data API reference](https://manual.bubble.io/core-resources/api/the-bubble-api/the-data-api/data-api-requests).
+
 ## Sources
 
 - [Data API reference](https://manual.bubble.io/core-resources/api/the-bubble-api/the-data-api/data-api-requests)

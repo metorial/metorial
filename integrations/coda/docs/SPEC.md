@@ -91,13 +91,20 @@ Check the completion status of asynchronous write operations using a request ID 
 
 ## Events
 
-### Doc-Level Webhooks (Standard API)
+### Table Row Changed
 
-The Coda API supports outbound webhooks at the doc level. Webhooks can be registered on a specific doc to receive notifications when data changes occur.
+Enable `row_changed` with a doc ID and a base table ID from List Docs and List
+Tables. The connected API token needs read access to that table. The first
+scan establishes a baseline without events. Subsequent 15-minute checks use
+the [List Rows sync token](https://coda.io/developers/apis/v1#operation/listRows)
+and report returned row versions with column-ID-keyed values.
 
-- **Supported event types:** `rowAdded`, `rowUpdated`, `rowRemoved`.
-- **Configuration:** Webhooks are created per doc, specifying an endpoint URL and the desired event types.
-- Webhooks can be listed, updated, and deleted.
+Example output: `{"docId":"AbCDeFGH","tableId":"grid-pqRst-U","rowId":"i-tuVwxYz","name":"Apple","url":"https://coda.io/d/_dAbCDeFGH","createdAt":"2026-01-01T10:00:00.000Z","updatedAt":"2026-01-01T10:15:00.000Z","values":{"c-tuVwxYz":"Apple"}}`.
+Event identity uses the account, doc, table, row ID and provider update
+timestamp; revisions with the same timestamp are not distinct. This is not a
+mutation log: deletes, calculated-only changes and intermediate edits are not
+guaranteed. Recovery requires Coda to still accept the saved sync token; Coda
+does not document a retention guarantee for these tokens.
 
 ### Audit Event Webhooks (Admin API — Enterprise Only)
 

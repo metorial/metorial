@@ -9,6 +9,16 @@ payments or customers by the selected form.
 
 [Official API reference](https://github.com/moonclerk/developer/blob/main/api/README.md)
 
+## Billing events
+
+Enable Payment Created or Plan Created on your API-key connection. No webhook
+setup is needed. Each checks independently about every 15 minutes and resumes
+long scans on the next poll. The first poll sets a baseline. A payment output
+includes its ID, form, recorded status and amount (for example
+`paymentId: 1348394`, `amount: 1000`, `currency: "USD"`). Plan events include
+the customer, subscription and checkout date. Read the [event outputs and
+delivery limits](docs/SPEC.md#billing-events).
+
 ## License
 
 This integration is licensed under the [FSL-1.1](https://github.com/metorial/metorial-platform/blob/dev/LICENSE).

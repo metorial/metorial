@@ -5,9 +5,11 @@ import { config } from './config';
 import { provider } from './index';
 import { createIncident, manageSubscriber, submitMetricData, updatePage } from './tools';
 
+const registeredTools = provider.actions.filter(action => action.type === 'tool');
+
 describeMcpCompatibleToolSchemas('Statuspage tool input schemas', provider.actions);
 it('preserves the fourteen legacy tools and adds two essential discovery/lifecycle tools', () => {
-  expect(provider.actions).toHaveLength(16);
+  expect(registeredTools).toHaveLength(16);
   for (const key of [
     'get_page',
     'update_page',
@@ -25,7 +27,7 @@ it('preserves the fourteen legacy tools and adds two essential discovery/lifecyc
     'manage_postmortem'
   ])
     expect(provider.actions.some(tool => tool.key === key)).toBe(true);
-  for (const tool of provider.actions) {
+  for (const tool of registeredTools) {
     expect(`statuspage-${tool.key}`.length).toBeLessThan(60);
     expect(JSON.stringify(z.toJSONSchema(tool.inputSchema))).not.toContain('"type":"integer"');
     if (tool.key !== 'list_pages')

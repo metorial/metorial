@@ -13,3 +13,9 @@ Publication reports the native deployment SUCCESS or FAILURE receipt. Unpublish 
 Export creates an unencrypted downloadable native gzip archive through the POST export API; it excludes rows by default. Current workspace export requires enterprise privileges; legacy application export requires business or enterprise privileges. The local limit is 8 MiB compressed and 16 MiB expanded validation, including tar framing and checksums without extracting files. Use the dashboard for larger or password-encrypted exports. No expiry or renewal endpoint is invented.
 
 Official references: [Public API](https://docs.budibase.com/docs/public-api), [current OpenAPI](https://raw.githubusercontent.com/Budibase/budibase/master/packages/server/specs/openapi.yaml), and [public workspace routes](https://github.com/Budibase/budibase/blob/master/packages/server/src/api/routes/public/workspaces.ts).
+
+## Row events
+
+Enable Row Created or Row Changed and select the workspace and internal Budibase DB table from Search Applications and Search Tables. Use the published workspace ID for production data. The table needs one visible Created At and one visible Updated At auto column; their names are discovered from the table. The connected API key must be able to read table metadata and search rows.
+
+The watch polls every 15 minutes without backfill, delays its timestamp cutoff by two minutes and reads up to 1,000 matches per event kind per poll; a larger backlog continues on later polls. It observes the latest timestamp, not every edit; row creation may also set the update timestamp. External datasource rows and row deletions are not covered. The output includes `workspaceId`, `tableId`, `rowId` and `timestamp`; the ID combines those values with the event kind. See [Budibase DB auto columns](https://docs.budibase.com/docs/budibasedb) and [Search for rows](https://docs.budibase.com/reference/rowsearch).

@@ -1,4 +1,4 @@
-# Slates Specification for Docker Hub
+# Docker Hub Integration Specification
 
 ## Overview
 
@@ -70,13 +70,8 @@ You can create and manage webhooks on repositories via the API. Webhooks trigger
 
 ## Events
 
-Docker Hub supports webhooks at the repository level.
+**Docker Hub Tag Pushed** reads `repo.tag.push` from the [Docker Hub audit log API](https://docs.docker.com/reference/api/hub/latest/operations/AuditLogs_ListAuditLogs/). Enable it for the organization namespace using credentials with permission to view its [activity log](https://docs.docker.com/admin/organization/activity-logs/). The separate [repository webhook](https://docs.docker.com/docker-hub/repos/manage/webhooks/) delivery does not document request authentication.
 
-### Image Push Events
+Example: `{"account":"docker","repository":"docker/example","actor":"docker","timestamp":"2021-02-19T01:34:35Z","tag":"latest","digest":"sha256:c1ae9c435032a276f80220c7d9b40f76266bbe79243d34f9cda30b76fe114dfa"}`
 
-You can use webhooks to cause an action in another service in response to a push event in the repository. Webhooks are POST requests sent to a URL you define in Docker Hub. Docker Hub webhooks fire when an image is built in, pushed or a new tag is added to, your repository.
-
-- Webhooks are configured per repository.
-- The payload includes push data (pusher, tag, timestamp) and repository metadata (name, namespace, description, visibility).
-- Webhooks support a callback mechanism where the receiver can POST back a status (success, failure, error) to acknowledge processing.
-- Docker Hub does not natively implement any mechanism whereby receivers may authenticate inbound webhook requests. There is no signature verification on webhook payloads.
+The event ID is derived from the organization, repository, actor, timestamp, tag, and digest; identical audit rows cannot be distinguished and are combined. The first check skips existing history. Subsequent 15-minute checks page through bounded date ranges with a two-minute indexing delay. Docker retains up to three months of history; delayed or expired records can be missed.

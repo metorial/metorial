@@ -4,11 +4,13 @@ import { z } from 'zod';
 import { provider } from './index';
 import { manageAlert, manageHeartbeat, manageIncomingWebhook, manageSource } from './tools';
 
+const registeredTools = provider.actions.filter(action => action.type === 'tool');
+
 describeMcpCompatibleToolSchemas('Better Stack tool input schemas', provider.actions);
 
 it('preserves public IDs and legacy numeric schema types', () => {
-  expect(provider.actions).toHaveLength(12);
-  for (const tool of provider.actions) {
+  expect(registeredTools).toHaveLength(12);
+  for (const tool of registeredTools) {
     expect(`better-stack-${tool.key}`.length).toBeLessThan(60);
     expect(JSON.stringify(z.toJSONSchema(tool.inputSchema))).not.toContain('"type":"integer"');
     expect(JSON.stringify(z.toJSONSchema(tool.outputSchema))).not.toContain(

@@ -22,6 +22,28 @@ Detailed filter requests use a whole-number `limit` from 1 to 50 and a non-negat
 
 Messages are posted to an existing conversation external ID. Their visibility follows the conversation; this tool does not create or change conversation visibility.
 
+## Events
+
+Enable the `activities` group with an [Enterprise Public API key](https://kb.onedesk.com/app-od/o-onedesk/d-helpcenter/knowledge-base/1/article/1bebcbd3-e96f-4fe6-8363-aac06cbc6361).
+The account owner creates the API user under **Administration > Integrations > API**
+using a paid user license. The legacy token cannot read this public endpoint.
+The [OpenAPI definition](https://onedesk.com/public-api/onedesk-public-api.json)
+documents `POST /rest/public/activities/filter/details`, and the
+[activity catalog](https://kb.onedesk.com/app-od/o-onedesk/d-helpcenter/knowledge-base/1/article/4f6367e4-3d9e-4cd4-8d05-1b9472af9bfe)
+defines `created work item` and `created project`, exposed as `work_item_created`
+and `project_created`. No signed webhook setup is documented for this source.
+
+Polling runs every 15 minutes with a two-minute read lag and a durable
+checkpoint, with up to five 50-row requests per run. Dense time windows are
+split until they fit in one response; the narrowed window size is retained
+when the 30-day retention edge moves. Older gaps cannot be recovered, and
+more than 50 activity rows in a single millisecond block the checkpoint until
+the results fit or that timestamp expires. Polling does not replay activity
+before activation. The activity type and external item ID form the event ID. The
+output includes `activityType`, `creationDate`, `itemExternalId`, and item name,
+type, project ID, and author ID when supplied. For example:
+`{"activityType":"created project","creationDate":"2026-12-21T18:00:00Z","itemExternalId":"364491f4-0000-0000-0000-cb0e42b1db19","itemName":"Launch"}`.
+
 ## Verification scope
 
 This refresh checks requests and result handling against the published API definition and verifies the local build. It does not establish live account acceptance or legacy token lifetime behavior.

@@ -122,6 +122,18 @@ export class BannerbearClient {
   async getAccount(): Promise<Row> {
     return this.result(await this.request('get', '/account', undefined, undefined, true));
   }
+  getProjectAuthorization() {
+    return this.request('get', '/auth', undefined, undefined, true);
+  }
+  createProjectWebhook(url: string, event: string) {
+    return this.request('post', '/webhooks', { url: address(url, true), event });
+  }
+  getProjectWebhook(hookUid: string) {
+    return this.request('get', `/webhooks/${encodeURIComponent(uid(hookUid))}`);
+  }
+  async deleteProjectWebhook(hookUid: string): Promise<void> {
+    await this.request('delete', `/webhooks/${encodeURIComponent(uid(hookUid))}`);
+  }
   async getResource(type: ResourceType, resourceUid: string): Promise<Row> {
     if (!(type in resourcePaths)) reject('Choose a supported resource type.');
     if (type === 'project' && this.config.keyType === 'project')

@@ -2,7 +2,8 @@
 
 TextCortex exposes an OpenAI-compatible API at `https://api.textcortex.com/v1`.
 The current official [API reference](https://docs.textcortex.com/) and
-[OpenAPI export](https://api.textcortex.com/v1/openapi.json) document five operations:
+[OpenAPI export](https://api.textcortex.com/v1/openapi.json) document the
+following operations relevant to the writing tools:
 
 - `GET /models`: discover current model IDs.
 - `GET /models/{model_id}`: retrieve model and deployment metadata.
@@ -42,16 +43,42 @@ integers. The model catalog does not have pagination.
 `get_model` returns advertised deployment jurisdiction and country metadata;
 `get_balance` checks credit availability without generating content.
 
+## Events
+
+Enable the desired `knowledge_file_indexing` callbacks on a TextCortex API-key
+connection with access to the API Platform knowledge bases. The provider's
+`GET /capabilities` reports which features the key can use. Create knowledge
+bases in TextCortex first; the callback discovers accessible bases and requires
+no IDs or webhook configuration.
+
+- `knowledge_file_indexed`: an insertion reached `succeeded_insertion`.
+- `knowledge_file_indexing_failed`: an insertion reached `failed_insertion`.
+- `knowledge_file_reindex_required`: an insertion reached `reindex_required`.
+
+Output includes `insertionId`, `fileId`, `knowledgeBaseId`, and `status`, plus
+`updatedAt`, `fileName`, and `mimeType` when available. For example:
+`{"insertionId":"insertion-example","fileId":"file-example","knowledgeBaseId":"kb-example","status":"succeeded_insertion","fileName":"Contract.pdf"}`.
+The [provider's OpenAPI export](https://api.textcortex.com/v1/openapi.json)
+documents the insertion state and each paginated list. Event IDs combine the
+event type, knowledge base and insertion IDs, and the update timestamp when
+present or an observed revision otherwise. An unchanged status does not
+re-emit; another transition into an indexing outcome may emit a new event.
+
+The first scan establishes a baseline. Each 15-minute scan compares currently
+visible insertions. It stops with an error without replacing the prior baseline
+if it cannot finish within 100 knowledge bases and 120 total pages. There is no
+historical event feed: removed insertions and transitions that happen entirely
+between polls or during an outage can be missed.
+
 ## Limits
 
-The current API does not document the old `/texts/*` operations, a file lookup,
-knowledge-base management, embeddings, or an account profile endpoint. The
-legacy `fileId` and `embeddings` summarization inputs remain visible for
-existing callers but report actionable errors. Supply raw text with
-`mode: "default"`. No unsupported endpoint is called.
+The current API does not document the old `/texts/*` operations or an account
+profile endpoint. Its file metadata endpoints do not retrieve the text needed
+by the legacy `fileId` summarization input. The legacy `fileId` and `embeddings`
+summarization inputs remain visible for existing callers but report actionable
+errors. Supply raw text with `mode: "default"`.
 
 The separate Responses operation is not exposed because the writing tools
 already cover generation through chat completions. Streaming and model-side
 tool execution are outside these writing workflows. Text results are ordinary
 content; the API does not generate downloadable files for these operations.
-There are no triggers.

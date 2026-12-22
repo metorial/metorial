@@ -14,6 +14,7 @@ export let auth = SlateAuth.create()
     z.object({
       token: z.string(),
       authType: z.enum(['oauth', 'private_api_key']).optional(),
+      oauthClientId: z.string().optional(),
       refreshToken: z.string().optional(),
       expiresAt: z.string().optional()
     })
@@ -246,6 +247,7 @@ export let auth = SlateAuth.create()
         output: {
           token: token.token,
           authType: 'oauth' as const,
+          oauthClientId: ctx.clientId,
           refreshToken: token.refreshToken,
           expiresAt: token.expiresAt
         }
@@ -288,6 +290,7 @@ export let auth = SlateAuth.create()
         output: {
           token: token.token,
           authType: 'oauth' as const,
+          oauthClientId: ctx.clientId,
           refreshToken: token.refreshToken,
           expiresAt: token.expiresAt
         }

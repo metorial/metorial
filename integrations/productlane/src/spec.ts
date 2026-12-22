@@ -6,7 +6,7 @@ export let spec = SlateSpecification.create({
   key: 'productlane',
   name: 'Productlane',
   description:
-    'Customer feedback and support tool integrated with Linear. Manage companies, contacts, feedback threads, portal projects, changelogs, and workspace settings.',
+    'Customer feedback and support tool integrated with Linear. Manage companies, contacts, feedback threads, portal projects, changelogs, and workspace details.',
   metadata: {},
   config,
   auth

@@ -14,6 +14,10 @@ Climate React uses `/pods/{device_id}/smartmode` for get, toggle, and configurat
 
 `get_door_sensor_history` uses the documented `/doorSensors/{sensor_id}/events` endpoint with an actual `ds_` sensor ID and returns `opened`/`closed` states. The public API does not document a dedicated sensor discovery endpoint. The deprecated `get_door_sensor_events` retains its original device-ID input, device-based route, handler, and schemas; these cannot faithfully represent the documented sensor-ID operation.
 
-No public account/self identity endpoint suitable for API-key authentication is documented. `/users/me/pods` discovers devices; it is not an account profile endpoint. Airbend organization and administrative operations, commercial OAuth, and webhook registrations are not included. Current documentation exposes historical event reads rather than a documented webhook registration lifecycle.
+No public account/self identity endpoint suitable for API-key authentication is documented. `/users/me/pods` discovers devices; it is not an account profile endpoint. Airbend organization and administrative operations, commercial OAuth, and webhook registrations are not included. Events are detected by polling. Current documentation exposes historical event reads rather than a documented webhook registration lifecycle.
 
 No tools produce files. Provider errors are normalized to service errors with upstream response details, known credentials removed, and no raw request/error parent retained. Model-specific response shapes and mutation acceptance still require live verification.
+
+## Events
+
+**New Device Event** checks the event history of every device on the account every 15 minutes and reports new entries, such as AC state changes, Climate React actions and motion. No setup is required. The first check only records a starting point. Sensibo keeps this history for a limited number of days, and at most 7 days are read back after an interruption. It uses [device events](https://support.sensibo.com/api/operations/podsdevice_idevents).

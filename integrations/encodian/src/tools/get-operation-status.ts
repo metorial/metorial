@@ -1,6 +1,6 @@
 import { createApiServiceError, isApiErrorRecord, SlateTool } from 'slates';
 import { z } from 'zod';
-import { Client } from '../lib/client';
+import { archiveExtractionStatusPath, Client } from '../lib/client';
 import { spec } from '../spec';
 
 let connectors = [
@@ -97,9 +97,10 @@ export let getOperationStatus = SlateTool.create(spec, {
         url.origin !== 'https://api.apps-encodian.com' ||
         url.username ||
         url.password ||
-        !/^\/api\/v1\/(Conversion|PDF|Word|Excel|Image|Barcodes|General|Utilities)\/GetOperationStatus[A-Za-z]*$/.test(
-          url.pathname
-        )
+        (url.pathname !== archiveExtractionStatusPath &&
+          !/^\/api\/v1\/(Conversion|PDF|Word|Excel|Image|Barcodes|General|Utilities)\/GetOperationStatus[A-Za-z]*$/.test(
+            url.pathname
+          ))
       ) {
         throw createApiServiceError(
           'statusUrl must point to an Encodian operation status endpoint.'
@@ -133,7 +134,7 @@ export let getOperationStatus = SlateTool.create(spec, {
       query = { operationId: ctx.input.operationId };
     }
     let client = new Client(ctx.auth.token, input => ctx.addAttachment(input));
-    let result = await client.get<Record<string, unknown>>(path, query);
+    let result = await client.getOperationStatus(path, query);
     let documents = Array.isArray(result.documents)
       ? result.documents
       : Array.isArray(result.Images)

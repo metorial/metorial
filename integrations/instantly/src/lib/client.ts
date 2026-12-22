@@ -661,6 +661,30 @@ export class Client {
     return entity(res.data);
   }
 
+  async listWebhooks(startingAfter?: string) {
+    let res = await this.axios.get('/webhooks', {
+      params: { limit: 100, starting_after: startingAfter }
+    });
+    return page(res.data);
+  }
+
+  async createCampaignEventWebhook(url: string, headerName: string, secret: string) {
+    let res = await this.axios.post('/webhooks', {
+      name: 'Campaign Events',
+      campaign: null,
+      target_hook_url: url,
+      delivery_type: 'http',
+      event_type: 'all_events',
+      headers: { [headerName]: secret }
+    });
+    return res.data as unknown;
+  }
+
+  async deleteWebhook(id: string) {
+    let res = await this.axios.delete(`/webhooks/${pathId(id)}`);
+    return res.data as unknown;
+  }
+
   async getBackgroundJob(jobId: string) {
     let res = await this.axios.get(`/background-jobs/${pathId(jobId)}`, {
       params: { data_fields: 'success_count,failed_count,total_to_process' }

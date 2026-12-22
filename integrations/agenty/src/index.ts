@@ -23,6 +23,8 @@ import {
   startJob,
   stopJob
 } from './tools';
+import { jobEvents, jobFinished } from './triggers/job-events';
+
 export let provider = Slate.create({
   spec,
   tools: [
@@ -48,5 +50,6 @@ export let provider = Slate.create({
     extractStructuredData,
     getFileUrl
   ],
-  triggers: []
+  triggerGroups: [jobEvents],
+  triggers: [jobFinished]
 });

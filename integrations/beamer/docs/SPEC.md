@@ -30,6 +30,10 @@ Use an API key from **Settings > API**. Requests use `Beamer-Api-Key` against `h
 
 Feature availability depends on account permissions, plan, and enabled products. This integration focuses on posts, feedback, and NPS inspection. User analytics management, team administration, NPS email delivery, and one-use NPS survey generation are outside its current tool set. No file-download workflow is exposed.
 
+## Events
+
+Post Published, New Comment, and New NPS Response through Beamer webhooks. In Beamer, create a webhook for each event with the URL shown during setup, then enter each webhook secret and your API key.
+
 ## Sources
 
 - [Beamer API documentation](https://www.getbeamer.com/api), which embeds the [current API reference](https://getbeamer-api.pages.dev/).

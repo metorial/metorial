@@ -5,6 +5,8 @@ import { z } from 'zod';
 import { provider } from './index';
 import { spec } from './spec';
 
+const registeredTools = provider.actions.filter(action => action.type === 'tool');
+
 type Schema = {
   type?: string | string[];
   required?: string[];
@@ -50,7 +52,7 @@ for (let [key, schemas] of Object.entries(original)) {
 }
 
 test('preserves all nine public keys and registers only the reserved media renewal helper', () => {
-  let keys = provider.actions.map(action => action.key);
+  let keys = registeredTools.map(action => action.key);
   expect(keys).toHaveLength(10);
   expect(new Set(keys).size).toBe(10);
   expect(keys.filter(key => key !== 'metorial$getFileUrl').sort()).toEqual(

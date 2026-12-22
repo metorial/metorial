@@ -68,6 +68,10 @@ Removes a user from a group (company). Both the user and group remain intact —
 
 Tracks a custom event for a user and/or group. Events can be used to segment users, personalize flows, and trigger automations. At least one of userId or groupId must be provided.
 
+## Triggers
+
+Automatically subscribe to user and group changes and tracked events in the connected Userflow environment. See [trigger setup and delivery](docs/SPEC.md#integration-triggers).
+
 ## License
 
 This integration is licensed under the [FSL-1.1](https://github.com/metorial/metorial-platform/blob/dev/LICENSE).

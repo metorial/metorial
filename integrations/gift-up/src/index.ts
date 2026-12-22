@@ -29,6 +29,7 @@ import {
   updateOrder,
   voidGiftCard
 } from './tools';
+import { giftCardRedeemed, orderCreated, storeEvents } from './triggers/events';
 export let provider = Slate.create({
   spec,
   tools: [
@@ -60,5 +61,6 @@ export let provider = Slate.create({
     listPromotions,
     listLocations
   ],
-  triggers: []
+  triggerGroups: [storeEvents],
+  triggers: [orderCreated, giftCardRedeemed]
 });

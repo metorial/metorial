@@ -243,13 +243,17 @@ export class ListcleanClient {
   }
 
   async getVerificationList(listId: string): Promise<VerificationList[]> {
-    let result = await this.request<VerificationList[]>('get verification list', () =>
+    let result = await this.request<unknown>('get verification list', () =>
       this.axios.get(`/lists/${encodeURIComponent(listId)}`)
     );
-    if (!Array.isArray(result)) {
-      throw createApiServiceError('Listclean returned no verification list records.');
+    if (Array.isArray(result)) return result;
+    if (isApiErrorRecord(result)) {
+      if (Array.isArray(result.list)) return result.list;
+      if (isApiErrorRecord(result.list) && typeof result.list.list_id === 'number')
+        return [{ ...result.list, list_id: result.list.list_id }];
+      if (typeof result.list_id === 'number') return [{ ...result, list_id: result.list_id }];
     }
-    return result;
+    throw createApiServiceError('Listclean returned no verification list records.');
   }
 
   private async download(path: string, params?: Record<string, string>): Promise<string> {

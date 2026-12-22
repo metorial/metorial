@@ -6,6 +6,8 @@ import { provider } from './index';
 import original from './legacy-schemas.json';
 import { spec } from './spec';
 
+const registeredTools = provider.actions.filter(action => action.type === 'tool');
+
 describeMcpCompatibleToolSchemas('Workday tool input schemas', provider.actions);
 const object = (value: unknown) => z.record(z.string(), z.unknown()).parse(value);
 const compatible = (previous: unknown, current: unknown, input: boolean) => {
@@ -40,10 +42,9 @@ it.each(Object.entries(original))('preserves original %s field contracts', (key,
 it('retains 16 original keys, exactly three bounded additions and tenant state only in auth', () => {
   expect(Object.keys(original)).toHaveLength(16);
   expect(provider.actions.filter(action => action.type === 'tool')).toHaveLength(19);
-  expect(new Set(provider.actions.map(action => action.key)).size).toBe(19);
-  for (const action of provider.actions)
+  expect(new Set(registeredTools.map(action => action.key)).size).toBe(19);
+  for (const action of registeredTools)
     expect(`workday-${action.key}`.length).toBeLessThan(60);
-  expect(provider.triggerGroups).toHaveLength(0);
   expect(spec.configSchema.parse({})).toEqual({});
   expect(z.toJSONSchema(spec.configSchema).properties).toEqual({});
   const legacy = { baseUrl: 'https://wd2.workday.com', tenant: 'legacy_tenant' };

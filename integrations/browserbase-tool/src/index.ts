@@ -25,6 +25,13 @@ import {
   uploadSessionFile,
   webSearch
 } from './tools';
+import {
+  functionBuildFinished,
+  functionInvocationFinished,
+  navigationBlocked,
+  projectEvents
+} from './triggers/events';
+
 export let provider = Slate.create({
   spec,
   tools: [
@@ -52,7 +59,8 @@ export let provider = Slate.create({
     getDownload,
     deleteDownload
   ],
-  triggers: [],
+  triggerGroups: [projectEvents],
+  triggers: [navigationBlocked, functionInvocationFinished, functionBuildFinished],
   health: {
     publicCheck: createPublicHealthCheck({
       probes: [

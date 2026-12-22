@@ -27,6 +27,7 @@ import {
   updateDeal,
   updateNote
 } from './tools';
+import { crmEvents, crmTriggers } from './triggers';
 export let provider = Slate.create({
   spec,
   tools: [
@@ -56,5 +57,6 @@ export let provider = Slate.create({
     getActionStream,
     listStatusesAndSources
   ],
-  triggers: []
+  triggerGroups: [crmEvents],
+  triggers: crmTriggers
 });

@@ -43,6 +43,7 @@ import {
   updateProject,
   updateTimeslip
 } from './tools';
+import { contactChanged, invoiceChanged, recordChanges } from './triggers';
 
 export let provider = Slate.create({
   spec,
@@ -88,7 +89,8 @@ export let provider = Slate.create({
     listUsers,
     listCategories
   ],
-  triggers: [],
+  triggerGroups: [recordChanges],
+  triggers: [contactChanged, invoiceChanged],
   health: {
     publicCheck: createPublicHealthCheck({
       probes: [

@@ -8,6 +8,10 @@ Funnel compute settings retain their array input and accept one configuration pe
 
 See the [API documentation](https://livesession.dev/docs/api/quickstart) and [integration capabilities](docs/SPEC.md).
 
+## Events
+
+LiveSession supports signed [session alerts](https://livesession.dev/docs/api/webhooks/type-session-event) for JavaScript errors, network errors, error clicks, rage clicks, and custom events. An alert returns the website, message ID, and original event (for example `RageClick` with `clicks: 5`). Admins or Owners must link a webhook destination to LiveSession Alerts and provide its signing secret. You can also enable `session_recorded` to poll for new recordings by website; it returns the session ID and replay URL when available. See [setup, deduplication, and delivery limits](docs/SPEC.md#events).
+
 ## License
 
 This integration is licensed under the [FSL-1.1](https://github.com/metorial/metorial-platform/blob/dev/LICENSE).

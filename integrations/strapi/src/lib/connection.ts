@@ -3,6 +3,7 @@ import { createApiServiceError } from 'slates';
 export type ApiVersion = '4' | '5';
 export type AuthOutput = {
   token: string;
+  webhookSecret?: string;
   baseUrl?: string;
   apiVersion?: ApiVersion;
   authMode?: 'api_token' | 'jwt_login';

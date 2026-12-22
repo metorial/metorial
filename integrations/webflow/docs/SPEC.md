@@ -105,9 +105,42 @@ For enterprise workspaces: access workspace audit logs, site activity logs, site
 
 ## Events
 
-Webhooks are a powerful way to integrate your applications and services with Webflow, allowing you to receive real-time updates whenever specific events occur on your site. By setting up webhooks, you can automate workflows, trigger external processes, and synchronize data across different platforms.
+### CMS Item Created
 
-Webhooks are created per site and require a destination URL, a trigger type, and a site ID. Webflow provides methods to verify that requests are genuinely coming from the Webflow API by using signatures included in the request headers. These signatures vary based on the creation method of the webhook.
+Enable the event and choose the site and CMS collection to watch. OAuth and
+site tokens can be used with `sites:read` for site discovery and `cms:read`
+for collection access. The event reads the
+[staged CMS item list](https://developers.webflow.com/data/reference/cms/collection-items/staged-items/list-items)
+every 15 minutes using the provider's `createdOn` time. It starts at activation
+with a five-minute settling delay and does not backfill older records. The API
+returns the [primary locale](https://developers.webflow.com/data/docs/working-with-the-cms/localization)
+by default; items deleted or not yet visible when
+their creation window is read may be missed. If a single timestamp has more
+items than the provider will return on one page, that timestamp is kept
+pending rather than skipped.
+
+Example `cms.item.created` output:
+`{"siteId":"580e63e98c9a982ac9b8b741","collectionId":"63692ab61fb2852f582ba8f5","itemId":"62b720ef280c7a7a3be8cabe","cmsLocaleId":"66f6e966c9e1dc700a857ca3","createdOn":"2022-06-25T14:51:27.809Z","isDraft":false,"isArchived":false,"name":"Senior Data Analyst","slug":"senior-data-analyst"}`.
+The event ID combines site, collection, and item identifiers.
+
+### Form Submission Received
+
+Enable the event and choose the site. It needs `sites:read` and `forms:read`.
+Every 15 minutes it reads the
+[site form submissions](https://developers.webflow.com/data/reference/forms/form-submissions/list-submissions-by-site)
+and reports those submitted since activation, for every form on the site,
+including submitted field values except password fields. Webflow documents no
+ordering or date filter for this list, so all submissions are read each time;
+on sites with more than about 1,800 submissions one pass spans several checks
+and new submissions arrive later. Submissions deleted before a pass reads them
+are not reported. The event type is `form.submitted` and the event ID combines
+the site and submission IDs.
+
+Example output:
+`{"siteId":"62749158efef318abc8d5a0f","submissionId":"6321ca84df3949bfc6752327","submittedAt":"2022-09-14T12:35:16.117Z","formName":"Sample Form","localeId":null,"data":{"First Name":"Arthur","Last Name":"Dent"}}`.
+
+The following [Webflow webhook capabilities](https://developers.webflow.com/data/docs/working-with-webhooks)
+are available as provider webhook types, separate from the events above.
 
 ### Form Submissions
 

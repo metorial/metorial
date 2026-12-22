@@ -18,7 +18,15 @@ Job-material listing can filter a job or list across the account when jobUuid is
 
 The old dueDate, jobTitle and job-material description input fields remain present for compatibility, but return clear errors because the corresponding write contracts do not support them. A booking can succeed while its separate allocation fails; `schedule_job` then returns `activityUuid` and `allocationError` so the caller can avoid duplicate bookings.
 
-No triggers are registered.
+## Change events
+
+The [hosted add-on callback](https://developer.servicem8.com/docs/web-service-hosted-add-ons) supports **Job Status Changed** (`job.status_changed`) and **Client Name Changed** (`client.name_changed`). These callbacks are distinct from the ordinary, unsigned subscription API.
+
+Deploy your OAuth-enabled web-service-hosted add-on in the account you want to monitor. Enter the account UUID returned by `get_account` and the add-on's App Secret, finish webhook setup, and then save the supplied HTTPS callback URL in ServiceM8. In the [add-on manifest](https://developer.servicem8.com/docs/manifest-reference#webhooks), subscribe to `job` with `["status"]`, `company` with `["name"]`, or both. To stop deliveries, remove the corresponding manifest entries or disable the add-on. The connection must be able to read the account UUID via the `vendor` OAuth scope or an authorized private API key.
+
+The [signed event](https://developer.servicem8.com/docs/sample-event-data) identifies the changed fields but does not include their values. The endpoint accepts events up to 72 hours old, the documented retry period, and acknowledges older ones without delivering them. There is no separate delivery ID in the documented format: the event identity uses the account, object, record UUID and UTC event second. Multiple notifications for the same watched field and record within one second coalesce. No history is replayed.
+
+Example `job.status_changed` output: `{"accountUuid":"5e32b1f1-bb9f-457a-a67c-44dd7ff8ac1b","recordUuid":"0686ce69-4a5d-4f73-ad56-827ffaaced2b","changedFields":["status"],"changedAt":"2017-01-01T12:21:12Z"}`.
 
 ## Official references
 

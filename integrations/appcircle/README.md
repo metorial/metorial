@@ -4,6 +4,8 @@ Automate mobile CI/CD for iOS and Android apps. Discover build profiles, commits
 
 Authenticate with a Personal Access Key or organization API Key. Expiring access tokens are renewed by exchanging the configured credentials again. Custom authentication and API base URLs support self-hosted deployments.
 
+Enable Build Started with a key that can manage organization notifications and read build profiles. Subscriptions are created automatically per profile. An example result has `action: "Build|BuildStart"`, `profileId`, `taskId`, and a stable `deliveryId` for deduplication. See [Appcircle webhook delivery](https://docs.appcircle.io/account/my-organization/notifications/webhooks).
+
 ## License
 
 This integration is licensed under the [FSL-1.1](https://github.com/metorial/metorial-platform/blob/dev/LICENSE).

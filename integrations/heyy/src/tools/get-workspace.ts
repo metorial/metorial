@@ -25,13 +25,13 @@ export let getWorkspaceTool = SlateTool.create(spec, {
   name: 'Get Current Workspace',
   key: 'get_workspace',
   description:
-    'Retrieve the workspace associated with your API key using Heyy API v3. Returns its ID, name, timezone, and availability schedule.',
+    'Retrieve the workspace associated with your API key. Returns its ID, name, timezone, and availability schedule.',
   tags: { readOnly: true }
 })
   .input(z.object({}))
   .output(workspaceSchema)
   .handleInvocation(async ctx => {
-    let client = new Client({ token: ctx.auth.token, version: 'v3' });
+    let client = new Client({ token: ctx.auth.token });
     let result = workspaceSchema.safeParse(await client.getWorkspace());
     if (!result.success) {
       throw createApiServiceError('Heyy returned an invalid workspace response.', {

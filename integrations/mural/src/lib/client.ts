@@ -232,12 +232,18 @@ export class Client {
 
   async listMuralsInWorkspace(
     workspaceId: string,
-    options?: { limit?: number; next?: string }
+    options?: { limit?: number; next?: string; sortBy?: 'lastCreated' | 'lastModified' }
   ): Promise<PaginatedResponse<MuralSummary>> {
     let params: Record<string, any> = {};
     if (options?.limit !== undefined) params.limit = options.limit;
     if (options?.next) params.next = options.next;
-    let response = await this.axios.get(`/workspaces/${workspaceId}/murals`, { params });
+    if (options?.sortBy) params.sortBy = options.sortBy;
+    let response = await this.axios.get(
+      `/workspaces/${encodeURIComponent(workspaceId)}/murals`,
+      {
+        params
+      }
+    );
     return { ...response.data, value: normalizeResource(response.data.value) };
   }
 

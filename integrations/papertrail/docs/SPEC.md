@@ -40,6 +40,22 @@ Groups are sets of senders (typically systems). Searches can further constrain w
 
 Create and manage saved searches within groups. You can create a saved search for a string provided by a user of your app. Saved searches serve as the basis for setting up alerts.
 
+### Log events
+
+The `log_events` polling source runs `log_matched` for new entries in the selected
+saved search. It reads the search query and group scope using the connected API
+token and does not create an alert in Papertrail. A result exposes `eventId`,
+`searchId`, `sourceId`, `sourceName`, `hostname`, `program`, `severity`, `facility`,
+`message`, and `receivedAt`. For example, an event with `eventId:
+"7711561783320576"` for search `42` maps to `log.matched` with ID
+`42:7711561783320576`.
+
+The first poll and changes to the query, group, or credential establish a new
+baseline. Polling needs durable checkpoints and runs at 15-minute intervals.
+Pages are processed in bounded batches; retention and delayed visibility can
+limit recovery after an interruption. See [search pagination](https://www.papertrail.com/help/search-api/#retrieving-events-for-a-time-period)
+and [Papertrail webhooks](https://www.papertrail.com/help/web-hooks/).
+
 ### User Management
 
 Invite new members when a new employee joins the team. Users can be managed via the API, including listing and inviting team members with specific permission levels (full access, read-only, specific group access).

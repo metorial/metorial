@@ -1,5 +1,6 @@
 import { SlateTool } from '@slates/provider';
 import { z } from 'zod';
+import { standardZendeskToolAuthMethods } from '../auth';
 import { ZendeskClient } from '../lib/client';
 import { spec } from '../spec';
 
@@ -9,6 +10,7 @@ export let listHelpCenterCategories = SlateTool.create(spec, {
   description: `Lists Help Center categories and sections. Categories are the top-level containers, and sections organize articles within categories. Useful for understanding the knowledge base structure before creating or managing articles.`,
   tags: { readOnly: true }
 })
+  .authMethods(standardZendeskToolAuthMethods)
   .input(
     z.object({
       page: z.number().optional().default(1).describe('Page number'),

@@ -90,4 +90,5 @@ export let walmartSearch = SlateTool.create(spec, {
       output: { results: result },
       message: `Walmart search completed for **"${ctx.input.query}"**.`
     };
-  });
+  })
+  .build();

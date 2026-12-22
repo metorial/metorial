@@ -21,6 +21,7 @@ import {
   screenStocks,
   searchInstruments
 } from './tools';
+import { financialNews, financialNewsArticle } from './triggers/financial-news';
 export let provider = Slate.create({
   spec,
   tools: [
@@ -44,5 +45,6 @@ export let provider = Slate.create({
     getEconomicEvents,
     getExchangeDetails
   ],
-  triggers: []
+  triggerGroups: [financialNews],
+  triggers: [financialNewsArticle]
 });

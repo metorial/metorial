@@ -6,15 +6,18 @@ Gleap is a customer feedback and support platform for websites and mobile apps. 
 
 ## Authentication
 
-Gleap uses Bearer token authentication along with a project identifier header. Every API request requires two headers: an `Authorization` header with a Bearer token and a `Project` header with your project ID.
+Gleap admin REST requests use Bearer token authentication along with a `Project`
+header containing the project ID. The Conversations API used for events only
+needs the project-scoped Bearer key.
 
 **Getting Credentials:**
 
-Obtain an API key by signing up at app.gleap.io. Once registered, navigate to **Project > Settings > Security** in the Gleap dashboard. Copy the API key from this page. The Project ID is also displayed on the same page.
+Generate an API key in **Settings > Developer > API keys**. Find the project
+ID under **Settings > Project > General**.
 
 **Required Headers:**
 
-Every request must include:
+Admin REST requests include:
 
 ```
 Authorization: Bearer YOUR_API_KEY
@@ -24,7 +27,46 @@ Content-Type: application/json
 
 **Base URL:** `https://api.gleap.io/v3` (EU, default) or `https://api.us.gleap.ai/v3` (US). The optional auth `region` field selects the project data region and is stored with the connection. Old connections without a region continue to use EU.
 
-This integration connects using the admin REST API key. The API key should be kept secure and never exposed in client-side code.
+Keep the API key secure and never expose it in client-side code.
+
+## Events
+
+The `conversation_events` group uses [Conversations API authentication](https://docs.gleap.ai/en/articles/719-authentication):
+a project admin on Team or higher generates a service-account API key. Provide
+the current key, its project ID and region in the existing connection. Older
+`grk_` keys work for admin tools only. The project is confirmed from the
+[stream config](https://docs.gleap.ai/en/articles/723-realtime-stream); the
+integration does not open a stream.
+
+Enable the desired trigger on the connection. The integration
+[creates](https://docs.gleap.ai/en/reference/conversations-api/create),
+[lists](https://docs.gleap.ai/en/reference/conversations-api/get-s2s-webhooks),
+and [removes](https://docs.gleap.ai/en/reference/conversations-api/delete-s2s-webhooks-webhookid)
+the project endpoint automatically. Gleap permits five public HTTPS endpoints
+per project. Gleap returns the signing secret only at creation. If a
+creation response is lost, a new attempt replaces the prior endpoint only
+when the exact receiver URL and registration marker match in the project's
+webhook list. Ambiguous matches are left untouched. Recovery depends on the
+provider making the created endpoint visible in that list.
+[Deliveries](https://docs.gleap.ai/en/articles/722-webhooks-and-events)
+are signed with a five-minute timestamp tolerance. Gleap expects a `2xx`
+within five seconds and makes at most three attempts for retryable failures.
+Events may arrive out of order, retries reuse the event ID, and missed events
+are not replayed. Conversation deletions due to contact removal or duplicate
+cleanup are not all reported. Typing, survey, and legacy ticket webhooks are
+not part of this group.
+
+| Trigger | Provider event types |
+| --- | --- |
+| `conversation_changed` | `conversation.created`, `conversation.updated`, `conversation.closed`, `conversation.reopened`, `conversation.assigned`, `conversation.deleted` |
+| `message_created` | `message.created` |
+| `workflow_changed` | `workflow.step.presented`, `workflow.completed` |
+| `contact_updated` | `contact.updated` |
+
+Outputs include `eventId`, `type`, `projectId`, `apiVersion`, `createdAt`,
+`sequence`, and the event's `data`. Conversation and message IDs are surfaced
+when included. For example, a `message.created` event can carry
+`{"eventId":"evt_1","type":"message.created","projectId":"project_1","apiVersion":"2026-08-01","createdAt":"2026-12-21T18:00:00Z","sequence":42,"conversationId":"cnv_1","messageId":"msg_1","data":{"conversation":{"id":"cnv_1"},"message":{"id":"msg_1"}}}`.
 
 ## Features
 

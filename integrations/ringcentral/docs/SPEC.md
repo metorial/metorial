@@ -94,6 +94,14 @@ Access stored messages (SMS, fax, voicemail) and their metadata. Export message 
 
 RingCentral supports event subscriptions via **webhooks** and **WebSockets**. Subscriptions are created through the Subscription API by specifying event filters (determining which events to receive) and a delivery mode (webhook URL or WebSocket connection). Webhook subscriptions require a publicly accessible HTTPS endpoint that supports TLS 1.2+ and must validate a `Validation-Token` header upon creation. Subscriptions can be configured with an expiration time and renewed as needed.
 
+The `sms_events` group uses [List Messages](https://developers.ringcentral.com/api-reference/Message-Store/listMessages) with `messageType=SMS` and `direction=Inbound` for the connected extension. RingCentral's [webhook](https://developers.ringcentral.com/guide/notifications/webhooks/creating-webhooks) needs a live `Validation-Token` echo before registration completes; its [WebSocket](https://developers.ringcentral.com/guide/notifications/websockets/subscribing) needs a separate scope and a token in the connection URL. This integration does not register either transport.
+
+Enable the `sms_received` callback with OAuth that can [read the current extension](https://developers.ringcentral.com/api-reference/User-Settings/readExtension) and mailbox (`ReadAccounts` and `ReadMessages`). JWT-backed credentials with those privileges also work until their access token expires; this connection mode does not refresh it. With durable checkpoints, polling begins at activation and normally runs every 15 minutes. It handles up to one hour of forward progress per poll, with a two-minute settling delay and a 30-minute overlap.
+
+If a window exceeds ten 100-record pages, the poll narrows its end by halving the range until it fits, with at most 23 halvings down to the API's millisecond precision. Each poll checkpoints only a fully read slice and resumes any remaining range at the saved split point and original end. A failed page or a one-millisecond slice that still exceeds the limit cannot advance the checkpoint. Deletions, retention and messages indexed outside the overlap can cause gaps. The checkpoint retains up to 3,000 recent message IDs; if a denser overlap re-emits an older record, it keeps the same deduplication key.
+
+Example ID `sms.received:401928394008:402406986008` maps to event type `sms.received`, `extensionId`, `messageId`, `createdAt`, nullable `from`/`text` and `to` recipients. Real mailbox delivery has not been verified.
+
 ### SMS Events
 
 Notifications for inbound SMS messages (instant message events) and high-volume A2P SMS batch status changes, individual batch message delivery events, and opt-out events.

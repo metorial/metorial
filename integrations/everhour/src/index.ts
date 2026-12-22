@@ -43,6 +43,8 @@ import {
   updateTask,
   updateTimeRecord
 } from './tools';
+import { timeRecordChanged, timeRecordChanges } from './triggers/time-records';
+
 export let provider = Slate.create({
   spec,
   tools: [
@@ -88,5 +90,6 @@ export let provider = Slate.create({
     getReport,
     syncProject
   ].map(action => action.build()) as any,
-  triggers: []
+  triggerGroups: [timeRecordChanges],
+  triggers: [timeRecordChanged]
 });

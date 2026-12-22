@@ -17,6 +17,7 @@ import {
   updateDatabase,
   updatePage
 } from './tools';
+import { pageUpdated, pageUpdateEvents } from './triggers/page-update-trigger-group';
 export let provider = Slate.create({
   spec,
   tools: [
@@ -36,5 +37,6 @@ export let provider = Slate.create({
     listComments,
     listUsers
   ],
-  triggers: []
+  triggerGroups: [pageUpdateEvents],
+  triggers: [pageUpdated]
 });

@@ -71,20 +71,39 @@ Manage client records and contacts. Clients can be associated with projects, and
 
 ## Events
 
-Project Bubble supports webhooks (REST Notification Hooks) that notify your application when specific events occur, along with a resource URL to fetch the new data via the API.
+Enable `task_newly_observed` (`task_events`) or `project_newly_observed`
+(`project_events`) with the existing key and account domain. The key must have
+access to the [task](https://help.proprofsproject.com/tasks) or
+[project](https://help.proprofsproject.com/projects) list, respectively.
+These events mean a record was first seen after the initial scan, regardless
+of who created it or when. For example, an older record with changed access
+permissions can become newly observed. The mapped event types are
+`task.newly_observed` and `project.newly_observed`. Example outputs:
 
-To subscribe to a webhook, send a POST request to `https://api.projectbubble.com/v2/hooks` with a `target_url` and `event` name. Events are tied to the subscribed user's API key — only actions performed by that user will trigger notifications.
+```json
+{"taskId":"1","taskName":"Create project specification","projectId":"35","creatorId":"1234","createdAt":"2014-11-13 15:50:55"}
+```
 
-Project Bubble does not include authentication when sending webhook notifications. It is recommended to use long, complex unique identifiers as target URLs.
+```json
+{"projectId":"1","projectName":"Project 1","clientId":"1","creatorId":"1234","createdAt":"2014-08-14 15:20:10"}
+```
 
-### Supported webhook events:
+Each poll uses the resource ID to identify and deduplicate events within its
+group. The first successful scan establishes a baseline without replay.
+Every 15 minutes, each group reads up to five 200-record pages across the
+previous, current, and next UTC calendar dates. `createdAt` is the provider's
+unqualified creation time, not an observation time or an activation cutoff.
+Runs that cannot finish do not update their baseline. These are best-effort
+snapshot observers:
+deletions before observation, offset paging changes, and outages longer
+than the calendar window can cause missed events. The callback runtime must
+persist poll state.
 
-The following events are available:
-
-- **New Project** (`new_project`): Triggered when a new project is created.
-- **New Task** (`new_task`): Triggered when a new task is created.
-- **Completed Task** (`completed_task`): Triggered when a task is marked as completed.
-- **New Subtask** (`new_subtask`): Triggered when a new subtask is created.
-- **Completed Subtask** (`completed_subtask`): Triggered when a subtask is marked as completed.
-- **New Event** (`new_event`): Triggered when a new calendar event is added.
-- **New Client** (`new_client`): Triggered when a new client is created.
+[Native notification hooks](https://help.proprofsproject.com/webhooks) are
+user-key scoped and send an unsigned `resource_url`; the integration does
+not register them. The other native event types are not exposed here.
+[Calendar](https://help.proprofsproject.com/events),
+[client](https://help.proprofsproject.com/clients-api), and
+[subtask](https://help.proprofsproject.com/subtasks) lists lack a creation-time
+filter; completion records are mutable snapshots rather than an occurrence
+history, and the task completion example can return a zero timestamp.

@@ -12,6 +12,15 @@ Access current and historical cryptocurrency prices, coin details, rankings, tre
 
 API access and historical depth depend on your Coinranking subscription. Free plans generally allow up to 100 results per page and history up to one year.
 
+## New coin listings
+
+Enable the **Coin Listed** callback with your existing Coinranking API key.
+It checks the newest 100 tier 1 and 2 listings every 30 minutes. The first
+check establishes a baseline. Each notification includes the Coinranking
+UUID, symbol, name, and listing time, for example `Qwsogvtv82FCd` for Bitcoin.
+The same listing UUID yields the same event ID. See the
+[coin list reference](https://coinranking.com/api/documentation/coins/coins).
+
 ## License
 
 This integration is licensed under the [FSL-1.1](https://github.com/metorial/metorial-platform/blob/dev/LICENSE).

@@ -29,6 +29,8 @@ import {
   unsubscribe,
   updateSubscriber
 } from './tools';
+import { subscriberEvents, subscriberTriggers } from './triggers/subscriber-events';
+
 export let provider = Slate.create({
   spec,
   tools: [
@@ -60,7 +62,8 @@ export let provider = Slate.create({
     managePosts,
     manageSnippets
   ],
-  triggers: [],
+  triggerGroups: [subscriberEvents],
+  triggers: subscriberTriggers,
   health: {
     publicCheck: createPublicHealthCheck({
       probes: [

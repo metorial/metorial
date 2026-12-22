@@ -23,6 +23,8 @@ import {
   updateProject,
   updateTask
 } from './tools';
+import { taskActivity, taskEventRecorded } from './triggers/task-activity';
+
 export let provider = Slate.create({
   spec,
   tools: [
@@ -48,5 +50,6 @@ export let provider = Slate.create({
     listTeamMembers,
     manageProjectSection
   ],
-  triggers: []
+  triggerGroups: [taskActivity],
+  triggers: [taskEventRecorded]
 });

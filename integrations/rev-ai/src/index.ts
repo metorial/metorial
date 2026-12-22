@@ -15,6 +15,7 @@ import {
   manageCustomVocabulary,
   submitTranscriptionJob
 } from './tools';
+import { jobTriggerGroups, jobTriggers } from './triggers/job-events';
 
 export let provider = Slate.create({
   spec,
@@ -33,7 +34,8 @@ export let provider = Slate.create({
     getCaptions,
     getAccount
   ],
-  triggers: [],
+  triggerGroups: jobTriggerGroups,
+  triggers: jobTriggers,
   health: {
     publicCheck: createPublicHealthCheck({
       probes: [

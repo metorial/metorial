@@ -88,6 +88,27 @@ Upsert text records into a Pinecone integrated-embedding index. Pinecone convert
 
 Insert or update vector records in a Pinecone index. Each vector has a unique ID and dense/sparse embedding values with optional metadata. If a vector with the same ID already exists, it will be overwritten. Supports batch upsert of up to 1000 vectors.
 
+## Events
+
+Enable **Assistant File Operation Completed** or **Assistant File Operation Failed**, then select `assistantName` from your Pinecone project. Use a project API key with access to that assistant. The events track upload, upsert, metadata update, and delete operations from the [Assistant operation history](https://docs.pinecone.io/reference/api/2026-04/assistant/list_operations), not changes to index vectors.
+
+Example event output:
+
+```json
+{
+  "assistantName": "example-assistant",
+  "operationId": "op-8765-dcba-4321",
+  "operationType": "upload_file",
+  "fileId": "quarterly-analysis",
+  "status": "Completed",
+  "createdAt": "2025-10-01T12:00:00.000Z",
+  "completedAt": "2025-10-01T12:05:00.000Z",
+  "errorMessage": null
+}
+```
+
+Events start after the first check. The assistant, operation ID and final status identify each event and deduplicate retries. Checks run every 15 minutes; paginated histories can take longer. Pinecone retains finished operations for 30 days.
+
 ## License
 
 This integration is licensed under the [FSL-1.1](https://github.com/metorial/metorial-platform/blob/dev/LICENSE).

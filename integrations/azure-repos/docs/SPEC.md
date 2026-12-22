@@ -1,4 +1,4 @@
-Now let me get the specific scopes and the full list of service hook events for code/repos:# Slates Specification for Azure Repos
+# Azure Repos Integration Specification
 
 ## Overview
 
@@ -103,6 +103,26 @@ Create and manage repository forks, including cross-project forks. Sync fork ope
 Search across repositories for code matching specific text, with support for filtering by repository, branch, path, and file extension. This is a separate API under the search area.
 
 ## Events
+
+Enable `push_received` and select a Git repository in the configured project.
+The connection needs Code read access. The integration checks the
+[Git Pushes API](https://learn.microsoft.com/en-us/rest/api/azure/devops/git/pushes/list?view=azure-devops-rest-7.1)
+every 15 minutes, starting from activation, with a five-minute indexing delay.
+The saved checkpoint advances only after a complete time window has been
+read. Larger backlogs or busy repositories can take several polls to catch
+up. No pushes from before activation are replayed.
+
+Example `git.push` output (an event ID is `<repositoryId>:<pushId>`):
+
+```json
+{"organization":"fabrikam","projectId":"6ce954b1-ce1f-45d1-b94d-e6bf2464ba2c","projectName":"Fabrikam-Fiber-Git","repositoryId":"278d5cd2-584d-4b63-824a-2ba458937249","repositoryName":"Fabrikam-Fiber-Git","pushId":2,"pushedAt":"2014-01-29T23:34:00.1018737Z","refNames":["refs/heads/develop"],"refUpdates":[{"name":"refs/heads/develop","oldObjectId":"0000000000000000000000000000000000000000","newObjectId":"be67f8871a4d2c75f13a51c1d3c30ac0d74d4ef4"}],"apiUrl":"https://dev.azure.com/fabrikam/_apis/git/repositories/278d5cd2-584d-4b63-824a-2ba458937249/pushes/2"}
+```
+
+### Other Azure Repos events
+
+The Service Hooks events below are provider capabilities, not integration
+triggers. Azure DevOps documents HTTPS Basic authentication for Service Hooks
+without a signed request body or replay timestamp.
 
 Azure DevOps supports webhooks via **Service Hooks**. You can use service hooks to run tasks on other services when events happen in your Azure DevOps project. Webhooks provide a way to send a JSON representation of an Azure DevOps event to any service that has a public endpoint. Subscriptions can be created via the UI or programmatically through the Service Hooks REST API.
 

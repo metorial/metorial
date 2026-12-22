@@ -106,6 +106,24 @@ Access activity feeds for organizations and projects, listing events such as con
 
 ## Events
 
+### Atlas Cluster Lifecycle Recorded
+
+Enable the event on a connection with **Project Read Only** access (or higher)
+and select one project ID from List Projects. It reports `cluster.created`,
+`cluster.ready`, and `cluster.deleted` when the [Atlas project activity feed](https://www.mongodb.com/docs/api/doc/atlas-admin-api-v2/operation/operation-listgroupevents)
+records `CLUSTER_CREATED`, `CLUSTER_READY`, or `CLUSTER_DELETED`.
+
+Example output:
+`{"projectId":"32b6e34b3d91647abb20e7b8","atlasEventId":"32b6e34b3d91647abb20e7ba","eventType":"CLUSTER_READY","createdAt":"2026-05-04T09:42:00Z","clusterName":"example-cluster"}`.
+The cluster name is optional. Event IDs combine project ID and Atlas event ID,
+so repeated reads of the same activity deduplicate.
+
+Polling starts at activation and waits at least 15 minutes after the record's
+timestamp to allow for ingestion. Bounded windows catch up while activity
+remains in Atlas; unusually dense windows can delay delivery, and records
+published after their window closes may be missed. This does not watch database
+documents or project alerts.
+
 ### Atlas Alert Webhooks
 
 Atlas supports sending alert notifications to a webhook URL when configured alert conditions are met. Login into your project and go to Integrations, from the list of possible integrations, choose Webhook Settings and click "Configure". You configure a webhook URL (and optional secret) at the project level under third-party integrations, then select "Webhook" as a notification target on individual alert configurations.

@@ -19,8 +19,12 @@ import {
   triggerSync,
   updateSync
 } from './tools';
+import { syncEvents, syncTriggers } from './triggers';
+
 export let provider = Slate.create({
   spec,
+  triggerGroups: [syncEvents],
+  triggers: syncTriggers,
   tools: [
     getWorkspace,
     listWorkspaces,
@@ -39,6 +43,5 @@ export let provider = Slate.create({
     manageWebhook,
     listWebhooks,
     getDatasetRecord
-  ],
-  triggers: []
+  ]
 });

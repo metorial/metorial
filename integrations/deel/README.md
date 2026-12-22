@@ -36,6 +36,18 @@ Invoice adjustments use the contract currency; omit the legacy per-adjustment `c
 
 EOR cost estimates require the full country name, currency and salary. This integration does not initiate payroll, transfer money, create EOR employee contracts, provision users, manage immigration, administer IT assets, or register event subscriptions.
 
+## Contract events
+
+Enable callbacks on a Deel API-token connection with `organizations:read`,
+`webhooks:read`, and `webhooks:write`. A webhook is created and removed
+automatically for the connected organization; child organizations are excluded.
+The existing OAuth connection does not request webhook permissions.
+
+`contract_created` and `contract_status_updated` return the organization ID,
+contract ID, status, delivery time, and contract details. Deel retries failed
+deliveries up to 10 times and can disable a failing webhook. The same delivery
+keeps its tracking ID across retries. See the [Deel event reference](https://developer.deel.com/api/webhooks/events.mdx).
+
 ## Official references
 
 [Authentication](https://developer.deel.com/api/stable/authentication), [OAuth](https://developer.deel.com/api/stable/oauth), [API versioning](https://developer.deel.com/api/stable/api-versioning), [API specification](https://api.letsdeel.com/openapi/rest/definitions).

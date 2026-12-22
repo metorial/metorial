@@ -2,6 +2,14 @@
 
 Send transactional and marketing emails at scale. Create and manage dynamic email templates with Handlebars syntax. Manage contacts, lists, and segments for targeted campaigns. Validate email addresses in real-time or bulk. Monitor email delivery with detailed statistics on opens, clicks, bounces, and more. Manage suppressions including bounces, blocks, spam reports, and unsubscribes. Configure inbound email parsing to receive and process incoming emails. Authenticate sender domains (DKIM, SPF) and manage dedicated IP addresses and IP pools. Create and automate marketing campaigns with A/B testing. Manage subusers, teammates, and API keys with granular permissions.
 
+## Email delivery triggers
+
+Enable Email Delivered or Email Delivery Failed on a connection whose SendGrid API key can read the account username and manage Event Webhooks. The account needs a free webhook slot. A new signed webhook is created for the connected account and region; existing webhooks are not changed.
+
+The triggers report `delivered`, `bounce`, and `dropped` events. Example: `{"eventId":"rWVYmVk90MjZJ9iohOBa3w==","status":"delivered","recipient":"recipient@example.com","occurredAt":"2026-12-21T18:00:00Z"}`. They distinguish retries from new events by account, region, and SendGrid's `sg_event_id`. They do not replay history. See the [Event Webhook reference](https://www.twilio.com/docs/sendgrid/for-developers/tracking-events/event).
+
+SendGrid [retries delivery for up to 24 hours](https://www.twilio.com/docs/sendgrid/for-developers/tracking-events/getting-started-event-webhook#retry-logic) but does not document whether each retry gets a fresh signed timestamp. Requests with a signed timestamp more than five minutes from the receiver's clock are rejected, even on retry. An older email event is accepted if its request has a fresh, valid signature.
+
 ## Tools
 
 ### Get Email Statistics

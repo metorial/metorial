@@ -208,8 +208,15 @@ export class GrafanaClient {
 
   // ---- Contact Points ----
 
-  async listContactPoints(): Promise<any[]> {
-    let response = await this.axios.get('/api/v1/provisioning/contact-points');
+  async getCurrentOrganization(): Promise<unknown> {
+    let response = await this.axios.get('/api/org/');
+    return response.data;
+  }
+
+  async listContactPoints(name?: string): Promise<any[]> {
+    let response = await this.axios.get('/api/v1/provisioning/contact-points', {
+      params: name ? { name } : undefined
+    });
     return response.data;
   }
 

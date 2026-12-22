@@ -33,7 +33,15 @@ v0 Projects are deprecated. For current workflows, group chats with metadata and
 
 v2 does not accept v1 chat IDs. Download the desired v1 version, unpack its archive, import up to 100 source files with `import_current_chat`, and save the old identifiers in metadata. Migration creates a new chat and does not preserve the old conversation history or create a deployment automatically.
 
-Streaming, source editing, preview embedding, repository/ZIP imports for v2, MCP server administration, integration provisioning, and automatic deployment are outside this compact tool surface. v0 exposes native v1 hooks and v2 webhooks; this package does not register event subscriptions or expose triggers.
+Streaming, source editing, preview embedding, repository/ZIP imports for v2, MCP server administration, integration provisioning, and automatic deployment are outside this compact tool surface.
+
+## Chat events
+
+Enable the `chat_created` trigger in `chat_events` on a connection that can list v2 chats. It polls the [v2 chat list](https://v0.app/docs/api/v2/reference/chats/list-chats) every 15 minutes. The [v2 hook API](https://v0.app/docs/api/v2/reference/webhooks/create-webhook) documents event subscription management but does not document how to authenticate a delivery, so no hooks are registered. Updates, deletions, and message completion are not inferred.
+
+`chat.created` uses the chat ID as its event ID and deduplication key. Example output: `{"chatId":"chat_abc123","authorId":"user_abc123","createdAt":"2026-12-21T18:00:00Z","privacy":"private","title":"Dashboard"}`. `vercelProjectId` is included when present.
+
+The first check looks back 15 minutes. Later checks overlap the previous saved checkpoint by up to 15 minutes to catch briefly delayed listings. Without saved polling state, only the last 15 minutes are observed and a longer interruption can miss events. Chats that disappear before a check or first appear after the overlap passed their creation time can be missed. Each check reads up to ten pages of 100 chats; longer scans resume on the next check before advancing the completed window.
 
 ## Official references
 

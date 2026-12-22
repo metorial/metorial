@@ -332,6 +332,31 @@ export class Client {
 
   // ─── Webhooks ───
 
+  async listWebhookSubscriptions(channelId?: string) {
+    let response = await this.axios.get('/api/ext/v3/webhooks', {
+      params: channelId ? { channel_type: 'WhatsApp', channel_id: channelId } : undefined
+    });
+    return response.data;
+  }
+
+  async createMessageWebhookSubscription(channelId: string, url: string) {
+    let response = await this.axios.post('/api/ext/v3/webhooks', {
+      channel_type: 'WhatsApp',
+      url,
+      status: 'Enabled',
+      accounts: [{ channel_id: channelId, event_types: ['message'] }]
+    });
+    return response.data;
+  }
+
+  async getWebhookSubscription(id: string) {
+    return (await this.axios.get(`/api/ext/v3/webhooks/${encodeURIComponent(id)}`)).data;
+  }
+
+  async deleteWebhookSubscription(id: string) {
+    return (await this.axios.delete(`/api/ext/v3/webhooks/${encodeURIComponent(id)}`)).data;
+  }
+
   async createWebhook(data: { url: string; eventTypes: string[]; phoneNumber?: string }) {
     let response = await this.axios.post('/api/v2/webhookEndpoints', [
       {

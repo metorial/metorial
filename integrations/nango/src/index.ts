@@ -14,6 +14,7 @@ import {
   proxyRequest,
   triggerAction
 } from './tools';
+import { syncedRecords, syncedRecordTriggers } from './triggers/synced-records';
 export let provider = Slate.create({
   spec,
   tools: [
@@ -30,7 +31,8 @@ export let provider = Slate.create({
     createConnectSession,
     manageConnectionMetadata
   ],
-  triggers: [],
+  triggerGroups: [syncedRecords],
+  triggers: syncedRecordTriggers,
   health: {
     publicCheck: createPublicHealthCheck({
       probes: [

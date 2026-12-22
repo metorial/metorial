@@ -31,6 +31,7 @@ import {
   updateMachine,
   waitForMachine
 } from './tools';
+import { machineEvents, machineExited, machineStarted } from './triggers';
 export let provider = Slate.create({
   spec,
   tools: [
@@ -64,5 +65,6 @@ export let provider = Slate.create({
     manageCertificates,
     requestOidcToken
   ],
-  triggers: []
+  triggerGroups: [machineEvents],
+  triggers: [machineStarted, machineExited]
 });

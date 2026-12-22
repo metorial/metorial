@@ -119,6 +119,22 @@ TikTok has a Conversion API (Events API) that allows advertisers to share market
 
 ## Events
 
+Enable **Public TikTok Video Posted** using a consumer connection with
+`video.list` and `user.info.basic`. The first poll records the activation time
+without replaying prior posts. Later checks run every 15 minutes, overlap by
+30 minutes for delayed visibility, and resume after at most four pages per
+check. Only new posts visible in the public video listing are detected; older
+posts made public later, posts removed before polling, and posting workflow
+statuses are not reported.
+
+`video.posted` carries `{"openId":"723f24d7-e717-40f8-a2b6-cb8464cd23b4","videoId":"12345123451234512345","postedAt":"2026-12-21T18:05:00.000Z","title":"Video Title"}`.
+The event ID is the video ID; delivery is deduplicated by app-specific account
+ID and video ID. Title and share URL are included when available.
+See [List Videos](https://developers.tiktok.com/doc/tiktok-api-v2-video-list/) and
+[Video Object](https://developers.tiktok.com/doc/tiktok-api-v2-video-object/).
+
+### Other events in the TikTok APIs
+
 TikTok supports webhooks across both its consumer developer platform and business API.
 
 ### TikTok for Developers Webhooks

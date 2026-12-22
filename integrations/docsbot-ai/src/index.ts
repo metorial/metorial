@@ -23,6 +23,7 @@ import {
   recordEscalation,
   updateBot
 } from './tools';
+import { botEvents, docsBotTriggers } from './triggers/events';
 export let provider = Slate.create({
   spec,
   tools: [
@@ -48,5 +49,6 @@ export let provider = Slate.create({
     getConversation,
     deleteConversation
   ],
-  triggers: []
+  triggerGroups: [botEvents],
+  triggers: docsBotTriggers
 });

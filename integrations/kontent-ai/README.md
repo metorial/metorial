@@ -6,6 +6,12 @@ Use a Management API key or personal API key with the permissions needed for eac
 
 `get_language_variant` retrieves the latest version of a specific localization. `delete_language_variant` removes one localization; deleting the last remaining variant also deletes its parent item. Use `list_languages` to discover language codenames and continuation tokens to fetch additional pages. For workflow changes, use `list_workflows` to discover workflow and step IDs.
 
+Select an environment to receive `content_item_published`,
+`content_item_unpublished`, or `content_item_metadata_changed`. A key with
+[Manage environment settings](https://kontent.ai/learn/docs/apis/api-keys)
+can create the webhook automatically. Events include the content item's ID and
+metadata; see [events](docs/SPEC.md#events) for delivery limits.
+
 ## License
 
 This integration is licensed under the [FSL-1.1](https://github.com/metorial/metorial-platform/blob/dev/LICENSE).

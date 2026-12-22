@@ -15,6 +15,8 @@ import {
   searchFacebook,
   sendPageMessage
 } from './tools';
+import { newPagePost, pagePostEvents } from './triggers/page-posts';
+
 export let provider = Slate.create({
   spec,
   tools: [
@@ -32,7 +34,8 @@ export let provider = Slate.create({
     getLeads,
     sendPageMessage
   ],
-  triggers: [],
+  triggerGroups: [pagePostEvents],
+  triggers: [newPagePost],
   health: {
     publicCheck: createPublicHealthCheck({
       probes: [

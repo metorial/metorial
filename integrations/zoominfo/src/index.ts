@@ -17,6 +17,7 @@ import {
   searchScoops,
   websightsLookup
 } from './tools';
+import { contactEvents, contactUpdated } from './triggers/contact-events';
 export let provider = Slate.create({
   spec,
   tools: [
@@ -36,7 +37,8 @@ export let provider = Slate.create({
     lookupData,
     lookupFields
   ],
-  triggers: [],
+  triggerGroups: [contactEvents],
+  triggers: [contactUpdated],
   health: {
     publicCheck: createPublicHealthCheck({
       probes: [

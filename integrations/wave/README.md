@@ -1,6 +1,6 @@
 # Wave
 
-Work with Wave Financial businesses, customers, invoices, accounts, products, sales taxes and vendors. Start with `list_businesses` to discover a permitted business ID. This package exposes 31 tools and no event subscriptions.
+Work with Wave Financial businesses, customers, invoices, accounts, products, sales taxes and vendors. Start with `list_businesses` to discover a permitted business ID.
 
 | Capability | Tools |
 | --- | --- |
@@ -21,6 +21,8 @@ Account updates require a current `sequence`, or `businessId` for revision disco
 `create_transaction` records an accounting entry, requires non-classic accounting, a description and explicit tax amounts when taxes are supplied. It does not move funds. Wave's public API does not provide a transaction read, update, delete or reversal for this entry. The external reference is not a promised idempotency key; do not retry an uncertain creation. Archived catalog records and invoice/email history can remain after cleanup.
 
 Estimates, invoice payment edits and receipts, tax rate mutation endpoints beyond the documented patch, and bank transfers are outside this package's scope.
+
+For Invoice Activity, connect a Wave Pro account with your own Wave OAuth app and invoice/business read access. Complete callback setup using the app's webhook signing secret and the IDs from `list_businesses`, then paste the provided HTTPS URL in the [Wave Webhooks dashboard](https://developer.waveapps.com/hc/en-us/articles/51070420388628-Webhooks-Setup-Guide). Select `invoice.approved`, `invoice.overdue`, `invoice.viewed`, and `invoice.paid`. Events include the invoice and business IDs usable by the API. See [the trigger specification](docs/SPEC.md#invoice-activity-events) for delivery limits.
 
 See the [API reference](https://developer.waveapps.com/hc/en-us/articles/360019968212-API-Reference), [OAuth guide](https://developer.waveapps.com/hc/en-us/articles/360019493652-OAuth-Guide), [scope reference](https://developer.waveapps.com/hc/en-us/articles/360032818132-OAuth-Scopes), and [accounting entry guide](https://developer.waveapps.com/hc/en-us/articles/360057230751-Mutation-Create-Money-Transaction).
 

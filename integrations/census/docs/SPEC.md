@@ -1,5 +1,27 @@
 # Census / Fivetran Activations API coverage
 
+## Sync lifecycle events
+
+Enable `sync_events` with an Activations personal access token. The
+[v2 API](https://fivetran.com/docs/activations/rest-api/api-reference/migrate-v1-to-v2#webhooks)
+discovers groups from accessible sources and manages one HTTPS webhook per
+group, scanning at most 1,000 sources per discovery cycle. Workspace API keys
+cannot manage v2 webhooks; legacy workspace tools still use v1.
+Source visibility does not grant access to every sync. Before delivering an
+event, the receiving connection must be able to
+[fetch the exact sync](https://fivetran.com/docs/activations/rest-api/api-reference/v2/activations-apis/syncs/fetch-sync)
+with its own Activations PAT in the same region.
+
+The [provider event reference](https://fivetran.com/docs/activations/syncs/sync-monitoring/sync-lifecycle-webhooks)
+defines `sync.triggered`, `sync.started`, `sync.completed`, `sync.success`,
+`sync.failed`, `sync.alert.raised`, and `sync.alert.resolved`. Example output
+for `sync.completed`:
+`{"groupId":"lazy_unicorn","syncId":3167956,"syncRunId":324399613,"status":"ok"}`.
+Alert outputs include the alert instance ID, type, message, details, and URL.
+Event IDs combine the group, sync, run, event type and optional alert instance.
+The provider signs the request body but sends no signed timestamp; repeated
+deliveries are deduplicated within the standard 24-hour window.
+
 Census is now Fivetran Activations. The current Workspace V1 APIs use bearer workspace keys at `https://app.getcensus.com/api/v1` or `https://app-eu.getcensus.com/api/v1`. Organization V1 APIs use Activations personal tokens. V2 source APIs are in public preview; this integration preserves the existing Workspace V1 contracts during the documented transition.
 
 | Tools | Documented V1 route / behavior |

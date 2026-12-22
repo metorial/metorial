@@ -4,6 +4,16 @@
 
 Simla.com (formerly RetailCRM) is an omnichannel CRM platform designed for eCommerce and small businesses. It unifies communication channels like WhatsApp, Facebook, and Instagram into a single inbox and is designed to turn customer interactions into sales opportunities. It allows managing and segmenting customer bases, tracking transactions and orders, distributing tasks between managers, managing store assortments and inventory, and automating routine processes.
 
+## Change events
+
+Enable **Order Changed** (`order.changed`) with `order_read`, or **Customer Changed** (`customer.changed`) with `customer_read`. Each reads its own [v5 history endpoint](https://docs.simla.com/Developers/API/APIVersions/APIv5) on a 15-minute interval. No webhook setup is required.
+
+The history endpoints do not accept a store selector. They read the history visible to the API key. If you configure a store code (`site`), only entries with a parent record ID and an exact match in the history row's `order.site` or `customer.site` are delivered. Rows with a different store or no usable parent identity are skipped, but still advance the cursor. There is no lookup fallback: a present-day lookup cannot establish the historical store, and a deleted record may no longer be readable. With no store configured, a known record can emit even if its store is absent. Use a provider-side store-restricted key if the connection itself must not read other stores' history.
+
+The first poll saves the provider time and does not replay earlier entries. Later polls read up to 100 history entries at a time and resume by [history ID](https://docs.simla.com/en/Developers/API/APIFeatures/WorkingHistoryAPI), so a backlog may take several polls to drain. Recovery depends on history still available from Simla.com. The event ID combines subdomain, entity type and history ID. Timestamp strings use the provider's original format; fields and old/new values are included when present.
+
+Example `order.changed` output: `{"historyId":10542,"entityId":123,"createdAt":"2026-01-02 12:01:00","field":"status","site":"mishki-online","oldValue":{"code":"new"},"newValue":{"code":"completed"}}`.
+
 ## Authentication
 
 Authorization is performed using an API key, which can be passed as a GET/POST parameter `apiKey` or via the HTTP header `X-API-KEY`.

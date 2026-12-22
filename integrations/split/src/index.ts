@@ -18,6 +18,7 @@ import {
   manageUsers,
   updateFeatureFlag
 } from './tools';
+import { flagChanged, flagEvents } from './triggers/flag-events';
 export let provider = Slate.create({
   spec,
   tools: [
@@ -38,5 +39,6 @@ export let provider = Slate.create({
     manageGroups,
     listTrafficTypes
   ],
-  triggers: []
+  triggerGroups: [flagEvents],
+  triggers: [flagChanged]
 });

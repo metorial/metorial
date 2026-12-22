@@ -72,6 +72,19 @@ Submit a new post to a subreddit. Supports both text (self) posts and link posts
 
 Upvote, downvote, or remove your vote on a post or comment.
 
+## Events
+
+Enable the `new_subreddit_post` callback with a Reddit OAuth connection and set
+`subreddit_posts.subreddit` to one subreddit name, such as `gardening` (without
+`r/`). The first check establishes a baseline without replaying older posts.
+Checks run every 15 minutes. A post's Reddit fullname is its event ID.
+
+The event includes the post ID, subreddit ID and name, and creation time. Use
+Get Post for the current text and discussion. See the [Reddit listing
+reference](https://www.reddit.com/dev/api/#GET_%5Br_subreddit%5D_new) for the
+source and [the event specification](docs/SPEC.md#events) for an example and
+coverage limits.
+
 ## License
 
 This integration is licensed under the [FSL-1.1](https://github.com/metorial/metorial-platform/blob/dev/LICENSE).

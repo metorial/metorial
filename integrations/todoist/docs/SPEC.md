@@ -122,9 +122,23 @@ Webhook requests include headers like User-Agent, X-Todoist-Hmac-SHA256 for veri
 
 ### Task Events
 
-Real-time notifications when tasks are created, updated, deleted, completed, or uncompleted. The `item:updated` event can include extra metadata such as `old_item` and `update_intent` to distinguish between user-initiated updates and recurring task completions.
+Enable `task_events` and complete setup with the OAuth app's Client ID and
+Client Secret before setting the generated HTTPS URL in the App Management
+Console. The connection must authorize the same OAuth app; reconnect OAuth
+connections created before this feature. Personal API tokens work for tools
+but do not activate webhook delivery.
 
-- Events: `item:added`, `item:updated`, `item:deleted`, `item:completed`, `item:uncompleted`
+The supported keys are `task_created`, `task_updated`, `task_deleted`,
+`task_completed`, and `task_reopened`, corresponding to `item:added`,
+`item:updated`, `item:deleted`, `item:completed`, and `item:uncompleted`.
+Example output: `{"taskId":"6XR4GqQQCW6Gv9h4","projectId":"6XR4H993xv8H5qCR","userId":"2671355","occurredAt":"2025-02-10T10:39:38.000000Z","task":{"id":"6XR4GqQQCW6Gv9h4","project_id":"6XR4H993xv8H5qCR","content":"Buy Milk"}}`.
+
+The app's signature authenticates the body; `userId` is the notification
+recipient, not necessarily the collaborator who made the change. Retries reuse
+the delivery ID. Todoist retries at 15-minute intervals up to three times;
+deliveries more than 90 minutes old or five minutes in the future are not
+emitted. The other webhook families below are listed for reference, but this
+integration subscribes to task events only. See the [provider webhook reference](https://developer.todoist.com/api/v1/#tag/Webhooks).
 
 ### Project Events
 

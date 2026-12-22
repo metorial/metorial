@@ -19,7 +19,11 @@ Database tools require a database API key and the cluster endpoint in connection
 
 Collection snapshots contain data for the node that handles the request. Distributed deployments should use the appropriate node endpoint. Full storage snapshots require a single-node deployment and are unavailable on Qdrant Cloud. Snapshot recovery overwrites data in the target collection.
 
-No event triggers are provided.
+## Events
+
+- `cluster_alert_firing`, `cluster_alert_resolved`: Select the account and cluster shown by List Accounts and Manage Clusters. Use a Cloud Management Key with `read:clusters`.
+
+The watch polls every 15 minutes and baselines the first read. It only sees records retained by the provider. See the [event specification](docs/SPEC.md#events) for output examples, identity, and delivery limits.
 
 ## License
 

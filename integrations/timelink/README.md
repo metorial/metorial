@@ -10,6 +10,10 @@ are deprecated in favor of the current tools.
 Create an API token under **My Account > API Tokens**. See the
 [tool specification](docs/SPEC.md) and [official API documentation](https://api.timelink.io/documentation).
 
+## Triggers
+
+New Time Entry (`time_entry_created`) polls every 15 minutes for time entries created after the trigger is enabled, including newly started timers. Edits and deletions are not reported. A check fails when more than 1,000 entries arrive between two checks.
+
 ## License
 
 This integration is licensed under the [FSL-1.1](https://github.com/metorial/metorial-platform/blob/dev/LICENSE).

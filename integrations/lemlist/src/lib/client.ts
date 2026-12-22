@@ -442,6 +442,15 @@ export class Client {
   async getTeamCredits() {
     return row((await this.axios.get<unknown>('/team/credits')).data);
   }
+  async listWebhooks() {
+    return rows((await this.axios.get<unknown>('/hooks')).data);
+  }
+  async createWebhook(targetUrl: string, secret: string): Promise<unknown> {
+    return (await this.axios.post<unknown>('/hooks', { targetUrl, secret })).data;
+  }
+  async deleteWebhook(hookId: string) {
+    await this.axios.delete(`/hooks/${segment(hookId)}`);
+  }
   async searchPeople(params: {
     filters?: Array<{ filterId: string; in?: string[]; out?: string[] }>;
     page?: number;

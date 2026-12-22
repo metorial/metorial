@@ -16,6 +16,9 @@ import {
   listUsers,
   updateCallNote
 } from './tools';
+import { activityTriggers, callActivity, meetingEventActivity } from './triggers/activity';
+import { callEvents, callProcessed } from './triggers/calls';
+
 export let provider = Slate.create({
   spec,
   tools: [
@@ -34,5 +37,6 @@ export let provider = Slate.create({
     getCallNote,
     updateCallNote
   ],
-  triggers: []
+  triggerGroups: [callEvents, callActivity, meetingEventActivity],
+  triggers: [callProcessed, ...activityTriggers]
 });

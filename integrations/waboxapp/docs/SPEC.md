@@ -34,6 +34,10 @@ The public reference documents four sending endpoints and the account status
 endpoint; all are covered by the existing tools. No additional account-list
 or user-profile endpoint is documented, so no speculative tools are added.
 
+## Events
+
+A manually configured web hook emits `message_received` for incoming messages. Deliveries are checked against the API token and account number posted in the form body; the token is not kept or passed on. Sent messages and acknowledgements are ignored, and media previews are not included.
+
 ## Sources
 
 - [Official API v3 reference](https://www.waboxapp.com/assets/doc/waboxapp-API-v3.pdf)

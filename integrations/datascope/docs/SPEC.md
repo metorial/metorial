@@ -50,6 +50,11 @@ Retrieve recently generated files (PDF or Excel exports of form submissions) wit
 
 ## Events
 
+
+### Available trigger
+
+**Form Submitted** polls every 15 minutes (Answers v5, Beta) for new submissions across all forms. The API key user needs export permission. Submissions created before the trigger was enabled, or synced more than 7 days after creation, are not reported.
+
 ### Webhooks — Form Submissions
 
 Webhooks are configured in the Integrations section of the DataScope web platform, where you select a form and a URL endpoint to receive data on every form submission. When a form is submitted, DataScope sends an HTTP POST request with JSON payload containing the form name, form code, GPS coordinates, and all question/answer data (including question name, section label, value, type, and internal ID).

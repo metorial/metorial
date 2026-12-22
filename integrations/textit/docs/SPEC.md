@@ -18,7 +18,7 @@ For channels without country or a first synchronization, normalized `country` an
 
 ## Limits
 
-No trigger handlers, webhook registration, archive downloads, media uploads, classifier discovery, or message bulk-action tool are registered. Token rotation is manual; this is not OAuth. Messaging can incur provider or channel charges. Asynchronous acceptance does not establish delivery to recipients.
+No archive downloads, media uploads, classifier discovery, or message bulk-action tool are registered. Token rotation is manual; this is not OAuth. Messaging can incur provider or channel charges. Asynchronous acceptance does not establish delivery to recipients.
 
 ## Provider references
 
@@ -29,3 +29,9 @@ No trigger handlers, webhook registration, archive downloads, media uploads, cla
 - [Campaigns](https://textit.com/api/v2/campaigns), [campaign events](https://textit.com/api/v2/campaign_events)
 - [Channels](https://textit.com/api/v2/channels), [tickets](https://textit.com/api/v2/tickets), [topics](https://textit.com/api/v2/topics), [users](https://textit.com/api/v2/users), [workspace](https://textit.com/api/v2/workspace)
 - [Provider-owned serializer source](https://github.com/rapidpro/rapidpro/blob/main/temba/api/v2/serializers.py) for validation and nullable channel fields. Its older numeric-message examples differ from current TextIt UUID examples; current TextIt contracts take precedence.
+
+## Events
+
+Incoming messages (`message_received`), completed flow runs (`flow_run_completed`), and new contacts (`contact_created`) are checked every 15 minutes. The first check only sets a baseline. No setup is required. A backlog is processed up to one hour of activity per check, and a very busy hour can take several checks.
+
+Provider reference: https://textit.com/api/v2/

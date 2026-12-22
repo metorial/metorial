@@ -34,6 +34,13 @@ import {
   updateTask,
   whoAmI
 } from './tools';
+import {
+  projectEvents,
+  projectNewlyObserved,
+  taskEvents,
+  taskNewlyObserved
+} from './triggers/task-events';
+
 export let provider = Slate.create({
   spec,
   tools: [
@@ -70,5 +77,6 @@ export let provider = Slate.create({
     listClients,
     createClient
   ],
-  triggers: []
+  triggerGroups: [taskEvents, projectEvents],
+  triggers: [taskNewlyObserved, projectNewlyObserved]
 });

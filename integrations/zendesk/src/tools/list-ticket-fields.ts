@@ -1,5 +1,6 @@
 import { SlateTool } from '@slates/provider';
 import { z } from 'zod';
+import { standardZendeskToolAuthMethods } from '../auth';
 import { ZendeskClient } from '../lib/client';
 import { spec } from '../spec';
 
@@ -63,6 +64,7 @@ export let listTicketFields = SlateTool.create(spec, {
   description: `Lists Zendesk system and custom ticket fields. Use this before creating or updating tickets with custom field values.`,
   tags: { readOnly: true }
 })
+  .authMethods(standardZendeskToolAuthMethods)
   .input(
     z.object({
       locale: z

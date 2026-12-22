@@ -1,4 +1,4 @@
-# Slates Specification for FullStory
+# Fullstory Integration Specification
 
 ## Overview
 
@@ -60,25 +60,22 @@ Create, update, list, and delete webhook endpoints programmatically. This API ca
 
 ## Events
 
-FullStory supports two categories of webhook-based event delivery:
+### System Interaction Webhooks
 
-### System Interaction Webhooks (v1)
+Enable the event with an Admin or Architect API key and a paid plan that
+supports [system webhooks](https://developer.fullstory.com/anywhere/v1/webhooks/getting-started/).
+An endpoint is registered automatically for the connected organization for
+the following supported events when the plan exposes them:
 
-System interaction webhooks allow you to notify destination systems about changes to your day-to-day usage of FullStory. Available event types include:
+- [Note Created (`note.created`)](https://developer.fullstory.com/anywhere/v1/webhooks/list-event-types/note-created/):
+  a note was created on a recorded session.
 
-- **Note Created** (`note.created`): Notifies when a user of Fullstory makes a note on a recorded session.
-- **Segment Created** (`segment.created`): Notifies when a user of Fullstory creates a new segment.
-- **Segment Threshold Alert** (`segment.trend.alert`): Notifies when a segment-based alert triggers. Alerts can trigger when the active users in a saved segment cross a configured threshold. Can be configured for daily, weekly, or monthly active users, with above/below threshold directions.
-- **Custom Event** (`recording.event.custom`): Notifies when a custom event has been processed. Custom events are created during recording via the FS.event Browser API function. The "recording.event.custom" event requires specifying a particular custom event as the subcategory.
-- **Metric Alert** (`metric.alert`): Notifies when a metric alert triggers.
+Example `note.created`: `{"orgId":"TN1","id":"798ith22928347","author":"alice@example.com","text":"Modal bug here"}`.
 
-You must have an Admin or Architect key to view and manage webhook settings. Endpoints are configured with a URL, a signing secret for payload verification, and the set of event types to receive. This feature is paid only.
+The event ID combines organization, event type, and created resource ID so
+retries share an ID. Fullstory does not guarantee delivery order and stops
+retrying after 24 hours. Historical events, other system events, and Streams
+are not included in this trigger group.
 
-### Streams (Behavioral/Streaming Webhooks)
-
-Streams let you build personalized workflows that trigger when users perform a specific single event or a complex series of multiple events within a given time period. Unlike system webhooks which respond to platform actions, Streams are triggered by end-user behavioral patterns during recorded sessions.
-
-- Streams can match single events or multi-event patterns within a configurable time window.
-- With Streams, the request body sent to your destination is fully customizable. Instead of a predefined schema, you use the Field Mapping interface to construct a JSON payload that matches the exact requirements of your endpoint.
-- Fullstory currently supports up to 25 consecutive streams.
-- Part of Anywhere: Activation. 1000 Activations per month available with Enterprise and Advanced plans.
+Other event types available to the webhook-management tools can be found in
+the [Fullstory event type reference](https://developer.fullstory.com/anywhere/v1/webhooks/list-event-types/).

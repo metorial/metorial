@@ -1,4 +1,5 @@
-import { createAxios } from 'slates';
+import { createAxios, parseWithServiceError } from 'slates';
+import { z } from 'zod';
 import { fullStoryApiError } from './errors';
 
 export interface FullStoryUser {
@@ -154,17 +155,20 @@ let mapResponseUser = (data: any): FullStoryUser => ({
   appUrl: data.app_url
 });
 
-let mapResponseEndpoint = (data: any): FullStoryWebhookEndpoint => ({
-  endpointId: data.id || '',
-  created: data.created || '',
-  modified: data.modified || '',
-  enabled: data.enabled ?? true,
-  url: data.url || '',
-  eventTypes: (data.eventTypes || data.event_types || []).map((e: any) => ({
-    eventName: e.eventName || e.event_name || '',
-    subcategory: e.subcategory
-  }))
-});
+let mapResponseEndpoint = (data: any): FullStoryWebhookEndpoint => {
+  let eventTypes = data?.eventTypes ?? data?.event_types;
+  return {
+    endpointId: data?.id || '',
+    created: data?.created || '',
+    modified: data?.modified || '',
+    enabled: data?.enabled ?? true,
+    url: data?.url || '',
+    eventTypes: (Array.isArray(eventTypes) ? eventTypes : []).map((e: any) => ({
+      eventName: e?.eventName || e?.event_name || '',
+      subcategory: e?.subcategory
+    }))
+  };
+};
 
 export class Client {
   private axios: ReturnType<typeof createAxios>;
@@ -549,8 +553,35 @@ export class Client {
 
   // ===== Webhook Endpoints API (v1) =====
 
+  async getWebhookOrganization() {
+    return this.request('identify webhook organization', async () => {
+      let response = await this.axios.get('/me');
+      return parseWithServiceError(
+        z.object({ orgId: z.string().regex(/^[A-Za-z0-9_-]+$/), role: z.string() }),
+        response.data,
+        'Fullstory did not return the authenticated organization and role.'
+      );
+    });
+  }
+
+  async listWebhookEventTypes() {
+    return this.request('list webhook event types', async () => {
+      let response = await this.axios.get('/webhooks/v1/event-types');
+      return parseWithServiceError(
+        z.object({
+          eventDefs: z.array(
+            z.object({ eventName: z.string(), hasSubcategories: z.boolean().optional() })
+          )
+        }),
+        response.data,
+        'Fullstory did not return valid webhook event types.'
+      ).eventDefs;
+    });
+  }
+
   async createWebhookEndpoint(
-    params: CreateWebhookEndpointParams
+    params: CreateWebhookEndpointParams,
+    options?: { requireExplicitEnabled: boolean }
   ): Promise<FullStoryWebhookEndpoint> {
     return this.request('create webhook endpoint', async () => {
       let body: Record<string, any> = {
@@ -564,7 +595,9 @@ export class Client {
       if (params.secret) body.secret = params.secret;
 
       let response = await this.axios.post('/webhooks/v1/endpoints', body);
-      return mapResponseEndpoint(response.data);
+      let endpoint = mapResponseEndpoint(response.data);
+      if (options?.requireExplicitEnabled) endpoint.enabled = response.data?.enabled === true;
+      return endpoint;
     });
   }
 
@@ -580,6 +613,7 @@ export class Client {
   async listWebhookEndpoints(params?: {
     limit?: number;
     paginationToken?: string;
+    verifyResponse?: boolean;
   }): Promise<{ endpoints: FullStoryWebhookEndpoint[]; nextPaginationToken?: string }> {
     return this.request('list webhook endpoints', async () => {
       let query: Record<string, string> = {};
@@ -588,6 +622,16 @@ export class Client {
 
       let response = await this.axios.get('/webhooks/v1/endpoints', { params: query });
       let data = response.data;
+      if (params?.verifyResponse) {
+        parseWithServiceError(
+          z.object({
+            endpoints: z.array(z.object({ id: z.string().min(1) })),
+            nextPaginationToken: z.string().nullish()
+          }),
+          data,
+          'Fullstory did not return a valid webhook endpoint list.'
+        );
+      }
 
       return {
         endpoints: (data.endpoints || []).map(mapResponseEndpoint),

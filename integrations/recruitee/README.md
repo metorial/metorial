@@ -12,6 +12,12 @@ Candidate deletion is logical and can leave restorable records, associated histo
 
 File downloads require an existing CV, uploaded cover-letter file, or exact candidate file ID and permission to read the candidate. Each request reads current provider file information. No file-upload, public careers application, audit-log, webhook, or broader recruiting administration capability is included.
 
+## Events
+
+`candidate_created` checks for new candidates every 15 minutes using the connected personal token’s existing hiring role. No webhook setup or additional permissions are needed. The connection must be able to search candidates.
+
+Events include the company ID, candidate ID, and creation time, without contact details. See [Recruitee candidate search](https://docs.recruitee.com/reference/searchnewcandidates) and the [event contract](docs/SPEC.md) for coverage and limits.
+
 ## License
 
 [FSL-1.1](https://github.com/metorial/metorial-platform/blob/dev/LICENSE).

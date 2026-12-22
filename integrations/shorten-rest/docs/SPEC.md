@@ -33,3 +33,7 @@ List limits range from 1 to 1000; the provider default is 1000. The API returns 
 The documented `GET /clicks` endpoint accepts only pagination parameters and returns account-wide records. `get_clicks` therefore retrieves exactly one page and filters it locally using the requested alias and domain. Its limit controls the number of account records examined. A page can return no matches while still providing `nextCursor`; continue until the cursor is absent. `list_clicks` exposes the account-wide stream directly.
 
 Provider timestamps are epoch milliseconds and are returned as ISO timestamps. Invalid responses and unavailable required output fields produce descriptive errors rather than invented identifiers or timestamps. Unspecified meta tags and snippets are returned as empty lists.
+
+## Events
+
+A link clicked trigger checks account-wide click data every 15 minutes. The first check records a starting point and emits nothing. Up to 10,000 clicks are read per check; a larger backlog continues on the next check.

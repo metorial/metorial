@@ -73,7 +73,7 @@ Retrieve chat session logs, including the ability to download full chat content 
 
 ## Events
 
-This integration includes request/response tools and no event triggers. The audited REST reference does not document webhook registration.
+`registration_created` polls the registrations of one selected room every 15 minutes. Select the room by ID. The first poll emits nothing. ClickMeeting has no documented webhooks. Cancellations and edits do not emit events.
 
 ## Reference
 

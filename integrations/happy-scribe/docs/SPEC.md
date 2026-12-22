@@ -68,6 +68,8 @@ List available style guides within an organization. Style guides define transcri
 
 ## Events
 
+This integration receives signed notetaker Meeting webhooks: `meeting_results_ready` (transcript or summary ready) and `meeting_status_changed` (recording started or completed, failed, cancelled). An organization administrator adds the endpoint under Settings → Webhooks and supplies its signing secret and the organization ID. Events carry the summary and the transcription ID, not the full transcript. Uploaded-file orders are not covered. See [Meeting webhooks](https://dev.happyscribe.com/sections/product/).
+
 Happy Scribe supports webhooks for order status changes. When creating a transcription, subtitling, or translation order, you can provide a `webhook_url` parameter. Happy Scribe will send a webhook notification to that URL when the order changes state (e.g., from submitted to fulfilled, or to failed).
 
 ### Order State Changes

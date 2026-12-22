@@ -1,8 +1,34 @@
-# Slates Specification for Auth0
+# Auth0 Integration Specification
 
 ## Overview
 
 Auth0 is an identity platform that provides authentication and authorization as a service. It offers user management, single sign-on (SSO), multi-factor authentication (MFA), and API security for web and mobile applications. Auth0 is part of Okta and supports a wide range of identity protocols including OAuth 2.0 and OpenID Connect.
+
+## Administrative events
+
+Enable Tenant Administrative Lifecycle on a Machine-to-Machine connection with
+Management API `read:logs`; reconnect legacy connections to track token expiry.
+This is a read-only 15-minute poll and needs no webhook setup. It maps `sdu` to
+`user.deleted` and `organization_member_added` to `organization.member.added`.
+
+Example output: `{"logId":"90020261221000000000001","occurredAt":"2026-12-21T00:00:00Z","userId":"auth0|example"}`.
+User and organization IDs are included when present; logs sharing a timestamp
+are distinguished by tenant and log ID. The first run anchors at the latest
+indexed log, then follows forward checkpoints. Events not indexed at startup
+can arrive later. Auth0 checkpoint queries ignore filters and cap each page
+at 100 records. A run reads up to four pages, or up to twelve if it sees a
+full page or resumes a backlog. Requests are paced to stay below two per
+second per run; a run also stops when no further request fits its 20-second
+time budget or the provider's quota reset is beyond that budget.
+
+The maximum catch-up rate is 1,200 records per 15-minute run, not 1,200
+lifecycle events; all log types count. Shared rate limits, API latency, and
+indexing delays can reduce throughput. A capped run warns of possible lag
+and resumes at the last processed log on the next poll. Logs that expire
+during a backlog or outage cannot be recovered. See [checkpoint retrieval](https://auth0.com/docs/deploy-monitor/logs/retrieve-log-events-using-mgmt-api),
+[rate limits and headers](https://auth0.com/docs/troubleshoot/customer-support/operational-policies/rate-limit-policy/rate-limit-use-cases),
+[event codes](https://auth0.com/docs/deploy-monitor/logs/log-event-type-codes),
+and [retention](https://auth0.com/docs/deploy-monitor/logs/log-data-retention).
 
 ## Authentication
 

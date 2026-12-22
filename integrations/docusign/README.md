@@ -2,6 +2,14 @@
 
 Send, sign, and manage documents and agreements electronically. Create and track envelopes with documents and recipients, configure signing workflows (sequential and parallel), and manage templates. Embed signing and sending experiences directly within applications. Support bulk sending to large recipient lists, create self-service PowerForms, and manage clickwrap agreements. Track envelope and recipient status in real-time, download signed documents, and retrieve audit trails. Administer users, groups, and account settings. Create web forms, manage real estate transaction rooms, and configure webhooks for envelope and recipient status change notifications.
 
+## Envelope triggers
+
+Enable the Envelope Completed callback on a connected Docusign demo or
+production account. No Connect subscription is needed: the integration
+checks for completions visible to the signed-in user every 15 minutes.
+See the [envelope status reference](https://developers.docusign.com/docs/esign-rest-api/reference/envelopes/envelopes/liststatuschanges/)
+and [output and polling details](docs/SPEC.md#integration-triggers).
+
 ## Tools
 
 ### Create Embedded Signing URL

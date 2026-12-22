@@ -24,6 +24,8 @@ import {
   updateProfileTool,
   uploadImageTool
 } from './tools';
+import { albumImageAdded, albumImageEvents } from './triggers/album-images';
+
 export let provider = Slate.create({
   spec,
   tools: [
@@ -50,5 +52,6 @@ export let provider = Slate.create({
     getShareUrisTool,
     browseFolderTool
   ],
-  triggers: []
+  triggerGroups: [albumImageEvents],
+  triggers: [albumImageAdded]
 });

@@ -1,6 +1,7 @@
 {
   "name": "@metorial/salesflare",
   "description": "Discover and maintain CRM accounts, contacts, opportunities, tasks, internal notes and tags. Read current user/team identity, users, pipeline stages, currencies, custom-field definitions and workflows. Log intended meeting and call activities with explicit awareness of notification, automation and retention effects.",
+  "timeout": 150,
   "categories": ["crm-and-sales-tools"],
   "skills": [
     "maintain accounts and contacts",

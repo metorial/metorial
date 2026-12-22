@@ -110,6 +110,20 @@ export class Client {
     return response.data.current_user;
   }
 
+  // PDFMonkey's SDK documents workspace access and the `apps` page envelope.
+  // https://github.com/pdfmonkey/pdfmonkey-node/blob/main/src/resources/workspaces.ts
+  async listWebhookWorkspaces(page: number): Promise<unknown> {
+    let response = await this.axios.get('/workspaces', { params: { 'page[number]': page } });
+    return response.data;
+  }
+
+  async getWebhookWorkspace(workspaceId: string): Promise<unknown> {
+    if (!/^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/i.test(workspaceId))
+      throw pdfmonkeyServiceError('Invalid PDFMonkey workspace ID.');
+    let response = await this.axios.get(`/workspaces/${workspaceId}`);
+    return response.data;
+  }
+
   // === Documents ===
 
   async listDocuments(

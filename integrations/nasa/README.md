@@ -8,6 +8,11 @@ NASA marks its legacy Earth and Mars Rover APIs archived; historical availabilit
 
 See [API coverage, sources, and compatibility notes](docs/SPEC.md).
 
+Enable **Astronomy Picture of the Day Published**, **Natural Event Detected**,
+or **Space Weather Notification Published** on your NASA connection. These
+triggers read public feeds without sending your API key. See the
+[event guide](docs/SPEC.md#triggers) for timing, coverage and examples.
+
 ## License
 
 This integration is licensed under the [FSL-1.1](https://github.com/metorial/metorial-platform/blob/dev/LICENSE).

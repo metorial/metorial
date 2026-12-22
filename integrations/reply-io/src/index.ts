@@ -18,6 +18,7 @@ import {
   manageTemplate,
   pushContactToCampaign
 } from './tools';
+import { inboundEmail, inboxEvents } from './triggers/inbox-events';
 export let provider = Slate.create({
   spec,
   tools: [
@@ -38,5 +39,6 @@ export let provider = Slate.create({
     listSchedules,
     pushContactToCampaign
   ],
-  triggers: []
+  triggerGroups: [inboxEvents],
+  triggers: [inboundEmail]
 });

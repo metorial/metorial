@@ -12,6 +12,8 @@ Scheduled partial updates preserve fresh account, date, amount, payee, category,
 
 Supported account creation types are checking, savings, cash, creditCard, otherAsset, and otherLiability. Account, payee, category, and category-group creation leaves retained records because YNAB exposes no delete API for them. Bank imports can leave transaction and matching history. The integration does not provide a downloadable budget export or standalone payee-location tools.
 
+Enable Transaction Changed for a selected budget with any supported YNAB connection, including read-only OAuth. Every 15 minutes it reads [YNAB transaction deltas](https://api.ynab.com/#delta-requests); the initial poll does not emit historical transactions. Later events include the budget, transaction and account IDs, amount in milliunits, and deletion status. See the [trigger specification](docs/SPEC.md#transaction-change-events).
+
 ## License
 
 This integration is licensed under the [FSL-1.1](https://github.com/metorial/metorial-platform/blob/dev/LICENSE).

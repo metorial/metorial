@@ -16,6 +16,12 @@ OAuth 2.0 authorization-code connections use `/oauth/authorize` and `/oauth/toke
 - Account activity: `list_notifications` returns original notification objects, including nullable sources, provider HTML content, and future notification-type values. The optional limit preserves `0` as the provider maximum.
 - Reference data: supported currencies and hierarchical expense categories. Expense creation uses subcategory IDs.
 
+## Events
+
+Expense Created and Expense Updated or Deleted poll every 15 minutes for expenses changed since the last check. The first check emits nothing. Several edits between checks are reported once. No setup is required.
+
+Reference: https://dev.splitwise.com/#tag/expenses/paths/~1get_expenses/get
+
 ## Errors and result handling
 
 Shared HTTP helpers preserve provider HTTP status and error bodies in service errors. HTTP-200 failures with nonempty errors or `success: false` are rejected. Boolean acknowledgement endpoints require `success: true`; expense creation and updates require an empty provider errors collection and a returned expense. Missing resource/list envelopes fail rather than becoming invented empty results.
@@ -24,4 +30,4 @@ Existing tool keys, fields, scalar types, enum values, defaults, and requirednes
 
 ## Scope and verification
 
-Splitwise is one product and does not need separate product categories. The current official reference documents no webhook subscriptions; activity is retrieved through the notifications endpoint. Verification for this refresh is offline only. No expense, payment, account, group, friend, or comment operation was performed against Splitwise. Live acceptance, OAuth callbacks, and deployed behavior remain unverified.
+Splitwise is one product and does not need separate product categories. The current official reference documents no webhook subscriptions, so expense events are polled. Verification for this refresh is offline only. No expense, payment, account, group, friend, or comment operation was performed against Splitwise. Live acceptance, OAuth callbacks, and deployed behavior remain unverified.

@@ -18,3 +18,11 @@ Official references:
 - [API v2 Swagger reference](https://app.bugbug.io/docs/swagger/?version=v2)
 - [API v2 machine-readable schema](https://app.bugbug.io/docs/schema/?version=v2)
 - [Official SDK reference](https://app.bugbug.io/sdk/docs/index.html)
+
+## Events
+
+The `run_events` group supports `test_started`, `test_finished`, `suite_started`, `suite_finished`, `schedule_started`, and `schedule_finished`. Connect a [Business-plan API token scoped to one project](https://docs.bugbug.io/integrations/public-api) and enable callbacks. The integration checks [test](https://docs.bugbug.io/public-api-reference/test-runs), [suite](https://docs.bugbug.io/public-api-reference/suite-runs), and [schedule](https://docs.bugbug.io/public-api-reference/schedules) run history every 15 minutes. It does not use or require [unsigned alert webhooks](https://docs.bugbug.io/collaboration/alerts/sending-webhook).
+
+Each trigger emits `projectId`, `resourceId`, `runId`, `status`, `timestampMs`, and `details` with the event type, project, resource, and execution. For example, a suite finish can return `{ projectId, resourceId: suiteId, runId: suiteRunId, status: "failed", timestampMs: 1774346730000, details: { eventType: "suiteFinished", ... } }`. The project, resource kind, run ID, and start/finish phase form the stable event ID. A start uses the provider’s `started` timestamp; a finish requires `ended` and a passed, failed, or error status. Raw run diagnostics and per-test result lists are not included.
+
+The first poll establishes a checkpoint without backfilling past events. It looks back 24 hours for active runs to track and then keeps unfinished runs across polls. Runs outside that initial lookback, removed or unavailable run records, and changes BugBug exposes more than two minutes after their recorded timestamp may be missed. Polling requires durable checkpoints; a failed read or work limit does not advance the checkpoint. Schedule histories are read separately; a project with many schedules or unfinished runs is covered over several polls, so events can arrive later. Unusually deep history may still hit the polling read limit.

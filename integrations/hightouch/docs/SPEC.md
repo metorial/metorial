@@ -1,5 +1,27 @@
 # Hightouch API contract
 
+## Sync alert events
+
+`sync_alerts` is a manually configured
+[Hightouch webhook recipient](https://docs.hightouch.com/syncs/alerting#send-alerts-to-a-webhook).
+Finish callback setup before saving or testing the recipient. Enter the
+workspace slug from its URL and the `workspaceId` from a sync returned by
+[List Syncs](https://docs.hightouch.com/api-reference/syncs/list-syncs).
+Copy the provided URL and custom secret header into the recipient; remove the
+recipient in Hightouch when disconnecting. A workspace must have at least
+one sync visible to the connected workspace API key. Renaming the workspace
+slug does not require reconfiguration: the recipient still authenticates with
+its secret, and the receiving API key must be able to read the reported sync
+in the original workspace ID.
+
+`sync_alert_fired` reports warning and critical transitions;
+`sync_alert_recovered` reports transitions to healthy. These are state changes,
+not per-run events. Example fields:
+`{"syncId":123,"newStatus":"critical","oldStatus":"healthy","syncLabels":{"team":"data-platform"}}`.
+Output also includes the sync name and URL, description, destination labels and
+trigger details. Hightouch sends no documented delivery ID or timestamp, so
+each received request gets a unique ID and retries may appear as duplicates.
+
 Version 0.3.1 exposes 22 tools: 20 preserved keys and two lifecycle additions, delete_model and delete_sync. No event triggers are registered. Personalization, Events SDK, warehouse row exports and sequence configuration are separate capabilities and are not exposed here.
 
 ## Official evidence

@@ -12,6 +12,7 @@ import {
   updateRecord,
   upsertRecord
 } from './tools';
+import { transactionChanged, transactionChanges } from './triggers';
 export let provider = Slate.create({
   spec,
   tools: [
@@ -26,5 +27,6 @@ export let provider = Slate.create({
     transformRecord,
     getRecordMetadata
   ],
-  triggers: []
+  triggerGroups: [transactionChanges],
+  triggers: [transactionChanged]
 });

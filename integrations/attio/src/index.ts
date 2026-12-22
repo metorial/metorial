@@ -26,6 +26,7 @@ import {
   updateRecordTool,
   updateTaskTool
 } from './tools';
+import { recordEvents, recordTriggers } from './triggers';
 export let provider = Slate.create({
   spec,
   tools: [
@@ -54,7 +55,8 @@ export let provider = Slate.create({
     deleteCommentTool,
     listWorkspaceMembersTool
   ],
-  triggers: [],
+  triggerGroups: [recordEvents],
+  triggers: recordTriggers,
   health: {
     publicCheck: createPublicHealthCheck({
       probes: [

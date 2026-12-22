@@ -22,6 +22,8 @@ import {
   searchDocumentsTool,
   updateDocumentTool
 } from './tools';
+import { snapshotAttemptRecorded, snapshotPolicy } from './triggers/snapshot-policy';
+
 export let provider = Slate.create({
   spec,
   tools: [
@@ -46,5 +48,6 @@ export let provider = Slate.create({
     reindexTool,
     graphExploreTool
   ],
-  triggers: []
+  triggerGroups: [snapshotPolicy],
+  triggers: [snapshotAttemptRecorded]
 });

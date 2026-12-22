@@ -19,6 +19,15 @@ import {
   updateFunnel,
   updateWebhook
 } from './tools';
+import { recordings, sessionRecorded } from './triggers/recordings-trigger-group';
+import {
+  customEvent,
+  errorClick,
+  javascriptError,
+  networkError,
+  rageClick,
+  sessionAlerts
+} from './triggers/session-alerts-trigger-group';
 export let provider = Slate.create({
   spec,
   tools: [
@@ -40,5 +49,13 @@ export let provider = Slate.create({
     computeFunnel,
     computeMetric
   ],
-  triggers: []
+  triggerGroups: [sessionAlerts, recordings],
+  triggers: [
+    javascriptError,
+    networkError,
+    errorClick,
+    rageClick,
+    customEvent,
+    sessionRecorded
+  ]
 });

@@ -1,6 +1,7 @@
 {
   "name": "@metorial/metorial-admin",
   "description": "Administer Metorial instances with one tool per admin API operation: providers, sessions, skills, files, sandboxes, Magic MCP, portals, integrations, API keys, and more, plus endpoint discovery and validated dynamic calls using OAuth or API key authentication.",
+  "timeout": 900,
   "categories": ["developer-tools", "productivity"],
   "skills": [
     "inspect Metorial API endpoints",

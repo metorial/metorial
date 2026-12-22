@@ -29,6 +29,12 @@ import {
   updateTicket,
   updateUser
 } from './tools';
+import {
+  ticketCommentAdded,
+  ticketCreated,
+  ticketStatusChanged,
+  zendeskTicketEvents
+} from './triggers/ticket-events';
 export let provider = Slate.create({
   spec,
   tools: [
@@ -60,7 +66,8 @@ export let provider = Slate.create({
     listTicketFields,
     listMacros
   ],
-  triggers: [],
+  triggerGroups: [zendeskTicketEvents],
+  triggers: [ticketCreated, ticketStatusChanged, ticketCommentAdded],
   health: {
     publicCheck: createPublicHealthCheck({
       probes: [

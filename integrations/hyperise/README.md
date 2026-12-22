@@ -15,6 +15,10 @@ Identify the connected user account and create and manage dynamically personaliz
 
 See the [Hyperise API help center](https://hyperise.customerly.help/en/collections/4317-api) for the documented operations and plan requirements.
 
+## Events
+
+Enable `image_viewed` with an API token and choose an active image template. Each new view reports its template, impression ID, processed time, and prospect details if available—for example, template `RvQHa4kJk` with impression `3`. The [Image Views API](https://hyperise.customerly.help/en/articles/9939-Image-Views-API) is polled every 15 minutes; the template and impression identify a delivery. See [delivery limits](docs/SPEC.md#events).
+
 ## License
 
 This integration is licensed under the [FSL-1.1](https://github.com/metorial/metorial-platform/blob/dev/LICENSE).

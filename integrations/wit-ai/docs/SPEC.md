@@ -30,12 +30,32 @@ App tag lists flatten provider groups while retaining each tag's name, descripti
 and timestamps. Entity updates retain required current fields and read the saved
 configuration back after writing.
 
+## App training events
+
+Enable `app_training_completed` with the app's Server Access Token.
+[App discovery](https://wit.ai/docs/http/20240304/#get-all-your-apps) finds the
+app marked `is_app_for_token`, not every app the account can see. The
+[app endpoint](https://wit.ai/docs/http/20240304/#get-information-for-a-specific-app)
+is checked every 15 minutes. The first check establishes a baseline without
+emitting historical events. Later checks emit when the app is `done` and
+`last_trained_at` advances. The app ID and normalized UTC timestamp identify
+each event. Example:
+
+```json
+{"appId":"2802177596527671","name":"alarm-clock","trainedAt":"2018-07-30T01:18:34.000Z","durationSeconds":0}
+```
+
+Wit.ai keeps only the latest training snapshot, so multiple completions
+between checks or during an outage can collapse into one event. Polling
+requires a deployment that saves checkpoints.
+
 ## Deliberate limits
 
 The provider SDK also exposes audio understanding, dictation, app import, and
 Composer conversations. These are not exposed by this integration. No current-user
 profile endpoint is documented in the official SDK; app discovery identifies the
-resources accessible to the token. No event or webhook subscription is advertised.
+resources accessible to the token. Wit.ai does not advertise an outbound
+webhook subscription.
 
 ## Official references
 

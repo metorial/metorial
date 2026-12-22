@@ -25,6 +25,10 @@ Use `create_contact_identity` when the receiving contact is known by email. Use 
 
 Conversation status writes accept whole-number codes 0 through 9. Conversation updates require at least one changed field. When specifying a message sender's name, also supply the sender's email. If a message write returns an unexpected response, inspect `list_messages` before retrying it.
 
+## Conversation events
+
+Enable `conversation_created` on an existing brand connection. Every 15 minutes it checks up to 20 pages for conversations created in the last hour, including archived conversations, without historical backfill. This is best effort: heavy traffic or an outage can cause missed events. The event provides the conversation and channel slugs, subject, status, and creation time. See [event limits and an example](docs/SPEC.md#conversation-events).
+
 ## License
 
 This integration is licensed under the [FSL-1.1](https://github.com/metorial/metorial-platform/blob/dev/LICENSE).

@@ -17,6 +17,8 @@ import {
   manageRecipientList,
   sendOdpEvent
 } from './tools';
+import { datafileUpdated, featureProjectEvents } from './triggers/feature-webhooks';
+import { projectAudit, projectAuditChangeRecorded } from './triggers/project-audit';
 export let provider = Slate.create({
   spec,
   tools: [
@@ -36,5 +38,6 @@ export let provider = Slate.create({
     manageCustomer,
     sendOdpEvent
   ],
-  triggers: []
+  triggerGroups: [featureProjectEvents, projectAudit],
+  triggers: [datafileUpdated, projectAuditChangeRecorded]
 });

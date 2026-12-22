@@ -32,6 +32,12 @@ All tools retain the complete provider response. Company work settings map the c
 
 HTTP errors, invalid input, explicit API errors, invalid response shapes, and unconfirmed tracking changes are reported as service errors. Requests have a 30-second timeout. No live provider calls or automated provider tests were performed for this refresh.
 
+## Events
+
+Enable `project_created` (`project.created`) with a DeskTime API key that can read company projects. The `projects` group checks the [active project list](https://help.desktime.com/hc/en-us/articles/25495195415453-Retrieving-projects-via-API) every 15 minutes. It reports creations in the preceding hour, including on the first scan, and uses the DeskTime project ID as both the event and deduplication ID. It does not report edits, tasks, or projects archived before a scan; outages beyond the lookback can miss creations.
+
+Example output: `{"projectId":"104211","name":"Meeting with the clients","createdAt":"2018-10-18T17:18:08.000Z"}`.
+
 ## Official sources
 
 - [API and authentication](https://help.desktime.com/hc/en-us/articles/25494558790685-Introduction-to-the-DeskTime-API)

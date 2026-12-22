@@ -23,6 +23,8 @@ import {
   scheduleOrSendCampaign,
   updateCampaign
 } from './tools';
+import { accountEvents, campaignSent, subscriberCreated } from './triggers/account-events';
+
 export let provider = Slate.create({
   spec,
   tools: [
@@ -48,7 +50,8 @@ export let provider = Slate.create({
     listTimezones,
     listCampaignLanguages
   ],
-  triggers: [],
+  triggerGroups: [accountEvents],
+  triggers: [subscriberCreated, campaignSent],
   health: {
     publicCheck: createPublicHealthCheck({
       probes: [

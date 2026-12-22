@@ -96,34 +96,6 @@ Access audit trail information for documents, providing a detailed log of all ac
 
 Sandbox mode can be enabled for non-production testing. Documents created in Sandbox Mode come with a testing prefix and are not legally binding.
 
-## Events
+## Document events
 
-Eversign supports webhooks for real-time event notifications. There are two types of event callbacks: Account-based callbacks and App-based callbacks.
-
-- **Account-based callbacks**: Activated by entering a webhook URL in the Developer page settings. All document events across all businesses will be reported to this URL, including events from the control panel, embedded flows, and documents sent via the API.
-- **App-based callbacks**: A webhook URL can be specified per registered OAuth app. All document events related to documents created using that app will be reported to its URL.
-
-### Document Lifecycle Events
-
-Events covering the full lifecycle of a document:
-
-- **document_created** – A document has been created.
-- **document_sent** – A document has been sent to a signer.
-- **document_viewed** – A document has been viewed by a signer.
-- **document_signed** – A document has been signed by one of its signers.
-- **document_completed** – All required signers have signed the document.
-- **document_declined** – A signer has declined the document.
-- **document_forwarded** – A signer has forwarded the document.
-- **document_expired** – The document expired without all required signatures.
-- **document_revoked** – The document has been canceled by the owner.
-- **document_cancelled** – Triggered automatically after cancellation-causing events (e.g., revocation or signer bounce).
-
-### Signer Events
-
-Events related to individual signers:
-
-- **signer_removed** – A signer has been removed from the document.
-- **signer_bounced** – The document could not be delivered to a signer.
-- **email_validation_waived** – Email validation has been disabled for a document (in-person or embedded signing).
-
-Each webhook payload includes event metadata (timestamp, event type, related document hash, user ID, business ID, app ID) and signer information (name, email, role, order). Events can be validated using an HMAC-SHA256 hash computed with your API key.
+`any_document_completed` and `any_document_declined` (`account_documents` group) cover every document in the account. Enter the webhook URL on the Developer page (manual setup, [webhooks](https://eversign.com/api/documentation/webhooks)). Deliveries are checked with the API Access Key; the provider's hash covers only the event time and type, so the URL from setup also carries a generated secret. The payload carries the document hash, business ID, and signer; use Get Document for details.

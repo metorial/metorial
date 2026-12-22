@@ -99,27 +99,38 @@ Subscribe to live updates about people or companies based on custom criteria. Se
 
 ## Events
 
-Crustdata supports event subscriptions via its Watcher API, which delivers real-time webhook notifications.
+Enable **Batch Finished** using a Crustdata API token with access to
+[List Batch Jobs](https://docs.crustdata.com/api-reference/batch-apis/list-batch-jobs-for-the-authenticated-account).
+Create jobs in a Crustdata client with access to the relevant Batch endpoint;
+this trigger only reads the authenticated account's job summaries. It polls
+every 15 minutes using Bearer authentication. The event type is
+`batch.completed` or `batch.failed`, deduplicated by the provider batch ID.
+Example output:
 
-### People Signal Events
+```json
+{
+  "batchId": "48b676de-f0d1-4ae5-af52-4e021991efe6",
+  "status": "completed",
+  "entity": "person",
+  "action": "search",
+  "createdAt": "2026-06-12T12:02:00.220799+00:00",
+  "completedAt": "2026-06-12T12:02:01.816021+00:00",
+  "resultCount": 6
+}
+```
 
-Monitors changes such as a decision-maker switching jobs or profile updates. Includes:
+Only batches finishing after monitoring starts are eligible. Each poll
+reads up to five pages of 100 jobs. Longer scans resume from the provider
+cursor with the same time window; events can arrive over multiple polls.
+Only the last successful page advances the time checkpoint. Scans are
+bounded to the 50 newest pages (5,000 batches); older batches are not checked.
+The scan repeats the last 30 minutes for late records, retaining deduplication markers until the full scan ends. An
+unavailable history record or a record backdated beyond the overlap can
+be missed. Pending and processing jobs do not emit events.
 
-- Job changes and role transitions
-- Promotions
-- Profile updates (new skills, certifications)
-- New social media posts by tracked individuals
-
-You can configure watches by specifying people (by LinkedIn URL or criteria) and the types of changes to monitor. Notifications are delivered as JSON payloads to your webhook endpoint.
-
-### Company Signal Events
-
-Track promotions, job changes, and funding rounds the moment they happen. Includes:
-
-- New funding rounds
-- Significant headcount growth or decline
-- New job listings matching specific criteria (title keywords, location, department)
-- Geographic expansion signals (hiring in new regions)
-- Company social media activity
-
-Configure watches by specifying companies (by domain or ID) and event types. Webhook endpoints should accept POST requests with JSON payloads containing person, event type, company, and timestamp details. Endpoints can be secured with auth headers, IP allowlists, or verification keys.
+The [batch submit notification](https://docs.crustdata.com/job-docs/search/batch-search#skip-polling-with-webhooks)
+is configured when the caller submits each job and includes a short-lived
+download link. This trigger does not use or change that configuration,
+create Watcher subscriptions, or deliver search results or download links.
+See [Get Batch Job Status](https://docs.crustdata.com/api-reference/batch-apis/get-the-status-and-download-urls-for-a-batch-job)
+for the provider's state definitions.

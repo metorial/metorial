@@ -19,3 +19,11 @@ All account-scoped tools accept a customer ID discovered through list_customers,
 Drafts can fan out across profiles/times; unsupported targets may be silently dropped by the provider. No public draft/media delete route is documented. Uploaded media can remain until expiration or longer when later used. File-upload tools return resource metadata, not file bytes or a download result.
 
 The private verification suite stays active with isolated fixtures and independent native identity/readbacks. It does not publish. Retained draft/media scenarios require separate explicit flags, default false, and record exact reconciliation metadata. Missing live credentials are an unverified state, not a provider-retirement claim.
+
+## Publishing events
+
+Enable `publishing` with an existing API token or user OAuth, a customer from `list_customers`, and a group returned by `get_metadata` (`resourceType: "groups"`) for that customer. There is no webhook setup. The poll reads [POST /v1/{customerId}/messages](https://api.sproutsocial.com/docs/#messages-endpoint) with `group_id.eq(...)`, a `customer_profile_id.eq(...)` filter listing the group’s profiles (at most 100) and a UTC creation-time filter on every page. When a calendar-linked message includes `customer_profile_id`, the poll verifies its membership in the selected group using [customer profile metadata](https://api.sproutsocial.com/docs/#customer-profiles-endpoint). A profile that cannot be confirmed in the group fails the poll without advancing its checkpoint.
+
+The documented `publishing_post_id` is populated only on messages sent via the Sprout publishing workflow. `post_published` (`post.published`) returns `customerId`, `groupId`, `messageId`, `publishingPostId`, `createdAt`, and optional `network` and `permalink`. Example: `{"customerId":"12345","groupId":"78910","messageId":"ig:1234","publishingPostId":"4567890","createdAt":"2026-12-21T12:09:17Z"}`.
+
+The event ID is the customer/message GUID tuple. The 15-minute poll resumes opaque cursors within a fixed UTC window with a one-hour settling delay. The checkpoint is tied to both the customer and the group; it cannot be reused for a different selection. No history before activation is emitted. Old windows cannot recover messages indexed after their scan or messages no longer available from the source after an outage.

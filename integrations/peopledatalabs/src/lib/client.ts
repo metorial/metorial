@@ -283,6 +283,31 @@ export class Client {
       )
     );
   }
+  async personChangelog(
+    params: {
+      origin_version: string;
+      current_version: string;
+      type: 'updated';
+      ids?: string[];
+      scroll_token?: string;
+    },
+    discoverVersions = false
+  ): Promise<unknown> {
+    if (this.sandbox) throw invalid('Person Changelog is not available in the sandbox.');
+    const response = await requestAxios(
+      'Person Changelog',
+      () =>
+        this.axios.post('/person/changelog', params, {
+          validateStatus: status =>
+            discoverVersions ? status === 400 : status === 200 || status === 404
+        }),
+      apiError
+    );
+    const data = this.sanitize(response.data);
+    if (data?.status !== response.status)
+      throw invalid('People Data Labs returned an inconsistent Person Changelog status.');
+    return data;
+  }
   async enrichCompany(params: RecordData) {
     validateCompany(params);
     return record(await this.request('/company/enrich', params));

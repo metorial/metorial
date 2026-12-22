@@ -17,6 +17,11 @@ approved message templates have dedicated discovery tools.
 See the [ActiveTrail API reference](https://webapi.mymarketing.co.il/api/docs) and
 [available capabilities](docs/SPEC.md).
 
+## Triggers
+
+- **Contact Subscribed** and **Contact Unsubscribed** check the subscription reports every 15 minutes. The first check records what already exists and emits nothing.
+- Each check rereads the last two days. Changes that ActiveTrail files under an older date than that are not reported.
+
 ## License
 
 This integration is licensed under the [FSL-1.1](https://github.com/metorial/metorial-platform/blob/dev/LICENSE).

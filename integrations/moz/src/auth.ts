@@ -1,10 +1,16 @@
-import { createApiServiceError, SlateAuth } from 'slates';
+import { createApiServiceError, parseWithServiceError, SlateAuth } from 'slates';
 import { z } from 'zod';
+import {
+  deriveWebhookRoutingId,
+  webhookRoutingIdSchema,
+  webhookRoutingTokenSchema
+} from './lib/webhook-identity';
 
 export let auth = SlateAuth.create()
   .output(
     z.object({
-      token: z.string()
+      token: z.string(),
+      webhookRoutingId: webhookRoutingIdSchema.optional()
     })
   )
   .addTokenAuth({
@@ -12,15 +18,25 @@ export let auth = SlateAuth.create()
     name: 'API Token',
     key: 'api_token',
     inputSchema: z.object({
-      token: z.string().describe('Moz API token from https://moz.com/api/dashboard')
+      token: z.string().describe('Moz API token from https://moz.com/api/dashboard'),
+      webhookRoutingToken: webhookRoutingTokenSchema.optional()
     }),
     getOutput: async ctx => {
       if (!ctx.input.token.trim()) {
         throw createApiServiceError('Enter a Moz API token from the API dashboard.');
       }
+      const pairingToken =
+        ctx.input.webhookRoutingToken === undefined
+          ? undefined
+          : parseWithServiceError(
+              webhookRoutingTokenSchema,
+              ctx.input.webhookRoutingToken,
+              'Enter the private 64-character hexadecimal webhook pairing token.'
+            );
       return {
         output: {
-          token: ctx.input.token
+          token: ctx.input.token,
+          ...(pairingToken ? { webhookRoutingId: deriveWebhookRoutingId(pairingToken) } : {})
         }
       };
     }

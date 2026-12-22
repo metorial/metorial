@@ -77,6 +77,8 @@ Check available credits in your account. Credits are consumed each time a campai
 
 ## Events
 
+The **Campaign Completed** trigger checks every 15 minutes for campaigns that finished processing. Campaigns already completed when the trigger was enabled are not reported.
+
 Campaign Cleaner supports webhooks for campaign processing completion. When submitting a campaign for processing, you can provide a `webhook_url` parameter. Once the campaign is fully processed, Campaign Cleaner sends the complete campaign results (equivalent to the Get Campaign response) to your specified webhook endpoint. The webhook endpoint can be tested and troubleshot via the API Management section of the Campaign Cleaner dashboard.
 
 

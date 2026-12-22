@@ -95,42 +95,38 @@ IoT device provisioning, certificate enrollment, firmware updates, and lifecycle
 
 ## Events
 
-CertCentral webhooks send automatic updates for certificate issuance and validation events. Use webhooks to trigger automated workflows without polling the API for certificate and validation status.
+Enable `order_status_changed` in the `order_status` group on your CertCentral
+connection. Select the correct US or Europe instance and use a
+[CertCentral API key](https://dev.digicert.com/certcentral-apis/authentication.html)
+with read access to certificate orders in the relevant divisions. No webhook
+registration is needed.
 
-- Webhooks are not enabled for all CertCentral accounts. To request access, contact your account manager or DigiCert Support.
-- You can only create one webhook in your CertCentral account.
-- CertCentral supports adding a custom secret key to webhooks. Use the secret key to verify the source of webhook events. The secret key is sent in the `X-WEBHOOK-KEY` header.
+The event type is `order.status_changed`. Example output:
+`{"orderId":265,"status":"issued"}`. Only recognized
+[order statuses](https://dev.digicert.com/certcentral-apis/services-api/glossary.html#order-status)
+are reported. No certificate material or domain information is included.
 
-### Certificate Issued
+The first poll establishes a checkpoint without replaying older orders.
+Subsequent polls run every 15 minutes and read closed, nonoverlapping
+`filters[status_last_updated]` ranges ending at least two minutes ago. The
+[status change list](https://dev.digicert.com/certcentral-apis/services-api/orders/status-change-list.html)
+documents MDT (UTC−06:00) and uses four-digit years in its query examples.
+Absolute ranges can resume more than seven days after the previous poll;
+the seven-day limit applies to relative `minutes` and `seconds` queries.
 
-CertCentral sends `certificate_issued` events when DigiCert issues a certificate in your account. By default, it only sends events for certificates not issued instantly. You can enable notifications for certificates issued instantly as well.
+Each poll makes at most five requests and emits at most 1,000 notifications.
+Each range spans at most one day. A range that fills the 1,000-row response
+or reports more rows than were returned is bisected. Only complete ranges
+advance the checkpoint. If a single second is still incomplete, polling
+reports an error and stays at that second; previously completed ranges are
+preserved. Event IDs combine the order ID, status, and start of its range.
 
-- Optionally include the full certificate chain in the event payload.
+This is not an event history: DigiCert omits an order from an older range if
+it changed again after that range ended. Those intermediate statuses cannot
+be recovered, even after successful catch-up. Recently indexed changes that
+arrive after a range has been read may also be missed. Delivery requires
+persistent polling state.
 
-### Certificate Revoked
-
-Triggered when a certificate is revoked in your account (`certificate_revoked`).
-
-### Order Rejected
-
-Triggered when a certificate order is rejected (`order_rejected`).
-
-### Organization Validated
-
-Triggered when organization validation is completed (`organization_validated`).
-
-### Organization Validation Expiry
-
-Two event types notify when validation (OV, EV, code signing, or EV code signing) for an organization is about to expire. Both `organization_expired` and `organization_revalidation_notice` events are triggered relative to the expiration date of the given validation type.
-
-- Notification timing is configurable: 90, 60, 30, or 7 days before, the day of, or 7 days after expiration.
-
-### Domain Validated
-
-Triggered when domain control validation is completed for a domain (`domain_validated`).
-
-### Domain Validation Expiry
-
-Two event types notify when domain control validation (DCV) for a domain is about to expire. Both `domain_expired` and `domain_revalidation_notice` events are triggered relative to the expiration date of the domain's validation.
-
-- Notification timing is configurable with the same options as organization validation expiry events.
+CertCentral's [webhook](https://dev.digicert.com/certcentral-apis/webhooks.html)
+uses a static secret header and does not document request signatures or a
+replay window. The integration does not create, modify, or remove that webhook.

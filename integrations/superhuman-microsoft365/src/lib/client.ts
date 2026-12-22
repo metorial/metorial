@@ -1,4 +1,4 @@
-import { createApiServiceError, createAxios } from 'slates';
+import { createApiServiceError, createAxios, isApiErrorRecord } from 'slates';
 import type { GraphListResponse, ItemBody, Message, Recipient, Subscription } from './types';
 
 function escapeODataString(value: string): string {
@@ -35,14 +35,68 @@ let safeSegment = (value: string, label = 'id') => {
 export class Client {
   private axios: ReturnType<typeof createAxios>;
 
-  constructor(config: { token: string }) {
+  constructor(private readonly config: { token: string }) {
     this.axios = createAxios({
       baseURL: 'https://graph.microsoft.com/v1.0',
+      allowAbsoluteUrls: false,
       headers: {
         Authorization: `Bearer ${config.token}`,
         'Content-Type': 'application/json'
       }
     });
+  }
+
+  async getMailboxIdentity(): Promise<unknown> {
+    let response = await this.axios.get('/me', {
+      params: { $select: 'id' },
+      timeout: 5000
+    });
+    return response.data;
+  }
+
+  async getInboxIdentity(): Promise<unknown> {
+    let response = await this.axios.get('/me/mailFolders/inbox', {
+      params: { $select: 'id' },
+      timeout: 5000
+    });
+    return response.data;
+  }
+
+  async getInboxDeltaPage(rawUrl: string): Promise<unknown> {
+    let response: Response;
+    try {
+      let url = new URL(rawUrl);
+      if (url.origin !== 'https://graph.microsoft.com' || url.username || url.password) {
+        throw createApiServiceError('Invalid Microsoft Graph Inbox URL.');
+      }
+      // Generic HTTP tracing records response bodies, which contain private delta cursors.
+      response = await fetch(url, {
+        headers: {
+          Authorization: `Bearer ${this.config.token}`,
+          Prefer: 'odata.maxpagesize=100'
+        },
+        redirect: 'error',
+        signal: AbortSignal.timeout(5000)
+      });
+    } catch {
+      throw createApiServiceError('Microsoft Graph could not be reached for Inbox changes.', {
+        reason: 'superhuman_microsoft365_inbox_request_failed'
+      });
+    }
+    let body: unknown = await response.json().catch(() => undefined);
+    if (!response.ok) {
+      let code =
+        isApiErrorRecord(body) && isApiErrorRecord(body.error) ? body.error.code : null;
+      throw createApiServiceError('Microsoft Graph could not read Inbox changes.', {
+        reason: 'superhuman_microsoft365_inbox_request_failed',
+        upstreamStatus: response.status,
+        upstreamCode:
+          typeof code === 'string' && code.toLowerCase() === 'syncstatenotfound'
+            ? 'syncstatenotfound'
+            : undefined
+      });
+    }
+    return body;
   }
 
   private graphRelativePath(nextLink: string): string {

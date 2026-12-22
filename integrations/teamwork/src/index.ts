@@ -20,6 +20,10 @@ import {
   manageTaskList,
   manageTimeEntry
 } from './tools';
+import {
+  activityEvents,
+  projectActivityRecorded
+} from './triggers/activity-events-trigger-group';
 export let provider = Slate.create({
   spec,
   tools: [
@@ -42,5 +46,6 @@ export let provider = Slate.create({
     manageProjectPeople,
     getActivity
   ],
-  triggers: []
+  triggerGroups: [activityEvents],
+  triggers: [projectActivityRecorded]
 });

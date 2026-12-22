@@ -10,4 +10,9 @@ Use `saveToDraft: true` to create an unpublished draft. Omitting it retains the 
 
 Current post lists use `after` cursors and return page information without a total count. `returnedCount` describes this response only. Missing counts and nullable/unavailable account or post fields are omitted rather than fabricated. Channel reads expose the actual social-account identifier, timezone and paused-queue flag. Date fields retain Unix seconds where the original tools use numeric timestamps. Deleting a Buffer update does not withdraw a published social post.
 
+Enable `post_created` on a current Buffer connection to check for new posts,
+including drafts, across accessible organizations every 15 minutes. Results
+contain the organization, channel, post ID, status, text, and creation time.
+Buffer [supports polling, not webhooks](https://developers.buffer.com/guides/efficient-api-usage.html).
+
 Official references: [API reference](https://developers.buffer.com/reference.html), [authentication](https://developers.buffer.com/guides/authentication.html), [REST migration](https://developers.buffer.com/guides/rest-migration.html), [pagination](https://developers.buffer.com/guides/pagination.html).

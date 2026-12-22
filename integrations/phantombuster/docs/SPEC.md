@@ -2,7 +2,7 @@
 
 Verified against the official API v2 reference and provider support guides on October 5, 2026. API-key access is available on paid plans; keys are scoped to the workspace. Authentication uses the documented `X-Phantombuster-Key-1` header, never a query parameter. The current reference UI also labels the credential `X-Phantombuster-Key`.
 
-The integration preserves all twelve original tools and adds Download Results. No webhooks or replacement triggers are registered.
+The integration preserves all twelve original tools and adds Download Results. Execution events use polling.
 
 | Capability | API surface |
 | --- | --- |
@@ -20,6 +20,8 @@ The integration preserves all twelve original tools and adds Download Results. N
 Creation uses `org`, `script` and `branch`. Existing `scriptId` remains accepted: the script lookup must identify its exact name/owner, or explicit owner guidance is returned. Public templates use `phantombuster`/`master`. Original argument and notification inputs remain supported. Scheduling fields are optional additions; scheduling or notifications can create external effects. Execution-time-limit inputs keep their existing seconds contract; date boundaries and API v2 timestamps are milliseconds.
 
 Execution history passes `agentId`, optional `limit`, `mode` and `beforeEndedAt`. Lead fetching nests options under `paginationOptions`; original limit/offset fields remain supported alongside provider options. A returned page is never described as the complete database. Lead deletion sends `ids`. Save outputs contain the provider receipt and returned IDs/records, rather than echoing submitted data; deletion counts are omitted unless reported by the provider.
+
+`execution_finished` (`execution.finished`) polls the [finalized execution list](https://hub.phantombuster.com/reference/get_containers-fetch-all) for a selected Phantom using the workspace API key. The first poll sets a baseline. Later polls overlap by five minutes and use `beforeEndedAt` to read up to 20 pages of 101 runs; adjacent pages overlap at the boundary timestamp to avoid skipping ties. If a timestamp fills a page with no safe way to advance, a page fails validation, or the page limit is reached before the full window is covered, no events or checkpoint advance are committed. Records no longer retained by the provider cannot be recovered. The event ID combines workspace, Phantom and container IDs. Example output: `{"phantomId":"5027055349780535","containerId":"3358014727012763","endedAt":1720000000000,"exitCode":0,"exitMessage":"finished"}`. This preserves existing [webhook settings](https://hub.phantombuster.com/docs/using-webhooks); the provider exposes a single webhook URL per Phantom with only a query-parameter secret.
 
 A launch queues asynchronous work and returns a container identifier; it does not prove execution succeeded. The Phantom must be configured and have succeeded once through the dashboard. Flows cannot be launched or created through these tools. Console/result requests propagate failures, while documented empty console/result responses remain valid.
 

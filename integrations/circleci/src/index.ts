@@ -19,6 +19,12 @@ import {
   triggerPipeline,
   triggerPipelineRun
 } from './tools';
+import {
+  completionEvents,
+  jobCompleted,
+  workflowCompleted
+} from './triggers/completion-events';
+
 export let provider = Slate.create({
   spec,
   tools: [
@@ -40,7 +46,8 @@ export let provider = Slate.create({
     manageWebhooks,
     getUser
   ],
-  triggers: [],
+  triggerGroups: [completionEvents],
+  triggers: [workflowCompleted, jobCompleted],
   health: {
     publicCheck: createPublicHealthCheck({
       probes: [

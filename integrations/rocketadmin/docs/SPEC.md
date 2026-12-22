@@ -30,9 +30,32 @@ This integration exposes 17 tools for Rocketadmin's documented database-manageme
 | `manage_table_settings` | Read/create/update/delete table display settings using connection and table query parameters. |
 | `get_audit_logs` | Connection and sign-in logs with provider pagination. Existing user-ID filtering resolves IDs to email addresses; sign-in logs require/discover a company ID. |
 
-All tool inputs are object schemas. Existing tool keys, field types, and input optionalness remain available. New fields are optional at the schema level, with action-specific requirements validated before the provider operation. Master passwords are passed only as connection-specific request headers. No triggers are registered.
+All tool inputs are object schemas. Existing tool keys, field types, and input optionalness remain available. New fields are optional at the schema level, with action-specific requirements validated before the provider operation. Master passwords are passed only as connection-specific request headers.
 
 Provider responses supply normalized identifiers and pagination; missing identifiers or malformed required response fields produce a service error. Row envelopes, complete query results, and additional response fields remain available. Bulk success is distinct from an affected-row count.
+
+## Events
+
+Use the **Email & Password** connection method for events. Reconnect if the Rocketadmin session expires. API keys do not authorize action-rule calls.
+
+- **Row actions (`row_actions`)**: enable `row_add_action`, `row_update_action`, or `row_delete_action`. Discovery considers editable, non-test, unfrozen database connections that do not require a separate master password. Views are excluded when marked as such by Rocketadmin. The integration uses [table action rules](https://docs.rocketadmin.com/api-reference/action-rules-controller-create-action-rule), one URL rule per table and operation. Each discovery cycle is limited to 50 pages, each with up to 25 tables from one connection. Disabling the last subscription removes the corresponding rule. These notifications are for provider-triggered actions, not direct database writes, and do not guarantee that the operation succeeded. Rocketadmin sends a signed action ID, table name, date, actor information, and an array of primary-key objects; it does not send complete rows or a separate delivery ID. The receiver checks the signed date within five minutes and deduplicates identical bodies for an action ID.
+
+Example row action output:
+
+```json
+{
+  "connectionId": "c198bac7-ba92-4a46-8091-7529d3377af0",
+  "tableName": "inventory",
+  "actionId": "63c6a93d-32b9-4da9-b442-515924d49fe9",
+  "actorId": "df048f56-324d-4c54-a639-f67ab5cd2c55",
+  "actorKind": "rocketadmin_user",
+  "visitorId": null,
+  "occurredAt": "2026-12-21T11:00:00Z",
+  "primaryKeys": [{ "id": 42, "location": "east" }]
+}
+```
+
+See the [Rocketadmin URL-action wire contract](https://github.com/rocket-admin/rocketadmin/blob/main/backend/src/entities/table-actions/table-actions-module/table-action-activation.service.ts). Authenticated registration, delivery, and cleanup were not exercised in a live environment.
 
 ## Scope
 

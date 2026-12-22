@@ -22,6 +22,7 @@ import {
   queryTable,
   searchDatasets
 } from './tools';
+import { dataLinkRefreshed, dataLinkRefreshes } from './triggers/data-link-refreshes';
 export let provider = Slate.create({
   spec,
   tools: [
@@ -46,5 +47,6 @@ export let provider = Slate.create({
     getFileUrl
   ],
   toolCategories,
-  triggers: []
+  triggerGroups: [dataLinkRefreshes],
+  triggers: [dataLinkRefreshed]
 });

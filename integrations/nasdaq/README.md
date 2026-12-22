@@ -6,6 +6,14 @@ Connect with a Data Link API key for historical tables, datasets, and bulk downl
 
 The two API families are available as separate tool categories. A connection's authentication method determines which family it can use. Bulk table exports can take time to generate; retry until the provider reports `fresh`. Database exports use the provider's authenticated bulk-download endpoint. The integration does not provide a continuous streaming connection.
 
+## Events
+
+Enable Data Link Resource Refreshed on a Nasdaq Data Link API-key connection
+and select one table or time series, for example `FRED/T10Y2Y`. The callback
+includes the code and latest refresh timestamp. It checks every 15 minutes
+and may combine intervening refreshes. See the [event
+specification](docs/SPEC.md#data-link-refresh-events).
+
 ## License
 
 This integration is licensed under the [FSL-1.1](https://github.com/metorial/metorial-platform/blob/dev/LICENSE).

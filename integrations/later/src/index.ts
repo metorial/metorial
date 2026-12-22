@@ -9,6 +9,7 @@ import {
   listInstancesTool,
   listReportingGroupsTool
 } from './tools';
+import { postReported, reporting } from './triggers/reporting';
 
 export let provider = Slate.create({
   spec,
@@ -21,5 +22,6 @@ export let provider = Slate.create({
     listCampaignsV2Tool,
     getAnalyticsTool
   ],
-  triggers: []
+  triggerGroups: [reporting],
+  triggers: [postReported]
 });

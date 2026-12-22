@@ -200,7 +200,9 @@ export class Client {
 
   // ── Received Emails ─────────────────────────────────────
 
-  async listReceivedEmails(params?: { limit?: number; after?: string; before?: string }) {
+  async listReceivedEmails(
+    params?: PaginationParams & { start_date?: string; end_date?: string }
+  ) {
     let res = await this.axios.get('/emails/receiving', { params });
     return res.data;
   }

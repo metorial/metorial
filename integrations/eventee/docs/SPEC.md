@@ -43,6 +43,14 @@ Attendee/registration profile requests use `photo`, `bio`, `web`, `facebook_link
 
 Session creation/update requires name and ordered start/end times in `YYYY-MM-DD HH:mm:ss`, in the event time zone. Updates require an existing event day and reset omitted speakers, labels, type, capacity and engagement settings; hall and stream are retained when omitted. Workshop check-in is documented only on creation. Session deletion removes its questions, polls, bookings and ratings.
 
+## Triggers
+
+Enable **Registration Created** (`registration.created`) or **Registration Status Changed** (`registration.status_changed`) after connecting the API token for the event. Generate the token in the event's Settings → Features → Public API (available on selected plans). Both triggers read [List registrations](https://docs.eventee.com/#registrations-GETpublic-api-v1-registrations).
+
+Example status-change output: `{"id":"1:status:2024-05-21 08:15:00:0:1","registrationId":1,"groupId":1,"previousStatus":"pending","status":"confirmed","createdAt":"2024-05-21 08:00:00","updatedAt":"2024-05-21 08:15:00"}`. Creation output uses an ID based on the registration ID and creation time and omits `previousStatus`. Statuses are `pending`, `confirmed`, and `declined`; times are in the event's local time zone.
+
+One full-list request every 15 minutes establishes a silent baseline and then observes new registrations and status changes. Changing the token establishes a new baseline. Retries reuse event IDs; deletions and intermediate changes between snapshots are not reported. The trigger refuses snapshots over 5,000 registrations instead of advancing with incomplete state. It does not expose contact details or form answers and requires durable polling state.
+
 ## Scope and verification
 
 No direct webhook subscription API or identity endpoint is documented. No webhook triggers are advertised. Partner creation, editing of partner detail-page sections, and the destructive whole-event test-content reset are outside this refresh's practical tool scope. Original provider URLs and file metadata remain in responses; none of these tools downloads or exports file bytes.

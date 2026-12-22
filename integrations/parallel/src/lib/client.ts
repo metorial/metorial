@@ -2,8 +2,10 @@ import {
   buildApiServiceError,
   createApiServiceError,
   createAuthenticatedAxios,
-  isApiErrorRecord
+  isApiErrorRecord,
+  parseWithServiceError
 } from 'slates';
+import { monitorIdSchema, taskGroupIdSchema } from './schemas';
 
 let BASE_URL = 'https://api.parallel.ai';
 
@@ -453,6 +455,22 @@ export class Client {
     return this.mapTaskRun(resp.data);
   }
 
+  async openTaskGroupTriggerStream(
+    groupId: string,
+    lastEventId: string | null,
+    signal: AbortSignal
+  ) {
+    let id = parseWithServiceError(
+      taskGroupIdSchema,
+      groupId,
+      'Select a valid Parallel Task Group ID.'
+    );
+    // `/runs` is a snapshot whose cursor passes unfinished runs; `/events` reports them finishing.
+    let url = new URL(`/v1/tasks/groups/${encodeURIComponent(id)}/events`, BASE_URL);
+    if (lastEventId) url.searchParams.set('last_event_id', lastEventId);
+    return this.openTriggerStream(url, 'Task Group', signal);
+  }
+
   async getTaskRunResult(runId: string): Promise<TaskRunResult> {
     let resp = await this.axios.get(`/v1/tasks/runs/${encodeURIComponent(runId)}/result`);
     let d = resp.data;
@@ -606,6 +624,31 @@ export class Client {
     };
   }
 
+  private async openTriggerStream(
+    url: URL,
+    label: string,
+    signal: AbortSignal
+  ): Promise<Response> {
+    let response = await fetch(url, {
+      headers: { Accept: 'text/event-stream', 'x-api-key': this.token },
+      redirect: 'error',
+      signal
+    }).catch(() => {
+      throw createApiServiceError(`Could not open the Parallel ${label} event stream.`);
+    });
+    if (
+      !response.ok ||
+      !response.body ||
+      response.headers.get('content-type')?.split(';', 1)[0]?.trim() !== 'text/event-stream'
+    ) {
+      await response.body?.cancel().catch(() => undefined);
+      throw createApiServiceError(`Parallel did not return a ${label} event stream.`, {
+        upstreamStatus: response.status
+      });
+    }
+    return response;
+  }
+
   async getFindAllResults(findallId: string): Promise<FindAllResultResponse> {
     let resp = await this.axios.get(
       `/v1beta/findall/runs/${encodeURIComponent(findallId)}/result`,
@@ -723,6 +766,27 @@ export class Client {
     let items = resp.data?.monitors ?? resp.data ?? [];
     if (!Array.isArray(items)) items = [];
     return items.map((d: any) => this.mapMonitor(d));
+  }
+
+  async listMonitorTriggerOptions(cursor?: string): Promise<unknown> {
+    let response = await this.axios.get('/v1/monitors', {
+      params: { cursor, limit: 100 },
+      timeout: 10_000
+    });
+    return response.data;
+  }
+
+  async listMonitorTriggerEvents(monitorId: string, cursor?: string): Promise<unknown> {
+    let id = parseWithServiceError(
+      monitorIdSchema,
+      monitorId,
+      'Select a valid Parallel monitor.'
+    );
+    let response = await this.axios.get(`/v1/monitors/${encodeURIComponent(id)}/events`, {
+      params: { cursor, limit: 100, include_completions: true },
+      timeout: 10_000
+    });
+    return response.data;
   }
 
   async updateMonitor(monitorId: string, params: UpdateMonitorParams): Promise<Monitor> {

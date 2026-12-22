@@ -1,4 +1,4 @@
-# Slates Specification for Linear
+# Linear Integration Specification
 
 ## Overview
 
@@ -12,7 +12,8 @@ Linear supports two authentication methods:
 
 Admins and permitted Members can create personal API keys from Settings > Account > Security & Access. For each key you create, you can choose to give it full access to the data your user can access, or restrict it to certain permissions (Read, Write, Admin, Create issues, Create comments). You can also limit an API key's access to specific teams in your workspace.
 
-The API key is passed as a Bearer token in the `Authorization` header: `Authorization: Bearer <API_KEY>`.
+Pass the raw personal API key as `Authorization: <API_KEY>`, without a
+`Bearer` prefix. See [Linear's GraphQL authentication docs](https://linear.app/developers/graphql#authentication).
 
 ### 2. OAuth 2.0
 
@@ -49,7 +50,8 @@ OAuth2 applications created from October 1, 2025 onwards have refresh tokens ena
 
 **Client Credentials:** Linear supports the `client_credentials` grant type for OAuth2 apps that use tokens for server-to-server communication and cannot support a user-initiated OAuth flow involving refresh tokens. The token generated using this grant type will be an app actor token that has access to all public teams in the workspace and is valid for 30 days.
 
-**API Endpoint:** Linear's GraphQL endpoint is: `https://api.linear.app/graphql`. All API requests use this single endpoint with the `Authorization: Bearer <ACCESS_TOKEN>` header.
+**API Endpoint:** Linear's GraphQL endpoint is `https://api.linear.app/graphql`.
+Only OAuth access tokens use `Authorization: Bearer <ACCESS_TOKEN>`.
 
 ## Features
 
@@ -111,13 +113,34 @@ Upload images, videos, and other files directly to Linear's cloud storage via th
 
 ## Events
 
-Linear supports webhooks that deliver real-time HTTP POST notifications when data changes in a workspace.
+Subscribing to Team Issue Activity requires an OAuth connection with the
+`admin` scope or a workspace administrator’s personal API key. A restricted
+personal API key must include the Admin permission. The integration registers
+a signed [Linear webhook](https://linear.app/developers/webhooks) for each team
+the connection can discover. Each webhook is scoped to one workspace and team.
 
-Webhooks are specific to an Organization, but you can configure webhooks to provide updates from all public teams, or a single team. Only workspace admins, or OAuth applications with the admin scope, can create or read webhooks.
+- `issue_created` emits `issue.created`.
+- `issue_updated` emits `issue.updated` and includes `previousValues` when supplied.
+- `issue_comment_created` emits `issue.comment.created` for new comments on issues.
 
-Webhooks can be created via the Linear UI (Settings > Administration > API) or programmatically via GraphQL mutations. Each webhook returns a signing secret for payload verification via HMAC signatures.
+Example `issue.comment.created` output:
 
-Webhook payloads include the full data object, the action type (create, update, remove), and the previous values of changed properties.
+```json
+{
+  "organizationId": "dc844923-f9a4-40a3-825c-dea7747e57d6",
+  "teamId": "72b2a2dc-6f4f-4423-9d34-24b5bd10634a",
+  "issueId": "539068e2-ae88-4d09-bd75-22eb4a59612f",
+  "commentId": "2174add1-f7c8-44e3-bbf3-2d60b5ea8bc9",
+  "commentBody": "Ready for review.",
+  "createdAt": "2026-12-21T11:45:00.000Z",
+  "url": "https://linear.app/example/issue/LIN-1778/foo-bar"
+}
+```
+
+Event IDs are the UUIDs in `Linear-Delivery`; repeat deliveries with the same
+UUID are deduplicated. Deletions, edits to comments, and comments on resources
+other than issues are not reported. The remaining categories describe Linear
+webhook capabilities, not triggers offered by this integration.
 
 ### Event Categories
 

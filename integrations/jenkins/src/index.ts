@@ -21,6 +21,7 @@ import {
   updateBuild,
   whoAmI
 } from './tools';
+import { buildCompleted, buildEvents } from './triggers';
 
 export let provider = Slate.create({
   spec,
@@ -45,5 +46,6 @@ export let provider = Slate.create({
     whoAmI,
     getStatus
   ],
-  triggers: []
+  triggerGroups: [buildEvents],
+  triggers: [buildCompleted]
 });

@@ -20,6 +20,7 @@ import {
   stopSession,
   webSearch
 } from './tools';
+import { sessionEvents, sessionTriggers } from './triggers/session-events';
 
 export let provider = Slate.create({
   spec,
@@ -43,5 +44,6 @@ export let provider = Slate.create({
     getSessionRecording,
     getFileUrl
   ],
-  triggers: []
+  triggerGroups: [sessionEvents],
+  triggers: sessionTriggers
 });

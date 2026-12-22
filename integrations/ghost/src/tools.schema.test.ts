@@ -3,6 +3,8 @@ import { describe, expect, it } from 'vitest';
 import { config } from './config';
 import { provider } from './index';
 
+const registeredTools = provider.actions.filter(action => action.type === 'tool');
+
 const legacy = [
   'browse_posts',
   'manage_post',
@@ -24,11 +26,11 @@ const action = (key: string) => provider.actions.find(a => a.key === key)!;
 describeMcpCompatibleToolSchemas('Ghost input schemas', provider.actions);
 describe('Ghost compatibility contracts', () => {
   it('preserves every legacy key and only the three approved additions', () =>
-    expect(provider.actions.map(a => a.key).sort()).toEqual(
+    expect(registeredTools.map(a => a.key).sort()).toEqual(
       [...legacy, 'get_current_context', 'get_resource', 'export_content'].sort()
     ));
   it('has valid production IDs and no required site config duplication', () => {
-    for (const a of provider.actions) expect(`ghost-${a.key}`.length).toBeLessThan(60);
+    for (const a of registeredTools) expect(`ghost-${a.key}`.length).toBeLessThan(60);
     expect(config.configSchema.safeParse({}).success).toBe(true);
   });
   it.each([

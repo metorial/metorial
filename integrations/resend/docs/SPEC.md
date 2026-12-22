@@ -76,6 +76,14 @@ Create, retrieve, update, list, and delete webhook endpoints programmatically. Y
 
 ## Events
 
+### Email Received trigger
+
+Enable `email_received` for the connected team with receiving already configured and an OAuth connection or API key with Full access. It checks the [received email API](https://resend.com/docs/api-reference/emails/list-received-emails) every 15 minutes. It does not create or change webhooks.
+
+Example: `{"emailId":"a39999a6-88e3-48b1-888b-beaabcde1b33","from":"sender@example.com","to":["support@example.com"],"subject":"Hello World","receivedAt":"2026-10-09T14:37:40.951Z","messageId":"<111-222-333@email.example.com>"}`. The received email ID is the stable event and retry key. Polling starts at activation, uses a two-minute indexing delay, and resumes unfinished pages. Data outside retention or indexed after the range was scanned can be missed. The trigger returns metadata only.
+
+On Resend's [specific retention error](https://resend.com/docs/api-reference/emails/list-received-emails#errors), polling reports the gap and restarts the scan from the earliest recoverable mail. Other errors leave the checkpoint unchanged.
+
 Resend supports webhooks that deliver real-time notifications via HTTP POST with a JSON payload. You register a publicly accessible URL and choose which events you want to receive. Webhook requests can be verified using a signing secret provided by Resend (powered by Svix).
 
 ### Email Events

@@ -32,6 +32,8 @@ import {
   searchContacts,
   searchDeals
 } from './tools';
+import { dealCreated, dealEvents } from './triggers/deal-events';
+
 export let provider = Slate.create({
   spec,
   tools: [
@@ -66,5 +68,6 @@ export let provider = Slate.create({
     listUsers,
     manageWebhooks
   ],
-  triggers: []
+  triggerGroups: [dealEvents],
+  triggers: [dealCreated]
 });

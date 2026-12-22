@@ -67,6 +67,25 @@ export class Client {
     return response.data;
   }
 
+  async queryStoryWindow(
+    field: 'created' | 'updated',
+    from: string,
+    to: string,
+    partition?: { storyType: 'bug' | 'chore' | 'feature'; archived: boolean }
+  ): Promise<unknown> {
+    let response = await this.http.post(
+      '/stories/search',
+      {
+        [`${field}_at_start`]: from,
+        [`${field}_at_end`]: to,
+        includes_description: false,
+        ...(partition ? { story_type: partition.storyType, archived: partition.archived } : {})
+      },
+      { maxContentLength: 8 * 1024 * 1024 }
+    );
+    return response.data;
+  }
+
   async searchAll(query: string, pageSize?: number) {
     let params: Record<string, any> = { query };
     if (pageSize) params.page_size = pageSize;

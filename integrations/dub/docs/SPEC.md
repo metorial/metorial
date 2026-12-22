@@ -24,3 +24,7 @@ Link and customer lists support cursor pagination while retaining page-number in
 - [API authentication](https://dub.co/docs/api-reference/authentication)
 - [API documentation index](https://dub.co/docs/llms.txt)
 - [QR code API](https://dub.co/docs/api-reference/endpoint/retrieve-a-qr-code)
+
+## Events
+
+Triggers for link created, link clicked, lead created and sale created. Setup: add a webhook in Dub (Settings, Webhooks; Business plan or higher), select those events and enter its signing secret. The workspace needs at least one link when events are enabled. Dub does not send link events for bulk operations, imports or partner portal changes.

@@ -16,6 +16,8 @@ import {
   updatePlan,
   whoAmI
 } from './tools';
+import { billingEvents, billingTriggers } from './triggers/events';
+
 export let provider = Slate.create({
   spec,
   tools: [
@@ -34,5 +36,6 @@ export let provider = Slate.create({
     getSubscription,
     whoAmI
   ],
-  triggers: []
+  triggerGroups: [billingEvents],
+  triggers: billingTriggers
 });

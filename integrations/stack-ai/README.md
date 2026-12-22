@@ -10,6 +10,10 @@ The current public API reference confirms workflow execution, analytics, knowled
 
 See [the capability and API specification](docs/SPEC.md) for official sources and setup requirements.
 
+## Events
+
+Enable `run_finished` with a Stack AI personal API key that has `analytics.read`. It checks [accessible run logs](https://docs.stackai.com/stackai-api/rest-api-v2/runs/get-v2-runs) about every 15 minutes for succeeded, failed, and cancelled runs. Events include the run ID, project ID, status, and timestamps. Runs without logs or a completion timestamp, and runs that take longer than 24 hours, are not reported.
+
 ## License
 
 This integration is licensed under the [FSL-1.1](https://github.com/metorial/metorial-platform/blob/dev/LICENSE).

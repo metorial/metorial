@@ -214,6 +214,7 @@ export class TelTelClient {
     limit?: number;
     offset?: number;
     userId?: string;
+    timezone?: string;
   }): Promise<any> {
     let filters: string[] = [];
     if (params?.dateFrom) filters.push(`starttime>${params.dateFrom}`);
@@ -225,7 +226,8 @@ export class TelTelClient {
       pickDefined({
         limit: params?.limit,
         offset: params?.offset,
-        filter: filters.join(',') || undefined
+        filter: filters.join(',') || undefined,
+        timezone: params?.timezone
       })
     );
     if (params?.userId) {

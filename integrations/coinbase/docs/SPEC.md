@@ -1,4 +1,4 @@
-# Slates Specification for Coinbase
+# Coinbase Integration Specification
 
 ## Overview
 
@@ -68,18 +68,13 @@ Retrieve the authenticated user's profile information including name, email, tim
 
 ## Events
 
-Coinbase supports webhooks across multiple products:
+Enable `transaction_created` in **Account Transaction Events** with Coinbase App OAuth and select one authorized account. Required grants are `wallet:user:read`, `wallet:accounts:read`, and `wallet:transactions:read`. Coinbase [retired outbound App notifications](https://docs.cdp.coinbase.com/coinbase-app/introduction/changelog#2025-feb-03); this trigger checks [transaction pages](https://docs.cdp.coinbase.com/coinbase-app/track-apis/transactions#list-transactions) every 15 minutes instead.
 
-### Coinbase App Notifications (Account Webhooks)
+The first check records the latest existing transaction without returning history. Later checks read in ascending order from the last seen transaction ID and can take multiple checks to catch up. This is not a payment completion event; it includes pending records and does not report later status changes. Records inserted behind the cursor, removed from history, or lost after the cursor expires cannot be recovered by this trigger.
 
-Notifications are sent as HTTP POST requests (webhooks) to a notification endpoint which you can set in your OAuth application or API key settings. Once configured, you receive notifications instantly as events are created for your account.
+Example: `{"accountId":"2bbf394c-193b-5b2a-9155-3b4732659ede","transactionId":"4117f7d6-5694-5b36-bc8f-847509850ea4","transactionType":"buy","status":"pending","amount":{"amount":"486.34313725","currency":"BTC"},"createdAt":"2015-03-26T23:44:08-07:00"}`. The event ID combines account ID and transaction ID and is stable on retry.
 
-- Covers account-level events such as new transactions (sends, receives, buys, sells), wallet creation, and address-related events.
-- These notifications affect only your own account and you need to set up necessary read permissions to receive notifications.
-- Coinbase expects a 200 response code. If not received, it retries hourly for up to three days.
-- Webhook payloads are signed with an RSA key; verify using the `CB-SIGNATURE` header.
-
-### Coinbase Commerce Webhooks (Payment Events)
+### Coinbase Commerce webhooks (not used by this trigger)
 
 Webhooks for crypto payment processing, notifying you of charge lifecycle events like creation, confirmation, and failure.
 

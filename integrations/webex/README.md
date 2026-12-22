@@ -14,4 +14,6 @@ Space updates preserve the current required title if omitted. Membership updates
 
 `delete_space` reports request acceptance and a possible native effect: a team space is archived, and a non-moderator can be removed from a space rather than deleting it. Deleting teams retains associated spaces. Message/space deletion does not promise erasure of compliance retention, notifications or history. Writes are never automatically retried.
 
-No event triggers, calling, device administration, transcript management, organization provisioning or webhook registration are exposed.
+Enable the `message_created` callback to watch new messages visible to the connected person or bot. It registers a user-owned HTTPS webhook automatically; OAuth requires `spark:messages_read`, and group-space notifications for bots require a mention. Events include message, space and sender IDs and creation time, not message text. See [Webex webhooks](https://developer.webex.com/messaging/docs/webhook-event-reference) and [the event contract](docs/SPEC.md).
+
+Calling, device administration, transcript management and organization provisioning are not exposed.

@@ -28,7 +28,13 @@ Cloud create parameters are discoverable via `list_cloud_options`. Cloud listing
 
 ## Events
 
-No event triggers are provided. The previous generic inbound webhook was removed; it had no provider event contract or authenticated registration mechanism.
+| Group | Trigger | Example output |
+| --- | --- | --- |
+| `cluster_alerts` | `cluster_alert_firing`, `cluster_alert_resolved` | `{"accountId":"19a77461-d13d-433d-b052-0f702fb9d8a0","clusterId":"2223ace7-f357-4ccd-a91d-5b27431abf29","alertId":"b938cbdb-524e-4718-be4a-3020c6571efd","state":"CLUSTER_ALERT_STATE_FIRING","alertType":"CLUSTER_ALERT_TYPE_OOM","severity":"CLUSTER_ALERT_SEVERITY_CRITICAL","title":"Out of memory","description":null,"lastFiringAt":"2026-12-21T08:30:00Z"}` |
+
+Enable the desired watch using the credentials and selection in the README. Polling is every 15 minutes with durable state required. The first read establishes a baseline without replaying existing rows. Alert IDs derive from the provider firing-instance ID and its observed state. Checkpoints retain only the last successful listing and fail on provider errors or more than 1,000 rows. Events that disappear during an outage cannot be recovered; a firing that first appears after resolution emits only the resolved event.
+
+The [database API](https://api.qdrant.tech/) does not expose a point change feed; the [Kafka CDC example](https://qdrant.tech/documentation/tutorials-operations/data-streaming-kafka-qdrant/) sends changes from a separate system *into* Qdrant. Hybrid Cloud's monitoring events API exposes timestamped log text, not stable business event records. No webhook registration or live delivery is required or verified.
 
 ## Official sources
 
@@ -38,3 +44,4 @@ No event triggers are provided. The previous generic inbound webhook was removed
 - [Snapshots](https://qdrant.tech/documentation/operations/snapshots/)
 - [Cloud API](https://qdrant.tech/documentation/cloud-api/)
 - [Cloud API definitions](https://github.com/qdrant/qdrant-cloud-public-api)
+- [Cloud alert states, IDs, and permissions](https://github.com/qdrant/qdrant-cloud-public-api/blob/v0.165.0/proto/qdrant/cloud/monitoring/v1/monitoring.proto)

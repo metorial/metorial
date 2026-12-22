@@ -8,6 +8,12 @@ import {
   listFolders,
   uploadDocument
 } from './tools';
+import {
+  agentRunFinished,
+  agentRuns,
+  documentExtracted,
+  extractedDocuments
+} from './triggers/events';
 export let provider = Slate.create({
   spec,
   tools: [
@@ -18,5 +24,6 @@ export let provider = Slate.create({
     getCurrentUser,
     downloadDocument
   ],
-  triggers: []
+  triggerGroups: [agentRuns, extractedDocuments],
+  triggers: [agentRunFinished, documentExtracted]
 });

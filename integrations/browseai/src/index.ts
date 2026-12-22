@@ -22,6 +22,8 @@ import {
   updateCookies,
   updateMonitor
 } from './tools';
+import { taskEvents, taskFinished } from './triggers';
+
 export let provider = Slate.create({
   spec,
   tools: [
@@ -46,5 +48,6 @@ export let provider = Slate.create({
     createWebhook,
     deleteWebhook
   ],
-  triggers: []
+  triggerGroups: [taskEvents],
+  triggers: [taskFinished]
 });

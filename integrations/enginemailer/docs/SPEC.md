@@ -16,9 +16,17 @@ Create/update, send/schedule/pause, delete, and list undelivered campaigns. Crea
 
 `list_campaigns` retrieves the complete undelivered list; optional page/pageSize perform local slicing because the documented endpoint has no pagination parameters. `get_campaign_delivery_status` retrieves sent, delivered, bounce, open, unique-open, click, unique-click, unsubscribe, and spam-complaint counts for delivered campaigns. Other campaign states are rejected by the provider.
 
+## Email events
+
+In **Domains → verified sending domain → Webhooks**, generate the [domain signing secret](https://enginemailer.zendesk.com/hc/en-us/articles/54199738794905-Webhook-Signature-Verification-HMAC). Enter it in the connection and the webhook setup, and complete setup before entering and testing the callback URL. Use that URL for the desired events and enable the webhook. Disable it or clear the URLs to stop delivery. Existing API-key-only connections can continue to use tools.
+
+The [provider events](https://enginemailer.zendesk.com/hc/en-us/articles/115001195032-Introduction-to-Webhooks) are delivery, bounce, open, click, unsubscribe, and spam complaint for the documented email kinds. Enginemailer requires HTTP 200, does not retry failed deliveries, and may take a few minutes to deliver events.
+
+Example (abridged): `{"id":"<event-id>","event":"delivered","messageId":"12345","messageKind":"campaign","campaignId":"1234","email":"recipient@example.org","occurredAt":"2019-04-24 03:29:09.0000000","details":{"CampaignTxID":12345}}`. The original UTC timestamp and event details are preserved. The ID is derived from event type, message kind and ID, recipient, event time, and URL when supplied; identical occurrences are treated as duplicates.
+
 ## Errors
 
-HTTP failures and provider Result failure envelopes become user-facing service errors. Successful responses preserve provider data and identifiers. No event handlers are registered by this integration.
+HTTP failures and provider Result failure envelopes become user-facing service errors. Successful responses preserve provider data and identifiers.
 
 ## Official references
 

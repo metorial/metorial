@@ -4,6 +4,10 @@ Submit, discover, manage and track print-on-demand orders for fine art prints, c
 
 See [the integration specification](docs/SPEC.md) for tool coverage, test mode, payment requirements and safe order retry guidance.
 
+## Events
+
+A trigger reports new orders and status changes, such as shipment, for orders placed in the last 30 days. It checks every 15 minutes.
+
 ## License
 
 This integration is licensed under the [FSL-1.1](https://github.com/metorial/metorial-platform/blob/dev/LICENSE).

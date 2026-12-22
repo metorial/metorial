@@ -6,6 +6,8 @@ import {
   pickDefined
 } from 'slates';
 
+const activityDetailsPath = '/activities/filter/details';
+
 export let unwrapOneDeskResponse = (response: unknown): unknown => {
   let code = isApiErrorRecord(response) ? response.code : response;
   if (typeof code === 'string' && (code.startsWith('ERROR_') || code === 'INTERNAL_ERROR')) {
@@ -116,7 +118,9 @@ export class Client {
         })
     });
     this.http.interceptors.response.use(response => {
-      response.data = unwrapOneDeskResponse(response.data);
+      if (response.config.url !== activityDetailsPath) {
+        response.data = unwrapOneDeskResponse(response.data);
+      }
       return response;
     });
   }
@@ -447,13 +451,15 @@ export class Client {
 
   // --- Activities (used for polling triggers) ---
 
-  async searchActivities(filter: FilterRequest): Promise<any[]> {
+  async searchActivities(filter: FilterRequest) {
     this.requirePublicApi();
-    let response = await this.http.post(
-      '/activities/filter/details',
-      this.publicFilter(filter)
-    );
-    return requireRecords(response.data);
+    let response = await this.http.post(activityDetailsPath, this.publicFilter(filter));
+    const rows = requireRecords(unwrapOneDeskResponse(response.data));
+    const total = isApiErrorRecord(response.data) ? response.data.totalNum : undefined;
+    if (typeof total !== 'number' || !Number.isSafeInteger(total) || total < rows.length) {
+      throw createApiServiceError('OneDesk did not return a valid activity count.');
+    }
+    return { rows, total };
   }
 
   // --- Portfolios ---

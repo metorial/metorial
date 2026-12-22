@@ -19,6 +19,8 @@ import {
   runSimulation,
   updateAgent
 } from './tools';
+import { callEnded, callEvents } from './triggers/call-events';
+
 export let provider = Slate.create({
   spec,
   tools: [
@@ -40,5 +42,6 @@ export let provider = Slate.create({
     manageSubaccount,
     runSimulation
   ],
-  triggers: []
+  triggerGroups: [callEvents],
+  triggers: [callEnded]
 });

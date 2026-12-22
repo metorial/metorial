@@ -2,6 +2,8 @@ import { describeMcpCompatibleToolSchemas } from '@slates/test';
 import { describe, expect, it } from 'vitest';
 import { provider } from './index';
 
+const registeredTools = provider.actions.filter(action => action.type === 'tool');
+
 describeMcpCompatibleToolSchemas('Recruitee input schemas', provider.actions);
 const legacyKeys = [
   'create_candidate',
@@ -22,14 +24,14 @@ const legacyKeys = [
 ];
 describe('Recruitee public compatibility', () => {
   it('retains all legacy keys and only the three approved public additions', () => {
-    const keys = provider.actions.map(action => action.key);
+    const keys = registeredTools.map(action => action.key);
     for (const key of legacyKeys) expect(keys).toContain(key);
     expect(keys).toHaveLength(18);
     for (const key of ['get_current_identity', 'delete_offer', 'download_candidate_file'])
       expect(keys).toContain(key);
   });
   it('keeps production identifiers below sixty characters', () => {
-    for (const action of provider.actions)
+    for (const action of registeredTools)
       expect(`recruitee-${action.key}`.length).toBeLessThan(60);
   });
   it('preserves legacy and new lifecycle enum branches', () => {

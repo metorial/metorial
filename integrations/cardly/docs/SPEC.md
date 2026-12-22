@@ -16,3 +16,9 @@ Official sources:
 - [Cardly OpenAPI 2.2.0](https://api.card.ly/openapi/en-AU/2.2.0/json)
 
 Verification for this refresh is local build and static contract review. No live provider calls, E2E suites, or evals were run.
+
+## Events
+
+`card_sent`, `qr_code_scanned` and `gift_card_redeemed` report automated card dispatches, QR code scans and gift card redemptions. Webhooks are created and removed automatically.
+
+Each event type uses its own webhook, so three of the ten webhooks Cardly allows per organisation are needed. Cardly does not publish a payload schema, so event details are returned as received. `card_sent` covers orders dispatched as automated sends.

@@ -3,6 +3,8 @@ import { expect, it } from 'vitest';
 import { auth } from './auth';
 import { provider } from './index';
 
+const registeredTools = provider.actions.filter(action => action.type === 'tool');
+
 describeMcpCompatibleToolSchemas('Dialpad tool inputs', provider.actions);
 const legacy = [
   'list_users',
@@ -22,11 +24,11 @@ const legacy = [
   'get_company'
 ];
 it('retains every legacy key and adds only the two documented resource tools', () =>
-  expect(provider.actions.map(item => item.key).sort()).toEqual(
+  expect(registeredTools.map(item => item.key).sort()).toEqual(
     [...legacy, 'get_resource', 'list_resources'].sort()
   ));
 it('keeps production identifiers under sixty characters', () => {
-  for (const action of provider.actions)
+  for (const action of registeredTools)
     expect(`dialpad-${action.key}`.length).toBeLessThan(60);
 });
 it('retains all four connection keys', () =>

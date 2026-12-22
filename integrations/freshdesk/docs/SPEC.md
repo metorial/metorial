@@ -1,10 +1,23 @@
-Now let me get details on the specific API resource categories available:Now I have comprehensive information to write the specification. Let me compile it:
-
-# Slates Specification for Freshdesk
+# Freshdesk Specification
 
 ## Overview
 
 Freshdesk is a cloud-based customer support helpdesk platform by Freshworks. It provides ticketing, contact management, knowledge base, community forums, and multi-channel support capabilities. The API (currently v2) is a REST API using JSON over HTTPS.
+
+## Events
+
+Enable `ticket_created` in `ticket_events` on a connection with an API key
+that can list tickets. Polling checks every 15 minutes without historical
+backfill and uses `created_at`, not edits. Event and deduplication IDs are
+`freshdesk:<helpdesk>:ticket.created:<ticketId>`.
+
+Output: `{"ticketId":20,"subject":"Support request","status":2,"priority":1,"createdAt":"2026-12-21T18:00:00Z"}`.
+
+The [ticket list](https://developers.freshdesk.com/api/#list_all_tickets)
+does not provide immutable pages and caps results at 300 pages. Only tickets
+visible to the connected agent are considered. If an offset shifts during a
+scan and the recheck detects it, the same time window is scanned again from
+page one. Deleted tickets and indexing delays can still cause gaps.
 
 ## Authentication
 

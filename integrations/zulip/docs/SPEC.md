@@ -85,6 +85,12 @@ inventing a unit conversion: Zulip 12 feature level 443 changed them from
 milliseconds to seconds. Current `message_ids` and older `messages` references
 are supported. These tools return metadata and do not download file content.
 
+## Events
+
+New Message polls every 15 minutes for messages in the connected account's combined feed, including channel and direct messages and messages the account sent (`isOwnMessage`). The first check only records the latest message ID. No setup is required. Edits, deletions, and messages in channels joined later are not reported.
+
+Reference: https://zulip.com/api/get-messages
+
 ## Official references
 
 - [REST API overview](https://zulip.com/api/rest)

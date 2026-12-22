@@ -21,6 +21,33 @@ List and search calls accept zero-based `page` and `limit`, with a maximum of 10
 
 No suitable current-user or account endpoint is documented in the provider API; no identity tool is inferred from resource records.
 
+## Account events
+
+Enable callbacks using a read/write API key from Settings > API. The
+`account_events` group creates one subscription per supported event topic:
+
+| Trigger             | Hub Planner topics                                                              |
+| ------------------- | ------------------------------------------------------------------------------- |
+| `project_changed`   | `project.update` (create or update)                                             |
+| `resource_changed`  | `resource.update` (create or update)                                            |
+| `booking_events`    | `booking.create`, `booking.update`, `booking.delete`, `booking.delete.multiple` |
+| `time_entry_events` | `timeEntry.create`, `timeEntry.update`, `timeEntry.delete`                      |
+
+Time entry events require the Timesheets extension. The combined
+`timeEntry.create.update` topic is not subscribed because individual topics
+already cover those changes. Repeating-booking deletions emit one event per
+booking. Output includes `companyId`, `event`, `entityId`, optional `projectId`
+and `resourceId`, a `deliveryId`, and the documented provider `payload`. For
+example, a project update may have event `project.update`, entity and project
+ID `59a66aafe1b60a251c86b6a2`, and `payload.name` of `Test Project`.
+
+Hub Planner authenticates delivery with a per-subscription header token but
+does not document a timestamp or delivery ID. Delivery IDs combine the
+subscription ID, entity ID, and a hash of the received body. Byte-identical
+deliveries to the same subscription deduplicate for 24 hours, including
+separate changes that produce identical bodies within that window. See the
+[webhook reference](https://github.com/hubplanner/API/blob/master/Sections/webhooks.md).
+
 ## Official references
 
 - [API, authentication, pagination and limits](https://github.com/hubplanner/API/blob/master/README.md)

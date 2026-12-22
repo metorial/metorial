@@ -4,6 +4,20 @@
 
 Help Scout is a customer support platform that provides shared inboxes (mailboxes), a knowledge base (Docs), live chat (Beacon), and reporting tools. It offers two main APIs: the Inbox API (Mailbox API 2.0) for managing conversations, customers, and mailboxes, and the Docs API for managing knowledge base content. API access is only available on paid plans.
 
+## Events
+
+Enable `conversation_created` in `conversation_events` with an Inbox API
+connection allowed to list inboxes and manage webhooks. One automatic webhook
+per eligible inbox subscribes to `convo.created`; historical conversations,
+replies and later updates are not reported.
+
+Output: `{"conversationId":14,"mailboxId":13,"number":7,"subject":"Help","status":"closed","createdAt":"2012-03-15T22:46:22Z"}`.
+
+The event ID and deduplication key use the inbox identity and conversation ID.
+[Help Scout signs the body](https://developer.helpscout.com/webhooks/) but
+does not supply a signed timestamp or delivery ID; retries share the creation
+key, and a replay outside the deduplication window can be accepted again.
+
 ## Authentication
 
 Help Scout provides two separate APIs with different authentication mechanisms:

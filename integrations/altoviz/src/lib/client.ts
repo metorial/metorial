@@ -223,6 +223,16 @@ export class Client {
     });
   }
 
+  async listWebhooks() {
+    return this.request('GET', '/webhooks');
+  }
+  async createWebhook(data: Record<string, unknown>) {
+    return this.request('POST', '/webhooks', data);
+  }
+  async deleteWebhook(id: number) {
+    await this.request('DELETE', '/webhooks', undefined, { id });
+  }
+
   async getCurrentUser() {
     return requireRecord(await this.request('GET', '/Users/me'), 'current user');
   }

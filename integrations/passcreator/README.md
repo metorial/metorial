@@ -12,3 +12,7 @@ This integration is licensed under the [FSL-1.1](https://github.com/metorial/met
 <div align="center">
   <sub>Built with ❤️ by <a href="https://metorial.com">Metorial</a></sub>
 </div>
+
+## Events
+
+Triggers for pass created, pass voided, pass added to wallet, pass removed from wallet and pass scanned. Signed webhooks are subscribed and removed automatically for all templates. Passcreator does not include the event name in the signed data.

@@ -49,7 +49,8 @@ const tokenRequest = async (data: Record<string, string>, previousRefreshToken?:
     throw createApiServiceError(
       'Salesloft did not return a refresh token. Reconnect the OAuth account.'
     );
-  return { output };
+  // The client ID is public and the exchange binds the returned token to this app.
+  return { output: { ...output, oauthClientId: data.client_id } };
 };
 const getProfile = async (ctx: { output: { token: string } }) => {
   const user = await new Client({ token: ctx.output.token }).getMe();
@@ -90,7 +91,8 @@ export const auth = SlateAuth.create()
     z.object({
       token: z.string(),
       refreshToken: z.string().optional(),
-      expiresAt: z.string().optional()
+      expiresAt: z.string().optional(),
+      oauthClientId: z.string().min(1).optional()
     })
   )
   .addOauth({

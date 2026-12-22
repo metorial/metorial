@@ -6,6 +6,10 @@ Connect with OAuth using a FreeAgent developer app. Choose production or sandbox
 
 Invoice transitions and timer actions must be performed separately from ordinary field updates. Updates that return an empty success body are followed by a read of the saved resource. If that read fails, the error explains that the update was accepted so callers can verify it without repeating the write.
 
+## Events
+
+Triggers for created or updated contacts and invoices, checked every 15 minutes.
+
 ## License
 
 This integration is licensed under the [FSL-1.1](https://github.com/metorial/metorial-platform/blob/dev/LICENSE).

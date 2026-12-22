@@ -10,6 +10,7 @@ import {
   searchContact,
   submitDataFeedback
 } from './tools';
+import { companyNewsEvents, companyNewsReported } from './triggers/company-news';
 
 export let provider = Slate.create({
   spec,
@@ -23,5 +24,6 @@ export let provider = Slate.create({
     getCompanyList,
     manageCompanyList
   ],
-  triggers: []
+  triggerGroups: [companyNewsEvents],
+  triggers: [companyNewsReported]
 });

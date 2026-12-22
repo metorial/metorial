@@ -4,6 +4,9 @@ Manage sales outreach leads, audiences, and campaigns in La Growth Machine. Crea
 
 API access requires an eligible plan and an API key from Settings > Integrations & API. LinkedIn imports run asynchronously, and messaging requires an existing conversation with the sending identity. A successful message request confirms queueing, not delivery.
 
+`lead_message_received` reports messages received from leads across the whole
+workspace. The inbox webhook is created and removed automatically.
+
 ## License
 
 This integration is licensed under the [FSL-1.1](https://github.com/metorial/metorial-platform/blob/dev/LICENSE).

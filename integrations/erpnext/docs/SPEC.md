@@ -30,6 +30,24 @@ Access tokens expire in 3600 seconds, and a refresh token is provided alongside 
 
 - For cloud-hosted instances, you need to provide your ERPNext subdomain and choose between `erpnext.com` and `frappe.cloud` as the domain. For self-hosted instances, provide the fully qualified domain.
 
+## Sales Invoice events
+
+Enable the Sales Invoice Events group using a System Manager connection to an
+HTTPS site. The connection must be able to read Sales Invoices and create,
+inspect, and delete Webhook records. The site must reach the HTTPS callback and
+support signed JSON Webhooks and the UTC datetime template helper in Frappe v15.
+
+The group registers `after_insert`, `on_submit`, and `on_cancel` separately for
+`sales_invoice_created`, `sales_invoice_submitted`, and `sales_invoice_cancelled`.
+A submitted event, for example, returns `invoiceId: "ACC-SINV-2026-00001"`,
+`modifiedAt: "2026-12-21 17:10:36.293002"`, and `documentStatus: 1`. IDs combine
+the document event, invoice ID, and original modification value so delivery
+retries identify the same event. Only invoices the connected user can still read
+are delivered; company restrictions or a deleted record can prevent delivery.
+The signed delivery timestamp must be within five minutes. Frappe retries are
+finite; no history is replayed after an outage.
+See the [Frappe webhook guide](https://docs.frappe.io/framework/user/en/guides/integration/webhooks).
+
 ## Features
 
 ### Document Management (CRUD on DocTypes)

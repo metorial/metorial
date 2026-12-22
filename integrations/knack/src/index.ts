@@ -10,6 +10,8 @@ import {
   updateRecord,
   uploadFile
 } from './tools';
+import { recordCreated, recordEvents } from './triggers';
+
 export let provider = Slate.create({
   spec,
   tools: [
@@ -22,5 +24,6 @@ export let provider = Slate.create({
     getAppMetadata,
     uploadFile
   ],
-  triggers: []
+  triggerGroups: [recordEvents],
+  triggers: [recordCreated]
 });

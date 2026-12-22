@@ -32,6 +32,6 @@ export let provider = Slate.create({
     youtubeVideo,
     walmartSearch,
     checkUsage
-  ] as any,
+  ],
   triggers: []
 });

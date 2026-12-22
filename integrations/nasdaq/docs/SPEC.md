@@ -39,6 +39,26 @@ Column filters cannot override credentials or dedicated query options. Numeric p
 
 Source defaults to Nasdaq and offset defaults to realtime. Bars default to daily bars over one month; only unadjusted prices are currently documented. Supported date-range/precision pairs follow the provider's matrix. Existing bar output retains the original symbol-keyed response object inside its record array. Quotes, snapshots, chains and Greeks retain provider fields. Options Greeks use exact contract identifiers, including internal spaces, rather than underlying ticker symbols. `includeGreeks` requests each returned contract in batches of four and can take longer for large chains. Delayed Greeks are currently unavailable.
 
+## Data Link refresh events
+
+Enable `data_link_refreshed` in `data_link_refreshes`, select `table` or
+`time_series` and enter an entitled Data Link code, such as `FRED/T10Y2Y`.
+Use an API Key connection; Cloud REST client credentials cannot read Data
+Link metadata. No webhook or streaming subscription is created.
+
+The first successful poll establishes a baseline. Each 15-minute poll reads
+the provider's latest refresh timestamp via the
+[Data Link metadata API](https://github.com/Nasdaq/data-link-python/blob/main/FOR_DEVELOPERS.md#retrieving-metadata).
+Only a newer timestamp emits `data_link.refreshed`; multiple refreshes between
+polls are coalesced and corrections that do not change the timestamp are not
+visible. This is not a market-data stream or a row-by-row change feed.
+
+Example ID: `time_series:FRED/T10Y2Y:2022-07-18T23:09:05.000Z`. Output:
+`kind: "time_series"`, `code: "FRED/T10Y2Y"`, `name: "10-Year Treasury
+Constant Maturity Minus 2-Year Treasury Constant Maturity"`,
+`refreshedAt: "2022-07-18T23:09:05.000Z"`,
+`newestAvailableDate: "2022-07-18"` (null for tables).
+
 ## Downloads and errors
 
 Table ZIP exports use the provider's ready file URL. Renewal reissues the same documented export with its table and filters; a pending export is an error during renewal. If the URL exposes a signed expiry, renew one minute before it; otherwise renew at download time. This is a renewal policy and does not assume a provider URL lifetime. Database ZIP downloads use a stable authenticated endpoint.

@@ -4,11 +4,13 @@ import { z } from 'zod';
 import { provider } from './index';
 import { getErrorTrends, getStability, listEvents, manageProject } from './tools';
 
+const registeredTools = provider.actions.filter(action => action.type === 'tool');
+
 describeMcpCompatibleToolSchemas('Bugsnag tool input schemas', provider.actions);
 
 describe('Bugsnag established contract compatibility', () => {
   it('retains all sixteen established tool keys', () => {
-    const keys = provider.actions.map(action => action.key);
+    const keys = registeredTools.map(action => action.key);
     for (const key of [
       'list_organizations',
       'list_projects',

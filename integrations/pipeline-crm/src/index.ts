@@ -30,8 +30,12 @@ import {
   updateDeal,
   updatePerson
 } from './tools';
+import { pipelineDealEvents, pipelineDealTriggers } from './triggers/deals';
+
 export let provider = Slate.create({
   spec,
+  triggerGroups: [pipelineDealEvents],
+  triggers: pipelineDealTriggers,
   tools: [
     createDeal,
     getDeal,
@@ -61,6 +65,5 @@ export let provider = Slate.create({
     listEventCategories,
     listLeadSources,
     listCustomFieldLabels
-  ],
-  triggers: []
+  ]
 });

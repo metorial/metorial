@@ -21,6 +21,7 @@ import {
   searchUsersTool,
   updateUserTool
 } from './tools';
+import { lifecycleTriggers, tenantLifecycle } from './triggers';
 export let provider = Slate.create({
   spec,
   tools: [
@@ -44,5 +45,6 @@ export let provider = Slate.create({
     manageActionsTool,
     manageClientGrantsTool
   ],
-  triggers: []
+  triggerGroups: [tenantLifecycle],
+  triggers: lifecycleTriggers
 });

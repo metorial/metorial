@@ -31,6 +31,29 @@ Granular OAuth permissions are available starting with Gitea 1.23.
   permissions per repository feature. Organization deletion requires its
   repositories and packages to have been removed first.
 
+## Repository events
+
+Enable `push`, `issues`, or `pull_request`; eligible personal repositories and
+repositories in organizations the connection belongs to are discovered
+automatically. Repository admin access and the `write:repository` permission
+are required to create and delete repository hooks. Organization discovery
+also needs `read:organization` or `write:organization`. Archived repositories
+are excluded; a discovery cycle checks up to 10 pages of personal repositories
+and 40 organization discovery steps.
+
+The [Gitea hooks API](https://docs.gitea.com/api/operations/repo-create-hook/)
+registers a signed JSON POST to an HTTPS endpoint. Your instance must have
+webhooks enabled and allow outbound delivery to the callback host in its
+[egress settings](https://docs.gitea.com/administration/config-cheat-sheet/#webhook-webhook).
+The instance controls TLS and its delivery timeout. The
+[delivery UUID](https://docs.gitea.com/usage/repository/webhooks/#delivery-headers)
+identifies an attempt. Deliveries of the same event type with byte-identical
+signed bodies are deduplicated for 24 hours, even if Gitea assigns a new UUID
+on replay.
+There is no historical backfill.
+
+Example (provider payload abbreviated): `{"deliveryId":"72d3162e-cc78-11e3-81ab-4c9367dc0958","event":"push","repositoryId":7,"repository":"owner/project","ref":"refs/heads/main","payload":{"ref":"refs/heads/main","after":"b","commits":[],"repository":{"id":7,"full_name":"owner/project"}}}`.
+
 ## Instance compatibility
 
 The request contracts were checked against the official Gitea 1.26 API and the

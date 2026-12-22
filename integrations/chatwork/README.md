@@ -6,6 +6,10 @@ Use `list_rooms` to discover room IDs, `get_contacts` to discover account IDs, a
 
 Connect with an API token or a confidential OAuth client. OAuth tokens refresh automatically; new connections request only the permissions used by these tools. Specific file details retain the temporary `downloadUrl` and also provide a downloadable file. Chatwork download URLs expire after 30 seconds.
 
+## Events
+
+Set up one [Chatwork webhook](https://developer.chatwork.com/docs/webhook) per room for message creation and edits, and a separate account webhook for mentions. Chatwork allows five settings total per account. Use the same Chatwork account as your connection, and save each settings ID, webhook token, and account ID in its callback setup before enabling the webhook. Chatwork does not retry failed deliveries.
+
 ## License
 
 This integration is licensed under the [FSL-1.1](https://github.com/metorial/metorial-platform/blob/dev/LICENSE).

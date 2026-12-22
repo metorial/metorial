@@ -38,7 +38,7 @@ Invoice PDF responses contain encoded PDF bytes inside JSON. The download tool d
 
 ## Scope and verification
 
-Company accounting API only. Payroll, tax filing, stock management, bank reconciliation writes, and Practice Dashboard APIs are not advertised as implemented tools. No triggers are registered. Local type, schema, formatting, and bundle checks do not establish live provider acceptance or deployed download delivery.
+Company accounting API only. Payroll, tax filing, stock management, bank reconciliation writes, and Practice Dashboard APIs are not advertised as implemented tools. Local type, schema, formatting, and bundle checks do not establish live provider acceptance or deployed download delivery.
 
 ## Official references
 
@@ -49,3 +49,7 @@ Company accounting API only. Payroll, tax filing, stock management, bank reconci
 - [Estimates](https://dev.freeagent.com/docs/estimates)
 - [Projects](https://dev.freeagent.com/docs/projects)
 - [Users and current profile](https://dev.freeagent.com/docs/users)
+
+## Events
+
+Contacts and invoices are checked every 15 minutes using `updated_since`. `contact_changed` and `invoice_changed` report whether the record was created or updated, including invoice status changes such as payment. The first check emits nothing; deletions are not reported. See [contacts](https://dev.freeagent.com/docs/contacts) and [invoices](https://dev.freeagent.com/docs/invoices).

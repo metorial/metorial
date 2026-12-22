@@ -84,6 +84,15 @@ Files can be organised into folders, similar to a file system or Google Drive–
 
 ## Events
 
+Available events:
+
+- `project_changed` (projects, subprojects, project requests), `contact_changed` (contacts, contact persons) and `financial_document_changed` (invoices, quotes, contracts).
+- Setup: connect a webhook under Configuration > Integrations > Webhooks, then enter its token in the webhook setup and in the connection's **Webhook Token** field.
+- One event per changed item, with `eventType`, `itemType`, `itemId`, `ref`, `userId` and `eventDate`. Other item types are ignored.
+- Reference: [Public API Webhooks](https://support.rentman.io/hc/en-us/articles/15274709111826-Public-API-Webhooks).
+
+Provider background:
+
 Rentman supports webhooks that act as push notifications for every event in your account — whether it's a new project being added, a contact being edited, or a serial number being deleted. When any of these events occur, Rentman will post a payload to the URL you've set. This payload contains details about the added, modified, or deleted entity, along with hints on how to retrieve more information from the Public API.
 
 Webhooks are configured in the Rentman Configuration module under Integrations > Webhooks, where you specify a target URL and receive a secret token for payload verification (HMAC-SHA512 digest).

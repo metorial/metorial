@@ -60,6 +60,8 @@ The current largest item ID is available. You can walk backward from it to disco
 
 ## Events
 
+This integration can watch for new stories and comments that match chosen words (`item_matched`). Set the words and, optionally, limit to stories or comments. It checks the [HN Search API](https://hn.algolia.com/api) every 15 minutes, starting from the time it is turned on. Very large bursts (more than 5,000 matches between checks) are cut to the newest ones.
+
 The Hacker News API does not support webhooks or event subscription mechanisms directly.
 
 However, the Firebase backend supports change notifications. You can subscribe to individual items and profiles, as well as observe front page ranking, new items, and new profiles. This is achieved through Firebase's real-time database listeners (using Firebase client libraries), which push updates when data changes at a subscribed path.

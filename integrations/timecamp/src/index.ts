@@ -22,6 +22,8 @@ import {
   updateTask,
   updateTimeEntry
 } from './tools';
+import { timeEntryChanged, timeEntryEvents } from './triggers/time-entries';
+
 export let provider = Slate.create({
   spec,
   tools: [
@@ -46,5 +48,6 @@ export let provider = Slate.create({
     listInvoices,
     createInvoice
   ],
-  triggers: []
+  triggerGroups: [timeEntryEvents],
+  triggers: [timeEntryChanged]
 });

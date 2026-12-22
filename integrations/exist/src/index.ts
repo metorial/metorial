@@ -13,6 +13,7 @@ import {
   manageAttributeOwnershipTool,
   updateAttributeValuesTool
 } from './tools';
+import { attributeValueChanged, attributeValues } from './triggers/attribute-values';
 export let provider = Slate.create({
   spec,
   tools: [
@@ -28,5 +29,6 @@ export let provider = Slate.create({
     getInsightsTool,
     getAveragesTool
   ],
-  triggers: []
+  triggerGroups: [attributeValues],
+  triggers: [attributeValueChanged]
 });

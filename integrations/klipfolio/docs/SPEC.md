@@ -19,7 +19,17 @@ Page limits are integers from 1 to 100 (default 25), offsets are nonnegative int
 
 Echoed API keys are concealed in returned values and JSON property names, including downloaded data. Resource reads verify the requested ID. External IDs remain arbitrary caller strings in metadata and filters; they are distinct from provider resource IDs.
 
-Multiple writes in one invocation run sequentially and do not roll back earlier successful requests if a later request fails. Connector creation can immediately contact an external endpoint. User seats, client provisioning, publication and refresh usage require appropriate account allowances and careful authorization. No billing activation, PowerMetrics embedding, connector OAuth registration or file upload operation is exposed. Legacy triggers are absent.
+Multiple writes in one invocation run sequentially and do not roll back earlier successful requests if a later request fails. Connector creation can immediately contact an external endpoint. User seats, client provisioning, publication and refresh usage require appropriate account allowances and careful authorization. No billing activation, PowerMetrics embedding, connector OAuth registration or file upload operation is exposed.
+
+## Events
+
+The `data_source_refreshes` group offers `data_source_refreshed` and `data_source_refresh_failure_observed`. Select an instance from List Data Source Instances, optionally providing its client ID (List Clients). With `dashboard.library` access, the integration reads [the instance](https://apidocs.klipfolio.com/reference/data-source-instances) every 15 minutes. A newer refresh timestamp with zero reported failures emits a refresh; a higher failure count, or a newer timestamp with failures, emits a failure observation. The event ID combines client, instance, last refresh time, failure count, and observation. Example output:
+
+```json
+{"instanceId":"0123456789abcdef0123456789abcdef","clientId":null,"dataSourceId":"0123456789abcdef0123456789abcdef","dataSourceName":"Sample data","lastRefreshAt":"2014-11-18T19:34:36Z","failureCount":0}
+```
+
+Activation establishes a baseline. This reports visible snapshot changes and cannot recover individual attempts hidden between polls; `lastRefreshAt` is the provider's refresh timestamp, not necessarily the time of a failed attempt.
 
 Official references:
 

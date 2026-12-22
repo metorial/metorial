@@ -26,7 +26,17 @@ The data-plane API has no documented current-user/profile endpoint. No identity 
 
 Session correlation IDs differ from event row IDs. `start_session` and `get_session` return `sessionId` for associating child events and `eventId` for updating or enriching the session event. Session reads query for a session-typed event with the requested correlation ID; they never treat the correlation ID as an event row ID.
 
-`delete_event` and `delete_session` retain their keys and schemas and are marked deprecated. They return an explicit provider limitation because the data-plane API has no individual trace deletion endpoint. There are no triggers.
+`delete_event` and `delete_session` retain their keys and schemas and are marked deprecated. They return an explicit provider limitation because the data-plane API has no individual trace deletion endpoint.
+
+## Events
+
+| Group | Triggers | Example output |
+| --- | --- | --- |
+| `trace_sessions` | `session_started` | `{"projectId":"project-123","eventId":"trace-event","sessionId":"trace-session","name":"support","source":"prod","startedAt":"2026-12-21T08:30:00Z"}` |
+
+Use the project ID shown in **Settings → Project → API Keys → Data Plane** as the watch selection. The data-plane credential cannot list control-plane projects. The group uses the [current event search API](https://docs.honeyhive.ai/v2/api-reference-autogen/events/retrieve-events-based-on-filters) with `project.event.get`.
+
+The group polls every 15 minutes and needs durable state. Session IDs for delivery are the event row IDs, not the trace correlation IDs. Sessions started after activation are looked up with ten minutes of overlap. No checkpoint advances on a failed scan. A window with more than 1,000 sessions is narrowed and continued by later polls. A session no longer retained or indexed too late cannot be delivered. The [alert webhook API](https://docs.honeyhive.ai/v2/control-plane-api-reference-autogen/alerts/create-an-alert) uses separate control-plane credentials. No webhook registration or live delivery was verified.
 
 ## Compatibility details
 

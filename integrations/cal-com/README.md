@@ -2,6 +2,17 @@
 
 Create, manage, and cancel bookings, including recurring and seated events. Define event types with custom durations, locations, and scheduling rules for individuals and teams. Manage availability schedules and query available time slots. Connect external calendars (Google, Outlook, Apple) for conflict checking. Handle team and organization management with role-based access control. Set up routing forms to direct bookings to appropriate team members. Connect conferencing apps (Zoom, Google Meet) and Stripe for paid bookings. Register webhooks for real-time notifications on booking lifecycle events, payments, meeting activity, recording readiness, no-show detection, and form submissions. Manage out-of-office entries and automated workflows for reminders and notifications.
 
+## Booking triggers
+
+Enable booking callbacks with an API key or OAuth with `PROFILE_READ`,
+`WEBHOOK_READ`, and `WEBHOOK_WRITE`. The connection automatically subscribes
+to personal bookings organized by the connected user: created, rescheduled,
+and cancelled. Team and organization subscriptions are not included.
+When Cal.com identifies a specific seat, its `seatUid` distinguishes it from
+other seats on the same booking.
+See the [webhook reference](https://cal.com/help/webhooks) and
+[output and delivery details](docs/SPEC.md#integration-triggers).
+
 ## Tools
 
 ### Create Booking

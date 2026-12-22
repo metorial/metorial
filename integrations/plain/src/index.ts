@@ -29,8 +29,17 @@ import {
   upsertCustomer,
   upsertTenant
 } from './tools';
+import {
+  newCustomer,
+  threadCreated,
+  threadStatusChanged,
+  workspaceEvents
+} from './triggers/workspace-events';
+
 export let provider = Slate.create({
   spec,
+  triggerGroups: [workspaceEvents],
+  triggers: [threadCreated, threadStatusChanged, newCustomer],
   tools: [
     upsertCustomer,
     getCustomer,
@@ -60,7 +69,6 @@ export let provider = Slate.create({
     createNote,
     listThreadTimeline
   ],
-  triggers: [],
   health: {
     publicCheck: createPublicHealthCheck({
       probes: [

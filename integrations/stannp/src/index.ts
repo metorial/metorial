@@ -29,6 +29,7 @@ import {
   sendSms,
   validateAddress
 } from './tools';
+import { mailingEvents, mailingTriggers } from './triggers';
 export let provider = Slate.create({
   spec,
   tools: [
@@ -60,5 +61,6 @@ export let provider = Slate.create({
     sendSms,
     listTemplates
   ],
-  triggers: []
+  triggerGroups: [mailingEvents],
+  triggers: mailingTriggers
 });

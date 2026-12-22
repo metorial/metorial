@@ -14,6 +14,7 @@ import {
   searchEmployees,
   verifyEmail
 } from './tools';
+import { signalMatched, signals } from './triggers/signals';
 
 export let provider = Slate.create({
   spec,
@@ -31,5 +32,6 @@ export let provider = Slate.create({
     listContacts,
     getCredits
   ],
-  triggers: []
+  triggerGroups: [signals],
+  triggers: [signalMatched]
 });

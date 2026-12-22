@@ -1,4 +1,5 @@
 import { badRequestError, ServiceError } from '@lowerdeck/error';
+import { getApiErrorStatus } from 'slates';
 
 type ErrorResponse = {
   status?: number;
@@ -84,7 +85,7 @@ export let mailerLiteApiError = (error: unknown, operation = 'request') => {
     `MailerLite API ${operation} failed: ${statusLabelFor(response)}${extractMailerLiteMessage(error)}`
   );
   serviceError.data.reason = 'mailerlite_api_error';
-  serviceError.data.upstreamStatus = response?.status;
+  serviceError.data.upstreamStatus = response?.status ?? getApiErrorStatus(error);
 
   if (error instanceof Error) {
     serviceError.setParent(error);

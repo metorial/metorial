@@ -16,3 +16,7 @@ This integration is licensed under the [FSL-1.1](https://github.com/metorial/met
 <div align="center">
   <sub>Built with ❤️ by <a href="https://metorial.com">Metorial</a></sub>
 </div>
+
+## Triggers
+
+The Adaptive Decision Finished trigger receives signed webhooks from Resistant Documents. Resistant AI must enable webhooks for your account (this needs an agreement and may involve a fee) and configures the provided URL. Enter the signing secret in the webhook setup and in the optional Webhook Signing Secret field of the Resistant Documents connection. Fraud, quality and classification results are not sent by webhook.

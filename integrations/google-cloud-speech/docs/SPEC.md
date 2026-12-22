@@ -84,4 +84,31 @@ The V2 API supports output in SubRip Text (SRT) subtitle format for batch transc
 
 ## Events
 
-The provider does not support events. Google Cloud Speech APIs are request-response based (synchronous, asynchronous, and streaming) and do not offer webhooks or purpose-built polling mechanisms for event subscriptions.
+Enable **Batch Transcription Completed** (`batch_transcription_completed`) with
+a Google OAuth connection that has permission to
+[list Speech-to-Text v2 operations](https://docs.cloud.google.com/speech-to-text/docs/operations)
+in the configured project and location. The first check establishes the start
+time, then checks every 15 minutes. Only completed batch transcription
+operations are reported; recognizer administration is excluded.
+
+The event type is `batch_transcription.completed` and its stable ID is
+`<operationName>:completed`. Overlapping checks deduplicate repeated results.
+Example output:
+
+```json
+{
+  "operationName": "projects/example/locations/global/operations/12345",
+  "recognizer": "projects/example/locations/global/recognizers/_",
+  "status": "succeeded",
+  "createdAt": "2026-03-17T12:00:00Z",
+  "completedAt": "2026-03-17T12:02:00Z"
+}
+```
+
+`status` describes the overall operation, not individual files. Failed
+operations can include an `error` with a code and message. Use Get Operation
+for results. Polling requires a saved checkpoint and reads up to 2,000
+operations per check. A longer list is continued on the following checks, so
+completions in a large location can be reported later than 15 minutes. Google
+may remove operations during an outage, so operations no longer returned by the
+API cannot be recovered.

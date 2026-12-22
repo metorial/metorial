@@ -13,8 +13,12 @@ import {
   sendSms,
   verifyUser
 } from './tools';
+import { messageEvents, triggers } from './triggers';
+
 export let provider = Slate.create({
   spec,
+  triggerGroups: [messageEvents],
+  triggers,
   tools: [
     sendMessage,
     sendSms,
@@ -27,6 +31,5 @@ export let provider = Slate.create({
     manageNumbers,
     manageApplications,
     getAccountInfo
-  ],
-  triggers: []
+  ]
 });

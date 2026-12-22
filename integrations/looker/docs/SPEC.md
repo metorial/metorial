@@ -114,9 +114,13 @@ Explore database metadata through connections: list databases, schemas, tables, 
 
 ## Events
 
-Looker does not provide a traditional webhook subscription system where external consumers register to receive event notifications about changes within Looker (e.g., "a dashboard was updated" or "a user was created").
+Enable `scheduled_plan_run_observed` in `scheduled_plan_runs` with a Looker API connection. Every 15 minutes it reads the [scheduled-plan list](https://docs.cloud.google.com/looker/docs/reference/looker-api/latest/methods/ScheduledPlan/all_scheduled_plans) for its API user, never schedules owned by other users. The first successful poll establishes a baseline without backfill. Run IDs combine the instance, plan ID and last-run timestamp. Example output:
 
-Looker's webhook capabilities are **outbound-only** and limited to the following mechanisms:
+```json
+{"scheduledPlanId":"42","name":"Daily dashboards","lastRunAt":"2026-09-18T12:15:00Z","status":"success"}
+```
+
+Only the latest observable run per plan is available. Multiple runs between polls, including during outages, can collapse into one observation. Newly visible plans and plans that disappear and return establish a new baseline without emitting their existing latest run. This polls a snapshot, not delivery confirmation or alert history. A connection with more than 1,000 scheduled plans cannot be scanned by this trigger.
 
 ### Scheduled Content Delivery via Webhook
 
@@ -124,6 +128,4 @@ Looker allows you to send data using webhooks for the following types of events:
 
 ### Deploy Webhooks
 
-A webhook deploy endpoint prompts your Looker instance to deploy changes from a Git branch, a commit SHA, or a tag name, and then push the changes to the production version of your project. This is an inbound webhook that Looker exposes for Git providers to trigger LookML project deployments — it is not an event subscription mechanism.
-
-Beyond these, Looker does not support subscribing to platform events via webhooks or a purpose-built polling mechanism.
+A webhook deploy endpoint prompts your Looker instance to deploy changes from a Git branch, a commit SHA, or a tag name. It is an inbound webhook for triggering deployments, not an event subscription.

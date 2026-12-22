@@ -23,7 +23,33 @@ The provider documents 10 requests per second and a burst bucket of 100. Rate-li
 
 Paged tools accept optional `limit` (1–100) and the exact `pagingNext` cursor from a previous response. Provider `paging.next.starting_after` is extracted without decoding or following its URL. Contact date filters are inclusive ISO 8601 bounds mapped to `created_at.gte/lte` and `last_updated_at.gte/lte`.
 
-Legacy event handlers are removed. No replacement trigger or webhook registration is exposed.
+## Contact and engagement events
+
+1. Start a webhook registration for the connected team to get the HTTPS URL.
+2. Ask an [EmailOctopus admin](https://help.emailoctopus.com/article/189-invite-users-to-your-account)
+   for that same team to add the URL in the webhook dashboard. Save it with
+   delivery inactive if the dashboard allows that. Otherwise, only stage it
+   if you can keep the selected events from occurring during setup. Copy the
+   unique secret for the new endpoint from the dashboard.
+3. Submit the secret to finish registration. The destination cannot accept a
+   test or event until then. Enable delivery if it was inactive and produce a
+   selected contact or engagement event to verify receipt.
+
+EmailOctopus does not document disabled drafts or a pre-save test. If the
+dashboard requires a successful request before showing the secret, or you
+cannot prevent deliveries during setup, stop and contact EmailOctopus support.
+
+Routing uses the lists accessible to the current [API v2 key](https://emailoctopus.com/api-documentation/v2).
+
+Supported events: `contact.created`, `contact.updated`, `contact.deleted`,
+`contact.bounced`, `contact.clicked`, `contact.complained`, `contact.opened`,
+and `contact.unsubscribed`. Example: `{"eventId":"42636763-73f9-463e-af8b-3f720bb3d889","listId":"fa482fa2-5ac4-11ed-9f7a-67da1c836cf8","contactId":"e3ab8c80-5f65-11ed-835e-030e4bb63150","emailAddress":"claire@example.com","occurredAt":"2022-11-18T15:20:23+00:00","status":"SUBSCRIBED","fields":{"FirstName":"Claire"}}`.
+The provider event UUID is the deduplication key. The signature has no signed
+delivery timestamp; retries can occur over about 10 days, so consumers should
+retain event UUIDs when they need deduplication across that full period.
+EmailOctopus allows two endpoints per team, buffers for up to one minute, and
+sends up to 1,000 events per request (up to nine retries).
+See the [webhook reference](https://help.emailoctopus.com/article/314-webhooks).
 
 ## Official references
 

@@ -106,15 +106,21 @@ Use the Authorization API endpoint to identify which website is associated with 
 
 ## Events
 
-Squarespace supports webhooks via the Webhook Subscriptions API. Instead of making repeated API calls, a client may subscribe to notifications from Squarespace for supported system events. To receive notifications from Squarespace for a merchant site, create a webhook subscription using the Webhook Subscriptions API. Subscriptions never expire.
+Connect the merchant site with OAuth and `website.orders` or
+`website.orders.read`, then enable Order Created or Order Updated. The
+[Webhook Subscriptions API](https://developers.squarespace.com/commerce-apis/webhooksubscriptions)
+creates a subscription automatically and does not support API keys. An older
+OAuth connection may need to refresh or reconnect before events can be enabled.
 
-Webhook subscriptions require OAuth authentication (not API keys). Each notification includes a signature header for verification. The Squarespace website has reached its limit of 25 webhook subscriptions.
+- [`order.create`](https://developers.squarespace.com/commerce-apis/webhooks/events/order-create):
+  a merchant order was created. Payment Plan orders notify only when fully paid.
+- [`order.update`](https://developers.squarespace.com/commerce-apis/webhooks/events/order-update):
+  a merchant order changed; `update` identifies the provider's update type.
 
-### Commerce Order Events
+Example `order.update` output:
+`{"websiteId":"5f3c3d55ac435e1a051f77b3","orderId":"5f3c39ce69e11e796f19990e","createdOn":"2020-04-22T22:18+00:00","update":"FULFILLED"}`.
 
-- **`order.create`** — Occurs when an order is created on a Squarespace merchant site. Requires OAuth access to the Orders API.
-- **`order.update`** — Occurs when an existing order is updated on the merchant site. Requires OAuth access to the Orders API.
-
-### Extension Events
-
-- **`extension.uninstall`** — Occurs when a user uninstalls an extension (OAuth client) from their Squarespace site. Useful for cleanup when a user disconnects the integration.
+The website and provider notification ID identify duplicate deliveries.
+Squarespace does not guarantee delivery order and can retry up to 48 hours;
+a retry after the 24-hour duplicate window can be delivered again. Events do
+not include full order details; use Get Order with the returned order ID.

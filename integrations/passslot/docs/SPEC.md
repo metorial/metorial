@@ -50,3 +50,7 @@ Pass-specific images, template image upload/removal, custom pass pricing, brandi
 - [Pass downloads](https://www.passslot.com/developer/api/resources/showPass)
 - [Pass status updates](https://www.passslot.com/developer/api/resources/updatePassStatus)
 - [Scanner updates](https://www.passslot.com/developer/api/resources/updateScanner)
+
+## Events
+
+Triggers for pass created, pass added to wallet, pass removed from wallet and pass scanned. Setup: add the receive URL under Webhooks in the PassSlot dashboard, enter its secret during setup and in the connection's optional Webhook Secret field, then verify and enable the webhook.

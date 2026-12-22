@@ -27,6 +27,34 @@ The existing optional timeout fields are retained for compatibility. The current
 
 The API has no profile/self endpoint suitable for an identity tool. Credit balance provides a useful credential and account-capacity check.
 
+## Events
+
+Connect the API key that owns your schedules and select one `scheduleId` from
+the schedule picker. Create schedules separately in EmailListVerify; their runs
+use verification credits. The integration uses `GET /api/schedules` for
+discovery and `GET /api/schedules/{id}/runs` to check the selected schedule
+every 15 minutes. It never writes schedule settings or touches the schedule's
+webhook destination or signing secret.
+
+- `scheduled_verification_completed` reports the finished run and result list.
+- `scheduled_verification_skipped` reports `skipped_credits` or
+  `skipped_previous_running`.
+- `scheduled_verification_failed` reports a failed run.
+
+The mapped event includes `eventId`, `scheduleId`, `runId`, `listId`,
+`status`, `scheduledFor`, `counts`, and `credits`. `scheduledFor` is the run's
+scheduled start, not its completion time. Counts are provided only on
+completion, and a skipped run has no result list. For example, a completed run
+can report `eventId: "schedule:314:run:77"`, `listId: 2324480` and
+`counts: {"total":12000,"valid":9800,"invalid":850,"risky":850,"unknown":500}`.
+Schedule and run IDs together form the stable event and deduplication ID.
+Waiting and started runs are not checkpointed as terminal. The first check
+records finished runs without reporting them; durable checkpoint state
+suppresses repeat observations. The provider returns only the newest 20 runs
+and does not expose a cursor, so runs that drop out before a successful check
+cannot be recovered. The read endpoint is limited to 10 requests per second.
+See [the official schedule and run contracts](https://api.emaillistverify.com/api-doc-json).
+
 ## Sources
 
 - [Official API documentation](https://api.emaillistverify.com/api-doc)

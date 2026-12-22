@@ -681,6 +681,62 @@ export class Client {
     );
   }
 
+  async getWebhookWorkspace(): Promise<unknown> {
+    let data = await this.graphql<{ myWorkspace: unknown }>(
+      'query WebhookWorkspace { myWorkspace { id name } }'
+    );
+    return data.myWorkspace;
+  }
+
+  async createWebhookTarget(input: {
+    url: string;
+    description: string;
+    isEnabled: boolean;
+    version: string;
+    eventSubscriptions: { eventType: string }[];
+  }): Promise<unknown> {
+    let data = await this.graphql<{ createWebhookTarget: { webhookTarget: unknown } }>(
+      `mutation CreateWebhookTarget($input: CreateWebhookTargetInput!) {
+        createWebhookTarget(input: $input) {
+          webhookTarget { id url version isEnabled eventSubscriptions { eventType } }
+          error { message type code }
+        }
+      }`,
+      { input }
+    );
+    return data.createWebhookTarget.webhookTarget;
+  }
+
+  async deleteWebhookTarget(webhookTargetId: string): Promise<void> {
+    let data = await this.graphql<{ deleteWebhookTarget: unknown }>(
+      `mutation DeleteWebhookTarget($input: DeleteWebhookTargetInput!) {
+        deleteWebhookTarget(input: $input) { error { message type code } }
+      }`,
+      { input: { webhookTargetId } }
+    );
+    if (
+      typeof data.deleteWebhookTarget !== 'object' ||
+      data.deleteWebhookTarget === null ||
+      !('error' in data.deleteWebhookTarget) ||
+      data.deleteWebhookTarget.error !== null
+    ) {
+      throw createApiServiceError('Plain did not confirm webhook removal.');
+    }
+  }
+
+  async listWebhookTargetIds(): Promise<unknown> {
+    let data = await this.graphql<{ webhookTargets: unknown }>(
+      `query WebhookTargets($first: Int!) {
+        webhookTargets(first: $first) {
+          edges { node { id } }
+          pageInfo { hasNextPage }
+        }
+      }`,
+      { first: 25 }
+    );
+    return data.webhookTargets;
+  }
+
   async getThreadTimeline(threadId: string, first?: number, after?: string) {
     let data = await this.graphql<{ thread: any }>(
       `query threadTimeline($threadId: ID!, $first: Int, $after: String) {

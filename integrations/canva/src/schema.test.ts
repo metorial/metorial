@@ -42,10 +42,9 @@ for (const [key, before] of Object.entries(legacy))
     preserve(before.input, z.toJSONSchema(tool.inputSchema), `${key}.input`);
     preserve(before.output, z.toJSONSchema(tool.outputSchema), `${key}.output`);
   });
-it('registers only the approved25 public tools, with short IDs and no triggers', () => {
+it('registers only the approved 25 public tools with short IDs', () => {
   expect(tools.map(tool => tool.key).sort()).toEqual(
     [...Object.keys(legacy), 'get_asset_upload_job', 'get_autofill_job'].sort()
   );
-  expect(provider.actions.every(action => action.type === 'tool')).toBe(true);
   expect(tools.every(tool => `canva-${tool.key}`.length < 60)).toBe(true);
 });

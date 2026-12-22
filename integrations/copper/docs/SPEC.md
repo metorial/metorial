@@ -33,6 +33,14 @@ Phone search uses the documented value object. Activity types are returned from 
 
 Deletion must acknowledge the requested ID and `is_deleted: true`. Relationship mutations must acknowledge the exact resource and operation. Activity deletion leaves API stubs. Lead conversion removes the lead and may create or associate records; an explicit empty company name prevents company creation. Only changed fields are sent in updates, including explicit zero values and empty strings. Custom Connect field arrays require care because empty values remove connections.
 
+## Events
+
+Enable Lead Changed, Person Changed, or Opportunity Changed with a Copper Developer API key and its owner's email, or an OAuth connection with `developer/v1/all`. Credentials must be able to create and remove subscriptions. The integration registers nine HTTPS subscriptions per connection, one per entity and `new`, `update`, or `delete` pair, and verifies Copper's subscriber-defined secret header and subscription ID.
+
+Each notification may contain up to 30 record IDs and yields one event per record. Event types use `.created`, `.updated`, and `.deleted`; for example, `lead.updated` may output `{"subscriptionId":17065,"type":"lead","event":"update","recordId":42,"timestamp":"2026-12-21T17:00:00Z","updatedAttributes":{"name":["Before","After"]}}`. A best-effort deduplication key combines subscription ID, notification timestamp, and record ID; Copper does not send a unique delivery ID or a signed timestamp.
+
+Copper does not retry and allows 100 subscriptions per account, 600 notifications per minute and 1,800 per ten minutes. Updates to relationships and some metadata do not fire these notifications. See the [limits and event table](https://developer.copper.com/webhooks/overview.html) and [notification format](https://developer.copper.com/webhooks/notification-example.html).
+
 ## Official references
 
 - [Authentication](https://developer.copper.com/introduction/authentication.html)

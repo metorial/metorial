@@ -23,6 +23,8 @@ import {
   updateCreation,
   updatePrintlist
 } from './tools';
+import { activityTriggers, designs, sales } from './triggers/activity';
+
 export let provider = Slate.create({
   spec,
   tools: [
@@ -48,5 +50,6 @@ export let provider = Slate.create({
     createDiscount,
     notifyDownloaders
   ],
-  triggers: []
+  triggerGroups: [sales, designs],
+  triggers: activityTriggers
 });

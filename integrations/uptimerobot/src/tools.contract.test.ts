@@ -9,10 +9,12 @@ import {
   manageMonitor
 } from './tools';
 
+const registeredTools = provider.actions.filter(action => action.type === 'tool');
+
 describeMcpCompatibleToolSchemas('UptimeRobot tool input schemas', provider.actions);
 describe('UptimeRobot compatibility contracts', () => {
   it('preserves fourteen established tool keys alongside five current tools', () => {
-    expect(provider.actions.map(action => action.key).sort()).toEqual(
+    expect(registeredTools.map(action => action.key).sort()).toEqual(
       [
         'list_monitors',
         'create_monitor',

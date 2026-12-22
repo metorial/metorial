@@ -1,4 +1,4 @@
-# Slates Specification for PDF.co
+# PDF.co Integration Specification
 
 ## Overview
 
@@ -70,7 +70,7 @@ Extract email attachments with basic email information. Decode email files and s
 
 ### File Management
 
-Generated and converted files are downloaded from PDF.co temporary output URLs and returned as Slate attachments. Structured tool output includes metadata such as output URL, expiry, MIME type, byte length, page count, and attachment count.
+Generated and converted files are available to download. Structured tool output includes metadata such as output URL, expiry, MIME type, byte length, page count, and file count.
 
 ### PDF Info
 

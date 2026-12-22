@@ -23,6 +23,7 @@ import {
   manageTask,
   sendMessage
 } from './tools';
+import { inboxEvents, inboxMessageChanged, inboxMessageRemoved } from './triggers';
 export let provider = Slate.create({
   spec,
   tools: [
@@ -48,7 +49,8 @@ export let provider = Slate.create({
     createTask,
     manageTask
   ],
-  triggers: [],
+  triggerGroups: [inboxEvents],
+  triggers: [inboxMessageChanged, inboxMessageRemoved],
   health: {
     publicCheck: createPublicHealthCheck({
       probes: [

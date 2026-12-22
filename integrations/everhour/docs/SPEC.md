@@ -85,11 +85,43 @@ Generate aggregated reports by projects, clients, or users. Reports include metr
 
 ## Events
 
-Everhour supports webhooks to notify external systems when changes occur. Webhooks are managed via the API (`/hooks` endpoints) and require a target URL and a list of event types.
+Enable `time_record_changed` on an Everhour API-key connection. The
+`time_record_changes` group polls the [API key owner's time records](https://developers.everhour.com/time-tracking#read-tracked-time)
+every 15 minutes. It scans from six days before the current UTC date through
+tomorrow inclusive, to allow for local time, and baselines without delivering
+history on the first scan. No team-admin role or webhook setup is needed.
 
-**Verification:** When creating or updating a webhook, Everhour sends a POST request with an `X-Hook-Secret` header and empty body. The target URL must respond with the same `X-Hook-Secret` header to complete verification.
+Polls report new or changed visible snapshots. Older backdated entries,
+intermediate edits and records that vanish from the list are not reported.
+The user endpoint can return a deleted time record as zero seconds; the
+trigger does not classify zero as a deletion. When the scan reaches ten full
+pages of 100 records, it fails without advancing.
 
-**Scoping:** Webhooks can optionally be scoped to a specific project to receive events only for that project.
+Event type `time_record.changed` uses the user ID, record ID, committed poll
+sequence and snapshot fingerprint to distinguish changes and deduplicate
+retried polls. Example output:
+
+```json
+{
+  "recordId": 2660155,
+  "userId": 1304,
+  "date": "2026-05-04",
+  "durationSeconds": 5400,
+  "comment": "Homepage layout",
+  "taskId": "ev:9876543210",
+  "projectId": null,
+  "isLocked": false,
+  "isInvoiced": null
+}
+```
+
+### Provider webhooks
+
+[Everhour webhooks](https://developers.everhour.com/webhooks) are managed
+through `/hooks` and can optionally target a project. The setup request's
+`X-Hook-Secret` is sent only during the reachability handshake, which expects
+any `2xx`. Event deliveries are unsigned and do not authenticate the sender,
+so this integration does not subscribe to them.
 
 ### Project Events
 
@@ -105,7 +137,7 @@ Everhour supports webhooks to notify external systems when changes occur. Webhoo
 
 ### Time Events
 
-- `api:time:updated` — A time record is added, edited, or removed on a task.
+- `api:time:updated` — A time record is created or modified.
 
 ### Timer Events
 

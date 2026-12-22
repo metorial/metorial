@@ -1,8 +1,8 @@
-# Slates Specification for Dynamics 365
+# Dynamics 365 Specification
 
 ## Overview
 
-This package is the single `dynamics-365` Slates integration for Microsoft
+This package is the single `dynamics-365` integration for Microsoft
 business applications. It merges the former Dynamics subservice and Business
 Central packages into one unreleased contract with fresh subservice-prefixed
 tool IDs and explicit resource auth/config fields.
@@ -69,6 +69,25 @@ All tools use a subservice prefix:
 Tool names and descriptions start with the subservice display label, for example
 `Finance: List Customers` and `Business Central: List Customers`.
 
+## Triggers
+
+For `dataverse_changes`, select `accounts`, `contacts`, or `opportunities`,
+enable **Track changes** on the table, and connect with organization-level read
+access. Polling every 15 minutes uses [Dataverse Web API change tracking](https://learn.microsoft.com/en-us/power-apps/developer/data-platform/use-change-tracking-synchronize-data-external-systems).
+
+- `dataverse_record_changed` (`dataverse.record.changed`): a current snapshot
+  such as `{"change":"changed","organizationId":"3cc21eae-2faf-4463-8594-5789d2aae7b6","table":"accounts","recordId":"60c4e274-0d87-e711-80e5-00155db19e6d","revision":"W/\"915244\"","name":"Monte Orton","modifiedAt":null,"stateCode":null,"statusCode":null}`.
+- `dataverse_record_deleted` (`dataverse.record.deleted`): `change`,
+  `organizationId`, `table`, and `recordId` only. Dataverse does not provide a
+  deletion timestamp in a change tracking tombstone.
+
+Event IDs are scoped to the organization, table, record and operation; changed
+events also include the row ETag. A row may combine multiple edits, and changes
+that occur while the initial snapshot is being established can be part of the
+baseline. Polling requires durable checkpoints. If the saved cursor has expired
+(Dataverse defaults to seven days), a warning is recorded and a new baseline is
+taken; changes made in between are not reported. Other Dynamics 365 subservices do not send callbacks here.
+
 ## Schema Requirements
 
 All tool input schemas serialize to a top-level JSON Schema object. Variant
@@ -77,6 +96,5 @@ combinations rejected at runtime through `ServiceError`.
 
 ## File Output Requirement
 
-Tools that return file bytes use Slate attachments. Output schemas must not
-expose base64 or full file text fields such as `contentBase64`, `fileContent`,
-or `csvData`.
+Tools that return files provide a download. Outputs do not expose inline base64
+or full file text fields such as `contentBase64`, `fileContent`, or `csvData`.

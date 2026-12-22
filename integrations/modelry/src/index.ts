@@ -10,6 +10,12 @@ import {
   listWorkspaces,
   updateProduct
 } from './tools';
+import {
+  modelingRequestCreated,
+  modelingRequestEvents,
+  modelingRequestStatusChanged
+} from './triggers/modeling-requests';
+import { productCreated, productEvents } from './triggers/products';
 
 export let provider = Slate.create({
   spec,
@@ -23,5 +29,6 @@ export let provider = Slate.create({
     listModelingRequests,
     getModelingRequest
   ],
-  triggers: []
+  triggerGroups: [modelingRequestEvents, productEvents],
+  triggers: [modelingRequestCreated, modelingRequestStatusChanged, productCreated]
 });

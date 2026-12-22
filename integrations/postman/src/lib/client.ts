@@ -6,6 +6,7 @@ export class Client {
   constructor(config: { token: string }) {
     this.axios = createAuthenticatedAxios({
       baseURL: 'https://api.postman.com',
+      allowAbsoluteUrls: false,
       authHeader: { name: 'X-API-Key', value: config.token },
       errorAdapter: error =>
         buildApiServiceError(error, {
@@ -13,6 +14,14 @@ export class Client {
           reason: 'postman_api_error'
         })
     });
+  }
+
+  async listAuditEvents(params: { since: string; cursor?: string }): Promise<unknown> {
+    return (
+      await this.axios.get('/audit/logs', {
+        params: { ...params, limit: 300, orderBy: 'desc' }
+      })
+    ).data;
   }
 
   // ── Workspaces ──────────────────────────────────────────────

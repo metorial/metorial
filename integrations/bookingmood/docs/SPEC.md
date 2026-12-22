@@ -19,7 +19,8 @@ Authorization: Bearer YOUR_API_KEY
 
 **Base URL:** `https://api.bookingmood.com/v1/`
 
-There are no OAuth flows, scopes, or additional credentials required. Each API key is scoped to the organization it was created under.
+This connection uses an API key scoped to the organization it was created under.
+Keys can have full or resource-specific access.
 
 ## Features
 
@@ -73,12 +74,42 @@ Query availability for specific products and date ranges, and search across prod
 
 ## Events
 
-Bookingmood supports webhooks for real-time event notifications. To register a webhook endpoint, provide a publicly accessible HTTPS URL and select the type of events you want to receive. Webhook endpoints can be managed via the organization settings dashboard or the API. Bookingmood signs webhook events by including a signature in each event's `X-Signature` header for verification. Events are retried up to 3 times with one-minute intervals on failure. Event delivery order is not guaranteed, and duplicate events may occur.
+The Booking Events group registers a webhook automatically for the organization
+associated with the API key. Grant `organization:read`, `bookings:read`, and
+`webhooks:write` (or use a full-access key). The endpoint accepts only verified
+Standard Webhooks deliveries for that organization. Bookingmood expects a
+response within 10 seconds, can attempt delivery up to nine times over about
+three days, and does not guarantee delivery order.
 
 ### Booking Events
 
-- `bookings.created` — A booking was created.
-- `bookings.updated` — A booking was updated.
+- Booking Created (`bookings.created`)
+- Booking Updated (`bookings.updated`)
+
+Both events use Bookingmood's stable event ID. The output contains `bookingId`,
+`organizationId`, `occurredAt` (Unix seconds), `booking` (current snapshot),
+and `previousBooking` (previous snapshot or `null`). Snapshots contain only
+documented identifiers, timestamps, currencies, flags, booking method, and
+the public reference. The guest bearer secret and unlisted fields are omitted.
+
+Example output (booking snapshot abbreviated):
+
+```json
+{
+  "bookingId": "b117e5e3-1b9d-4c33-9ef0-7e7b401f825b",
+  "organizationId": "1ceff0fd-29e7-479c-9e7d-2f8529108f93",
+  "occurredAt": 1680064028,
+  "booking": {
+    "id": "b117e5e3-1b9d-4c33-9ef0-7e7b401f825b",
+    "organization_id": "1ceff0fd-29e7-479c-9e7d-2f8529108f93"
+  },
+  "previousBooking": null
+}
+```
+
+See the [delivery guide](https://www.bookingmood.com/en-US/docs/developers/webhooks)
+and [webhook API](https://www.bookingmood.com/en-US/api-reference/webhooks).
+The following other provider event families are not exposed by this connection.
 
 ### Calendar Event Events
 
@@ -89,9 +120,9 @@ Bookingmood supports webhooks for real-time event notifications. To register a w
 
 ### Calendar Event Task Events
 
-- `calendar_event_tasks.created` — A task linked to a calendar event was created.
-- `calendar_event_tasks.updated` — A task linked to a calendar event was updated.
-- `calendar_event_tasks.completed` — A task linked to a calendar event was completed.
+- `tasks.created` — A task was created.
+- `tasks.updated` — A task was updated.
+- `tasks.completed` — A task was completed.
 
 ### Contact Events
 

@@ -1,5 +1,12 @@
 # <img src="https://provider-logos.metorial-cdn.com/metabase.png" height="20"> Metabase
 
+## Question alert callbacks
+
+Enable the **Question Alerts** callback group using a Metabase administrator
+or a connection with Settings access. In Metabase, choose the automatically
+created **Question Alerts (…)** webhook destination on each question alert you
+want to receive. See the [event details](docs/SPEC.md).
+
 Run and export saved questions, execute SQL or MBQL queries, inspect database and table metadata, and manage questions, dashboards, collections, users, groups, permissions, public links, and scheduled question alerts.
 
 ## Tools

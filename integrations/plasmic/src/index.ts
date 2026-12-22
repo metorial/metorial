@@ -14,6 +14,10 @@ import {
   updateCmsItem,
   updateProject
 } from './tools';
+import {
+  publishedVersionEvents,
+  versionPublished
+} from './triggers/published-versions-trigger-group';
 
 export let provider = Slate.create({
   spec,
@@ -31,5 +35,6 @@ export let provider = Slate.create({
     getProjectModel,
     updateProject
   ],
-  triggers: []
+  triggerGroups: [publishedVersionEvents],
+  triggers: [versionPublished]
 });

@@ -12,4 +12,6 @@ Browse tools return native pagination. Legacy `limit: 0` is translated to Ghost'
 
 Webhook resources have no independent GET/list endpoint. Creation receipts supply their exact IDs; updating/deleting integration webhooks is restricted by Ghost to the authenticated integration. Successful deletion does not undo deliveries. Newsletter sender changes may send verification mail and remain pending; native verification metadata is returned. Archived newsletters and offers remain in Ghost. Deleting members does not promise removal of Stripe, mail, analytics, or other external records.
 
-Images, themes, uploads, broad site administration, sessions, trigger subscriptions and key refresh are outside this integration's tool surface.
+Enable Post Events on a site using a Custom Integration Admin key and a Ghost release that signs webhooks with a timestamp. The integration creates one webhook per selected event family: Post Published, Published Post Edited, Post Unpublished, and Post Deleted. Each event identifies the post, for example `{"postId":"6682b8a8e10cc04306284330","title":"News","slug":"news","status":"published","siteUrl":"https://blog.example.com"}`. Redeliveries of the same timestamp and body are deduplicated for 24 hours; Ghost does not provide a delivery ID. See [Ghost webhooks](https://docs.ghost.org/webhooks).
+
+Images, themes, uploads, broad site administration, sessions, and key refresh are outside this integration's tool surface.

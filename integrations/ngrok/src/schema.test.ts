@@ -4,6 +4,8 @@ import { expect, it } from 'vitest';
 import { z } from 'zod';
 import { provider } from './index';
 
+const registeredTools = provider.actions.filter(action => action.type === 'tool');
+
 type Contract = {
   type?: string;
   enum?: unknown[];
@@ -46,9 +48,9 @@ for (const [key, previous] of Object.entries(legacy))
 
 it('preserves all 72 legacy keys and adds only session inspection', () => {
   expect(Object.keys(legacy)).toHaveLength(72);
-  expect(provider.actions).toHaveLength(73);
+  expect(registeredTools).toHaveLength(73);
   expect(provider.actions.some(tool => tool.key === 'get_tunnel_session')).toBe(true);
-  for (const tool of provider.actions) {
+  for (const tool of registeredTools) {
     expect(`ngrok-${tool.key}`.length).toBeLessThan(60);
     expect(z.toJSONSchema(tool.inputSchema).type).toBe('object');
   }

@@ -4,6 +4,12 @@ Manage contacts, companies, deals, and sales activities in OnePageCRM. Create, u
 
 OnePageCRM uses a boolean `starred` flag. The legacy numeric `starValue` input is unsupported and returns guidance to use `starred`. Updating a contact's `address` replaces its address list with that single address. Update action fields separately from completing or reopening an action.
 
+## Events
+
+An account administrator can enable notifications for contacts, companies,
+deals, actions, notes, calls, and meetings from the OnePageCRM Webhooks app.
+Delivery is at most once. See [setup and event details](docs/SPEC.md#events).
+
 ## License
 
 This integration is licensed under the [FSL-1.1](https://github.com/metorial/metorial-platform/blob/dev/LICENSE).

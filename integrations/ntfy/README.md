@@ -10,6 +10,10 @@ Polling accepts one topic or comma-separated topics. Use `since: "latest"` for t
 
 Email forwarding, calls, and scheduling limits depend on server configuration and the connected account. Scheduled delivery requires caching. Current-user results expose account and quota metadata; account credentials are excluded.
 
+## Triggers
+
+New Topic Message (polled every 15 minutes) for one selected topic. The first check only sets the starting point. The server must keep messages cached longer than the polling interval; very large backlogs are limited by the server to the newest messages.
+
 ## Official documentation
 
 - [Publishing and notification lifecycle](https://docs.ntfy.sh/publish/)

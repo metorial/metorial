@@ -16,6 +16,11 @@ import {
   manageObjectTagsTool,
   putObjectTool
 } from './tools';
+import {
+  objectDeleteMarkerCreated,
+  objectVersionCreated,
+  objectVersionEvents
+} from './triggers';
 export let provider = Slate.create({
   spec,
   tools: [
@@ -34,7 +39,8 @@ export let provider = Slate.create({
     manageBucketPolicyTool,
     manageBucketLifecycleTool
   ],
-  triggers: [],
+  triggerGroups: [objectVersionEvents],
+  triggers: [objectVersionCreated, objectDeleteMarkerCreated],
   health: {
     publicCheck: createPublicHealthCheck({
       probes: [

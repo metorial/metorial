@@ -1,8 +1,28 @@
-Now let me fetch the OAuth integration guide for more details on the endpoints, and the marketing webhooks page:# Slates Specification for Brevo
+# Brevo Specification
 
 ## Overview
 
 Brevo (formerly Sendinblue) is a marketing and CRM platform that provides transactional and marketing email/SMS/WhatsApp messaging, contact management, sales CRM, eCommerce tracking, live chat (Conversations), loyalty programs, and marketing automation. It exposes a REST API (v3) at `https://api.brevo.com/v3/` that covers all platform features.
+
+## Transactional Email Events
+
+Enable **Transactional Email Delivered** (`delivered`) or **Transactional
+Email Hard Bounced** (`hard_bounce`) with a Brevo connection that has access to
+the organization and can manage transactional webhooks. Setup is automatic;
+there is no historical backfill. Marketing and transactional subscriptions
+share Brevo's 40-webhook account quota.
+
+```json
+{"accountId":"5fa2b8c123456789abcdef01","messageId":"201798300811.5787683@relay.domain.com","event":"hard_bounce","occurredAt":"2020-11-09T14:54:14.000Z","reason":"server is down"}
+```
+
+Retries reuse the organization, message, recipient (or `null` when omitted),
+event type and event UTC second as their ID; identical tuples are treated as the
+same event. Hard bounces can omit the recipient, in which case output has no
+`recipient` field. Brevo authenticates delivery with a configured secret header;
+it does not sign the body or timestamp. See the [official payloads](https://developers.brevo.com/docs/transactional-webhooks)
+and [delivery authentication](https://developers.brevo.com/docs/secured-webhooks).
+Events older than 24 hours are ignored; see the [retry schedule](https://developers.brevo.com/docs/retry-mechanism).
 
 ## Authentication
 

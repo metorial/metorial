@@ -105,3 +105,7 @@ Ragie can notify your application of connection events through webhooks, such as
 
 - All events include a nonce that can be used to enforce idempotency and protect against replay attacks.
 - Webhook endpoints may be configured to only receive calls related to specific partitions, which is helpful when multiple apps interact with Ragie or when handling multiple environments.
+
+### Triggers
+
+The Document Status Changed and Connection Sync Finished triggers receive signed Ragie webhooks. Add an endpoint with the provided URL in Ragie, then enter its signing secret both in the webhook setup and in the optional Webhook Signing Secret field of the connection. Events are delivered only to connections that have the matching secret.

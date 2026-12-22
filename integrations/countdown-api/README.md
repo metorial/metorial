@@ -9,3 +9,7 @@ This integration is licensed under the [FSL-1.1](https://github.com/metorial/met
 <div align="center">
   <sub>Built with ❤️ by <a href="https://metorial.com">Metorial</a></sub>
 </div>
+
+## Triggers
+
+**Result Set Completed** polls every 15 minutes for collection runs that finished after the trigger was enabled. Each poll checks up to the 50 most recently run collections that ran in the last 24 hours and warns when more exist.

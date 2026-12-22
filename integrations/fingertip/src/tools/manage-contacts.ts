@@ -1,6 +1,6 @@
 import { SlateTool } from 'slates';
 import { z } from 'zod';
-import { FingertipClient } from '../lib/client';
+import { rejectFingertipOperation } from '../lib/retirement';
 import { spec } from '../spec';
 
 let contactOutputSchema = z.object({
@@ -22,8 +22,10 @@ let contactOutputSchema = z.object({
 export let listContacts = SlateTool.create(spec, {
   name: 'List Contacts',
   key: 'list_contacts',
-  description: `List site contacts (customers/clients) with filtering and search capabilities. Contacts represent people who interact with your business through the site.`,
-  tags: { readOnly: true }
+  description:
+    'DEPRECATED — Fingertip closed on May 1, 2026. This operation is unavailable; the tool is retained only for compatibility.',
+  instructions: ['Fingertip has closed. Do not use this tool for new workflows.'],
+  tags: { readOnly: true, deprecated: true }
 })
   .input(
     z.object({
@@ -69,54 +71,16 @@ export let listContacts = SlateTool.create(spec, {
       endCursor: z.string().optional()
     })
   )
-  .handleInvocation(async ctx => {
-    let client = new FingertipClient(ctx.auth.token);
-    let result = await client.listSiteContacts({
-      siteId: ctx.input.siteId,
-      search: ctx.input.search,
-      marketingStatuses: ctx.input.marketingStatuses,
-      createdAfter: ctx.input.createdAfter,
-      cursor: ctx.input.cursor,
-      pageSize: ctx.input.pageSize
-    });
-
-    let contacts = result.items.map(item => ({
-      contactId: item.siteContact.id,
-      siteId: item.siteContact.siteId,
-      email: item.siteContact.email,
-      name: item.siteContact.name,
-      firstName: item.siteContact.firstName,
-      lastName: item.siteContact.lastName,
-      phone: item.siteContact.phone,
-      businessName: item.siteContact.businessName,
-      jobTitle: item.siteContact.jobTitle,
-      marketingStatus: item.siteContact.marketingStatus,
-      source: item.siteContact.source,
-      createdAt: item.siteContact.createdAt,
-      updatedAt: item.siteContact.updatedAt,
-      rating: item.rating,
-      formResponsesCount: item.formResponsesCount,
-      appointmentsCount: item.appointmentsCount,
-      ordersCount: item.ordersCount,
-      invoicesCount: item.invoicesCount
-    }));
-
-    return {
-      output: {
-        contacts,
-        total: result.total,
-        hasNextPage: result.pageInfo.hasNextPage,
-        endCursor: result.pageInfo.endCursor
-      },
-      message: `Found **${result.total}** contact(s). Returned ${contacts.length} on this page.`
-    };
-  })
+  .handleInvocation(async () => rejectFingertipOperation())
   .build();
 
 export let createContact = SlateTool.create(spec, {
   name: 'Create Contact',
   key: 'create_contact',
-  description: `Create a new site contact (customer/client) associated with a site. Contacts track people who interact with your business.`
+  description:
+    'DEPRECATED — Fingertip closed on May 1, 2026. This operation is unavailable; the tool is retained only for compatibility.',
+  instructions: ['Fingertip has closed. Do not use this tool for new workflows.'],
+  tags: { deprecated: true }
 })
   .input(
     z.object({
@@ -140,35 +104,5 @@ export let createContact = SlateTool.create(spec, {
     })
   )
   .output(contactOutputSchema)
-  .handleInvocation(async ctx => {
-    let client = new FingertipClient(ctx.auth.token);
-    let contact = await client.createSiteContact({
-      siteId: ctx.input.siteId,
-      email: ctx.input.email,
-      firstName: ctx.input.firstName,
-      lastName: ctx.input.lastName,
-      phone: ctx.input.phone,
-      notes: ctx.input.notes,
-      marketingStatus: ctx.input.marketingStatus
-    });
-
-    return {
-      output: {
-        contactId: contact.id,
-        siteId: contact.siteId,
-        email: contact.email,
-        name: contact.name,
-        firstName: contact.firstName,
-        lastName: contact.lastName,
-        phone: contact.phone,
-        businessName: contact.businessName,
-        jobTitle: contact.jobTitle,
-        marketingStatus: contact.marketingStatus,
-        source: contact.source,
-        createdAt: contact.createdAt,
-        updatedAt: contact.updatedAt
-      },
-      message: `Created contact **${contact.email}**.`
-    };
-  })
+  .handleInvocation(async () => rejectFingertipOperation())
   .build();

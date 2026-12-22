@@ -23,6 +23,11 @@ import {
   refreshDataset,
   updateDatasetParameters
 } from './tools';
+import {
+  datasetRefreshCompleted,
+  datasetRefreshEvents,
+  datasetRefreshFailed
+} from './triggers';
 export let provider = Slate.create({
   spec,
   tools: [
@@ -48,7 +53,8 @@ export let provider = Slate.create({
     listCapacities,
     assignWorkspaceCapacity
   ],
-  triggers: [],
+  triggerGroups: [datasetRefreshEvents],
+  triggers: [datasetRefreshCompleted, datasetRefreshFailed],
   health: {
     publicCheck: createPublicHealthCheck({
       probes: [

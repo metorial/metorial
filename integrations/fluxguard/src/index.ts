@@ -14,6 +14,8 @@ import {
   listWebhooks,
   startCrawl
 } from './tools';
+import { pageChanged, pageEvents } from './triggers';
+
 export let provider = Slate.create({
   spec,
   tools: [
@@ -30,5 +32,6 @@ export let provider = Slate.create({
     getWebhookSample,
     getAccount
   ],
-  triggers: []
+  triggerGroups: [pageEvents],
+  triggers: [pageChanged]
 });

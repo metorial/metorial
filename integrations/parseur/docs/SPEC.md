@@ -71,35 +71,40 @@ You can retrieve the schema of a mailbox, which describes the fields and structu
 
 ### Webhook Management
 
-Webhooks can be created, enabled, disabled, and deleted via the API. Each webhook is associated with a mailbox and a specific trigger event. You can configure the target URL and custom HTTP headers for authentication.
+Webhook definitions are account-wide and are enabled independently on each mailbox. The API can create, enable, disable, and delete them. Custom HTTP headers can be used for authentication.
 
 ## Events
 
-Parseur supports outbound webhooks that push data to your endpoint when specific events occur in a mailbox. A webhook is a URL you register on a mailbox. When a chosen event occurs, Parseur makes a POST call to that URL with the extracted data in the request body.
+Connect with an API key that can manage webhooks and read documents in the intended mailboxes, then enable callbacks. The `mailbox_events` group discovers mailboxes from this connection and automatically creates and verifies activation of a separate webhook for each mailbox and applicable event (and each configured table field for table events). Creation binds document events with `parser` and table events with `parser_field`, following the official SDK. There is no manual webhook setup. Do not reuse these webhooks on other mailboxes.
 
-### Document Processed
+| Trigger | Parseur event | Payload inside `data` |
+|---|---|---|
+| `document_processed` | `document.processed` | Original parsed JSON object, including nested tables. |
+| `document_processed_flattened` | `document.processed.flattened` | Flattened parsed data; only registered for mailboxes with a configured table field. |
+| `document_processing_failed` | `document.template_needed` | Failure details when Parseur needs a template. |
+| `document_export_failed` | `document.export_failed` | Details of a failed export, including Parseur's notification text. |
+| `table_items_processed` | `table.processed` | Array of rows for the configured table field. |
 
-Fires when a document is processed. Payload matches the JSON output for that document. This is the default trigger event.
+Example output:
 
-### Document Processed (Flattened)
+```json
+{
+  "eventType": "document.processed",
+  "mailboxId": 123456,
+  "documentReference": "1e2e34cba5c678a9012f3e456c789a0f",
+  "tableFieldId": null,
+  "data": { "order_id": "12345", "total": 199.99 }
+}
+```
 
-If your mailbox has table fields, this flattens table data for systems that don't support nested JSON.
+`documentReference` comes from `X-Parseur-Document-Id` and is not the numeric ID returned by `list_documents`. Delivery IDs combine the event name, mailbox ID, table field ID (if applicable), and document reference. Retries and reprocessing use the same ID and can be deduplicated for 24 hours. An export failure repeated for the same document can also be deduplicated within that window.
 
-### Table Item Processed
+Registration uses a unique authentication header over HTTPS. After acknowledgment and before dispatch, the connection looks up the document by its webhook reference and checks the document's current mailbox against the registration. This does not require adding metadata fields or reserving table column names. Reattaching the hook to another mailbox can still make Parseur send requests, but deliveries for documents verified to belong to a different mailbox do not produce events. If the document was removed or cannot be read, ownership cannot be verified and no event is dispatched. This check uses one extra API request per delivery and requires callback support for authenticated follow-up lookups.
 
-Sends the table rows as a JSON array, one item per row. Requires selecting which table field to use as the trigger source.
+Parseur does not sign the body or timestamp the request. The document lookup confirms ownership, not the integrity of payload fields or an event's delivery time. An account administrator who can read or change the hook credential is still trusted; the check does not prevent an authenticated replay or prove which configured table emitted same-mailbox data.
 
-### Process Failed
+If the source mailbox is gone or no longer accessible, cleanup uses Parseur's account webhook API. It deletes only an exact match, including the saved webhook credential. A missing hook is accepted only after an authorized list confirms absence and the saved account has been verified. If there is no accessible mailbox or other matching hook proof, or a key cannot read the account's webhooks, cleanup remains unconfirmed and may need a Parseur administrator.
 
-Fires when a document can't be parsed. Useful for alerting teams about documents that need new templates or manual review.
+Parseur expects a response within 30 seconds and retries connection timeouts and HTTP 408, 429, and 5xx up to five times; ordinary 4xx responses and read timeouts are not retried. Callback bodies over 2 MiB are not accepted. Mailbox discovery is capped at ten 50-mailbox pages per scan. Parseur's API rate limit is 5 requests per second per IP with an initial burst allowance of 20.
 
-### Export Failed
-
-Fires when another export (webhook or automation) fails; includes error details so you can alert teams or tools.
-
-**Configuration options for all webhook events:**
-
-- Target URL (HTTPS recommended)
-- Custom HTTP headers (e.g., for authorization tokens)
-- Multiple webhooks can be configured per mailbox with different triggers
-- Webhooks can be enabled or disabled independently
+References: [Webhook delivery](https://developer.parseur.com/webhooks), [event names](https://developer.parseur.com/webhookeventenum-8598270d0), [create](https://developer.parseur.com/create-a-webhook-19932214e0), [enable](https://developer.parseur.com/enable-a-webhook-19932215e0), [delete](https://developer.parseur.com/delete-a-webhook-20038338e0), [document lookup](https://developer.parseur.com/get-a-document-19984379e0), [official webhook SDK](https://github.com/parseur/parseur-py/blob/master/parseur/webhook.py), and [API limits](https://developer.parseur.com/api-rate-limits).

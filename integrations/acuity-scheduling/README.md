@@ -84,6 +84,10 @@ Client updates use `currentFirstName` and `currentLastName`, with `currentPhone`
 
 Appointment notes and certificate updates require explicit `admin: true`. Administrator booking and rescheduling bypass availability validation, so check availability first. The `noEmail` option suppresses email and SMS notifications when creating, canceling, or rescheduling appointments. Availability checks support add-ons and, for a specific date, ignored appointment IDs when rescheduling to an overlapping slot.
 
+## Events
+
+Enable **Store Order Created** on an OAuth or API-key connection to watch new online-store orders. The first poll records a baseline, and later polls check every 15 minutes. This does not report payment completion or appointment changes. See [events and limits](docs/SPEC.md#events).
+
 ## License
 
 This integration is licensed under the [FSL-1.1](https://github.com/metorial/metorial-platform/blob/dev/LICENSE).

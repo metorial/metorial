@@ -1,5 +1,13 @@
 # Census / Fivetran Activations
 
+## Sync event callbacks
+
+Connect using an **Activations Personal Access Token** with access to the
+sources and webhooks in the groups you want to monitor. Enable **Sync
+Events** to receive run lifecycle and alert events. HTTPS destinations are
+created automatically per discovered group. Workspace API keys are not
+supported for these events. See the [event details](docs/SPEC.md).
+
 Manage warehouse-to-application data syncs through the supported Activations V1 API. Census is now part of Fivetran Activations. Existing workspaces and workspace keys remain available during the announced API transition; future V1 deprecation dates are not yet confirmed.
 
 Use a workspace API key for its authenticated workspace. An Activations personal access token can discover workspaces with `list_workspaces`; pass an explicitly selected `workspaceId` to workspace tools. Organization administrators and workspace owners can retrieve the existing workspace key through the documented read-only API. Keys are never included in tool results. Activations tokens are distinct from core Fivetran credentials.

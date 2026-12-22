@@ -120,6 +120,18 @@ export class WorkatoClient {
     return this.transport(getEventStreamsBaseUrl(this.dataCenter));
   }
 
+  async readRecipeAudit(from: string, to: string, events: readonly string[], after?: number) {
+    const params = new URLSearchParams({
+      from,
+      to,
+      'page[size]': '100',
+      'include_resource_types[]': 'flow'
+    });
+    for (const event of events) params.append('include_event_types[]', event);
+    if (after !== undefined) params.set('page[after]', String(after));
+    return (await this.api.get<unknown>(`/activity_logs?${params}`)).data;
+  }
+
   // ──────────────── Recipes ────────────────
 
   async listRecipes(params?: {

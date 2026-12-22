@@ -10,6 +10,10 @@ The default API versions are Learning Platform 1.49, Learning Environment 1.82, 
 
 See [the capability reference](docs/SPEC.md) and [official API documentation](https://docs.valence.desire2learn.com/).
 
+## Triggers
+
+The grade trigger checks one course offering (selected by organization unit ID) every 15 minutes and emits changed grade values. It needs permission to read grade values and Learning Platform API 1.85 or newer on the institution; that route is used even when an older default is configured. The first check only sets a starting point, and a watch idle for more than 364 days must be re-enabled.
+
 ## License
 
 [FSL-1.1](https://github.com/metorial/metorial-platform/blob/dev/LICENSE).

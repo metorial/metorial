@@ -1,6 +1,7 @@
 {
   "name": "@metorial/needle",
   "description": "Manage Needle document collections, add and remove indexed files, retrieve indexing statistics, and search document passages. Generate upload URLs for local files, download existing files, and inspect files synchronized by data source connectors.",
+  "timeout": 300,
   "categories": [
     "apis-and-http-requests",
     "note-taking-and-knowledge-bases",

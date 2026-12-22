@@ -78,4 +78,8 @@ Inspect schema information for a single event collection or all event collection
 
 ## Events
 
-The provider does not support outbound webhooks or event subscriptions. Keen.io is designed to _receive_ event data (via its Stream API or inbound webhooks), not to push notifications when something changes. It offers an API URL that can be used as an endpoint for any service that produces webhooks for inbound data collection, but there is no mechanism for subscribing to changes or events within Keen.io itself.
+Enable `event_recorded` and choose a collection from the connected Keen project. Use a Read Key, Master Key, or Access Key permitted to list collections and run [extractions](https://keen.io/docs/api/#extractions). The [webhook integration](https://keen.io/docs/streams/extended-functionality/webhooks-integration/) is inbound only; outbound Kafka in the [API reference](https://keen.io/docs/api/) requires a separate Kafka consumer.
+
+The trigger starts at activation and polls every 15 minutes. Its output includes `projectId`, `collection`, `eventId`, `timestamp`, `createdAt`, and the original `event`; for example, collection `purchases` can return event `asd9fadifjaqw9asdfasdf939` alongside the `keen` metadata and customer-defined properties. Event identity is based on the project, collection, and `keen.id`.
+
+Extraction works on `keen.timestamp`, which can be set by the event producer. A one-hour overlap accommodates delayed indexing; historical backfills or events indexed after the overlap can be missed. Busy windows are split into smaller requests, and a poll resumes any remaining subdivisions on its next run after at most 24 requests. The completed checkpoint moves only after the whole window is read. More than 1,000 events in the same millisecond in one collection cannot be split by this poller and produce an error; a lower-volume collection is required. Durable polling state is required.

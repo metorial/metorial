@@ -15,6 +15,8 @@ import {
   updateRecord,
   uploadFile
 } from './tools';
+import { recordCreated, recordCreations } from './triggers/record-creations';
+
 export let provider = Slate.create({
   spec,
   tools: [
@@ -32,5 +34,6 @@ export let provider = Slate.create({
     getFileUrl,
     uploadFile
   ],
-  triggers: []
+  triggerGroups: [recordCreations],
+  triggers: [recordCreated]
 });

@@ -10,6 +10,12 @@ Record changes can invoke scripts, workflows, notifications and financial effect
 
 Oracle will block new TBA integrations in NetSuite 2027.1. Existing TBA support is tentatively scheduled to end in 2028.2; use OAuth 2.0 for new setups and plan migration. See Oracle's [TBA migration guidance](https://docs.oracle.com/en/cloud/saas/netsuite/ns-online-help/section_0525020842.html).
 
+## Transaction changes
+
+Enable `transaction_changed` on an existing connection whose role can use SuiteAnalytics Workbook and read the desired transactions through [SuiteQL](https://docs.oracle.com/en/cloud/saas/netsuite/ns-online-help/section_157909186990.html). Every 15 minutes, the trigger checks for new or modified transactions visible to that role. The event includes account ID, transaction ID, transaction number when present, native type and last-modified time as SuiteQL reports it, without a UTC offset. Its ID is the transaction ID plus that time, for example `42:2026-12-21T18:05:00`.
+
+The trigger starts at activation and needs saved polling progress. It does not report deletions or reconstruct intermediate edits. A backlog can take several polls to catch up; see [delivery limits](docs/SPEC.md#transaction-changes). Live delivery has not been verified.
+
 ## License
 
 This integration is licensed under the [FSL-1.1](https://github.com/metorial/metorial-platform/blob/dev/LICENSE).

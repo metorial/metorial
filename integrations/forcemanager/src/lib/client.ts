@@ -196,6 +196,39 @@ export class Client {
     return this.list('accounts', params, page);
   }
 
+  async listAccountChangePage(
+    field: 'dateCreated' | 'dateUpdated',
+    from: number,
+    until: number,
+    beforeId: number | null
+  ): Promise<unknown> {
+    if (
+      (field !== 'dateCreated' && field !== 'dateUpdated') ||
+      !Number.isSafeInteger(from) ||
+      from < 0 ||
+      !Number.isSafeInteger(until) ||
+      until <= from ||
+      until > 8.64e15 ||
+      (beforeId !== null && (!Number.isSafeInteger(beforeId) || beforeId <= 0))
+    ) {
+      throw createApiServiceError('Invalid Sage Sales Management account change window.');
+    }
+    const conditions = [
+      `${field} >= '${new Date(from).toISOString()}'`,
+      `${field} < '${new Date(until).toISOString()}'`
+    ];
+    if (beforeId !== null) conditions.push(`id < ${beforeId}`);
+    let response = await this.axios.get('/accounts', {
+      params: {
+        page: 0,
+        where: conditions.join(' AND '),
+        order: 'id'
+      },
+      headers: { Count: '100' }
+    });
+    return response.data;
+  }
+
   async getCompany(companyId: number | string) {
     return this.getById('accounts', companyId);
   }

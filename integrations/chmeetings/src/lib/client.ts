@@ -275,6 +275,28 @@ export class Client {
     return response.data;
   }
 
+  async listRecentlyCreatedPeople(params: {
+    createdFrom: string;
+    createdTo: string;
+    page: number;
+    pageSize: number;
+  }): Promise<{ organizationId: string | undefined; result: PagedResponse<PersonRecord> }> {
+    const response = await this.http.get('/people', {
+      params: {
+        created_from: params.createdFrom,
+        created_to: params.createdTo,
+        page: params.page,
+        page_size: params.pageSize,
+        include_family_members: false,
+        include_additional_fields: false
+      }
+    });
+    return {
+      organizationId: getResponseHeaderValue(response.headers, 'chmeetings-organization-id'),
+      result: response.data
+    };
+  }
+
   async getPerson(personId: number): Promise<SingleResponse<PersonRecord>> {
     let response = await this.http.get(`/people/${personId}`);
     if (!isApiErrorRecord(response.data?.data)) {

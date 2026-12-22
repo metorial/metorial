@@ -3,6 +3,8 @@ import { describe, expect, it } from 'vitest';
 import { z } from 'zod';
 import { provider } from './index';
 
+const registeredTools = provider.actions.filter(action => action.type === 'tool');
+
 describeMcpCompatibleToolSchemas('Webex schemas', provider.actions);
 const legacy = [
   'send_message',
@@ -34,7 +36,7 @@ const legacy = [
 ];
 describe('Legacy and public contracts', () => {
   it('preserves every legacy key and production ID bound', () => {
-    const keys = provider.actions.map(action => action.key);
+    const keys = registeredTools.map(action => action.key);
     for (const key of legacy) {
       expect(keys).toContain(key);
       expect(`cisco-webex-${key}`.length).toBeLessThan(60);
@@ -42,7 +44,6 @@ describe('Legacy and public contracts', () => {
     expect(keys).toContain('download_resource_file');
     expect(keys).toContain('metorial$getFileUrl');
     expect(keys).toHaveLength(28);
-    expect(provider.actions.every(action => action.type === 'tool')).toBe(true);
   });
   it('preserves optional historical fields and additive native pagination', () => {
     const meeting = provider.actions.find(action => action.key === 'create_meeting');

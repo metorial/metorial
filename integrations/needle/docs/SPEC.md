@@ -38,3 +38,7 @@ Official RAG documentation has become inconsistently accessible and some pages r
 - [Collections reference](https://docs.needle-ai.com/docs/api-reference/collections/)
 - [Upload URL reference](https://docs.needle-ai.com/docs/api-reference/get-upload-url/)
 - [Official Python SDK](https://github.com/needle-ai/needle-python/tree/6fa1b745b8b1ac58f1c8166d883f7705ee39d7ce/needle/v1)
+
+## Events
+
+`file_indexed` watches one collection and reports files that finish indexing, checked every 15 minutes. Files already indexed when it is enabled are not reported.

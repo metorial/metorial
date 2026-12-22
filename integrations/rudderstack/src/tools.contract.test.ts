@@ -6,6 +6,8 @@ import { config } from './config';
 import { provider } from './index';
 import baseline from './legacy-schemas.json';
 
+const registeredTools = provider.actions.filter(action => action.type === 'tool');
+
 describeMcpCompatibleToolSchemas('RudderStack tool input schemas', provider.actions);
 type Schema = Record<string, unknown>;
 const object = (value: unknown): Schema =>
@@ -45,10 +47,9 @@ describe('RudderStack established schemas', () => {
     expect(schema.properties?.datePlaneUrl).toMatchObject({ type: 'string' });
     expect(schema.properties?.dataPlaneUrl).toMatchObject({ type: 'string' });
   });
-  it('keeps 17 tool keys and empty legacy triggers', () => {
-    expect(provider.actions).toHaveLength(17);
-    expect(provider.triggerGroups).toHaveLength(0);
-    for (const action of provider.actions)
+  it('keeps 17 tool keys', () => {
+    expect(registeredTools).toHaveLength(17);
+    for (const action of registeredTools)
       expect(`rudderstack-${action.key}`.length).toBeLessThan(60);
   });
   it('exposes optional audit continuation without removing established fields', () => {

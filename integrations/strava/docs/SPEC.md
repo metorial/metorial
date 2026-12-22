@@ -57,3 +57,9 @@ upload tool is registered. No undocumented export endpoints are used.
 
 Reviewed against these sources on 2026-10-15. Provider requests, OAuth rotation,
 subscription access, and file downloads require live verification with an authorized account.
+
+## Events
+
+`activity_created` checks the connected athlete every hour and needs `activity:read` or `activity:read_all`. The first check only sets a baseline. Activities uploaded more than 7 days after they started are not detected. Strava rate limits are shared by all users of one API application, which limits how many connections can be watched.
+
+Provider reference: https://developers.strava.com/docs/reference/#api-Activities-getLoggedInAthleteActivities

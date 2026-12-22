@@ -1,6 +1,6 @@
 {
   "name": "@metorial/heyy",
-  "description": "Manage Heyy contacts, chats, WhatsApp messages, broadcasts, and automation workflows. Inspect your current workspace and retrieve detailed contacts and chats through API v3. Legacy API v2 tools require migration before Heyy's announced November 1, 2026 sunset.",
+  "description": "Manage Heyy contacts, chats, WhatsApp messages, broadcasts, and automation workflows. Inspect your current workspace and retrieve detailed contact and chat information.",
   "categories": ["crm-and-sales-tools", "email-and-messaging"],
   "skills": [
     "send WhatsApp messages",

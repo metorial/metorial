@@ -22,6 +22,7 @@ import {
   setCampaignContent,
   setCampaignRecipients
 } from './tools';
+import { contactUnsubscribed, unsubscribeEvents } from './triggers';
 export let provider = Slate.create({
   spec,
   tools: [
@@ -46,5 +47,6 @@ export let provider = Slate.create({
     getCampaignReport,
     getUnsubscribed
   ],
-  triggers: []
+  triggerGroups: [unsubscribeEvents],
+  triggers: [contactUnsubscribed]
 });

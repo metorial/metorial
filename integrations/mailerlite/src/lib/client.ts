@@ -597,9 +597,10 @@ export class Client {
 
   // ── Webhooks ─────────────────────────────────────────────────────
 
-  async listWebhooks() {
+  async listWebhooks(page?: number) {
     let response = await api.get('/webhooks', {
-      headers: this.headers
+      headers: this.headers,
+      params: page === undefined ? undefined : { page }
     });
     return response.data;
   }

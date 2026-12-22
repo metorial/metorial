@@ -82,6 +82,16 @@ export class Client {
     return result.result;
   }
 
+  async searchHistory(params: {
+    where: { field: 'action'; operator: 'in'; value: string[] }[];
+    timeframe: { start: string; end: string };
+    limit: number;
+    sinceItem?: string;
+  }): Promise<unknown> {
+    const response = await this.axios.post('/api/history/v2/search', params);
+    return response.data;
+  }
+
   // ─── Entity Operations ────────────────────────────────────────
 
   async queryEntities(params: {

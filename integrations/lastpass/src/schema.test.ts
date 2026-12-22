@@ -13,14 +13,13 @@ describe('LastPass preserved public contracts', () => {
     'get_shared_folders',
     'get_event_report'
   ];
-  it('preserves seven public keys without triggers or invented identity', () => {
+  it('preserves seven public tool keys', () => {
     expect(
       provider.actions
         .filter(a => a.type === 'tool')
         .map(a => a.key)
         .sort()
     ).toEqual([...keys].sort());
-    expect(provider.actions.filter(a => a.type !== 'tool')).toHaveLength(0);
   });
   for (const key of keys)
     it(`${key} has a bounded production ID`, () =>

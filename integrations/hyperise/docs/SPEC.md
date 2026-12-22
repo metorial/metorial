@@ -44,7 +44,11 @@ The `create_client_organization` tool provisions new client sub-accounts at the 
 
 ## Events
 
-The provider does not support webhooks or built-in event subscriptions. The Image Impressions/Views API can be used as a polling mechanism to detect when personalized images have been viewed, filtered by image template hash and date, but this is a standard API polling pattern rather than a purpose-built event system.
+Connect a Hyperise API token from Settings → API, enable `image_viewed`, and select an active image template. The [Image Views API](https://hyperise.customerly.help/en/articles/9939-Image-Views-API) recommends polling; the public API does not document outbound webhook registration.
+
+Polling runs every 15 minutes using an explicit `date_from`, without using Hyperise's last-call cursor. The first run establishes the starting second, and subsequent runs overlap by one hour to catch late results. The starting second is included: Hyperise's timestamps cannot distinguish views immediately before and after activation within that second. The output includes `templateHash`, `impressionId`, `processedAt`, and the original `impression`; for example, template `RvQHa4kJk` can report impression `3` with `processedAt: "2020-01-27T10:46:00Z"` and `businessName: "Hyperise"`.
+
+The event ID combines the template hash and provider impression ID. If the provider omits the ID, identical canonicalized records are treated as the same view. The endpoint documents no pagination or completeness guarantee; extremely late or indistinguishable records can be missed, and a high-volume overlap can exceed the deduplication buffer. Durable polling state is required.
 
 ## Official API References
 

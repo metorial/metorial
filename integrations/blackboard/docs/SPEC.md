@@ -68,6 +68,37 @@ the next authentication renewal.
   recurrence settings. LTI launch deep-link details are optional for Course items.
   Gradebook calendar items are created through grade column operations.
 
+## Caliper activity
+
+The `caliper` group provides `assignment_activity` and `assessment_activity`
+for assignment or test starts and submissions/completions. A system
+administrator enables a custom [Caliper Event Store](https://docs.blackboard.com/docs/blackboard/caliper/event-store-in-learn)
+under Installed Tools → Telemetry → Settings. Generate a unique store API
+key, supply it in webhook setup and on an authorized Client Credentials
+connection, and only then activate the store with the provided HTTPS Service
+URL. If known, supply the expected sensor identifier from a Caliper sample.
+The store API key is separate from the Learn REST application key and secret.
+User-authorized OAuth connections do not receive these events.
+
+An `assignment.completed` event carries the Caliper `eventId`, `sensor`,
+`eventTime`, `action`, `actorId`, and `objectId`, and optionally `attemptId`,
+`courseId`, and `courseNumber` (for example, `"BIO-101"`). The Caliper `actorId`,
+`objectId`, and `courseId` remain IRIs. When present in the payload, the
+Blackboard extensions `bb:user.id`, `bb:course.id`, and `bb:contentId` supply
+the REST identifiers `learnUserId`, `learnCourseId`, and `learnContentId`
+(for example, `"_12345_1"`). The sensor and
+provider event ID make up the deduplication key. Events without a supported
+type and action are ignored. Raw grade scores and session data are not
+emitted. Use a small batch size to keep requests below the receiver's 2 MiB
+request limit. Learn streams current events and does not provide backfill
+through this endpoint. Caliper uses a store-specific bearer key over HTTPS;
+it has no signed timestamp.
+
+See the [Learn event guide](https://docs.blackboard.com/docs/blackboard/caliper/events/caliper-events-guide)
+and [Caliper transport specification](https://www.imsglobal.org/spec/caliper/v1p2/cert).
+Blackboard publishes [assignment](https://docs.blackboard.com/docs/blackboard/caliper/events/assignables-events)
+and [assessment](https://docs.blackboard.com/docs/blackboard/caliper/events/assesment-events) payload examples.
+
 ## Provider references
 
 Contracts were checked against the official [Learn API

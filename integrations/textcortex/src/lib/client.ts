@@ -172,6 +172,30 @@ export class Client {
     return this.parse(balanceSchema, data, 'balance');
   }
 
+  listKnowledgeBases(page: number, limit: number) {
+    return requestAxiosData(
+      'list knowledge bases',
+      () =>
+        this.axios.get<unknown>('/api-platform/knowledge-bases', { params: { page, limit } }),
+      apiError
+    );
+  }
+
+  listKnowledgeBaseFiles(knowledgeBaseId: string, page: number, limit: number) {
+    if (!/^[A-Za-z0-9_-]{1,256}$/.test(knowledgeBaseId)) {
+      throw createApiServiceError('TextCortex returned an invalid knowledge base ID.');
+    }
+    return requestAxiosData(
+      'list knowledge base file insertions',
+      () =>
+        this.axios.get<unknown>(
+          `/api-platform/knowledge-bases/${encodeURIComponent(knowledgeBaseId)}/files`,
+          { params: { page, limit } }
+        ),
+      apiError
+    );
+  }
+
   private async complete(
     instruction: string,
     content: Record<string, unknown>,

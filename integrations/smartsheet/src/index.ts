@@ -27,6 +27,7 @@ import {
   updateRows,
   updateSheet
 } from './tools';
+import { sheetCreated, sheetEvents, sheetUpdated } from './triggers';
 export let provider = Slate.create({
   spec,
   tools: [
@@ -56,7 +57,8 @@ export let provider = Slate.create({
     listDashboards,
     createUpdateRequest
   ],
-  triggers: [],
+  triggerGroups: [sheetEvents],
+  triggers: [sheetCreated, sheetUpdated],
   health: {
     publicCheck: createPublicHealthCheck({
       probes: [

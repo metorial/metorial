@@ -22,6 +22,10 @@ The private suite is active and live-unverified. Read scenarios require an expli
 
 Official reference: [Enterprise API user data](https://support.lastpass.com/s/document-item?bundleId=lastpass&topicId=LastPass%2Fapi_get_user_data.html&_LANG=enus), [Enterprise API commands](https://support.lastpass.com/s/document-item?bundleId=lastpass&topicId=LastPass%2Faccess_the_documentation_of_the_enterprise_api.html&_LANG=enus), [separate REST API quick start](https://developer.lastpass.com/content/quick-start.md).
 
+## Events
+
+`failed_login` and `admin_action` poll the event report every 15 minutes. Event times are in the reporting time zone of the LastPass account.
+
 ## License
 
 [FSL-1.1](https://github.com/metorial/metorial-platform/blob/dev/LICENSE)

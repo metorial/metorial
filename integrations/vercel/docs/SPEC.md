@@ -1,6 +1,6 @@
 Now I have comprehensive information. Let me compile the specification.
 
-# Slates Specification for Vercel
+# Vercel Integration Specification
 
 ## Overview
 
@@ -90,6 +90,30 @@ Create and manage access groups for fine-grained RBAC. Assign projects to access
 Retrieve billing and usage information, manage spending controls, and view invoices.
 
 ## Events
+
+### Available trigger
+
+Connect using an access token with webhook management permissions on a Pro or Enterprise team and enable **Deployment Changed**. An account webhook is registered automatically for the configured team or each eligible team discovered through the token. Discovery skips teams whose billing plan is not visible to the token. Each webhook covers all of its team's projects. Integration OAuth, Hobby teams, and project-only access are not supported. Each team must have a free webhook slot.
+
+The event types are `deployment.created`, `deployment.succeeded` (after blocking checks pass), and `deployment.error`. The event ID combines the team and Vercel delivery ID, so a retry has the same ID while a separate transition has its own. Vercel retries deliveries for up to 24 hours; older deliveries are not accepted.
+
+```json
+{
+  "eventId": "evt_succeeded",
+  "teamId": "team_123",
+  "deploymentId": "dpl_123",
+  "projectId": "prj_123",
+  "projectName": "storefront",
+  "deploymentUrl": "storefront-123.vercel.app",
+  "dashboardUrl": "https://vercel.com/team/storefront/123",
+  "target": "production",
+  "createdAt": "2026-12-21T17:10:00.000Z"
+}
+```
+
+See Vercel's official [account webhook setup](https://vercel.com/docs/webhooks), [API registration](https://vercel.com/docs/rest-api/reference/endpoints/webhooks/creates-a-webhook), and [event payloads](https://vercel.com/docs/webhooks/webhooks-api).
+
+### Provider event reference
 
 Vercel supports webhooks that deliver HTTP POST requests to a configured endpoint when specific events occur. Only Pro and Enterprise teams are able to configure these webhooks at the account level. Webhooks can be scoped to specific projects or apply to all projects. Payloads are signed with an `x-vercel-signature` header using HMAC SHA1 for verification.
 

@@ -34,7 +34,7 @@ export let getTranscription = SlateTool.create(spec, {
   )
   .output(transcriptionOutputSchema)
   .handleInvocation(async ctx => {
-    let client = new Client({ token: ctx.auth.token });
+    let client = new Client(ctx.auth);
 
     let response = ctx.input.waitForCompletion
       ? await client.pollTranscriptionUntilDone(ctx.input.transcriptionId)

@@ -17,3 +17,7 @@ This integration is licensed under the [FSL-1.1](https://github.com/metorial/met
 <div align="center">
   <sub>Built with ❤️ by <a href="https://metorial.com">Metorial</a></sub>
 </div>
+
+## Events
+
+A link clicked trigger checks account-wide click data every 15 minutes. The first check records a starting point and emits nothing. Up to 10,000 clicks are read per check; a larger backlog continues on the next check.

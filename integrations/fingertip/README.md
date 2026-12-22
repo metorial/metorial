@@ -1,8 +1,16 @@
-# Fingertip
+# Fingertip (Retired)
 
-Create and manage business websites, pages, and content blocks. List bookings and event types, accept or decline appointments, and complete, reschedule, or cancel bookings. List orders and invoices, create and search site contacts, read blog posts and form submissions, retrieve site analytics, and discover workspaces.
+Fingertip has closed and joined Linktree. The
+[official closure notice](https://fingertip.com/sunset) is dated 1 May 2026,
+and the API answers every request as gone.
 
-Fingertip's [official closure notice](https://fingertip.com/) is dated 1 May 2026 and states that Fingertip has closed and joined Linktree. These tools retain the existing Fingertip API contract; current API availability and new API key creation are unverified.
+The existing tools and their input/output contracts remain listed for
+compatibility. They are deprecated and every call returns a clear retirement
+error without contacting the provider. New connections are unavailable. Existing
+Fingertip credentials and resources are not moved to Linktree.
+
+There are no triggers. See [the specification](docs/SPEC.md) for the preserved
+tool keys.
 
 ## License
 

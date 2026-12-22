@@ -32,6 +32,10 @@ Numbers keep their numeric public types. Runtime validation checks pagination ra
 
 ## Scope and limitations
 
-The documented public API contains posts and tags operations, with no suitable current-user/profile endpoint; no identity tool is invented. Website bookmark import/export does not establish a supported API export endpoint, so no file export tool is advertised. No event subscription endpoint is documented; there are no triggers.
+The documented public API contains posts and tags operations, with no suitable current-user/profile endpoint; no identity tool is invented. Website bookmark import/export does not establish a supported API export endpoint, so no file export tool is advertised. No event subscription endpoint is documented.
+
+## Events
+
+`bookmark_added` polls `/posts/all` with `fromdt` every 15 minutes. It starts from the moment it is enabled. Bookmarks saved with a backdated timestamp, such as imports, are not reported.
 
 Official references: [Overview and authentication](https://docs.linkhut.org/overview.html), [Posts](https://docs.linkhut.org/posts.html), [Tags](https://docs.linkhut.org/tags.html).

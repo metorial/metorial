@@ -30,7 +30,12 @@ Explicit retry creates a new task ID and can consume credits. Cancellation is re
 
 Completed `export/url` files are delivered as downloadable files, never inline file contents. Downloads are bounded to 32 MiB per file and 20 files per call, with an optional zero-based file index for larger collections. Temporary exports normally expire after 24 hours. There is no documented renewal operation in this integration. Only CloudConvert storage URLs are accepted; redirects, unexpected file responses, credential reflection, and oversized results fail safely.
 
-No triggers or webhook registration tools are exposed. `create_job` retains the documented inline `webhook_url` option; the supported inline notifications are job finished and job failed.
+## Job Events
+Enable `job_events` on a connection with `user.read` and `task.read`. It polls the [Jobs API](https://cloudconvert.com/api/v2/jobs) every 15 minutes using the connected account and environment. The existing auth grants do not request the `webhook.read` and `webhook.write` scopes required for [registered webhooks](https://cloudconvert.com/api/v2/webhooks). The `create_job` tool retains its separate inline notification option.
+
+Triggers: `job_finished`, `job_failed`. An example `job.finished` output is `{"jobId":"9a160154-58e2-437f-9b6b-19d63b1f59e3","status":"finished","tag":"myjob-123","occurredAt":"2026-05-08T07:45:50+00:00"}`. IDs use the dotted event type and job ID.
+
+The first poll establishes a baseline and later polls overlap 15 minutes to tolerate shifting pages and delayed visibility. The scan consumes up to 10 pages of 1,000 jobs, with no checkpoint advance on an incomplete or failed scan. This is snapshot detection, not a complete event stream: jobs removed before the poll are missed, and CloudConvert normally deletes terminal jobs after 24 hours.
 
 ## Official references
 

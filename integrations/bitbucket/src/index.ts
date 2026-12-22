@@ -26,6 +26,12 @@ import {
   searchCodeTool,
   updateRepositoryTool
 } from './tools';
+import {
+  pullRequestClosed,
+  pullRequestOpened,
+  repositoryEvents,
+  repositoryPush
+} from './triggers';
 export let provider = Slate.create({
   spec,
   tools: [
@@ -54,7 +60,8 @@ export let provider = Slate.create({
     manageDefaultReviewersTool,
     manageBranchRestrictionsTool
   ],
-  triggers: [],
+  triggerGroups: [repositoryEvents],
+  triggers: [repositoryPush, pullRequestOpened, pullRequestClosed],
   health: {
     publicCheck: createPublicHealthCheck({
       probes: [

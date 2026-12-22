@@ -15,6 +15,7 @@ import {
   updateCampaign,
   whoAmI
 } from './tools';
+import { contactDetected, contactListEvents } from './triggers/contact-list-trigger-group';
 export let provider = Slate.create({
   spec,
   tools: [
@@ -32,5 +33,6 @@ export let provider = Slate.create({
     getContactList,
     whoAmI
   ],
-  triggers: []
+  triggerGroups: [contactListEvents],
+  triggers: [contactDetected]
 });

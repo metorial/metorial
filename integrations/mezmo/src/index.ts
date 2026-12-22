@@ -27,6 +27,7 @@ import {
   updatePresetAlert,
   updateView
 } from './tools';
+import { viewAlerted, viewAlerts } from './triggers/view-alerts';
 export let provider = Slate.create({
   spec,
   tools: [
@@ -56,5 +57,6 @@ export let provider = Slate.create({
     configureArchiving,
     deleteArchiveConfig
   ],
-  triggers: []
+  triggerGroups: [viewAlerts],
+  triggers: [viewAlerted]
 });

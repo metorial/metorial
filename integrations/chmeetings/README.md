@@ -10,6 +10,11 @@ Profile updates read the current profile before sending the provider's replaceme
 
 [Official API reference](https://api.chmeetings.com/scalar/) · [Developer API guide](https://help.chmeetings.com/hc/en-us/articles/4407466673937-Developer-API-Guide)
 
+Enable Newly Observed Person with an API key that has `people:read`. The first
+check establishes a baseline. Later checks, at 15-minute intervals, report
+recently created active profiles newly visible to the key's organization,
+including the organization ID, profile ID, creation time, and display name.
+
 ## License
 
 This integration is licensed under the [FSL-1.1](https://github.com/metorial/metorial-platform/blob/dev/LICENSE).

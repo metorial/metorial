@@ -16,6 +16,10 @@ and locations. Omitting `isArchived` requests active forms.
 See the [integration specification](./docs/SPEC.md) and
 [official API reference](https://app.breezechms.com/api).
 
+## Triggers
+
+Person Created, Contribution Added and Form Entry Submitted are checked every 15 minutes. People and contributions come from the account log. Form entries are read from active forms, 15 forms per check in rotation, so accounts with more forms see longer delays. The first check of each form only records existing entries.
+
 ## License
 
 This integration is licensed under the [FSL-1.1](https://github.com/metorial/metorial-platform/blob/dev/LICENSE).

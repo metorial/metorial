@@ -24,7 +24,7 @@ needs an email, supplied explicitly or derived from the customer identifier. Whe
 updating an existing customer or tenant, omitted creation email/external ID values
 can be resolved from the existing record.
 
-See the [API specification](docs/SPEC.md) and [Plain API documentation](https://www.plain.com/docs/graphql/introduction).
+Workspace events can notify you of new threads, thread status changes, and new customers. Provide a webhook-capable API key and the workspace HMAC secret to enable these events. See the [event setup and delivery limits](docs/SPEC.md#workspace-events) and [Plain API documentation](https://www.plain.com/docs/graphql/introduction).
 
 ## License
 

@@ -27,6 +27,40 @@ Element codenames must exist in the item's content type. Values retain the provi
 
 List tools with continuation-token inputs send them using the `x-continuation` request header. Responses expose the provider's next-page continuation token when available. HTTP failures and unsupported input combinations return clear service errors. Missing workflow-step IDs and invalid scheduling timestamps fail before a workflow request.
 
+## Events
+
+Select one `environmentId` from Kontent.ai environment settings. Enable
+Management API access for that environment and use a key with
+[Manage environment settings](https://kontent.ai/learn/docs/apis/api-keys).
+The `publishing` group automatically creates and removes an HTTPS
+[Management API v2 webhook](https://kontent.ai/learn/docs/apis/management-api-v2/webhooks).
+An identifiable create response with mismatched settings is cleaned up by
+webhook ID. If the create outcome is ambiguous, recovery requires an exact
+match on the authorized environment's webhook list.
+It receives published-slot content item actions:
+`content_item_published`, `content_item_unpublished`, and
+`content_item_metadata_changed`. Preview content, workflow transitions,
+and other object types aren't subscribed.
+
+The [notification reference](https://kontent.ai/learn/docs/webhooks/webhooks/rest)
+documents signed batches. Each notification produces a separate event with
+environment ID, content item ID, action, available language and collection,
+and the provider's `system` metadata. Example:
+
+```json
+{"environmentId":"5f313984-9216-0158-9068-1d194f578bce","contentItemId":"32022d85-ee58-4655-9016-e130c375820a","action":"published","language":"english","collection":"marketing","system":{"id":"32022d85-ee58-4655-9016-e130c375820a","codename":"this_changes_everything","last_modified":"2024-01-08T13:54:54.3153716Z"}}
+```
+
+Kontent.ai documents a reserved [`request-id` header](https://kontent.ai/learn/docs/webhooks/webhooks/rest#webhook-headers)
+as the notification's internal identifier. The signature covers only the
+body, and the documentation does not guarantee header stability on retry or
+provide an ID per entry in a batch. Event identity therefore uses the
+signed batch bytes and the entry's original position. Identical entries
+within one batch remain distinct. Identical request bodies cannot be
+distinguished, and a differently encoded or regrouped retry can be delivered
+again. The deduplication window is 24 hours; Kontent.ai retries failed
+deliveries for up to three days and does not backfill older events.
+
 ## Official references
 
 - [Authentication](https://kontent.ai/learn/docs/apis/management-api-v2/authentication)

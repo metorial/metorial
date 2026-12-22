@@ -6,6 +6,10 @@ Paged list tools return `nextCursor`; pass it with the same filters to retrieve 
 
 Connect with an API key from organization settings. Requests use Process Street's public API at `https://public-api.process.st/api/v1.1`.
 
+Enable Workflow Run Created on your connection to check for new workflow runs
+every 15 minutes using the [public API](https://public-api.process.st/api/v1.1/docs/index.html).
+No webhook setup is needed.
+
 ## License
 
 This integration is licensed under the [FSL-1.1](https://github.com/metorial/metorial-platform/blob/dev/LICENSE).

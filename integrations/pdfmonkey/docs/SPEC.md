@@ -1,4 +1,4 @@
-# Slates Specification for PDFMonkey
+# PDFMonkey Specification
 
 ## Overview
 
@@ -36,7 +36,7 @@ Create, update, retrieve, list, and delete templates using the API. Templates co
 
 ### Document Retrieval and Management
 
-Fetch document details including status, metadata, output type, download URL, and preview URL. Download URLs are valid for 1 hour; after that, fetch the document's details again to get a fresh URL. Documents can be updated, deleted, and downloaded as Slate attachments once generation succeeds.
+Fetch document details including status, metadata, output type, download URL, and preview URL. Download URLs are valid for 1 hour; after that, fetch the document's details again to get a fresh URL. Documents can be updated, deleted, and downloaded once generation succeeds.
 
 ### Automatic Deletion (TTL)
 
@@ -64,12 +64,24 @@ Retrieve information about the authenticated user/account, including available d
 
 ## Events
 
-PDFMonkey supports webhooks for reacting to document generation events.
+The `document_generation` group supports `document_generated` (`documents.generation.success`) and `document_generation_failed` (`documents.generation.failure`). In the target workspace’s **Webhooks** dashboard, create an endpoint with the supplied HTTPS URL and choose either or both event types. Supply the workspace ID and this endpoint’s Signing Secret in setup. Your connection’s API key must have access to that workspace. Finish setup before testing and remove the endpoint in PDFMonkey when no longer needed.
 
-### Document Generation Success
+Example output:
 
-You can set a URL and select the `documents.generation.success` event type. Your endpoint will be called anytime a Document is generated. You can define a webhook endpoint that will be called for any document (workspace-wide), or scope it to a specific template by adding a channel in the format `template-YOUR_TEMPLATE_ID`. You can also scope webhooks to a folder using the format `folder-YOUR_FOLDER_ID`.
+```json
+{
+  "workspaceId": "d6b4e8f2-7a3c-4d1e-9f5b-2c8a1d3e6f90",
+  "templateId": "2903f5b4-623b-4e10-b2e3-dc7e2e67ea39",
+  "documentId": "a5e86d72-f5b7-43d4-a04e-8b7e08e6741c",
+  "status": "failure",
+  "updatedAt": "2050-03-13T12:34:59.412+02:00",
+  "filename": null,
+  "outputType": "pdf",
+  "failureCause": "Generation failed",
+  "downloadUrl": null
+}
+```
 
-- Webhooks can be scoped to: all documents (workspace-wide), a specific template (up to 3 channels per endpoint), or a folder.
-- Webhook payloads are signed using Svix, allowing verification that the webhook is authentic.
-- PDFMonkey webhooks use at-least-once delivery, meaning you might receive the same event multiple times.
+The ID combines the workspace ID with the Svix message ID, which is stable across delivery retries. Only signed deliveries for the configured workspace are accepted. Leave channels empty for all documents or configure template/folder channels in PDFMonkey. The payload excludes document input data; download links expire after one hour. Quota warnings are not supported. Workspace access checks read up to ten workspace pages.
+
+See the [PDFMonkey webhook guide](https://pdfmonkey.io/docs/generating-documents/webhooks/) and [Svix signing contract](https://docs.svix.com/receiving/verifying-payloads/how-manual).

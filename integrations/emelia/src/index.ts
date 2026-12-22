@@ -20,6 +20,11 @@ import {
   updateEmailCampaign,
   verifyEmail
 } from './tools';
+import {
+  campaignEmailReplied,
+  campaignLinkedinReplied,
+  campaignReplies
+} from './triggers/replies';
 export let provider = Slate.create({
   spec,
   tools: [
@@ -42,5 +47,6 @@ export let provider = Slate.create({
     manageLinkedInScraper,
     manageWebhooks
   ],
-  triggers: []
+  triggerGroups: [campaignReplies],
+  triggers: [campaignEmailReplied, campaignLinkedinReplied]
 });

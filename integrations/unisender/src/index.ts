@@ -27,6 +27,12 @@ import {
   updateEmailMessage,
   validateSender
 } from './tools';
+import {
+  accountEvents,
+  campaignStatusChanged,
+  emailStatusChanged,
+  subscriptionChanged
+} from './triggers/account-events';
 export let provider = Slate.create({
   spec,
   tools: [
@@ -56,5 +62,6 @@ export let provider = Slate.create({
     validateSender,
     getAccountInfo
   ],
-  triggers: []
+  triggerGroups: [accountEvents],
+  triggers: [emailStatusChanged, subscriptionChanged, campaignStatusChanged]
 });

@@ -588,12 +588,19 @@ export class PipedriveClient {
     subscription_url: string;
     event_action: string;
     event_object: string;
+    name: string;
+    version: '2.0';
+    http_auth_user: string;
+    http_auth_password: string;
   }) {
     let response = await this.http.post('/webhooks', data);
     return response.data;
   }
 
   async deleteWebhook(webhookId: number) {
+    if (!Number.isSafeInteger(webhookId) || webhookId <= 0) {
+      throw pipedriveServiceError('The Pipedrive webhook ID is invalid.');
+    }
     let response = await this.http.delete(`/webhooks/${webhookId}`);
     return response.data;
   }

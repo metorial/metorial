@@ -20,8 +20,11 @@ import {
   updateList,
   upsertContact
 } from './tools';
+import { contactEvents, contactTriggers } from './triggers';
 export let provider = Slate.create({
   spec,
+  triggerGroups: [contactEvents],
+  triggers: contactTriggers,
   tools: [
     listLists,
     getList,
@@ -41,6 +44,5 @@ export let provider = Slate.create({
     getCampaign,
     getCampaignReport,
     triggerAutomation
-  ],
-  triggers: []
+  ]
 });

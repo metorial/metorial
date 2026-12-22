@@ -2,6 +2,9 @@
 
 Manage projects, task lists, and tasks with support for assignees, due dates, priorities, dependencies, subtasks, and custom fields. Track time entries and timers against projects and tasks. Create and manage milestones, calendar events, messages, comments, notebooks, files, invoices, expenses, and budgets. Organize people and companies, assign roles and teams, and manage project permissions. Monitor project health with status updates and portfolio boards. Define custom fields, tags, and categories to extend and organize data.
 
+Enable Project Activity Recorded with an OAuth or API key connection that can
+read the site's project activity. See [event details](docs/SPEC.md#project-activity).
+
 ## Tools
 
 ### Get Activity

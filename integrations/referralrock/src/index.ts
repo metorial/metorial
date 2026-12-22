@@ -25,6 +25,7 @@ import {
   updateReferral,
   updateReward
 } from './tools';
+import { referralEvents, referralTriggers } from './triggers/referral-events';
 export let provider = Slate.create({
   spec,
   tools: [
@@ -52,5 +53,6 @@ export let provider = Slate.create({
     getMemberAccessUrls,
     getMemberStats
   ],
-  triggers: []
+  triggerGroups: [referralEvents],
+  triggers: [...referralTriggers]
 });

@@ -18,3 +18,7 @@ Current member roles are Owner 0, Admin 1, User 2 and Custom 4. The current publ
 List inventories require complete native responses and unique exact UUIDs. Events are limited to 100 pages/10,000 records with repeated-cursor refusal; transport response size is bounded to 4 MiB. No silent truncation or redirect following is allowed. Private creation never sends an unnecessary membership replacement before baseline-ID enrollment; cleanup requires an actual empty native collection-association array, not an omitted/null field. Unknown outcome or ownership remains retained for manual reconciliation, with no invented rollback. Configured authentication credential reflections are screened before the shared HTTP trace adapter, including tested encoded forms; this is not broad censorship of user-requested secret data or a universal claim about all runtime diagnostics.
 
 Official references: https://bitwarden.com/help/public-api/ ; https://bitwarden.com/help/api/ ; https://bitwarden.com/help/bitwarden-apis/ ; https://contributing.bitwarden.com/getting-started/server/public-api/ ; https://github.com/bitwarden/server/tree/9030c42bf7d8f9ac2ff9fee85c39588d5eb81499/src/Api/AdminConsole/Public ; https://github.com/bitwarden/server/blob/9030c42bf7d8f9ac2ff9fee85c39588d5eb81499/src/Api/Dirt/Public/Controllers/EventsController.cs
+
+## Events
+
+`member_event` and `login_event` poll the organization event log every 15 minutes (member changes; successful and failed logins). Events uploaded by clients more than two hours late can be missed.

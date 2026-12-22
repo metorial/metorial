@@ -20,6 +20,24 @@ Community supports current city AQI and weather. Startup adds station observatio
 
 The five tools cover the public outdoor v2 data routes. There is no documented current-user endpoint or webhook subscription. Device-specific API links use a separate access flow.
 
+## Events
+
+Enable `city_aqi_published` with a `country`, `state`, and `city` from List
+Locations. The `city_pollution` source uses the existing API key to read
+[`GET /v2/city`](https://api-docs.iqair.com/) every 30 minutes. City AQI is
+available on the Community plan; no station key or Enterprise history is
+required.
+
+Example `city.aqi_published` output: `{"city":"Eilat","state":"South District","country":"Israel","observedAt":"2017-02-01T01:15:00.000Z","latitude":29.531814,"longitude":34.939443,"aqiUs":18,"aqiChina":20,"mainPollutantUs":"p1","mainPollutantChina":"p1"}`.
+
+The selected city, state, country, and normalized pollution timestamp form
+the event ID. The first successful check is a baseline. Missing pollution
+does not create an event, and corrections to the same timestamp are not
+re-emitted. IQAir stations update at most hourly; replaced readings cannot be
+backfilled through this trigger. Budget 48 API calls per day per city before
+retries or other usage; Community allows 500 per day and 10,000 per month.
+Polling was not verified against a live provider or callback environment.
+
 ## References
 
 - [Official AirVisual API documentation](https://api-docs.iqair.com/)

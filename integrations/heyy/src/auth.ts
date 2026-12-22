@@ -29,13 +29,12 @@ export let auth = SlateAuth.create()
 
     getProfile: async (ctx: { output: { token: string }; input: { token: string } }) => {
       let client = new Client({ token: ctx.output.token });
-      let business = await client.getBusiness();
+      let workspace = await client.getWorkspace();
 
       return {
         profile: {
-          id: business?.id,
-          name: business?.name,
-          email: business?.email
+          id: workspace.id,
+          name: workspace.name
         }
       };
     }

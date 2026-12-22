@@ -132,6 +132,15 @@ export class ApifyClient {
     return this.wrapped('get current user', () => this.http.get('/users/me'));
   }
 
+  async getRunEventPrincipal(): Promise<unknown> {
+    const response = await requestAxiosData<ApifyEnvelope<unknown> | null>(
+      'get Actor run event account identity',
+      () => this.http.get('/users/me/identity'),
+      apifyApiError
+    );
+    return response?.data;
+  }
+
   async searchStoreActors(params?: {
     search?: string;
     category?: string;
@@ -272,6 +281,20 @@ export class ApifyClient {
         })
       })
     );
+  }
+
+  async listRunEventPage(params: {
+    offset: number;
+    limit: number;
+    startedAfter: string;
+    startedBefore: string;
+  }): Promise<unknown> {
+    const response = await requestAxiosData<ApifyEnvelope<unknown> | null>(
+      'list actor runs for events',
+      () => this.http.get('/actor-runs', { params: { ...params, desc: '0' } }),
+      apifyApiError
+    );
+    return response?.data;
   }
 
   async abortRun(runId: string, params?: { gracefully?: boolean }): Promise<ApifyRecord> {

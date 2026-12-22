@@ -35,6 +35,14 @@ Downloads provide downloadable files backed by the authenticated GitHub API endp
 
 Workflow dispatch and rerun requests indicate API acceptance; inspect the returned run ID to determine execution status and completion. Workflow execution may consume paid runner time or perform deployment and external actions configured in its YAML.
 
+## Events
+
+Enable `workflow_run` or `workflow_job` for non-archived repositories on
+GitHub.com where you can manage repository webhooks. Hooks are created automatically.
+Fine-grained tokens need repository Webhooks write permission for setup and
+cleanup. See [events and delivery limits](docs/SPEC.md#workflow-events)
+and [GitHub webhook payloads](https://docs.github.com/en/webhooks/webhook-events-and-payloads#workflow_run).
+
 ## References
 
 - [GitHub Actions REST API](https://docs.github.com/en/rest/actions)

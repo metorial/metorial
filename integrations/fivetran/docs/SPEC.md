@@ -43,7 +43,11 @@ Lists follow all `next_cursor` values with a 100-record page size. Empty pages w
 
 ## Events and files
 
-Webhook management configures provider subscriptions; signing secrets are never returned. Legacy integration triggers are absent, and no replacement subscriptions were introduced. No tool downloads or exports files. This package does not provide deployment agents, system-key management, private links, certificates, log-service management or transformation-project provisioning.
+Webhook management configures provider subscriptions; signing secrets are never returned. No tool downloads or exports files. This package does not provide deployment agents, system-key management, private links, certificates, log-service management or transformation-project provisioning.
+
+Enable `connection_sync_events`, then select a connection discovered with a scoped or service-account API key that can read that connection's [sync history](https://fivetran.com/docs/developer-resources/rest-api/api-reference/connections/retrieve-connection-sync-history). The trigger polls that history every 15 minutes. It does not create outbound webhooks, which require a successful endpoint probe during creation or activation.
+
+`sync_completed`, `sync_failed`, and `sync_canceled` correspond to finished records with a provider status of `COMPLETED`, `FAILURE`, or `CANCELED` and valid start and finish timestamps. A row with either timestamp missing or null does not emit an event. For example, a completed event contains `connectionId`, `syncId`, `status: "COMPLETED"`, `startedAt`, `finishedAt` and `stages` with available extract/process/load metrics. IDs and deduplication use connection ID, sync ID and status. There is no historical backfill; a scan covers the last 24 hours of sync starts and can read four pages of up to 1,000 records. A run starting before that window or a publication delay/outage exceeding it can be missed.
 
 ## Verification and limits
 

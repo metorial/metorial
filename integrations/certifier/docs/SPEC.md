@@ -33,7 +33,7 @@ The API is renaming groups to credential templates without changing `/groups` ro
 
 Paginated tools accept a whole-number limit from 1 to 100, defaulting to 20. Follow `nextCursor` until null; absent provider pagination produces null cursors. Requests use the documented version header, encode path IDs, and expose structured provider failures including Certifier's error code. Automatic write retries are not performed.
 
-The current public REST reference has no account/self/profile endpoint. The package registers no triggers. Webhook subscription management and unsupported bulk workflows are not exposed.
+The current public REST reference has no account/self/profile endpoint. Webhook subscription management and unsupported bulk workflows are not exposed.
 
 ## Official references
 
@@ -42,3 +42,7 @@ The current public REST reference has no account/self/profile endpoint. The pack
 - [Pagination](https://developers.certifier.io/docs/api-reference/pagination)
 - [Credential templates](https://developers.certifier.io/docs/api-reference/credential-templates/create-a-credential-template)
 - [Credential renderings](https://developers.certifier.io/docs/api-reference/credentials/get-credential-design-templates)
+
+## Triggers
+
+Credential triggers (created, updated, deleted, issued, viewed, downloaded, shared, expired) use a webhook you create under Settings > Developers > Webhooks. Enter its signing secret during setup, then set the callback URL on the webhook.

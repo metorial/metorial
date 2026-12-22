@@ -16,6 +16,7 @@ import {
   projectsTools
 } from './tools';
 import { organizationDiscoveryTools, whoAmI } from './tools/discovery';
+import { crmDealEvents, crmDealTriggers } from './triggers';
 
 export let provider = Slate.create({
   spec,
@@ -35,7 +36,8 @@ export let provider = Slate.create({
     ...peopleTools,
     ...projectsTools
   ],
-  triggers: [],
+  triggerGroups: [crmDealEvents],
+  triggers: crmDealTriggers,
   toolCategories,
   health: {
     publicCheck: createPublicHealthCheck({

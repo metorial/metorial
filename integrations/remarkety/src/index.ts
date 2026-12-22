@@ -10,6 +10,7 @@ import {
   upsertCustomerTool,
   upsertOrderTool
 } from './tools';
+import { engagement, engagementTriggers } from './triggers/engagement';
 export let provider = Slate.create({
   spec,
   tools: [
@@ -22,5 +23,6 @@ export let provider = Slate.create({
     unsubscribeContactTool,
     batchUploadContactsTool
   ],
-  triggers: []
+  triggerGroups: [engagement],
+  triggers: engagementTriggers
 });

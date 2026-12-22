@@ -76,36 +76,18 @@ Send WhatsApp message templates to contacts via the API, enabling outbound messa
 
 ## Events
 
-Landbot supports webhooks through a feature called **MessageHooks**. MessageHooks allows you to be "notified" to all the messages and events going on in your bot. Other platforms call them "webhooks" as they trigger an HTTP POST Request to a designated endpoint, every time a message or specific event is triggered in the bot.
+Enable any trigger in `channel_messages` with an account API token whose teammate can manage message hooks. The [Platform API](https://dev.landbot.io/api-reference/platform/tag/message-hooks/post/channels/channel_id/message_hooks) automatically registers an HTTPS hook for each accessible active channel. A discovery pass scans at most 10 pages of 100 channels. Landbot must include Platform message hooks in your plan; the separate APIchat settings webhook is not used.
 
-MessageHooks are available for all channel types (Web, WhatsApp, Messenger, APIChat).
+After a create timeout, registration checks the channel's hook list for the
+generated hook. It adopts a unique hook only when its URL also matches. Hooks
+that become visible after this check can require manual removal.
 
-The webhook functionality is available only for Professional or Business plans.
+| Trigger | Landbot payload | Output |
+| --- | --- | --- |
+| `message_received` | Any message except system lifecycle messages of type `event` | `messageId`, `channelId`, `customerId`, `senderType`, `messageType`, `timestamp`, `message` |
+| `agent_assigned` | `type: "event"`, `data.action: "assign"` | `messageId`, `channelId`, `customerId`, `agentId` (when present), `timestamp`, `message` |
+| `agent_unassigned` | `type: "event"`, `data.action: "unassign"` | Same as `agent_assigned` |
 
-### Message Events
+For example, the [documented text delivery](https://dev.landbot.io/guides/webhooks#platform-payload) maps to `message.received` with `channelId: 3440710`, `customerId: 529094641`, `senderType: "customer"`, and `messageType: "text"`. The event ID equals `_raw.uuid`, the same ID Landbot uses on retries.
 
-Receive notifications when messages are exchanged in a bot conversation. Messages are categorized by type:
-
-- **Button**: Triggered when a user clicks a button.
-- **Text**: Triggered when a text message is sent.
-- **Dialog**: Triggered when a bot displays selectable options.
-- **Image**: Triggered when a media block is displayed.
-- **Iframe**: Triggered when embedded media (e.g., YouTube) is displayed.
-
-Each message payload includes sender information (customer, bot, or agent), customer details, channel info, and the message content.
-
-### Bot Events
-
-Receive notifications for bot lifecycle and conversation management events:
-
-- **Assign**: When a conversation is assigned to an agent (e.g., human takeover).
-- **Unassign**: When a conversation is unassigned from an agent (due to inactivity, closure, etc.).
-
-### Configuration
-
-When creating a MessageHook, you configure:
-
-- **URL**: The endpoint to receive POST requests.
-- **Channel**: The specific bot/channel to monitor (one per MessageHook).
-- **Token** (optional): An additional security token included in webhook payloads.
-- **Name**: A label for identifying the MessageHook.
+Landbot sends one message per request and authenticates it with a per-hook `Authorization: Token …` header; no signed timestamp is available. The [delivery guide](https://dev.landbot.io/guides/webhooks) specifies a 10-second acknowledgment deadline, up to six attempts for non-2xx responses, no retries after connection errors or timeouts, and no ordering guarantee. Builder previews and other test conversations do not produce deliveries.

@@ -16,3 +16,7 @@ For Iceberg catalog calls, use `onelake_get_table_config` first and pass its `ov
 Creation and query execution may return HTTP 202. Use `core_get_operation_state` with the returned operation ID, or `core_get_item_job` with a pipeline job instance ID from its Location URL. Respect `Retry-After`; acceptance does not mean the operation has finished. Job cancellation is also asynchronous.
 
 File tools prepare downloadable results. OneLake download metadata reflects an actual content retrieval; a prepared download still requires subsequent delivery to succeed. Production endpoints are used by default; existing endpoint overrides and tenant fallback behavior are preserved.
+
+## Events
+
+Item Job Finished polls every 15 minutes for completed, failed, or cancelled job runs of one item, such as a pipeline or notebook. Select the workspace and item to watch when setting up the trigger. The first check emits nothing. Fabric retains only about 100 recently completed runs per item, so very frequent runs can be missed.

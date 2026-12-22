@@ -20,6 +20,8 @@ import {
   manageTeams,
   sendMessage
 } from './tools';
+import { conversationCreated, conversationEvents } from './triggers/conversations';
+
 export let provider = Slate.create({
   spec,
   tools: [
@@ -42,5 +44,6 @@ export let provider = Slate.create({
     createAnalyticsReport,
     listOrganizationsAndUsers
   ],
-  triggers: []
+  triggerGroups: [conversationEvents],
+  triggers: [conversationCreated]
 });

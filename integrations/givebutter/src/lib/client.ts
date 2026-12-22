@@ -357,6 +357,21 @@ export class Client {
     return response.data;
   }
 
+  async createWebhook(input: { url: string; events: string[] }): Promise<unknown> {
+    let response = await this.ax.post(
+      '/webhooks',
+      { ...input, enabled: true },
+      { headers: this.headers }
+    );
+    return response.data;
+  }
+
+  async deleteWebhook(webhookId: string): Promise<void> {
+    await this.ax.delete(`/webhooks/${this.identifier(webhookId, 'webhookId')}`, {
+      headers: this.headers
+    });
+  }
+
   async manageContactTags(
     contactId: number,
     action: 'add' | 'remove' | 'sync',

@@ -36,6 +36,14 @@ export const baseUrls = [
   'https://api.eu.shipengine.com'
 ] as const;
 export const baseUrlSchema = z.enum(baseUrls);
+export const webhookIdSchema = response.resourceId;
+export const webhookSchema = z.object({
+  webhook_id: webhookIdSchema,
+  url: z.string().url(),
+  event: z.string(),
+  headers: z.array(z.object({ key: z.string(), value: z.string() })).nullish()
+});
+const webhookPath = '/v1/environment/webhooks';
 const pageSchema = z.object({
   total: response.count,
   page: response.count,
@@ -265,6 +273,22 @@ export class Client {
     )
       this.redactedRecords.add(parsed.data);
     return parsed.data;
+  }
+  listWebhooks() {
+    return this.request('GET', webhookPath, z.array(webhookSchema));
+  }
+  createTrackingWebhook(url: string, header: { key: string; value: string }) {
+    return this.request('POST', webhookPath, z.unknown(), {
+      url,
+      event: 'track',
+      headers: [header]
+    });
+  }
+  getWebhook(id: string) {
+    return this.request('GET', `${webhookPath}/${idPath(id)}`, webhookSchema);
+  }
+  deleteWebhook(id: string) {
+    return this.request('DELETE', `${webhookPath}/${idPath(id)}`, z.unknown());
   }
   private async exact<S extends z.ZodType>(
     path: string,

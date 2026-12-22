@@ -50,6 +50,7 @@ export class XeroClient {
 
   async getInvoices(params?: {
     page?: number;
+    pageSize?: number;
     where?: string;
     order?: string;
     modifiedAfter?: string;
@@ -60,6 +61,7 @@ export class XeroClient {
   }): Promise<{ Invoices: XeroInvoice[] }> {
     let query: Record<string, any> = {};
     if (params?.page) query.page = params.page;
+    if (params?.pageSize) query.pageSize = params.pageSize;
     if (params?.where) query.where = params.where;
     if (params?.order) query.order = params.order;
     if (params?.summaryOnly) query.summaryOnly = params.summaryOnly;

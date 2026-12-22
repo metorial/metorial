@@ -38,3 +38,7 @@ The legacy List Environments output requires production and creation-time metada
 - [Flag sets](https://docs.split.io/reference/list-flag-sets)
 - [Legacy users](https://docs.split.io/reference/list-users)
 - [Legacy groups](https://docs.split.io/reference/list-groups)
+
+## Events
+
+**Feature Flag Changed** checks every 15 minutes for flag definitions that were added or updated (including kills) in the connection's default workspace and environment; both settings are required. Several changes between checks produce one event, removed definitions are not reported, and only the first 2,000 definitions are checked.

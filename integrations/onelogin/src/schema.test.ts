@@ -3,6 +3,8 @@ import { expect, it } from 'vitest';
 import { z } from 'zod';
 import { provider } from './index';
 
+const registeredTools = provider.actions.filter(action => action.type === 'tool');
+
 describeMcpCompatibleToolSchemas('onelogin', provider.actions);
 const legacy: Record<string, string[]> = {
   list_users: [
@@ -110,9 +112,8 @@ for (const [key, fields] of Object.entries(legacy))
     };
     expect(Object.keys(schema.properties)).toEqual(expect.arrayContaining(fields));
   });
-it('has exactly the approved 19 tools, no triggers, and short IDs', () => {
-  expect(provider.actions).toHaveLength(19);
-  expect(provider.actions.every(action => action.type === 'tool')).toBe(true);
-  for (const action of provider.actions)
+it('has exactly the approved 19 tools and short IDs', () => {
+  expect(registeredTools).toHaveLength(19);
+  for (const action of registeredTools)
     expect(`onelogin-${action.key}`.length).toBeLessThan(60);
 });

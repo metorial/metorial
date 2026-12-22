@@ -1,6 +1,6 @@
 # Databox API coverage
 
-Fifteen tools cover credential validation and identity, account/source discovery, custom source and dataset lifecycle, ingestion, ingestion history and current dataset row readback. All twelve existing tool keys and field types remain available. No triggers are registered.
+Fifteen tools cover credential validation and identity, account/source discovery, custom source and dataset lifecycle, ingestion, ingestion history and current dataset row readback. All twelve existing tool keys and field types remain available.
 
 ## API versions
 
@@ -19,6 +19,16 @@ Databox v1 allows 100 records per ingestion request. Current v2 documentation al
 Nonempty top-level error lists fail the request even on HTTP 2xx; provider error records are never echoed. A v1 dataset title explicitly returned as null is represented by an empty title string, retaining the existing public field type.
 
 Deletion and purge are irreversible; dataset primary keys permit overwrites. Storage, feature access and retained history depend on the account and plan. Billing, destination provisioning, metric definitions and historic v0 metric pushes are outside this focused surface.
+
+## Events
+
+The `dataset_ingestions` group offers `dataset_ingestion_succeeded` and `dataset_ingestion_failed`. Use List Datasets in v2 to select the numeric ID of an API-managed dataset, with an account ID if it is in a separate account. The existing API key must have access. Polling reads [v2 ingestion history](https://developers.databox.com/docs/api/api.databox.com/datasets/datasets_getingestions) every 15 minutes, independent of the version configured for tools. IDs combine account context, dataset and the provider ingestion ID, so distinct ingestions with the same timestamp are reported separately. Example output:
+
+```json
+{"datasetId":1234567,"datasetName":"Transactions","accountId":123456,"ingestionId":"a4283796-bfde-42cf-aa65-1830d6692966","status":"success","initiatedAt":"2026-09-18T12:00:00.000000+00:00"}
+```
+
+Activation establishes a baseline without backfill. The API does not document a sort order or time filter, so a scan reads the entire paginated history, up to five 100-row pages per poll, resuming at the saved page. The time checkpoint advances only after the final page. Scans overlap by one hour and remember up to 5,000 recent ingestion IDs. Shifting pages, removed history, or records that become visible beyond the overlap can still be missed. At high volume, stable IDs allow deduplication even if older local entries have been evicted. Scheduled syncs, alerts and routines are not ingestion attempts and are not emitted.
 
 ## Sources
 

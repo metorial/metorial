@@ -6,6 +6,8 @@ import { config } from './config';
 import { provider } from './index';
 import baseline from './legacy-schemas.json';
 
+const registeredTools = provider.actions.filter(action => action.type === 'tool');
+
 describeMcpCompatibleToolSchemas('Klipfolio tool input schemas', provider.actions);
 type Schema = Record<string, unknown>;
 const object = (value: unknown): Schema =>
@@ -39,9 +41,8 @@ describe('Klipfolio established contracts', () => {
     expect(auth.authStack.map(method => method.key)).toEqual(['api_key']);
     expect(z.toJSONSchema(auth.outputSchema).required).toEqual(['token']);
     expect(z.toJSONSchema(config.configSchema).properties).toEqual({});
-    expect(provider.actions).toHaveLength(26);
-    expect(provider.triggerGroups).toHaveLength(0);
-    for (const action of provider.actions)
+    expect(registeredTools).toHaveLength(26);
+    for (const action of registeredTools)
       expect(`klipfolio-${action.key}`.length).toBeLessThan(60);
   });
   it('retains deprecated inline data and the current file download', () => {

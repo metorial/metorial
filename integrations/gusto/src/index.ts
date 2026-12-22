@@ -22,6 +22,8 @@ import {
   manageTimeOff,
   processPayroll
 } from './tools';
+import { payrollEvents, payrollProcessed } from './triggers/payroll';
+
 export let provider = Slate.create({
   spec,
   tools: [
@@ -46,7 +48,8 @@ export let provider = Slate.create({
     listForms,
     manageJobCompensation
   ],
-  triggers: [],
+  triggerGroups: [payrollEvents],
+  triggers: [payrollProcessed],
   health: {
     publicCheck: createPublicHealthCheck({
       probes: [

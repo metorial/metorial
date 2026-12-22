@@ -59,6 +59,18 @@ VM mutations return `operationName` and `status` before the change necessarily c
 
 Changing a machine type requires the VM to be stopped. Creating a VM with guest accelerators forces `onHostMaintenance=TERMINATE`, because accelerator-backed VMs cannot live migrate.
 
+## Events
+
+Enable **Operation Completed** on a connection with a project ID and
+`compute.globalOperations.list`. It reports `DONE` operations across global,
+regional, and zonal scopes, including both success and failure.
+
+Example: `{"projectId":"my-project","scope":"zones/us-central1-c","operationId":"3216798767364213712","operationName":"systemevent-123","operationType":"compute.instances.migrateOnHostMaintenance","completedAt":"2026-12-21T18:00:00Z","status":"succeeded"}`.
+The stable event ID is `projectId/scope/operationId:completed`. The first poll
+does not replay history; subsequent polls run every 15 minutes. Google only
+guarantees one hour of retention, and operations deleted early can be missed.
+See [Compute Engine operations](https://cloud.google.com/compute/docs/instances/viewing-compute-operations).
+
 ## Live E2E Setup
 
 The private live suite requires a profile with `projectId`, `defaultZone`, and `defaultRegion`, plus Compute Engine API access. Stable fixture names unlock read-only `get_*` scenarios. Write scenarios are disabled unless `enableWriteScenarios` is explicitly set; enabling them requires project billing, VM quota, and permission to create and delete ephemeral VMs in `defaultZone`.

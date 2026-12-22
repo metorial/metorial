@@ -14,6 +14,7 @@ import {
   removeUser,
   updateSession
 } from './tools';
+import { sessionEnded, sessionEvents } from './triggers/session-events-trigger-group';
 export let provider = Slate.create({
   spec,
   tools: [
@@ -30,5 +31,6 @@ export let provider = Slate.create({
     deleteSpaceRecordings,
     getFileUrl
   ],
-  triggers: []
+  triggerGroups: [sessionEvents],
+  triggers: [sessionEnded]
 });

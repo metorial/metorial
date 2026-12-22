@@ -30,12 +30,29 @@ Requests use a 30-second timeout. HTTP errors and failure envelopes produce user
 
 ## Scope
 
-This is a read-only, single-product cryptocurrency data integration. Paid-only exchanges, DEXs, markets, blockchains, bulk downloads, indicators, and historical metric endpoints are not implemented. The provider offers WebSockets for streaming data; no webhooks or triggers are registered.
+This is a read-only, single-product cryptocurrency data integration. Paid-only exchanges, DEXs, markets, blockchains, bulk downloads, indicators, and historical metric endpoints are not implemented. The provider offers WebSockets and server-sent events for streaming data; this integration does not expose those streams.
+
+## New coin listings
+
+Enable the `coin_listings` group on the API-key connection. `coin_listed`
+produces `coin.listed` events based on `GET /v2/coins` sorted by `listedAt`
+descending. Example output:
+`{"uuid":"Qwsogvtv82FCd","symbol":"BTC","name":"Bitcoin","listedAt":1279324800,"coinrankingUrl":"https://coinranking.com/coin/Qwsogvtv82FCd+bitcoin-btc"}`.
+
+The first successful poll establishes a baseline without emitting events.
+It checks the newest 100 tier 1 and 2 entries every 30 minutes at one API
+credit per successful request on [credit billing](https://coinranking.com/api/documentation/credits).
+Undated coins remain eligible if Coinranking later reports a listing time
+on or after activation. Listings that predate activation are ignored. Listings
+that roll out of the window between checks may be missed. The stable UUID
+identifies the event, not the ticker or the current rank. This is a listing
+notification, not a price stream.
 
 ## Official API references
 
 - [Getting started and authentication](https://coinranking.com/api/documentation)
 - [Coin list](https://coinranking.com/api/documentation/coins/coins)
+- [Real-time WebSockets](https://coinranking.com/api/documentation/real-time/websockets)
 - [Coin details](https://coinranking.com/api/documentation/coins/coin-details)
 - [Coin price](https://coinranking.com/api/documentation/coins/coin-price)
 - [Price history](https://coinranking.com/api/documentation/coins/coin-price-history)

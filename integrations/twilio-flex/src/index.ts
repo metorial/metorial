@@ -20,8 +20,12 @@ import {
   manageWorkflowsTool,
   sendConversationMessageTool
 } from './tools';
+import { taskEvents, triggers } from './triggers';
+
 export let provider = Slate.create({
   spec,
+  triggerGroups: [taskEvents],
+  triggers,
   tools: [
     createInteractionTool,
     getInteractionTool,
@@ -42,7 +46,6 @@ export let provider = Slate.create({
     manageStudioFlowsTool,
     getWorkspaceStatisticsTool
   ],
-  triggers: [],
   health: {
     publicCheck: createPublicHealthCheck({
       probes: [

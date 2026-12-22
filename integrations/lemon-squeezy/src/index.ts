@@ -27,6 +27,8 @@ import {
   manageWebhookTool,
   refundOrderTool
 } from './tools';
+import { orderEvents, storeEvents, subscriptionEvents } from './triggers/store-events';
+
 export let provider = Slate.create({
   spec,
   tools: [
@@ -56,7 +58,8 @@ export let provider = Slate.create({
     manageLicenseKeyTool,
     listLicenseKeysTool
   ],
-  triggers: [],
+  triggerGroups: [storeEvents],
+  triggers: [orderEvents, subscriptionEvents],
   health: {
     publicCheck: createPublicHealthCheck({
       probes: [

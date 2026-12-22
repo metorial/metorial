@@ -14,6 +14,7 @@ export class SendbirdChatClient {
     }
     this.axios = createAuthenticatedAxios({
       baseURL: `https://api-${config.applicationId}.sendbird.com/v3`,
+      allowAbsoluteUrls: false,
       authHeader: { name: 'Api-Token', value: config.token },
       errorAdapter: error =>
         buildApiServiceError(error, {
@@ -399,6 +400,7 @@ export class SendbirdChatClient {
       includeReactions?: boolean;
       includeThreadInfo?: boolean;
       includeParentMessageInfo?: boolean;
+      includeReplyType?: 'ALL' | 'NONE' | 'ONLY_REPLY_TO_CHANNEL';
     }
   ) {
     if (params.messageTs !== undefined && params.messageId !== undefined) {
@@ -422,6 +424,8 @@ export class SendbirdChatClient {
       queryParams.include_thread_info = params.includeThreadInfo;
     if (params.includeParentMessageInfo !== undefined)
       queryParams.include_parent_message_info = params.includeParentMessageInfo;
+    if (params.includeReplyType !== undefined)
+      queryParams.include_reply_type = params.includeReplyType;
 
     let response = await this.axios.get(
       `/${channelType}/${encodeURIComponent(channelUrl)}/messages`,

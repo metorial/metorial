@@ -2,6 +2,18 @@
 
 Deploy and manage cloud infrastructure including web services, APIs, background workers, static sites, and cron jobs. Trigger, cancel, and roll back deployments. Create and manage Postgres databases and Redis-compatible key value stores. Configure autoscaling rules, persistent disks, custom domains, and environment variables. Monitor services with logs and metrics (CPU, memory, HTTP requests, bandwidth). Manage projects, environments, blueprints (infrastructure as code), environment groups, registry credentials, and workspace members. Run one-off jobs and workflows.
 
+## Deployment events
+
+Enable **Deployment Started** or **Deployment Ended** using a Render API key
+from a workspace admin on Pro or higher. Scoped keys need Read & Write for
+workspace webhooks. A webhook is created automatically and uses one of Render's
+destination slots. Deploy end includes `succeeded`, `failed`, or `canceled`.
+
+Example: `{"workspaceId":"tea-d04m9b1r0fns73ckp94f","eventId":"evt-cph1rs3idesc73a2b2mg","serviceId":"srv-d04m9b1r0fns73ckp94f","serviceName":"api","occurredAt":"2026-12-21T18:51:08.920Z","status":"succeeded"}`.
+Retries use the same workspace and event ID for deduplication within 24 hours;
+Render may retry for about 33 hours and can disable a failing webhook. No
+historical events are replayed. See [Render Webhooks](https://render.com/docs/webhooks).
+
 ## Tools
 
 ### Get Metrics

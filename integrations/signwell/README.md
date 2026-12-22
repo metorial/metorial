@@ -10,6 +10,10 @@ Each field array corresponds to a file, in file order. Page numbers start at 1 w
 
 API reference: [SignWell Developer API](https://developers.signwell.com/).
 
+## Document events
+
+`any_document_completed` and `any_document_declined` cover every document in the account; the webhook is managed automatically. See [delivery details](docs/SPEC.md#account-document-events).
+
 ## License
 
 This integration is licensed under the [FSL-1.1](https://github.com/metorial/metorial-platform/blob/dev/LICENSE).

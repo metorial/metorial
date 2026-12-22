@@ -18,8 +18,11 @@ import {
   searchContent,
   uploadFile
 } from './tools';
+import { itemEvents, itemTrashed, itemUploaded } from './triggers/item-events';
 export let provider = Slate.create({
   spec,
+  triggerGroups: [itemEvents],
+  triggers: [itemUploaded, itemTrashed],
   tools: [
     getFileInfo,
     uploadFile,
@@ -38,7 +41,6 @@ export let provider = Slate.create({
     listUsers,
     manageWebLink
   ].map((tool: any) => tool.build()),
-  triggers: [],
   health: {
     publicCheck: createPublicHealthCheck({
       probes: [

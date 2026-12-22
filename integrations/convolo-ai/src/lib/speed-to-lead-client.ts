@@ -1,4 +1,16 @@
-import { buildApiServiceError, createApiServiceError, createAuthenticatedAxios } from 'slates';
+import {
+  buildApiServiceError,
+  createApiServiceError,
+  createAuthenticatedAxios,
+  parseWithServiceError
+} from 'slates';
+import { z } from 'zod';
+
+const appUrl = 'https://app.brightcall.ai';
+const widgetPage = z.object({
+  success: z.literal(true),
+  widgets: z.array(z.object({ id: z.number().int().positive(), widget_key: z.string() }))
+});
 
 export interface TriggerCallParams {
   leadPhone: string;
@@ -48,7 +60,7 @@ export class SpeedToLeadClient {
     this.apiKey = config.apiKey;
 
     this.callAxios = createAuthenticatedAxios({
-      baseURL: 'https://app.brightcall.ai/rest/v1/ext',
+      baseURL: `${appUrl}/rest/v1/ext`,
       errorAdapter: error =>
         buildApiServiceError(error, {
           providerLabel: 'Brightcall Speed To Lead',
@@ -122,7 +134,22 @@ export class SpeedToLeadClient {
     return response.data;
   }
 
-  async getCallReports(filters: CallReportFilters = {}): Promise<any> {
+  async getReportWidgetId(accountApiKey: string): Promise<number | null> {
+    // The report accepts numeric widget IDs, not the public widget key.
+    const response = await this.callAxios.get<unknown>('/api/v1/widgets', {
+      baseURL: appUrl,
+      headers: { 'api-key': accountApiKey },
+      params: { page: 1, itemsPerPage: 100 }
+    });
+    const { widgets } = parseWithServiceError(
+      widgetPage,
+      response.data,
+      'Invalid Brightcall widget list.'
+    );
+    return widgets.find(widget => widget.widget_key === this.widgetKey)?.id ?? null;
+  }
+
+  async getCallReports(filters: CallReportFilters = {}, accountApiKey?: string): Promise<any> {
     if (
       filters.maxCalls !== undefined &&
       (!Number.isInteger(filters.maxCalls) || filters.maxCalls < 1 || filters.maxCalls > 500)
@@ -132,9 +159,9 @@ export class SpeedToLeadClient {
     if (filters.page !== undefined && (!Number.isInteger(filters.page) || filters.page < 1)) {
       throw createApiServiceError('page must be a positive whole number.');
     }
-    let params: Record<string, string | number> = {
-      'api-key': this.apiKey
-    };
+    let params: Record<string, string | number> = accountApiKey
+      ? {}
+      : { 'api-key': this.apiKey };
 
     if (filters.dateFrom) params.date_from = filters.dateFrom;
     if (filters.dateTo) params.date_to = filters.dateTo;
@@ -156,7 +183,10 @@ export class SpeedToLeadClient {
     if (filters.filterTalkTimeTo !== undefined)
       params.filter_talk_time_to = filters.filterTalkTimeTo;
 
-    let response = await this.reportAxios.get('/calls/payload-data-list', { params });
+    let response = await this.reportAxios.get('/calls/payload-data-list', {
+      params,
+      ...(accountApiKey ? { headers: { 'api-key': accountApiKey } } : {})
+    });
 
     if (
       response.data?.success === false ||

@@ -71,7 +71,7 @@ Multiple scopes should be separated by commas.
 
 #### Declared Scope Contract
 
-The OAuth scope list is defined in `src/auth.ts`. It covers the 172 tools across CRM, Bigin, Books, Inventory, Invoice, Desk, Mail, People, and Projects, plus current-user discovery. Finance products request their full-access scopes; resource-specific duplicate finance scopes are omitted. CRM notification and Desk webhook scopes are not requested because this integration has no event triggers.
+The OAuth scope list is defined in `src/auth.ts`. It covers the 172 tools across CRM, Bigin, Books, Inventory, Invoice, Desk, Mail, People, and Projects, plus current-user discovery. Finance products request their full-access scopes; resource-specific duplicate finance scopes are omitted. Deal events use existing CRM query and organization scopes, without CRM notification or Desk webhook scopes.
 
 Existing connections must be reauthorized to grant newly added product scopes. Access still depends on product subscriptions, permissions, and regional availability.
 
@@ -140,4 +140,19 @@ Use each product's organization or account discovery tool before passing an expl
 
 ## Events
 
-This integration provides tools only. CRM and Desk event triggers and their subscription APIs have been removed.
+Enable `crm_deal_created` and `crm_deal_updated` callbacks on a Zoho connection with access to CRM Deals, COQL, and CRM organization details. No webhook setup is needed. The first check establishes the starting point; it does not report historical deals. The integration checks [CRM Deals through COQL](https://www.zoho.com/crm/developer/docs/api/v8/COQL-Overview.html) about every 15 minutes using `Created_Time` for new deals and `Modified_Time` for edits.
+
+Example `crm.deal.updated` output:
+
+```json
+{
+  "organizationId": "5725767000000020005",
+  "dealId": "5725767000002889886",
+  "name": "Office renewal",
+  "stage": "Qualification",
+  "createdAt": "2026-12-21T14:00:00.000Z",
+  "modifiedAt": "2026-12-21T14:15:00.000Z"
+}
+```
+
+Event IDs combine event type, organization ID, deal ID, and the corresponding timestamp. The check waits two minutes before reading new timestamps; large batches may take additional checks to finish. COQL timestamps have second-level precision. If an edit happens in the same second as creation, `Created_Time` and `Modified_Time` can be identical and only a creation event is reported. Multiple edits to the same deal in one second also share an update ID and are indistinguishable. These events report visible snapshots, not an edit history: changes between checks may be combined, and records deleted before a check or first visible after their time window closes may not be observed. Deletions and CRM modules other than Deals are not included.

@@ -22,7 +22,15 @@ Successful label transactions, manifest closeouts and purchased batches provide 
 
 API test tokens produce non-mailable test labels and do not support batches or manifests. Test refunds do not prove a monetary reimbursement. Live label purchase can charge the connected account. Pickups require a complete inline address, phone, building location and valid time window; editing/cancelling requires contacting the carrier, and confirmation may cause carrier communications.
 
-Shippo generally retains immutable shipping objects. User parcel templates have a documented delete endpoint; this integration exposes creation/listing, while controlled verification can delete its own template. No carrier-account administration, managed-account onboarding, checkout service-group management or event listener is exposed.
+Shippo generally retains immutable shipping objects. User parcel templates have a documented delete endpoint; this integration exposes creation/listing, while controlled verification can delete its own template. Carrier-account administration, managed-account onboarding and checkout service-group management are not exposed.
+
+## Shipment and label events
+
+Enable `tracking_updated`, `transaction_created` or `transaction_updated` in `shipping_events` with a Shippo test or live API token. The [beta Webhooks API](https://docs.goshippo.com/tracking/creating-webhooks) documents webhook management with API tokens, not partner OAuth for these endpoints. A replacement token in the same mode can remove the webhook only after an exact readback confirms access; its initial not-found response cannot confirm removal. Mode follows the token prefix; the HTTPS destination including its private [verification token](https://docs.goshippo.com/tracking/webhook-security) must be shorter than 200 characters. Shippo's separately provisioned HMAC option is not used. The destination token is not a signed timestamp; known deliveries are deduplicated but it cannot independently prove freshness.
+
+The [provider events](https://docs.goshippo.com/tracking/webhooks) are `track_updated`, `transaction_created` and `transaction_updated`. A tracking update can yield `{ "carrier": "usps", "trackingNumber": "9205590164917312751089", "status": { "status": "DELIVERED" }, "test": false }`, with available history, ETA and transaction ID. Transaction events expose transaction ID, timestamps, state, tracking fields and mode. Creation IDs use event type and transaction ID; updates also use the update time and status. Tracking IDs derive from carrier, number and latest scan identity and state. Unsupported events in Shippo's `all` subscription are ignored.
+
+Carrier timing varies (about two hours on average), and external labels require a separate tracking registration. Shippo expects acknowledgement within three seconds and retries only two times for timeouts, 408, 429 or server errors; no automatic recovery of dropped deliveries is provided.
 
 ## Provider references
 

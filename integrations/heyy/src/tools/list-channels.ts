@@ -6,7 +6,7 @@ import { spec } from '../spec';
 export let listChannelsTool = SlateTool.create(spec, {
   name: 'List Channels',
   key: 'list_channels',
-  description: `List all connected messaging channels in your Heyy business account. Returns channel IDs, names, types (WhatsApp, Instagram, Facebook Messenger, Live Chat), and statuses. Channel IDs are required for sending messages, managing chats, broadcasts, and workflows.`,
+  description: `List all connected messaging channels in your Heyy business account. Returns channel IDs, names, types (WhatsApp, Instagram, Facebook Messenger, Live Chat, SMS), and statuses. Channel IDs are required for sending messages, managing chats, broadcasts, and workflows.`,
   tags: {
     readOnly: true
   }
@@ -21,8 +21,12 @@ export let listChannelsTool = SlateTool.create(spec, {
             name: z.string().describe('Channel name'),
             type: z
               .string()
-              .describe('Channel type (e.g. WhatsApp, Instagram, Messenger, Live Chat)'),
-            status: z.string().describe('Channel status'),
+              .describe('Channel type: whatsapp, instagram, messenger, live_chat, or sms'),
+            status: z
+              .string()
+              .describe(
+                'Channel status: provisioned, active, restricted, blocked, or deactivated'
+              ),
             createdAt: z.string().optional().describe('When the channel was created'),
             updatedAt: z.string().optional().describe('When the channel was last updated')
           })
@@ -32,18 +36,14 @@ export let listChannelsTool = SlateTool.create(spec, {
   )
   .handleInvocation(async ctx => {
     let client = new Client({ token: ctx.auth.token });
-    let result = await client.listChannels();
-
-    let channels = (Array.isArray(result) ? result : (result?.channels ?? [])).map(
-      (c: any) => ({
-        channelId: c.id,
-        name: c.name,
-        type: c.type,
-        status: c.status,
-        createdAt: c.createdAt,
-        updatedAt: c.updatedAt
-      })
-    );
+    let channels = (await client.listChannels()).map(c => ({
+      channelId: c.id,
+      name: c.name,
+      type: c.type,
+      status: c.status,
+      createdAt: c.createdAt,
+      updatedAt: c.updatedAt
+    }));
 
     return {
       output: { channels },

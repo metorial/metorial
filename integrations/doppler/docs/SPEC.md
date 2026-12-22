@@ -31,3 +31,9 @@ Secrets Manager and Share are separate tool categories; cross-product token iden
 ## Verification boundary
 
 This refresh was verified against current official references and the official Doppler SDK models with local type, schema, and build checks. No authenticated provider requests, live E2E, export-download execution, or webhook delivery checks were run.
+
+## Events
+
+### Available trigger
+
+**Secrets Updated** registers a signed webhook on each project automatically and reports the names (never values) of added, changed, and removed secrets. The token needs permission to manage project webhooks. Configs created after registration must be enabled on the webhook in Doppler.

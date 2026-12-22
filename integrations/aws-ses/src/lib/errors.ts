@@ -1,4 +1,27 @@
-import { buildApiServiceError, createApiServiceError } from 'slates';
+import {
+  buildApiServiceError,
+  createApiServiceError,
+  getResponseHeaderValue,
+  isApiErrorRecord,
+  type SlateAxiosErrorOptions,
+  SlateError
+} from 'slates';
+
+export const awsSesErrorMapping: SlateAxiosErrorOptions = {
+  mapAxiosError: ({ response }) => {
+    const body = isApiErrorRecord(response?.data) ? response.data : undefined;
+    const code =
+      getResponseHeaderValue(response?.headers, 'x-amzn-errortype') ??
+      body?.Code ??
+      body?.code ??
+      body?.__type;
+    // Capture the AWS REST JSON error code before the SDK discards response headers.
+    // https://smithy.io/2.0/aws/protocols/aws-restjson1-protocol.html#operation-error-serialization
+    return typeof code === 'string'
+      ? { upstreamCode: code.split(':')[0]?.split('#').at(-1)?.trim() }
+      : undefined;
+  }
+};
 
 export let awsSesApiError = (error: unknown, operation = 'request') =>
   buildApiServiceError(error, {
@@ -17,12 +40,8 @@ export let awsSesApiError = (error: unknown, operation = 'request') =>
       '__type'
     ],
     nestedKeys: ['data', 'errors'],
-    extractUpstreamCode: (_input, response, helpers) => {
-      if (!helpers.isRecord(response?.data)) return undefined;
-
-      let code = response.data.Code ?? response.data.code ?? response.data.__type;
-      return typeof code === 'string' ? code : undefined;
-    }
+    extractResponse: (input, helpers) => helpers.getResponseWithBody(input),
+    extractUpstreamCode: input => (SlateError.is(input) ? input.data.upstreamCode : undefined)
   });
 
 export let requireAwsSesString = (value: unknown, label: string, action?: string) => {

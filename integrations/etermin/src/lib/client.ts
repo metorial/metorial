@@ -2,6 +2,7 @@ import {
   buildApiServiceError,
   createApiServiceError,
   createAuthenticatedAxios,
+  getResponseHeaderValue,
   isApiErrorRecord,
   pickDefined
 } from 'slates';
@@ -38,6 +39,20 @@ export class Client {
     let filtered = pickDefined(params);
     let res = await http.get('/appointment', { params: filtered });
     return res.data;
+  }
+
+  async syncAppointments(
+    token: string
+  ): Promise<{ rows: unknown; nextToken: string | undefined }> {
+    const response = await this.getAxios().get<unknown>('/appointmentsync', {
+      params: { synctoken: token },
+      maxContentLength: 16 * 1024 * 1024,
+      timeout: 30_000
+    });
+    return {
+      rows: response.data,
+      nextToken: getResponseHeaderValue(response.headers, 'synctoken')
+    };
   }
 
   async getAppointment(appId: string) {

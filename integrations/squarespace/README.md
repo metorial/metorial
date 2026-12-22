@@ -2,6 +2,18 @@
 
 Manage e-commerce operations for Squarespace merchant sites. Retrieve, create, update, and fulfill orders, including importing orders from third-party channels. Manage products and product variants across physical, service, gift card, and digital products. Track and adjust inventory stock levels across product variants. Manage customer contacts and address book entries through the current Contacts API, while retaining read access to legacy Profiles. Retrieve financial transaction data and contact transaction summaries. Get site information such as name, URL, currency, and time zone.
 
+## Events
+
+Connect the merchant site using OAuth with order access, then enable **Order
+Created** or **Order Updated**. The subscription is created automatically;
+an API key cannot enable these events. See the [Squarespace webhook
+reference](https://developers.squarespace.com/commerce-apis/webhooks/overview).
+Updates can arrive out of order. Payment Plan orders trigger Order Created
+only once fully paid.
+
+Example update: `{"websiteId":"5f3c3d55ac435e1a051f77b3","orderId":"5f3c39ce69e11e796f19990e","createdOn":"2020-04-22T22:18+00:00","update":"FULFILLED"}`.
+The website and Squarespace notification ID identify repeated deliveries.
+
 ## Tools
 
 ### Create Order

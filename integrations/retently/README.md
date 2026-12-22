@@ -9,3 +9,7 @@ This integration is licensed under the [FSL-1.1](https://github.com/metorial/met
 <div align="center">
   <sub>Built with ❤️ by <a href="https://metorial.com">Metorial</a></sub>
 </div>
+
+## Triggers
+
+**Survey Response Received** checks for new responses every 15 minutes. The first check only records what already exists. Responses are matched by creation date with a 24-hour look-back, so backdated imports are not reported.

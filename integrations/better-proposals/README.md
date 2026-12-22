@@ -6,6 +6,10 @@ Authenticate with a Better Proposals API token. API access requires a supported 
 
 See the [integration specification](docs/SPEC.md) and [official API documentation](https://betterproposals.io/resources/api/).
 
+## Events
+
+Checks every 15 minutes for newly signed and newly opened proposals. The first check only records a starting point. Each proposal is reported once per status, and at most 100 pages per status are read, so very large accounts may miss some.
+
 ## License
 
 This integration is licensed under the [FSL-1.1](https://github.com/metorial/metorial-platform/blob/dev/LICENSE).

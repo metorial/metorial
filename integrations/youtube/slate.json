@@ -1,6 +1,7 @@
 {
   "name": "@google/youtube",
   "description": "Search and manage YouTube videos, channels, playlists, comments, captions, ratings, subscriptions, and related metadata through the YouTube Data API.",
+  "timeout": 300,
   "categories": ["document-processing", "news-and-media", "scheduling-and-calendars"],
   "skills": [
     "search videos and channels",

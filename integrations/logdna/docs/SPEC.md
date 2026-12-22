@@ -6,6 +6,24 @@ This integration targets the public Log Analysis API, also documented under Mezm
 
 Service keys use the `servicekey` header. IAM management access tokens use `Authorization: Token <token>`. Ingestion uses a separately configured `apikey` at the corresponding `logs.logdna.com` or `logs.mezmo.com` host. Enterprise administration and IBM-specific IAM connections are outside this integration's credential contract.
 
+## Log alert events
+
+The `log_alerts` group exposes `log_alert_received` for a configured saved-view
+alert. Find the view with `list_views` using a credential with `view:read`.
+Finish webhook setup with that view ID before saving or testing the URL in
+Mezmo. In Mezmo, configure the [Webhook alert](https://docs.mezmo.com/docs/webhook-alert-integration)
+threshold, evaluation window, schedule, and the supplied POST headers and JSON
+template. The API can [replace view notification configuration](https://docs.mezmo.com/api-reference/configuration/update-view),
+but does not document an independent channel subscription or conditional update.
+Manual setup preserves existing channels and leaves the alert policy with its owner.
+
+Output example: `{"viewId":"abc123","viewName":"Errors","matches":11,"query":"level:error"}`.
+Delivery uses a per-registration secret over HTTPS. The template exposes no
+provider occurrence ID or timestamp. Each accepted delivery gets a new event
+ID so independent alerts with identical fields are retained. A provider retry
+can therefore emit a duplicate. Events are not backfilled. Testing an alert
+may send a sample event.
+
 ## Registered capabilities
 
 | Workflow | Tools | Public endpoint family |
@@ -35,7 +53,7 @@ Service keys use the `servicekey` header. IAM management access tokens use `Auth
 
 ## Boundaries and sources
 
-No ordinary current-user/account identity endpoint was found for these credentials; connection verification uses the documented read-only view list. Additional enterprise account/user/group administration, screens, graph mutation, and index-rate alert settings are intentionally outside the supported workflow. No trigger is registered.
+No ordinary current-user/account identity endpoint was found for these credentials; connection verification uses the documented read-only view list. Additional enterprise account/user/group administration, screens, graph mutation, and index-rate alert settings are intentionally outside the supported workflow.
 
 Primary sources:
 

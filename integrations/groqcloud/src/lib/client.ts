@@ -466,7 +466,7 @@ export class Client {
   }
 
   async getBatch(batchId: string): Promise<BatchInfo> {
-    let response = await this.axios.get(`/batches/${batchId}`);
+    let response = await this.axios.get(`/batches/${encodeURIComponent(batchId)}`);
     return response.data;
   }
 

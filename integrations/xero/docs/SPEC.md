@@ -1,8 +1,16 @@
-# Slates Specification for Xero
+# Xero Specification
 
 ## Overview
 
 Xero is a cloud-based accounting software platform for small and medium-sized businesses. It offers financial management tools including invoicing, bank reconciliation, expense tracking, and financial reporting. Xero offers different APIs for accounting, assets, bank feeds, payroll, files, projects, and other use cases — in total over 11 distinct APIs with over 100 endpoints.
+
+## Events
+
+`invoice_changed` uses the [Xero Accounting Invoices API](https://developer.xero.com/documentation/api/accounting/invoices/) and its `If-Modified-Since` header. Connect using Xero OAuth for one organisation and enable the event. Custom Connections are not supported. The first 15-minute poll establishes a silent checkpoint; later polls report the latest visible version when Xero updates `UpdatedDateUTC`, including sales invoices (`ACCREC`) and purchase bills (`ACCPAY`).
+
+Example: `{"organisationId":"c2cc9b6e-9458-4c7d-93cc-f02b81b0594f","invoiceId":"243216c5-369e-4056-ac67-05388f86dc81","invoiceNumber":"OIT00546","invoiceType":"ACCREC","status":"AUTHORISED","contactId":"025867f1-d741-4d6b-b1af-9ac774b59ba7","updatedAt":"2018-02-15T09:12:30.940Z"}`. The event type is `invoice.changed`; the ID combines organisation ID, invoice ID and update time. Repeated reads within the 15-minute overlap are deduplicated.
+
+This is a current-record observer, not an audit log: successive versions can coalesce, and [changes that do not affect `UpdatedDateUTC`](https://developer.xero.com/documentation/api/accounting/requests-and-responses) do not appear. A scan reads at most eight pages of 250 records and rechecks the previous page after each subsequent read (at most 15 requests). An unstable or incomplete scan fails without advancing the checkpoint.
 
 ## Authentication
 

@@ -6,6 +6,10 @@ Connect an API key from the API Integration page and select the region where you
 
 See the [official API reference](https://craftmypdf.com/docs/) for provider limits and supported options.
 
+## Events
+
+Enable `pdf_generated`, `pdf_webhook_delivery_failed`, or `pdf_transaction_error` on the existing API-key connection. These events check [transaction history](https://support.craftmypdf.com/async-pdf-generation-retries-failures-monitoring) every 15 minutes; no callback URL is required. Polling is best effort over the last hour and five pages. Events report status and transaction reference, never a download URL.
+
 ## License
 
 This integration is licensed under the [FSL-1.1](https://github.com/metorial/metorial-platform/blob/dev/LICENSE).

@@ -10,4 +10,8 @@ Call initiation returns the selected device acknowledgment without inventing a c
 
 Number unassignment returns the exact number to the company pool without releasing it. Optional assignment preconditions are checked before the request, but concurrent changes are not atomically protected. List target filters apply to the current native page only; follow the returned cursor even when the filtered page is empty. API-managed block IDs are exact E.164 phone numbers; blocks created outside the API are excluded.
 
-No recording-file delivery is offered: the documented recording-share pages do not establish an authenticated native file-download contract. No triggers are registered. Calls, messages, licenses and deleted resources may retain historical effects that require manual reconciliation.
+No recording-file delivery is offered: the documented recording-share pages do not establish an authenticated native file-download contract. Calls, messages, licenses and deleted resources may retain historical effects that require manual reconciliation.
+
+## Call events
+
+Enable **Call Ringing**, **Call Connected**, **Call Missed**, or **Call Ended** using a company-admin API key or an OAuth connection authorized by a company administrator. The subscription covers the entire connected company in its production or sandbox environment. Events describe individual call legs and may arrive out of order. See [Dialpad call events](https://developers.dialpad.com/docs/call-events).

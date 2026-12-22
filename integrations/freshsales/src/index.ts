@@ -39,6 +39,7 @@ import {
   manageTask,
   searchRecords
 } from './tools';
+import { contactCreated, contactEvents } from './triggers/contacts';
 export let provider = Slate.create({
   spec,
   tools: [
@@ -80,5 +81,6 @@ export let provider = Slate.create({
     listSelectors,
     getFields
   ],
-  triggers: []
+  triggerGroups: [contactEvents],
+  triggers: [contactCreated]
 });

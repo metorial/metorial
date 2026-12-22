@@ -16,6 +16,7 @@ export class Client {
     }
     this.axios = createAuthenticatedAxios({
       baseURL: config.baseUrl,
+      allowAbsoluteUrls: false,
       authHeader: { value: config.token },
       errorAdapter: error =>
         buildApiServiceError(error, {

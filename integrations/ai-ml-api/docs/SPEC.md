@@ -52,3 +52,32 @@ The existing `webSearch` input and its `web_search` mapping are retained for com
 - [Image moderation](https://docs.aimlapi.com/api-references/moderation-safety-models/meta/llama-guard-3-11b-vision-turbo)
 - [MiniMax Video 01](https://docs.aimlapi.com/api-references/video-models/minimax/video-01)
 - [Web search capability](https://docs.aimlapi.com/capabilities/web-search)
+
+## Async events
+
+- `batch_events` → `batch_finished` polls [file-based batches](https://docs.aimlapi.com/capabilities/batch-processing)
+  visible to the connected API key. No webhook setup is needed. The list
+  excludes inline batches. The stable ID combines the batch ID and terminal
+  status (`completed`, `failed`, `cancelled`, or `expired`).
+  Example `batch.completed` output:
+  `{"batchId":"batch_V1StGXR8Z5jdHi6BmyT8k","status":"completed","finishedAt":1794585722,"outputFileId":"file-8d0c2a4f-91b3-4c7e-a2d5-6f1e0b9c3a71"}`.
+- `async_job_events` → `video_finished`, `image_finished`, `audio_finished`,
+  `transcription_finished`, or `response_finished` polls the
+  [webhook event log](https://docs.aimlapi.com/capabilities/webhooks) for
+  jobs submitted via the provider with `webhook_url` and a workspace signing
+  secret, with an API key rather than sandbox mode. Each key normally sees
+  events for jobs it started and endpoints it can access. Use an existing
+  approved HTTPS receiver; this integration does not register one.
+  Logs are retained for 30 days. Events report the terminal job outcome,
+  regardless of whether webhook delivery succeeded, and omit result bodies.
+  Example `video.completed` output:
+  `{"eventId":"evt_3YpQx8Kq2LmN5rT7vW9zAb","taskId":"abc123","eventType":"video.completed","finishedAt":1794057600}`.
+  The provider event ID is the stable ID.
+Both sources poll every 15 minutes and establish a baseline
+on their first poll. Later scans overlap by one hour and read up to ten
+pages per check. Larger scans resume from the last provider cursor with the
+same time window; only a complete scan advances the time checkpoint.
+Logs that expire before a scan reaches them cannot be recovered. File
+batches have a documented 24-hour completion window; the poller looks back
+an extra 48 hours from the earliest eligible terminal time to find older
+submissions. Use a runtime that persists polling checkpoints.

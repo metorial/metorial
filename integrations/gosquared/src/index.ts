@@ -22,6 +22,8 @@ import {
   trackPageview,
   trackTransaction
 } from './tools';
+import { membershipTriggers, smartGroupMembership } from './triggers/polling-trigger-groups';
+
 export let provider = Slate.create({
   spec,
   tools: [
@@ -46,5 +48,6 @@ export let provider = Slate.create({
     getTokenInfo,
     getPersonActivity
   ],
-  triggers: []
+  triggerGroups: [smartGroupMembership],
+  triggers: membershipTriggers
 });

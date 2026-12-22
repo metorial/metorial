@@ -13,6 +13,7 @@ import {
   triggerSkillWebhook,
   updateObject
 } from './tools';
+import { recordCreated, recordEvents } from './triggers/records';
 
 export let provider = Slate.create({
   spec,
@@ -29,5 +30,6 @@ export let provider = Slate.create({
     executeView,
     triggerSkillWebhook
   ],
-  triggers: []
+  triggerGroups: [recordEvents],
+  triggers: [recordCreated]
 });

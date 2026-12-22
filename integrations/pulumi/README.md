@@ -35,6 +35,10 @@ Cursor listings retrieve all pages by default where supported, with a bounded pa
 
 See the [API specification](docs/SPEC.md) and [official Pulumi REST API documentation](https://www.pulumi.com/docs/reference/cloud-rest-api/) for authentication, permissions and provider limitations.
 
+## Stack events
+
+Enable Stack Events using an access token that can manage organization webhooks. Eligible organizations are discovered automatically. Choose `stack_created`, `stack_deleted`, `stack_update_succeeded`, or `stack_update_failed`. Events include the organization login, project name, stack name and provider payload. Update events deduplicate by the update URL in the signed payload; creation and deletion use Pulumi's delivery ID. See [Pulumi Cloud webhooks](https://www.pulumi.com/docs/deployments/concepts/webhooks/) for event and delivery details.
+
 ## License
 
 This integration is licensed under the [FSL-1.1](https://github.com/metorial/metorial-platform/blob/dev/LICENSE).

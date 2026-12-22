@@ -17,15 +17,30 @@ Render uses **API key** authentication for all API requests.
 **How to obtain an API key:**
 
 1. Navigate to your **Account Settings** page in the Render Dashboard.
-2. Create a new API key. The key is shown in full only at creation time — copy and store it securely.
+2. Select the workspace and permissions for the new key. The key is shown in full only at creation time — copy and store it securely.
 
 **Key details:**
 
-- An API key provides access to **all workspaces** the user belongs to.
-- API keys do not expire, unlike CLI session tokens.
+- Scoped API keys grant selected permissions in one workspace; classic keys inherit the user's permissions across their workspaces.
 - If an API key is compromised, revoke it in the Render Dashboard and create a new one.
 
-**No OAuth2 or other authentication methods are supported.** There are no scopes — the key grants access equivalent to the user's permissions across all their workspaces.
+See [Render API keys](https://render.com/docs/api-keys).
+
+## Deployment events
+
+Enable **Deployment Started** (`deploy_started`) or **Deployment Ended**
+(`deploy_ended`) with a workspace admin's API key on Pro or higher. Scoped keys
+need Read & Write for workspace webhooks. A workspace webhook is created
+automatically and counts toward Render's destination limit; removal deletes it.
+Deploy end reports `succeeded`, `failed`, or `canceled`; start omits `status`.
+
+Example: `{"workspaceId":"tea-d04m9b1r0fns73ckp94f","eventId":"evt-cph1rs3idesc73a2b2mg","serviceId":"srv-d04m9b1r0fns73ckp94f","serviceName":"api","occurredAt":"2026-12-21T18:51:08.920Z","status":"succeeded"}`.
+
+The workspace ID and Render event ID identify retries within a 24-hour
+deduplication window. Render can retry for about 33 hours and can disable a
+failing webhook; there is no historical replay. See the [event and signature
+reference](https://render.com/docs/webhooks) and the [webhook creation
+reference](https://api-docs.render.com/reference/create-webhook).
 
 ## Features
 

@@ -6,6 +6,10 @@ Create an API key in Needle Developer Settings. Collection IDs are available thr
 
 The tools target Needle's document collection and RAG API. `get_collection_stats` reports unknown byte sizes as null. The existing `get_collection` and `list_connectors` tools report a clear error if the provider omits byte sizes or collection assignments required by their response contracts.
 
+## Events
+
+`file_indexed` watches one collection and reports files that finish indexing, checked every 15 minutes. Files already indexed when it is enabled are not reported.
+
 ## License
 
 This integration is licensed under the [FSL-1.1](https://github.com/metorial/metorial-platform/blob/dev/LICENSE).

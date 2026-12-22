@@ -25,6 +25,8 @@ import {
   searchSecurityItems,
   setSecurityItemIgnored
 } from './tools';
+import { securityEvents, securityFindingDetected } from './triggers';
+
 export let provider = Slate.create({
   spec,
   tools: [
@@ -52,7 +54,8 @@ export let provider = Slate.create({
     listToolPatterns,
     getQualitySettings
   ],
-  triggers: [],
+  triggerGroups: [securityEvents],
+  triggers: [securityFindingDetected],
   health: {
     publicCheck: createPublicHealthCheck({
       probes: [

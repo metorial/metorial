@@ -123,20 +123,8 @@ Audit logs provide comprehensive tracking of all actions and changes made within
 
 ## Events
 
-ChatBotKit supports webhooks, allowing customers to receive real-time notifications about events and automate workflows.
+Enable `conversation_created` (provider event `conversation.create`) or its companion `event_logged` (any account log type) in `activity_log`. Both read the [authenticated event log API](https://api.chatbotkit.com/api/v1/spec) with your existing API secret key and optional child-user selection. The first successful poll starts a baseline without replaying history.
 
-Webhooks are configured through the ChatBotKit dashboard or API. You select the events that you want to observe with your webhook. To ensure that incoming webhook requests are authentic, ChatBotKit uses a header called `X-Hub-Signature`. This header contains a hash of the request body using a secret key that you specify during webhook setup.
+Example `conversation.created` output: `{"eventId":"log-123","eventType":"conversation.create","conversationId":"conversation-123","createdAt":1780054017039,"updatedAt":1780054017039}`. Timestamps are Unix milliseconds. Related resource IDs, such as a bot or contact ID, appear when present. The provider log entry ID is the stable event and deduplication ID. A conversation creation can match both triggers if both are enabled.
 
-The platform automatically captures various types of events that can be subscribed to:
-
-### Bot Activities
-
-Track bot creation, updates, and operational events.
-
-### Conversation Events
-
-Monitor message flows and user interactions. This includes events such as when a user interacts with the bot.
-
-### Integration Operations
-
-Observe third-party service connections and data synchronization.
+Polling runs every 15 minutes, with a one-minute visibility delay and up to two minutes of overlap. Each poll makes up to 10 requests of up to 100 log entries. Larger windows continue from the saved cursor on the next poll; the completed cutoff moves only after the window is drained. If ChatBotKit rejects the saved cursor with HTTP 400, 410, or 422, the poll tries again from the first page with the same window and stable event IDs. A replay outside the remembered overlap can repeat older entries. Dense activity can shorten the overlap, and entries that become visible after the overlap or age out of [ChatBotKit's log retention](https://chatbotkit.com/docs/events) can be missed. The [dashboard webhook](https://chatbotkit.com/docs/webhooks) is not used.

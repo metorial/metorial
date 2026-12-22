@@ -21,6 +21,7 @@ import {
   manageValetOrderTool,
   updateUserTool
 } from './tools';
+import { activity, activityTriggers } from './triggers';
 export let provider = Slate.create({
   spec,
   tools: [
@@ -44,5 +45,6 @@ export let provider = Slate.create({
     manageLeadTool,
     getSettingsTool
   ],
-  triggers: []
+  triggerGroups: [activity],
+  triggers: activityTriggers
 });

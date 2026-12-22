@@ -12,6 +12,10 @@ Reports preserve native optional fields, zero sizes, nullable engine verdicts, U
 
 This package provides 15 actions. It does not provide sample uploads/downloads, private scanning, feeds, graphs, account administration, or event registrations. Mutation receipts that cannot be verified fail with possible-effect guidance; they do not imply rollback. Read-only fixture comparisons and controlled retained-effect checks exist in the private test suite; authenticated live acceptance has not been verified in this refresh.
 
+## Events
+
+`livehunt_match` polls your Livehunt notifications every 15 minutes. It requires a premium (VirusTotal Enterprise) API key with Livehunt rulesets.
+
 ## License
 
 [FSL-1.1](https://github.com/metorial/metorial-platform/blob/dev/LICENSE).

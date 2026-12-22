@@ -56,6 +56,19 @@ Send a templated email to multiple recipients in bulk. Each recipient can have p
 
 Send an email through AWS SES. Supports three content modes: - **Simple**: Provide subject and body (text/HTML) — SES handles MIME formatting and can include custom headers and attachments. - **Raw**: Supply a complete MIME message for full control over headers and content. - **Template**: Use a pre-created SES template with dynamic replacement data, custom headers, and attachments. Emails can be sent to multiple recipients via To, Cc, and Bcc fields.
 
+## Triggers
+
+Enable **Suppressed Address Observed** on the connected AWS account and region.
+The connection needs `ses:ListSuppressedDestinations`. The trigger reports
+recently dated `BOUNCE` and `COMPLAINT` entries on the account-level list.
+Example: `{"accountId":"123456789012","region":"us-east-1","emailAddress":"recipient@example.com","reason":"BOUNCE","lastUpdatedAt":"2020-04-10T21:03:05.000Z"}`.
+
+The event ID is derived from the account, region, exact address, reason, and
+update time. Polling starts without backfill and checks every 15 minutes. It
+doesn't report removals, tenant-level suppression, or individual email delivery
+events; entries removed or replaced before polling can be missed. See
+[ListSuppressedDestinations](https://docs.aws.amazon.com/ses/latest/APIReference-V2/API_ListSuppressedDestinations.html).
+
 ## License
 
 This integration is licensed under the [FSL-1.1](https://github.com/metorial/metorial-platform/blob/dev/LICENSE).

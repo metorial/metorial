@@ -232,7 +232,13 @@ export class RuntimeClient {
 
   // === Conversations ===
 
-  async listConversations(opts?: { nextToken?: string }) {
+  async listConversations(opts?: {
+    nextToken?: string;
+    afterDate?: string;
+    beforeDate?: string;
+    sortField?: 'createdAt' | 'updatedAt';
+    sortDirection?: 'asc' | 'desc';
+  }) {
     let response = await this.http.get('/conversations', {
       headers: this.headers(),
       params: opts
@@ -296,7 +302,12 @@ export class RuntimeClient {
 
   // === Messages ===
 
-  async listMessages(opts?: { conversationId?: string; nextToken?: string }) {
+  async listMessages(opts?: {
+    conversationId?: string;
+    nextToken?: string;
+    afterDate?: string;
+    beforeDate?: string;
+  }) {
     let response = await this.http.get('/messages', {
       headers: this.headers(),
       params: opts

@@ -1,5 +1,6 @@
 import { SlateTool } from '@slates/provider';
 import { z } from 'zod';
+import { standardZendeskToolAuthMethods } from '../auth';
 import { ZendeskClient } from '../lib/client';
 import { spec } from '../spec';
 
@@ -36,6 +37,7 @@ export let listMacros = SlateTool.create(spec, {
   constraints: ['Returns up to 100 macros per page'],
   tags: { readOnly: true }
 })
+  .authMethods(standardZendeskToolAuthMethods)
   .input(
     z.object({
       active: z.boolean().optional().describe('Filter by active or inactive macros'),

@@ -20,6 +20,7 @@ import {
   sendMessage,
   startCall
 } from './tools';
+import { callEvents, callTriggers } from './triggers';
 export let provider = Slate.create({
   spec,
   tools: [
@@ -42,7 +43,8 @@ export let provider = Slate.create({
     downloadCallMedia,
     getFileUrl
   ],
-  triggers: [],
+  triggerGroups: [callEvents],
+  triggers: callTriggers,
   health: {
     publicCheck: createPublicHealthCheck({
       probes: [

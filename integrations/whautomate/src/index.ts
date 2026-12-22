@@ -23,6 +23,8 @@ import {
   searchContacts,
   sendMessage
 } from './tools';
+import { contactCreated, contactEvents } from './triggers/contact-events-trigger-group';
+
 export let provider = Slate.create({
   spec,
   tools: [
@@ -48,5 +50,6 @@ export let provider = Slate.create({
     manageStaff,
     listLocations
   ],
-  triggers: []
+  triggerGroups: [contactEvents],
+  triggers: [contactCreated]
 });

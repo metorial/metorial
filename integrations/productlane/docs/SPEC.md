@@ -6,43 +6,47 @@ workspace members.
 
 ## API and authentication
 
-The existing tools use `https://productlane.com/api/v1` and send API keys as
-Bearer tokens. Keep an existing v1 key for this integration. Productlane now
-issues v2 keys with the `pl_v2_` prefix; this integration does not yet implement
-the v2 payloads and routes. Productlane announced a v1 sunset of 20 November
-2026. See the [current API guide](https://productlane.com/docs/integrations/api)
-and [legacy authentication reference](https://productlane.readme.io/reference/api-authentication).
+The tools use `https://productlane.com/api/v2` with a `pl_v2_` API key sent as a
+Bearer token. Productlane removed API v1 and `pl_v1_` keys on 20 November 2026;
+existing connections need a new key. The key determines the workspace, so
+`workspaceId` is optional and, when given, must match it.
 
-Workspace-scoped tools accept `workspaceId` as input and fall back to the
-optional configured workspace. Find the ID in `list_contacts` or
-`list_companies` results, or in Settings → API.
+Keys can be limited by scope: `threads:read`/`write`, `messages:write`,
+`contacts:read`/`write`, `companies:read`/`write`, `changelogs:read`/`write`,
+`projects:read`, `issues:read`, and `admin` (workspace details and members).
+Limits are 1000 reads and 60 writes per minute.
 
 ## Available workflows
 
-- List, retrieve, create, update, and delete companies and contacts.
+- List, retrieve, create, update, and delete companies, contacts, and changelogs.
 - List, retrieve, create, and update feedback threads, and send thread replies.
-- List portal projects and issues, retrieve projects, and manage upvotes.
-- Submit portal feedback with `create_portal_feedback`: provide customer email,
-  feedback text, pain level, and workspace ID; optionally link a portal project
-  and choose notification preferences. The tool preserves the provider's
-  response because the legacy reference does not specify its response fields.
-- List, retrieve, create, update, and delete changelogs.
-- Retrieve a workspace and list its users.
+- List portal projects and issues, retrieve projects, and list upvotes.
+- Record portal feedback as a thread with portal origin.
+- Retrieve workspace details and list members.
 
-`create_company` additionally accepts the `domain` and `segments` fields
-specified in the legacy company reference. Existing `domains` and company
-attribute inputs remain available for compatibility.
+## Limitations
 
-Provider webhooks exist, but this integration does not register triggers.
+- `create_upvote` and `delete_upvote` always fail: the API has no upvote writes.
+  Upvotes are listed as threads with `upvote` origin.
+- Lists use cursors. `skip` is rejected, and `count` is the size of the page.
+- Companies no longer accept `segments`, `autoAdd`, `tierName`, `statusName`, or
+  `statusColor`, and company retrieval no longer includes upvotes.
+- `language` is not supported when listing projects or issues. Projects and
+  issues have no upvote counts.
+- Threads report done as `PROCESSED`; completed cannot be told apart when
+  reading. `COMPLETED` and `SNOOZED` can only be set by updating a thread.
+- `NEW` cannot be restored on a thread that already left the new inbox.
+- The workspace no longer reports whether the changelog is public.
+
+## Events
+
+A manually configured webhook verifies the `Productlane-Signature` HMAC-SHA256 (`t=...,v1=...`, five-minute tolerance) and emits `thread_created` and `contact_created`. Other event types are acknowledged and ignored. Productlane makes three delivery attempts.
 
 ## References
 
-- [Legacy endpoint index](https://productlane.readme.io/llms.txt)
-- [Company creation](https://productlane.readme.io/reference/companies-newcompany)
-- [Company listing and pagination](https://productlane.readme.io/reference/companies-listcompanies)
-- [Portal feedback request schema](https://productlane.readme.io/reference/portal-createfeedback)
-- [Workspace retrieval](https://productlane.readme.io/reference/workspaces-get)
-
-The legacy reference contains older customer/insight routes that differ from
-some existing contact/thread routes. Those routes and response mappings have
-been retained pending a separate v2 migration and provider verification.
+- [API reference](https://productlane.com/docs/api)
+- [Migrating from v1 to v2](https://productlane.com/docs/api/introduction/migrating-from-api-v1-to-v2)
+- [Authentication](https://productlane.com/docs/api/introduction/authentication)
+- [Pagination](https://productlane.com/docs/api/introduction/pagination)
+- [Errors](https://productlane.com/docs/api/introduction/errors)
+- [Webhooks](https://productlane.com/docs/api/introduction/webhooks)

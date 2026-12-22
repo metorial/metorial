@@ -12,6 +12,7 @@ import {
   triggerWorkflow,
   updateRecord
 } from './tools';
+import { recordChanged, recordCreated, recordEvents } from './triggers/records';
 export let provider = Slate.create({
   spec,
   tools: [
@@ -26,5 +27,6 @@ export let provider = Slate.create({
     getApiSpec,
     exportRecords
   ],
-  triggers: []
+  triggerGroups: [recordEvents],
+  triggers: [recordCreated, recordChanged]
 });

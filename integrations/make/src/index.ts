@@ -21,6 +21,7 @@ import {
   manageHook,
   manageScenario
 } from './tools';
+import { scenarioRuns, scenarioRunTriggers } from './triggers/scenario-runs';
 export let provider = Slate.create({
   spec,
   tools: [
@@ -44,7 +45,8 @@ export let provider = Slate.create({
     getScenarioLogs,
     getUsage
   ],
-  triggers: [],
+  triggerGroups: [scenarioRuns],
+  triggers: scenarioRunTriggers,
   health: {
     publicCheck: createPublicHealthCheck({
       probes: [

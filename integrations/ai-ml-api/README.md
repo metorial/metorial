@@ -26,6 +26,15 @@ Call `list_models` to discover a model ID and its documentation URL. Parameters 
 
 If an asynchronous operation is still processing, use its returned `generationId` with the corresponding result tool. The provider retains transcription results for one hour.
 
+## Events
+
+Enable `batch_finished` to watch terminal [file-based batches](https://docs.aimlapi.com/capabilities/batch-processing).
+For video, image, audio, transcription, or background responses submitted
+with `webhook_url`, enable the matching `*_finished` event to watch the
+[AI/ML API webhook event log](https://docs.aimlapi.com/capabilities/webhooks).
+Both sources use the
+connected API key and poll every 15 minutes.
+
 ## License
 
 This integration is licensed under the [FSL-1.1](https://github.com/metorial/metorial-platform/blob/dev/LICENSE).

@@ -296,4 +296,46 @@ export class Client {
     let res = await this.axios.delete(`/api/v2/meta/hooks/${encodeURIComponent(hookId)}`);
     return res.data;
   }
+
+  async listTriggerWorkspaces(): Promise<unknown> {
+    return (await this.axios.get('/api/v3/meta/workspaces')).data;
+  }
+
+  async listTriggerBases(
+    workspaceId: string,
+    limit: number,
+    offset: number
+  ): Promise<unknown> {
+    return (
+      await this.axios.get(
+        `/api/v3/meta/workspaces/${encodeURIComponent(workspaceId)}/bases`,
+        {
+          params: { limit, offset }
+        }
+      )
+    ).data;
+  }
+
+  async listTriggerTables(baseId: string): Promise<unknown> {
+    return (await this.axios.get(`/api/v3/meta/bases/${encodeURIComponent(baseId)}/tables`))
+      .data;
+  }
+
+  async listTriggerHooks(baseId: string, tableId: string): Promise<unknown> {
+    return (await this.axios.get(this.triggerHooksPath(baseId, tableId))).data;
+  }
+
+  async createTriggerHook(baseId: string, tableId: string, data: object): Promise<unknown> {
+    return (await this.axios.post(this.triggerHooksPath(baseId, tableId), data)).data;
+  }
+
+  async deleteTriggerHook(baseId: string, hookId: string): Promise<void> {
+    await this.axios.delete(
+      `/api/v3/meta/bases/${encodeURIComponent(baseId)}/hooks/${encodeURIComponent(hookId)}`
+    );
+  }
+
+  private triggerHooksPath(baseId: string, tableId: string) {
+    return `/api/v3/meta/bases/${encodeURIComponent(baseId)}/tables/${encodeURIComponent(tableId)}/hooks`;
+  }
 }

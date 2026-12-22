@@ -8,6 +8,12 @@ Use account discovery to supply exact IDs. Legacy resource-only calls can discov
 
 Creating or activating ads can incur spend in production accounts. Creative content references must point to existing provider content; post creation, asset upload, account creation, billing, webhooks and event creation are outside this integration. The existing creative content-update field remains accepted but returns guidance to create a new creative because the current API cannot replace its reference. Conversion-event success confirms acceptance, not matching or attribution.
 
+## Sponsored lead events
+
+Enable `sponsored_leads` with a LinkedIn Lead Sync connection and select an ad account from `list_ad_accounts`. LinkedIn requires Lead Sync approval, `r_marketing_leadgen_automation`, and eligible ad account and associated Page roles. `lead_submitted` reports production submissions by ID, without answers or test leads. Example: `{"accountId":"522529623","responseId":"response123","leadForm":"urn:li:leadGenForm:3162","versionedLeadGenFormUrn":"urn:li:versionedLeadGenForm:(urn:li:leadGenForm:3162,1)","submittedAt":1797854400000}`. The event ID combines account and response IDs.
+
+The [Lead Sync finder](https://learn.microsoft.com/en-us/linkedin/marketing/lead-sync/leadsync?view=li-lms-2026-09#find-lead-form-responses-by-owner) runs every 15 minutes with a five-minute settling delay. Each poll can scan up to three windows of up to 15 minutes, with a total of four pages, to catch up after outages. No history before activation is emitted. Catch-up skips records older than [LinkedIn's 365-day retention limit](https://learn.microsoft.com/en-us/linkedin/marketing/lead-sync/marketing-leads-integration-requirements?view=li-lms-2026-06#requirements); responses deleted or indexed after a completed scan can also be missed.
+
 ## License
 
 This integration is licensed under the [FSL-1.1](https://github.com/metorial/metorial-platform/blob/dev/LICENSE).

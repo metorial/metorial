@@ -37,6 +37,7 @@ import {
   submitMetrics,
   triggerSynthetics
 } from './tools';
+import { monitorEventRecorded, monitorEvents } from './triggers/monitor-events';
 export let provider = Slate.create({
   spec,
   tools: [
@@ -76,7 +77,8 @@ export let provider = Slate.create({
     getDowntime,
     cancelDowntime
   ],
-  triggers: [],
+  triggerGroups: [monitorEvents],
+  triggers: [monitorEventRecorded],
   health: {
     publicCheck: createPublicHealthCheck({
       probes: [

@@ -2,6 +2,16 @@
 
 Search and prospect B2B contacts and companies from Apollo's people and organization database. Enrich people and organizations, manage contacts, accounts, deals, tasks, sequences, and call records, and query Apollo usage, conversation, and analytics APIs.
 
+## Events
+
+Enable **Deal Created** for a connected Apollo workspace. Use an API key with
+deal search and profile access, or an OAuth app already granted
+`opportunities_list` and `read_user_profile`. The first poll sets a starting
+point; later checks run every 15 minutes. Event IDs use `teamId:dealId` to
+deduplicate retries. Example output fields: `{"name":"Q3 renewal","createdAt":"2026-01-14T13:36:06.415Z"}`.
+Deleted or late-indexed deals can be missed. See [full output and limits](docs/SPEC.md#events) and
+[Apollo deal search](https://docs.apollo.io/reference/list-all-deals).
+
 ## Tools
 
 ### Search People

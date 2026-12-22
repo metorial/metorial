@@ -47,6 +47,17 @@ left blank during setup, the integration defaults to Business Central
   invoices, items, accounts, general ledger entries, journals, and document
   attachments.
 
+## Triggers
+
+Select Accounts, Contacts, or Opportunities when enabling Dataverse callbacks
+(`dataverse_changes`). Use a connection to that Dataverse environment with
+organization-level read access, and enable **Track changes** on the selected
+table. Every 15 minutes, `dataverse_record_changed` reports a new or edited
+record’s latest revision, and `dataverse_record_deleted` reports deleted record
+IDs. Existing rows are not sent while establishing the initial checkpoint.
+See the [event format](docs/SPEC.md#triggers) and [Microsoft change tracking
+documentation](https://learn.microsoft.com/en-us/power-apps/developer/data-platform/use-change-tracking-synchronize-data-external-systems).
+
 ## File Outputs
 
 Download/export tools return bytes as Slate attachments. Structured output is

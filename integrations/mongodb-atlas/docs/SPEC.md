@@ -97,7 +97,11 @@ Retrieve organization invoices and billing details through the API.
 
 ## Events
 
-MongoDB Atlas supports events through two mechanisms:
+Enable **Cluster Ready** for a project ID discovered with **List Projects**. Atlas service accounts and API keys require at least Project Read Only access to the [project activity feed](https://www.mongodb.com/docs/api/doc/atlas-admin-api-v2/operation/operation-listgroupevents). This read-only trigger does not install an alert or webhook.
+
+The 15-minute poll emits only `CLUSTER_READY`. Example: `{"projectId":"5d1b6f8e8c2e4e2d3c4a5b6d","eventId":"5d1b6f8e8c2e4e2d3c4a5b6c","eventType":"CLUSTER_READY","clusterName":"example","occurredAt":"2026-12-21T18:04:00Z"}`. Project and event ID identify retries. The first check starts a checkpoint without replaying older events. Records that become visible after a five-minute grace period, or that Atlas no longer retains, may be missed. Atlas does not publish an activity feed retention guarantee.
+
+Atlas separately provides the following mechanisms; they are not required by this trigger.
 
 ### Alert Webhooks
 

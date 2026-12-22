@@ -1,6 +1,4 @@
-Let me try to access the OCR Web Service website and API documentation directly.Now I have comprehensive information about OCR Web Service. Let me compile the specification.
-
-# Slates Specification for OCR Web Service
+# OCR Web Service Integration Specification
 
 ## Overview
 

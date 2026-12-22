@@ -36,8 +36,8 @@ This refresh was verified by package build, typecheck, scoped formatting/lint, a
 
 ## Official sources
 
-- [Authentication](https://docs.stormglass.io/authentication.md)
-- [Weather](https://docs.stormglass.io/weather.md), [historical](https://docs.stormglass.io/historical.md), [sources](https://docs.stormglass.io/sources.md)
-- [Biological](https://docs.stormglass.io/bio.md), [solar](https://docs.stormglass.io/solar.md), [astronomy](https://docs.stormglass.io/astronomy.md)
-- [Tides and stations](https://docs.stormglass.io/tide.md), [elevation](https://docs.stormglass.io/elevation.md)
-- [UTC date/time semantics](https://docs.stormglass.io/misc.md), [error codes](https://docs.stormglass.io/errors.md)
+- [Authentication](https://docs.stormglass.io/)
+- [Weather](https://docs.stormglass.io/endpoints/weather-point), [historical](https://docs.stormglass.io/endpoints/historical-point), [sources](https://docs.stormglass.io/datasets)
+- [Biological](https://docs.stormglass.io/endpoints/bio-point), [solar](https://docs.stormglass.io/endpoints/solar-point), [astronomy](https://docs.stormglass.io/endpoints/astronomy-point)
+- [Tides and stations](https://docs.stormglass.io/resources/tide), [elevation](https://docs.stormglass.io/endpoints/elevation-point)
+- [UTC date/time semantics](https://docs.stormglass.io/resources/date-and-time), [quota and error details](https://stormglass.io/faq/)

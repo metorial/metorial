@@ -11,6 +11,7 @@ import {
   startProjectTracking,
   stopProjectTracking
 } from './tools';
+import { projectCreated, projectEvents } from './triggers/projects';
 
 export let provider = Slate.create({
   spec,
@@ -25,5 +26,6 @@ export let provider = Slate.create({
     startProjectTracking,
     stopProjectTracking
   ],
-  triggers: []
+  triggerGroups: [projectEvents],
+  triggers: [projectCreated]
 });

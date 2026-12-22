@@ -15,8 +15,11 @@ import {
   manageScheduleTool,
   shareUpdateTool
 } from './tools';
+import { postCreated, postEvents } from './triggers';
 export let provider = Slate.create({
   spec,
+  triggerGroups: [postEvents],
+  triggers: [postCreated],
   tools: [
     getUserTool,
     getOrganizationsTool,
@@ -31,6 +34,5 @@ export let provider = Slate.create({
     getInteractionsTool,
     getLinkSharesTool,
     getConfigurationTool
-  ],
-  triggers: []
+  ]
 });

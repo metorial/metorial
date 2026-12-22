@@ -3,6 +3,8 @@ import { describe, expect, it } from 'vitest';
 import { provider } from './index';
 import { spec } from './spec';
 
+const registeredTools = provider.actions.filter(action => action.type === 'tool');
+
 const legacy = [
   'list_sources',
   'get_source',
@@ -26,10 +28,10 @@ describeMcpCompatibleToolSchemas('imgix object schemas', provider.actions);
 describe('imgix schema compatibility', () => {
   it('retains all legacy keys, fourteen public tools and one reserved file helper', () => {
     expect(legacy.every(key => provider.actions.some(item => item.key === key))).toBe(true);
-    expect(provider.actions).toHaveLength(15);
+    expect(registeredTools).toHaveLength(15);
     expect(provider.actions.some(item => item.key === 'metorial$getFileUrl')).toBe(true);
     expect(
-      provider.actions
+      registeredTools
         .filter(item => !item.key.startsWith('metorial$'))
         .every(item => `imgix-${item.key}`.length < 60)
     ).toBe(true);

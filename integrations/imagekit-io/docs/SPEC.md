@@ -39,3 +39,10 @@ Current-file download links use ImageKit’s native current URL and can follow a
 Renewal also preserves the exact opaque CDN selector. A changed current version requires a new download; an unpinned historical URL cannot substitute for it. Previously prepared downloads without this proof must be requested again.
 
 Controlled cleanup checks the complete bounded native version inventory and independently verifies every known version’s original bytes and associated state. Missing privacy or publish proof, extra history, changed metadata, or unavailable historical selectors block destructive cleanup. Native omissions and concurrent changes remain reasons to inspect retained state; deletion does not imply erasing caches or audit history.
+
+## Media Library File Events
+Enable `file_events` using a [restricted private key](https://imagekit.io/docs/api-keys) with read/write Account Management access and media read for connection validation. Standard keys cannot manage webhooks. Registration and cleanup use the [Webhook API](https://imagekit.io/docs/api-reference/account-management-api/webhooks/create-webhook), with a maximum of three endpoints per account. The provider does not expose a current account ID through those endpoints, so registrations are isolated by connection; after replacing a key, keep the old key available until its hook is removed.
+
+Triggers: `file_created`, `file_updated`, `file_deleted` for [DAM events](https://imagekit.io/docs/dam/overview#dam-file-and-folder-events). All outputs include `eventId`, `fileId` and `occurredAt`. Example deletion: `{"eventId":"85c4d6d0-2ac3-4e30-99c8-014ced4e66d0","fileId":"69b3cc1d39bcd959c57bd45d","occurredAt":"2026-03-31T08:00:20.071Z"}`. Creations and updates also include available name, path, media type, size and version metadata.
+
+The [signed provider event ID](https://imagekit.io/docs/webhooks#preventing-replay-attacks) deduplicates deliveries for 24 hours; signatures must be within five minutes of their delivery timestamp. No historical backfill or folder, version, or transformation events are included.

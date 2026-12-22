@@ -30,6 +30,14 @@ Legacy event filter values `cancel`, `order`, and `redemption` remain available 
 
 No order creation, fulfillment, cancellation, token swaps, or unified search tools are exposed. API availability, key quota, and provider rate limits apply.
 
+## Collection activity events
+
+Enable Collection Activity and supply `collectionSlug` from List Collections. The existing API key reads the [collection events feed](https://docs.opensea.io/reference/list_events_by_collection) every 15 minutes. Available triggers are `collection_sale`, `collection_transfer`, `collection_mint`, `collection_listing`, and `collection_offer` (item, trait, and collection offers).
+
+For example, `collection.sale` returns `{ "collectionSlug": "doodles-official", "eventTimestamp": 1786033696, "chain": "ethereum", "tokenIdentifier": "123", "providerEvent": { "...": "original OpenSea event fields" } }` plus available contract, wallet, order and transaction identifiers. The event ID is derived from stable REST event fields, not NFT metadata. Since REST does not supply a universal event ID or log index, identical rows cannot be distinguished and are treated as the same event.
+
+The initial poll starts a checkpoint without sending history. Later polls use a five-minute indexing delay and fixed, paginated time windows. Large windows or outages can take multiple polls to catch up while the history remains available to the key. Events indexed after their window closes can be missed. This feed consumes REST API quota and cannot deliver stream-only changes. Durable poll state is required.
+
 ## Official documentation
 
 - [Authentication](https://docs.opensea.io/reference/auth)
@@ -37,3 +45,4 @@ No order creation, fulfillment, cancellation, token swaps, or unified search too
 - [OpenAPI schema](https://api.opensea.io/api/v2/openapi.json)
 - [Collection traits](https://docs.opensea.io/reference/get_collection_traits)
 - [Marketplace events](https://docs.opensea.io/reference/list_events_by_collection)
+- [Stream API](https://docs.opensea.io/reference/stream-api)

@@ -18,6 +18,8 @@ import {
   manageSubscriber,
   manageTags
 } from './tools';
+import { broadcastCompleted, broadcastEvents } from './triggers/broadcasts';
+
 export let provider = Slate.create({
   spec,
   tools: [
@@ -38,7 +40,8 @@ export let provider = Slate.create({
     manageSnippets.build(),
     manageSequenceEmails.build()
   ],
-  triggers: [],
+  triggerGroups: [broadcastEvents],
+  triggers: [broadcastCompleted],
   health: {
     publicCheck: createPublicHealthCheck({
       probes: [

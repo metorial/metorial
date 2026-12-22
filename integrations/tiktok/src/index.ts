@@ -16,6 +16,8 @@ import {
   postVideo,
   queryVideos
 } from './tools';
+import { publicVideoPosted, publicVideos } from './triggers';
+
 export let provider = Slate.create({
   spec,
   tools: [
@@ -34,7 +36,8 @@ export let provider = Slate.create({
     getAds,
     getAdReport
   ],
-  triggers: [],
+  triggerGroups: [publicVideos],
+  triggers: [publicVideoPosted],
   health: {
     publicCheck: createPublicHealthCheck({
       probes: [

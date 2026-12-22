@@ -39,6 +39,7 @@ import {
   onelakeListWorkspaces,
   onelakeUploadFile
 } from './tools';
+import { itemJobEvents, itemJobFinished } from './triggers/item-jobs';
 
 export let provider = Slate.create({
   spec,
@@ -81,7 +82,8 @@ export let provider = Slate.create({
     datafactoryCreateDataflow,
     datafactoryExecuteQuery
   ],
-  triggers: [],
+  triggerGroups: [itemJobEvents],
+  triggers: [itemJobFinished],
   health: {
     publicCheck: createPublicHealthCheck({
       probes: [

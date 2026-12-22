@@ -3,6 +3,8 @@ import { z } from 'zod';
 import { provider } from './index';
 import legacy from './legacy-schemas.json';
 
+const registeredTools = provider.actions.filter(action => action.type === 'tool');
+
 type Schema = {
   type?: unknown;
   enum?: unknown[];
@@ -62,8 +64,7 @@ describe('JumpCloud schema contracts', () => {
     });
   it('retains seventeen keys and adds only two approved discovery tools', () => {
     expect(Object.keys(legacy)).toHaveLength(17);
-    expect(provider.actions).toHaveLength(19);
-    expect(new Set(provider.actions.map(action => action.key)).size).toBe(19);
-    expect(provider.triggerGroups).toHaveLength(0);
+    expect(registeredTools).toHaveLength(19);
+    expect(new Set(registeredTools.map(action => action.key)).size).toBe(19);
   });
 });

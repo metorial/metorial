@@ -1,11 +1,14 @@
 import { SlateAuth } from 'slates';
 import { z } from 'zod';
 
+export const eventsRegion = z.enum(['us', 'ca', 'eu', 'enterprise']);
+
 export let auth = SlateAuth.create()
   .output(
     z.object({
       token: z.string(),
-      authType: z.enum(['connect', 'service_account', 'events_api'])
+      authType: z.enum(['connect', 'service_account', 'events_api']),
+      eventsRegion: eventsRegion.optional()
     })
   )
   .addTokenAuth({
@@ -57,13 +60,17 @@ export let auth = SlateAuth.create()
         .string()
         .describe(
           'The 1Password Events API bearer token. Created under Integrations > Events Reporting in 1Password.com. Requires a 1Password Business account.'
-        )
+        ),
+      region: eventsRegion
+        .optional()
+        .describe('Region of your 1Password account. Defaults to US.')
     }),
     getOutput: async ctx => {
       return {
         output: {
           token: ctx.input.token,
-          authType: 'events_api' as const
+          authType: 'events_api' as const,
+          eventsRegion: ctx.input.region
         }
       };
     }

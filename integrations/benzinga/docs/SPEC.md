@@ -31,6 +31,12 @@ These categories follow the API families documented by Benzinga. News, Calendar,
 - Existing normalized result fields retain their original scalar types and requiredness. The optional `raw` output retains complete original responses, including provider metadata, URLs, and fields without normalized counterparts. Calendar events and fundamentals already retain their original record data.
 - Pagination and documented integer limits are checked at invocation without changing the existing number input schemas. Provider errors retain the documented `text` or structured `errors[].value` details.
 
+## Events
+
+Checks every 15 minutes for newly published news articles available to the API key, with their tickers and channels for filtering. The first check only records a starting point. Edits to already published articles are not reported.
+
+Reference: [News API specification](https://github.com/Benzinga/benzinga-docs/blob/main/openapi/news-api.spec.yml).
+
 ## Official sources
 
 - [Benzinga API reference and API family index](https://docs.benzinga.com/llms.txt)

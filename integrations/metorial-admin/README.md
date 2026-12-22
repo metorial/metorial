@@ -38,6 +38,10 @@ Endpoint discovery optionally includes documented response schemas with `include
 
 Connect with Metorial OAuth or a Metorial API key; no other settings are needed. Calls always go to the API of the Metorial environment and region running the integration, using the API version this integration was built against.
 
+## Events
+
+Session Error Recorded polls every 15 minutes for new session errors in every instance the connection can access. Organizations with many instances are covered over several checks. The first check emits nothing. No setup is required.
+
 ## License
 
 This integration is licensed under the [FSL-1.1](https://github.com/metorial/metorial-platform/blob/dev/LICENSE).

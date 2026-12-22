@@ -149,6 +149,11 @@ import {
   listShipments,
   listWarehouses
 } from './tools/supply-chain';
+import {
+  dataverseChanges,
+  dataverseRecordChanged,
+  dataverseRecordDeleted
+} from './triggers/dataverse-changes';
 
 let action = relabelDynamicsAction;
 
@@ -293,7 +298,8 @@ export let provider = Slate.create({
   spec,
   tools,
   toolCategories: createToolCategories(tools),
-  triggers: [],
+  triggerGroups: [dataverseChanges],
+  triggers: [dataverseRecordChanged, dataverseRecordDeleted],
   health: {
     publicCheck: createPublicHealthCheck({
       probes: [

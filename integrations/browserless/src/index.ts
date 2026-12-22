@@ -15,6 +15,7 @@ import {
   unblockPage,
   webSearch
 } from './tools';
+import { crawlFinished, crawlFinishes } from './triggers/crawl-finishes';
 
 export let provider = Slate.create({
   spec,
@@ -33,5 +34,6 @@ export let provider = Slate.create({
     mapSite,
     manageCrawl
   ],
-  triggers: []
+  triggerGroups: [crawlFinishes],
+  triggers: [crawlFinished]
 });

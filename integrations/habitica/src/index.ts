@@ -18,6 +18,8 @@ import {
   sendMessage,
   updateTask
 } from './tools';
+import { taskActivity, taskActivityTriggers } from './triggers/task-activity';
+
 export let provider = Slate.create({
   spec,
   tools: [
@@ -38,5 +40,6 @@ export let provider = Slate.create({
     manageInventory,
     getContent
   ],
-  triggers: []
+  triggerGroups: [taskActivity],
+  triggers: taskActivityTriggers
 });

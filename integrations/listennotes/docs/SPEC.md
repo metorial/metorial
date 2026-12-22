@@ -27,6 +27,14 @@ Playlist mutations require ownership by the API admin account; contributor membe
 
 Audio and image URLs are metadata for playback or display. These tools do not download audio, produce export files, or create transcripts.
 
+## Events
+
+The `podcast_episodes` group uses the production Podcast API key and a podcast ID from `search_podcasts`. `podcast_episode_published` emits `podcast.episode_published` with ID `episode:<episodeId>` and output such as `{"podcastId":"podcast123","episodeId":"episode456","title":"A new episode","publishedAtMs":1796083260000,"url":"https://www.listennotes.com/e/example/"}`. The provider permalink is `null` when unavailable.
+
+The [provider's episode API](https://www.listennotes.help/article/39-how-to-get-latest-or-all-episodes-of-a-podcast) supports latest-first pagination. Polling starts without replaying the catalog and checks each selected podcast every eight hours. A single watch usually uses up to 93 base requests in a 31-day month before other tools, retries or pagination; multiple watches share the API key's quota. The source requires durable polling state and revisits a 24-hour overlap. Each poll reads up to 10 pages and can deliver episodes as it goes. If more pages remain, the next poll resumes the same time window from the saved cursor before checking newer episodes. Episodes backdated before activation or indexed after the overlap passed can be missed. This reports indexed episodes, not changes to existing episodes.
+
+[Provider dashboard webhooks](https://www.listennotes.help/article/49-how-to-use-webhooks-of-podcast-api) cover podcast submission and deletion reviews, not new episodes. The [transcription webhook contract](https://listen-api.listennotes.com/api/v2/openapi.yaml) uses dashboard setup, a shared-secret header and no connection identity in deliveries; it is not used for this watch.
+
 ## Official reference
 
 The [official API reference](https://www.listennotes.com/api/docs/) and its linked [OpenAPI document](https://listen-api.listennotes.com/api/v2/openapi.json) describe all supported request parameters and response fields. A current-account identity endpoint and general new-episode webhook registration API are absent from this contract. Paid related-search, spellcheck, and RSS-refresh endpoints and audience analytics are outside the current tool set.

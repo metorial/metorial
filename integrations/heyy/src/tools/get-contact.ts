@@ -64,7 +64,7 @@ export let getContactTool = SlateTool.create(spec, {
   name: 'Get Contact',
   key: 'get_contact',
   description:
-    'Retrieve one contact using Heyy API v3, including messaging handles, subscription state, label IDs, custom attribute values, and associated chat IDs. Use List Contacts to discover contact IDs.',
+    'Retrieve one contact, including messaging handles, subscription state, label IDs, custom attribute values, and associated chat IDs. Use List Contacts to discover contact IDs.',
   tags: { readOnly: true }
 })
   .input(
@@ -72,7 +72,7 @@ export let getContactTool = SlateTool.create(spec, {
   )
   .output(contactSchema)
   .handleInvocation(async ctx => {
-    let client = new Client({ token: ctx.auth.token, version: 'v3' });
+    let client = new Client({ token: ctx.auth.token });
     let result = contactSchema.safeParse(await client.getContact(ctx.input.contactId));
     if (!result.success) {
       throw createApiServiceError('Heyy returned an invalid contact response.', {

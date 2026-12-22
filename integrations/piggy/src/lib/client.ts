@@ -677,6 +677,7 @@ export class Client {
     url: string;
     secret?: string;
     attributes?: string[];
+    version?: 'V1' | 'V2';
   }) {
     let body: Record<string, any> = {
       name: data.name,
@@ -685,6 +686,7 @@ export class Client {
     };
     if (data.secret) body.secret = data.secret;
     if (data.attributes) body.attributes = data.attributes;
+    if (data.version) body.version = data.version;
 
     let response = await this.api.post('/api/v3/oauth/clients/webhook-subscriptions', body);
     return validateResponse(response.data, 'object');

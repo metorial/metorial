@@ -14,6 +14,12 @@ Mem It returns only an asynchronous request receipt, not a note ID or proof of c
 
 No file download or renewal capability is included in this bounded surface. Note readback exposes native linked audio and attachment identifiers. Live provider acceptance and cleanup were not verified during this refresh.
 
+## Note changes
+
+Enable **Note Changed** with a Mem API key. It checks notes visible to the key about every 15 minutes, starting at activation. The event reports the note ID, title, collections and timestamps for the latest observed version, including newly created notes. Several edits can collapse into one observation; deleted or inaccessible notes are not reported. See the [List Notes API](https://docs.mem.ai/api-reference/notes/list-notes).
+
+Enable this trigger only on deployments that save polling checkpoints between runs.
+
 ## License
 
 This integration is licensed under the [FSL-1.1](https://github.com/metorial/metorial-platform/blob/dev/LICENSE).

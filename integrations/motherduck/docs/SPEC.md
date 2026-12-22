@@ -30,4 +30,12 @@ Native `MD_CREATE_DIVE` and `MD_UPDATE_DIVE_CONTENT` do not perform the remote s
 
 ## Events
 
-MotherDuck's documented MCP and SQL surfaces do not expose webhook or trigger subscriptions, so this integration has no triggers.
+The `database_snapshots` group polls [DATABASE_SNAPSHOTS](https://motherduck.com/docs/sql-reference/motherduck-sql-reference/md_information_schema/database_snapshots/) through the [PostgreSQL endpoint](https://motherduck.com/docs/sql-reference/postgres-endpoint/). Enable `snapshot_created` on an access-token connection. No database changes, Flight setup, or extra permissions are requested; only snapshots visible to that identity are read. This is a snapshot event, not an individual SQL write event. MotherDuck's own [SQL triggers](https://motherduck.com/docs/sql-reference/motherduck-sql-reference/create-trigger/) execute SQL inside the database and are not webhook subscriptions.
+
+The `snapshot.created` output includes the database ID and name, snapshot ID and nullable name, creation timestamp, and owner ID. For example:
+
+```json
+{"databaseId":"3a061f36-30d3-4f34-991e-dadd66de1b8c","databaseName":"example_db","snapshotId":"20000000-0000-4000-8000-000000000001","snapshotName":null,"createdAt":"2026-01-27T15:01:00.123456Z","ownerUserId":"4a061f36-30d3-4f34-991e-dadd66de1b8c"}
+```
+
+The database and snapshot IDs together are the event ID and deduplication key. After an initial checkpoint with no backfill, durable polling state tracks timestamps at microsecond precision, with snapshot and database IDs breaking ties. Checks run about every 15 minutes, use a two-minute settlement delay, and process at most 200 snapshots in each check, resuming after the last processed snapshot if more remain. Visibility and [snapshot retention](https://motherduck.com/docs/concepts/database-and-storage/snapshots/) bound catch-up; with zero history retention, only the active snapshot is visible. Snapshots that disappear before a poll or become visible after their checkpoint can be missed. Live delivery has not been verified.

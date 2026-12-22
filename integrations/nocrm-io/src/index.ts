@@ -20,8 +20,12 @@ import {
   updateLead,
   whoAmI
 } from './tools';
+import { noCrmLeadChanged, noCrmLeadEvents } from './triggers/leads';
+
 export let provider = Slate.create({
   spec,
+  triggerGroups: [noCrmLeadEvents],
+  triggers: [noCrmLeadChanged],
   tools: [
     whoAmI,
     createLead,
@@ -41,6 +45,5 @@ export let provider = Slate.create({
     manageProspecting,
     listPostSalesProcesses,
     listPipelinesSteps
-  ],
-  triggers: []
+  ]
 });

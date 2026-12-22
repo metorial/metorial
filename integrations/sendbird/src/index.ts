@@ -23,6 +23,13 @@ import {
   updateMessage,
   updateUser
 } from './tools';
+import {
+  channelCreated,
+  channelEvents,
+  messageEvents,
+  messageSent
+} from './triggers/chat-events';
+
 export let provider = Slate.create({
   spec,
   tools: [
@@ -48,5 +55,6 @@ export let provider = Slate.create({
     moderateChannel,
     blockUser
   ],
-  triggers: []
+  triggerGroups: [channelEvents, messageEvents],
+  triggers: [channelCreated, messageSent]
 });

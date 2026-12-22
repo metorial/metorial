@@ -53,6 +53,31 @@ export class MetaAdsClient {
     return `/${safeSegment(this.adAccountId, 'adAccountId')}`;
   }
 
+  async getActivityAccount(): Promise<unknown> {
+    let response = await this.axios.get(this.accountPath, {
+      params: { fields: 'id' }
+    });
+    return response.data;
+  }
+
+  async listActivities(params: {
+    since: number;
+    until: number;
+    after?: string;
+    limit: number;
+  }): Promise<unknown> {
+    let response = await this.axios.get(`${this.accountPath}/activities`, {
+      params: {
+        fields: 'event_type,event_time,object_id,object_name',
+        since: params.since,
+        until: params.until,
+        after: params.after,
+        limit: params.limit
+      }
+    });
+    return response.data;
+  }
+
   // ---- Campaigns ----
 
   async getCampaigns(params?: {
@@ -401,6 +426,7 @@ export class MetaAdsClient {
       fields?: string;
       limit?: number;
       after?: string;
+      filtering?: unknown[];
     }
   ) {
     let response = await this.axios.get(`/${safeSegment(formId)}/leads`, {
@@ -409,7 +435,8 @@ export class MetaAdsClient {
           params?.fields ||
           'id,created_time,field_data,ad_id,ad_name,campaign_id,campaign_name,form_id,is_organic',
         limit: params?.limit || 25,
-        after: params?.after
+        after: params?.after,
+        filtering: params?.filtering ? JSON.stringify(params.filtering) : undefined
       }
     });
     return response.data;
@@ -497,6 +524,18 @@ export class MetaAdsClient {
         limit: params?.limit || 25,
         after: params?.after
       }
+    });
+    return response.data;
+  }
+
+  async getUserIdentity(): Promise<unknown> {
+    let response = await this.axios.get('/me', { params: { fields: 'id' } });
+    return response.data;
+  }
+
+  async getPageToken(pageId: string): Promise<unknown> {
+    let response = await this.axios.get(`/${safeSegment(pageId, 'pageId')}`, {
+      params: { fields: 'access_token' }
     });
     return response.data;
   }

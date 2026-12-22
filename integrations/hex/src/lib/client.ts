@@ -577,7 +577,12 @@ export class Client {
   }
   async getProjectRuns(
     id: string,
-    params: { limit?: number; offset?: number; statusFilter?: string } = {}
+    params: {
+      limit?: number;
+      offset?: number;
+      statusFilter?: string;
+      runTriggerFilter?: 'API' | 'ALL' | 'SCHEDULED' | 'APP_REFRESH';
+    } = {}
   ) {
     uuid(id);
     page({ limit: params.limit }, 100, []);
@@ -588,7 +593,7 @@ export class Client {
         'GET',
         `/projects/${id}/runs`,
         undefined,
-        pickDefined({ ...params, runTriggerFilter: 'API' })
+        pickDefined({ ...params, runTriggerFilter: params.runTriggerFilter ?? 'API' })
       )
     );
     return {

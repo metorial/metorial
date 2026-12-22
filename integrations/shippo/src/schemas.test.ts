@@ -2,6 +2,8 @@ import { describeMcpCompatibleToolSchemas } from '@slates/test';
 import { describe, expect, it } from 'vitest';
 import { provider } from './index';
 
+const registeredTools = provider.actions.filter(action => action.type === 'tool');
+
 const legacy = [
   'create_address',
   'validate_address',
@@ -34,7 +36,7 @@ const action = (key: string) => {
 };
 describe('Shippo compatibility contracts', () => {
   it('retains all 22 keys and only three approved additions', () => {
-    expect(provider.actions.map(a => a.key).sort()).toEqual(
+    expect(registeredTools.map(a => a.key).sort()).toEqual(
       [...legacy, 'get_current_context', 'get_shipping_resource', 'download_document'].sort()
     );
     expect(provider.actions.every(a => `shippo-${a.key}`.length < 60)).toBe(true);

@@ -1,6 +1,7 @@
 {
   "name": "@metorial/typefully",
   "description": "Create, schedule, and publish social media content across X (Twitter), LinkedIn, Threads, Bluesky, and Mastodon. Manage multi-platform drafts with per-platform tailored content, schedule posts for specific times or queue them into available slots, and publish immediately. Upload and attach media (images, videos, GIFs, PDFs) to posts. Organize content with tags, manage social sets (groups of connected platform accounts), filter drafts by status, inspect publishing queues, set accessible media descriptions, and collaborate through anchored draft discussions.",
+  "timeout": 300,
   "categories": ["crm-and-sales-tools", "document-processing", "news-and-media"],
   "skills": [
     "create multi-platform drafts",

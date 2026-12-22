@@ -96,6 +96,22 @@ Search for code across repositories in the workspace. Returns matching file path
 
 Update repository settings such as name, description, privacy, language, fork policy, project assignment, and the wiki toggle.
 
+## Triggers
+
+Enable `repository_push`, `pull_request_opened`, or `pull_request_closed`
+on your Bitbucket Cloud connection. Hooks are registered automatically for
+repositories you administer in the configured workspace. OAuth consumers need
+Account, Repositories, Pull Requests, and Webhooks permissions. Scoped API
+tokens need [`read:user:bitbucket`](https://developer.atlassian.com/cloud/bitbucket/rest/api-group-users/#api-user-get)
+so the connection can verify your identity with `GET /user`, plus repository
+and pull request read access and Webhooks read, write, and delete access.
+
+[Bitbucket event payloads](https://support.atlassian.com/bitbucket-cloud/docs/event-payloads/)
+identify the affected repository. Push events include the changed refs; pull
+request events include its ID, state (for example `MERGED`), source and
+destination branches, and link. Identical signed request bodies share an
+event ID, even when retried.
+
 ## License
 
 This integration is licensed under the [FSL-1.1](https://github.com/metorial/metorial-platform/blob/dev/LICENSE).

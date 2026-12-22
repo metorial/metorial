@@ -43,3 +43,7 @@ Audited 2026-10-15 with a fresh read after review:
 - [REST API help guide](https://help.storerocket.io/en/articles/5579248-how-to-use-the-rest-api)
 
 No live account requests were made. Token validity, runtime responses, update acceptance, permissions, and the three undocumented inherited V2 endpoints remain unverified.
+
+## Triggers
+
+Location triggers (created, updated, removed) check one locator every 15 minutes. They need API access on the Business plan and support up to 500 locations per locator. The first check records a baseline.

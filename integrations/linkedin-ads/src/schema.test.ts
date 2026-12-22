@@ -74,7 +74,6 @@ describe('LinkedIn Ads legacy schema contracts', () => {
     expect(tools.map(tool => tool.key)).toEqual(
       expect.arrayContaining(['get_current_user', 'get_campaign_group', 'get_creative'])
     );
-    expect(provider.actions.filter(action => action.type !== 'tool')).toHaveLength(0);
     for (const tool of tools) expect(`linkedin-ads-${tool.key}`.length).toBeLessThan(60);
   });
   it('adds exact lead IDs while preserving required legacy numeric IDs', () => {

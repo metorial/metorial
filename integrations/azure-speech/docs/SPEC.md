@@ -84,4 +84,18 @@ Delivers improved quality, deep contextual understanding, multilingual support, 
 
 ## Events
 
-Azure Speech batch transcription jobs can be monitored by polling their status. The Speech-to-text REST API also has webhook operations for batch/custom-speech resources, but this integration currently exposes polling rather than webhook lifecycle management.
+Enable `batch_transcription_events` / `batch_transcription_finished` with a
+batch-capable Speech resource subscription key and its region. It baselines
+on the first check and uses the time each job entered `Succeeded` or `Failed`
+from [Transcriptions — List](https://learn.microsoft.com/en-us/rest/api/speechtotext/transcriptions/list?view=rest-speechtotext-2025-10-15).
+It emits `batch_transcription.succeeded` or `batch_transcription.failed` with
+an ID based on region, job ID, status and status-entry time.
+
+Example: `{"transcriptionId":"ba7ea6f5-3065-40b7-b49a-a90f48584683","region":"westus","displayName":"Interview","locale":"en-US","status":"Failed","createdAt":"2026-12-21T11:34:12Z","finishedAt":"2026-12-21T11:36:07Z"}`.
+
+Checks run every 15 minutes using bounded pages of settled windows. Azure
+does not provide a stable snapshot across pages: deletion or expiry during
+paging can hide jobs. Retention for terminal jobs is 6 hours to 31 days,
+depending on job configuration; jobs removed before observation are lost.
+The [provider webhook](https://learn.microsoft.com/en-us/azure/ai-services/speech-service/batch-transcription-create#set-up-webhook-notifications)
+requires immediate endpoint validation, so this event uses API polling.

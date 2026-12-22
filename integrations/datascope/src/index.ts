@@ -20,6 +20,7 @@ import {
   updateListElement,
   updateLocation
 } from './tools';
+import { formSubmissionEvents, formSubmitted } from './triggers';
 export let provider = Slate.create({
   spec,
   tools: [
@@ -42,5 +43,6 @@ export let provider = Slate.create({
     getNotifications,
     getGeneratedFiles
   ],
-  triggers: []
+  triggerGroups: [formSubmissionEvents],
+  triggers: [formSubmitted]
 });

@@ -18,6 +18,7 @@ import {
   unsubscribeEmail,
   updateLink
 } from './tools';
+import { publicationGroups, publicationTriggers } from './triggers/publication';
 
 export let provider = Slate.create({
   spec,
@@ -39,5 +40,6 @@ export let provider = Slate.create({
     listUnsubscribers,
     listCategories
   ],
-  triggers: []
+  triggerGroups: publicationGroups,
+  triggers: publicationTriggers
 });

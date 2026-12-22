@@ -2,6 +2,12 @@
 
 Upload, download, create, copy, move, rename, and delete files and folders in OneDrive and SharePoint document libraries. Share files and folders via sharing links or permission grants. Search for files by name, content, or metadata. Manage drives and access storage quota information. Track file and folder changes over time using delta queries. Access file previews, thumbnails, and rich metadata for photos, audio, and video. Supports resumable uploads for large files up to 250 GB and PDF conversion on download.
 
+## Triggers
+
+Enable callbacks on a connected Microsoft account and choose **OneDrive Item Added or Changed** or **OneDrive Item Removed**. Both check that account’s default OneDrive every 15 minutes using the [Microsoft Graph drive delta feed](https://learn.microsoft.com/en-us/graph/api/driveitem-delta?view=graph-rest-1.0). Existing items are not replayed on activation, and separately mounted drives and SharePoint libraries are not watched.
+
+The feed reports the latest item state, not every edit. Events include the drive and item IDs and any available metadata; a removal might contain only the IDs. See [trigger details and examples](./docs/SPEC.md#triggers).
+
 ## Tools
 
 ### Copy File or Folder

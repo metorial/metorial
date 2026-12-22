@@ -23,4 +23,12 @@ Read/update/lifecycle receipts must match the requested resource. Collection att
 
 The current note body is returned as JSON by the API, so file delivery extracts its native content into a bounded file. No signed provider download URL or renewable URL is documented. The downloadable-content bound is 16 MiB; the HTTP response bound is 32 MiB. Provider 413 responses can impose smaller document limits.
 
-No new triggers, administrative people/group management, approval mutation, custom root provisioning, bulk recursion, or unsupported identity fields are provided.
+Administrative people/group management, approval mutation, custom root provisioning, bulk recursion, and unsupported identity fields are not provided.
+
+## Recent note edits
+
+`notes` / `note_edited` uses [List Notes](https://developers.slite.com/reference/listnotes) with a [personal API key](https://developers.slite.com/docs/getting-started). The [public OpenAPI](https://api.slite.com/openapi.json) has no webhook contract, and List Notes has no timestamp bounds or stable snapshot. Every 15 minutes, the poll starts from the first page sorted by `lastEditedAt_DESC` and scans no more than four pages for edits over the previous hour. The note ID and provider edit timestamp identify an observation. Repeated observations deduplicate within 24 hours. Concurrent edits can shift pages, and extended outages, high edit volume, deleted/inaccessible notes and intermediate edits are not recoverable.
+
+This best-effort scan does not require durable polling state and does not resume a previous scan.
+
+Example `note.edited` output: `{"noteId":"noteId1","parentNoteId":"parentNoteId","title":"First note","url":"https://slite.slite.com/api/s/noteId1/First-note","createdAt":"2024-01-01T00:00:00.000Z","lastEditedAt":"2024-01-02T00:00:00.000Z"}`

@@ -52,6 +52,17 @@ Searches for code across repositories in the project. Supports filtering by repo
 
 Updates a pull request's properties. Can change title, description, status (complete/abandon/reactivate), draft state, target branch, and auto-complete settings. Also supports adding/removing reviewers and voting.
 
+## Triggers
+
+Enable the `push_received` callback and select a Git repository in the
+connection's configured project. The connection needs Code read access. The
+[Azure Repos push feed](https://learn.microsoft.com/en-us/rest/api/azure/devops/git/pushes/list?view=azure-devops-rest-7.1)
+is checked every 15 minutes, with a five-minute indexing delay. Each event
+includes the repository and push IDs, the push time, and the changed refs with
+their previous and new object IDs, for example `refs/heads/develop` with a
+zero previous object ID when a branch is created. The repository UUID and push
+ID together identify the event. Pushes before activation are not reported.
+
 ## License
 
 This integration is licensed under the [FSL-1.1](https://github.com/metorial/metorial-platform/blob/dev/LICENSE).

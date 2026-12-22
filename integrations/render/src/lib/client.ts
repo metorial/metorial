@@ -808,7 +808,8 @@ export class RenderClient {
   async listWebhooks(params?: { ownerId?: string[] } & PaginationParams) {
     let response = await this.axios.get('/webhooks', {
       headers: this.headers,
-      params
+      params,
+      paramsSerializer: { indexes: null }
     });
     return response.data;
   }

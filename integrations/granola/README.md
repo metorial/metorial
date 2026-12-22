@@ -17,12 +17,16 @@ API access and the notes visible to a key depend on the workspace plan, the key 
 
 `list_meetings` intentionally returns summary metadata only. Pass selected IDs to `get_meetings` instead of fetching every listed meeting, and call `get_meeting_transcript` only when transcript content is needed.
 
+## Meeting note events
+
+On Granola Business or Enterprise, enable `note_generated`, `note_edited`, or `note_access_granted` and select the note scope supported by the connected key: Personal, Public, both, or Workspace. The integration registers a [Granola webhook](https://docs.granola.ai/webhooks) automatically. Events include a note ID and time but no note content; use `get_meetings` to fetch the note if the key still has access.
+
 ## Limits and availability
 
 - Granola documents a burst capacity of 25 requests per five-second window and a sustained rate of 5 requests per second (300 per minute). Respect `Retry-After` on `429` responses.
 - The public API returns only notes with generated AI summaries and transcripts. Notes that are inaccessible, unsummarized, or still processing may not appear in lists and may return `404` when requested directly.
 - Private notes are returned only when Granola makes them available to the authenticated key; shared-note and workspace-scoped access can return `null`.
-- This package is read-only. It does not proxy Granola's remote MCP server, create or update notes, or manage webhooks.
+- The tools are read-only and do not proxy Granola's remote MCP server or create or update notes. Granola can disable a webhook after four days of failed delivery attempts and does not replay events missed while disabled.
 
 See the [Granola API documentation](https://docs.granola.ai/introduction) and [official OpenAPI document](https://docs.granola.ai/api-reference/openapi.json) for the provider contract.
 

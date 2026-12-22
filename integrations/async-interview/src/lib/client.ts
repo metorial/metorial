@@ -109,6 +109,12 @@ export class Client {
     return response.data;
   }
 
+  async listCompletedInterviews(): Promise<unknown> {
+    // This documented endpoint differs from the older interview-responses tool endpoint.
+    let response = await this.http.get('/interviews', { maxContentLength: 8 * 1024 * 1024 });
+    return response.data;
+  }
+
   async listInterviewResponses(): Promise<RawInterviewResponse[]> {
     let response = await this.http.get('/interview_responses');
     if (

@@ -626,28 +626,70 @@ export class MgmtClient {
 
   // -- Webhooks --
 
-  async listWebhooks(): Promise<any> {
-    let response = await this.axios.get(`${this.basePath()}/webhook/list`);
-    return response.data;
+  private async requestWebhook(
+    method: 'get' | 'post' | 'delete',
+    path: string,
+    params?: { take?: number; token?: string },
+    body?: Record<string, unknown>
+  ): Promise<any> {
+    // Secure webhook responses can contain signing secrets. Keep request and
+    // response bodies binary through Axios tracing, and omit upstream error bodies.
+    let response = await this.axios.request<ArrayBuffer>({
+      method,
+      url: path,
+      params,
+      responseType: 'arraybuffer',
+      maxRedirects: 0,
+      validateStatus: () => true,
+      ...(body && { data: Buffer.from(JSON.stringify(body), 'utf8') })
+    });
+    if (response.status < 200 || response.status >= 300) {
+      throw createApiServiceError(
+        `Agility CMS webhook request failed (HTTP ${response.status}).`,
+        {
+          reason: 'agility_api_error',
+          upstreamStatus: response.status
+        }
+      );
+    }
+    if (response.status === 204 || !response.data?.byteLength) return '';
+    let raw: string;
+    try {
+      raw = new TextDecoder('utf-8', { fatal: true }).decode(response.data);
+    } catch {
+      throw createApiServiceError('Agility CMS returned invalid webhook text.', {
+        reason: 'agility_cms_webhook_response_invalid'
+      });
+    }
+    try {
+      return JSON.parse(raw);
+    } catch {
+      // Axios historically returned a successful non-JSON webhook response as text.
+      return raw;
+    }
   }
 
-  async getWebhook(webhookId: number): Promise<any> {
-    let response = await this.axios.get(
-      `${this.basePath()}/webhook/${safeSegment(webhookId)}`
+  async listWebhooks(take?: number, token?: string): Promise<any> {
+    return this.requestWebhook(
+      'get',
+      `${this.basePath()}/webhook/list`,
+      take === undefined && token === undefined ? undefined : { take, token }
     );
-    return response.data;
+  }
+
+  async getWebhook(webhookId: number | string): Promise<any> {
+    return this.requestWebhook('get', `${this.basePath()}/webhook/${safeSegment(webhookId)}`);
   }
 
   async saveWebhook(webhook: Record<string, any>): Promise<any> {
-    let response = await this.axios.post(`${this.basePath()}/webhook`, webhook);
-    return response.data;
+    return this.requestWebhook('post', `${this.basePath()}/webhook`, undefined, webhook);
   }
 
-  async deleteWebhook(webhookId: number): Promise<any> {
-    let response = await this.axios.delete(
+  async deleteWebhook(webhookId: number | string): Promise<any> {
+    return this.requestWebhook(
+      'delete',
       `${this.basePath()}/webhook/${safeSegment(webhookId)}`
     );
-    return response.data;
   }
 
   // -- Users --

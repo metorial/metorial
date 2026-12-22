@@ -34,6 +34,14 @@ User operation hashes identify submitted ERC4337 operations. Missing token detai
 
 The published SDK exports `waitForUserOperationReceiptTimeoutMs = 300000`. Mint requests with `wait: true` or an omitted `wait` therefore allow 330,000 ms: five minutes for receipt waiting plus 30 seconds for HTTP overhead. The provider's omitted-wait default is not documented here and remains unchanged in the request. Explicit `wait: false` and other API requests retain a bounded 120,000 ms timeout. Mint timeout errors include reconciliation guidance: the operation may continue; inspect the project and recipient token records using any actually available operation hash before retrying, because another mint may duplicate tokens. Successful responses and original provider data are retained; no hash or completion result is fabricated on timeout.
 
+## Project record events
+
+Connect the project API key and enable `project_user_added` or `project_contract_added`. Every 15 minutes, New Project Records reads `projectUser.list` and `projectContract.list` with the same project key. The first complete snapshot is a baseline; only previously absent IDs in subsequent snapshots emit events.
+
+For example, `project.user_added` returns `{ "teamId": "team-123", "slug": "store", "user": { "userId": "user-456", "email": "buyer@example.com" } }`. Contracts provide chain, address, name and available deployment details. Event IDs combine the project, record kind, and record ID (chain and address for contracts).
+
+This is best-effort snapshot detection, not a blockchain event feed. Each scan supports up to 1,000 records of each type and needs durable poll state; it fails without changing state if a page is invalid or the cap is exceeded. Offset pages can shift while records change, and records added and removed between successful scans can be missed. Updates, deletions, and mints are not reported. The [published API](https://www.npmjs.com/package/@owlprotocol/core-trpc) documents an inbound ReadMe webhook, not a project event subscription.
+
 ## Sources and verification boundary
 
 The public [provider documentation source](https://github.com/owlprotocol/workspace-public/tree/main/docs), [`@owlprotocol/core-trpc` API declarations](https://www.npmjs.com/package/@owlprotocol/core-trpc), and [tRPC HTTP specification](https://trpc.io/docs/rpc) define the request contract. No live provider or blockchain invocation was used to verify this implementation.

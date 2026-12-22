@@ -166,13 +166,16 @@ export class Client {
 
   async listContacts(
     viewId: number,
-    options?: { page?: number; sort?: string; sortType?: string }
+    options?: { page?: number; sort?: string; sortType?: string; requireContacts?: boolean }
   ): Promise<{ contacts: Record<string, any>[]; meta: Record<string, any> }> {
     let params: Record<string, any> = {};
     if (options?.page) params.page = options.page;
     if (options?.sort) params.sort = options.sort;
     if (options?.sortType) params.sort_type = options.sortType;
     let response = await this.axios.get(`/contacts/view/${viewId}`, { params });
+    if (options?.requireContacts && !Array.isArray(response.data?.contacts)) {
+      throw freshsalesServiceError('Freshsales response did not contain a contact list.');
+    }
     return { contacts: response.data.contacts || [], meta: response.data.meta || {} };
   }
 

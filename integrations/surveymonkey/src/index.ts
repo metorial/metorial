@@ -26,6 +26,7 @@ import {
   updateCollector,
   updateSurvey
 } from './tools';
+import { responseCreated, surveyResponses } from './triggers';
 export let provider = Slate.create({
   spec,
   tools: [
@@ -54,7 +55,8 @@ export let provider = Slate.create({
     exportResponses,
     getFileUrl
   ],
-  triggers: [],
+  triggerGroups: [surveyResponses],
+  triggers: [responseCreated],
   health: {
     publicCheck: createPublicHealthCheck({
       probes: [

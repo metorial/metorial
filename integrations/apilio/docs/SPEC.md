@@ -47,3 +47,7 @@ The documented API controls existing resources. Resource creation and deletion,
 a profile/identity endpoint, pagination, file downloads, and event subscription
 registration are not documented in this reference. Outgoing webhook actions
 configured in Apilio are separate from subscribable API events.
+
+## Events
+
+Logicblock results are checked every 15 minutes. An event is emitted when a logicblock's last evaluation result changes between true and false. Changes that revert between two checks are not seen. The first check only records a starting point.

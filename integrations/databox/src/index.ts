@@ -17,6 +17,10 @@ import {
   purgeDataset,
   validateKey
 } from './tools';
+import {
+  datasetIngestionEvents,
+  datasetIngestionTriggers
+} from './triggers/dataset-ingestion-events';
 
 export let provider = Slate.create({
   spec,
@@ -37,5 +41,6 @@ export let provider = Slate.create({
     getDatasetData,
     listDataSources
   ],
-  triggers: []
+  triggerGroups: [datasetIngestionEvents],
+  triggers: datasetIngestionTriggers
 });

@@ -77,8 +77,12 @@ import {
   uploadTlsCertificate
 } from './tools';
 
+import { agentSessionStarted, agentSessions } from './triggers/agent-sessions-trigger-group';
+
 export let provider = Slate.create({
   spec,
+  triggerGroups: [agentSessions],
+  triggers: [agentSessionStarted],
   tools: [
     listDomains,
     getDomain,
@@ -153,6 +157,5 @@ export let provider = Slate.create({
     listSshCertificateAuthorities,
     createSshCertificateAuthority,
     deleteSshCertificateAuthority
-  ],
-  triggers: []
+  ]
 });

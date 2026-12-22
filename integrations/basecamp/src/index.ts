@@ -18,6 +18,7 @@ import {
   sendCampfireMessageTool,
   updateProjectTool
 } from './tools';
+import { todoActivity, todoCompleted, todoCreated } from './triggers';
 export let provider = Slate.create({
   spec,
   tools: [
@@ -38,5 +39,6 @@ export let provider = Slate.create({
     manageScheduleEntryTool,
     listPeopleTool
   ],
-  triggers: []
+  triggerGroups: [todoActivity],
+  triggers: [todoCreated, todoCompleted]
 });

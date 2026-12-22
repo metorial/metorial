@@ -31,3 +31,7 @@ Documented list endpoints return complete arrays without `page` or `limit` param
 `create_superlink` retains the existing `POST /superlinks` request and URL output. This route is absent from the current published OpenAPI reference, so its current provider request and response contract remains unverified. Absence from that reference does not establish that the API route was removed.
 
 The current refresh used the [official API reference](https://developers.endorsal.io/docs/endorsal/YXBpOjE2OTAxMDk-public-rest-api) and its [published OpenAPI source](https://developers.endorsal.io/api/v1/projects/endorsal/endorsal/nodes/Public%20API/Endorsal.v1.json). No live provider operations were performed.
+
+## Events
+
+**Testimonial Received** checks the property for new testimonials every 15 minutes. The first check only records what already exists. Up to 20,000 testimonials are supported.

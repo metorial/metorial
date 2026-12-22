@@ -400,4 +400,14 @@ export class Client {
     let response = await this.http.get('/v2/billing/detail');
     return response.data;
   }
+
+  async listWebhookEvents(params: { limit: number; after?: string }): Promise<unknown> {
+    let response = await this.http.get<unknown>('/v1/webhooks/events', { params });
+    return response.data;
+  }
+
+  async listFileBatches(params: { limit: number; after?: string }): Promise<unknown> {
+    let response = await this.http.get<unknown>('/v1/batches', { params });
+    return response.data;
+  }
 }

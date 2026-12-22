@@ -86,4 +86,5 @@ export let extractData = SlateTool.create(spec, {
       },
       message: `Successfully extracted structured data from **${ctx.input.url}** with ${Object.keys(ctx.input.extractionRules).length} extraction rules.`
     };
-  });
+  })
+  .build();

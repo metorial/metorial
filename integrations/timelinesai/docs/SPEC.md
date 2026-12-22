@@ -23,3 +23,9 @@ The API accepts a public URL for upload; TimelinesAI downloads it. Downloadable 
 The integration covers the workspace Public API. Partner provisioning and WABA APIs are separate products and are not included. Creating groups or changing group membership is not advertised by this integration. Legacy request routes and existing tool fields remain available.
 
 The [workspace endpoint reference](https://timelinesai.mintlify.app/public-api-reference/overview#available-endpoints) documents `GET /workspace`. Its detailed reference was unavailable during this audit, so the new read-only workspace tool preserves the actual returned object without assuming its fields. Existing quota reads continue to use `/workspace/quotas`.
+
+## Events
+
+New incoming WhatsApp messages (`message_received`) and new chats (`chat_created`) arrive by webhook. The webhooks are created and removed automatically; they count toward the workspace webhook limit. TimelinesAI does not sign deliveries, so each webhook URL carries a secret. Events are deduplicated by message UID and chat ID.
+
+Provider reference: https://timelines.ai/docs/webhook-reference/overview

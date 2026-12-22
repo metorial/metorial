@@ -1,4 +1,4 @@
-# Slates Specification for Nanonets
+# Nanonets Integration Specification
 
 ## Overview
 
@@ -96,7 +96,39 @@ Import documents from various sources and export processed data to external plat
 
 ## Events
 
-Nanonets supports webhook-based event notifications for document processing workflows.
+**OCR Page Prediction Available** (`prediction.available`) uses the read-only
+[prediction list](https://docs.nanonets.com/reference/ocrmodellistpredictionfiles).
+Enable it with an API key that can read the trained OCR model and select its ID
+from [My Models](https://docs.nanonets.com/docs/integrate-via-api). No webhook
+configuration is needed. Example output:
+
+```json
+{
+  "modelId": "a14f417d-11d0-4e08-ad7a-7d3b382964e5",
+  "pageId": "dde81fec-105b-4275-a5d1-1b9ed16b3c05",
+  "requestFileId": "8d04fc3d-ad8a-492e-9850-a94455ced3f5",
+  "uploadDay": 19924
+}
+```
+
+The first successful check records existing predictions without emitting them.
+Subsequent checks occur no more often than every 15 minutes. A model and page ID
+identify one event, even if the page appears again after review. Pages from the
+same file can appear separately; the optional `requestFileId` identifies that
+file. This does not report file completion, approval, or reprocessing.
+
+The watch covers the latest three UTC upload dates, including today, and checks
+the previous window once more as it rolls forward. Predictions that only become
+visible after their upload day leaves the window, or that disappear before a
+check, are not recoverable. After a gap of more than three UTC date boundaries,
+the watch resumes with the current window and older pages are skipped. An
+incomplete scan or checkpoint exceeding 10,000 pages stops progress rather than
+skipping unread pages. Polling requires a deployment that saves checkpoints.
+
+### Provider webhook exports
+
+Nanonets [webhook exports](https://docs.nanonets.com/docs/webhook-export) are
+separate from this watch; the export setup does not document request authentication.
 
 ### Document Processing Events
 

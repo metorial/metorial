@@ -6,6 +6,8 @@ Start lead discovery with `intellimatch_search`, pass its returned `hash` to `ge
 
 Call `get_contact_lists` to discover list IDs, then `list_contacts` to retrieve saved contacts from a selected list. Omit `listId` to request all contacts; the response includes both the returned count and the provider's total counts.
 
+Set up a Findymail Signals monitor, then enable **Signal Matched** to check for new matches from monitors your API key can access. See the [API contract notes](./docs/SPEC.md#events) for output and polling limits.
+
 ## License
 
 This integration is licensed under the [FSL-1.1](https://github.com/metorial/metorial-platform/blob/dev/LICENSE).

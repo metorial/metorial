@@ -1,4 +1,4 @@
-# Slates Specification for Mailchimp
+# Mailchimp Integration Specification
 
 ## Overview
 
@@ -30,6 +30,50 @@ If you ever need to access someone else's Mailchimp account data, you should use
 - To retrieve the server prefix, you'll send a GET request to the Metadata endpoint with an Authorization header set to `OAuth <access_token>`: `https://login.mailchimp.com/oauth2/metadata`. You get the user's server prefix which is needed to make calls to the Mailchimp API on the user's behalf. This prefix will change from user to user.
 - Mailchimp OAuth does not use granular scopes; the access token inherits the permissions of the authorizing user's role.
 - Access tokens do not expire but can be revoked.
+
+## Triggers
+
+Enable the audience subscription triggers with an API key or OAuth account
+that can read the selected audience and its member activity. Choose an
+audience from the list of accessible audiences. No webhook is created.
+
+| Trigger | Mailchimp event evidence | Output |
+| --- | --- | --- |
+| `contact_subscribed` | A currently subscribed member's confirmed opt-in (`timestamp_opt`) | Audience, contact and member IDs, email, optional email type, event time in UTC, and text merge fields |
+| `contact_unsubscribed` | An `unsub` entry in a currently unsubscribed member's recent activity | The same fields, plus the action and optional campaign ID |
+
+Example output:
+
+```json
+{
+  "listId": "a6b5da1054",
+  "contactId": "c012345678",
+  "memberId": "0123456789abcdef0123456789abcdef",
+  "email": "api+unsub@mailchimp.com",
+  "firedAt": "2024-01-15T09:40:00Z",
+  "action": "unsub",
+  "campaignId": "cb398d21d2",
+  "mergeFields": { "FNAME": "Mailchimp" }
+}
+```
+
+The event ID is derived from the account, audience, contact, activity type,
+timestamp, and campaign ID when present. The 15-minute poll excludes the latest
+five minutes and overlaps the last completed window by 30 minutes. The first poll only records a starting point and reports nothing from before it; new recovery windows reach back at most 24 hours.
+An in-progress unsubscribe window keeps its original bounds. Mailchimp
+only exposes the current opt-in and up to 50 recent activity records per
+member. Unrecorded confirmation or unsubscribe actions, changes reversed
+between polls, and events visible only after the overlap can be missed.
+
+Opt-ins and unsubscribes advance independently. Opt-ins read up to five pages
+per poll. Unsubscribes check up to 25 members' activity per poll and resume
+unfinished scans on later polls. The unsubscribe scan divides candidates by
+last-change time if they cannot fit on one page. If even a one-second slice
+exceeds Mailchimp's 1,000-row page limit, the unsubscribe scan cannot safely
+advance. A failed read does not advance that event type's checkpoint.
+
+Sources: [List members](https://mailchimp.com/developer/marketing/api/lists/members/list-members)
+and [Member activity](https://mailchimp.com/developer/marketing/api/lists/members/list-member-activity).
 
 ## Features
 
@@ -97,7 +141,13 @@ Webhooks are configured per audience (list) and support the following event type
 You can select specific event types (subscribe, unsubscribe, profile, cleaned, upemail, campaign) and event sources (user, admin, API). Source filtering allows you to control whether notifications fire for changes made by subscribers themselves, account admins, or API calls.
 
 - In order to use webhooks, you must be on the Standard or Premium plan.
-- Marketing webhooks do not use cryptographic signature verification; security relies on including a secret parameter in your callback URL.
+- Signed Marketing webhooks include `X-Mailchimp-Signature`, an HMAC-SHA256
+  signature over the request timestamp and raw body. The API returns the
+  signing secret once at creation. `signing_enabled` indicates whether a
+  webhook signs deliveries; it is a read-only response field. See the
+  [Mailchimp signing guide](https://mailchimp.com/developer/marketing/api-concepts/webhooks#verifying-webhook-signatures)
+  and [API creation reference](https://mailchimp.com/developer/marketing/api/lists/webhooks/create-webhook).
+  The audience triggers above use authenticated reads instead.
 
 ### Transactional API — Message Event Webhooks
 

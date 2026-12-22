@@ -6,6 +6,8 @@ import { config } from './config';
 import { provider } from './index';
 import baseline from './legacy-schemas.json';
 
+const registeredTools = provider.actions.filter(action => action.type === 'tool');
+
 describeMcpCompatibleToolSchemas('Stitch tool schemas', provider.actions);
 type Schema = Record<string, unknown>;
 const object = (value: unknown): Schema =>
@@ -68,11 +70,10 @@ describe('Established Stitch contracts', () => {
     });
   });
   it('registers only approved additions and the hidden log-renewal helper', () => {
-    expect(provider.actions).toHaveLength(25);
-    expect(provider.actions.map(item => item.key)).toEqual(
+    expect(registeredTools).toHaveLength(25);
+    expect(registeredTools.map(item => item.key)).toEqual(
       expect.arrayContaining(['get_import_status', 'metorial$getFileUrl'])
     );
-    expect(provider.triggerGroups).toHaveLength(0);
-    for (const tool of provider.actions) expect(`stitch-${tool.key}`.length).toBeLessThan(60);
+    for (const tool of registeredTools) expect(`stitch-${tool.key}`.length).toBeLessThan(60);
   });
 });

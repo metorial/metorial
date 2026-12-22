@@ -31,6 +31,7 @@ import {
   updateOrganization,
   updateWorkspace
 } from './tools';
+import { pipelineRunEvents, pipelineRunFinished } from './triggers';
 export let provider = Slate.create({
   spec,
   tools: [
@@ -64,5 +65,6 @@ export let provider = Slate.create({
     listSnapshots,
     getSnapshot
   ],
-  triggers: []
+  triggerGroups: [pipelineRunEvents],
+  triggers: [pipelineRunFinished]
 });

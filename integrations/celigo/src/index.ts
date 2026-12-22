@@ -26,6 +26,7 @@ import {
   retryErrors,
   updateConnection
 } from './tools';
+import { flowJobCreated, flowJobs } from './triggers/flow-jobs';
 export let provider = Slate.create({
   spec,
   tools: [
@@ -54,7 +55,8 @@ export let provider = Slate.create({
     manageUsers,
     manageState
   ],
-  triggers: [],
+  triggerGroups: [flowJobs],
+  triggers: [flowJobCreated],
   health: {
     publicCheck: createPublicHealthCheck({
       probes: [

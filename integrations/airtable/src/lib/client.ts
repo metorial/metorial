@@ -367,6 +367,10 @@ export class Client {
 
   // ─── Webhooks ────────────────────────────────────────────────────────
 
+  async getCurrentUser(): Promise<unknown> {
+    return await this.request('get current user', () => this.api.get('/meta/whoami'));
+  }
+
   async createWebhook(
     notificationUrl: string,
     specification: {
@@ -408,13 +412,27 @@ export class Client {
     );
   }
 
+  async enableWebhookNotifications(webhookId: string): Promise<void> {
+    let baseId = this.requireBaseId();
+    await this.request('enable webhook notifications', () =>
+      this.api.post(
+        `/bases/${baseId}/webhooks/${safeSegment(webhookId)}/enableNotifications`,
+        {
+          enable: true
+        }
+      )
+    );
+  }
+
   async getWebhookPayloads(
     webhookId: string,
-    cursor?: number
+    cursor?: number,
+    limit?: number
   ): Promise<WebhookPayloadsResponse> {
     let baseId = this.requireBaseId();
     let params: Record<string, any> = {};
     if (cursor !== undefined) params.cursor = cursor;
+    if (limit !== undefined) params.limit = limit;
 
     return await this.request('get webhook payloads', () =>
       this.api.get(`/bases/${baseId}/webhooks/${safeSegment(webhookId)}/payloads`, {

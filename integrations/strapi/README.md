@@ -26,6 +26,14 @@ Pages default to 25 items and are bounded to 100. Response JSON is bounded to 8 
 
 Official references: [Strapi 5 REST](https://docs.strapi.io/cms/api/rest), [status](https://docs.strapi.io/cms/api/rest/status), [upload and signed files](https://docs.strapi.io/cms/api/rest/upload), [Users & Permissions REST](https://docs.strapi.io/cms/features/users-permissions/rest-api), [Strapi 4 REST](https://docs-v4.strapi.io/dev-docs/api/rest).
 
+## Content events
+
+In Strapi **Settings → Webhooks**, have an administrator with [webhook permissions](https://docs.strapi.io/cms/features/rbac) create a hook. Use a unique random 32-byte hexadecimal secret in the connection credentials and callback setup. Complete callback setup before pasting or testing the URL. Add `Authorization: Bearer <secret>` and `X-Webhook-Instance: <instance-url>` to the hook; the instance URL must match the connection including its path prefix, with no trailing slash. Select events, save, then use **Trigger** to test. Disable or delete the hook in Strapi to stop sending events. Content API tokens and end-user JWTs do not manage admin webhooks.
+
+`entry_events` covers create, update, delete, publish and unpublish; publication events require Draft & Publish. `media_events` covers create, update and delete. Users, draft discard, review workflows and release events are not included. Outputs contain the event name, delivery time, instance, resource IDs, and compact metadata; for example, `{ "id": "<delivery digest>", "instanceUrl": "https://cms.example", "event": "entry.delete", "createdAt": "2026-09-09T08:49:33.501Z", "model": "address", "recordId": "w7vfs319acmaxnurjk5vaaza", "entry": { "id": 3, "documentId": "w7vfs319acmaxnurjk5vaaza" } }`.
+
+The standard Strapi sender uses a static bearer header, not a native body signature or event ID. Identical request bodies have the same digest and are deduplicated for 24 hours. Current upstream uses a 10-second send timeout without automatic redelivery. No events are backfilled. [Webhook reference](https://docs.strapi.io/cms/backend-customization/webhooks) · [Sender implementation](https://github.com/strapi/strapi/blob/main/packages/core/core/src/services/webhook-runner.ts)
+
 ## License
 
 [FSL-1.1](https://github.com/metorial/metorial-platform/blob/dev/LICENSE).

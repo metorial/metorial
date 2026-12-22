@@ -19,7 +19,15 @@ Requested scopes are `Egnyte.filesystem`, `Egnyte.link`, `Egnyte.user`, `Egnyte.
 | Audit | Five existing report types; valid dates/type-specific filters and required login events. Native job status precedes completed results; redirects never forward credentials. CSV uses authenticated file delivery, JSON returns one page. |
 | Identity/discovery | Minimal current user; bounded `get_resource` selectors (group/link/namespace/metadata values) and `list_resources` selectors (namespaces/workflows). |
 
-All 35 original tool keys and field types remain. Five additions are `get_current_user`, `upload_file`, `download_file`, `get_resource`, and `list_resources`. Runtime validation refuses documented unsupported combinations without inventing endpoints. No triggers are registered, and obsolete event/webhook-only client helpers are removed.
+All 35 original tool keys and field types remain. Five additions are `get_current_user`, `upload_file`, `download_file`, `get_resource`, and `list_resources`. Runtime validation refuses documented unsupported combinations without inventing endpoints.
+
+## File and folder events
+
+Enable the desired `filesystem_events` triggers on a connection with `Egnyte.filesystem` and permission to view domain activity. The [Events API](https://developers.egnyte.com/integration/cfs/api-docs/events-api) reports `create`, `delete`, `move` (including rename), `copy` and `restore` as `item_created`, `item_deleted`, `item_moved`, `item_copied` and `item_restored`. The separate [Webhooks API](https://developers.egnyte.com/integration/cfs/api-docs/webhooks-api) needs a scope this connection does not request.
+
+For example, a copy can yield `{ "domain": "example", "eventId": 16342, "timestamp": "2025-05-28T11:41:12.000Z", "actorId": 1, "isFolder": false, "path": "/Shared/Documents/Contract.docx", "sourcePath": "/Shared/Contracts/Contract.docx" }`, with item and version IDs when present. The event identity is the domain plus provider event ID.
+
+Polling starts at the current cursor and needs durable checkpoints. It runs every 15 minutes, processes up to ten 100-event pages per poll, and resumes from the last successful page. When Egnyte reports no further matching events for the authenticated token (HTTP 204), the poller advances to the domain cursor read before the request. It does not backfill before activation. Egnyte retains at most 500,000 events or 30 days, whichever is reached first; an expired cursor requires re-enabling the trigger and missed history cannot be recovered.
 
 ## Limits and verification
 

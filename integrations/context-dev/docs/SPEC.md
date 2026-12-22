@@ -63,6 +63,14 @@ Objects retain their nested published schemas. Required arguments below describe
 - Screenshot images, original bytes, and batch files are downloadable results; expired or deleted data cannot always be recovered.
 - Feedback is an explicit action and is never sent automatically on errors.
 
+## Events
+
+Enable **Monitor Change Detected** with a full-access API key or a key with monitor read access. It polls the [account changes feed](https://docs.context.dev/api-reference/monitors/account-changes) every 15 minutes without replacing existing monitor webhooks. It reports `change.detected` only, not baseline runs, unchanged runs, or failed checks.
+
+Example output: `{"changeId":"chg_123","monitorId":"mon_123","runId":"run_123","targetType":"page","detectionType":"semantic","detectedAt":"2026-09-26T09:14:02.000Z"}`. The monitor ID and change ID form the stable event ID. Change text, evidence, and URLs are omitted; retrieve details separately when needed.
+
+The first check starts tracking without replaying prior changes. Replacing the key starts a fresh baseline. Large windows continue over successive checks. Changes must still exist in the feed and be visible by the time their window is checked; deleting the monitor deletes its history.
+
 ## Sources
 
 - [REST OpenAPI specification](https://docs.context.dev/openapi.json)

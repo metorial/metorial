@@ -23,6 +23,8 @@ import {
   updateActivity,
   updateAthlete
 } from './tools';
+import { activityCreated, athleteActivities } from './triggers/events';
+
 export let provider = Slate.create({
   spec,
   tools: [
@@ -48,7 +50,8 @@ export let provider = Slate.create({
     listClubs,
     getGear
   ],
-  triggers: [],
+  triggerGroups: [athleteActivities],
+  triggers: [activityCreated],
   health: {
     publicCheck: createPublicHealthCheck({
       probes: [

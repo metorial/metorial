@@ -78,6 +78,12 @@ For agency accounts: manage multiple client accounts from a single HQ account. C
 
 ## Events
 
+Enable `inbox_message_received` on an API-key connection. The [inbox API](https://developers.woodpecker.co/docs/inbox/get-inbox-messages/) is polled every 15 minutes. For an agency HQ key, configure Company ID to watch that client’s inbox. Polling progress is scoped to the key and company together. Without Company ID, standard accounts and agency HQs see mailboxes connected by the key owner; client accounts see all connected mailboxes. `inbox.message_received` uses the response ID for deduplication within that inbox. Example output: `{"id":123456,"prospectId":987654,"mailboxId":112233,"campaignIds":[1763200],"receivedAt":"2026-03-05T17:57:00Z","subject":"Re: Subject","from":"john@prospect.com","bounced":false}`.
+
+The first poll only records a starting point and reports no messages. Later polls use a saved checkpoint and a 45-minute overlap. It reads up to 20 pages of 50 messages; incomplete polls do not advance the checkpoint. Messages that become visible after the overlap or are removed before polling can be missed. This reports inbox messages, not manual prospect status changes or webhook delivery history. It does not create, change, or remove [custom webhook subscriptions](https://developers.woodpecker.co/docs/webhooks/).
+
+### Provider Webhooks
+
 Woodpecker supports **webhooks** for event notifications. You subscribe to events by providing a target URL and event name. Notifications are triggered at the account level across all campaigns. Up to 5 subscriptions per event are allowed (each with a unique target URL). Events are delivered via HTTP POST and may be batched (up to 100 events per payload).
 
 ### Prospect Status Events

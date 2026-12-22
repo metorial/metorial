@@ -5,6 +5,8 @@ import { provider } from './index';
 import legacy from './legacy-schemas.json';
 import { spec } from './spec';
 
+const registeredTools = provider.actions.filter(action => action.type === 'tool');
+
 describeMcpCompatibleToolSchemas('Moosend tool inputs', provider.actions);
 const record = (value: unknown) => z.record(z.string(), z.unknown()).parse(value);
 const canonical = (value: unknown): unknown =>
@@ -73,9 +75,9 @@ it.each(
 });
 it('retains stored auth, empty config, 12 legacy keys and short production IDs', () => {
   expect(Object.keys(legacy)).toHaveLength(12);
-  expect(provider.actions).toHaveLength(13);
-  expect(new Set(provider.actions.map(tool => tool.key)).size).toBe(13);
-  for (const tool of provider.actions) expect(`moosend-${tool.key}`.length).toBeLessThan(60);
+  expect(registeredTools).toHaveLength(13);
+  expect(new Set(registeredTools.map(tool => tool.key)).size).toBe(13);
+  for (const tool of registeredTools) expect(`moosend-${tool.key}`.length).toBeLessThan(60);
   expect(spec.authSchema.parse({ token: 'schema-only-key' })).toEqual({
     token: 'schema-only-key'
   });

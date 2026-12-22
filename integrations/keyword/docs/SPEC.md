@@ -24,3 +24,7 @@ There are 19 public tools. No file download/export or webhook workflow is implem
 - [SERP OpenAPI schema](https://keyword.com/serp_api.yaml)
 - [AI Visibility API](https://keyword.com/docs/ai-visibility-api/)
 - [AI Visibility OpenAPI schema](https://keyword.com/aiv_api.yaml)
+
+## Events
+
+A trigger reports position changes for tracked keywords in one project you select. It checks about every 15 minutes; rankings change only when Keyword.com refreshes them. The first check records current positions, and newly added keywords start reporting from their next change.

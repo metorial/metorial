@@ -18,9 +18,24 @@ Every list invocation returns one bounded cursor page. Continue with `createdBef
 
 Ready reports provide a downloadable CSV. Report state and actual provider amounts remain provider observations, not independent tax or legal conclusions.
 
+## Invoice events
+
+The `invoices` group exposes `invoice_observed` (`invoice.observed`) using an
+API key or OAuth token with invoice read access. It polls the [invoice list](https://developers.quaderno.io/api/#tag/Invoices)
+every 15 minutes using its newest-first cursor. Quaderno's [webhook setup](https://developers.quaderno.io/guides/webhooks/)
+requires a successful endpoint probe before the webhook can be created.
+
+Example output: `{"accountName":"my-account","environment":"production","invoiceId":"92732431","number":"00023","createdAt":"2020-06-27T14:28:28Z"}`.
+The account subdomain, environment and invoice ID identify the observation.
+Draft invoices can have no number. Existing history is not replayed; durable
+polling state remembers observations over a rolling 24-hour window. A poll
+must finish the window within 20 pages and retain at most 2,000 identities;
+on failure it does not save progress. Longer outages, unlisted invoices,
+record edits and payments are not covered.
+
 ## Historical limitations
 
-The current reference does not document historical jurisdiction POST/DELETE, estimate DELETE, payment DELETE, expense payment POST, or arbitrary contact/line credit creation. Retained keys and historical routes do not establish present support. Catalog jurisdiction IDs cannot establish ownership of legacy registrations. Compatibility requests use the account's default API version, so account-specific route and version behavior requires controlled verification. The integration does not expose tax registration administration or event triggers.
+The current reference does not document historical jurisdiction POST/DELETE, estimate DELETE, payment DELETE, expense payment POST, or arbitrary contact/line credit creation. Retained keys and historical routes do not establish present support. Catalog jurisdiction IDs cannot establish ownership of legacy registrations. Compatibility requests use the account's default API version, so account-specific route and version behavior requires controlled verification. The integration does not expose tax registration administration.
 
 ## Verification and cleanup
 

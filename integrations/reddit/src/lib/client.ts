@@ -1,7 +1,7 @@
 import { createAxios } from '@slates/provider';
 import { assertNoRedditJsonErrors, redditApiError } from './errors';
 
-export let REDDIT_USER_AGENT = 'web:slates-integrations-reddit:0.2.0-rc.6 (by /u/slates)';
+export let REDDIT_USER_AGENT = 'web:slates-integrations-reddit:0.2.1 (by /u/slates)';
 
 export class RedditClient {
   private http: ReturnType<typeof createAxios>;
@@ -116,6 +116,7 @@ export class RedditClient {
       limit?: number;
       after?: string;
       before?: string;
+      count?: number;
     } = {}
   ) {
     let response = await this.http.get(`/r/${subreddit}/${sort}`, { params });

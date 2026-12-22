@@ -30,12 +30,10 @@ describe('Released historical tool contracts', () => {
       retained(shape.output, z.toJSONSchema(action.outputSchema));
     });
   it('has only the approved 22 tools and bounded production IDs', () => {
-    expect(provider.actions).toHaveLength(22);
-    expect(
-      provider.actions.every(
-        action => action.type === 'tool' && `duo-security-${action.key}`.length < 60
-      )
-    ).toBe(true);
+    expect(provider.actions.filter(action => action.type === 'tool')).toHaveLength(22);
+    expect(provider.actions.every(action => `duo-security-${action.key}`.length < 60)).toBe(
+      true
+    );
     expect(provider.actions.map(action => action.key)).toContain('get_resource');
   });
 });

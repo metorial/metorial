@@ -95,4 +95,5 @@ export let scrapeWebpage = SlateTool.create(spec, {
       },
       message: `Successfully scraped **${ctx.input.url}**. Retrieved ${contentStr.length} characters of content.`
     };
-  });
+  })
+  .build();

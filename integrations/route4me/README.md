@@ -10,6 +10,10 @@ For `update_route`, choose one edit type per call: update route properties, rese
 
 API keys are available under Settings > Organization Settings > Integrations > API Key; see [Route4Me's API key guide](https://support.route4me.com/retrieving-your-route4me-api-key/).
 
+## Events
+
+`activity_recorded` reports new Activity Feed entries (stop visits, late arrivals, geofence, route and member changes) every 15 minutes. Entries uploaded more than six hours late can be missed.
+
 ## License
 
 This integration is licensed under the [FSL-1.1](https://github.com/metorial/metorial-platform/blob/dev/LICENSE).

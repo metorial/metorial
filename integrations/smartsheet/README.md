@@ -2,6 +2,10 @@
 
 Create and manage sheets, rows, columns, workspaces, and folders. Read dashboards and reports, search sheet data, discuss work, send sheets or rows by email, and request collaborator updates. Share sheets and workspaces with users or groups, and retrieve the current user profile.
 
+## Events
+
+Enable `sheet_created` or `sheet_updated` on an OAuth or API-token connection. Every 15 minutes these events check the [sheets visible to the connected user](https://developers.smartsheet.com/api/smartsheet/openapi/sheets/list-sheets). Outputs include the sheet ID, name, timestamps, and permalink when available. They report the latest visible sheet version, not each row or cell edit.
+
 ## Tools
 
 ### Create Sheet

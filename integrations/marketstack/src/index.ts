@@ -24,6 +24,7 @@ import {
   searchSecFilings,
   searchTickers
 } from './tools';
+import { endOfDayPricePublished, endOfDayPrices } from './triggers/end-of-day-prices';
 
 export let provider = Slate.create({
   spec,
@@ -51,5 +52,6 @@ export let provider = Slate.create({
     searchSecFilings,
     getSecFinancialData
   ],
-  triggers: []
+  triggerGroups: [endOfDayPrices],
+  triggers: [endOfDayPricePublished]
 });

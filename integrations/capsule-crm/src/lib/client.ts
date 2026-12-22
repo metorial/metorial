@@ -42,6 +42,41 @@ export class CapsuleClient {
     return response.data;
   }
 
+  async listChangedRecordsRange(
+    resource: 'parties' | 'opportunities',
+    bounds: {
+      afterDay: string;
+      beforeDay: string;
+      minId: number;
+      maxId: number;
+      perPage: number;
+    }
+  ) {
+    let response = await this.axios.post(
+      resource === 'parties' ? '/parties/filters/results' : '/opportunities/filters/results',
+      {
+        filter: {
+          conditions: [
+            { field: 'updatedOn', operator: 'is after', value: bounds.afterDay },
+            { field: 'updatedOn', operator: 'is before', value: bounds.beforeDay },
+            ...(bounds.minId > 1
+              ? [{ field: 'id', operator: 'is greater than', value: bounds.minId - 1 }]
+              : []),
+            ...(bounds.maxId < Number.MAX_SAFE_INTEGER
+              ? [{ field: 'id', operator: 'is less than', value: bounds.maxId + 1 }]
+              : [])
+          ]
+        }
+      },
+      { params: { page: 1, perPage: bounds.perPage } }
+    );
+    const link = getResponseHeaderValue(response.headers, 'link');
+    return {
+      records: response.data?.[resource] as unknown,
+      hasNext: /;\s*rel=(?:"next"|next)(?:\s*(?:;|,|$))/i.test(link ?? '')
+    };
+  }
+
   async getParty(partyId: number, embed?: string[]) {
     let response = await this.axios.get(`/parties/${partyId}`, {
       params: { embed: embed?.join(',') }

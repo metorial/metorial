@@ -10,6 +10,10 @@ Legacy V1 campaign actions still work according to Reply.io, but are unsupported
 
 Current task IDs are assigned numeric IDs, passed as strings to task get/update/delete. Client-assigned ULIDs, automatic-email tasks, account/sequence assignment, due-date list filtering and non-pending task status writes have no exact current equivalent and return explicit guidance. Supply taskType, startAt and dueTo (or dueDate) to create a manual task. Current templates use folderId/folderType; legacy categoryId is retained in the schema but unsupported. Folder moves require the Reply.io interface. Contact aliases for LinkedIn URLs and time zones are mapped to current names; custom field updates use current name/value objects.
 
+## Inbox events
+
+Enable the Inbound Email callback with an API key that has `inbox:read`. Every 15 minutes it checks email threads owned by the connected Reply user, including the user selected for an organization or team key. It reports newly observed inbound inbox email, not outbound messages or other Reply webhook events. Busy inboxes can take several checks to finish scanning. See the [Inbox API](https://docs.reply.io/api-reference/inbox/filter-inbox-threads).
+
 ## License
 
 This integration is licensed under the [FSL-1.1](https://github.com/metorial/metorial-platform/blob/dev/LICENSE).

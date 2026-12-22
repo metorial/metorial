@@ -9,6 +9,8 @@ import {
   listTeamMembers,
   listTeams
 } from './tools';
+import { meetingContentReady, meetingEvents } from './triggers';
+
 export let provider = Slate.create({
   spec,
   tools: [
@@ -20,5 +22,6 @@ export let provider = Slate.create({
     listMeetingTypes,
     listTeamMembers
   ],
-  triggers: []
+  triggerGroups: [meetingEvents],
+  triggers: [meetingContentReady]
 });

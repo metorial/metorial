@@ -10,6 +10,10 @@ Source creation accepts an optional account ID: omit it for the account associat
 
 Source and dataset deletion and dataset purge are irreversible. Ingestion can overwrite matching primary keys and retain history. Use these operations only for the intended data and account.
 
+## Events
+
+Enable **Dataset Ingestion Succeeded** or **Dataset Ingestion Failed** and select an API-managed dataset using its numeric v2 ID from List Datasets. Include the account ID if needed. The connection polls [ingestion history](https://developers.databox.com/docs/api/api.databox.com/datasets/datasets_getingestions) every 15 minutes, following additional pages on later polls and identifying each attempt by its ingestion ID.
+
 ## License
 
 This integration is licensed under the [FSL-1.1](https://github.com/metorial/metorial-platform/blob/dev/LICENSE).

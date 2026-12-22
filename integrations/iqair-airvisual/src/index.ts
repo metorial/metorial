@@ -7,6 +7,7 @@ import {
   getStationAirQuality,
   listLocations
 } from './tools';
+import { cityAqiPublished, cityPollution } from './triggers/city-pollution-trigger-group';
 
 export let provider = Slate.create({
   spec,
@@ -17,5 +18,6 @@ export let provider = Slate.create({
     listLocations,
     getCityRanking
   ],
-  triggers: []
+  triggerGroups: [cityPollution],
+  triggers: [cityAqiPublished]
 });

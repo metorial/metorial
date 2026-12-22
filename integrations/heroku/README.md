@@ -68,6 +68,14 @@ View or scale dyno formations for a Heroku app. List current formation to see pr
 
 Update a Heroku application's settings. Can rename the app, toggle maintenance mode, or change the build stack.
 
+## Events
+
+Enable **Build Changed** (`build_changed`) or **Release Changed** (`release_changed`) on a
+Heroku connection with permission to manage app webhooks. One signed subscription is
+created for each manageable app. Events include the app and build or release IDs and
+its current state. Heroku's event ID identifies retries. See the [event contract](docs/SPEC.md#integration-triggers)
+and [Heroku webhook examples](https://devcenter.heroku.com/articles/webhook-events).
+
 ## License
 
 This integration is licensed under the [FSL-1.1](https://github.com/metorial/metorial-platform/blob/dev/LICENSE).

@@ -14,6 +14,8 @@ import {
   searchProperties,
   updateSavedSearch
 } from './tools';
+import { propertyEvents, propertyTriggers } from './triggers/properties';
+
 export let provider = Slate.create({
   spec,
   tools: [
@@ -30,5 +32,6 @@ export let provider = Slate.create({
     locationAutocomplete,
     getPointsOfInterest
   ],
-  triggers: []
+  triggerGroups: [propertyEvents],
+  triggers: propertyTriggers
 });

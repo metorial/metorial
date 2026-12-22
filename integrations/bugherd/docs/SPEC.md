@@ -26,11 +26,36 @@ Uses BugHerd API v2 at `https://www.bugherd.com/api_v2` with HTTP Basic authenti
 - `list_attachments`, `add_attachment`, and `delete_attachment` manage task file metadata. `add_attachment` asks BugHerd to fetch a file from its publicly accessible URL. Direct file upload and downloading are not exposed.
 - `list_columns` includes built-in and custom columns. `create_column` and `update_column` manage custom column names. A legacy `sortorder` field is returned when present, otherwise null.
 
+## Events
+
+Enable the `tasks` group with the existing organization key and choose one
+accessible project in setup, or find its ID using `list_projects`. `task_created` detects
+new tasks; `task_updated` detects later revisions. BugHerd documents webhook
+create/list/delete and `410 Gone` auto-removal, but no signature or delivery
+authentication. These triggers use the authenticated [project task list](https://docs.bugherd.com/api/openapi.yaml)
+with `updated_since` instead.
+
+Polling runs every 15 minutes with a two-minute read lag and a durable
+checkpoint. Each run can make up to 20 requests. Longer scans resume from the
+last read page after verifying its ordered task IDs and the result count.
+Detected drift restarts the scan from the last complete time window; only a
+confirmed empty page and matching count advance the time checkpoint.
+The list has no upper time bound or snapshot cursor: changes that preserve
+the checked page and count may go undetected, sustained churn can delay
+completion, and long restarts can repeat previously observed snapshots.
+History before activation, intermediate edits, deleted tasks, comments, and
+project creation are not reported.
+
+Output includes `taskId`, `projectId`, `taskNumber`, `title`, `status`,
+`createdAt` and `updatedAt`, for example
+`{"taskId":98765,"projectId":1000,"taskNumber":42,"status":"doing","createdAt":"2026-12-21T18:00:00Z","updatedAt":"2026-12-21T18:10:00Z"}`.
+The project and task IDs identify a creation; updates also use `updatedAt`.
+
 ## API behavior and limits
 
 Provider failures are normalized to service errors. Requests use a 30-second timeout. BugHerd documents a sustained limit of 60 requests per minute plus a burst allowance of 10. List endpoints use pages starting at 1; an empty page signals the end.
 
-The ID and page schemas updated in this refresh accept JSON numbers and require positive safe whole numbers at runtime. All original tool keys and enum values are retained. No webhook or trigger changes are included.
+The ID and page schemas accept JSON numbers and require positive safe whole numbers at runtime. All original tool keys and enum values are retained.
 
 ## Sources
 

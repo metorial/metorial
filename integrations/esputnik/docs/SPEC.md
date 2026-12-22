@@ -26,3 +26,7 @@ Prepared sends retain each recipient's channel and sender options by grouping ma
 Existing tool keys and field types are retained. Balance amounts and message delivery flags stay strings in existing public outputs. No file-output tools or triggers are registered.
 
 See the [official API reference](https://docs.esputnik.com/reference) and [contact API guide](https://docs.esputnik.com/docs/api-methods-for-add-contacts).
+
+## Events
+
+Triggers: message_activity and subscription_changed. Manual setup: add a webhook data export in eSputnik with the URL and secret header shown during trigger setup. Only activity after setup is delivered.

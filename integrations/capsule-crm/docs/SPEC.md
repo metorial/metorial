@@ -104,6 +104,35 @@ Retrieve site/account information. Access reference data for countries and curre
 
 ## Events
 
+### Integration triggers
+
+Use the existing OAuth or personal access token connection for `party_changed`
+or `opportunity_changed`. These use Capsule's authenticated
+[filtered search](https://developer.capsulecrm.com/v2/reference/filters)
+every 15 minutes, starting at activation. The output is a current record
+snapshot; `change` is `created` when the creation and update timestamps match
+and `updated` otherwise. The record type, record ID and update time identify
+each observed version. Example:
+
+```json
+{"recordId":11587,"change":"created","createdAt":"2015-09-15T10:43:23Z","updatedAt":"2015-09-15T10:43:23Z","record":{"id":11587,"type":"person","firstName":"Scott","lastName":"Spacey","createdAt":"2015-09-15T10:43:23Z","updatedAt":"2015-09-15T10:43:23Z"}}
+```
+
+Deletes and intermediate changes aren't reported. Capsule's calendar-date
+filter is wider than the exact timestamp window used locally. Dense results
+split into disjoint record ID ranges, with up to eight queries per poll and
+unfinished ranges resumed on the next poll. The time checkpoint advances only
+after all ranges complete. Record visibility changes can still hide records
+from the current snapshot; a 30-minute overlap rechecks recent versions, but
+doesn't recover changes that become visible outside that overlap. Dense
+overlaps can replay versions once earlier deduplication entries expire.
+
+### Provider REST hooks
+
+The [REST hook reference](https://developer.capsulecrm.com/v2/overview/avoid-polling-with-rest-hooks)
+doesn't describe signed deliveries. The triggers above use the authenticated
+change query and don't need a REST hook.
+
 Capsule CRM supports webhooks through a mechanism called **REST Hooks**. REST Hooks allow you to subscribe to certain events in Capsule. When those events are triggered, Capsule will send a JSON payload to a URL that you specify, informing you of the change.
 
 **Requirements:**

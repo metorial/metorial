@@ -21,6 +21,7 @@ import {
   manageSavedSearches,
   updateError
 } from './tools';
+import { errorEvents, errorOccurred } from './triggers/error-events';
 export let provider = Slate.create({
   spec,
   tools: [
@@ -44,7 +45,8 @@ export let provider = Slate.create({
     getPivots,
     manageSavedSearches
   ],
-  triggers: [],
+  triggerGroups: [errorEvents],
+  triggers: [errorOccurred],
   health: {
     publicCheck: createPublicHealthCheck({
       probes: [

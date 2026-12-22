@@ -1,10 +1,23 @@
-Now let me get more details on the API features by looking at the official API documentation.Now I have comprehensive information to write the specification. Let me compile it.
-
-# Slates Specification for Freshservice
+# Freshservice Specification
 
 ## Overview
 
 Freshservice is a cloud-based IT Service Management (ITSM) platform by Freshworks that enables IT teams to manage service delivery, incidents, problems, changes, assets, and projects. It also supports non-IT business teams through its Enterprise Service Management (ESM) offering and Managed Service Providers (MSPs). The platform provides a RESTful JSON API (v2) at `https://<subdomain>.freshservice.com/api/v2/`.
+
+## Events
+
+Enable `ticket_created` in `ticket_events` using an API key that can list
+tickets or OAuth with `freshservice.tickets.view`. The
+[ticket list](https://api.freshservice.com/v2/#view_all_ticket) is checked every
+15 minutes for newly created tickets in the primary workspace, with no backfill.
+Event and deduplication IDs are `freshservice:<serviceDesk>:ticket.created:<ticketId>`.
+
+Output: `{"ticketId":20,"workspaceId":2,"subject":"Printer offline","status":2,"priority":1,"createdAt":"2026-12-21T18:00:00Z"}`.
+
+The list is not a change log or an immutable snapshot. If the page recheck
+detects a shift, the same time window is scanned again from page one. Deletion,
+visibility and indexing delays can still cause gaps, and exceptionally large
+backlogs can reach the scan limit. The workspace ID is null if Freshservice omits it.
 
 ## Authentication
 

@@ -24,6 +24,28 @@ List endpoints retain provider cursors with pages of up to 200 records. Repeated
 
 The integration exposes no triggers or downloadable exports. MaintainX documents a webhook subscription API, but it is outside this integration's current tools.
 
+## Work order events
+
+The `work_orders` source registers one subscription per accessible organization
+and event type. Enable `work_order_created` (`NEW_WORK_ORDER`),
+`work_order_updated` (`WORK_ORDER_CHANGE`), `work_order_status_changed`
+(`WORK_ORDER_STATUS_CHANGE`), or `work_order_deleted` (`WORK_ORDER_DELETE`).
+Use a Premium or Enterprise REST API key with subscription management access.
+The source discovers organizations automatically (up to 10 pages of 200 per
+scan). It uses the organization header only for multi-organization keys.
+
+Output example: `{"orgId":321,"workOrderId":123456,"occurredAt":"2026-10-10T12:00:00.000Z","oldStatus":"OPEN","newStatus":"DONE"}`.
+The event ID combines organization, event type, work order, occurrence time
+and, for status changes, status values. MaintainX verifies callbacks using
+body and URI signatures, with a five-minute tolerance. The callback URL must
+be HTTPS and at most 512 characters. Calls time out after ten seconds. An
+endpoint awaiting approval needs MaintainX support before it can activate;
+MaintainX can delete persistently unsuccessful webhooks.
+
+See the [webhook protocol](https://help.getmaintainx.com/build/webhooks),
+[authentication](https://help.getmaintainx.com/build/authentication), and
+[API schema](https://api.getmaintainx.com/v1/openapi.json).
+
 ## Official sources
 
 - [REST API reference](https://api.getmaintainx.com/v1/docs)

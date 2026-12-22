@@ -2,6 +2,17 @@
 
 Manage an online store's products, orders, customers, coupons, and shipping configuration. Create, read, update, and delete products with support for variations, inventory tracking, pricing, images, categories, tags, and attributes. Process and manage orders including line items, refunds, order notes, and status updates. Manage customer records with billing and shipping addresses. Configure discount coupons with usage limits, product restrictions, and expiration dates. Set up tax rates, shipping zones, and payment gateways. Access sales reports, top sellers, and store-wide totals. Read and update store settings, manage webhooks, and monitor system status.
 
+## Events
+
+Enable **Order Created** on an HTTPS store connection with a Read/Write
+WooCommerce key whose user can manage webhooks and view System Status. Use
+the HTTPS base URL that serves the WooCommerce API. The store's WordPress
+home URL is detected automatically and may be different. Example:
+`{"storeUrl":"https://shop.example.com","orderId":727,"orderNumber":"727","status":"processing","currency":"USD","total":"29.35","createdAt":"2017-03-22T19:28:02.000Z"}`.
+The store URL and order ID identify the event on retries. Delivery starts
+after activation, depends on WooCommerce background processing, and does
+not include historical orders. See the [WooCommerce webhook reference](https://developer.woocommerce.com/docs/apis/rest-api/v3/webhooks/).
+
 ## Tools
 
 ### Create Customer

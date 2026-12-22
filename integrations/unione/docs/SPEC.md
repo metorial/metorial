@@ -27,3 +27,7 @@ Template creation requires a name and sender email. Template updates retrieve om
 - [Web API reference](https://docs.unione.io/en/web-api-ref/)
 - [API changelog](https://docs.unione.io/en/api-changelog/)
 - [Machine-readable API specification](https://docs.unione.io/openapi/unione-web-api-latest.json)
+
+## Events
+
+Triggers: email_status_changed. The webhook is set up manually: finish the setup, then create the webhook with the `webhook/set` command it shows, using the API key you connect. Delete it with `webhook/delete`; disconnecting does not remove it.

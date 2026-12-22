@@ -18,6 +18,7 @@ import {
   sendMessage,
   sendVerification
 } from './tools';
+import { inboundMessages, messageReceived } from './triggers';
 export let provider = Slate.create({
   spec,
   tools: [
@@ -38,7 +39,8 @@ export let provider = Slate.create({
     listRecordings,
     listVerifyServices
   ],
-  triggers: [],
+  triggerGroups: [inboundMessages],
+  triggers: [messageReceived],
   health: {
     publicCheck: createPublicHealthCheck({
       probes: [

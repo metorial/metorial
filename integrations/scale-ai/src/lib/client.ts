@@ -93,25 +93,28 @@ export class Client {
     return res.data;
   }
 
-  async listTasks(params?: {
-    limit?: number;
-    nextToken?: string;
-    status?: string;
-    type?: string;
-    project?: string;
-    batch?: string;
-    uniqueId?: string;
-    tags?: string;
-    customerReviewStatus?: string;
-    completedAfter?: string;
-    completedBefore?: string;
-    createdAfter?: string;
-    createdBefore?: string;
-    updatedAfter?: string;
-    updatedBefore?: string;
-    includeAttachmentUrl?: boolean;
-    limitedResponse?: boolean;
-  }) {
+  async listTasks(
+    params?: {
+      limit?: number;
+      nextToken?: string;
+      status?: string;
+      type?: string;
+      project?: string;
+      batch?: string;
+      uniqueId?: string;
+      tags?: string;
+      customerReviewStatus?: string;
+      completedAfter?: string;
+      completedBefore?: string;
+      createdAfter?: string;
+      createdBefore?: string;
+      updatedAfter?: string;
+      updatedBefore?: string;
+      includeAttachmentUrl?: boolean;
+      limitedResponse?: boolean;
+    },
+    options?: { timeout: number; maxRedirects: number }
+  ) {
     let query: Record<string, any> = {};
     if (params?.limit !== undefined) query.limit = params.limit;
     if (params?.nextToken) query.next_token = params.nextToken;
@@ -133,7 +136,7 @@ export class Client {
       query.include_attachment_url = params.includeAttachmentUrl;
     if (params?.limitedResponse !== undefined) query.limited_response = params.limitedResponse;
 
-    let res = await this.axios.get('/tasks', { params: query });
+    let res = await this.axios.get('/tasks', { params: query, ...options });
     return res.data;
   }
 

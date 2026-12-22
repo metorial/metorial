@@ -17,6 +17,9 @@ import {
   updateModel,
   updateTag
 } from './tools';
+import { modelActivity, modelActivityTriggers } from './triggers/model-activity';
+import { modelWebhooks, modelWebhookTriggers } from './triggers/model-webhooks';
+
 export let provider = Slate.create({
   spec,
   tools: [
@@ -36,5 +39,6 @@ export let provider = Slate.create({
     getNoteComments,
     listFloors
   ],
-  triggers: []
+  triggerGroups: [modelActivity, modelWebhooks],
+  triggers: [...modelActivityTriggers, ...modelWebhookTriggers]
 });

@@ -4,6 +4,8 @@ import { auth } from './auth';
 import { config } from './config';
 import { provider } from './index';
 
+const registeredTools = provider.actions.filter(action => action.type === 'tool');
+
 const legacy = [
   'convert_file',
   'optimize_file',
@@ -27,14 +29,12 @@ const action = (key: string) => {
 };
 describe('CloudConvert compatibility contracts', () => {
   it('retains 13 keys and only four approved additions', () => {
-    expect(provider.actions.map(action => action.key).sort()).toEqual(
+    expect(registeredTools.map(action => action.key).sort()).toEqual(
       [...legacy, 'get_current_user', 'manage_task', 'delete_job', 'download_job_files'].sort()
     );
     expect(provider.actions.every(action => `cloudconvert-${action.key}`.length < 60)).toBe(
       true
     );
-    expect(provider.triggerGroups).toHaveLength(0);
-    expect(provider.actions.every(action => action.type === 'tool')).toBe(true);
   });
   it('preserves the legacy PDF and waiting enum values for runtime validation', () => {
     for (const operation of [

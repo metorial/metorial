@@ -18,6 +18,28 @@ All recipients in one MMS request must use the same media file URL. Send differe
 
 Transactional email and Post are no longer offered to new customers. New customer SMS messages containing URLs may require account approval.
 
+## Events
+
+- **SMS Received** (`sms.received`): enable an inbound SMS rule with action
+  **POLL**. Example output:
+  `{"id":"D2F2BCC3-6558-4DAA-858E-AD7529CC809C","receivedAt":1722997250,"from":"+61123456789","to":"+61113456789","body":"reply","originalMessageId":"1EF54639-F16D-681E-947A-4F4FCDFD2B87"}`.
+  The inbound message ID identifies the event, including when multiple rules produce copies.
+- **SMS Receipt Received** (`sms.receipt_received`): enable an SMS delivery
+  receipt rule with action **POLL**. Example output:
+  `{"messageId":"D6D16B28-46AC-484A-AB0A-A08CD08EF75C","occurredAt":1722565661,"statusCode":"201","statusText":"Success: Message received on handset."}`.
+  The message ID, status code, and receipt timestamp identify the event.
+
+The [inbound](https://developers.clicksend.com/docs/messaging/sms/other/view-inbound-sms)
+and [receipt](https://developers.clicksend.com/docs/messaging/sms/other/view-sms-receipts)
+APIs are polled every 15 minutes. The first poll sets the starting point. Later
+polls report items received after it, within the last 12 hours, that are still
+unread. Each inbox is limited to 50 pages of 100 unread
+records. The integration does not mark entries as read. If an inbox grows
+past the limit, mark older items as read in ClickSend, without marking new
+items before their first poll. ClickSend supplies page numbers, not a cursor:
+concurrent changes to the inbox can shift records, so this is not a replay feed.
+Messages received before enabling the matching **POLL** rule are not available.
+
 ## Official documentation
 
 - [API introduction and authentication](https://developers.clicksend.com/docs)

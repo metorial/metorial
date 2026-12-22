@@ -14,6 +14,8 @@ import {
   manageSource,
   manageStatusPage
 } from './tools';
+import { triggerGroups, triggers } from './triggers/events';
+
 export let provider = Slate.create({
   spec,
   tools: [
@@ -30,7 +32,8 @@ export let provider = Slate.create({
     manageIncomingWebhook,
     exportDashboard
   ],
-  triggers: [],
+  triggerGroups,
+  triggers,
   health: {
     publicCheck: createPublicHealthCheck({
       probes: [

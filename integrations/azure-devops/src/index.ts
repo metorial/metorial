@@ -15,6 +15,7 @@ import {
   runPipelineTool,
   updateWorkItemTool
 } from './tools';
+import { workItemCreated, workItemEvents, workItemUpdated } from './triggers';
 export let provider = Slate.create({
   spec,
   tools: [
@@ -32,5 +33,6 @@ export let provider = Slate.create({
     listBuildsTool,
     manageWikiTool
   ],
-  triggers: []
+  triggerGroups: [workItemEvents],
+  triggers: [workItemCreated, workItemUpdated]
 });

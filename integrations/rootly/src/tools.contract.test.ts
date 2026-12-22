@@ -2,10 +2,12 @@ import { describeMcpCompatibleToolSchemas } from '@slates/test';
 import { describe, expect, it } from 'vitest';
 import { provider } from './index';
 
+const registeredTools = provider.actions.filter(action => action.type === 'tool');
+
 describeMcpCompatibleToolSchemas('Rootly tool schemas', provider.actions);
 describe('Rootly legacy contracts', () => {
   it('preserves the original keys and tool ID limits', () => {
-    const keys = new Set(provider.actions.map(action => action.key));
+    const keys = new Set(registeredTools.map(action => action.key));
     for (const key of [
       'list_incidents',
       'get_incident',
@@ -30,8 +32,8 @@ describe('Rootly legacy contracts', () => {
       'list_environments'
     ])
       expect(keys.has(key)).toBe(true);
-    expect(provider.actions).toHaveLength(27);
-    for (const action of provider.actions)
+    expect(registeredTools).toHaveLength(27);
+    for (const action of registeredTools)
       expect(`rootly-${action.key}`.length).toBeLessThan(60);
   });
 });

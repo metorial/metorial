@@ -4,6 +4,8 @@ import { z } from 'zod';
 import { provider } from './index';
 import baseline from './legacy-schemas.json';
 
+const registeredTools = provider.actions.filter(action => action.type === 'tool');
+
 type Schema = Record<string, unknown>;
 const row = (value: unknown): Schema => value as Schema;
 const preserved = (old: Schema, current: Schema, path: string) => {
@@ -68,7 +70,7 @@ describe('Moneybird legacy contracts', () => {
       );
     });
   it('registers 21 public tools and only the reserved renewal helper', () => {
-    const keys = provider.actions.map(action => action.key);
+    const keys = registeredTools.map(action => action.key);
     expect(keys).toHaveLength(22);
     expect(new Set(keys).size).toBe(22);
     expect(keys).toContain('list_administrations');
@@ -76,11 +78,7 @@ describe('Moneybird legacy contracts', () => {
     expect(keys).toContain('metorial$getFileUrl');
   });
   it('keeps public production IDs under 60 characters', () => {
-    for (const action of provider.actions)
+    for (const action of registeredTools)
       expect(`moneybird-${action.key}`.length).toBeLessThan(60);
-  });
-  it('has no legacy triggers', () => {
-    expect(provider.actions.filter(action => action.type !== 'tool')).toHaveLength(0);
-    expect(provider.triggerGroups).toHaveLength(0);
   });
 });

@@ -1,4 +1,5 @@
 import { badRequestError, ServiceError } from '@lowerdeck/error';
+import { getApiErrorResponseWithBody } from 'slates';
 
 type ErrorResponse = {
   status?: number;
@@ -50,12 +51,19 @@ let extractGongMessage = (error: unknown) => {
 export let gongServiceError = (message: string) =>
   new ServiceError(badRequestError({ message }));
 
+let cursorErrorCode = 'gong_cursor_invalid_or_expired';
+export let isGongCursorError = (error: unknown) =>
+  error instanceof ServiceError &&
+  error.data.upstreamStatus === 400 &&
+  error.data.upstreamCode === cursorErrorCode;
+
 export let gongApiError = (error: unknown, operation = 'request') => {
   if (error instanceof ServiceError) return error;
 
   let response = isRecord(error) ? (error.response as ErrorResponse | undefined) : undefined;
+  let upstream = getApiErrorResponseWithBody(error);
   let status =
-    response?.status ??
+    upstream?.status ??
     (isRecord(error) && typeof error.status === 'number' ? error.status : undefined);
   let statusText =
     response?.statusText ??
@@ -73,6 +81,22 @@ export let gongApiError = (error: unknown, operation = 'request') => {
 
   serviceError.data.reason = 'gong_api_error';
   serviceError.data.upstreamStatus = status;
+
+  // The Axios interceptor keeps Gong's documented `errors` array in its response baggage.
+  // https://help.gong.io/apidocs/list-all-calls
+  let details = isRecord(upstream?.data) ? upstream.data.errors : undefined;
+  if (
+    status === 400 &&
+    Array.isArray(details) &&
+    details.length > 0 &&
+    details.every(
+      detail =>
+        typeof detail === 'string' &&
+        /^(cursor has expired|cursor is invalid|invalid cursor)\.?$/i.test(detail.trim())
+    )
+  ) {
+    serviceError.data.upstreamCode = cursorErrorCode;
+  }
 
   if (error instanceof Error) serviceError.setParent(error);
 

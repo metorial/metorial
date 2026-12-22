@@ -70,7 +70,11 @@ You can create, read, and delete webhooks via the API. When creating a webhook, 
 
 ## Events
 
-SavvyCal supports webhooks that deliver real-time HTTP POST notifications when changes occur. Webhooks are sent over HTTPS and signed with a per-webhook secret key using SHA-256 HMAC, included in the `x-savvycal-signature` header. Webhooks can be registered via the UI or the REST API.
+Enable Scheduling Events on an OAuth or personal access token connection. A dedicated webhook is registered automatically through the [v1 webhook API](https://docs.savvycal.com/developers/v1/api/create-webhook), which delivers the `2020-11-18` payload version. The webhook API is available on [all plans](https://docs.savvycal.com/plans-and-pricing), but links need a paid plan to accept bookings.
+
+[SavvyCal signs each delivery](https://docs.savvycal.com/developers/webhooks) and retries non-2xx responses or connectivity failures with exponential backoff, up to 20 attempts. Retries reuse `notificationId`, the delivery deduplication key. The signature has no separate delivery timestamp. The `eventId` identifies the same booking across updates.
+
+For example, `event_rescheduled` maps `event.rescheduled` to an output like `{"eventId":"event_123","notificationId":"payload_456","occurredAt":"2026-07-06T14:00:00Z","startAt":"2026-07-08T15:00:00Z","linkId":"link_789","event":{"id":"event_123","start_at":"2026-07-08T15:00:00Z"}}`. The `event` contains the provider record; `event_changed` also exposes `previousAttributes`.
 
 ### Event Lifecycle
 
@@ -81,6 +85,8 @@ SavvyCal supports webhooks that deliver real-time HTTP POST notifications when c
 - **event.rescheduled** — Emitted when an existing event is rescheduled.
 - **event.changed** — Emitted when an event is updated, with details about the change.
 - **event.canceled** — Emitted when an existing event is canceled.
+
+Trigger keys use underscores in place of dots. The remaining provider event families below are not exposed as callbacks.
 
 ### Event Checkout (Paid Events)
 

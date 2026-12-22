@@ -405,6 +405,38 @@ export class Client {
     );
   }
 
+  async getBatchEventIdentity() {
+    const result = await this.graphql(
+      'query BatchEventIdentity { currentUser { id } }',
+      {},
+      z.object({ currentUser: z.object({ id: z.string().min(1).max(256) }).nullable() })
+    );
+    if (!result.currentUser)
+      throw fail('The token does not resolve to an authenticated user.', 'not_authenticated');
+    return { instanceUrl: this.instanceUrl, userId: result.currentUser.id };
+  }
+
+  listBatchChangeEventPage(first: number, after?: string) {
+    return this.graphql(
+      'query BatchChangeEvents($first: Int!, $after: String) { batchChanges(first: $first, after: $after) { nodes { id closedAt } pageInfo { hasNextPage endCursor } } }',
+      {
+        first: pageSize(first),
+        after: after === undefined ? undefined : text(after, 'Cursor')
+      },
+      z.object({
+        batchChanges: z.object({
+          nodes: z.array(
+            z.object({
+              id: z.string().min(1).max(256),
+              closedAt: z.iso.datetime({ offset: true }).nullable()
+            })
+          ),
+          pageInfo: native.pageInfo
+        })
+      })
+    );
+  }
+
   async getBatchChange(id: string, first?: number, after?: string) {
     const result = await this.graphql(
       `query BatchChange($id: ID!, $first: Int!, $after: String) { node(id: $id) { __typename ... on BatchChange { ${BATCH} changesets(first: $first, after: $after) { nodes { id state createdAt updatedAt ... on ExternalChangeset { externalID title body reviewState checkState repository { name } externalURL { url } } } ${PAGE} } } } }`,

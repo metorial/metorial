@@ -7,6 +7,7 @@ export const orgIdInput = z
   .describe(
     'Authorized organization ID. Call list_organizations to discover IDs. A connection fixed to an organization cannot target another one.'
   );
+export const directoryObjectIdSchema = z.string().regex(/^[0-9a-f]{24}$/i);
 export const regions = {
   us: 'jumpcloud.com',
   eu: 'eu.jumpcloud.com',

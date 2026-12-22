@@ -83,6 +83,10 @@ You can create, update, and delete dashboards and views programmatically, enabli
 
 ## Events
 
+Enable **Alert Fired** with the exact saved-search owner, app and name, and a management connection with server information and [fired alert instance](https://help.splunk.com/en/splunk-enterprise/rest-api-reference/10.0/search-endpoints/search-endpoint-descriptions#alerts%2Ffired_alerts%2F%7Bname%7D) read access. Enable **Add to Triggered Alerts** on that saved search. Example: `{"owner":"nobody","app":"search","searchName":"MyAlert","alertId":"rt_scheduler_fire_1351181987","searchId":"rt_scheduler_search","triggeredAt":1351181987,"alertType":"real time","severity":3}`. Retries reuse the server GUID, namespace, search name and fired-alert record ID, not just the search ID.
+
+The read-only check runs at approximately 15-minute intervals and does not backfill. It fails without advancing if the selected saved search has more than 10,000 retained records or the feed is incomplete. Set retention above the polling interval and expected outages; Splunk defaults to 24 hours, and a restart can clear tracked alerts. See [retention configuration](https://help.splunk.com/en/splunk-cloud-platform/alert-and-respond/alerting-manual/10.3.2512/view-and-update-alerts/additional-alert-configuration-options).
+
 Splunk supports outbound webhooks as alert actions rather than traditional event subscription webhooks.
 
 ### Alert-Triggered Webhooks (Outbound Only)

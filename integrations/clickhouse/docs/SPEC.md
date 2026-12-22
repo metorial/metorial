@@ -1,4 +1,4 @@
-# Slates Specification for ClickHouse
+# ClickHouse Specification
 
 ## Overview
 
@@ -76,6 +76,31 @@ ClickStack APIs allow programmatic management of observability resources. Source
 
 ## Events
 
-The ClickHouse Cloud API does not provide a native webhook or event subscription mechanism for listening to changes in services, organizations, or data. There is no built-in push-based notification system or purpose-built polling mechanism exposed through the Cloud API for external consumers to subscribe to events.
+Enable `audit_activity_recorded` in the `organization_audit` group for the
+connected organization. The API key must have the
+`control-plane:organization:view-activities` permission. The
+[organization activities endpoint](https://clickhouse.com/docs/products/cloud/api-reference/organization/list-of-organization-activities)
+reports console audit changes; this is not a table data event feed.
 
-The provider does not support events.
+Checks run every 15 minutes. The first check starts at the current time without
+replaying history. Subsequent checks leave a 15-minute publication cushion and
+advance through windows of up to one hour. ClickHouse doesn't publish a
+maximum audit indexing delay or an API page cursor: activity that becomes
+visible after its window has been checked may be missed. Busy windows are
+split; if a response exceeds 2 MiB or a window still exceeds 500 activities
+after bounded splitting, the check fails without skipping the window.
+
+The event type is `audit.activity_recorded`; the event ID is the same JSON
+pair of organization and activity IDs on every replay. Example output:
+
+```json
+{
+  "activityId": "audit-123",
+  "organizationId": "3c90c3cc-0d44-4b50-8888-8dd25736052a",
+  "activityType": "service_create",
+  "createdAt": "2026-03-26T20:51:16Z",
+  "serviceId": "service-42",
+  "actorId": "user-7",
+  "actorType": "user"
+}
+```

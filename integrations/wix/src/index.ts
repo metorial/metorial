@@ -17,6 +17,7 @@ import {
   managePricingPlans,
   manageProducts
 } from './tools';
+import { commerceOrders, orderCreated } from './triggers';
 export let provider = Slate.create({
   spec,
   tools: [
@@ -36,5 +37,6 @@ export let provider = Slate.create({
     manageMedia,
     manageOrderFulfillments
   ],
-  triggers: []
+  triggerGroups: [commerceOrders],
+  triggers: [orderCreated]
 });

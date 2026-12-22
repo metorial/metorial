@@ -24,6 +24,13 @@ import {
   searchConversations,
   sendMessage
 } from './tools';
+import {
+  conversationClosed,
+  conversationCreated,
+  conversationReplied,
+  intercomEvents,
+  ticketCreated
+} from './triggers/events-trigger-group';
 export let provider = Slate.create({
   spec,
   tools: [
@@ -50,7 +57,8 @@ export let provider = Slate.create({
     manageSubscriptions,
     getNotes
   ],
-  triggers: [],
+  triggerGroups: [intercomEvents],
+  triggers: [conversationCreated, conversationReplied, conversationClosed, ticketCreated],
   health: {
     publicCheck: createPublicHealthCheck({
       probes: [

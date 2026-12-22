@@ -8,6 +8,8 @@ Use OAuth or an API key and the company subdomain, such as `example` for `exampl
 
 `get_current_user` requests only the caller's first and last name through employee ID `0`. An integration account without an employee binding can return only ID `0`; use a selected visible employee ID for employee-specific work. Names and other fields omitted by permissions are not empty employee values.
 
+Enable Employee Record Created or Employee Record Deleted on an API-key connection with webhook access. BambooHR registers an employee-event webhook owned by the API key's user. Only that user can remove it, so disable the subscriptions before deactivating the user. See [employee events](docs/SPEC.md#employee-events).
+
 ## Tools
 
 | Area | Tools |
@@ -42,8 +44,6 @@ JSON reports return structured data. Other report formats and file downloads pro
 A goal requires a title, due date and sharing that includes its owner. Updates preserve omitted optional goal fields through the documented v1.1 endpoint. Training cost amount and currency must be supplied together; zero is preserved. Hour entries are created without an existing entry ID. Historical clock-in timestamps need an IANA timezone; clock-out does not support notes.
 
 Time-off approval may complete only the caller's workflow step and leave the request pending. Balance visibility can be partial, and discretionary policies can report zero. Who's-out results include holidays and may contain multiple occurrences for an employee. HR and ATS writes can retain history or trigger company workflows; verify the exact resource before retrying a request with uncertain completion.
-
-No event subscriptions are provided.
 
 ## License
 

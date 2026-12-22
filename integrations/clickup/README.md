@@ -196,6 +196,20 @@ Update an existing ClickUp task. Modify its name, description, status, priority,
 
 Retrieve members for the Workspace selected by **workspaceId**. Call **Get Workspaces** to discover authorized Workspace IDs.
 
+## Task events
+
+Enable Task Created, Task Status Updated, or Task Deleted for a ClickUp
+connection with OAuth or a personal API token. Webhooks are created for up to
+200 authorized Workspaces; they are owned by the connected ClickUp user.
+
+A status event includes the task and Workspace IDs and the recorded previous
+and next values. For example: `{"workspaceId":"108","taskId":"1vj38vv","field":"status","after":{"status":"in progress"}}`.
+Event IDs combine the hook ID, event name, and status history ID (task ID for
+creation/deletion). They stay stable across delivery retries for the same hook.
+Status updates may include the initial status. ClickUp can stop sending events
+if the owner loses access or delivery keeps failing; there is no backfill.
+See the [ClickUp webhook guide](https://developer.clickup.com/docs/webhooks).
+
 ## License
 
 This integration is licensed under the [FSL-1.1](https://github.com/metorial/metorial-platform/blob/dev/LICENSE).

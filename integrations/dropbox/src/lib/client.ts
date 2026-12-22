@@ -602,12 +602,13 @@ export class DropboxClient {
 
   // Polling / list folder cursors
 
-  async listFolderGetLatestCursor(path: string, recursive: boolean = false) {
+  async listFolderGetLatestCursor(path: string, recursive: boolean = false, limit?: number) {
     return await this.apiPost(
       '/files/list_folder/get_latest_cursor',
       {
         path: normalizeRootPath(path),
         recursive,
+        limit,
         include_mounted_folders: true,
         include_non_downloadable_files: true
       },

@@ -28,6 +28,10 @@ export class IterableClient {
     }
   }
 
+  async listWebhooks(): Promise<unknown> {
+    return this.request('list webhooks', () => this.axios.get('/webhooks'));
+  }
+
   // ─── Users ──────────────────────────────────────────────────────
 
   async updateUser(params: {

@@ -39,6 +39,8 @@ import {
   updateConversation,
   updateNote
 } from './tools';
+import { superchatTriggers, workspaceEvents } from './triggers/workspace-events';
+
 export let provider = Slate.create({
   spec,
   tools: [
@@ -80,5 +82,6 @@ export let provider = Slate.create({
     addContactToList,
     removeContactFromList
   ],
-  triggers: []
+  triggerGroups: [workspaceEvents],
+  triggers: superchatTriggers
 });

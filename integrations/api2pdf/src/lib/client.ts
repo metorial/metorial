@@ -1,5 +1,6 @@
 import { downloadPublicFile } from '@slates/public-download';
-import { createAxios } from 'slates';
+import { createApiServiceError, createAxios, getUpstreamErrorStatus } from 'slates';
+import { z } from 'zod';
 import { api2PdfApiError } from './errors';
 import type {
   AnyToPdfParams,
@@ -122,6 +123,23 @@ let numberValue = (value: unknown) => {
   let parsed = typeof value === 'number' ? value : Number(value ?? 0);
   return Number.isFinite(parsed) ? parsed : 0;
 };
+
+// SwaggerHub documents UserBalance; the official Node SDK also covers a plain-text amount.
+const finiteBalance = z.union([
+  z.number(),
+  z
+    .string()
+    .trim()
+    .regex(/^-?\d+(?:\.\d+)?(?:e[+-]?\d+)?$/i)
+    .transform(Number)
+    .pipe(z.number())
+]);
+const balanceResponse = z.union([
+  z.object({ UserBalance: finiteBalance }).transform(({ UserBalance }) => UserBalance),
+  z.object({ balance: finiteBalance }).transform(({ balance }) => balance),
+  z.object({ Balance: finiteBalance }).transform(({ Balance }) => Balance),
+  finiteBalance
+]);
 
 let normalizeApi2PdfResponse = (data: Api2PdfRawResponse): Api2PdfResponse => ({
   responseId: stringValue(data.responseId ?? data.ResponseId),
@@ -495,14 +513,21 @@ export class Api2PdfClient {
   }
 
   async getBalance(): Promise<{ balance: number }> {
-    try {
-      let res = await this.axios.get<{ balance?: number; Balance?: number }>('/balance');
-      return {
-        balance: numberValue(res.data.balance ?? res.data.Balance)
-      };
-    } catch (error) {
-      throw api2PdfApiError(error, 'balance check');
+    const response = await this.axios
+      .get<unknown>('/balance', { timeout: 10_000, maxRedirects: 0 })
+      .catch(error => {
+        throw createApiServiceError('API2PDF could not read the account balance.', {
+          reason: 'api2pdf_balance_read_failed',
+          upstreamStatus: getUpstreamErrorStatus(error)
+        });
+      });
+    const balance = balanceResponse.safeParse(response.data);
+    if (!balance.success) {
+      throw createApiServiceError('API2PDF returned an invalid account balance.', {
+        reason: 'api2pdf_invalid_balance'
+      });
     }
+    return { balance: balance.data };
   }
 
   async getStatus(): Promise<{ status: string }> {

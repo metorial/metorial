@@ -571,14 +571,23 @@ export class BookingmoodClient {
     return response.data;
   }
 
-  async createWebhook(data: { endpoint: string; events: string[]; description?: string }) {
+  async createWebhook(data: {
+    endpoint: string;
+    events: string[];
+    description?: string;
+    organization_id?: string;
+    signing_secret?: string;
+  }) {
     let response = await this.axios.post('/webhooks', data);
     return response.data?.[0] || response.data;
   }
 
-  async deleteWebhook(webhookId: string) {
+  async deleteWebhook(webhookId: string, organizationId?: string) {
     await this.axios.delete('/webhooks', {
-      params: { id: `eq.${webhookId}` }
+      params: {
+        id: `eq.${webhookId}`,
+        organization_id: organizationId === undefined ? undefined : `eq.${organizationId}`
+      }
     });
   }
 

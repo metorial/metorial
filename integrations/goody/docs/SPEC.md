@@ -42,3 +42,9 @@ Production uses `https://api.ongoody.com`; sandbox uses `https://api.sandbox.ong
 - [Expiration updates](https://developer.ongoody.com/api-reference/orders/update-expiration-for-an-order)
 - [Collections](https://developer.ongoody.com/api-reference/collections/list-all-collections)
 - [Order activity history](https://developer.ongoody.com/api-reference/order-activities/list-all-order-activities)
+
+## Events
+
+`gift_recipient_responded` reports opened or accepted gifts and thank-you notes. `gift_fulfillment_updated` reports shipped, delivered, canceled and refunded orders.
+
+Setup is manual: an organization admin adds the webhook URL to the Commerce API app and enters its Signing Secret. Events reach connections that can access the order workspace.

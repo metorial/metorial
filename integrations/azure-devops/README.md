@@ -56,6 +56,17 @@ Trigger a pipeline run. Optionally specify a branch, variables, and template par
 
 Update an existing work item. Change title, description, state, assignment, area/iteration paths, tags, priority, add comments, or set custom fields. Supports adding parent/child links.
 
+## Triggers
+
+Enable callbacks on an Azure DevOps connection to watch `work_item_created`
+and `work_item_updated` in the configured project (or organization when no
+default project is set). The connection needs Work Items read access. The
+[Azure Boards revision feed](https://learn.microsoft.com/en-us/rest/api/azure/devops/wit/reporting-work-item-revisions?view=azure-devops-rest-7.1)
+is checked every 15 minutes, starting at activation. An event includes the
+work item ID, revision, project, title, type, state, and change time. The
+organization, work item ID, and revision together identify the event, for
+example `fabrikam:3:8` for work item 3 at revision 8.
+
 ## License
 
 This integration is licensed under the [FSL-1.1](https://github.com/metorial/metorial-platform/blob/dev/LICENSE).

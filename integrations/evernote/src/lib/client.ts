@@ -548,6 +548,45 @@ export class Client {
     return this.parseResultStruct(reader, readSyncState);
   }
 
+  async getNoteSyncChunk(afterUsn: number, maxEntries: number) {
+    let reader = await this.callNoteStore('getFilteredSyncChunk', w => {
+      w.writeFieldBegin(TType.I32, 2);
+      w.writeI32(afterUsn);
+      w.writeFieldBegin(TType.I32, 3);
+      w.writeI32(maxEntries);
+      w.writeFieldBegin(TType.STRUCT, 4);
+      w.writeStructBegin();
+      w.writeFieldBegin(TType.BOOL, 1); // SyncChunkFilter.includeNotes
+      w.writeBool(true);
+      w.writeFieldStop();
+      w.writeStructEnd();
+    });
+
+    return this.parseResultStruct(reader, r => {
+      let chunk: { chunkHighUSN?: number; updateCount?: number; notes: EvernoteNote[] } = {
+        notes: []
+      };
+      while (true) {
+        let field = r.readFieldBegin();
+        if (field.type === TType.STOP) break;
+        if (field.id === 2 && field.type === TType.I32) {
+          chunk.chunkHighUSN = r.readI32();
+        } else if (field.id === 3 && field.type === TType.I32) {
+          chunk.updateCount = r.readI32();
+        } else if (field.id === 4 && field.type === TType.LIST) {
+          let list = r.readListBegin();
+          if (list.elemType !== TType.STRUCT || list.size < 0 || list.size > maxEntries) {
+            throw new EvernoteError('Invalid Evernote note synchronization list.', 0);
+          }
+          for (let i = 0; i < list.size; i++) chunk.notes.push(readNote(r));
+        } else {
+          r.skip(field.type);
+        }
+      }
+      return chunk;
+    });
+  }
+
   async copyNote(noteGuid: string, toNotebookGuid: string): Promise<EvernoteNote> {
     let reader = await this.callNoteStore('copyNote', w => {
       w.writeFieldBegin(TType.STRING, 2);

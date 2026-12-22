@@ -1,4 +1,4 @@
-# Slates Specification for API2PDF
+# API2PDF Specification
 
 ## Overview
 
@@ -70,7 +70,7 @@ Check the current API2PDF service status and the remaining account balance for t
 
 ### File Management
 
-Generated files are returned as Slate attachments with metadata including response ID, source file URL, MIME type, byte length, API-reported file size, cost, and processing time. By default, API2PDF deletes generated files 24 hours after they have been generated. For high-security use cases, delete a generated file immediately using the responseId returned from the original request.
+Generated files are downloadable, with metadata including response ID, source file URL, MIME type, byte length, API-reported file size, cost, and processing time. By default, API2PDF deletes generated files 24 hours after they have been generated. For high-security use cases, delete a generated file immediately using the responseId returned from the original request.
 
 ## Events
 

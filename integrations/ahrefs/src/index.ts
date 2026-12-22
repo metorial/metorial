@@ -21,6 +21,7 @@ import {
   manageRankTracker,
   researchKeywords
 } from './tools';
+import { siteAuditCrawlEnded, siteAuditCrawls } from './triggers/site-audit-crawls';
 
 export let provider = Slate.create({
   spec,
@@ -45,5 +46,6 @@ export let provider = Slate.create({
     getMetricsByCountry,
     getLimitsAndUsage
   ],
-  triggers: []
+  triggerGroups: [siteAuditCrawls],
+  triggers: [siteAuditCrawlEnded]
 });

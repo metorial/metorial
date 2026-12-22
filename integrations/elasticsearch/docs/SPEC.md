@@ -100,6 +100,21 @@ The graph explore APIs enable you to extract and summarize information about the
 
 ## Events
 
+### Snapshot Attempt Recorded
+
+Enable the event on a non-Serverless cluster that supports Snapshot Lifecycle
+Management. Select one existing policy by exact ID. The connection needs
+`monitor` for cluster identity and `manage_slm` to read
+[policy outcomes](https://www.elastic.co/docs/api/elasticsearch/operation/operation-slm-get-lifecycle).
+It emits `snapshot.succeeded` or `snapshot.failed` for a newly observed attempt.
+
+Example output:
+`{"clusterId":"cluster-a","policyId":"daily-snapshots","outcome":"success","snapshotName":"daily-snap-2099.05.30-tme_ivjqswgkpryvnao2lg","recordedAt":"2099-05-30T00:00:00.000Z"}`.
+The event ID combines cluster ID, policy ID, outcome, snapshot name, and time.
+The first poll establishes the baseline. Each subsequent 15-minute poll can
+observe at most the latest attempt of each outcome; earlier same-outcome
+attempts replaced between polls or during an outage cannot be recovered.
+
 Elasticsearch does not support inbound webhooks or event subscription mechanisms in the traditional sense. However, it provides **Watcher** (alerting), which is a built-in polling-based mechanism for monitoring data changes and triggering actions:
 
 ### Watcher (Alerting)

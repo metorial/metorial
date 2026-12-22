@@ -49,7 +49,8 @@ export let auth = SlateAuth.create()
     z.object({
       token: z.string(),
       refreshToken: z.string().optional(),
-      expiresAt: z.string().optional()
+      expiresAt: z.string().optional(),
+      webhookClientId: z.string().optional()
     })
   )
   .addOauth({
@@ -138,7 +139,7 @@ export let auth = SlateAuth.create()
       );
 
       return {
-        output: outputFromTokenResponse(response.data)
+        output: { ...outputFromTokenResponse(response.data), webhookClientId: ctx.clientId }
       };
     },
 
@@ -166,7 +167,10 @@ export let auth = SlateAuth.create()
       );
 
       return {
-        output: outputFromTokenResponse(response.data, ctx.output.refreshToken)
+        output: {
+          ...outputFromTokenResponse(response.data, ctx.output.refreshToken),
+          webhookClientId: ctx.clientId
+        }
       };
     },
 

@@ -14,6 +14,7 @@ import {
   listTemplates,
   updateProspect
 } from './tools';
+import { imageViewed, imageViews } from './triggers/image-views-trigger-group';
 export let provider = Slate.create({
   spec,
   tools: [
@@ -30,5 +31,6 @@ export let provider = Slate.create({
     createClientAccount,
     createClientOrganization
   ],
-  triggers: []
+  triggerGroups: [imageViews],
+  triggers: [imageViewed]
 });

@@ -20,6 +20,27 @@ All existing tool keys, input types, enum values, and input requiredness remain.
 
 No tools download or generate files; tarball URLs in metadata are package metadata rather than file content.
 
+## Package release events
+
+Enable `package_version_published` in `package_releases` and select one
+existing npm package by exact name. Public packages are readable anonymously;
+use an npm token with access for private packages. The npm
+[Hooks API was retired](https://github.blog/changelog/2024-07-16-sunset-notice-npm-hooks-api-endpoints/).
+Instead, poll full [registry package metadata](https://github.com/npm/registry/blob/main/docs/responses/package-metadata.md)
+every 15 minutes. Its version records and per-version publication times
+include prereleases and releases whose current tag is not `latest`.
+
+The first successful poll sets a baseline without historical output. Later
+polls use a durable checkpoint and a one-hour overlap. The event type is
+`package.version_published`, with a stable package/version ID, for example
+`tiny-tarball@1.0.0`. Output example: `{ "packageName": "tiny-tarball",
+"version": "1.0.0", "publishedAt": "2015-03-24T00:12:24.039Z",
+"tags": ["latest"] }`. Tags reflect current metadata and can be empty.
+Versions unpublished between polls, versions whose publication timestamps are
+already outside the overlap when they become visible, and tag-only or
+deprecation changes are not emitted. Large packages can have large metadata
+documents because publication timestamps are absent from the abbreviated form.
+
 ## Official sources
 
 - [Registry API and search](https://github.com/npm/registry/blob/main/docs/REGISTRY-API.md)
@@ -28,5 +49,3 @@ No tools download or generate files; tarball URLs in metadata are package metada
 - [Current-user profile](https://github.com/npm/registry/blob/main/docs/user/profile.md)
 - [Token, trust, and security advisory APIs](https://api-docs.npmjs.com/)
 - [npm CLI deprecation implementation](https://github.com/npm/cli/blob/latest/lib/commands/deprecate.js)
-
-Hooks were retired by npm; this integration registers no triggers.

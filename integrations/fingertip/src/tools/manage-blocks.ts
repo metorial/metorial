@@ -1,6 +1,6 @@
 import { SlateTool } from 'slates';
 import { z } from 'zod';
-import { FingertipClient } from '../lib/client';
+import { rejectFingertipOperation } from '../lib/retirement';
 import { spec } from '../spec';
 
 let blockOutputSchema = z.object({
@@ -18,8 +18,10 @@ let blockOutputSchema = z.object({
 export let listBlocks = SlateTool.create(spec, {
   name: 'List Blocks',
   key: 'list_blocks',
-  description: `List all content blocks within a page. Blocks are the modular content elements (text, images, forms, etc.) that compose a page.`,
-  tags: { readOnly: true }
+  description:
+    'DEPRECATED — Fingertip closed on May 1, 2026. This operation is unavailable; the tool is retained only for compatibility.',
+  instructions: ['Fingertip has closed. Do not use this tool for new workflows.'],
+  tags: { readOnly: true, deprecated: true }
 })
   .input(
     z.object({
@@ -31,33 +33,16 @@ export let listBlocks = SlateTool.create(spec, {
       blocks: z.array(blockOutputSchema)
     })
   )
-  .handleInvocation(async ctx => {
-    let client = new FingertipClient(ctx.auth.token);
-    let blocks = await client.listBlocks(ctx.input.pageId);
-
-    let mapped = blocks.map(b => ({
-      blockId: b.id,
-      pageId: b.pageId,
-      name: b.name,
-      content: b.content,
-      kind: b.kind,
-      isComponent: b.isComponent,
-      componentBlockId: b.componentBlockId,
-      createdAt: b.createdAt,
-      updatedAt: b.updatedAt
-    }));
-
-    return {
-      output: { blocks: mapped },
-      message: `Found **${mapped.length}** block(s) on the page.`
-    };
-  })
+  .handleInvocation(async () => rejectFingertipOperation())
   .build();
 
 export let createBlock = SlateTool.create(spec, {
   name: 'Create Block',
   key: 'create_block',
-  description: `Create a new content block within a page. Blocks are the building elements of a page such as text, images, or forms.`
+  description:
+    'DEPRECATED — Fingertip closed on May 1, 2026. This operation is unavailable; the tool is retained only for compatibility.',
+  instructions: ['Fingertip has closed. Do not use this tool for new workflows.'],
+  tags: { deprecated: true }
 })
   .input(
     z.object({
@@ -77,37 +62,16 @@ export let createBlock = SlateTool.create(spec, {
     })
   )
   .output(blockOutputSchema)
-  .handleInvocation(async ctx => {
-    let client = new FingertipClient(ctx.auth.token);
-    let block = await client.createBlock(ctx.input.pageId, {
-      name: ctx.input.name,
-      kind: ctx.input.kind,
-      content: ctx.input.content,
-      isComponent: ctx.input.isComponent,
-      componentBlockId: ctx.input.componentBlockId
-    });
-
-    return {
-      output: {
-        blockId: block.id,
-        pageId: block.pageId,
-        name: block.name,
-        content: block.content,
-        kind: block.kind,
-        isComponent: block.isComponent,
-        componentBlockId: block.componentBlockId,
-        createdAt: block.createdAt,
-        updatedAt: block.updatedAt
-      },
-      message: `Created block **${block.name}** (kind: ${block.kind}).`
-    };
-  })
+  .handleInvocation(async () => rejectFingertipOperation())
   .build();
 
 export let updateBlock = SlateTool.create(spec, {
   name: 'Update Block',
   key: 'update_block',
-  description: `Update an existing content block's properties or content. Only provided fields will be updated.`
+  description:
+    'DEPRECATED — Fingertip closed on May 1, 2026. This operation is unavailable; the tool is retained only for compatibility.',
+  instructions: ['Fingertip has closed. Do not use this tool for new workflows.'],
+  tags: { deprecated: true }
 })
   .input(
     z.object({
@@ -118,33 +82,16 @@ export let updateBlock = SlateTool.create(spec, {
     })
   )
   .output(blockOutputSchema)
-  .handleInvocation(async ctx => {
-    let client = new FingertipClient(ctx.auth.token);
-    let { blockId, ...updateData } = ctx.input;
-    let block = await client.updateBlock(blockId, updateData);
-
-    return {
-      output: {
-        blockId: block.id,
-        pageId: block.pageId,
-        name: block.name,
-        content: block.content,
-        kind: block.kind,
-        isComponent: block.isComponent,
-        componentBlockId: block.componentBlockId,
-        createdAt: block.createdAt,
-        updatedAt: block.updatedAt
-      },
-      message: `Updated block **${block.name}**.`
-    };
-  })
+  .handleInvocation(async () => rejectFingertipOperation())
   .build();
 
 export let deleteBlock = SlateTool.create(spec, {
   name: 'Delete Block',
   key: 'delete_block',
-  description: `Permanently delete a content block from a page.`,
-  tags: { destructive: true }
+  description:
+    'DEPRECATED — Fingertip closed on May 1, 2026. This operation is unavailable; the tool is retained only for compatibility.',
+  instructions: ['Fingertip has closed. Do not use this tool for new workflows.'],
+  tags: { destructive: true, deprecated: true }
 })
   .input(
     z.object({
@@ -156,13 +103,5 @@ export let deleteBlock = SlateTool.create(spec, {
       success: z.boolean()
     })
   )
-  .handleInvocation(async ctx => {
-    let client = new FingertipClient(ctx.auth.token);
-    let result = await client.deleteBlock(ctx.input.blockId);
-
-    return {
-      output: { success: result.success },
-      message: `Block deleted successfully.`
-    };
-  })
+  .handleInvocation(async () => rejectFingertipOperation())
   .build();

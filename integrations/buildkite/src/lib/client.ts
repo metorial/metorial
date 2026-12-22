@@ -238,6 +238,21 @@ export class Client {
   getOrganization() {
     return this.request<Organization>('get', this.orgPath());
   }
+  listNotificationServices(after?: string, perPage = 100) {
+    return this.request<unknown>('get', `${this.orgPath()}/services`, undefined, {
+      per_page: perPage,
+      after
+    });
+  }
+  createNotificationService(body: unknown) {
+    return this.request<unknown>('post', `${this.orgPath()}/services`, body);
+  }
+  deleteNotificationService(id: string) {
+    return this.request<void>(
+      'delete',
+      `${this.orgPath()}/services/${encodeURIComponent(id)}`
+    );
+  }
   listPipelines(params?: Pagination) {
     return this.list<Pipeline>(`${this.orgPath()}/pipelines`, this.pageParams(params));
   }

@@ -112,6 +112,19 @@ Update an existing project's name, notes, dates, color, layout, archived status,
 
 Update an existing task's properties. Supports updating name, notes, assignee, dates, completion status, custom fields, and managing dependencies, projects, tags, followers, and parent.
 
+## Project task events
+
+Connect with a personal access token that can read the project, find the ID
+with List Projects, then enable Task Added to Project, Task Removed from
+Project, or Project Task Changed. The standard scoped OAuth connection does
+not grant the [Events API](https://developers.asana.com/reference/getevents).
+
+Example change: `{"projectId":"12345","workspaceId":"12346","taskId":"12348","actorId":"12347","change":{"field":"assignee","action":"changed"}}`.
+Event IDs are stable for retries of the same stream page. Polling begins
+without historical backfill and reads up to 100 changes every 15 minutes.
+Asana can omit events or expire its sync token within 24 hours; re-enable
+after expiry to resume from now.
+
 ## License
 
 This integration is licensed under the [FSL-1.1](https://github.com/metorial/metorial-platform/blob/dev/LICENSE).

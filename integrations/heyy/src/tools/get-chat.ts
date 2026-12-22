@@ -33,7 +33,7 @@ export let getChatTool = SlateTool.create(spec, {
   name: 'Get Chat',
   key: 'get_chat',
   description:
-    'Retrieve one chat using Heyy API v3, including unread state, assignments, sensitivity, contact and channel IDs, and the latest message. Use List Chats or Get Contact to discover chat IDs.',
+    'Retrieve one chat, including unread state, assignments, sensitivity, contact and channel IDs, and the latest message. Use List Chats or Get Contact to discover chat IDs.',
   tags: { readOnly: true }
 })
   .input(
@@ -43,7 +43,7 @@ export let getChatTool = SlateTool.create(spec, {
   )
   .output(chatSchema)
   .handleInvocation(async ctx => {
-    let client = new Client({ token: ctx.auth.token, version: 'v3' });
+    let client = new Client({ token: ctx.auth.token });
     let result = chatSchema.safeParse(await client.getChatById(ctx.input.chatId));
     if (!result.success) {
       throw createApiServiceError('Heyy returned an invalid chat response.', {

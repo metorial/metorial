@@ -89,8 +89,12 @@ export class ClickHouseClient {
     return res.data.result;
   }
 
-  async listActivities(params?: { fromDate?: string; toDate?: string }) {
+  async listActivities(
+    params?: { fromDate?: string; toDate?: string },
+    options?: { maxContentLength: number }
+  ) {
     let res = await this.axios.get(`${this.orgPath}/activities`, {
+      maxContentLength: options?.maxContentLength,
       params: {
         from_date: params?.fromDate,
         to_date: params?.toDate

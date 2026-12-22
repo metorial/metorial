@@ -20,6 +20,7 @@ import {
   manageRepositorySettings,
   triggerBuild
 } from './tools';
+import { buildEvents, buildFinished } from './triggers';
 export let provider = Slate.create({
   spec,
   tools: [
@@ -42,7 +43,8 @@ export let provider = Slate.create({
     manageRepositorySettings,
     manageJobLog
   ],
-  triggers: [],
+  triggerGroups: [buildEvents],
+  triggers: [buildFinished],
   health: {
     publicCheck: createPublicHealthCheck({
       probes: [

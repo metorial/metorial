@@ -9,3 +9,7 @@ Native `stat` and HTTP status, resource identities, numeric bounds and cursor sh
 Creation validates required fields and enrollment email before any effect. Unconfirmed enrollment/relationship updates report the retained user ID and prior acknowledgments without claiming rollback or retry safety. Empty profile values can clear supported fields. Bypass generation replaces existing codes. Permanent user deletion retains history and does not immediately delete phones. Native administrator activation links and expiry are returned when available. Application secrets are removed before public transport capture.
 
 Primary sources: [current Admin API](https://duo.com/docs/adminapi), [supported legacy v1 routes](https://duo.com/docs/adminapi-v1), [Federal host guidance](https://duo.com/docs/duo-federal-guide). Native scope, plan, network and clock prerequisites apply. Log availability can lag; finite reads cannot prove complete absence of recent activity. Private mutation scenarios therefore gate before effects rather than promise automatic cleanup.
+
+## Events
+
+`authentication_denied` and `authentication_fraud` poll the authentication log every 15 minutes. They need the **Grant read log** Admin API permission; the log allows two requests per minute and lags by two minutes.

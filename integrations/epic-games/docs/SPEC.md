@@ -18,7 +18,7 @@ Ownership and entitlements preserve native arrays and identifier semantics. Rede
 
 Voice join binds exact room/deployment/participants and returns intended per-player tokens. Only the corresponding player may receive each token; token issuance is distinct from joining. Remove/mute handle native204 and disclose completed versus failed/unattempted participants without rollback. Participant batches are bounded at100. Anti-cheat reads the deployment’s server-kick configuration, not per-player health.
 
-`get_friends` preserves the existing `/epic/friends/v1` compatibility paths and input/output schemas. Current official SDK docs describe friends functionality; no current official HTTP contract was located and no live acceptance was verified. This is not evidence of retirement. Use Epic’s supported SDK when implementing a game’s friends integration.
+`get_friends` preserves the existing `/epic/friends/v1` paths and input/output schemas. The current [Epic Friends Web API](https://dev.epicgames.com/docs/web-api-ref/friends-web-api?lang=en-US) documents those paths and the required `basic_profile` and `friends_list` scopes. No live acceptance was verified.
 
 ## Verification limits
 

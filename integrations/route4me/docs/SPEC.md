@@ -119,3 +119,5 @@ Notifications when users communicate via the built-in two-way real-time chat fea
 ### Approval Events
 
 Notifications when a route is approved for execution.
+
+`activity_recorded` reports new Activity Feed entries (stop visits, late arrivals, geofence, route and member changes) every 15 minutes. Entries uploaded more than six hours late can be missed.

@@ -21,6 +21,7 @@ import {
   manageTask,
   manageTemplate
 } from './tools';
+import { prospectChanged, prospectEvents } from './triggers/prospect-events';
 export let provider = Slate.create({
   spec,
   tools: [
@@ -44,7 +45,8 @@ export let provider = Slate.create({
     createCall,
     listUsers
   ],
-  triggers: [],
+  triggerGroups: [prospectEvents],
+  triggers: [prospectChanged],
   health: {
     publicCheck: createPublicHealthCheck({
       probes: [

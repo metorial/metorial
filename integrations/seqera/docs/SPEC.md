@@ -34,6 +34,33 @@ its legacy sorting inputs report an actionable error because the current API
 has no corresponding sort parameters. `get_workflow` includes at most the first
 100 tasks; use `list_workflow_tasks` for additional pages.
 
+## Events
+
+The `workflow_events` group exposes `workflow_submitted`, `workflow_succeeded`,
+`workflow_failed`, and `workflow_cancelled`. Enable the desired trigger on a
+connection with a token allowed to list runs. Set the optional default
+workspace to watch that workspace, or omit it to watch the API personal
+context. No Seqera action or webhook configuration is required.
+
+The trigger starts at activation and checks the [workflow list](https://docs.seqera.io/platform-api/list-workflows)
+every 15 minutes. Timestamped events have a two-minute settling delay.
+Submission uses `submit`;
+an omitted status is reported as `UNKNOWN`. Terminal events use the matching
+terminal status and report `complete` when available, or the observation time
+otherwise. Terminal changes that appear late can still be detected while the
+run is visible in the submission lookback.
+
+Each check reads up to 20 pages at up to 100 runs per page. Large scans resume in
+later checks and advance the time window by up to one hour only after reaching
+the end. Because the API uses offset pagination, changes to the result set can
+delay delivery. Runs submitted more than seven days before the scanned window,
+or no longer visible to the token, cannot be recovered. An already-terminal
+run without a usable timestamp may establish a baseline on the first scan
+instead of emitting an event. The event ID combines the workspace, workflow ID,
+and event type.
+
+Example success output: `{"workflowId":"run-1","workspaceId":"5","runName":"analysis","status":"SUCCEEDED","occurredAt":"2026-12-21T12:15:00Z","submittedAt":"2026-12-21T12:00:00Z","completedAt":"2026-12-21T12:15:00Z"}`.
+
 ## API references
 
 - [Platform API and authentication](https://docs.seqera.io/platform-api/)

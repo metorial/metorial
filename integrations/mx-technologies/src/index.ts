@@ -39,6 +39,7 @@ import {
   updateUser,
   verifyMember
 } from './tools';
+import { clientEvents, clientTriggers } from './triggers/client-events';
 export let provider = Slate.create({
   spec,
   tools: [
@@ -80,5 +81,6 @@ export let provider = Slate.create({
     listInsights,
     listCategories
   ],
-  triggers: []
+  triggerGroups: [clientEvents],
+  triggers: clientTriggers
 });

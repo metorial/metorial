@@ -62,6 +62,14 @@ This endpoint returns information about your Refiner account, such as your curre
 
 ## Events
 
+### Integration triggers
+
+Enable `survey_responses` with a Refiner environment API key. The group polls the [responses API](https://refiner.io/docs/api/#get-responses) every 15 minutes using a saved checkpoint; use a deployment that supports durable polling. It starts from activation with a two-minute indexing delay. No dashboard webhook is required: the [webhook protocol](https://refiner.io/docs/kb/integrations/webhooks/) uses a static bearer token, not timestamped body signatures.
+
+`response_completed` reports the first observed completion at or after activation, even if a later revision reveals the completion after its original polling window. `response_updated` reports the latest observed answer revision after completion. For example, an update can contain `responseId`, `projectId`, `surveyId`, `contactId`, `occurredAt`, and `response.data` keyed by question identifier. Completion is deduplicated by response ID and a revision by response ID and last-data timestamp within the environment.
+
+The subscription retains up to 8,192 distinct completion IDs. If a batch would exceed that limit, polling stops on that batch without advancing or forgetting IDs. A checkpoint without completion history also stops rather than replaying previously delivered events. Re-enable the trigger to start at a new activation time; the new subscription does not backfill the old backlog. The API returns current snapshots, not a change log, so edits between reads can still coalesce. Partial responses, survey views, dismissals, segment entries, and tags are not emitted.
+
 Refiner supports webhooks that send HTTP POST requests to a configured URL when specific trigger events occur.
 
 Refiner allows you to create multiple webhooks, each with their own configuration. This allows you to send survey data to different endpoints simultaneously. You can also choose to include a secret token to validate and authorize incoming webhooks.

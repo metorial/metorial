@@ -4,6 +4,8 @@ Manage Northflank projects, deployment services, jobs, database addons, secret g
 
 Use `get_auth_info` to inspect the connected token's identity and scope. Organization-scoped tokens can call `list_teams` and pass a returned `teamId` to resource tools. Team-scoped tokens can omit `teamId`. Existing connections retain their saved team scope as a fallback.
 
+Enable **Job Run Succeeded** or **Job Run Failed** for a selected project and job using a token with job read access. See the [event details](./docs/SPEC.md#job-run-triggers) and [Northflank job run reference](https://northflank.com/docs/v1/api/project/jobs/get-job-runs).
+
 ## License
 
 This integration is licensed under the [FSL-1.1](https://github.com/metorial/metorial-platform/blob/dev/LICENSE).

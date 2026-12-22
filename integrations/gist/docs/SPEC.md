@@ -83,6 +83,11 @@ rejected with instructions to use Gist's documented values. The legacy product
 `category` name alone lacks the category ID needed by the documented API; use
 `categories` with IDs and names. Schema checks do not prove provider execution.
 
-No file download/export endpoints are wrapped, and no triggers are registered.
+No file download/export endpoints are wrapped, and no webhooks are received.
 Provider webhooks are configured in Gist's dashboard; this integration does not
-claim webhook registration or delivery verification.
+claim webhook registration or delivery verification. New contacts and conversations
+are detected by polling (see Events).
+
+## Events
+
+`contact_created` and `conversation_created` are checked every 15 minutes, newest first. The first check emits nothing. A single check reads at most 1,200 new records of each kind. Listing requires the `read_bulk_contacts` and `read_conversations` permissions. See the [API reference](https://developers.getgist.com/api/).

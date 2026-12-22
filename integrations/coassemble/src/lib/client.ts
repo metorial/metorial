@@ -50,6 +50,7 @@ export class Client {
 
     this.http = createAuthenticatedAxios({
       baseURL: BASE_URL,
+      allowAbsoluteUrls: false,
       timeout: 120_000,
       authHeader: { value: this.authHeader },
       errorAdapter: error =>
@@ -93,6 +94,25 @@ export class Client {
     ) {
       throw createApiServiceError('length must be a positive whole number.');
     }
+  }
+
+  async listWebhookEndpoints(): Promise<unknown> {
+    return (await this.http.get('/webhooks')).data;
+  }
+
+  async createWebhookEndpoint(input: {
+    url: string;
+    events: string[];
+    enabled: boolean;
+    dataModes: ('production' | 'test')[];
+  }): Promise<unknown> {
+    return (await this.http.post('/webhooks', input)).data;
+  }
+
+  async deleteWebhookEndpoint(id: number): Promise<unknown> {
+    if (!Number.isSafeInteger(id) || id < 1)
+      throw createApiServiceError('Invalid Coassemble webhook endpoint ID.');
+    return (await this.http.delete(`/webhooks/${id}`)).data;
   }
 
   // ─── Courses ───────────────────────────────────────────────

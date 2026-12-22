@@ -20,6 +20,10 @@ ISO dates and existing slash-form dates are accepted. Decimal strings remain str
 
 This surface does not administer payroll, employee roles, benefits, organizational settings, account documents or event subscriptions.
 
+## Events
+
+`employee_created` and `employee_updated` use the connected account's API key to check employee record timestamps every 15 minutes. No webhook setup is needed. The first check establishes a baseline without replaying prior activity. Each event includes the account ID, employee ID, occurrence time and employee status when available. This is snapshot-based: intermediate changes and deletions are not reported. See the [event contract](docs/SPEC.md) and [Breathe HR pagination](https://developer.breathehr.com/documentation/request_and_response/pagination).
+
 ## Official references
 
 [Developer guide](https://developer.breathehr.com/documentation/getting_started), [API reference](https://api.breathehr.com/v1/swagger_doc), [authentication](https://developer.breathehr.com/documentation/authenticating), [environments](https://developer.breathehr.com/documentation/environments), [paging](https://developer.breathehr.com/documentation/request_and_response/pagination?partial=pagination).

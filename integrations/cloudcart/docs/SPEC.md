@@ -12,7 +12,7 @@ CloudCart API v2 uses JSON:API resources beneath `https://{domain}.cloudcart.net
 
 All 21 tools accept object inputs. List tools return one page; `pageNumber` is a positive integer and `pageSize` is an integer from 1 to 100 (provider default 20). Pagination comes from `meta.page`. Existing summary fields are retained, and `raw` exposes the complete JSON response for reads and successful resource writes. Existing optional string summaries omit provider nulls while `raw` preserves them unchanged. `get_order.desiredDeliveryDate` retains its optional string contract and returns only a genuine provider string; object-valued schedules are available as the additive `desiredDeliveryWindow` and in `raw`. Variant prices are integer minor currency units: `5500` means `55.00`; quantities may be fractional. Product flag inputs remain booleans and are translated into the provider's `yes`/`no` or `1`/`0` representation.
 
-The public API documents catalog, customer, order, and related resources, but no authenticated-user/profile endpoint. Physical store-location resources are not an account identity. No identity tool is fabricated. Webhook triggers, file exports, bulk catalog editing, image uploads, and discount management are outside this integration's registered tool surface.
+The public API documents catalog, customer, order, and related resources, but no authenticated-user/profile endpoint. Physical store-location resources are not an account identity. No identity tool is fabricated. File exports, bulk catalog editing, image uploads, and discount management are outside this integration's registered tool surface.
 
 ## Official references
 
@@ -23,3 +23,7 @@ The public API documents catalog, customer, order, and related resources, but no
 - [Orders](https://developers.cloudcart.com/2.0/orders), [list](https://developers.cloudcart.com/2.0/orders-list), [get](https://developers.cloudcart.com/2.0/orders-get), [update and metadata](https://developers.cloudcart.com/2.0/orders-update)
 - [Customers](https://developers.cloudcart.com/2.0/customers), [create](https://developers.cloudcart.com/2.0/customers-create), [update](https://developers.cloudcart.com/2.0/customers-update), [list](https://developers.cloudcart.com/2.0/customers-list), [get](https://developers.cloudcart.com/2.0/customers-get), [delete](https://developers.cloudcart.com/2.0/customers-delete), [groups](https://developers.cloudcart.com/2.0/customer-groups-list)
 - [Categories](https://developers.cloudcart.com/2.0/categories), [create](https://developers.cloudcart.com/2.0/categories-create), [update](https://developers.cloudcart.com/2.0/categories-update), [list](https://developers.cloudcart.com/2.0/categories-list), [get](https://developers.cloudcart.com/2.0/categories-get), [delete](https://developers.cloudcart.com/2.0/categories-delete), [vendors](https://developers.cloudcart.com/2.0/vendors-list)
+
+## Triggers
+
+Triggers cover order, product, customer and subscriber activity. Configure one signed webhook per event under Settings > Webhooks, each with its own signing secret entered during setup; enable the new hook structure for order events. The store must support signed webhooks.

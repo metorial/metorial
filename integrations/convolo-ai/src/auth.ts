@@ -6,6 +6,7 @@ export let auth = SlateAuth.create()
     z.object({
       widgetKey: z.string(),
       token: z.string(),
+      speedToLeadReportsToken: z.string().optional(),
       dialerToken: z.string().optional()
     })
   )
@@ -23,6 +24,14 @@ export let auth = SlateAuth.create()
       apiKey: z
         .string()
         .describe('API Key found on the Integrations tab of the widget settings'),
+      speedToLeadReportsApiKey: z
+        .string()
+        .trim()
+        .min(1)
+        .optional()
+        .describe(
+          'Brightcall account API key from General settings with Speed To Lead Calls and Leads read permission. Required for Speed To Lead call completion and lead creation events.'
+        ),
       dialerApiKey: z
         .string()
         .optional()
@@ -34,6 +43,9 @@ export let auth = SlateAuth.create()
         output: {
           widgetKey: ctx.input.widgetKey,
           token: ctx.input.apiKey,
+          ...(ctx.input.speedToLeadReportsApiKey
+            ? { speedToLeadReportsToken: ctx.input.speedToLeadReportsApiKey }
+            : {}),
           dialerToken: ctx.input.dialerApiKey
         }
       };

@@ -24,6 +24,26 @@ Content-Type: application/json
 
 The base URL is `https://api.elorus.com/v1.2/`. There are no OAuth flows or scopes. The public API has no current-user or organization-discovery endpoint, so no profile request is made during token authentication. Retrieve the organization ID from the Elorus settings page before using tools.
 
+## Invoice and contact events
+
+Enable the Invoice Events or Contact Events group and supply the organization ID
+from Settings > Organization > Organization ID. The API token must have read
+access to the selected organization's invoices or contacts.
+
+`invoice_created`, `invoice_updated`, `contact_created`, and `contact_updated`
+return `recordId`, `changedAt`, and a summary; for example, a contact event can
+return `recordId: "1050000300010040"` and
+`record.display_name: "Acme Inc. - Doe, John"`. The event ID combines record
+type, event family, ID, and timestamp at the provider's microsecond resolution.
+
+Polling runs every 15 minutes from the initial check, with a two-minute settling
+delay. Edits can coalesce into the latest record version and deletions are not
+visible. Timestamp partitions do not overlap. When more than 250 records share
+one exact timestamp, the poll reports an error without skipping that timestamp.
+See the [API v1.2
+invoice](https://developer.elorus.com/#operation/invoices_list) and
+[contact](https://developer.elorus.com/#operation/contacts_list) references.
+
 ## Features
 
 ### Contact Management

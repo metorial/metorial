@@ -9,6 +9,7 @@ import {
   sendReply,
   triageConversation
 } from './tools';
+import { inboxEvents, inboxMessageAdded } from './triggers/inbox-events';
 export let provider = Slate.create({
   spec,
   tools: [
@@ -20,5 +21,6 @@ export let provider = Slate.create({
     manageReplyDraft.build(),
     sendReply.build()
   ],
-  triggers: []
+  triggerGroups: [inboxEvents],
+  triggers: [inboxMessageAdded]
 });

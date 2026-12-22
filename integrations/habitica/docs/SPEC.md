@@ -20,6 +20,24 @@ Public guild and Tavern features have been retired. Some surviving guild/group o
 
 All third-party requests must include a valid application identifier. Background automation must follow Habitica's API usage guidelines, including the documented 30-second delay between calls and rate-limit headers. Tools do not automatically retry mutations.
 
+## Events
+
+Enable `task_activity` on a connection with the Habitica User ID, API Token,
+and application identifier. `task_created` and `task_updated` observe
+`createdAt` and the latest `updatedAt` in
+[Get a user's tasks](https://apidoc.habitica.com/#api-Task-GetUserTasks).
+Example output:
+`{"taskId":"8a9d461b-f5eb-4a16-97d3-c03380c422a3","userId":"b0413351-405f-416f-8787-947ec1c85199","title":"15 minute break","taskType":"reward","occurredAt":"2017-01-07T17:52:09.121Z"}`.
+The event type, task ID, and timestamp form the event ID.
+
+The [provider's webhook sender](https://github.com/HabitRPG/habitica/blob/develop/website/server/libs/webhook.js)
+posts JSON without a signature or verification header. Personal task
+snapshots are therefore read every 15 minutes instead, starting without
+backfill and keeping the last minute open. A malformed response or one larger
+than 5,000 tasks does not advance polling. This is not a change log: it may
+miss intermediate updates, tasks removed between reads, and completed To-Dos
+that are absent from this endpoint. Deletion or scoring is not inferred.
+
 ## API references
 
 - [API v3 documentation](https://apidoc.habitica.com/)

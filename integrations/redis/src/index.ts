@@ -50,6 +50,7 @@ import {
   updateSubscription,
   updateUser
 } from './tools';
+import { systemLog, systemLogEntryRecorded } from './triggers/system-log';
 
 export let provider = Slate.create({
   spec,
@@ -103,5 +104,6 @@ export let provider = Slate.create({
     listRedisVersions,
     listDatabaseOptions
   ],
-  triggers: []
+  triggerGroups: [systemLog],
+  triggers: [systemLogEntryRecorded]
 });

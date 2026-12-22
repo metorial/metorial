@@ -228,6 +228,21 @@ export class Client {
   async getMe() {
     return parseResponse(meSchema, await this.request('GET', '/me/'));
   }
+  listWebhooks() {
+    return this.request('GET', '/webhook/');
+  }
+  getRole(id: string) {
+    return this.request('GET', `/role/${segment(id, 'Role ID')}/`);
+  }
+  createWebhook(data: {
+    url: string;
+    events: Array<{ object_type: string; action: string }>;
+  }) {
+    return this.request('POST', '/webhook/', { ...data, verify_ssl: true });
+  }
+  deleteWebhook(id: string) {
+    return this.remove(`/webhook/${segment(id, 'Webhook ID')}/`);
+  }
   async listUsers(options: Paging = {}) {
     return this.page('/user/', userSchema, options);
   }

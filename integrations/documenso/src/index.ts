@@ -15,6 +15,8 @@ import {
   updateEnvelopeTool,
   useTemplateTool
 } from './tools';
+import { documensoEvents, documensoTriggers } from './triggers/events';
+
 export let provider = Slate.create({
   spec,
   tools: [
@@ -32,5 +34,6 @@ export let provider = Slate.create({
     getAuditLogTool,
     downloadEnvelopeFileTool
   ],
-  triggers: []
+  triggerGroups: [documensoEvents],
+  triggers: documensoTriggers
 });

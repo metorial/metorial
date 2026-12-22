@@ -66,6 +66,16 @@ Discover project event IDs for experiment metrics.
 
 Campaign mailing operations support Smart Campaign messages when `campaignId` is provided. CMS content operations use the current versioned API; provide `parentKey` for container listings and an explicit `version` when several versions exist. ODP connections can select the US, Europe, or APAC account region.
 
+## Triggers
+
+Use Experimentation OAuth or a personal access token. Reconnect if the
+connection predates these triggers. Enable **Datafile Updated** by creating a
+Default-format webhook and selecting only that event in
+your [Feature Experimentation project](https://docs.optimizely.com/feature-experimentation/docs/configure-webhooks).
+Configuration and change approval webhook events are not supported.
+To watch [recorded project audit entries](https://docs.optimizely.com/web-experimentation/api/retrieve-changes-for-a-project)
+without a webhook, select the project and enable **Project Audit Change Recorded**.
+
 ## License
 
 This integration is licensed under the [FSL-1.1](https://github.com/metorial/metorial-platform/blob/dev/LICENSE).

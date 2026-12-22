@@ -23,6 +23,8 @@ import {
   updatePlaylist,
   updatePlaylistItem
 } from './tools';
+import { podcastEpisodePublished, podcastEpisodes } from './triggers/podcast-episodes';
+
 export let provider = Slate.create({
   spec,
   tools: [
@@ -48,5 +50,6 @@ export let provider = Slate.create({
     getGenresAndRegions,
     randomEpisode
   ],
-  triggers: []
+  triggerGroups: [podcastEpisodes],
+  triggers: [podcastEpisodePublished]
 });

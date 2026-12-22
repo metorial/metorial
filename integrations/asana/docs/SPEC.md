@@ -140,8 +140,29 @@ For project-level and task-level webhooks, more granular events are available:
 - **Story events:** `added`, `removed` (with optional subtype filtering, e.g., `comment_added`, `section_changed`)
 - **Subtask events:** Changes to subtasks bubble up to parent resource subscriptions
 
-### Events API (Polling)
+### Project task triggers
 
-An event is an object representing a change to a resource that was observed by an event subscription. Event streams rely on the same infrastructure as webhooks, which ensures events are delivered within a minute (on average). The Events API uses sync tokens to track position in the event stream. Events are retrievable from the event stream for 24 hours after being processed.
+Enable `task_added_to_project`, `task_removed_from_project`, or
+`project_task_changed` and select a single accessible project ID (see List
+Projects). Use a personal access token. The scoped OAuth method does not
+grant the Events API; see [Asana OAuth scopes](https://developers.asana.com/docs/oauth-scopes).
+Events are read from the [project event stream](https://developers.asana.com/reference/getevents);
+no webhook is registered because [Asana requires a synchronous handshake](https://developers.asana.com/docs/webhooks-guide#the-webhook-handshake).
 
-The Events API supports the same resource types and event types as webhooks and can be used as an alternative when maintaining a publicly accessible server is not feasible.
+Project membership triggers match only `added` and `removed` events where
+the parent is the selected project. The change trigger matches task `changed`
+events, including bubbled subtask changes, and reports the changed field.
+For example:
+`{"projectId":"12345","workspaceId":"12346","taskId":"12348","actorId":"12347","occurredAt":"2012-02-22T02:06:58.147Z","change":{"field":"assignee","action":"changed","new_value":{"gid":"12347","resource_type":"user"}}}`.
+The output also includes `eventId`, which is derived from the workspace,
+project, the hashed input sync token, and the event's position in the page.
+Asana does not publish an event ID. The derived ID deduplicates replay of
+the same page without collapsing two changes with the same timestamp.
+
+The first poll establishes a sync token without backfill. Each 15-minute
+poll reads one page (up to 100 events) and saves its next sync token, including
+when another page is pending. Sustained higher activity can outpace polling.
+Asana documents at-most-once delivery and sync tokens that expire within
+24 hours, sometimes sooner. Expiration stops the trigger rather than silently
+skipping unread events. Re-enable to begin from the current time; missed
+events are not recovered. See [Asana Events](https://developers.asana.com/docs/events).

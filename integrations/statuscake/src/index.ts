@@ -35,6 +35,8 @@ import {
   updateSslTest,
   updateUptimeTest
 } from './tools';
+import { uptimeDown, uptimeEvents, uptimeUp } from './triggers/uptime';
+
 export let provider = Slate.create({
   spec,
   tools: [
@@ -72,7 +74,8 @@ export let provider = Slate.create({
     deleteMaintenanceWindow,
     listMonitoringLocations
   ],
-  triggers: [],
+  triggerGroups: [uptimeEvents],
+  triggers: [uptimeDown, uptimeUp],
   health: {
     publicCheck: createPublicHealthCheck({
       probes: [

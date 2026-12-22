@@ -1,11 +1,14 @@
 import { SlateAuth } from 'slates';
 import { z } from 'zod';
 import { Client } from './lib/client';
+import { webhookAccount, webhookSecretSchema } from './lib/webhook-identity';
 
 export let auth = SlateAuth.create()
   .output(
     z.object({
-      token: z.string()
+      token: z.string(),
+      webhookAccount: z.string().optional(),
+      previousWebhookAccount: z.string().optional()
     })
   )
   .addTokenAuth({
@@ -15,14 +18,26 @@ export let auth = SlateAuth.create()
     inputSchema: z.object({
       apiToken: z
         .string()
-        .describe('API token from your ExpoFP account (Account → Profile → API Token)')
+        .describe('API token from your ExpoFP account (Account → Profile → API Token)'),
+      webhookSecret: webhookSecretSchema
+        .optional()
+        .describe('Account webhook signing secret. Required only to receive events.'),
+      previousWebhookSecret: webhookSecretSchema
+        .optional()
+        .describe('Previous signing secret from the same account, only while rotating keys.')
     }),
     getOutput: async ctx => {
       let token = ctx.input.apiToken.trim();
       new Client(token);
       return {
         output: {
-          token
+          token,
+          webhookAccount: ctx.input.webhookSecret
+            ? webhookAccount(ctx.input.webhookSecret)
+            : undefined,
+          previousWebhookAccount: ctx.input.previousWebhookSecret
+            ? webhookAccount(ctx.input.previousWebhookSecret)
+            : undefined
         }
       };
     },

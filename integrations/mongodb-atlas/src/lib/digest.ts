@@ -1,21 +1,11 @@
+import { createHash, randomBytes } from 'node:crypto';
+import { atlasServiceError } from './errors';
+
 // HTTP Digest Authentication helper for MongoDB Atlas API Keys
 // Implements RFC 2617 Digest Access Authentication
 
-let generateCnonce = (): string => {
-  let array = new Uint8Array(16);
-  crypto.getRandomValues(array);
-  return Array.from(array)
-    .map(b => b.toString(16).padStart(2, '0'))
-    .join('');
-};
-
-let md5 = async (input: string): Promise<string> => {
-  let encoder = new TextEncoder();
-  let data = encoder.encode(input);
-  let hashBuffer = await crypto.subtle.digest('MD5', data);
-  let hashArray = Array.from(new Uint8Array(hashBuffer));
-  return hashArray.map(b => b.toString(16).padStart(2, '0')).join('');
-};
+let md5 = (input: string) => createHash('md5').update(input, 'utf8').digest('hex');
+let quote = (value: string) => value.replace(/\\/g, '\\\\').replace(/"/g, '\\"');
 
 export interface DigestChallenge {
   realm: string;
@@ -32,8 +22,8 @@ export let parseDigestChallenge = (header: string): DigestChallenge | null => {
 
   let params: Record<string, string> = {};
   let rest = header.substring(7);
-  let regex = /(\w+)=(?:"([^"]*)"|([\w]+))/g;
-  let match: any;
+  let regex = /(\w+)=(?:"([^"]*)"|([^,\s]+))/g;
+  let match: RegExpExecArray | null;
 
   while ((match = regex.exec(rest)) !== null) {
     params[match[1]!] = match[2] ?? match[3] ?? '';
@@ -52,31 +42,41 @@ export let parseDigestChallenge = (header: string): DigestChallenge | null => {
   };
 };
 
-export let buildDigestHeader = async (
+export let buildDigestHeader = (
   method: string,
   uri: string,
   username: string,
   password: string,
   challenge: DigestChallenge
-): Promise<string> => {
-  let ncStr = '00000001';
-  let cnonce = generateCnonce();
+): string => {
+  if (challenge.algorithm && challenge.algorithm.toLowerCase() !== 'md5') {
+    throw atlasServiceError('Unsupported digest algorithm.');
+  }
+  if (
+    challenge.qop !== undefined &&
+    !challenge.qop.split(',').some(option => option.trim().toLowerCase() === 'auth')
+  ) {
+    throw atlasServiceError('Unsupported digest quality of protection.');
+  }
 
-  let ha1 = await md5(`${username}:${challenge.realm}:${password}`);
-  let ha2 = await md5(`${method}:${uri}`);
+  let ncStr = '00000001';
+  let cnonce = randomBytes(16).toString('hex');
+
+  let ha1 = md5(`${username}:${challenge.realm}:${password}`);
+  let ha2 = md5(`${method}:${uri}`);
 
   let response: string;
   if (challenge.qop) {
-    response = await md5(`${ha1}:${challenge.nonce}:${ncStr}:${cnonce}:auth:${ha2}`);
+    response = md5(`${ha1}:${challenge.nonce}:${ncStr}:${cnonce}:auth:${ha2}`);
   } else {
-    response = await md5(`${ha1}:${challenge.nonce}:${ha2}`);
+    response = md5(`${ha1}:${challenge.nonce}:${ha2}`);
   }
 
   let parts = [
-    `Digest username="${username}"`,
-    `realm="${challenge.realm}"`,
-    `nonce="${challenge.nonce}"`,
-    `uri="${uri}"`,
+    `Digest username="${quote(username)}"`,
+    `realm="${quote(challenge.realm)}"`,
+    `nonce="${quote(challenge.nonce)}"`,
+    `uri="${quote(uri)}"`,
     `response="${response}"`
   ];
 
@@ -87,7 +87,7 @@ export let buildDigestHeader = async (
   }
 
   if (challenge.opaque) {
-    parts.push(`opaque="${challenge.opaque}"`);
+    parts.push(`opaque="${quote(challenge.opaque)}"`);
   }
 
   if (challenge.algorithm) {

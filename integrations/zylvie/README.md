@@ -8,6 +8,10 @@ Coupon tools support one-use-per-email limits and eligibility windows. Use `gran
 
 License keys can be generated UUIDs or custom codes uploaded in the dashboard. Refunding a license key marks the key as invalid; it does not claim to process a payment refund.
 
+## Events
+
+New Sale and New Lead are delivered by webhooks that are created and removed automatically, one workflow per event, and verified with each workflow's signing secret. New Sale fires for paid purchases; free products are reported as leads. Zylvie does not document whether subscription renewals trigger New Sale. Failed deliveries are retried up to three times.
+
 ## License
 
 This integration is licensed under the [FSL-1.1](https://github.com/metorial/metorial-platform/blob/dev/LICENSE).

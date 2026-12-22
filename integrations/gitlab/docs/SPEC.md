@@ -1,10 +1,38 @@
-Now let me get the full list of OAuth scopes and webhook event types from GitLab's documentation:Now I have comprehensive information. Let me compile the specification.
-
-# Slates Specification for GitLab
+# GitLab Integration Specification
 
 ## Overview
 
 GitLab is a web-based DevOps platform that provides Git repository management, CI/CD pipelines, issue tracking, code review, and package registries. It is available as a SaaS offering (GitLab.com) and as a self-managed instance. The API is provided via both REST (v4) and GraphQL interfaces.
+
+## Project Triggers
+
+Enable the desired triggers on a connection with the `api` scope. Active projects where that connection has at least Maintainer access are discovered automatically (up to 1,000 projects per scan); managed [project webhooks](https://docs.gitlab.com/api/project_webhooks/) require GitLab 19.0 with webhook signing enabled or GitLab 19.1 or later.
+
+| Trigger | Event type | Additional output fields |
+| --- | --- | --- |
+| `project_push` | `project.push` | `ref`, `beforeSha`, `afterSha`, `checkoutSha`, `totalCommitCount`, `commitIds` |
+| `issue_changed` | `issue.changed` | `issueId`, `issueNumber`, `title`, `action`, `state`, `issueUrl` |
+| `merge_request_changed` | `merge_request.changed` | `mergeRequestId`, `mergeRequestNumber`, `title`, `action`, `state`, `mergeRequestUrl`, `sourceBranch`, `targetBranch`, `sourceProjectId`, `targetProjectId` |
+| `pipeline_status_changed` | `pipeline.status_changed` | `pipelineId`, `pipelineNumber` (when supplied), `status`, `ref`, `sha`, `pipelineUrl` (when supplied) |
+
+Example `issue.changed` output:
+
+```json
+{
+  "deliveryId": "f5e5f430-f57b-4e6e-9fac-d9128cd7232f",
+  "projectId": 1,
+  "projectPath": "gitlabhq/gitlab-test",
+  "kind": "issue",
+  "issueId": 301,
+  "issueNumber": 23,
+  "title": "New API: create/update/delete file",
+  "action": "open",
+  "state": "opened",
+  "issueUrl": "https://gitlab.example.com/gitlabhq/gitlab-test/-/issues/23"
+}
+```
+
+GitLab’s signed `webhook-id` is the event identity and retry deduplication key. The triggers do not receive confidential issues, tags, or group and instance events. The [GitLab event reference](https://docs.gitlab.com/user/project/integrations/webhook_events/) documents provider limits, including push deliveries with only the newest 20 commit IDs.
 
 ## Authentication
 

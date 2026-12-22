@@ -10,6 +10,12 @@ Azure deployment creation/replacement currently requires the imgix dashboard bec
 
 Disabling a source retains configuration and history, and cached assets can remain available. Refresh and purge do not erase origin files or refund charges. File delivery uses an assigned source domain and existing asset; rendering and downloads can consume credits. Explicit signed expiries can be renewed using current source settings. Analytics reports are retained for 90 days.
 
+## Asset Manager events
+
+Select one source using its ID from `list_sources`. The key needs **Asset Manager Browse**, and the source must have access to Enterprise asset timestamps. **Asset Added** and **Asset Updated** check the [Asset Manager listing](https://docs.imgix.com/en-US/apis/management/assets) every 15 minutes after an initial baseline. They report the asset ID, source ID, origin path, and observed timestamp. This is not origin-storage monitoring or a complete revision history.
+
+If an unusually busy source keeps hitting the scan limit, disable the watch and create a new watch for the same source after activity slows. The new watch starts at its first successful poll and does not replay missed changes.
+
 ## License
 
 This integration is licensed under the [FSL-1.1](https://github.com/metorial/metorial-platform/blob/dev/LICENSE).

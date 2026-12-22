@@ -113,6 +113,36 @@ Send and receive high-quality documents and media files through the API. Manage 
 - **Incoming Call Completed** (`call.incoming.completed`): Triggers when an incoming phone call ends, whether answered or missed.
 - **Outbound Call Completed** (`call.outbound.completed`): Triggers when an outbound phone call ends, whether answered or failed.
 
+## Implemented call events
+
+`incoming_call_completed` uses `call.incoming.completed` on active 2Chat
+virtual numbers, including answered and missed calls. To enable it, an account
+admin must copy the account signing secret from **Developer's Portal →
+Webhooks** into the existing API-key connection. That connection discovers
+numbers and manages HTTPS subscriptions; there is no manual URL configuration.
+Setup can recover a lost subscription response by finding one webhook for the
+same callback URL, event, and virtual number in the verified account. Repeated
+setup with the same URL reuses that hook; ambiguous matches are not adopted.
+Discovery checks up to 500 numbers per cycle. 2Chat charges API credits for
+requests, including subscription lookups, and for delivered events.
+WhatsApp, outbound-call, and in-progress call notifications are not configured.
+
+The output includes `callId: "CDR3a2764b1-7945-47e6-b948-b33685bf9b40"`,
+`channelId: "DID1a42d563-e0a7-4b14-b9e6-ee49e61af123"`, `status: "COMPLETED"`,
+`caller`, `number`, and the nested `call` record with fields such as
+`duration` and `contact`. The event ID is the stable `webhook-id`; retries
+with the same ID deduplicate for 24 hours. Signed delivery timestamps must
+be within five minutes. When rotating the provider secret, update the
+connection and re-enable its callbacks during 2Chat's optional 24-hour
+overlap. There is no historical delivery backfill. Live delivery was not
+verified.
+
+- [Number discovery](https://developers.2chat.co/docs/API/Phone-Calls/list-virtual-numbers)
+- [Subscribe](https://developers.2chat.co/docs/API/Phone-Calls/webhooks/subscribe)
+- [List subscriptions](https://developers.2chat.co/docs/API/Webhooks/list-all-webhooks)
+- [Delete a subscription](https://developers.2chat.co/docs/API/Webhooks/delete-subscription)
+- [Signatures and rotation](https://developers.2chat.co/docs/API/Webhooks/verify-signatures)
+- [Call payload examples](https://developers.2chat.co/docs/API/Phone-Calls/webhooks/payload-examples)
 
 ## Implemented tools
 

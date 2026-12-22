@@ -28,11 +28,10 @@ describe('Historical contracts', () => {
       retained(shape.input, z.toJSONSchema(action.inputSchema, { io: 'input' }));
       retained(shape.output, z.toJSONSchema(action.outputSchema));
     });
-  it('registers only approved tools with bounded IDs and no triggers', () => {
-    expect(provider.actions).toHaveLength(26);
-    expect(
-      provider.actions.every(a => a.type === 'tool' && `coupa-${a.key}`.length < 60)
-    ).toBe(true);
-    expect(provider.actions.map(a => a.key)).toContain('get_resource');
+  it('registers only approved tools with bounded IDs', () => {
+    const tools = provider.actions.filter(a => a.type === 'tool');
+    expect(tools).toHaveLength(26);
+    expect(tools.every(a => `coupa-${a.key}`.length < 60)).toBe(true);
+    expect(tools.map(a => a.key)).toContain('get_resource');
   });
 });

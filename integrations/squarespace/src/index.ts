@@ -21,6 +21,7 @@ import {
   manageProduct,
   manageProductVariant
 } from './tools';
+import { commerceOrders, orderCreated, orderUpdated } from './triggers';
 export let provider = Slate.create({
   spec,
   tools: [
@@ -44,7 +45,8 @@ export let provider = Slate.create({
     getSiteInfo,
     listStorePages
   ],
-  triggers: [],
+  triggerGroups: [commerceOrders],
+  triggers: [orderCreated, orderUpdated],
   health: {
     publicCheck: createPublicHealthCheck({
       probes: [

@@ -42,3 +42,9 @@ Call `list_properties` to discover property IDs. An optional default property ca
 - [Client credentials flow](https://apaleo.dev/guides/oauth-connection/simple-client.html)
 - [API reference](https://api.apaleo.com/swagger/index.html)
 - [Scopes and permissions](https://apaleo.dev/guides/api/scopes.html)
+
+## Events
+
+- `reservation_created` and `reservation_updated`, checked every 15 minutes by modification time.
+- The first check only records a starting point. Several changes between checks appear as one update.
+- Reference: [reservation list](https://api.apaleo.com/swagger/booking-v1/swagger.json).

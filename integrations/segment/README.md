@@ -2,6 +2,14 @@
 
 Collect, unify, and route customer event data across tools and platforms. Track user actions (identify, track, page, screen, group, alias) via the Tracking API. Manage workspace resources including sources, source write keys, destinations, destination subscriptions, warehouses, tracking plans, functions, and reverse ETL models via the Public API. Create and enforce event schemas with tracking plans. Configure destination filters to control event routing. Build audiences and computed traits based on user behavior. Create custom JavaScript functions for source, destination, or middleware logic. Monitor API usage, event volume, event delivery metrics, and monthly tracked users. Handle GDPR deletion and suppression requests. Browse the integration catalog and manage identity, access, and roles for workspace users. Forward events to external webhooks in real time.
 
+## Trigger: Workspace Audit Event Recorded
+
+Connect a Segment Business workspace using a Workspace Owner Public API token in the
+workspace's region, then enable **Workspace Audit Event Recorded**. It watches actions
+recorded in [Segment Audit Trail](https://www.twilio.com/docs/segment/segment-app/iam/audit-trail),
+such as source changes and user invitations. A Tracking API write key is not enough.
+See the [trigger specification](docs/SPEC.md#workspace-audit-trigger) for output and timing.
+
 ## Tools
 
 ### Alias User

@@ -13,7 +13,16 @@ import type {
   JumpCloudUser,
   PaginatedResponse
 } from './types';
-import { credential, identifier, protect, record, region, regions, whole } from './validation';
+import {
+  credential,
+  directoryObjectIdSchema,
+  identifier,
+  protect,
+  record,
+  region,
+  regions,
+  whole
+} from './validation';
 
 type Parameters = {
   limit?: number;
@@ -21,6 +30,14 @@ type Parameters = {
   sort?: string;
   filter?: string;
   fields?: string;
+};
+type EventQuery = {
+  service: string[];
+  startTime: string;
+  endTime?: string;
+  limit?: number;
+  searchAfter?: unknown;
+  q?: string;
 };
 export type ClientOptions = JumpCloudAuth & { orgId?: string; requestSecrets?: string[] };
 const sourcePaths = {
@@ -222,7 +239,8 @@ export class Client {
     api: 'v1' | 'v2' | 'insights',
     path: string,
     data?: unknown,
-    params?: Record<string, unknown>
+    params?: Record<string, unknown>,
+    { omitHttpTrace = false }: { omitHttpTrace?: boolean } = {}
   ) {
     const domain = regions[region(this.options.region)];
     const baseURL =
@@ -236,7 +254,8 @@ export class Client {
       token: this.options.token,
       bearer: this.options.authType === 'service_account',
       orgId: this.options.orgId,
-      secrets: [this.options.token, ...(this.options.requestSecrets ?? [])]
+      secrets: [this.options.token, ...(this.options.requestSecrets ?? [])],
+      omitHttpTrace
     });
     const response = await client.request<unknown>({ method, url: path, data, params });
     const expected = method === 'GET' || api === 'insights' ? [200] : [200, 201, 204];
@@ -682,14 +701,26 @@ export class Client {
       id
     );
   }
-  async queryEvents(p: {
-    service: string[];
-    startTime: string;
-    endTime?: string;
-    limit?: number;
-    searchAfter?: unknown;
-    q?: string;
-  }) {
+  queryEvents(p: EventQuery) {
+    return this.queryEventPage(p);
+  }
+  listUserLifecycleEvents(startTime: string, endTime: string, searchAfter?: unknown) {
+    if (
+      this.options.authType !== 'api_key' ||
+      !directoryObjectIdSchema.safeParse(this.options.orgId).success
+    )
+      throw createApiServiceError(
+        'Use a JumpCloud API key connection fixed to one organization for user lifecycle events.'
+      );
+    return this.queryEventPage(
+      { service: ['directory'], startTime, endTime, limit: 200, searchAfter },
+      {
+        fields: ['id', 'event_type', 'timestamp', 'organization', 'resource.id'],
+        search_term: { or: { event_type: ['user_create', 'user_delete'] } }
+      }
+    );
+  }
+  private async queryEventPage(p: EventQuery, projection?: Record<string, unknown>) {
     if (!p.service.length || p.service.length > 32)
       throw createApiServiceError('Supply one or more native event services.');
     const services = [
@@ -741,13 +772,16 @@ export class Client {
       'insights',
       '/events',
       pickDefined({
+        ...projection,
         service: p.service,
         start_time: p.startTime,
         end_time: p.endTime,
         limit,
         search_after: p.searchAfter,
         q: p.q
-      })
+      }),
+      undefined,
+      { omitHttpTrace: projection !== undefined }
     );
     if (!Array.isArray(response.data))
       throw createApiServiceError('JumpCloud returned an invalid event page.');

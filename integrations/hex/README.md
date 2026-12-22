@@ -33,6 +33,10 @@ Core administration needs appropriate Team/Enterprise permissions; queried table
 
 Official [overview](https://learn.hex.tech/docs/api-integrations/api/overview), [reference](https://learn.hex.tech/docs/api-integrations/api/reference), and [OpenAPI](https://static.hex.site/openapi.json).
 
+## Events
+
+Enable **Project Run Finished** and select a published project from List Projects. Use a Hex token with project read access. The trigger checks [project run history](https://learn.hex.tech/docs/api-integrations/api/reference) every 15 minutes. It reports final states from a bounded 24-hour lookback, without historical backfill at activation.
+
 ## License
 
 Licensed under [FSL-1.1](https://github.com/metorial/metorial-platform/blob/dev/LICENSE).

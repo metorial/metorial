@@ -97,6 +97,8 @@ Webhooks are configured on the Radar Integrations page. You choose a Test or Liv
 
 Each webhook has a random security token. Request authenticity can be verified using the `X-Radar-Signature` header, which contains an HMAC-SHA1 hash of the `X-Radar-Signing-Id` header using the security token as the key.
 
+`geofence_event` (entered, exited, dwelled) and `trip_event` (started, approaching, arrived, stopped) are delivered through a manually configured webhook. Because the signature does not cover the body, the receive URL also carries a per-registration secret. Other event families listed below are ignored.
+
 ### Geofence Events
 
 Events triggered when users interact with your custom geofences:

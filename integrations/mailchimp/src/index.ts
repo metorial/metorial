@@ -23,6 +23,7 @@ import {
   searchMembersTool,
   sendCampaignTool
 } from './tools';
+import { audienceEvents, audienceTriggers } from './triggers';
 export let provider = Slate.create({
   spec,
   tools: [
@@ -48,7 +49,8 @@ export let provider = Slate.create({
     manageInterestGroupsTool,
     manageFileManagerTool
   ],
-  triggers: [],
+  triggerGroups: [audienceEvents],
+  triggers: audienceTriggers,
   health: {
     publicCheck: createPublicHealthCheck({
       probes: [

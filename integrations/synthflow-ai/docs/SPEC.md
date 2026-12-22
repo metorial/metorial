@@ -36,6 +36,31 @@ The current `make_call` endpoint does not accept a per-call callback URL.
 Calls require provisioned telephony and an outbound agent. Simulations and agency
 operations may depend on account permissions or plan features.
 
+## Call events
+
+Enable the `call_events` group’s `call_ended` trigger with the existing
+workspace API key and region. No webhook URL or signing key is needed. It
+discovers [agents](https://docs.synthflow.ai/api-reference/platform-api/agents/list-assistant)
+and polls their [calls](https://docs.synthflow.ai/api-reference/platform-api/calls/list-calls)
+about every 15 minutes. This leaves existing agent and call
+[webhook configuration](https://docs.synthflow.ai/webhooks) unchanged.
+
+Outputs include `callId`, `agentId`, `status`, and `startedAt`, and zone-independent
+call metadata such as `durationSeconds`, `endReason`, `failureDetail`, and
+`direction` when provided. Example:
+`{ "callId": "58bd0d3f-6982-4a6d-911e-1c11fbcc7dca", "agentId": "f7181a86-5713-4d47-bb87-123d8199a29e", "status": "failed", "startedAt": "2025-10-22T16:22:57.868Z" }`.
+Terminal statuses are `completed`, `no-answer`, `busy`, `failed`, `canceled`,
+`user-canceled`, `hangup_on_voicemail`, `left_voicemail`, and `spam`.
+
+The first poll establishes a baseline without replaying older calls.
+Subsequent polls revisit calls started in the last 24 hours and deduplicate
+by their stable call ID. Calls with no start timestamp, jobs that remain
+unsettled beyond the window, records removed before polling, and records
+missed during a long outage cannot be recovered. A poll makes at most about 500
+requests; a larger account continues with the remaining agents on the next poll,
+and an agent with too many calls for one poll may have some skipped. It does not
+receive real-time inbound prompts or changes that are not in call history.
+
 ## Official references
 
 - [Create an agent](https://docs.synthflow.ai/api-reference/platform-api/agents/create-assistant)

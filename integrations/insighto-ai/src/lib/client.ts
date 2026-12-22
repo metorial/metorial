@@ -23,6 +23,7 @@ export let getListResult = (result: any) => {
 
 export class Client {
   private axios: ReturnType<typeof createAuthenticatedAxios>;
+  private token: string;
 
   constructor(config: { token: string }) {
     if (!config.token?.trim()) {
@@ -30,6 +31,7 @@ export class Client {
         'An Insighto.ai API key is required. Reconnect your account.'
       );
     }
+    this.token = config.token;
     this.axios = createAuthenticatedAxios({
       baseURL: 'https://api.insighto.ai',
       params: { api_key: config.token },
@@ -58,6 +60,36 @@ export class Client {
       throw createApiServiceError(`${label} is required for this operation.`);
     }
     return encodeURIComponent(id);
+  }
+
+  private async readTriggerPage(
+    path: string,
+    params: Record<string, string | number | undefined> = {}
+  ): Promise<unknown> {
+    const url = new URL('https://api.insighto.ai');
+    url.pathname = path;
+    url.searchParams.set('api_key', this.token);
+    for (const [key, value] of Object.entries(params)) {
+      if (value !== undefined) url.searchParams.set(key, String(value));
+    }
+    // History pages may contain conversation or form data unrelated to this
+    // poll. Keep provider bodies out of the automatic HTTP traces.
+    const response = await fetch(url, {
+      headers: { Accept: 'application/json' },
+      redirect: 'error',
+      signal: AbortSignal.timeout(10_000)
+    }).catch(() => {
+      throw createApiServiceError('Could not read the Insighto.ai list.');
+    });
+    if (!response.ok) {
+      await response.body?.cancel().catch(() => undefined);
+      throw createApiServiceError('Insighto.ai rejected the list request.', {
+        upstreamStatus: response.status
+      });
+    }
+    return response.json().catch(() => {
+      throw createApiServiceError('Insighto.ai returned an invalid list response.');
+    });
   }
 
   // ── Assistants ──
@@ -245,12 +277,11 @@ export class Client {
 
   // ── Conversations ──
 
-  async listConversations(params?: {
-    page?: number;
-    size?: number;
-    date_from?: string;
-    date_to?: string;
-  }) {
+  async listConversations(
+    params?: { page?: number; size?: number; date_from?: string; date_to?: string },
+    purpose?: 'poll'
+  ) {
+    if (purpose === 'poll') return this.readTriggerPage('/api/v1/conversation', params);
     let response = await this.axios.get('/api/v1/conversation', { params });
     return response.data;
   }
@@ -445,7 +476,8 @@ export class Client {
 
   // ── Forms ──
 
-  async listForms(params?: { page?: number; size?: number }) {
+  async listForms(params?: { page?: number; size?: number }, purpose?: 'poll') {
+    if (purpose === 'poll') return this.readTriggerPage('/api/v1/form/list', params);
     let response = await this.axios.get('/api/v1/form/list', { params });
     return response.data;
   }
@@ -473,11 +505,14 @@ export class Client {
     return response.data;
   }
 
-  async listCapturedForms(formId: string, params?: { page?: number; size?: number }) {
-    let response = await this.axios.get(
-      `/api/v1/capturedform/${this.pathId(formId, 'Form ID')}`,
-      { params }
-    );
+  async listCapturedForms(
+    formId: string,
+    params?: { page?: number; size?: number },
+    purpose?: 'poll'
+  ) {
+    const path = `/api/v1/capturedform/${this.pathId(formId, 'Form ID')}`;
+    if (purpose === 'poll') return this.readTriggerPage(path, params);
+    let response = await this.axios.get(path, { params });
     return response.data;
   }
 

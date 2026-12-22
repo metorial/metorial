@@ -14,6 +14,7 @@ import {
   manageTimerTool,
   setAcStateTool
 } from './tools';
+import { deviceEvent, deviceEvents } from './triggers/device-events';
 
 export let provider = Slate.create({
   spec,
@@ -31,5 +32,6 @@ export let provider = Slate.create({
     getDeviceEventsTool,
     getDoorSensorEventsTool
   ],
-  triggers: []
+  triggerGroups: [deviceEvents],
+  triggers: [deviceEvent]
 });

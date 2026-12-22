@@ -9,9 +9,12 @@ import {
   searchBrands,
   whoAmI
 } from './tools';
+import { brandEvents, brandTriggers } from './triggers/brands';
+
 export let provider = Slate.create({
   spec,
   tools: [getBrand, searchBrands, enrichTransaction, getLogoUrl, getBrandContext, whoAmI],
   toolCategories,
-  triggers: []
+  triggerGroups: [brandEvents],
+  triggers: brandTriggers
 });

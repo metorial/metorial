@@ -57,17 +57,28 @@ export let folderSchema = z.object({
     })
   )
 });
+let column = z
+  .string()
+  .nullish()
+  .transform(value => value ?? '');
 export let eventSchema = z.object({
-  Time: z.string(),
-  Username: z.string(),
-  IP_Address: z.string(),
-  Action: z.string(),
-  Data: z.string()
+  Time: column,
+  Username: column,
+  IP_Address: column,
+  Action: column,
+  Data: column
 });
 export let reportSchema = z.object({
   status: z.literal('OK'),
   next: z.string().nullable().optional(),
-  data: z.record(z.string(), eventSchema)
+  // An empty report arrives as an empty array.
+  data: z.union([
+    z.record(z.string(), eventSchema),
+    z
+      .array(z.never())
+      .max(0)
+      .transform((): Record<string, z.infer<typeof eventSchema>> => ({}))
+  ])
 });
 export type LastPassUser = z.infer<typeof userDataSchema>;
 export type LastPassUserDataResponse = z.infer<typeof usersResponseSchema>;

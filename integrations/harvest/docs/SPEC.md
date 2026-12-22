@@ -107,8 +107,39 @@ Retrieve and update company-level settings such as timezone, currency, and time 
 
 ## Events
 
-The official Harvest API does not have native webhook support. The official Harvest API documentation does not mention webhooks. The provider does not support events.
+Enable `time_entry_changed` and select an authorized Harvest account. Connect
+with OAuth or a personal access token. The [time entry list](https://help.getharvest.com/api-v2/timesheets-api/timesheets/time-entries/)
+only returns entries visible to the connected user's role. No webhook setup is needed.
 
+The `time_entry_changes` group polls `updated_since` every 15 minutes. The
+first poll marks the starting point; subsequent polls follow
+[Harvest pagination](https://help.getharvest.com/api-v2/introduction/overview/pagination/)
+and use a five-minute overlap. Each poll reads up to ten pages of 2,000
+entries. Longer scans resume from the provider's next link with the same
+account and time window. The time checkpoint advances only after the final
+page; a failed batch retries from the last successful batch. Harvest lists
+current records rather than a fixed snapshot, so concurrent changes can
+affect page ordering. Polling does not reconstruct intermediate edits or
+detect deleted entries.
+
+Event type `time_entry.changed` uses `accountId:entryId:updated_at` as the
+event ID. Example output:
+
+```json
+{
+  "accountId": "12345",
+  "id": 636709355,
+  "updated_at": "2017-03-02T15:15:00Z",
+  "spent_date": "2017-03-02",
+  "hours": 2,
+  "is_running": false,
+  "projectId": 14307913,
+  "userId": 1795925,
+  "user": { "id": 1795925, "name": "Jane Smith" },
+  "project": { "id": 14307913, "name": "Marketing Website" },
+  "task": { "id": 8083365, "name": "Graphic Design" }
+}
+```
 
 ## Integration refresh (0.2.1)
 

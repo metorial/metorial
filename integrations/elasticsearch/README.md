@@ -84,6 +84,18 @@ Search and query documents in Elasticsearch using the full Query DSL. Supports f
 
 Partially update an existing document in an Elasticsearch index. Supports partial document updates (merge fields) or script-based updates for more complex modifications. Unlike indexing, this only modifies specified fields without replacing the entire document.
 
+## Events
+
+Enable **Snapshot Attempt Recorded** and select an existing Snapshot Lifecycle
+Management policy by exact ID. Connect to a cluster that supports SLM with
+`monitor` and `manage_slm` privileges. Outcomes come from the
+[policy information API](https://www.elastic.co/docs/api/elasticsearch/operation/operation-slm-get-lifecycle).
+
+Example: `{"clusterId":"cluster-a","policyId":"daily-snapshots","outcome":"success","snapshotName":"daily-snap-2099.05.30-tme_ivjqswgkpryvnao2lg","recordedAt":"2099-05-30T00:00:00.000Z"}`.
+The event ID combines cluster, policy, outcome, snapshot name, and time for
+deduplication. No history is sent at activation; each poll observes only the
+latest success and latest failure, so attempts may coalesce between polls.
+
 ## License
 
 This integration is licensed under the [FSL-1.1](https://github.com/metorial/metorial-platform/blob/dev/LICENSE).

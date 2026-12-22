@@ -61,7 +61,7 @@ The public reference notes that event responses may lag behind changes because
 of caching. Provider limits remain provider-controlled; no response counts,
 names, timestamps, or pagination defaults are invented. Numeric tool inputs keep
 their number schemas, with whole-number and documented limit checks at runtime.
-There are no file download/export tools or webhook triggers in this package.
+There are no file download/export tools or webhook triggers in this package; triggers poll.
 No live provider verification was performed for this refresh.
 
 ## Official references
@@ -73,3 +73,7 @@ No live provider verification was performed for this refresh.
 - [Account identity](https://app.breezechms.com/api#account_summary)
 - [Payment integration example](https://app.breezechms.com/api#payment_integration)
 - [Provider PHP wrapper and API-key header](https://github.com/BreezeChMS/breeze-api-v1/blob/master/breeze.php)
+
+## Events
+
+Person Created, Contribution Added and Form Entry Submitted are checked every 15 minutes. People and contributions come from the account log. Form entries are read from active forms, 15 forms per check in rotation, so accounts with more forms see longer delays. The first check of each form only records existing entries.

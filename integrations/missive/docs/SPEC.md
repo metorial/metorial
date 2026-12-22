@@ -26,6 +26,26 @@ Token format example: `missive_pat-26pApm_QTmyhLLbA...FwoFGmJ6x-6fikpQ`
 
 No OAuth2 flow is available. There are no scopes — the token has access to everything the generating user has access to. Resource IDs (for teams, labels, organizations, etc.) can be found under Settings > API > Resource IDs within the Missive app.
 
+## Conversation events
+
+Enable `conversation_created` (`conversation_events` group) with a personal token from Missive Preferences → API. No rule or webhook registration is required. The trigger checks the [token owner](https://missiveapp.com/docs/developers/rest-api/endpoints#list-users) and polls the owner's [All mailbox](https://missiveapp.com/docs/developers/rest-api/endpoints#list-conversations). Missive's [hook lifecycle](https://missiveapp.com/docs/developers/rest-api/endpoints#hooks) does not document setting or retrieving the [signing secret](https://missiveapp.com/docs/developers/webhooks#request-validation), or inspecting the created hook. The documented signed rule request does not carry a webhook delivery timestamp or stable delivery ID.
+
+Polling runs every 15 minutes and requires persistent polling state. It starts without backfill and uses a one-minute visibility delay. Each poll reads up to 20 pages. On a larger backlog, the next poll resumes the same creation-time window using the exact oldest `last_activity_at` from the last page read. Missive documents a short page or a page where all records have the same activity timestamp as terminal. A failed batch retries from the last saved cursor; only a terminal page or reaching activity older than the window start completes the window.
+
+Guest-only records lack creation time and are skipped. This is a mailbox snapshot, not an event log: conversations removed, moved out of view, or moved above an in-progress cursor by new activity, or not yet visible when their window is scanned, can be missed. Replies on existing conversations do not emit new creation events. Rows repeated at a page boundary use the same event ID.
+
+`conversation.created` uses `conversation:<conversationId>:created` for the event ID and deduplication key. Subject, organization ID, team ID, and web link are optional. Example:
+
+```json
+{
+  "conversationId": "47a57b76-df42-4d8b-927a-80dbe5d87191",
+  "organizationId": "93e5e5d5-11a2-4c9b-80b8-94f3c08068cf",
+  "subject": "Support request",
+  "createdAt": "2026-12-21T18:05:00Z",
+  "webUrl": "https://mail.missiveapp.com/#inbox/conversations/47a57b76-df42-4d8b-927a-80dbe5d87191"
+}
+```
+
 ## Features
 
 ### Conversation Management

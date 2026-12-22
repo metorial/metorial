@@ -18,6 +18,7 @@ import {
   sendTextMessage,
   whoAmI
 } from './tools';
+import { peopleEvents, peopleTriggers } from './triggers';
 export let provider = Slate.create({
   spec,
   tools: [
@@ -38,7 +39,8 @@ export let provider = Slate.create({
     listPipelines,
     whoAmI
   ],
-  triggers: [],
+  triggerGroups: [peopleEvents],
+  triggers: peopleTriggers,
   health: {
     publicCheck: createPublicHealthCheck({
       probes: [

@@ -19,6 +19,7 @@ import {
   suppressUser,
   testEventDelivery
 } from './tools';
+import { retlSyncEvents, triggers } from './triggers';
 
 export let provider = Slate.create({
   spec,
@@ -41,5 +42,6 @@ export let provider = Slate.create({
     listTrackingPlanEvents,
     cancelRegulation
   ],
-  triggers: []
+  triggerGroups: [retlSyncEvents],
+  triggers
 });

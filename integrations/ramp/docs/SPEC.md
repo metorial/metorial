@@ -26,4 +26,26 @@ User invitation returns a deferred task ID. `get_task_status` checks the documen
 
 Bill creation automatically approves the bill and may initiate payment. Supply the required invoice dates, currency, vendor, entity and deliberate contact/payment selection. Line-item amounts are forwarded without denomination conversion; aggregate `amount` is rejected with guidance to use `lineItems`. Updating `lineItems` replaces the complete list. Archiving retains financial history and can cancel payments or terminate an attached one-time card. Current funds and physical cards support permanent termination. See [Bills](https://docs.ramp.com/developer-api/v1/api/bills) and [Funds](https://docs.ramp.com/developer-api/v1/api/funds).
 
-Returned records omit payment credentials and signed file URLs. File delivery, receipt uploads, reimbursement mutations, accounting synchronization, separate bill approval/payment tools and event triggers are outside the implemented surface.
+Returned records omit payment credentials and signed file URLs. File delivery, receipt uploads, reimbursement mutations, accounting synchronization and separate bill approval/payment tools are outside the implemented surface.
+
+## Card transaction events
+
+Enable `card_transaction_recorded` in `card_transactions` using OAuth or
+client credentials for the selected environment with `transactions:read`
+and `business:read`. The trigger reads the
+[transaction list](https://docs.ramp.com/developer-api/v1/api/transactions)
+by `user_transaction_time`, including declined records. It does not emit
+settlement or other later changes. There is no webhook setup.
+
+Polling starts at activation and runs every 15 minutes. It waits five minutes
+before closing a window, drains up to five 100-record pages per poll and
+resumes unfinished windows. Each window re-reads the previous six hours, so a
+record listed later than that can be missed. Restarting after an outage relies on durable polling state and
+on the provider retaining records and accepting saved cursors.
+
+Delivery type: `card_transaction.recorded`. The ID joins environment, business
+ID and transaction ID. Amounts, if present, are signed minor units.
+
+```json
+{"transactionId":"txn-id","businessId":"business-id","environment":"production","occurredAt":"2026-12-01T10:05:00Z","status":"CLEARED","cardId":"card-id","entityAmount":{"value":12900,"currency":"USD"}}
+```

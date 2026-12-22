@@ -20,7 +20,17 @@ Read outputs retain their existing field types. Missing or null optional provide
 
 ## Scope and limitations
 
-The public User API has no documented self/profile endpoint, so no identity tool is added. Server-wide account administration uses the separate `/api/b3` API and is outside this integration. File exports, webhooks, triggers, and chat integrations are outside this refresh. Provider permissions apply to every request.
+The public User API has no documented self/profile endpoint. Server-wide account administration, file exports, and chat integration management are outside this integration. Provider permissions apply to every request.
+
+## Group events
+
+Enable `discussion_created` or `poll_created`, and select the group to watch. These events use the authenticated [Loomio User API](https://www.loomio.com/docs/en/user_manual/integrations/api/user-api) at `/api/user0`; a self-hosted instance must support that API. The user API key must be able to read the selected group's discussions and polls. The API's [group webhooks](https://www.loomio.com/docs/en/user_manual/integrations/api/user-api#http-delivery) have no signatures or delivery IDs, so no webhook configuration is used.
+
+```json
+{"id":8,"groupId":123,"topicId":46,"key":"example","title":"Quarterly planning","createdAt":"2026-01-01T10:06:00Z"}
+```
+
+Event types are `discussion.created` and `poll.created`, keyed by event type and record ID. The first run starts tracking without replaying older records. Polling runs every 15 minutes, leaves two minutes for provider visibility, and reads only the first 100 discussions by recent activity and the first 100 polls by creation time. Busy groups or long outages can push records out of view, and activity on older discussions can displace new discussions. Comments, votes, edits, deletions, and inaccessible records are not delivered. Persistent polling state is required.
 
 ## Provider references
 

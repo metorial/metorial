@@ -16,6 +16,8 @@ import {
   manageSpaceTool,
   sendMessageTool
 } from './tools';
+import { activityLog, conversationCreated, eventLogged } from './triggers/event-log';
+
 export let provider = Slate.create({
   spec,
   tools: [
@@ -34,5 +36,6 @@ export let provider = Slate.create({
     listModelsTool,
     getTaskTool
   ],
-  triggers: []
+  triggerGroups: [activityLog],
+  triggers: [conversationCreated, eventLogged]
 });

@@ -8,6 +8,8 @@ Current-file download links can follow subsequent overwrites until expiry. Exact
 
 Bulk operations report only provider-confirmed file IDs and preserve unconfirmed outcomes. Pre-transformation uploads can be queued without a file ID; inspect the configured webhook or Media Library before retrying. Deletion is permanent and does not purge cached copies. Copy or move into an occupied destination can append versions. Purge quotas, delivery bandwidth, extensions, processing, draft assets, and custom domains can have plan limits or charges.
 
+Enable Media Library File Events for created, updated, or deleted files. Connect a restricted private key with read/write Account Management access in addition to the media permissions you use. Registration is automatic; ImageKit allows [at most three webhooks per account](https://imagekit.io/docs/api-reference/account-management-api/webhooks/create-webhook).
+
 ## License
 
 This integration is licensed under the [FSL-1.1](https://github.com/metorial/metorial-platform/blob/dev/LICENSE).

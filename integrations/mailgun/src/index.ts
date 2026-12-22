@@ -51,8 +51,11 @@ import {
   validateEmail,
   verifyDomain
 } from './tools';
+import { deliveryLogs, deliveryTriggers } from './triggers';
 export let provider = Slate.create({
   spec,
+  triggerGroups: [deliveryLogs],
+  triggers: deliveryTriggers,
   tools: [
     sendEmail,
     getStoredMessage,
@@ -104,7 +107,6 @@ export let provider = Slate.create({
     updateWebhook,
     deleteWebhook
   ],
-  triggers: [],
   health: {
     publicCheck: createPublicHealthCheck({
       probes: [

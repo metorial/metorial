@@ -2,6 +2,14 @@
 
 Create, retrieve, update, and delete online forms and surveys. Manage form responses, including filtering by date and deleting submissions. Configure webhooks to receive real-time notifications on form submissions and partial responses. Upload and manage images, create and apply visual themes, and organize forms across workspaces with team collaboration. Translate forms into multiple languages, retrieve form insights and analytics, and download files uploaded by respondents.
 
+## Events
+
+Enable the **Form responses** group on a connection that can read forms and manage their webhooks. It discovers forms the connection can access and automatically subscribes to completed submissions (`response_submitted`). Partial submissions (`response_partially_submitted`) are enabled for forms with an active Partial Submit Point at subscription time.
+
+Webhooks use each form's [Responses Data Center](https://www.typeform.com/developers/get-started/responses-data-center/). US and legacy EU are supported. The new EU data center (EU2, `api.typeform.eu`) requires separate credentials and is not supported.
+
+An event includes `eventId`, `formId`, `responseId`, answers, and available timestamps. For example, a completed response to form `lT4Z3j` has `formId: "lT4Z3j"` and a `submittedAt` timestamp. Use `eventId` to deduplicate retries; `responseId` identifies the response across partial and completed events. See the [Typeform event example](https://www.typeform.com/developers/webhooks/example-payload/).
+
 ## Tools
 
 ### Create Form

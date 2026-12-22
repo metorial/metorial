@@ -2,6 +2,8 @@ import { describeMcpCompatibleToolSchemas } from '@slates/test';
 import { describe, expect, it } from 'vitest';
 import { provider } from './index';
 
+const registeredTools = provider.actions.filter(action => action.type === 'tool');
+
 describeMcpCompatibleToolSchemas('Slite input schemas', provider.actions);
 const legacy = [
   'create_note',
@@ -20,11 +22,11 @@ const legacy = [
 const action = (key: string) => provider.actions.find(a => a.key === key)!;
 describe('Slite compatibility contracts', () => {
   it('preserves all twelve legacy keys with only the three approved additions', () =>
-    expect(provider.actions.map(a => a.key).sort()).toEqual(
+    expect(registeredTools.map(a => a.key).sort()).toEqual(
       [...legacy, 'get_current_user', 'download_note', 'get_ask_thread'].sort()
     ));
   it('keeps production identifiers shorter than sixty characters', () => {
-    for (const a of provider.actions) expect(`slite-${a.key}`.length).toBeLessThan(60);
+    for (const a of registeredTools) expect(`slite-${a.key}`.length).toBeLessThan(60);
   });
   it.each([
     'verify',

@@ -6,10 +6,14 @@ let hfAxios = createAxios({
   baseURL: 'https://huggingface.co'
 });
 
+export const huggingFaceApiTokenMethod = 'api_token';
+const oauthMethod = 'oauth' as const;
+
 export let auth = SlateAuth.create()
   .output(
     z.object({
       token: z.string(),
+      authMethod: z.enum([oauthMethod, huggingFaceApiTokenMethod]).optional(),
       refreshToken: z.string().optional(),
       expiresAt: z.string().optional()
     })
@@ -17,7 +21,7 @@ export let auth = SlateAuth.create()
   .addOauth({
     type: 'auth.oauth',
     name: 'OAuth',
-    key: 'oauth',
+    key: oauthMethod,
 
     scopes: [
       {
@@ -112,6 +116,7 @@ export let auth = SlateAuth.create()
         return {
           output: {
             token: tokens.token,
+            authMethod: oauthMethod,
             refreshToken: tokens.refreshToken,
             expiresAt: tokens.expiresAt
           }
@@ -138,7 +143,7 @@ export let auth = SlateAuth.create()
 
         // Connections created without a refresh token keep their current access token.
         return {
-          output: ctx.output
+          output: { ...ctx.output, authMethod: oauthMethod }
         };
       }
 
@@ -167,6 +172,7 @@ export let auth = SlateAuth.create()
         return {
           output: {
             token: tokens.token,
+            authMethod: oauthMethod,
             refreshToken: tokens.refreshToken,
             expiresAt: tokens.expiresAt
           }
@@ -204,7 +210,7 @@ export let auth = SlateAuth.create()
   .addTokenAuth({
     type: 'auth.token',
     name: 'API Token',
-    key: 'api_token',
+    key: huggingFaceApiTokenMethod,
 
     inputSchema: z.object({
       token: z.string().describe('Hugging Face User Access Token (starts with hf_)')
@@ -213,7 +219,8 @@ export let auth = SlateAuth.create()
     getOutput: async ctx => {
       return {
         output: {
-          token: ctx.input.token
+          token: ctx.input.token,
+          authMethod: huggingFaceApiTokenMethod
         }
       };
     },

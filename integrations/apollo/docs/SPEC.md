@@ -116,6 +116,32 @@ Retrieve a list of users in your Apollo organization and view connected email ac
 
 ## Events
 
-Apollo.io does not offer a general-purpose webhook or event subscription system for listening to changes in contacts, accounts, deals, or other objects.
+Enable **Deal Created** for the connected workspace to watch Apollo for
+`deal.created` events. Use a master API key or a scoped key with access to
+`GET /opportunities/search` and `GET /users/api_profile`. For OAuth, the app must
+already have `opportunities_list` and `read_user_profile`.
 
-The only webhook mechanism available is for waterfall enrichment: when you call an enrichment endpoint with waterfall parameters, Apollo returns an immediate synchronous response with demographic and firmographic data, and then delivers enriched emails and/or phone numbers asynchronously to a configured webhook. This is a callback-style webhook tied to specific enrichment requests, not a general event subscription system.
+```json
+{
+  "dealId": "66e09ea8e3cfcf01b2208ec7",
+  "teamId": "6095a710bd01d100a506d4ac",
+  "name": "Ridiculously Massive Space Deal",
+  "createdAt": "2024-09-10T19:31:52.436Z",
+  "accountId": "60afffecbff6de00a4b82be7",
+  "ownerId": "66302798d03b9601c7934ebf",
+  "stageId": "66bb94fbc1695c00017fba5f"
+}
+```
+
+The event ID and duplicate key are `teamId:dealId`. The first poll sets a
+baseline without importing earlier deals. The trigger checks every 15 minutes
+with a five-minute settling delay and resumes unfinished pages. It reads
+current records, not an audit log: deleted or late-indexed deals can be missed,
+and large or changing result sets can delay delivery. A scan restarted after
+the 24-hour duplicate window can repeat events. Updates and stage transitions
+do not create events.
+
+See [List All Deals](https://docs.apollo.io/reference/list-all-deals) and
+[Get Current User Profile](https://docs.apollo.io/reference/get-current-user-profile).
+Apollo's [enrichment callbacks](https://docs.apollo.io/reference/poll-webhook-result)
+belong to individual enrichment requests.

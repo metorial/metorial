@@ -2,6 +2,7 @@ import { createAxios } from 'slates';
 import { klaviyoApiError } from './errors';
 
 const DEFAULT_KLAVIYO_API_REVISION = '2026-04-15';
+const WEBHOOK_REVISION = { revision: '2026-10-15' };
 
 export interface KlaviyoClientConfig {
   token: string;
@@ -55,6 +56,46 @@ export class KlaviyoClient {
       response => response,
       error => Promise.reject(klaviyoApiError(error))
     );
+  }
+
+  async getWebhookTopic(id: string): Promise<unknown> {
+    let response = await this.axios.get(`/webhook-topics/${encodeURIComponent(id)}/`, {
+      headers: WEBHOOK_REVISION
+    });
+    return response.data;
+  }
+
+  async createSystemWebhook(input: {
+    name: string;
+    url: string;
+    secret: string;
+    topic: string;
+  }): Promise<unknown> {
+    let response = await this.axios.post(
+      '/webhooks/',
+      {
+        data: {
+          type: 'webhook',
+          attributes: { name: input.name, endpoint_url: input.url, secret_key: input.secret },
+          relationships: {
+            'webhook-topics': { data: [{ type: 'webhook-topic', id: input.topic }] }
+          }
+        }
+      },
+      { headers: WEBHOOK_REVISION }
+    );
+    return response.data;
+  }
+
+  async deleteSystemWebhook(id: string): Promise<void> {
+    await this.axios.delete(`/webhooks/${encodeURIComponent(id)}/`, {
+      headers: WEBHOOK_REVISION
+    });
+  }
+
+  async listSystemWebhooks(): Promise<unknown> {
+    let response = await this.axios.get('/webhooks/', { headers: WEBHOOK_REVISION });
+    return response.data;
   }
 
   // --- Profiles ---

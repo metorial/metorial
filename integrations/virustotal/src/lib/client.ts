@@ -119,6 +119,15 @@ export class Client {
     safeJson(value, [this.token]);
     return value;
   }
+  async listHuntingNotifications(since: string, cursor?: string) {
+    return this.request('get', '/ioc_stream', undefined, {
+      filter: `origin:hunting source_type:hunting_ruleset date:${since}+`,
+      order: 'date-',
+      limit: 40,
+      descriptors_only: true,
+      cursor
+    });
+  }
   private object(value: unknown, type: string, expectedId?: string): NativeObject {
     const envelope = z.object({ data: objectSchema }).safeParse(value);
     requireValue(

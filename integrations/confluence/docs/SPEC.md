@@ -1,6 +1,4 @@
-Let me get the full list of webhook events and the Confluence API v2 details.Now I have all the information needed. Let me also check the scopes page for more detail.Now I have all the information needed. Let me compile the specification.
-
-# Slates Specification for Confluence
+# Confluence Integration Specification
 
 ## Overview
 
@@ -133,13 +131,38 @@ View and manage granular space-level permissions for users and groups.
 
 ## Events
 
-Webhooks allow you to notify an application or external service when certain events occur in Confluence, for example, to update an issue tracker or trigger notifications in a chat tool.
+Enable the Published Page Changes callback for the connected Confluence Cloud
+site. The connection must be able to read pages and its own user profile.
+The [Cloud pages API](https://developer.atlassian.com/cloud/confluence/rest/v2/api-group-page/#api-pages-get)
+returns only pages visible to that user.
 
-To create a webhook, provide a name, a callback URL, and the specific events to listen for. Confluence uses webhook secrets (HMAC) to authenticate payloads, ensuring message integrity.
+- `page_published` emits `page.published` for the first published version.
+- `page_updated` emits `page.updated` for later published versions.
 
-On **Confluence Cloud**, webhooks can be registered via the REST API at `/wiki/rest/webhooks/1.0/webhook` or declared in a Connect app descriptor. On **Data Center**, webhooks can be registered via the UI (Administration > Webhooks) or via the REST API at `/rest/api/webhooks`.
+Example output:
 
-Webhook payloads contain mostly IDs (to protect identifiable information); the REST API should be used to resolve these IDs into full data.
+```json
+{
+  "cloudId": "c58cb4fd-67a8-4590-8361-bcac4d2277fa",
+  "pageId": "12345",
+  "spaceId": "42",
+  "parentId": null,
+  "title": "Release notes",
+  "version": 3,
+  "versionCreatedAt": "2026-12-21T11:45:00Z",
+  "webPath": "/spaces/DEV/pages/12345"
+}
+```
+
+The event ID is `cloudId:pageId:version`. The first poll only records a starting point and reports no page versions.
+Subsequent 15-minute checks overlap the previous window by one hour and
+suppress already-observed revisions. Only the latest visible, published version
+can be observed; intermediate revisions, deletions, and changes without a new
+version are not reported. Busy sites can take several checks to finish one
+window. These triggers are not available on Data Center.
+
+The sections below list additional [Confluence app webhook events](https://developer.atlassian.com/cloud/confluence/modules/webhook/)
+for reference, not triggers offered by this integration.
 
 ### Page Events
 

@@ -57,6 +57,10 @@ Encrypt sensitive values (such as tokens or passwords) for safe use in YAML conf
 
 ## Events
 
+`build_events` exposes `build_success` and `build_failure`. Finish registration with the project ID from List Projects and a dedicated bearer secret, then add the [custom body](https://www.appveyor.com/docs/notifications/#webhook-payload-custom), HTTPS URL, and encrypted `Authorization: Bearer <secret>` from setup to the project's build notifications. The custom body sends only basic build details such as IDs, version, status, and branch. The API's project update replaces whole project settings and is not used for registration.
+
+An example event is `{"eventName":"build_success","projectId":12064,"buildId":14636,"status":"Success"}`. Build status change is a notification condition, not a third wire event. Event IDs combine project, build, and event type. AppVeyor does not document a signed delivery timestamp.
+
 AppVeyor supports webhook notifications that are defined on the project level and triggered on build success or fail events.
 
 ### Build Notifications (Outbound Webhooks)
@@ -67,10 +71,8 @@ You can configure notifications per project with various providers, including a 
 - `on_build_failure` — when a build fails
 - `on_build_status_changed` — when the build status changes from the previous build
 
-When a webhook notification triggers, AppVeyor makes a POST request to the configured URL and passes JSON data in the body containing event name, build details (project name, build version, status, duration, commit info, branch, pull request info, etc.).
-
-The webhook body and content type can be fully customized using Mustache templates, allowing integration with arbitrary external services.
+Use the custom JSON body from setup instead of AppVeyor's default notification body, which can include artifact download URLs and other build metadata.
 
 ### Deployment Webhooks
 
-AppVeyor supports a Webhook deployment provider that calls an arbitrary external URL using a POST request when a deployment occurs. The payload includes account info, project details, build info, commit metadata, artifact details, and environment variables. An optional authorization header can be configured for the request.
+The [Webhook deployment provider](https://www.appveyor.com/docs/deployment/webhook/) is not supported as an event source: its documented body includes environment variables and artifact download URLs and does not expose a custom body setting. Deployment management and history tools remain available.

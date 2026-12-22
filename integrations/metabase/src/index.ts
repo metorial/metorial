@@ -18,8 +18,12 @@ import {
   manageUser,
   searchMetabase
 } from './tools';
+import { alertFired, alerts } from './triggers';
+
 export let provider = Slate.create({
   spec,
+  triggerGroups: [alerts],
+  triggers: [alertFired],
   tools: [
     manageQuestion,
     listQuestions,
@@ -37,6 +41,5 @@ export let provider = Slate.create({
     managePermissions,
     manageAlert,
     managePublicLink
-  ],
-  triggers: []
+  ]
 });

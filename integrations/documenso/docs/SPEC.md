@@ -17,3 +17,11 @@ Deletion of draft/pending documents and templates can erase their native records
 This integration uses the current envelope API. Legacy document/template APIs and the beta base path are scheduled for retirement on March 1, 2027. Team administration, embedding, recipient signing and legacy document migration are outside this tool set.
 
 Official references: [API authentication](https://docs.documenso.com/docs/developers/getting-started/authentication), [current API schema](https://app.documenso.com/api/v2/openapi.json), [envelope migration](https://docs.documenso.com/docs/developers/api/migrate-to-envelopes).
+
+## Signing events
+
+The `signing_events` group supports [V1 webhook events](https://docs.documenso.com/docs/developers/webhooks/events): `DOCUMENT_CREATED`, `DOCUMENT_SENT`, `DOCUMENT_OPENED`, `DOCUMENT_SIGNED`, `DOCUMENT_RECIPIENT_COMPLETED`, `DOCUMENT_COMPLETED`, `DOCUMENT_REJECTED`, `DOCUMENT_CANCELLED`, `RECIPIENT_EXPIRED`, `DOCUMENT_REMINDER_SENT`, and `TEMPLATE_USED`. Trigger keys are the lowercase event names. External 2FA uses a different V2 webhook protocol and is not included.
+
+Use the generated per-endpoint secret on the same team's API connection and in **Team Settings → Webhooks**; team administrators configure and remove the hook. Finish event setup before saving or testing the HTTPS URL. The `X-Documenso-Secret` header is verified against the dedicated secret, and the reported `webhookEndpoint` must match the configured URL. V1 does not sign a delivery timestamp. Documenso expects a 2xx acknowledgement within 10 seconds; [retry timing and attempts](https://docs.documenso.com/docs/developers/webhooks/setup#retry-policy) depend on the job provider, and failed deliveries may be resent manually.
+
+Example output: `envelopeId: "envelope_abcdefhiklmnorst"`, `legacyId: 10`, `title: "Service Agreement"`, `status: "COMPLETED"`, `recipients: [{ "id": 50, "signingStatus": "SIGNED" }]`, and `occurredAt: "2024-04-22T11:52:18.277Z"`. Team and originating template IDs are included when supplied. Without a provider delivery ID, deduplication identifies an event by its type, envelope, event timestamp and applicable recipient IDs.

@@ -2,7 +2,7 @@
 
 ## Scope
 
-Package version `0.3.0` provides four read-only tools over Granola's public REST API. It covers folder discovery, meeting-note listing, batched meeting detail retrieval, and paginated transcript retrieval.
+The integration provides four read-only tools over Granola's public REST API and three meeting-note events. The tools cover folder discovery, meeting-note listing, batched meeting detail retrieval, and paginated transcript retrieval.
 
 The implementation follows these official Granola sources:
 
@@ -18,7 +18,7 @@ The implementation follows these official Granola sources:
 
 The connection accepts a personal or workspace API key created in the Granola desktop app under **Settings > Connectors > API keys**. It trims and validates the input as non-empty, persists only `{ token }`, and authenticates requests with `Authorization: Bearer <token>`.
 
-The API base URL is `https://public-api.granola.ai`. This package does not call an identity endpoint because the public API does not document a suitable API-key profile endpoint. It does not hash or transform the key and never exposes it through tool output or error messages.
+The API base URL is `https://public-api.granola.ai`. The public API does not document a suitable API-key profile or scope introspection endpoint. The bearer key is not exposed through tool outputs or error messages.
 
 API-key availability and data access are plan- and policy-dependent. Granola documents member-created API keys for Business workspaces, administrator controls for member access scopes on Enterprise workspaces, and administrator-created workspace API keys for Business and Enterprise workspaces. A key can see only the personal, public, Team-space, or explicitly granted space content allowed by its type and selected scopes. The tools do not bypass those provider access controls.
 
@@ -26,7 +26,7 @@ Granola's hosted MCP service is a separate OAuth-authenticated product at `https
 
 ## Tool and endpoint matrix
 
-All requests use `GET`.
+All tool requests use `GET`.
 
 | Tool | Endpoint | Behavior |
 | --- | --- | --- |
@@ -83,5 +83,24 @@ The public API only returns notes that have generated AI summaries and transcrip
 - Public tool naming uses "meetings" for user workflows while requests target Granola's documented note resources.
 - `get_meetings` is a local convenience batch over the single-note REST endpoint; Granola does not document a bulk detail endpoint. Sequential execution protects input order and avoids a request burst.
 - Transcript retrieval always uses the dedicated paginated endpoint instead of the Get Note `include=transcript` option, avoiding oversized inline transcript responses.
-- The package does not expose `query_granola_meetings`, `get_account_info`, remote MCP transport, webhook tools, triggers, audit-log access, note mutation, or workspace administration.
-- Although Granola documents webhook endpoints and a hosted MCP service, neither is proxied or registered by this read-only API-key package.
+- The package does not expose `query_granola_meetings`, `get_account_info`, remote MCP transport, webhook tools, audit-log access, note mutation, or workspace administration.
+
+## Meeting note events
+
+The `note_events` group uses [Granola's signed webhooks](https://docs.granola.ai/webhooks). A Business or Enterprise connection selects the scope compatible with its API key (`personal`, `public`, `personal_and_public`, or `workspace`); workspace keys always use `workspace` and respect the key's allowed spaces. The integration uses a dedicated HTTPS endpoint per connection and verifies the result of [create](https://docs.granola.ai/api-reference/create-webhook-endpoint) against [list](https://docs.granola.ai/api-reference/list-webhook-endpoints). Removing the subscription uses [delete](https://docs.granola.ai/api-reference/delete-webhook-endpoint).
+
+If creation may have succeeded but the response is lost or invalid, the integration checks the authorized endpoint list against the pre-create IDs. It removes an endpoint only when one newly visible, unredacted endpoint has the exact callback URL and no other endpoint could be that receiver. Signing secrets cannot be recovered from listing. If the endpoint is not yet visible, the list cannot be read, or matches are ambiguous, setup fails without guessing. Check Granola for an endpoint still using that URL and remove it before retrying if necessary.
+
+| Trigger | Event type | When it fires |
+| --- | --- | --- |
+| `note_generated` | `note.generated` | Granola generates the first summary for an accessible note. |
+| `note_edited` | `note.edited` | The summary is edited or regenerated. |
+| `note_access_granted` | `note.access_granted` | A note is shared directly or by folder. Enable this and `note_generated` to discover notes shared after their summaries are generated. |
+
+Each event carries `noteId` and `occurredAt`. Edits also carry `changedFields`, for example:
+
+```json
+{"noteId":"not_1d3tmYTlCICgjy","occurredAt":"2026-01-27T15:30:00Z","changedFields":["summary"]}
+```
+
+The signed `event_id` is the event ID and deduplication key; Granola reuses it on retries. Deliveries more than five minutes from the receiver's clock are rejected; Granola timestamps each attempt separately. The receiver has 15 seconds to respond. Granola retries eligible failures for four days, can disable a failing endpoint, and does not replay events missed while it was disabled. The event contains no note content; retrieve the note only if the connection still has access. Live registration and delivery have not been verified.

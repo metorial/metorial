@@ -217,6 +217,16 @@ export class PlaidClient {
       );
     return parsed.data;
   }
+  latestTransferEvents() {
+    return this.post('/transfer/event/list', { count: 1 }, dto.transferEventsResponse);
+  }
+  syncTransferEvents(afterId: number) {
+    return this.post(
+      '/transfer/event/sync',
+      { after_id: integer(afterId, 'Transfer event cursor', 0), count: 100 },
+      dto.transferEventsResponse
+    );
+  }
   getAccounts(accessToken: string, accountIds?: string[]) {
     return this.post(
       '/accounts/get',

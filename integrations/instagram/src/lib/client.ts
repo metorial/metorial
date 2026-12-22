@@ -83,6 +83,8 @@ export class InstagramClient {
       limit?: number;
       after?: string;
       before?: string;
+      since?: number;
+      until?: number;
     }
   ) {
     let defaultFields =
@@ -95,6 +97,8 @@ export class InstagramClient {
           limit: options?.limit || 25,
           after: options?.after,
           before: options?.before,
+          since: options?.since,
+          until: options?.until,
           access_token: this.token
         }
       })

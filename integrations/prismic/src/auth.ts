@@ -1,6 +1,7 @@
 import { createAxios, SlateAuth } from 'slates';
 import { z } from 'zod';
 import { invalid, protect, token, upstream, validText } from './lib/contracts';
+import { webhookSecret } from './lib/webhook-identity';
 
 export let auth = SlateAuth.create()
   .output(
@@ -12,6 +13,7 @@ export let auth = SlateAuth.create()
         .describe(
           'Write API bearer token for managing custom types, assets, and shared slices'
         ),
+      webhookSecret: webhookSecret.optional(),
       migrationToken: z
         .string()
         .optional()
@@ -25,13 +27,15 @@ export let auth = SlateAuth.create()
     inputSchema: z.object({
       contentApiToken: z
         .string()
-        .describe('Content API access token (read-only) from Settings > API & Security')
+        .describe('Content API access token (read-only) from Settings > API & Security'),
+      webhookSecret: webhookSecret.optional()
     }),
     getOutput: async ctx => {
       if (ctx.input.contentApiToken) token(ctx.input.contentApiToken);
       return {
         output: {
-          token: ctx.input.contentApiToken
+          token: ctx.input.contentApiToken,
+          webhookSecret: ctx.input.webhookSecret
         }
       };
     }
@@ -51,7 +55,8 @@ export let auth = SlateAuth.create()
       migrationApiToken: z
         .string()
         .optional()
-        .describe('Migration API token from Settings > API & Security')
+        .describe('Migration API token from Settings > API & Security'),
+      webhookSecret: webhookSecret.optional()
     }),
     getOutput: async ctx => {
       if (ctx.input.contentApiToken) token(ctx.input.contentApiToken);
@@ -61,7 +66,8 @@ export let auth = SlateAuth.create()
         output: {
           token: ctx.input.contentApiToken,
           writeToken: ctx.input.writeApiToken,
-          migrationToken: ctx.input.migrationApiToken
+          migrationToken: ctx.input.migrationApiToken,
+          webhookSecret: ctx.input.webhookSecret
         }
       };
     }
@@ -80,7 +86,8 @@ export let auth = SlateAuth.create()
       migrationApiToken: z
         .string()
         .optional()
-        .describe('Migration API token from Settings > API & Security')
+        .describe('Migration API token from Settings > API & Security'),
+      webhookSecret: webhookSecret.optional()
     }),
     getOutput: async ctx => {
       validText(ctx.input.email, 'email address');
@@ -127,7 +134,8 @@ export let auth = SlateAuth.create()
         output: {
           token: session,
           writeToken: ctx.input.writeApiToken,
-          migrationToken: ctx.input.migrationApiToken
+          migrationToken: ctx.input.migrationApiToken,
+          webhookSecret: ctx.input.webhookSecret
         }
       };
     }

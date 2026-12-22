@@ -35,6 +35,11 @@ import {
   renewVideoFile,
   searchVideosTool
 } from './tools';
+import {
+  transcoding,
+  videoTranscodeCompleted,
+  videoTranscodeFailed
+} from './triggers/transcodes';
 
 export let provider = Slate.create({
   spec,
@@ -73,7 +78,8 @@ export let provider = Slate.create({
     downloadVideoTool,
     renewVideoFile
   ],
-  triggers: [],
+  triggerGroups: [transcoding],
+  triggers: [videoTranscodeCompleted, videoTranscodeFailed],
   health: {
     publicCheck: createPublicHealthCheck({
       probes: [

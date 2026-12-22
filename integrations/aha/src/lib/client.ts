@@ -84,9 +84,21 @@ export class AhaClient {
         buildApiServiceError(error, { providerLabel: 'Aha!', reason: 'aha_api_error' })
     });
     this.axios.interceptors.response.use(response => {
-      response.data = normalizeAhaResponse(response.data);
+      if (response.config.url !== '/audits')
+        response.data = normalizeAhaResponse(response.data);
       return response;
     });
+  }
+
+  async listAudits(params: {
+    created_since: string;
+    created_before: string;
+    per_page: number;
+    page: number;
+    after_id: string;
+  }): Promise<unknown> {
+    const response = await this.axios.get('/audits', { params });
+    return response.data;
   }
 
   // ─── Products ──────────────────────────────────────────────────

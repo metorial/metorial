@@ -1166,6 +1166,34 @@ export class NerdGraphClient {
     return data?.changeTrackingCreateDeployment;
   }
 
+  async listIssueEvents(time: {
+    startTime: number;
+    endTime: number;
+    cursor: string;
+  }): Promise<unknown> {
+    let data = await this.query(
+      `query($accountId: Int!, $cursor: String!, $timeWindow: TimeWindowInput!) {
+        actor {
+          account(id: $accountId) {
+            aiIssues {
+              issuesEvents(cursor: $cursor, timeWindow: $timeWindow) {
+                issues { accountIds issueId title priority state eventType updatedAt }
+                nextCursor
+              }
+            }
+          }
+        }
+      }`,
+      {
+        accountId: Number(this.accountId),
+        cursor: time.cursor,
+        timeWindow: { startTime: time.startTime, endTime: time.endTime }
+      },
+      { 'nerd-graph-unsafe-experimental-opt-in': 'AiIssues' }
+    );
+    return data?.actor?.account?.aiIssues?.issuesEvents;
+  }
+
   async listAlertIssues(params?: {
     filter?: NewRelicAlertIssuesFilter;
     timeWindow?: NewRelicAlertIssuesTimeWindow;

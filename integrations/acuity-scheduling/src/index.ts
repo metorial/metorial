@@ -29,6 +29,7 @@ import {
   updateAppointment,
   updateClient
 } from './tools';
+import { storeOrderCreated, storeOrders } from './triggers/orders';
 export let provider = Slate.create({
   spec,
   tools: [
@@ -60,7 +61,8 @@ export let provider = Slate.create({
     listLabels,
     getAccount
   ],
-  triggers: [],
+  triggerGroups: [storeOrders],
+  triggers: [storeOrderCreated],
   health: {
     publicCheck: createPublicHealthCheck({
       probes: [

@@ -4,7 +4,7 @@ Compare connected carrier rates, create shipments and shipping labels, and track
 
 API tokens and partner OAuth connections use Shippo API version `2018-02-08`. The shipping-context tool validates access and reports the authentication mode and known test-token state; it does not claim a verified user identity.
 
-Addresses, shipments, parcels, orders, customs records, transactions and refunds may remain in account history. Batches and manifests are unavailable with test tokens. Pickups must be changed or cancelled through the carrier. Tracking registration uses already configured provider webhooks; this package does not register event listeners.
+Addresses, shipments, parcels, orders, customs records, transactions and refunds may remain in account history. Batches and manifests are unavailable with test tokens. Pickups must be changed or cancelled through the carrier. Enable [tracking and label transaction events](docs/SPEC.md#shipment-and-label-events) with a test or live API token; tracking an external package still requires registering the tracking number with Shippo.
 
 ## License
 

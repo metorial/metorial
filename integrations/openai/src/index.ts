@@ -36,6 +36,8 @@ import {
   updateVectorStore,
   uploadFile
 } from './tools';
+import { openAIJobTriggers, openAIProjectEvents } from './triggers/project-events';
+
 export let provider = Slate.create({
   spec,
   tools: [
@@ -74,7 +76,8 @@ export let provider = Slate.create({
     transcribeAudio,
     translateAudio
   ],
-  triggers: [],
+  triggerGroups: [openAIProjectEvents],
+  triggers: openAIJobTriggers,
   health: {
     publicCheck: createPublicHealthCheck({
       probes: [

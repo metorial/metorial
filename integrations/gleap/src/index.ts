@@ -24,6 +24,14 @@ import {
   updateSession,
   updateTicket
 } from './tools';
+import {
+  contactUpdated,
+  conversationChanged,
+  gleapEvents,
+  messageCreated,
+  workflowChanged
+} from './triggers/events';
+
 export let provider = Slate.create({
   spec,
   tools: [
@@ -50,5 +58,6 @@ export let provider = Slate.create({
     manageTeam,
     manageAiContent
   ],
-  triggers: []
+  triggerGroups: [gleapEvents],
+  triggers: [conversationChanged, messageCreated, workflowChanged, contactUpdated]
 });

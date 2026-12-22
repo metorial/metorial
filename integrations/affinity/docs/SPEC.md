@@ -22,6 +22,12 @@ Current [V2 authentication](https://developer.affinity.co/pages/external-api-v2/
 
 No list/field creation, file upload, contact merge, interaction write or event subscription tool is exposed.
 
+## Events
+
+Enable **Field Value Changed**, choose a field ID from Get Fields, and connect an API key with access to that field's [change history](https://api-docs.affinity.co/#get-field-values-changes). No Affinity webhook setup is needed: the [webhook contract](https://api-docs.affinity.co/#webhooks) does not document request authentication.
+
+The trigger reports `field_value.created`, `field_value.updated`, and `field_value.deleted` for changes recorded by the API, not a reconstruction of every CRM edit. Polls start at activation, run at 15-minute intervals, and read up to five 100-entry pages per poll. Backlog resumes from the precise timestamp and record ID; the event ID is `<fieldId>:<changeId>`. Example output: `{"changeId":50822718,"fieldId":236333,"entityId":261131046,"listEntryId":15709964,"action":"created","changedAt":"2020-04-11T22:46:50.963241Z","value":{"text":"New"}}`. Delivery depends on durable checkpoint support and on history still being available through the key.
+
 ## Request and response constraints
 
 - IDs must be positive safe integers. Page sizes are 1–500, except interactions (1–100). Forward opaque page tokens with unchanged filters. A token can precede an empty final page.

@@ -3,6 +3,8 @@ import { describe, expect, it } from 'vitest';
 import { config } from './config';
 import { provider } from './index';
 
+const registeredTools = provider.actions.filter(action => action.type === 'tool');
+
 const legacy = [
   'search_entries',
   'get_entry',
@@ -26,11 +28,11 @@ const action = (key: string) => provider.actions.find(a => a.key === key)!;
 describeMcpCompatibleToolSchemas('Contentful input schemas', provider.actions);
 describe('Contentful compatibility contracts', () => {
   it('preserves seventeen legacy keys and adds only the three approved capabilities', () =>
-    expect(provider.actions.map(a => a.key).sort()).toEqual(
+    expect(registeredTools.map(a => a.key).sort()).toEqual(
       [...legacy, 'get_current_user', 'list_spaces', 'download_asset'].sort()
     ));
   it('keeps production IDs below sixty characters', () => {
-    for (let a of provider.actions) expect(`contentful-${a.key}`.length).toBeLessThan(60);
+    for (let a of registeredTools) expect(`contentful-${a.key}`.length).toBeLessThan(60);
   });
   it('does not require an opaque default space', () =>
     expect(config.configSchema.safeParse({}).success).toBe(true));

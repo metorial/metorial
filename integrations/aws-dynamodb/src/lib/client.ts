@@ -1,5 +1,5 @@
 import { createAxios } from 'slates';
-import { dynamoDbApiError } from './errors';
+import { dynamoDbApiError, dynamoDbErrorMapping } from './errors';
 import { signRequest } from './signing';
 
 export interface DynamoDBClientConfig {
@@ -95,7 +95,8 @@ export class DynamoDBClient {
     });
 
     let axiosInstance = createAxios({
-      baseURL: this.endpoint
+      baseURL: this.endpoint,
+      errorMapping: dynamoDbErrorMapping
     });
 
     try {
@@ -130,7 +131,7 @@ export class DynamoDBClient {
       service: 'dynamodb'
     });
 
-    let axiosInstance = createAxios({ baseURL: endpoint });
+    let axiosInstance = createAxios({ baseURL: endpoint, errorMapping: dynamoDbErrorMapping });
     try {
       let response = await axiosInstance.post('/', body, { headers: signedHeaders });
       return response.data;

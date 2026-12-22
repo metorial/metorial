@@ -177,6 +177,7 @@ export interface KitPurchase {
 }
 
 export interface KitAccount {
+  account?: { id: number; name: string };
   user: {
     id: number;
     name: string;

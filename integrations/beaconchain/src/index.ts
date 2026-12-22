@@ -18,6 +18,11 @@ import {
   listMachines,
   manageDashboardValidators
 } from './tools';
+import {
+  validatorEvents,
+  validatorOnlineChanged,
+  validatorStatusChanged
+} from './triggers/events';
 export let provider = Slate.create({
   spec,
   tools: [
@@ -38,5 +43,6 @@ export let provider = Slate.create({
     getStakingEntities,
     getSyncCommittee
   ],
-  triggers: []
+  triggerGroups: [validatorEvents],
+  triggers: [validatorStatusChanged, validatorOnlineChanged]
 });

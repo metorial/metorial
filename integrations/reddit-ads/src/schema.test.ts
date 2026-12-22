@@ -5,6 +5,8 @@ import { provider } from './index';
 import legacy from './legacy-schemas.json';
 import { spec } from './spec';
 
+const registeredTools = provider.actions.filter(action => action.type === 'tool');
+
 describeMcpCompatibleToolSchemas('Reddit Ads tool inputs', provider.actions);
 const object = (value: unknown) => z.record(z.string(), z.unknown()).parse(value);
 const compare = (previous: unknown, current: unknown, input: boolean) => {
@@ -40,8 +42,8 @@ it.each(
 it('retains 12 legacy keys and registers only six bounded additions with short IDs', () => {
   expect(Object.keys(legacy)).toHaveLength(12);
   expect(provider.actions.filter(action => action.type === 'tool')).toHaveLength(18);
-  expect(new Set(provider.actions.map(action => action.key)).size).toBe(18);
-  for (const action of provider.actions)
+  expect(new Set(registeredTools.map(action => action.key)).size).toBe(18);
+  for (const action of registeredTools)
     expect(`reddit-ads-${action.key}`.length).toBeLessThan(60);
   expect(spec.authSchema.parse({ token: 'schema-only-token' })).toEqual({
     token: 'schema-only-token'

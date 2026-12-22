@@ -29,9 +29,29 @@ Exports may be asynchronous (HTTP 202); call `export_dataset` again until its st
 
 Training requires an already generated dataset version, is asynchronous, and can consume credits; `train_model` accepts an optional credit cap. `get_version` bypasses the server cache and provides generation progress, the latest training status, and model metadata. `stop_training` either stops early and keeps the weights (idempotent) or cancels and discards them (fails once the job is no longer running). `list_models` lists every trained model in a project with its source version, architecture, training status, and percentage metrics, optionally filtered to one Neural Architecture Search run. Hosted inference uses `serverless.roboflow.com`, disables active-learning ingestion, converts the existing percentage confidence/overlap inputs to fractions for this host, and applies the requested class filter to returned detections. This tool exposes object-detection boxes; other prediction types are not included.
 
+## Events
+
+| Group | Triggers | Selection and permission |
+| --- | --- | --- |
+| `dataset_versions` | `dataset_version_ready` | Project from List Projects; `project:read` |
+| `trainings` | `training_finished`, `training_failed`, `training_cancelled`, `training_stopped` | Project and dataset version from Get Project; `version:read` |
+| `annotation_jobs` | `annotation_job_in_review`, `annotation_job_completed` | Project from List Projects; `annotation-job:read` |
+
+Example outputs:
+
+```json
+{"workspaceId":"example","projectId":"example/vehicles","version":3,"versionId":"example/vehicles/3","name":"December","createdAt":"2026-12-21T08:30:00Z","images":30}
+{"workspaceId":"example","projectId":"example/vehicles","version":3,"trainingId":"0a1b2c3d4e5f67890abc","status":"finished","modelType":"rfdetr-small","modelIds":["example/vehicles-3-rfdetr-small-t2"],"startedAt":"2026-12-21T08:30:00Z","endedAt":"2026-12-21T09:30:00Z"}
+{"workspaceId":"example","projectId":"example/vehicles","jobId":"h2E42jt686yLyMIxxqOQ","name":"December Labels","status":"review","sourceBatch":"project/batch"}
+```
+
+Watches use the authenticated workspace, not the public browsing setting. Polling is every 15 minutes and requires durable checkpoints. The first successful read baselines existing outcomes. Dataset events require `generating: false`; training events exclude externally uploaded weights and support multiple trainings per version. Event IDs derive from the stable version, training, or annotation job ID and any relevant status. Project-level lists are bounded to 1,000 rows and fail without advancing if the bound is exceeded. Repeated states do not emit again while the resource is listed. Intermediate or deleted records cannot be recovered.
+
+The [platform API](https://docs.roboflow.com/reference/platform/rest-api/platform-api-openapi) documents version, training, and annotation states. The [Workflow Webhook Sink](https://docs.roboflow.com/workflows/blocks/blocks/data-storage/webhook-sink) sends user-configured workflow results, not provider lifecycle events. Live delivery has not been verified.
+
 ## Limitations
 
-The integration does not expose workflow execution, foundation model inference, dedicated deployment administration, billing/API-key administration, Universe search, or monitoring. No event triggers are included.
+The integration does not expose workflow execution, foundation model inference, dedicated deployment administration, billing/API-key administration, or Universe search.
 
 ## Official References
 

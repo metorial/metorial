@@ -47,6 +47,7 @@ import {
   updateProduct,
   validateTaxId
 } from './tools';
+import { invoiceObserved, invoices } from './triggers/invoice-poll';
 
 export let provider = Slate.create({
   spec,
@@ -96,5 +97,6 @@ export let provider = Slate.create({
     deleteJurisdiction,
     createTransaction
   ],
-  triggers: []
+  triggerGroups: [invoices],
+  triggers: [invoiceObserved]
 });

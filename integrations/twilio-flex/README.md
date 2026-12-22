@@ -16,4 +16,10 @@ Conversations use the default Conversation Service. Native Conversation unique n
 
 Programmable Chat in Flex reached end of life on **June 1, 2026** and may stop working. `manage_flex_flows` preserves its documented legacy CRUD for existing installations, with this limitation. Build new messaging workflows with Flex Conversations and Interactions; see the [official announcement](https://www.twilio.com/en-us/changelog/programmable-chat-in-flex-reaching-end-of-life-on-june-1--2026) and [migration guide](https://www.twilio.com/docs/flex/developer/conversations/programmable-chat-to-flex-conversations).
 
-The API surface covers workspace discovery; configuration; interactions/channels/participants; workers, queues, tasks, workflows and activities; workspace/queue/worker statistics; conversations/participants/messages; and Studio flow/execution reads plus explicit execution creation. No configuration writes, subscription, media download, token creation or broader account administration is exposed.
+The tool API surface covers workspace discovery; configuration; interactions/channels/participants; workers, queues, tasks, workflows and activities; workspace/queue/worker statistics; conversations/participants/messages; and Studio flow/execution reads plus explicit execution creation. No configuration writes, media download, token creation or broader account administration is exposed as a tool.
+
+## TaskRouter events
+
+Enable **Task Created** or **Task Completed** with US1 credentials that can read the selected workspace and its [TaskRouter Events](https://www.twilio.com/docs/taskrouter/api/event). Find the workspace SID with `list_workspaces`. The watch reads settled history every 15 minutes, starting at activation. Twilio keeps events for 30 days.
+
+Each event uses Twilio's `EV…` event SID as its ID and includes the `WT…` task SID, `WS…` workspace SID, event timestamp, and queue or workflow SID when available.

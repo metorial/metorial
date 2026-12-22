@@ -26,6 +26,7 @@ import {
   manageGroup,
   manageRecording
 } from './tools';
+import { incomingTextActivity, textReceived } from './triggers/incoming-texts';
 export let provider = Slate.create({
   spec,
   tools: [
@@ -54,5 +55,6 @@ export let provider = Slate.create({
     listAccessAccounts,
     getAccount
   ],
-  triggers: []
+  triggerGroups: [incomingTextActivity],
+  triggers: [textReceived]
 });

@@ -124,6 +124,7 @@ let createQuickBooksOauth = (
           expiresAt: token.expiresAt,
           refreshTokenExpiresAt,
           realmId: realmId.trim(),
+          clientId: ctx.clientId,
           environment
         }
       };
@@ -175,6 +176,7 @@ let createQuickBooksOauth = (
           expiresAt: token.expiresAt,
           refreshTokenExpiresAt,
           realmId: ctx.output.realmId,
+          clientId: ctx.clientId,
           environment
         }
       };
@@ -232,6 +234,7 @@ export let auth = SlateAuth.create()
       expiresAt: z.string().optional(),
       refreshTokenExpiresAt: z.string().optional(),
       realmId: z.string(),
+      clientId: z.string().optional(),
       environment: z.enum(['sandbox', 'production'])
     })
   )

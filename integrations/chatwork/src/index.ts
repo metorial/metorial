@@ -23,6 +23,12 @@ import {
   updateRoom,
   updateTaskStatus
 } from './tools';
+import {
+  mentionToMe,
+  messageCreated,
+  messageEvents,
+  messageUpdated
+} from './triggers/message-events-trigger-group';
 export let provider = Slate.create({
   spec,
   tools: [
@@ -48,5 +54,6 @@ export let provider = Slate.create({
     getFiles,
     getFileUrl
   ],
-  triggers: []
+  triggerGroups: [messageEvents],
+  triggers: [messageCreated, messageUpdated, mentionToMe]
 });

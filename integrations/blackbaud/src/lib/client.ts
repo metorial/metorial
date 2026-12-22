@@ -1,6 +1,30 @@
-import { buildApiServiceError, createAuthenticatedAxios } from 'slates';
+import { buildApiServiceError, createApiServiceError, createAuthenticatedAxios } from 'slates';
 
 let BASE_URL = 'https://api.sky.blackbaud.com';
+const CONSTITUENTS_PATH = '/constituent/v1/constituents';
+
+export let parseConstituentSyncLink = (link: string) => {
+  let url: URL;
+  try {
+    url = new URL(link);
+  } catch {
+    throw createApiServiceError('Blackbaud returned an invalid constituent sync link.');
+  }
+  let tokens = url.searchParams.getAll('sort_token');
+  let sortToken = tokens[0];
+  if (
+    url.origin !== BASE_URL ||
+    url.pathname !== CONSTITUENTS_PATH ||
+    url.username ||
+    url.password ||
+    url.hash ||
+    tokens.length !== 1 ||
+    !sortToken
+  ) {
+    throw createApiServiceError('Blackbaud returned an invalid constituent sync link.');
+  }
+  return { query: url.search, sortToken };
+};
 
 export interface PaginatedResponse<T> {
   count: number;
@@ -64,6 +88,14 @@ export class Client {
         include_deceased: params?.includeDeceased,
         include_inactive: params?.includeInactive
       }
+    });
+    return response.data;
+  }
+
+  async resumeConstituentSync(link: string): Promise<unknown> {
+    let { query } = parseConstituentSyncLink(link);
+    let response = await this.http.get(`${CONSTITUENTS_PATH}${query}`, {
+      maxRedirects: 0
     });
     return response.data;
   }

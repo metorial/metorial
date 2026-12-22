@@ -15,3 +15,7 @@ Event queries preserve native date defaults, refuse conflicting selectors and re
 No live provider operation was performed during this refresh. The private suite is active with safe read scenarios and gated exact-owned group/invitation lifecycles; collection deletion, policy enforcement, bulk import and accepted-user access changes require independently controlled prerequisites.
 
 Official sources: [Public API guide](https://bitwarden.com/help/public-api/), [published API schema](https://bitwarden.com/help/api/), [API product boundaries](https://bitwarden.com/help/bitwarden-apis/).
+
+## Events
+
+`member_event` and `login_event` poll the organization event log every 15 minutes (member changes; successful and failed logins). Events uploaded by clients more than two hours late can be missed.

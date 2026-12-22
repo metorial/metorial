@@ -13,12 +13,37 @@ export class Client {
   constructor(config: { token: string }) {
     this.axios = createAuthenticatedAxios({
       baseURL: BASE_URL,
+      allowAbsoluteUrls: false,
       authHeader: { name: 'anchor-api-key', value: config.token },
       errorAdapter: error =>
         buildApiServiceError(error, {
           providerLabel: 'Anchor Browser',
           reason: 'anchor_browser_api_error'
         })
+    });
+  }
+
+  async listWebhooks(): Promise<unknown> {
+    return (await this.axios.get('/v1/webhooks')).data;
+  }
+
+  async createWebhook(url: string, subscribedEvents: readonly string[]): Promise<unknown> {
+    return (
+      await this.axios.post('/v1/webhooks', { url, subscribed_events: subscribedEvents })
+    ).data;
+  }
+
+  async getWebhook(id: string): Promise<unknown> {
+    return (await this.axios.get(`/v1/webhooks/${encodeURIComponent(id)}`)).data;
+  }
+
+  async deleteWebhook(id: string): Promise<unknown> {
+    return (await this.axios.delete(`/v1/webhooks/${encodeURIComponent(id)}`)).data;
+  }
+
+  async verifyWebhookHistoryAccess(id: string): Promise<void> {
+    await this.axios.get(`/v1/webhooks/${encodeURIComponent(id)}/events`, {
+      params: { limit: 1 }
     });
   }
 

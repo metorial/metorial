@@ -1,4 +1,4 @@
-import { createApiServiceError, SlateTool } from 'slates';
+import { SlateTool } from 'slates';
 import { z } from 'zod';
 import { Client } from '../lib/client';
 import { spec } from '../spec';
@@ -6,7 +6,7 @@ import { spec } from '../spec';
 export let getWorkspace = SlateTool.create(spec, {
   name: 'Get Workspace',
   key: 'get_workspace',
-  description: `Retrieve workspace details including branding settings and the latest changelog entry. This is a public endpoint.`,
+  description: `Retrieve workspace details including branding and the newest published changelog entry. Requires an API key with admin and changelogs:read access.`,
   tags: {
     readOnly: true
   }
@@ -16,7 +16,7 @@ export let getWorkspace = SlateTool.create(spec, {
       workspaceId: z
         .string()
         .optional()
-        .describe('Workspace ID (uses config workspace if not provided)')
+        .describe('Optional. Must match the workspace of the API key.')
     })
   )
   .output(
@@ -26,7 +26,7 @@ export let getWorkspace = SlateTool.create(spec, {
       domain: z.string().describe('Workspace domain'),
       logoUrl: z.string().nullable().describe('Workspace logo URL'),
       customDomain: z.string().nullable().describe('Custom domain'),
-      changelogPublic: z.boolean().describe('Whether the changelog is public'),
+      changelogPublic: z.boolean().optional().describe('No longer returned by Productlane'),
       latestChangelog: z
         .object({
           changelogId: z.string().describe('Latest changelog ID'),
@@ -39,35 +39,27 @@ export let getWorkspace = SlateTool.create(spec, {
     })
   )
   .handleInvocation(async ctx => {
-    let workspaceId = ctx.input.workspaceId || ctx.config.workspaceId;
-    if (!workspaceId) {
-      throw createApiServiceError(
-        'workspaceId is required. Provide it in the input or set it in the config.'
-      );
-    }
-
     let client = new Client({ token: ctx.auth.token });
-    let result = await client.getWorkspace(workspaceId);
-    let w = result.workspace || result;
-
-    let latestChangelog = result.latestChangelog
-      ? {
-          changelogId: result.latestChangelog.id,
-          title: result.latestChangelog.title,
-          published: result.latestChangelog.published ?? false,
-          date: result.latestChangelog.date ?? null
-        }
-      : null;
+    let workspaceId = await client.workspaceId(ctx.input.workspaceId);
+    let w = await client.getWorkspaceSettings();
+    let latest = (await client.listChangelogs({ published: true, archived: false, limit: 1 }))
+      .data[0];
 
     return {
       output: {
-        workspaceId: w.id,
+        workspaceId,
         name: w.name,
         domain: w.domain,
-        logoUrl: w.logoUrl ?? null,
-        customDomain: w.customDomain ?? null,
-        changelogPublic: w.changelogPublic ?? false,
-        latestChangelog
+        logoUrl: w.logo_url ?? null,
+        customDomain: w.custom_domain ?? null,
+        latestChangelog: latest
+          ? {
+              changelogId: latest.id,
+              title: latest.title,
+              published: latest.published,
+              date: latest.date ?? null
+            }
+          : null
       },
       message: `Retrieved workspace **${w.name}** (${w.domain}).`
     };

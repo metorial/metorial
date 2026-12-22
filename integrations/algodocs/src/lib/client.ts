@@ -105,6 +105,10 @@ export class Client {
     return { fullName, email, raw };
   }
 
+  async listRuns(limit: number): Promise<unknown> {
+    return this.request('/runs', undefined, { limit });
+  }
+
   async getExtractors() {
     return this.parse(z.array(extractorSchema), await this.request('/extractors'));
   }

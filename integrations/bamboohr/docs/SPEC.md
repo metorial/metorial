@@ -2,7 +2,40 @@
 
 The 39-tool integration uses the company-owned HTTPS origin and documented API v1 routes, plus v1.1 for preserving optional goal fields during updates. Requests do not follow redirects. API keys use Basic authentication with an arbitrary password; OAuth authorization, token exchange and refresh use the company origin. Refresh requires the connection's saved redirect URI.
 
-The 36 prior tool keys and input/output requiredness are retained. New capabilities are minimal caller identity, bounded resource discovery (employee cursor pages, current report pages and enabled ATS statuses), and exact employee/company file download. Administrative HR, payroll, photo management, notifications and event subscriptions are outside the public scope.
+The 36 prior tool keys and input/output requiredness are retained. New capabilities are minimal caller identity, bounded resource discovery (employee cursor pages, current report pages and enabled ATS statuses), and exact employee/company file download. Administrative HR, payroll and photo management are outside the public scope.
+
+## Employee events
+
+The `employees` group automatically creates a permissioned webhook for the
+connected company's API-key user. The user must have company metadata and
+webhook access and remain active. Only the owner can remove the webhook;
+clean up before deactivating that user. The existing OAuth grants do not
+include webhook scopes. No monitor fields are configured, so update events
+are not included.
+
+The [company-information endpoint](https://documentation.bamboohr.com/reference/get-company-information)
+verifies the connected subdomain. The integration confirms the new webhook's
+ID, callback URL, JSON format and event set through [Get Webhook](https://documentation.bamboohr.com/reference/get-webhook)
+before saving that ID and URL, the verified subdomain, and the per-webhook
+signing key returned by [Create Webhook](https://documentation.bamboohr.com/reference/create-webhook).
+Cleanup checks the connected subdomain and the saved ID and URL before deletion.
+
+Deliveries authenticate against the key saved for that webhook. The numeric
+`data.companyId` is part of the signed body, but the company-information
+endpoint does not return a numeric ID to compare it with. The delivery
+protocol does not document a signed webhook ID. The optional
+`includeCompanyDomain` setting is left off: it adds a header whose name
+isn't documented and which isn't covered by the signature.
+
+`employee_created` and `employee_deleted` emit `employee.created` and
+`employee.deleted`. Example:
+`{"companyId":"12345","employeeId":"67890","timestamp":"2026-01-31T18:42:00+0000"}`.
+The event ID combines company, event type, employee and provider timestamp;
+the payload does not include a separate delivery ID. BambooHR retries
+network and `5xx` failures up to five times, with the final delay at 40
+minutes after the previous attempt. See [event-based webhooks](https://documentation.bamboohr.com/docs/event-based-webhooks),
+[verification and retries](https://documentation.bamboohr.com/docs/webhooks),
+and [permissioned webhook setup](https://documentation.bamboohr.com/docs/permissioned-webhooks).
 
 ## Provider behavior
 

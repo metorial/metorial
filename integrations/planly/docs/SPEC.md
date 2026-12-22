@@ -64,7 +64,15 @@ Retrieve the list of Pinterest boards for a connected Pinterest channel. This is
 
 ## Events
 
-The public API reference does not document webhook registration, event subscriptions, or callbacks. It also does not document a current-user/profile endpoint; `list_teams` provides authorized-container discovery.
+Enable `publication_events` on an API-key connection and select the Planly team to watch. The [Planly API](https://docs.planly.com/#list-schedule-groups) documents schedule-group listing, but no webhook lifecycle, event subscriptions, or callbacks. Team options are discovered using [List Teams](https://docs.planly.com/#list-teams).
+
+`schedule_group_published` and `schedule_group_failed` report the first observation of each terminal status (`3` and `4`). For example:
+
+```json
+{"teamId":"1ed3a4fa-ff8f-6166-a14e-6850a91715e8","scheduleGroupId":"3f61365e-a26d-417a-8e90-32b5ea610dcb","status":"failed","scheduledFor":"2025-11-29T20:00:00.356Z"}
+```
+
+The initial scan records existing outcomes without emitting them. The 15-minute polls use the provider's date-range filter, recheck a one-day overlap, and look back at most two days after an outage. Larger result sets resume from the cursor. These are observed group states, not every publish attempt or an event for each social channel. A status that disappears before it is read, or one outside the scanned range, can be missed. Event IDs combine team, group, and status; durable polling state is required.
 
 ## Response handling
 

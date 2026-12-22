@@ -43,4 +43,5 @@ export let youtubeSearch = SlateTool.create(spec, {
       output: { results: result },
       message: `YouTube search completed for **"${ctx.input.query}"**.`
     };
-  });
+  })
+  .build();

@@ -13,6 +13,16 @@ import {
   speechToText,
   textToSpeech
 } from './tools';
+import {
+  asyncEvents,
+  audioFinished,
+  batchEvents,
+  batchFinished,
+  imageFinished,
+  responseFinished,
+  transcriptionFinished,
+  videoFinished
+} from './triggers/async-events-trigger-group';
 export let provider = Slate.create({
   spec,
   tools: [
@@ -28,5 +38,13 @@ export let provider = Slate.create({
     getTranscriptionResult,
     getVideoResult
   ],
-  triggers: []
+  triggerGroups: [batchEvents, asyncEvents],
+  triggers: [
+    batchFinished,
+    videoFinished,
+    imageFinished,
+    audioFinished,
+    transcriptionFinished,
+    responseFinished
+  ]
 });

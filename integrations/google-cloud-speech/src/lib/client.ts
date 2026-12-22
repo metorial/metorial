@@ -41,6 +41,7 @@ export interface SpeechClientConfig {
   token: string;
   projectId: string;
   region: string;
+  regionalEndpoint?: boolean;
 }
 
 export class SpeechToTextClient {
@@ -51,8 +52,14 @@ export class SpeechToTextClient {
   constructor(config: SpeechClientConfig) {
     this.projectId = config.projectId;
     this.region = config.region;
+    if (config.regionalEndpoint && !/^[a-z][a-z0-9-]{0,62}$/.test(config.region)) {
+      throw invalidInputError('Invalid Speech-to-Text location.');
+    }
     this.http = createAxios({
-      baseURL: 'https://speech.googleapis.com',
+      baseURL:
+        config.regionalEndpoint && config.region !== 'global'
+          ? `https://${config.region}-speech.googleapis.com`
+          : 'https://speech.googleapis.com',
       allowAbsoluteUrls: false,
       headers: {
         Authorization: `Bearer ${config.token}`,
@@ -241,8 +248,9 @@ export class SpeechToTextClient {
     pageSize?: number;
     pageToken?: string;
     filter?: string;
+    exactLocation?: boolean;
   }): Promise<ListOperationsResponse> {
-    return await this.withLocationFallback(async region => {
+    const list = async (region: string) => {
       let queryParams: Record<string, string> = {};
       if (params?.pageSize) queryParams.pageSize = String(params.pageSize);
       if (params?.pageToken) queryParams.pageToken = params.pageToken;
@@ -252,7 +260,8 @@ export class SpeechToTextClient {
         params: queryParams
       });
       return response.data as ListOperationsResponse;
-    });
+    };
+    return params?.exactLocation ? list(this.region) : this.withLocationFallback(list);
   }
 
   async createRecognizer(params: {

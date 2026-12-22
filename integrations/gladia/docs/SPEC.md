@@ -4,7 +4,7 @@ Gladia provides pre-recorded and live speech-to-text APIs. This integration uses
 
 ## Authentication
 
-Supply a Gladia API key from https://app.gladia.io. Requests authenticate with the `x-gladia-key` header. There is no OAuth refresh flow, connection resource ID, or documented account/profile endpoint.
+For a Gladia Connect API key, select the [workspace region](https://eu.docs.gladia.io/introduction/regions/) when connecting: Europe uses `eu.api.gladia.io` and the United States uses `us.api.gladia.io`. All tools and event lookups use that one host. Existing Classic connections keep using `api.gladia.io`, including migrated Classic keys during their [compatibility period](https://eu.docs.gladia.io/migrations/from-gladia-cloud/#after-the-move). Connect replacement keys using their workspace region. Requests authenticate with the `x-gladia-key` header. There is no OAuth refresh flow.
 
 ## Tools
 
@@ -23,9 +23,25 @@ Supply a Gladia API key from https://app.gladia.io. Requests authenticate with t
 
 Pre-recorded transcription supports language detection/code switching, diarization, translation, summarization, named entities, sentiment, custom vocabulary, custom spelling, transcript prompts, sentence segmentation, subtitle generation, and per-job POST callbacks. Custom spelling is submitted as a `spelling_dictionary`. Callback URLs enable `callback` and populate `callback_config`.
 
-Live region is a query parameter (`eu-west` or `us-west`). Live audio supports PCM at 8/16/24/32 bits and A-law or mu-law at 8 bits, the documented sample rates, and 1-8 channels. The callback API supports POST only. Streaming is performed by the client connected to the returned WebSocket URL; these tools do not stream microphone audio themselves.
+Classic connections may pass the optional `region` query parameter (`eu-west` or `us-west`) when initiating a live session. Gladia Connect uses the workspace region; omit this input or use a matching alias such as `eu1` or `us1`. It never overrides the connection's region. Live audio supports PCM at 8/16/24/32 bits and A-law or mu-law at 8 bits, the documented sample rates, and 1-8 channels. The callback API supports POST only. Streaming is performed by the client connected to the returned WebSocket URL; these tools do not stream microphone audio themselves.
 
 Existing options for chapterization, moderation, name consistency, and structured data extraction remain in the input contract but cannot be enabled because the current request API does not support them. Use transcript prompts or spelling corrections for those workflows. Callers can retrieve status with `get_transcription` or configure their own provider callback.
+
+## Account events
+
+The manual `account_events` group uses [Gladia account webhooks](https://eu.docs.gladia.io/webhooks/account-webhooks/) (Pro where available). An owner, billing admin, or admin creates a dedicated endpoint under Webhooks, selecting only the connected API key. Use a temporary HTTPS URL you control to obtain the endpoint signing secret. Finish setup with that secret and the [API key fingerprint](https://eu.docs.gladia.io/introduction/key-addresses/) before updating or testing the final receive URL. Update setup when rotating the key or signing secret, and remove the dedicated Gladia endpoint when no longer needed.
+
+| Trigger | Provider event |
+| --- | --- |
+| `transcription_created` | `transcription.created` |
+| `transcription_completed` | `transcription.success` |
+| `transcription_failed` | `transcription.error` |
+| `live_session_started` | `live.start_session` |
+| `live_recording_started` | `live.start_recording` |
+| `live_recording_ended` | `live.end_recording` |
+| `live_session_ended` | `live.end_session` |
+
+Outputs contain the provider `event`, `resourceId`, and `kind`, e.g. `{ "event": "live.end_session", "resourceId": "0199d7a2-6a10-7c22-8d4e-5f6a7b8c9d0e", "kind": "live" }`. The connected key must be able to read the resource on its configured API host. The signed test event uses an all-zero ID and only checks that the receiver acknowledges delivery; it does not verify resource access. Use the existing result tools for transcripts and metadata; the webhook does not send them. Gladia requires acknowledgement within 30 seconds. Delivery is at least once, can be out of order, and Gladia can retry up to eight attempts across about 28 hours. The event ID is Gladia’s stable message ID; duplicates outside the 24-hour deduplication window may recur.
 
 ## Provider documentation
 

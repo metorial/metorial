@@ -1,4 +1,4 @@
-import { createAxios } from 'slates';
+import { createApiServiceError, createAxios } from 'slates';
 import { toAzureDevOpsAuthHeader } from './auth';
 import type {
   AzureBranchStats,
@@ -50,16 +50,27 @@ export class Client {
 
   async listRepositories(): Promise<AzureRepository[]> {
     let response = await this.http.get(
-      `/${this.project}/_apis/git/repositories?api-version=7.1`
+      `/${this.projectPathSegment()}/_apis/git/repositories?api-version=7.1`
     );
     return (response.data as AzureListResponse<AzureRepository>).value;
   }
 
   async getRepository(repositoryId: string): Promise<AzureRepository> {
     let response = await this.http.get(
-      `/${this.project}/_apis/git/repositories/${repositoryId}?api-version=7.1`
+      `/${this.projectPathSegment()}/_apis/git/repositories/${encodeURIComponent(repositoryId)}?api-version=7.1`
     );
     return response.data as AzureRepository;
+  }
+
+  private projectPathSegment() {
+    if (
+      !this.project ||
+      /[/\\\p{Cc}]/u.test(this.project) ||
+      ['.', '..'].includes(this.project)
+    ) {
+      throw createApiServiceError('Invalid Azure DevOps project name or ID.');
+    }
+    return encodeURIComponent(this.project);
   }
 
   async createRepository(
@@ -395,6 +406,7 @@ export class Client {
       pusherId?: string;
       fromDate?: string;
       toDate?: string;
+      includeRefUpdates?: boolean;
     }
   ): Promise<AzurePush[]> {
     let params = new URLSearchParams({ 'api-version': '7.1' });
@@ -404,9 +416,10 @@ export class Client {
     if (options?.pusherId) params.set('searchCriteria.pusherId', options.pusherId);
     if (options?.fromDate) params.set('searchCriteria.fromDate', options.fromDate);
     if (options?.toDate) params.set('searchCriteria.toDate', options.toDate);
+    if (options?.includeRefUpdates) params.set('searchCriteria.includeRefUpdates', 'true');
 
     let response = await this.http.get(
-      `/${this.project}/_apis/git/repositories/${repositoryId}/pushes?${params.toString()}`
+      `/${this.projectPathSegment()}/_apis/git/repositories/${encodeURIComponent(repositoryId)}/pushes?${params.toString()}`
     );
     return (response.data as AzureListResponse<AzurePush>).value;
   }

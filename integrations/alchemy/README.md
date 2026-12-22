@@ -6,6 +6,12 @@ Configure an Alchemy API key and an EVM network identifier (default `eth-mainnet
 
 Alchemy retired its `alchemy_simulate*` APIs on September 30, 2026. The deprecated simulation tool remains for saved workflows, with its original interface. Use the contract call tool for read-only execution or gas estimation; it cannot reproduce the retired decoded asset-change breakdown. See the [provider retirement guidance](https://support.alchemy.com/articles/8324617353-what-to-use-instead-of-the-deprecated-alchemy-simulate-methods).
 
+## Triggers
+
+- **Address Activity** emits one event per transfer from an Alchemy Address Activity webhook, including transfers later removed by a chain reorganization.
+- Setup: create the webhook in the Alchemy dashboard, complete the trigger setup with its signing key, and enter the same key in the connection's **Webhook Signing Key** field.
+- A connection receives the events of one webhook. Other webhook types are not supported.
+
 ## License
 
 This integration is licensed under the [FSL-1.1](https://github.com/metorial/metorial-platform/blob/dev/LICENSE).

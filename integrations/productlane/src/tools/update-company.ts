@@ -1,6 +1,7 @@
 import { SlateTool } from 'slates';
 import { z } from 'zod';
 import { Client } from '../lib/client';
+import { rejectUnsupported, unsupportedInput } from '../lib/companies';
 import { spec } from '../spec';
 
 export let updateCompany = SlateTool.create(spec, {
@@ -13,15 +14,21 @@ export let updateCompany = SlateTool.create(spec, {
       companyId: z.string().describe('ID of the company to update'),
       name: z.string().optional().describe('New company name'),
       domains: z.array(z.string()).optional().describe('Updated domain names'),
-      autoAdd: z.boolean().optional().describe('Auto-link contacts by email domain'),
+      autoAdd: unsupportedInput(z.boolean().optional()),
       externalIds: z.array(z.string()).optional().describe('Updated external IDs'),
-      size: z.number().nullable().optional().describe('Employee count'),
-      revenue: z.number().nullable().optional().describe('Company revenue'),
+      size: z.number().int().nonnegative().nullable().optional().describe('Employee count'),
+      revenue: z
+        .number()
+        .int()
+        .nonnegative()
+        .nullable()
+        .optional()
+        .describe('Company revenue'),
       tierId: z.string().nullable().optional().describe('Tier ID'),
-      tierName: z.string().nullable().optional().describe('Tier name'),
+      tierName: unsupportedInput(z.string().nullable().optional(), 'Use tierId.'),
       statusId: z.string().nullable().optional().describe('Status ID'),
-      statusName: z.string().nullable().optional().describe('Status name'),
-      statusColor: z.string().nullable().optional().describe('Status color')
+      statusName: unsupportedInput(z.string().nullable().optional(), 'Use statusId.'),
+      statusColor: unsupportedInput(z.string().nullable().optional())
     })
   )
   .output(
@@ -32,15 +39,23 @@ export let updateCompany = SlateTool.create(spec, {
     })
   )
   .handleInvocation(async ctx => {
-    let { companyId, ...updateData } = ctx.input;
+    rejectUnsupported(ctx.input, ['autoAdd', 'tierName', 'statusName', 'statusColor']);
     let client = new Client({ token: ctx.auth.token });
-    let result = await client.updateCompany(companyId, updateData);
+    let result = await client.updateCompany(ctx.input.companyId, {
+      name: ctx.input.name,
+      domains: ctx.input.domains,
+      external_ids: ctx.input.externalIds,
+      size: ctx.input.size,
+      revenue: ctx.input.revenue,
+      tier_id: ctx.input.tierId,
+      status_id: ctx.input.statusId
+    });
 
     return {
       output: {
         companyId: result.id,
         name: result.name,
-        updatedAt: result.updatedAt
+        updatedAt: result.updated_at
       },
       message: `Updated company **${result.name}** (${result.id}).`
     };

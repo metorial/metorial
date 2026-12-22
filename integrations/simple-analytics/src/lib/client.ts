@@ -42,16 +42,11 @@ export let buildAdminClient = (config: ClientConfig) => {
 };
 
 export let buildExportClient = (config: ClientConfig) => {
-  if (!config.userId) {
-    throw createApiServiceError(
-      'User-Id is required for the Export API. Please provide your Simple Analytics User ID in the authentication settings.'
-    );
-  }
   return createAuthenticatedAxios({
     baseURL: 'https://simpleanalytics.com',
     headers: {
       'Api-Key': config.token,
-      'User-Id': config.userId
+      ...(config.userId ? { 'User-Id': config.userId } : {})
     },
     contentType: false,
     errorAdapter: error =>

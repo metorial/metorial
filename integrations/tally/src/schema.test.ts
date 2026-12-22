@@ -49,10 +49,10 @@ it.each(Object.entries(original))('preserves original %s field contracts', (key,
 });
 it('retains thirteen legacy keys and two approved essentials', () => {
   expect(Object.keys(original)).toHaveLength(13);
-  expect(provider.actions.filter(action => action.type === 'tool')).toHaveLength(15);
-  expect(new Set(provider.actions.map(action => action.key)).size).toBe(15);
-  for (const action of provider.actions) expect(`tally-${action.key}`.length).toBeLessThan(60);
-  expect(provider.triggerGroups).toHaveLength(0);
+  const tools = provider.actions.filter(action => action.type === 'tool');
+  expect(tools).toHaveLength(15);
+  expect(new Set(tools.map(action => action.key)).size).toBe(15);
+  for (const tool of tools) expect(`tally-${tool.key}`.length).toBeLessThan(60);
   expect(z.toJSONSchema(spec.configSchema).properties).toEqual({});
   expect(auth.authStack.map(method => method.key)).toEqual(['oauth', 'api_key']);
 });

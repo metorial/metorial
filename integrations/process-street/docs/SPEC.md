@@ -21,3 +21,18 @@ Paged list tools accept an optional `cursor` and return `nextCursor` when anothe
 Workflow run and task updates use the provider's PUT replacement semantics: the integration reads current values and merges the requested changes, preserving omitted fields. An empty due-date string clears the due date.
 
 Tool keys and existing field types remain compatible. The legacy workflow-run search tool retains its endpoint and filtering semantics.
+
+## Events
+
+Enable `workflow_run_created` on an API key connection that can view the
+desired runs. Every 15 minutes, it checks [List Workflow Runs](https://public-api.process.st/api/v1.1/docs/index.html#tag/Workflow-Runs/operation/listWorkflowRuns)
+for non-deleted runs created since activation, allowing one minute for recent
+records to appear. It outputs the stable `workflowRunId` (also the event ID),
+`workflowId`, `createdAt`, `createdById`, optional name, and the status at
+observation (for example, `Completed` if the run has already finished).
+Large scans resume using the provider's page cursor before starting a new
+time window.
+
+This is a snapshot observer. Runs deleted or no longer accessible before a
+poll can be missed. It does not emit task or completion transitions, and
+the provider's outgoing webhooks do not document delivery authentication.

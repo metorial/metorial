@@ -2,10 +2,12 @@ import { describeMcpCompatibleToolSchemas } from '@slates/test';
 import { describe, expect, it } from 'vitest';
 import { provider } from './index';
 
+const registeredTools = provider.actions.filter(action => action.type === 'tool');
+
 describeMcpCompatibleToolSchemas('Vonage retained tool schemas', provider.actions);
 describe('Vonage retained schema contracts', () => {
-  it('retains all eleven keys and no trigger registrations', () => {
-    expect(provider.actions.map(action => action.key).sort()).toEqual(
+  it('retains all eleven keys', () => {
+    expect(registeredTools.map(action => action.key).sort()).toEqual(
       [
         'check_verification',
         'get_account_info',
@@ -20,7 +22,6 @@ describe('Vonage retained schema contracts', () => {
         'verify_user'
       ].sort()
     );
-    expect(provider.actions.every(action => action.type === 'tool')).toBe(true);
     expect(provider.actions.every(action => `vonage-${action.key}`.length < 60)).toBe(true);
   });
   it('retains optional legacy create inputs and channel combinations', () => {

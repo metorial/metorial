@@ -1,6 +1,4 @@
-Now let me get the specific webhook event types from the Workable API docs:Now I have comprehensive information. Let me compile the specification.
-
-# Slates Specification for Workable
+# Workable capability specification
 
 ## Overview
 
@@ -91,24 +89,23 @@ Build a custom careers page using Workable's API by fetching job listings and di
 
 ## Events
 
-Workable supports webhook subscriptions for real-time event notifications. You can subscribe to an event and Workable will notify you when it's triggered. Use the subscriptions endpoint to register your endpoint. You can further filter by job and/or stage. This filtering applies only to candidate-related events.
+Enable `candidate_created` in the `candidate_events` group using `r_candidates`
+access. It reads the [candidate list](https://workable.readme.io/reference/job-candidates-index)
+every 15 minutes, with a two-minute indexing delay. Candidate ID is both the
+event ID and the deduplication key. Example output:
 
-Webhook requests are signed using HMAC SHA256, with the signature sent in the `X-Workable-Signature` header.
+```json
+{"candidateId":"candidate-id","accountSubdomain":"example","candidateName":"Alex Example","createdAt":"2026-12-01T10:00:00Z","stage":"applied","jobShortcode":"EXAMPLE"}
+```
 
-### Candidate Events
-
-- **Candidate Created** (`candidate_created`): Triggered when a new candidate is added. Can be filtered by specific job and/or stage.
-- **Candidate Moved** (`candidate_moved`): Triggered when a candidate moves to a different stage in the pipeline. Can be filtered by specific job and/or stage (e.g., subscribe only to movements into the "hired" stage).
-
-The payload includes the full candidate object at the time of the webhook delivery.
-
-### Employee Events
-
-- **Employee Created** (`employee_created`): Triggered when a new employee record is created.
-- **Employee Updated** (`employee_updated`): Triggered when an employee record is updated.
-- **Employee Published** (`employee_published`): Triggered when an employee profile is published.
-- **Onboarding Completed** (`onboarding_completed`): Triggered when an employee completes the onboarding process.
-
-### Time Off Events
-
-- **Timeoff Updated** (`timeoff_updated`): Triggered when a time-off request is updated for an employee.
+Activation does not backfill. Each closed creation window covers at most one
+day; each poll reads up to 20 pages (100 records per page). Completed page
+batches keep the same window and save the next cursor until the window closes.
+Workable's [oldest-first order](https://workable.readme.io/reference/whats-new-in-v3)
+lets the poll stop at rows newer than that window. Failed reads leave the
+most recent saved cursor unchanged. Continuations require a valid provider
+cursor; the last 40 are retained to detect repeats. Records removed before
+polling or indexed after their time window closes may be missed. Candidate
+stage reflects the time of the read. The [webhook protocol](https://workable.readme.io/reference/webhook-subscriptions-candidates-employees)
+requires the account token or OAuth client secret for verification; this
+callback does not copy either credential into the receive endpoint.

@@ -21,3 +21,9 @@ Legacy output field types and requiredness remain unchanged. Provider responses 
 Upstream errors expose only validated HTTP status and recognized ANL code with fixed remediation text. Transport details, credentials, provider body text and original parent/cause objects are discarded. API redirects are disabled. Reporting rate limits are not automatically retried.
 
 References: [API reference](https://docs.reporting.api.later.com/api-reference), [authentication](https://docs.reporting.api.later.com/authentication), [querying](https://docs.reporting.api.later.com/querying), [error contract](https://docs.reporting.api.later.com/errors), [migration](https://help-influence.later.com/hc/en-us/articles/20462385592087-Implement-the-Reporting-API-for-Later-Influence).
+
+## Post reporting events
+
+`post_reporting` polls [GET /v2/posts/performance](https://docs.reporting.api.later.com/api-reference/tag/post-level/get/v2/posts/performance/index.md) with `dateBasis=post_date` using v2 client credentials, with no webhook setup. `post_reported` (`post.reported`) returns `instanceId`, `campaignId`, `postId`, `creatorId`, `contentType` and `postDate`. Example: `{"instanceId":"instance_abc","campaignId":49761,"postId":1234,"creatorId":12345,"contentType":"instagram_post","postDate":"2026-12-21T12:15:00Z"}`.
+
+The poll uses inclusive UTC day filters and applies an exact local time fence (activation and the last 72 hours). It checks every 15 minutes and resumes cursors with the same UTC window. The instance, campaign and post tuple identifies the event; at most 5,000 recent identities are remembered. There is no metric-change event or exact discovery-time guarantee. Delays/outages longer than 72 hours can cause missed posts; exceeding the remembered-ID limit can cause repeats.

@@ -179,7 +179,7 @@ export class Client {
 
   async listOrders(params?: Record<string, any>): Promise<any[]> {
     let response = await this.api.get('/v2/orders', { params });
-    return response.data;
+    return response.status === 204 ? [] : response.data;
   }
 
   async getOrder(orderId: number): Promise<any> {

@@ -12,6 +12,10 @@ Updates to native full-replacement groups and commands read the exact current re
 
 Command result requestTime is optional because the native API permits null; native error is mapped from response.error. The legacy commandId output retains the native command value, which the documentation describes as the executed command rather than a verified command identifier.
 
-Private coverage reads exact, operator-authorized fixtures and independently verifies native receipts. Administrative scenarios stop before effects when complete associated-state ownership and cleanup cannot be proved. Offline checks are not a live acceptance claim. No files, exports or triggers are exposed in this bounded refresh.
+Private coverage reads exact, operator-authorized fixtures and independently verifies native receipts. Administrative scenarios stop before effects when complete associated-state ownership and cleanup cannot be proved. Offline checks are not a live acceptance claim. No files or exports are exposed.
 
 Primary contracts: [V1](https://docs.jumpcloud.com/api/1.0/index.html), [V2](https://docs.jumpcloud.com/api/2.0/index.html), [Directory Insights](https://docs.jumpcloud.com/api/insights/directory/1.0/index.html), [API service accounts](https://jumpcloud.com/support/service-account-for-apis-direct-orgs).
+
+## User lifecycle events
+
+Enable `user_created` or `user_deleted` on an existing API key connection fixed to one organization with [Directory Insights](https://jumpcloud.com/support/directory-insights-api) enabled and readable by the key. No webhook or broader permission is needed. The connection checks for account creation and deletion every 15 minutes. A `user.created` event returns metadata such as `{"eventId":"ed0ed2c3-0524-3263-be5b-68c02b70986e","organizationId":"5dc058bc3f53f95e3972f03f","userId":"5be9fb4ddb01290001e85121","occurredAt":"2026-12-21T12:06:00Z"}`. The event identity combines the organization and native event IDs, so retries can be deduplicated. See the [polling limits](docs/SPEC.md#user-lifecycle-triggers).

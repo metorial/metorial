@@ -6,6 +6,7 @@ import {
 } from 'slates';
 import { z } from 'zod';
 import { normalizeBaseUrl } from './lib/base-url';
+import { caliperKeySchema, caliperMatcher } from './lib/caliper-identity';
 import { blackboardApiError } from './lib/errors';
 
 type AuthOutput = {
@@ -60,7 +61,8 @@ export let auth = SlateAuth.create()
       token: z.string(),
       refreshToken: z.string().optional(),
       expiresAt: z.string().optional(),
-      baseUrl: z.string().optional()
+      baseUrl: z.string().optional(),
+      caliperStore: z.string().optional()
     })
   )
   .addOauth({
@@ -143,25 +145,45 @@ export let auth = SlateAuth.create()
         .describe('Application Key from your registered Blackboard developer application'),
       applicationSecret: z
         .string()
-        .describe('Application Secret from your registered Blackboard developer application')
+        .describe('Application Secret from your registered Blackboard developer application'),
+      caliperApiKey: caliperKeySchema
+        .optional()
+        .describe(
+          'Caliper Event Store API key. Required only to receive Learn activity events.'
+        )
     }),
     getOutput: async ctx => ({
-      output: await tokenRequest(
-        ctx.input.baseUrl,
-        ctx.input.applicationKey,
-        ctx.input.applicationSecret,
-        { grant_type: 'client_credentials' }
-      )
+      output: {
+        ...(await tokenRequest(
+          ctx.input.baseUrl,
+          ctx.input.applicationKey,
+          ctx.input.applicationSecret,
+          { grant_type: 'client_credentials' }
+        )),
+        caliperStore: ctx.input.caliperApiKey
+          ? caliperMatcher(ctx.input.caliperApiKey).caliperStore
+          : undefined
+      }
     }),
     handleTokenRefresh: async (ctx: {
-      output: AuthOutput;
-      input: { baseUrl: string; applicationKey: string; applicationSecret: string };
+      output: AuthOutput & { caliperStore?: string };
+      input: {
+        baseUrl: string;
+        applicationKey: string;
+        applicationSecret: string;
+        caliperApiKey?: string;
+      };
     }) => ({
-      output: await tokenRequest(
-        ctx.output.baseUrl ?? ctx.input.baseUrl,
-        ctx.input.applicationKey,
-        ctx.input.applicationSecret,
-        { grant_type: 'client_credentials' }
-      )
+      output: {
+        ...(await tokenRequest(
+          ctx.output.baseUrl ?? ctx.input.baseUrl,
+          ctx.input.applicationKey,
+          ctx.input.applicationSecret,
+          { grant_type: 'client_credentials' }
+        )),
+        caliperStore: ctx.input.caliperApiKey
+          ? caliperMatcher(ctx.input.caliperApiKey).caliperStore
+          : ctx.output.caliperStore
+      }
     })
   });

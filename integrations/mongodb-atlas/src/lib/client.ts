@@ -4,6 +4,15 @@ import { atlasApiError, atlasServiceError } from './errors';
 
 let BASE_URL = 'https://cloud.mongodb.com/api/atlas/v2';
 let ACCEPT_HEADER = 'application/vnd.atlas.2025-03-12+json';
+let PROJECT_ACTIVITY_ACCEPT = 'application/vnd.atlas.2023-01-01+json';
+
+// Keeps a tool value inside its own path segment.
+let segment = (value: string) => {
+  if (!value || value === '.' || value === '..') {
+    throw atlasServiceError('IDs and names must not be empty, "." or "..".');
+  }
+  return encodeURIComponent(value);
+};
 
 export interface ClientConfig {
   token: string;
@@ -19,7 +28,11 @@ export class Client {
   constructor(config: ClientConfig) {
     this.config = config;
     this.axios = createAxios({
-      baseURL: BASE_URL
+      baseURL: BASE_URL,
+      // The signed Digest URI has %27 for apostrophes, so the request must send it too.
+      paramsSerializer: {
+        encode: value => encodeURIComponent(value).replace(/'/g, '%27')
+      }
     });
   }
 
@@ -27,11 +40,12 @@ export class Client {
     method: 'GET' | 'POST' | 'PUT' | 'PATCH' | 'DELETE',
     path: string,
     data?: any,
-    params?: Record<string, any>
+    params?: Record<string, any>,
+    accept = ACCEPT_HEADER
   ): Promise<T> {
     try {
       let headers: Record<string, string> = {
-        Accept: ACCEPT_HEADER
+        Accept: accept
       };
 
       if (data && method !== 'GET' && method !== 'DELETE') {
@@ -59,12 +73,17 @@ export class Client {
         );
       }
 
-      let initialResponse = await this.axios.request<T>({
+      let request = {
         method,
         url: path,
         data,
         params,
         headers,
+        // Digest is bound to this exact request target.
+        maxRedirects: 0
+      };
+      let initialResponse = await this.axios.request<T>({
+        ...request,
         validateStatus: status => status === 401 || (status >= 200 && status < 300)
       });
 
@@ -82,35 +101,19 @@ export class Client {
         throw atlasServiceError('Failed to parse digest authentication challenge.');
       }
 
-      let uri = path.startsWith('/') ? path : `/${path}`;
-      if (params) {
-        let searchParams = new URLSearchParams();
-        for (let [key, value] of Object.entries(params)) {
-          if (value !== undefined && value !== null) {
-            searchParams.set(key, String(value));
-          }
-        }
-        let qs = searchParams.toString();
-        if (qs) {
-          uri += `?${qs}`;
-        }
-      }
-
-      let digestHeader = await buildDigestHeader(
+      // Include Axios's base path and its exact query encoding in the Digest URI.
+      let target = new URL(this.axios.getUri(initialResponse.config));
+      let digestHeader = buildDigestHeader(
         method,
-        uri,
+        `${target.pathname}${target.search}`,
         publicKey,
         privateKey,
         challenge
       );
-      headers.Authorization = digestHeader;
 
       let response = await this.axios.request<T>({
-        method,
-        url: path,
-        data,
-        params,
-        headers
+        ...request,
+        headers: { ...headers, Authorization: digestHeader }
       });
 
       return response.data;
@@ -126,7 +129,7 @@ export class Client {
   }
 
   async getOrganization(orgId: string): Promise<any> {
-    return this.request('GET', `/orgs/${orgId}`);
+    return this.request('GET', `/orgs/${segment(orgId)}`);
   }
 
   // --- Projects ---
@@ -136,7 +139,7 @@ export class Client {
   }
 
   async getProject(projectId: string): Promise<any> {
-    return this.request('GET', `/groups/${projectId}`);
+    return this.request('GET', `/groups/${segment(projectId)}`);
   }
 
   async createProject(data: {
@@ -148,7 +151,7 @@ export class Client {
   }
 
   async deleteProject(projectId: string): Promise<void> {
-    await this.request('DELETE', `/groups/${projectId}`);
+    await this.request('DELETE', `/groups/${segment(projectId)}`);
   }
 
   // --- Clusters ---
@@ -157,45 +160,65 @@ export class Client {
     projectId: string,
     params?: { itemsPerPage?: number; pageNum?: number }
   ): Promise<any> {
-    return this.request('GET', `/groups/${projectId}/clusters`, undefined, params);
+    return this.request('GET', `/groups/${segment(projectId)}/clusters`, undefined, params);
   }
 
   async getCluster(projectId: string, clusterName: string): Promise<any> {
-    return this.request('GET', `/groups/${projectId}/clusters/${clusterName}`);
+    return this.request(
+      'GET',
+      `/groups/${segment(projectId)}/clusters/${segment(clusterName)}`
+    );
   }
 
   async createCluster(projectId: string, data: any): Promise<any> {
-    return this.request('POST', `/groups/${projectId}/clusters`, data);
+    return this.request('POST', `/groups/${segment(projectId)}/clusters`, data);
   }
 
   async updateCluster(projectId: string, clusterName: string, data: any): Promise<any> {
-    return this.request('PATCH', `/groups/${projectId}/clusters/${clusterName}`, data);
+    return this.request(
+      'PATCH',
+      `/groups/${segment(projectId)}/clusters/${segment(clusterName)}`,
+      data
+    );
   }
 
   async deleteCluster(projectId: string, clusterName: string): Promise<void> {
-    await this.request('DELETE', `/groups/${projectId}/clusters/${clusterName}`);
+    await this.request(
+      'DELETE',
+      `/groups/${segment(projectId)}/clusters/${segment(clusterName)}`
+    );
   }
 
   // --- Flex Clusters ---
 
   async listFlexClusters(projectId: string): Promise<any> {
-    return this.request('GET', `/groups/${projectId}/flexClusters`);
+    return this.request('GET', `/groups/${segment(projectId)}/flexClusters`);
   }
 
   async getFlexCluster(projectId: string, clusterName: string): Promise<any> {
-    return this.request('GET', `/groups/${projectId}/flexClusters/${clusterName}`);
+    return this.request(
+      'GET',
+      `/groups/${segment(projectId)}/flexClusters/${segment(clusterName)}`
+    );
   }
 
   async createFlexCluster(projectId: string, data: any): Promise<any> {
-    return this.request('POST', `/groups/${projectId}/flexClusters`, data);
+    return this.request('POST', `/groups/${segment(projectId)}/flexClusters`, data);
   }
 
   async updateFlexCluster(projectId: string, clusterName: string, data: any): Promise<any> {
-    return this.request('PATCH', `/groups/${projectId}/flexClusters/${clusterName}`, data);
+    return this.request(
+      'PATCH',
+      `/groups/${segment(projectId)}/flexClusters/${segment(clusterName)}`,
+      data
+    );
   }
 
   async deleteFlexCluster(projectId: string, clusterName: string): Promise<void> {
-    await this.request('DELETE', `/groups/${projectId}/flexClusters/${clusterName}`);
+    await this.request(
+      'DELETE',
+      `/groups/${segment(projectId)}/flexClusters/${segment(clusterName)}`
+    );
   }
 
   // --- Database Users ---
@@ -204,18 +227,23 @@ export class Client {
     projectId: string,
     params?: { itemsPerPage?: number; pageNum?: number }
   ): Promise<any> {
-    return this.request('GET', `/groups/${projectId}/databaseUsers`, undefined, params);
+    return this.request(
+      'GET',
+      `/groups/${segment(projectId)}/databaseUsers`,
+      undefined,
+      params
+    );
   }
 
   async getDatabaseUser(projectId: string, authDb: string, username: string): Promise<any> {
     return this.request(
       'GET',
-      `/groups/${projectId}/databaseUsers/${authDb}/${encodeURIComponent(username)}`
+      `/groups/${segment(projectId)}/databaseUsers/${segment(authDb)}/${segment(username)}`
     );
   }
 
   async createDatabaseUser(projectId: string, data: any): Promise<any> {
-    return this.request('POST', `/groups/${projectId}/databaseUsers`, data);
+    return this.request('POST', `/groups/${segment(projectId)}/databaseUsers`, data);
   }
 
   async updateDatabaseUser(
@@ -226,7 +254,7 @@ export class Client {
   ): Promise<any> {
     return this.request(
       'PATCH',
-      `/groups/${projectId}/databaseUsers/${authDb}/${encodeURIComponent(username)}`,
+      `/groups/${segment(projectId)}/databaseUsers/${segment(authDb)}/${segment(username)}`,
       data
     );
   }
@@ -238,7 +266,7 @@ export class Client {
   ): Promise<void> {
     await this.request(
       'DELETE',
-      `/groups/${projectId}/databaseUsers/${authDb}/${encodeURIComponent(username)}`
+      `/groups/${segment(projectId)}/databaseUsers/${segment(authDb)}/${segment(username)}`
     );
   }
 
@@ -248,17 +276,17 @@ export class Client {
     projectId: string,
     params?: { itemsPerPage?: number; pageNum?: number }
   ): Promise<any> {
-    return this.request('GET', `/groups/${projectId}/accessList`, undefined, params);
+    return this.request('GET', `/groups/${segment(projectId)}/accessList`, undefined, params);
   }
 
   async addIpAccessListEntries(projectId: string, entries: any[]): Promise<any> {
-    return this.request('POST', `/groups/${projectId}/accessList`, entries);
+    return this.request('POST', `/groups/${segment(projectId)}/accessList`, entries);
   }
 
   async deleteIpAccessListEntry(projectId: string, entryValue: string): Promise<void> {
     await this.request(
       'DELETE',
-      `/groups/${projectId}/accessList/${encodeURIComponent(entryValue)}`
+      `/groups/${segment(projectId)}/accessList/${segment(entryValue)}`
     );
   }
 
@@ -268,19 +296,19 @@ export class Client {
     projectId: string,
     params?: { providerName?: string }
   ): Promise<any> {
-    return this.request('GET', `/groups/${projectId}/peers`, undefined, params);
+    return this.request('GET', `/groups/${segment(projectId)}/peers`, undefined, params);
   }
 
   async getNetworkPeering(projectId: string, peerId: string): Promise<any> {
-    return this.request('GET', `/groups/${projectId}/peers/${peerId}`);
+    return this.request('GET', `/groups/${segment(projectId)}/peers/${segment(peerId)}`);
   }
 
   async createNetworkPeering(projectId: string, data: any): Promise<any> {
-    return this.request('POST', `/groups/${projectId}/peers`, data);
+    return this.request('POST', `/groups/${segment(projectId)}/peers`, data);
   }
 
   async deleteNetworkPeering(projectId: string, peerId: string): Promise<void> {
-    await this.request('DELETE', `/groups/${projectId}/peers/${peerId}`);
+    await this.request('DELETE', `/groups/${segment(projectId)}/peers/${segment(peerId)}`);
   }
 
   // --- Alerts ---
@@ -289,15 +317,23 @@ export class Client {
     projectId: string,
     params?: { itemsPerPage?: number; pageNum?: number }
   ): Promise<any> {
-    return this.request('GET', `/groups/${projectId}/alertConfigs`, undefined, params);
+    return this.request(
+      'GET',
+      `/groups/${segment(projectId)}/alertConfigs`,
+      undefined,
+      params
+    );
   }
 
   async getAlertConfiguration(projectId: string, alertConfigId: string): Promise<any> {
-    return this.request('GET', `/groups/${projectId}/alertConfigs/${alertConfigId}`);
+    return this.request(
+      'GET',
+      `/groups/${segment(projectId)}/alertConfigs/${segment(alertConfigId)}`
+    );
   }
 
   async createAlertConfiguration(projectId: string, data: any): Promise<any> {
-    return this.request('POST', `/groups/${projectId}/alertConfigs`, data);
+    return this.request('POST', `/groups/${segment(projectId)}/alertConfigs`, data);
   }
 
   async updateAlertConfiguration(
@@ -305,22 +341,29 @@ export class Client {
     alertConfigId: string,
     data: any
   ): Promise<any> {
-    return this.request('PUT', `/groups/${projectId}/alertConfigs/${alertConfigId}`, data);
+    return this.request(
+      'PUT',
+      `/groups/${segment(projectId)}/alertConfigs/${segment(alertConfigId)}`,
+      data
+    );
   }
 
   async deleteAlertConfiguration(projectId: string, alertConfigId: string): Promise<void> {
-    await this.request('DELETE', `/groups/${projectId}/alertConfigs/${alertConfigId}`);
+    await this.request(
+      'DELETE',
+      `/groups/${segment(projectId)}/alertConfigs/${segment(alertConfigId)}`
+    );
   }
 
   async listAlerts(
     projectId: string,
     params?: { status?: string; itemsPerPage?: number; pageNum?: number }
   ): Promise<any> {
-    return this.request('GET', `/groups/${projectId}/alerts`, undefined, params);
+    return this.request('GET', `/groups/${segment(projectId)}/alerts`, undefined, params);
   }
 
   async getAlert(projectId: string, alertId: string): Promise<any> {
-    return this.request('GET', `/groups/${projectId}/alerts/${alertId}`);
+    return this.request('GET', `/groups/${segment(projectId)}/alerts/${segment(alertId)}`);
   }
 
   async acknowledgeAlert(
@@ -331,7 +374,11 @@ export class Client {
       acknowledgementComment?: string;
     }
   ): Promise<any> {
-    return this.request('PATCH', `/groups/${projectId}/alerts/${alertId}`, data);
+    return this.request(
+      'PATCH',
+      `/groups/${segment(projectId)}/alerts/${segment(alertId)}`,
+      data
+    );
   }
 
   // --- Backups ---
@@ -343,7 +390,7 @@ export class Client {
   ): Promise<any> {
     return this.request(
       'GET',
-      `/groups/${projectId}/clusters/${clusterName}/backup/snapshots`,
+      `/groups/${segment(projectId)}/clusters/${segment(clusterName)}/backup/snapshots`,
       undefined,
       params
     );
@@ -356,7 +403,7 @@ export class Client {
   ): Promise<any> {
     return this.request(
       'GET',
-      `/groups/${projectId}/clusters/${clusterName}/backup/snapshots/${snapshotId}`
+      `/groups/${segment(projectId)}/clusters/${segment(clusterName)}/backup/snapshots/${segment(snapshotId)}`
     );
   }
 
@@ -370,7 +417,7 @@ export class Client {
   ): Promise<any> {
     return this.request(
       'POST',
-      `/groups/${projectId}/clusters/${clusterName}/backup/snapshots`,
+      `/groups/${segment(projectId)}/clusters/${segment(clusterName)}/backup/snapshots`,
       data
     );
   }
@@ -382,7 +429,7 @@ export class Client {
   ): Promise<any> {
     return this.request(
       'GET',
-      `/groups/${projectId}/clusters/${clusterName}/backup/restoreJobs`,
+      `/groups/${segment(projectId)}/clusters/${segment(clusterName)}/backup/restoreJobs`,
       undefined,
       params
     );
@@ -395,19 +442,22 @@ export class Client {
   ): Promise<any> {
     return this.request(
       'POST',
-      `/groups/${projectId}/clusters/${clusterName}/backup/restoreJobs`,
+      `/groups/${segment(projectId)}/clusters/${segment(clusterName)}/backup/restoreJobs`,
       data
     );
   }
 
   async getBackupSchedule(projectId: string, clusterName: string): Promise<any> {
-    return this.request('GET', `/groups/${projectId}/clusters/${clusterName}/backup/schedule`);
+    return this.request(
+      'GET',
+      `/groups/${segment(projectId)}/clusters/${segment(clusterName)}/backup/schedule`
+    );
   }
 
   async updateBackupSchedule(projectId: string, clusterName: string, data: any): Promise<any> {
     return this.request(
       'PATCH',
-      `/groups/${projectId}/clusters/${clusterName}/backup/schedule`,
+      `/groups/${segment(projectId)}/clusters/${segment(clusterName)}/backup/schedule`,
       data
     );
   }
@@ -422,21 +472,21 @@ export class Client {
   ): Promise<any> {
     return this.request(
       'GET',
-      `/groups/${projectId}/clusters/${clusterName}/search/indexes/${databaseName}/${collectionName}`
+      `/groups/${segment(projectId)}/clusters/${segment(clusterName)}/search/indexes/${segment(databaseName)}/${segment(collectionName)}`
     );
   }
 
   async getSearchIndex(projectId: string, clusterName: string, indexId: string): Promise<any> {
     return this.request(
       'GET',
-      `/groups/${projectId}/clusters/${clusterName}/search/indexes/${indexId}`
+      `/groups/${segment(projectId)}/clusters/${segment(clusterName)}/search/indexes/${segment(indexId)}`
     );
   }
 
   async createSearchIndex(projectId: string, clusterName: string, data: any): Promise<any> {
     return this.request(
       'POST',
-      `/groups/${projectId}/clusters/${clusterName}/search/indexes`,
+      `/groups/${segment(projectId)}/clusters/${segment(clusterName)}/search/indexes`,
       data
     );
   }
@@ -449,7 +499,7 @@ export class Client {
   ): Promise<any> {
     return this.request(
       'PATCH',
-      `/groups/${projectId}/clusters/${clusterName}/search/indexes/${indexId}`,
+      `/groups/${segment(projectId)}/clusters/${segment(clusterName)}/search/indexes/${segment(indexId)}`,
       data
     );
   }
@@ -461,7 +511,7 @@ export class Client {
   ): Promise<void> {
     await this.request(
       'DELETE',
-      `/groups/${projectId}/clusters/${clusterName}/search/indexes/${indexId}`
+      `/groups/${segment(projectId)}/clusters/${segment(clusterName)}/search/indexes/${segment(indexId)}`
     );
   }
 
@@ -471,7 +521,7 @@ export class Client {
     projectId: string,
     params?: { itemsPerPage?: number; pageNum?: number }
   ): Promise<any> {
-    return this.request('GET', `/groups/${projectId}/processes`, undefined, params);
+    return this.request('GET', `/groups/${segment(projectId)}/processes`, undefined, params);
   }
 
   async getProcessMeasurements(
@@ -496,7 +546,7 @@ export class Client {
     }
     return this.request(
       'GET',
-      `/groups/${projectId}/processes/${processId}/measurements`,
+      `/groups/${segment(projectId)}/processes/${segment(processId)}/measurements`,
       undefined,
       queryParams
     );
@@ -525,7 +575,7 @@ export class Client {
     }
     return this.request(
       'GET',
-      `/groups/${projectId}/processes/${processId}/disks/${partitionName}/measurements`,
+      `/groups/${segment(projectId)}/processes/${segment(processId)}/disks/${segment(partitionName)}/measurements`,
       undefined,
       queryParams
     );
@@ -534,11 +584,14 @@ export class Client {
   // --- Third-Party Integrations ---
 
   async listIntegrations(projectId: string): Promise<any> {
-    return this.request('GET', `/groups/${projectId}/integrations`);
+    return this.request('GET', `/groups/${segment(projectId)}/integrations`);
   }
 
   async getIntegration(projectId: string, integrationType: string): Promise<any> {
-    return this.request('GET', `/groups/${projectId}/integrations/${integrationType}`);
+    return this.request(
+      'GET',
+      `/groups/${segment(projectId)}/integrations/${segment(integrationType)}`
+    );
   }
 
   async configureIntegration(
@@ -546,11 +599,18 @@ export class Client {
     integrationType: string,
     data: any
   ): Promise<any> {
-    return this.request('POST', `/groups/${projectId}/integrations/${integrationType}`, data);
+    return this.request(
+      'POST',
+      `/groups/${segment(projectId)}/integrations/${segment(integrationType)}`,
+      data
+    );
   }
 
   async deleteIntegration(projectId: string, integrationType: string): Promise<void> {
-    await this.request('DELETE', `/groups/${projectId}/integrations/${integrationType}`);
+    await this.request(
+      'DELETE',
+      `/groups/${segment(projectId)}/integrations/${segment(integrationType)}`
+    );
   }
 
   // --- Performance Advisor ---
@@ -568,7 +628,7 @@ export class Client {
   ): Promise<any> {
     return this.request(
       'GET',
-      `/groups/${projectId}/processes/${processId}/performanceAdvisor/suggestedIndexes`,
+      `/groups/${segment(projectId)}/processes/${segment(processId)}/performanceAdvisor/suggestedIndexes`,
       undefined,
       params
     );
@@ -586,7 +646,7 @@ export class Client {
   ): Promise<any> {
     return this.request(
       'GET',
-      `/groups/${projectId}/processes/${processId}/performanceAdvisor/slowQueryLogs`,
+      `/groups/${segment(projectId)}/processes/${segment(processId)}/performanceAdvisor/slowQueryLogs`,
       undefined,
       params
     );
@@ -595,7 +655,10 @@ export class Client {
   // --- Online Archive ---
 
   async listOnlineArchives(projectId: string, clusterName: string): Promise<any> {
-    return this.request('GET', `/groups/${projectId}/clusters/${clusterName}/onlineArchives`);
+    return this.request(
+      'GET',
+      `/groups/${segment(projectId)}/clusters/${segment(clusterName)}/onlineArchives`
+    );
   }
 
   async getOnlineArchive(
@@ -605,14 +668,14 @@ export class Client {
   ): Promise<any> {
     return this.request(
       'GET',
-      `/groups/${projectId}/clusters/${clusterName}/onlineArchives/${archiveId}`
+      `/groups/${segment(projectId)}/clusters/${segment(clusterName)}/onlineArchives/${segment(archiveId)}`
     );
   }
 
   async createOnlineArchive(projectId: string, clusterName: string, data: any): Promise<any> {
     return this.request(
       'POST',
-      `/groups/${projectId}/clusters/${clusterName}/onlineArchives`,
+      `/groups/${segment(projectId)}/clusters/${segment(clusterName)}/onlineArchives`,
       data
     );
   }
@@ -625,7 +688,7 @@ export class Client {
   ): Promise<any> {
     return this.request(
       'PATCH',
-      `/groups/${projectId}/clusters/${clusterName}/onlineArchives/${archiveId}`,
+      `/groups/${segment(projectId)}/clusters/${segment(clusterName)}/onlineArchives/${segment(archiveId)}`,
       data
     );
   }
@@ -637,7 +700,7 @@ export class Client {
   ): Promise<void> {
     await this.request(
       'DELETE',
-      `/groups/${projectId}/clusters/${clusterName}/onlineArchives/${archiveId}`
+      `/groups/${segment(projectId)}/clusters/${segment(clusterName)}/onlineArchives/${segment(archiveId)}`
     );
   }
 
@@ -661,7 +724,13 @@ export class Client {
     if (params?.eventType && params.eventType.length > 0) {
       queryParams.eventType = params.eventType.join(',');
     }
-    return this.request('GET', `/groups/${projectId}/events`, undefined, queryParams);
+    return this.request(
+      'GET',
+      `/groups/${segment(projectId)}/events`,
+      undefined,
+      queryParams,
+      PROJECT_ACTIVITY_ACCEPT
+    );
   }
 
   async listOrganizationEvents(
@@ -682,7 +751,7 @@ export class Client {
     if (params?.eventType && params.eventType.length > 0) {
       queryParams.eventType = params.eventType.join(',');
     }
-    return this.request('GET', `/orgs/${orgId}/events`, undefined, queryParams);
+    return this.request('GET', `/orgs/${segment(orgId)}/events`, undefined, queryParams);
   }
 
   // --- Access Logs ---
@@ -700,7 +769,7 @@ export class Client {
   ): Promise<any> {
     return this.request(
       'GET',
-      `/groups/${projectId}/dbAccessHistory/clusters/${clusterName}`,
+      `/groups/${segment(projectId)}/dbAccessHistory/clusters/${segment(clusterName)}`,
       undefined,
       params
     );
@@ -709,7 +778,7 @@ export class Client {
   // --- Maintenance Windows ---
 
   async getMaintenanceWindow(projectId: string): Promise<any> {
-    return this.request('GET', `/groups/${projectId}/maintenanceWindow`);
+    return this.request('GET', `/groups/${segment(projectId)}/maintenanceWindow`);
   }
 
   async updateMaintenanceWindow(
@@ -720,14 +789,14 @@ export class Client {
       autoDeferOnceEnabled?: boolean;
     }
   ): Promise<any> {
-    return this.request('PATCH', `/groups/${projectId}/maintenanceWindow`, data);
+    return this.request('PATCH', `/groups/${segment(projectId)}/maintenanceWindow`, data);
   }
 
   async deferMaintenanceWindow(projectId: string): Promise<void> {
-    await this.request('POST', `/groups/${projectId}/maintenanceWindow/defer`);
+    await this.request('POST', `/groups/${segment(projectId)}/maintenanceWindow/defer`);
   }
 
   async resetMaintenanceWindow(projectId: string): Promise<void> {
-    await this.request('DELETE', `/groups/${projectId}/maintenanceWindow`);
+    await this.request('DELETE', `/groups/${segment(projectId)}/maintenanceWindow`);
   }
 }

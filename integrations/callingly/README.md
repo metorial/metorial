@@ -9,3 +9,7 @@ This integration is licensed under the [FSL-1.1](https://github.com/metorial/met
 <div align="center">
   <sub>Built with ❤️ by <a href="https://metorial.com">Metorial</a></sub>
 </div>
+
+## Triggers
+
+The Lead Created, Lead Updated, Call Completed and Text Message Received triggers use signed Callingly API v2 webhooks that are created and removed automatically with the connected API key. Events cover the leads that the key's user can see. Triggers are not available while a client account ID is configured.

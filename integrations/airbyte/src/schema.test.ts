@@ -4,6 +4,8 @@ import { expect, it } from 'vitest';
 import { z } from 'zod';
 import { provider } from './index';
 
+const registeredTools = provider.actions.filter(action => action.type === 'tool');
+
 const object = (value: unknown) => z.record(z.string(), z.unknown()).parse(value);
 const previous = object(
   JSON.parse(readFileSync(new URL('./legacy-input-contracts.json', import.meta.url), 'utf8'))
@@ -41,6 +43,6 @@ for (const [key, contract] of Object.entries(previous))
   });
 it('retains 31 original tools and adds four discovery/readback tools', () => {
   expect(Object.keys(previous)).toHaveLength(31);
-  expect(provider.actions).toHaveLength(35);
-  for (const tool of provider.actions) expect(`airbyte-${tool.key}`.length).toBeLessThan(60);
+  expect(registeredTools).toHaveLength(35);
+  for (const tool of registeredTools) expect(`airbyte-${tool.key}`.length).toBeLessThan(60);
 });

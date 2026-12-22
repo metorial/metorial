@@ -19,12 +19,30 @@ are limited to one per second per API key and three per second per application
 key; HTTP failures, including rate limits, are surfaced as errors.
 
 No account-profile REST endpoint is documented. The device list provides
-discovery for the connected credentials. The provider also documents a
-Socket.io API; this integration does not maintain streaming subscriptions or
-register triggers.
+discovery for the connected credentials.
+
+## Events
+
+Enable `weather_reading_recorded` and choose one `macAddress` from List Devices.
+The `station_readings` group uses the connected API key and application key to
+query `GET /devices/{macAddress}` every 15 minutes. It emits
+`weather.reading_recorded` for newly available readings, keyed by uppercase MAC
+address and normalized UTC observation timestamp.
+
+Example output: `{"macAddress":"00:00:00:00:00:00","observedAt":"2018-01-08T18:35:00.000Z","measurements":{"tempf":66.9,"humidity":30}}`.
+
+The trigger starts without historical replay and can pick up late readings
+within the provider's 24-hour, 288-record REST window. It does not report
+timestamp-less records or every reading from the realtime API. Measurement
+fields depend on the station and include documented numeric air-quality, soil,
+lightning, leak, relay, and battery sensor channels as well as weather readings.
+They use the provider's fixed units. Unknown fields and private station
+metadata such as street addresses are omitted. The provider can take up to 10
+minutes to expose a new historical reading. No Socket.IO subscription is
+opened. Polling was not verified against a live provider or callback environment.
 
 ## Official references
 
-- [API reference](https://ambientweather.docs.apiary.io/)
-- [Provider-maintained REST and realtime specification](https://github.com/ambient-weather/api-docs/blob/master/apiary.apib)
-- [Device fields and data timing](https://github.com/ambient-weather/api-docs/wiki/Device-Data-Specs)
+- [Provider-maintained REST API](https://github.com/ambient-weather/api-docs/blob/master/docs/rest-api.md)
+- [Provider-maintained Socket.IO API](https://github.com/ambient-weather/api-docs/blob/master/docs/realtime-api.md)
+- [Device fields and units](https://github.com/ambient-weather/api-docs/blob/master/docs/device-data.md)

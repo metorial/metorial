@@ -29,8 +29,12 @@ import {
   updateNote,
   updatePerson
 } from './tools';
+import { crmEvents, crmTriggers } from './triggers';
+
 export let provider = Slate.create({
   spec,
+  triggerGroups: [crmEvents],
+  triggers: crmTriggers,
   tools: [
     getCurrentUser,
     listTasks,
@@ -59,6 +63,5 @@ export let provider = Slate.create({
     deleteReminder,
     listGroups,
     listCustomFields
-  ],
-  triggers: []
+  ]
 });

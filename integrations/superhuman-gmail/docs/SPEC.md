@@ -4,6 +4,12 @@
 
 The package uses Google Gmail v1 at `https://gmail.googleapis.com/gmail/v1`, independently of Superhuman Mail's native OAuth/Dynamic Client Registration MCP endpoint. No private Superhuman REST endpoints are assumed. Native reminders, tracking, calendars and Superhuman drafts are outside this Gmail-backed surface. See [Superhuman's native service documentation](https://help.superhuman.com/hc/en-us/articles/46005696690317-Superhuman-Mail-MCP-Server), including its Gmail/native draft separation.
 
+## Inbox events
+
+Enable the `inbox_message_added` callback in the `inbox_events` group using any existing read-capable OAuth tier. It checks [`users.history.list`](https://developers.google.com/workspace/gmail/api/reference/rest/v1/users.history/list) for `messageAdded` filtered by `INBOX`, in the authenticated `me` mailbox only. For example, an event can carry `mailbox: "user@example.com"`, `historyId: "9876543210"`, `messageId: "190abc"`, and `threadId: "190def"`. IDs combine mailbox and message ID; labels subsequently added to existing messages are not emitted.
+
+The first poll establishes a baseline without backfill. Polls run every 15 minutes. If Gmail expires the saved history ID, the callback logs a warning and restarts from the current mailbox; messages added during the gap are not reported. Gmail says history is usually available for at least a week but may expire after only a few hours. This integration does not install a competing [`users.watch`](https://developers.google.com/workspace/gmail/api/reference/rest/v1/users/watch) to a separate topic; [Gmail's push setup](https://developers.google.com/workspace/gmail/api/guides/push) requires a project-owned destination and recurring watch renewal.
+
 ## API mapping
 
 | Tool | Official Gmail methods |
@@ -30,4 +36,4 @@ Authorization uses `https://accounts.google.com/o/oauth2/v2/auth`; code exchange
 
 Separate [scope tiers](https://developers.google.com/workspace/gmail/api/auth/scopes) request modify, read-only or full Gmail access. Permanent delete requires full access. Read-only connections can list/get drafts; write operations reject known insufficient stored grants or receive Gmail's permission failure for older connections without stored grant metadata.
 
-Requests encode identifiers, reject redirects, have a 30-second timeout, and do not automatically retry sends or writes. Errors retain useful HTTP status and remediation while omitting tokens, recipients, query contents, message data and raw transport parents. No history-polling or webhook triggers are registered.
+Requests encode identifiers, reject redirects, have a 30-second timeout, and do not automatically retry sends or writes. Errors retain useful HTTP status and remediation while omitting tokens, recipients, query contents, message data and raw transport parents. No webhook triggers are registered.

@@ -1,6 +1,4 @@
-Let me get more details on the API reference page and check for webhook support.Now let me get more details on the webhooks reference and the OAuth token endpoint.Now I have enough information to write the specification.
-
-# Slates Specification for Hotjar
+# Hotjar Integration Specification
 
 ## Overview
 
@@ -45,24 +43,18 @@ You can perform user lookup and deletion requests to automate GDPR and user priv
 
 ## Events
 
-Hotjar supports webhooks for real-time event notifications.
+### Survey Response Created (`survey_response.created`)
 
-### Survey Response
+Enable the event with Ask Scale survey API access, then select the site and
+survey to watch. Find the site ID in the Surveys URL and the survey ID using
+List Surveys. The first check starts watching without backfilling history;
+subsequent checks are spaced at least 15 minutes apart and allow a 15-minute
+delay for visibility. The event is keyed by site, survey, and response ID.
 
-Hotjar sends HTTP POST requests to your webhook URL whenever a new survey response is created.
+Example: `{"siteId":"123456","surveyId":"survey_f5937a53-674a-43d1-b4b7-ada420568ebf","responseId":"response_f8ccb724-8110-48d0-8715-2138be7a9c06","createdAt":"2023-02-23T11:39:51.473Z","isComplete":false}`.
 
-- The payload includes device type (tablet, mobile, or desktop), browser name, operating system, country code and name, Hotjar user ID, and creation timestamp.
-- Available on Ask Scale plans.
-
-### Recording
-
-Hotjar sends HTTP POST requests to your webhook URL when a new recording that matches your recording segment is created.
-
-- Webhooks are configured per recording segment.
-- Available on Observe Scale plans.
-
-### Webhook Security
-
-- All payloads are signed using HMAC (sent via the `com-hotjar-signature` header) and include a timestamp to mitigate replay attacks.
-- Event types include `survey_response`, `recording`, and `test_message`.
-- If the webhook endpoint returns a 410 status code, Hotjar will delete the webhook. Failed deliveries are retried up to 6 times.
+Large bursts may take multiple checks. This uses the existing Hotjar
+[Responses API](https://support.contentsquare.com/hc/en-us/articles/37271834923665-Responses-API-reference-for-surveys):
+it has no date filter and offers no cursor lifetime or snapshot guarantee.
+Response edits, deletions, records no longer available after an outage, and
+records first exposed after their window closes are not reported.

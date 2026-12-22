@@ -70,6 +70,7 @@ import {
   updateService,
   upsertQueryEndpoint
 } from './tools';
+import { auditActivityRecorded, organizationAudit } from './triggers/organization-audit';
 
 export let provider = Slate.create({
   spec,
@@ -143,7 +144,8 @@ export let provider = Slate.create({
     insertRows
   ],
   toolCategories,
-  triggers: [],
+  triggerGroups: [organizationAudit],
+  triggers: [auditActivityRecorded],
   health: {
     publicCheck: createPublicHealthCheck({
       probes: [

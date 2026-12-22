@@ -17,3 +17,7 @@ Missing status is accepted only for the documented typed read payloads, not as a
 There is no suitable identity endpoint in this Enterprise command surface. CID is configured account context. No file-delivery capability or renewal is invented. No old triggers remain.
 
 Current official support pages were read publicly on 2026-10-06, including user data (updated 2026-07-22), provisioning (updated 2026-06-19), shared folders, reporting, batch groups, deletion, password reset, MFA disable and user disable. See the implementation report for exact sources and offline verification evidence.
+
+## Events
+
+`failed_login` and `admin_action` poll the event report every 15 minutes. Event times are in the reporting time zone of the LastPass account.

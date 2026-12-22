@@ -4,6 +4,8 @@ Search tracks, playlists and users; read profiles, comments and native relations
 
 Use OAuth to act as a user. Client Credentials accesses public resources and does not identify a SoundCloud user. Both token modes preserve native expiry and rotated refresh tokens; refresh tokens are single-use. If a refresh response omits a distinct replacement, reconnect rather than retrying the potentially consumed grant.
 
+Enable the `track_uploaded` callback with a user OAuth connection to watch new tracks in your own SoundCloud account. The callback reports the track URN, title, upload timestamp, and available link and sharing state, generally after the next 15-minute poll. It does not backfill tracks uploaded before activation. See the [API reference](https://developers.soundcloud.com/docs/api/explorer/open-api) and [the event contract](docs/SPEC.md).
+
 Lists return native `nextHref` continuations. Profile lists accept separate continuations with their matching include flags. Playlist track listing is explicit because embedded tracks can be incomplete. Numeric string IDs remain supported aliases; outputs and playlist payloads use native URNs. Missing or null native statistics stay missing or null.
 
 `get_track` can return native stream resolver URLs and an enabled original download. Streaming URLs are not original downloads. Original delivery requires a native URL identifying that exact track on the HTTPS API origin, rejects redirects, and reads at most 16 MiB. Unknown URL expiry uses bounded file content; there is no renewal promise. Other native download hosts require separate verified support. Uploads accept canonical base64 audio up to the local 64 MiB bound and artwork up to 8 MiB.

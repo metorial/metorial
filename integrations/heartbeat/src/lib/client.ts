@@ -75,6 +75,18 @@ export class Client {
     this.axios = createHeartbeatAxios(config.token);
   }
 
+  async listWebhooks() {
+    return (await this.axios.get('/webhooks')).data;
+  }
+
+  async createWebhook(action: { name: string; filter?: { channelID: string } }, url: string) {
+    return (await this.axios.put('/webhooks', { action, url })).data;
+  }
+
+  async deleteWebhook(webhookId: string) {
+    await this.axios.delete(`/webhooks/${encodeURIComponent(webhookId)}`);
+  }
+
   // ---- Users ----
 
   async listUsers(params?: {
