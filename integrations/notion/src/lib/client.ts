@@ -404,6 +404,7 @@ export class NotionClient {
     parentBlockId?: string;
     discussionId?: string;
     richText: any[];
+    fileUploadIds?: string[];
   }): Promise<any> {
     let targetCount = [params.parentPageId, params.parentBlockId, params.discussionId].filter(
       value => value !== undefined
@@ -425,8 +426,19 @@ export class NotionClient {
     if (params.discussionId) {
       body.discussion_id = params.discussionId;
     }
+    if (params.fileUploadIds?.length) {
+      body.attachments = params.fileUploadIds.map(id => ({
+        type: 'file_upload',
+        file_upload_id: id
+      }));
+    }
 
     let response = await this.axios.post('/comments', body);
+    return response.data;
+  }
+
+  async getComment(commentId: string): Promise<any> {
+    let response = await this.axios.get(`/comments/${commentId}`);
     return response.data;
   }
 
@@ -441,6 +453,33 @@ export class NotionClient {
 
     let response = await this.axios.get('/comments', { params });
     return response.data;
+  }
+
+  // --- File uploads ---
+
+  async uploadFile(file: {
+    fileName: string;
+    contentType?: string;
+    bytes: Buffer;
+  }): Promise<{ id: string; contentType: string }> {
+    let created = await this.axios.post('/file_uploads', {
+      filename: file.fileName,
+      ...(file.contentType ? { content_type: file.contentType } : {})
+    });
+    let { id } = created.data;
+    let contentType =
+      created.data.content_type ?? file.contentType ?? 'application/octet-stream';
+
+    let form = new FormData();
+    form.append(
+      'file',
+      new Blob([new Uint8Array(file.bytes)], { type: contentType }),
+      file.fileName
+    );
+    await this.axios.post(`/file_uploads/${id}/send`, form, {
+      headers: { 'Content-Type': 'multipart/form-data' }
+    });
+    return { id, contentType };
   }
 
   // --- Users ---

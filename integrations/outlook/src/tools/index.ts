@@ -1,12 +1,15 @@
+export { addAttachment } from './add-attachment';
 export { createContact } from './create-contact';
 export { createDraft } from './create-draft';
 export { createEvent } from './create-event';
 export { createTask } from './create-task';
+export { downloadAttachment } from './download-attachment';
 export { findMeetingTimes } from './find-meeting-times';
 export { getContact } from './get-contact';
 export { getEvent } from './get-event';
 export { getMessage } from './get-message';
 export { getMyProfile } from './get-my-profile';
+export { listAttachments } from './list-attachments';
 export { listCalendars } from './list-calendars';
 export { listContacts } from './list-contacts';
 export { listEvents } from './list-events';

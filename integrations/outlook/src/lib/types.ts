@@ -55,6 +55,7 @@ export interface Message {
   flag?: { flagStatus: 'notFlagged' | 'complete' | 'flagged' };
   categories?: string[];
   replyTo?: Recipient[];
+  attachments?: Attachment[];
 }
 
 export interface MailFolder {
@@ -74,6 +75,7 @@ export interface Attachment {
   size?: number;
   isInline?: boolean;
   contentBytes?: string;
+  item?: { '@odata.type'?: string };
 }
 
 export interface DateTimeTimeZone {

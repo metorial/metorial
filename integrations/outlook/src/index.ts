@@ -1,15 +1,18 @@
 import { createPublicHealthCheck, Slate } from 'slates';
 import { spec } from './spec';
 import {
+  addAttachment,
   createContact,
   createDraft,
   createEvent,
   createTask,
+  downloadAttachment,
   findMeetingTimes,
   getContact,
   getEvent,
   getMessage,
   getMyProfile,
+  listAttachments,
   listCalendars,
   listContacts,
   listEvents,
@@ -33,6 +36,9 @@ export let provider = Slate.create({
     getMessage,
     manageMessage,
     createDraft,
+    listAttachments,
+    downloadAttachment,
+    addAttachment,
     listMailFolders,
     listEvents,
     getEvent,

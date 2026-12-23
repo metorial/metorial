@@ -14,13 +14,17 @@ examples and ID rules](docs/SPEC.md#events).
 
 ## Tools
 
+### Add Attachment
+
+Attach a file of up to 150 MB to an existing draft email, from base64 content or a public link. Send the draft with the **send** action of **Manage Email**.
+
 ### Create Contact
 
 Create a new contact in the authenticated user's contact book. Supports all standard contact fields including name, email, phone numbers, company info, and addresses. Optionally specify a contact folder.
 
 ### Create Draft
 
-Create a draft email message in the Drafts folder. The draft can later be sent using the **Manage Email** tool or edited further. Useful for composing messages that need review before sending.
+Create a draft email message in the Drafts folder. The draft can later be sent using the **Manage Email** tool or edited further. Supports file attachments. Useful for composing messages that need review before sending.
 
 ### Create Calendar Event
 
@@ -29,6 +33,10 @@ Create a new calendar event or meeting. Supports attendees, location, online mee
 ### Create Task
 
 Create a new task in a Microsoft To Do task list. Supports title, body, due date, reminder, importance, status, categories, and recurrence.
+
+### Download Attachment
+
+Download an attachment from an email message. Attached emails, calendar events, and contacts are returned as .eml, .ics, and .vcf content. Links to cloud files cannot be downloaded.
 
 ### Find Meeting Times
 
@@ -49,6 +57,10 @@ Retrieve the full details of a specific calendar event by its ID, including the 
 ### Get Email
 
 Retrieve the full details of a specific email message by its ID, including the complete body content, all recipients, and attachment metadata.
+
+### List Attachments
+
+List the attachments on an email message, including inline images. Returns each attachment's ID, name, type, and size.
 
 ### List Calendars
 
@@ -88,7 +100,7 @@ Update, respond to, or delete a calendar event. Use **action** to specify the op
 
 ### Manage Email
 
-Perform actions on an existing email message: reply, reply all, forward, move to a folder, update properties (read status, importance, categories, flag), or delete. Use the **action** field to specify the operation.
+Perform actions on an existing email message: send a draft, reply, reply all, forward, move to a folder, update properties (read status, importance, categories, flag), or delete. Use the **action** field to specify the operation.
 
 ### Manage Task
 

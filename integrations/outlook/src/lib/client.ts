@@ -49,12 +49,31 @@ let safeSegment = (value: string) => {
   return encodeURIComponent(value);
 };
 
+export interface AttachmentFile {
+  name: string;
+  contentType?: string;
+  bytes: Buffer;
+}
+
+let toFileAttachment = (file: AttachmentFile) => ({
+  '@odata.type': '#microsoft.graph.fileAttachment',
+  name: file.name,
+  contentType: file.contentType,
+  contentBytes: file.bytes.toString('base64')
+});
+
+let GRAPH_BASE_URL = 'https://graph.microsoft.com/v1.0';
+let ATTACHMENT_FIELDS = 'id,name,contentType,size,isInline';
+let DIRECT_ATTACHMENT_LIMIT = 3_000_000;
+let UPLOAD_CHUNK_BYTES = 3 * 1024 * 1024;
+let UPLOAD_HOSTS = ['outlook.office.com', 'outlook.office365.com'];
+
 export class Client {
   private axios;
 
   constructor(private readonly config: { token: string }) {
     this.axios = createAxios({
-      baseURL: 'https://graph.microsoft.com/v1.0',
+      baseURL: GRAPH_BASE_URL,
       allowAbsoluteUrls: false,
       headers: {
         Authorization: `Bearer ${config.token}`,
@@ -157,9 +176,15 @@ export class Client {
     return response.data;
   }
 
-  async getMessage(messageId: string, select?: string[]): Promise<Message> {
+  async getMessage(
+    messageId: string,
+    options: { select?: string[]; includeAttachments?: boolean } = {}
+  ): Promise<Message> {
     let queryParams: Record<string, string> = {};
-    if (select?.length) queryParams.$select = select.join(',');
+    if (options.select?.length) queryParams.$select = options.select.join(',');
+    if (options.includeAttachments) {
+      queryParams.$expand = `attachments($select=${ATTACHMENT_FIELDS})`;
+    }
     let response = await this.axios.get(`/me/messages/${safeSegment(messageId)}`, {
       params: queryParams
     });
@@ -174,19 +199,14 @@ export class Client {
     bccRecipients?: Recipient[];
     replyTo?: Recipient[];
     importance?: 'low' | 'normal' | 'high';
-    attachments?: Attachment[];
+    attachments?: AttachmentFile[];
     saveToSentItems?: boolean;
   }): Promise<void> {
     let { saveToSentItems, attachments, ...messageProps } = message;
 
     let messagePayload: any = { ...messageProps };
     if (attachments?.length) {
-      messagePayload.attachments = attachments.map(a => ({
-        '@odata.type': '#microsoft.graph.fileAttachment',
-        name: a.name,
-        contentType: a.contentType,
-        contentBytes: a.contentBytes
-      }));
+      messagePayload.attachments = attachments.map(toFileAttachment);
     }
 
     await this.axios.post('/me/sendMail', {
@@ -201,6 +221,7 @@ export class Client {
     toRecipients?: Recipient[];
     ccRecipients?: Recipient[];
     bccRecipients?: Recipient[];
+    replyTo?: Recipient[];
     importance?: 'low' | 'normal' | 'high';
   }): Promise<Message> {
     let response = await this.axios.post('/me/messages', message);
@@ -279,28 +300,88 @@ export class Client {
   // ─── Attachments ───────────────────────────────────────────────────
 
   async listAttachments(messageId: string): Promise<GraphListResponse<Attachment>> {
-    let response = await this.axios.get(`/me/messages/${safeSegment(messageId)}/attachments`);
+    let response = await this.axios.get(`/me/messages/${safeSegment(messageId)}/attachments`, {
+      params: { $select: ATTACHMENT_FIELDS }
+    });
     return response.data;
   }
 
-  async addAttachment(
-    messageId: string,
-    attachment: {
-      name: string;
-      contentType?: string;
-      contentBytes: string;
-    }
-  ): Promise<Attachment> {
-    let response = await this.axios.post(
-      `/me/messages/${safeSegment(messageId)}/attachments`,
+  async getAttachment(messageId: string, attachmentId: string): Promise<Attachment> {
+    let response = await this.axios.get(
+      `/me/messages/${safeSegment(messageId)}/attachments/${safeSegment(attachmentId)}`,
       {
-        '@odata.type': '#microsoft.graph.fileAttachment',
-        name: attachment.name,
-        contentType: attachment.contentType,
-        contentBytes: attachment.contentBytes
+        params: {
+          $select: ATTACHMENT_FIELDS,
+          $expand: 'microsoft.graph.itemAttachment/item($select=id)'
+        }
       }
     );
     return response.data;
+  }
+
+  getAttachmentContentUrl(messageId: string, attachmentId: string) {
+    return `${GRAPH_BASE_URL}/me/messages/${safeSegment(messageId)}/attachments/${safeSegment(attachmentId)}/$value`;
+  }
+
+  async attachFile(messageId: string, file: AttachmentFile): Promise<string | undefined> {
+    let path = `/me/messages/${safeSegment(messageId)}/attachments`;
+    if (file.bytes.length < DIRECT_ATTACHMENT_LIMIT) {
+      let response = await this.axios.post(path, toFileAttachment(file));
+      return response.data.id;
+    }
+
+    let response = await this.axios.post(`${path}/createUploadSession`, {
+      AttachmentItem: {
+        attachmentType: 'file',
+        name: file.name,
+        size: file.bytes.length,
+        contentType: file.contentType
+      }
+    });
+    return await this.uploadInChunks(response.data.uploadUrl, file);
+  }
+
+  private async uploadInChunks(uploadUrl: string, file: AttachmentFile) {
+    let failed = (upstreamStatus?: number) =>
+      createApiServiceError(`Outlook could not finish uploading "${file.name}". Try again.`, {
+        reason: 'outlook_attachment_upload_failed',
+        upstreamStatus
+      });
+
+    let url = URL.canParse(uploadUrl) ? new URL(uploadUrl) : undefined;
+    if (
+      url?.protocol !== 'https:' ||
+      !UPLOAD_HOSTS.includes(url.host) ||
+      url.username ||
+      url.password
+    ) {
+      throw failed();
+    }
+
+    let total = file.bytes.length;
+    let location: string | null = null;
+    for (let start = 0; start < total; start += UPLOAD_CHUNK_BYTES) {
+      let chunk = file.bytes.subarray(start, start + UPLOAD_CHUNK_BYTES);
+      // The upload URL is itself a credential, so it must stay out of generic HTTP tracing.
+      let response = await fetch(url, {
+        method: 'PUT',
+        headers: {
+          'Content-Type': 'application/octet-stream',
+          'Content-Range': `bytes ${start}-${start + chunk.length - 1}/${total}`
+        },
+        body: new Uint8Array(chunk),
+        redirect: 'error',
+        signal: AbortSignal.timeout(60_000)
+      }).catch(() => undefined);
+      let isLast = start + chunk.length === total;
+      if (!response?.ok || (isLast && response.status !== 201)) {
+        throw failed(response?.status);
+      }
+      location = response.headers.get('location');
+    }
+
+    let id = /\/attachments\('([^']+)'\)/i.exec(location ?? '')?.[1];
+    return id ? decodeURIComponent(id) : undefined;
   }
 
   // ─── Calendar Events ──────────────────────────────────────────────

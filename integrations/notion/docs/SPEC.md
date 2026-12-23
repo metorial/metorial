@@ -84,9 +84,9 @@ Search across pages and databases by title that the integration has access to. T
 
 For teams of all sizes, seeing admins, members, and guests in your workspace helps foster transparency. With Notion's API, you can get a list of all workspace users. You can retrieve individual user profiles including name, avatar, and optionally email address.
 
-### File Uploads
+### Files
 
-Upload files to pages or blocks in Notion.
+List, download, and upload files in page content, files properties, and page comments. Uploads are limited to 20 MB, or 5 MB on free workspaces. Reading files in comments needs the Read comments capability; without it, the other files on the page are still listed. Links to files hosted by Notion expire after one hour. Updating a files property replaces the whole list, so an upload adds to the files already there.
 
 ### Data Sources
 

@@ -11,8 +11,10 @@ type BlockChildrenClient = {
 
 export let getNotionBlockTree = async (
   client: BlockChildrenClient,
-  blockId: string
+  blockId: string,
+  options: { includeSubpages?: boolean } = {}
 ): Promise<any[]> => {
+  let { includeSubpages = true } = options;
   let blocks: any[] = [];
   let startCursor: string | undefined;
 
@@ -24,10 +26,15 @@ export let getNotionBlockTree = async (
 
   let tree: any[] = [];
   for (let block of blocks) {
-    if (block?.has_children === true && typeof block.id === 'string') {
+    let isSubpage = block?.type === 'child_page' || block?.type === 'child_database';
+    if (
+      block?.has_children === true &&
+      typeof block.id === 'string' &&
+      (includeSubpages || !isSubpage)
+    ) {
       tree.push({
         ...block,
-        children: await getNotionBlockTree(client, block.id)
+        children: await getNotionBlockTree(client, block.id, options)
       });
     } else {
       tree.push(block);

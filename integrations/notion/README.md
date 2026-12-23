@@ -1,12 +1,16 @@
 # <img src="https://provider-logos.metorial-cdn.com/notion.svg" height="20"> Notion
 
-Create, read, update, and archive pages and databases in a Notion workspace. Manage blocks (paragraphs, lists, headings, embeds, etc.) within pages. Query databases with filters and sorts across rich property types including text, numbers, dates, selects, relations, and formulas. Search across pages and databases by title. Add and read comments on pages and blocks. Upload files to pages. Manage workspace users and retrieve user profiles.
+Create, read, update, and archive pages and databases in a Notion workspace. Manage blocks (paragraphs, lists, headings, embeds, etc.) within pages. Query databases with filters and sorts across rich property types including text, numbers, dates, selects, relations, and formulas. Search across pages and databases by title. Add and read comments on pages and blocks. List, download, and upload files on pages. Manage workspace users and retrieve user profiles.
 
 ## Triggers
 
 Enable **Page Updated** (`page_updated`) and select a Notion page URL or ID. Share the page with the connection and grant Read content. The trigger checks the [Notion page object](https://developers.notion.com/reference/page) every 15 minutes; the first successful check records a baseline, and later checks report a newer edit timestamp or a change to the trash flag. A check observes only the latest state of that page and cannot list individual edits or changes to its descendants. See the [event format](docs/SPEC.md#page-update-trigger).
 
 ## Tools
+
+### Add Attachment
+
+Upload a file of up to 20 MB (5 MB on free workspaces) to a page or database entry, from base64 content or a public link. Add it to the page content, to a files property, or as a new comment. Files already in the property are kept.
 
 ### Add Comment
 
@@ -28,6 +32,10 @@ Create a new page in Notion as a child of an existing page or as an entry in a d
 
 Delete a block from a Notion page. This sets the block to archived and moves it to trash. Can also be used to delete page blocks (effectively trashing a page).
 
+### Download Attachment
+
+Download a file from a page, database entry, or comment. Files hosted outside Notion are returned as a link.
+
 ### Get Block Children
 
 Retrieve the child blocks of a given block or page. Returns the first level of children only. Use a page ID to get the top-level content of a page, or a block ID to get nested content within a specific block. Results are paginated; use the cursor to retrieve additional blocks.
@@ -40,9 +48,13 @@ Retrieve a Notion database by its ID, including its schema (properties), title, 
 
 Retrieve a Notion page by page ID or URL, including its properties, metadata, and optionally its complete nested block content. If only the title is known, use Search with the page filter and pass the matching result object's `id`. A 404 means the ID is wrong or the page has not been shared with the connected Notion integration.
 
+### List Attachments
+
+List the files in a page's files properties, its content, and its page-level comments. Subpages are not included.
+
 ### List Comments
 
-Retrieve unresolved comments on a Notion page or block. Returns comment text, author, timestamps, and discussion thread IDs. Only unresolved comments are returned.
+Retrieve unresolved comments on a Notion page or block. Returns comment text, author, timestamps, discussion thread IDs, and attached files. Only unresolved comments are returned.
 
 ### List Users
 

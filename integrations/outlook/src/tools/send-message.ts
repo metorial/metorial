@@ -1,5 +1,12 @@
-import { SlateTool } from 'slates';
+import { createApiServiceError, SlateTool } from 'slates';
 import { z } from 'zod';
+import {
+  attachmentInputSchema,
+  createDraftWithFiles,
+  discardDraftOnFailure,
+  fitsInlineSend,
+  readAttachmentFiles
+} from '../lib/attachments';
 import { Client } from '../lib/client';
 import { spec } from '../spec';
 
@@ -8,15 +15,6 @@ let recipientSchema = z.object({
     name: z.string().optional().describe('Display name of the recipient'),
     address: z.string().describe('Email address of the recipient')
   })
-});
-
-let attachmentSchema = z.object({
-  name: z.string().describe('File name including extension'),
-  contentType: z
-    .string()
-    .optional()
-    .describe('MIME type of the attachment (e.g., "application/pdf")'),
-  contentBytes: z.string().describe('Base64-encoded file content')
 });
 
 export let sendMessage = SlateTool.create(spec, {
@@ -41,11 +39,13 @@ export let sendMessage = SlateTool.create(spec, {
       bccRecipients: z.array(recipientSchema).optional().describe('BCC recipients'),
       replyTo: z.array(recipientSchema).optional().describe('Reply-to addresses'),
       importance: z.enum(['low', 'normal', 'high']).optional().describe('Importance level'),
-      attachments: z.array(attachmentSchema).optional().describe('File attachments'),
+      attachments: z.array(attachmentInputSchema).optional().describe('File attachments'),
       saveToSentItems: z
         .boolean()
         .optional()
-        .describe('Whether to save the message to Sent Items. Defaults to true.')
+        .describe(
+          'Whether to save the message to Sent Items. Defaults to true. Emails with about 3 MB or more of attachments are always saved.'
+        )
     })
   )
   .output(
@@ -56,7 +56,8 @@ export let sendMessage = SlateTool.create(spec, {
   .handleInvocation(async ctx => {
     let client = new Client({ token: ctx.auth.token });
 
-    await client.sendMessage({
+    let files = await readAttachmentFiles(ctx.input.attachments);
+    let message = {
       subject: ctx.input.subject,
       body: {
         contentType: ctx.input.bodyContentType,
@@ -66,10 +67,24 @@ export let sendMessage = SlateTool.create(spec, {
       ccRecipients: ctx.input.ccRecipients,
       bccRecipients: ctx.input.bccRecipients,
       replyTo: ctx.input.replyTo,
-      importance: ctx.input.importance,
-      attachments: ctx.input.attachments,
-      saveToSentItems: ctx.input.saveToSentItems
-    });
+      importance: ctx.input.importance
+    };
+
+    if (fitsInlineSend(ctx.input.bodyContent, files)) {
+      await client.sendMessage({
+        ...message,
+        attachments: files,
+        saveToSentItems: ctx.input.saveToSentItems
+      });
+    } else {
+      if (ctx.input.saveToSentItems === false) {
+        throw createApiServiceError(
+          'Emails with about 3 MB or more of attachments are always saved to Sent Items. Remove saveToSentItems or send smaller files.'
+        );
+      }
+      let draft = await createDraftWithFiles(client, message, files);
+      await discardDraftOnFailure(client, draft.id, () => client.sendDraft(draft.id));
+    }
 
     let toAddresses = ctx.input.toRecipients.map(r => r.emailAddress.address).join(', ');
 

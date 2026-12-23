@@ -1,4 +1,4 @@
-import { SlateTool } from 'slates';
+import { createApiServiceError, SlateTool } from 'slates';
 import { z } from 'zod';
 import { Client } from '../lib/client';
 import { spec } from '../spec';
@@ -13,9 +13,10 @@ let recipientSchema = z.object({
 export let manageMessage = SlateTool.create(spec, {
   name: 'Manage Email',
   key: 'manage_message',
-  description: `Perform actions on an existing email message: reply, reply all, forward, move to a folder, update properties (read status, importance, categories, flag), or delete. Use the **action** field to specify the operation.`,
+  description: `Perform actions on an existing email message: send a draft, reply, reply all, forward, move to a folder, update properties (read status, importance, categories, flag), or delete. Use the **action** field to specify the operation.`,
   instructions: [
     'Only one action can be performed per invocation.',
+    'For **send**, provide the ID of a draft. Its ID stops working once it is sent.',
     'For **move**, provide the destination folder ID or well-known name.',
     'For **reply** or **replyAll**, provide a comment to include in the reply.',
     'For **forward**, provide the recipients and optionally a comment.',
@@ -30,7 +31,7 @@ export let manageMessage = SlateTool.create(spec, {
     z.object({
       messageId: z.string().describe('The ID of the message to act on'),
       action: z
-        .enum(['reply', 'replyAll', 'forward', 'move', 'update', 'delete'])
+        .enum(['reply', 'replyAll', 'forward', 'move', 'update', 'delete', 'send'])
         .describe('The action to perform'),
       comment: z
         .string()
@@ -65,7 +66,9 @@ export let manageMessage = SlateTool.create(spec, {
       messageId: z
         .string()
         .optional()
-        .describe('ID of the message after the action (may change on move)')
+        .describe(
+          'ID of the message after the action (may change on move; omitted after sending a draft)'
+        )
     })
   )
   .handleInvocation(async ctx => {
@@ -89,7 +92,7 @@ export let manageMessage = SlateTool.create(spec, {
       }
       case 'forward': {
         if (!ctx.input.forwardTo?.length) {
-          throw new Error('forwardTo recipients are required for forward action');
+          throw createApiServiceError('forwardTo recipients are required for forward action');
         }
         await client.forwardMessage(messageId, ctx.input.forwardTo, ctx.input.comment);
         return {
@@ -99,7 +102,7 @@ export let manageMessage = SlateTool.create(spec, {
       }
       case 'move': {
         if (!ctx.input.destinationFolderId) {
-          throw new Error('destinationFolderId is required for move action');
+          throw createApiServiceError('destinationFolderId is required for move action');
         }
         let moved = await client.moveMessage(messageId, ctx.input.destinationFolderId);
         return {
@@ -125,6 +128,13 @@ export let manageMessage = SlateTool.create(spec, {
         return {
           output: { success: true, messageId },
           message: `Deleted message **${messageId}**.`
+        };
+      }
+      case 'send': {
+        await client.sendDraft(messageId);
+        return {
+          output: { success: true },
+          message: 'Sent the draft.'
         };
       }
     }

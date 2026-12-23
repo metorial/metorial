@@ -49,7 +49,7 @@ For application permissions (app-only), the same permission names apply but are 
 The API supports accessing data in users' primary mailboxes and in shared mailboxes. You can read, create, update, delete, send, reply to, and forward email messages. Messages can be organized into mail folders (Inbox, Drafts, Sent Items, etc.) and custom folders. Apps can set up Inbox rules to promptly handle incoming messages and reduce email clutter. Apps can get the body of an Outlook message in MIME format, send messages in MIME format, and attach S/MIME digital signatures.
 
 - Messages support categories, flags, importance levels, and conversation threading.
-- File, item, and reference attachments can be added to messages.
+- File attachments of up to 150 MB can be added to drafts and new messages. File and item attachments can be downloaded; reference attachments (links to cloud files) can only be listed.
 - The API does not support accessing in-place archive mailboxes.
 
 ### Calendar and Events

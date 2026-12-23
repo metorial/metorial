@@ -1,6 +1,6 @@
 {
   "name": "@notion/notion",
-  "description": "Create, read, update, and archive pages and databases in a Notion workspace. Manage blocks (paragraphs, lists, headings, embeds, etc.) within pages. Query databases with filters and sorts across rich property types including text, numbers, dates, selects, relations, and formulas. Search across pages and databases by title. Add and read comments on pages and blocks. Upload files to pages. Manage workspace users and retrieve user profiles.",
+  "description": "Create, read, update, and archive pages and databases in a Notion workspace. Manage blocks (paragraphs, lists, headings, embeds, etc.) within pages. Query databases with filters and sorts across rich property types including text, numbers, dates, selects, relations, and formulas. Search across pages and databases by title. Add and read comments on pages and blocks. List, download, and upload files on pages. Manage workspace users and retrieve user profiles.",
   "categories": [
     "document-processing",
     "note-taking-and-knowledge-bases",
@@ -12,7 +12,7 @@
     "query and filter databases",
     "search pages by title",
     "add and read comments",
-    "upload files",
+    "upload and download files",
     "manage database schemas",
     "retrieve workspace users"
   ],

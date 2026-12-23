@@ -1,14 +1,18 @@
 import { Slate } from 'slates';
 import { spec } from './spec';
 import {
+  addAttachment,
   addComment,
   appendBlocks,
   createDatabase,
   createPage,
   deleteBlock,
+  downloadAttachment,
   getBlockChildren,
   getDatabase,
+  getFileUrl,
   getPage,
+  listAttachments,
   listComments,
   listUsers,
   queryDatabase,
@@ -35,7 +39,11 @@ export let provider = Slate.create({
     deleteBlock,
     addComment,
     listComments,
-    listUsers
+    listAttachments,
+    downloadAttachment,
+    addAttachment,
+    listUsers,
+    getFileUrl
   ],
   triggerGroups: [pageUpdateEvents],
   triggers: [pageUpdated]
