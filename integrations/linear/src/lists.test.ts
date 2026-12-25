@@ -228,4 +228,51 @@ describe('errors', () => {
       }
     });
   });
+
+  let limited = { errors: [{ message: 'Rate limited', extensions: { code: 'RATELIMITED' } }] };
+  let resets = {
+    'x-ratelimit-requests-remaining': '4000',
+    'x-ratelimit-requests-reset': '1798200000000',
+    'x-ratelimit-complexity-remaining': '0',
+    'x-ratelimit-complexity-reset': '1798196400000'
+  };
+
+  it.each([
+    429, 400, 200
+  ])('say when to go on after a rate limit with HTTP %s', async status => {
+    setLinear({ issues: page([]) });
+    failNextCall(status, limited, { 'retry-after': '42', ...resets });
+
+    await expect(runTool(tools.listIssuesTool, {})).rejects.toMatchObject({
+      data: {
+        message: expect.stringContaining('Retry after 42 seconds.'),
+        reason: 'linear_api_error',
+        upstreamCode: 'RATELIMITED',
+        retryable: true,
+        retryAfter: '42',
+        // Of the limit that is used up, not of the other one.
+        rateLimitReset: '1798196400000'
+      }
+    });
+  });
+
+  it('give the reset time without a Retry-After header', async () => {
+    setLinear({ issues: page([]) });
+    failNextCall(429, limited, resets);
+
+    let error = await runTool(tools.listIssuesTool, {}).catch(error => error);
+
+    expect(error.data.message).toContain('Retry after 2026-12-25T11:00:00.000Z.');
+    expect(error.data).not.toHaveProperty('retryAfter');
+  });
+
+  it('leave the limits out of other errors', async () => {
+    setLinear({ issues: page([]) });
+    failNextCall(400, { errors: [{ message: 'Bad filter' }] }, resets);
+
+    let error = await runTool(tools.listIssuesTool, {}).catch(error => error);
+
+    expect(error.data.message).toBe('Linear API request failed: HTTP 400: Bad filter');
+    expect(error.data).not.toHaveProperty('rateLimitReset');
+  });
 });

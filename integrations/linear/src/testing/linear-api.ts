@@ -26,7 +26,7 @@ export type LinearCall = {
   complexity: number;
 };
 
-type Failure = { status: number; body: unknown };
+type Failure = { status: number; body: unknown; headers?: Record<string, string> };
 
 export let MAX_QUERY_COMPLEXITY = 10_000;
 
@@ -91,12 +91,12 @@ let slates: Slates;
 let adapter = async (config: any) => {
   let { query, variables = {} } = JSON.parse(config.data);
   let document = parse(query);
-  let respond = (status: number, data: unknown) => {
+  let respond = (status: number, data: unknown, headers = {}) => {
     let response = {
       status,
       statusText: String(status),
       data,
-      headers: serverDate ? { date: serverDate } : {},
+      headers: { ...(serverDate ? { date: serverDate } : {}), ...headers },
       config,
       request: {}
     };
@@ -125,7 +125,7 @@ let adapter = async (config: any) => {
   }
 
   let failure = failures.shift();
-  if (failure) return respond(failure.status, failure.body);
+  if (failure) return respond(failure.status, failure.body, failure.headers);
 
   let result = await execute({
     schema: linearSchema,
@@ -157,8 +157,12 @@ export let setLinear = (data: Record<string, unknown>, options: { date?: string 
   serverDate = options.date;
 };
 
-export let failNextCall = (status: number, body: unknown) => {
-  failures.push({ status, body });
+export let failNextCall = (
+  status: number,
+  body: unknown,
+  headers?: Record<string, string>
+) => {
+  failures.push({ status, body, headers });
 };
 
 export let linearCalls = () => calls;

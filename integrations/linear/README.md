@@ -103,6 +103,10 @@ and allows a user 2,000,000 an hour. All lists stay below the first limit up to 
 page. Points depend on the page size asked for, not on the number of results, so ask for small
 pages when polling.
 
+An error for a used up limit carries `retryAfter`, the seconds from Linear's `Retry-After` header,
+and `rateLimitReset`, when the used up limit starts anew in UTC epoch milliseconds, as far as
+Linear sends them.
+
 Issues come with their basic fields. Ask for more with `detailed` (on by default only in List
 Issue Changes) and `includeCounts`, which counts sub-issues and comments with one to four more
 requests. A count that failed, or would need more requests than that, is missing.

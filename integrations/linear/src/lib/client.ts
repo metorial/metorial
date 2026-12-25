@@ -1,6 +1,6 @@
 import { ServiceError } from '@lowerdeck/error';
 import { createAxios } from 'slates';
-import { flattenLinearErrorResponse, linearApiError, linearGraphQLError } from './errors';
+import { linearApiError, linearErrorMapping, linearGraphQLError } from './errors';
 import { isDone } from './issue-row';
 
 // Linear returns at most 250 results a page and refuses queries above 10,000 points:
@@ -30,9 +30,7 @@ export class LinearClient {
         Authorization: token.startsWith('lin_api_') ? token : `Bearer ${token}`,
         'Content-Type': 'application/json'
       },
-      errorMapping: {
-        extractResponseData: response => flattenLinearErrorResponse(response.data)
-      }
+      errorMapping: linearErrorMapping
     });
   }
 
@@ -53,7 +51,7 @@ export class LinearClient {
       });
 
       if (response.data?.errors?.length) {
-        throw linearGraphQLError(response.data);
+        throw linearGraphQLError(response.data, response.headers);
       }
 
       let now = Date.now();
