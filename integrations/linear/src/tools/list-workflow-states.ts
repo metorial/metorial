@@ -8,7 +8,7 @@ export let listWorkflowStatesTool = SlateTool.create(spec, {
   key: 'list_workflow_states',
   description: `Lists workflow states (issue statuses) across teams. Workflow states define the lifecycle of issues (e.g., Triage, Backlog, Todo, In Progress, Done, Canceled). Use this to find state IDs for creating or updating issues.`,
   instructions: [
-    'State types are: triage, backlog, unstarted, started, completed, canceled.',
+    'State types are: triage, backlog, unstarted, started, completed, canceled, duplicate.',
     'Each team can have its own set of workflow states.'
   ],
   tags: {
@@ -18,7 +18,10 @@ export let listWorkflowStatesTool = SlateTool.create(spec, {
   .input(
     z.object({
       teamId: z.string().optional().describe('Filter by team ID'),
-      first: z.number().optional().describe('Number of states to return (default: 250)'),
+      first: z
+        .number()
+        .optional()
+        .describe('Number of states to return (default and max: 250)'),
       after: z.string().optional().describe('Pagination cursor')
     })
   )
@@ -30,7 +33,9 @@ export let listWorkflowStatesTool = SlateTool.create(spec, {
           name: z.string().describe('State name'),
           type: z
             .string()
-            .describe('State type (triage, backlog, unstarted, started, completed, canceled)'),
+            .describe(
+              'State type (triage, backlog, unstarted, started, completed, canceled, duplicate)'
+            ),
           color: z.string().describe('State color'),
           position: z.number().describe('Display position'),
           teamId: z.string().describe('Team ID'),

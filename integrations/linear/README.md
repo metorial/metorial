@@ -10,11 +10,11 @@ Creates a new issue in a Linear team. Supports setting title, description (Markd
 
 ### Delete Issue
 
-Permanently deletes an issue from Linear. This action cannot be undone. Use "Update Issue" to archive instead if you want to preserve the issue.
+Moves an issue and its sub-issues to the trash. Linear deletes trashed issues for good after 30 days; until then they can be restored.
 
 ### Get Issue
 
-Retrieves a single Linear issue by ID with full details including sub-issues and comments.
+Retrieves a single Linear issue by ID with full details including sub-issues and comments, up to 250 of each.
 
 ### List Issues
 
@@ -58,7 +58,7 @@ Searches Linear issues using text/vector similarity search. Returns matching iss
 
 ### Update Issue
 
-Updates an existing Linear issue. Supports changing title, description, priority, assignee, workflow state, labels, estimates, due dates, project, cycle, and parent issue. You can also archive or unarchive issues.
+Updates an existing Linear issue. Supports changing title, description, priority, assignee, workflow state, labels, estimates, due dates, project, cycle, and parent issue.
 
 ## Triggers
 

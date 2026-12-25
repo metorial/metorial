@@ -6,7 +6,7 @@ import { spec } from '../spec';
 export let getIssueTool = SlateTool.create(spec, {
   name: 'Get Issue',
   key: 'get_issue',
-  description: `Retrieves a single Linear issue by ID with full details including sub-issues and comments.`,
+  description: `Retrieves a single Linear issue by ID with full details including sub-issues and comments, up to 250 of each.`,
   tags: {
     readOnly: true
   }
@@ -60,6 +60,9 @@ export let getIssueTool = SlateTool.create(spec, {
           assigneeName: z.string().nullable()
         })
       ),
+      hasMoreSubIssues: z
+        .boolean()
+        .describe('Whether the issue has more sub-issues than returned'),
       comments: z.array(
         z.object({
           commentId: z.string(),
@@ -69,6 +72,9 @@ export let getIssueTool = SlateTool.create(spec, {
           createdAt: z.string()
         })
       ),
+      hasMoreComments: z
+        .boolean()
+        .describe('Whether the issue has older comments than returned'),
       createdAt: z.string(),
       updatedAt: z.string(),
       completedAt: z.string().nullable(),
@@ -119,6 +125,7 @@ export let getIssueTool = SlateTool.create(spec, {
         stateName: c.state?.name || '',
         assigneeName: c.assignee?.name || null
       })),
+      hasMoreSubIssues: issue.children?.pageInfo?.hasNextPage || false,
       comments: (issue.comments?.nodes || []).map((c: any) => ({
         commentId: c.id,
         body: c.body,
@@ -126,6 +133,7 @@ export let getIssueTool = SlateTool.create(spec, {
         authorEmail: c.user?.email || null,
         createdAt: c.createdAt
       })),
+      hasMoreComments: issue.comments?.pageInfo?.hasNextPage || false,
       createdAt: issue.createdAt,
       updatedAt: issue.updatedAt,
       completedAt: issue.completedAt || null,

@@ -2,6 +2,20 @@ import { ServiceError } from '@lowerdeck/error';
 import { createAxios } from 'slates';
 import { flattenLinearErrorResponse, linearApiError, linearGraphQLError } from './errors';
 
+// Linear returns at most 250 results a page and refuses queries above 10,000 points:
+// 0.1 per property, 1 per object, and a list multiplies its content by the page size,
+// or by 50 when none is given (https://linear.app/developers/rate-limiting). Nested
+// lists therefore always state a size.
+export let MAX_PAGE_SIZE = 250;
+let ROW_LABELS = 10;
+let ROW_TEAMS = 10;
+let ALL_LABELS = 100;
+let LABELS_CHUNK = 50;
+let TEAMS_CHUNK = 15;
+
+export let pageSize = (first: number | undefined, fallback = 50) =>
+  first ? Math.min(Math.max(Math.trunc(first), 1), MAX_PAGE_SIZE) : fallback;
+
 export class LinearClient {
   private axios: ReturnType<typeof createAxios>;
 
@@ -39,6 +53,62 @@ export class LinearClient {
     }
   }
 
+  // List rows ask only for the first few labels or teams, because every nested list is paid
+  // for once per row. These read the full list for the few rows that have more.
+  private async completeLabels(issues: any[]): Promise<any[]> {
+    return this.completeRows(
+      issues,
+      issue =>
+        issue.labels?.nodes?.length >= ROW_LABELS &&
+        issue.labelIds?.length > issue.labels.nodes.length,
+      LABELS_CHUNK,
+      `
+      query IssueLabelsComplete($ids: [ID!], $first: Int) {
+        rows: issues(filter: { id: { in: $ids } }, first: $first, includeArchived: true) {
+          nodes {
+            id
+            ${issueLabels(ALL_LABELS)}
+          }
+        }
+      }
+    `
+    );
+  }
+
+  private async completeTeams(projects: any[]): Promise<any[]> {
+    return this.completeRows(
+      projects,
+      project => project.teams?.pageInfo?.hasNextPage,
+      TEAMS_CHUNK,
+      `
+      query ProjectTeamsComplete($ids: [ID!], $first: Int) {
+        rows: projects(filter: { id: { in: $ids } }, first: $first, includeArchived: true) {
+          nodes {
+            id
+            ${projectTeams(MAX_PAGE_SIZE)}
+          }
+        }
+      }
+    `
+    );
+  }
+
+  private async completeRows(
+    rows: any[],
+    isShort: (row: any) => boolean,
+    chunk: number,
+    query: string
+  ) {
+    let ids = rows.filter(isShort).map(row => row.id);
+    let complete = new Map<string, any>();
+    for (let start = 0; start < ids.length; start += chunk) {
+      let some = ids.slice(start, start + chunk);
+      let data = await this.query(query, { ids: some, first: some.length });
+      for (let row of data.rows?.nodes || []) complete.set(row.id, row);
+    }
+    return rows.map(row => ({ ...row, ...complete.get(row.id) }));
+  }
+
   // ─── Issues ───
 
   async createIssue(input: Record<string, any>) {
@@ -48,7 +118,7 @@ export class LinearClient {
         issueCreate(input: $input) {
           success
           issue {
-            ${ISSUE_FIELDS}
+            ${issueFields(ALL_LABELS)}
           }
         }
       }
@@ -65,7 +135,7 @@ export class LinearClient {
         issueUpdate(id: $id, input: $input) {
           success
           issue {
-            ${ISSUE_FIELDS}
+            ${issueFields(ALL_LABELS)}
           }
         }
       }
@@ -108,8 +178,8 @@ export class LinearClient {
       `
       query Issue($id: String!) {
         issue(id: $id) {
-          ${ISSUE_FIELDS}
-          children {
+          ${issueFields(ALL_LABELS)}
+          children(first: ${MAX_PAGE_SIZE}) {
             nodes {
               id
               identifier
@@ -118,11 +188,13 @@ export class LinearClient {
               state { id name type }
               assignee { id name email }
             }
+            pageInfo { hasNextPage }
           }
-          comments {
+          comments(first: ${MAX_PAGE_SIZE}) {
             nodes {
               ${COMMENT_FIELDS}
             }
+            pageInfo { hasNextPage }
           }
         }
       }
@@ -155,7 +227,7 @@ export class LinearClient {
       query Issues($filter: IssueFilter, $first: Int, $after: String, $includeArchived: Boolean) {
         issues(filter: $filter, first: $first, after: $after, includeArchived: $includeArchived) {
           nodes {
-            ${ISSUE_FIELDS}
+            ${issueFields(ROW_LABELS)}
           }
           pageInfo {
             hasNextPage
@@ -166,12 +238,12 @@ export class LinearClient {
     `,
       {
         filter: Object.keys(filter).length > 0 ? filter : undefined,
-        first: params.first || 50,
+        first: pageSize(params.first),
         after: params.after,
         includeArchived: params.includeArchived
       }
     );
-    return data.issues;
+    return { ...data.issues, nodes: await this.completeLabels(data.issues?.nodes || []) };
   }
 
   async searchIssues(
@@ -188,7 +260,7 @@ export class LinearClient {
       query IssueSearch($term: String!, $first: Int, $after: String, $includeArchived: Boolean, $filter: IssueFilter) {
         searchIssues(term: $term, first: $first, after: $after, includeArchived: $includeArchived, filter: $filter) {
           nodes {
-            ${ISSUE_FIELDS}
+            ${issueFields(ROW_LABELS)}
           }
           pageInfo {
             hasNextPage
@@ -199,13 +271,16 @@ export class LinearClient {
     `,
       {
         term: query,
-        first: params?.first || 50,
+        first: pageSize(params?.first),
         after: params?.after,
         includeArchived: params?.includeArchived,
         filter
       }
     );
-    return data.searchIssues;
+    return {
+      ...data.searchIssues,
+      nodes: await this.completeLabels(data.searchIssues?.nodes || [])
+    };
   }
 
   // ─── Projects ───
@@ -217,7 +292,7 @@ export class LinearClient {
         projectCreate(input: $input) {
           success
           project {
-            ${PROJECT_FIELDS}
+            ${projectFields(MAX_PAGE_SIZE)}
           }
         }
       }
@@ -234,7 +309,7 @@ export class LinearClient {
         projectUpdate(id: $id, input: $input) {
           success
           project {
-            ${PROJECT_FIELDS}
+            ${projectFields(MAX_PAGE_SIZE)}
           }
         }
       }
@@ -263,8 +338,8 @@ export class LinearClient {
       `
       query Project($id: String!) {
         project(id: $id) {
-          ${PROJECT_FIELDS}
-          issues {
+          ${projectFields(MAX_PAGE_SIZE)}
+          issues(first: ${MAX_PAGE_SIZE}) {
             nodes {
               id
               identifier
@@ -273,6 +348,7 @@ export class LinearClient {
               state { id name type }
               assignee { id name email }
             }
+            pageInfo { hasNextPage }
           }
         }
       }
@@ -292,7 +368,7 @@ export class LinearClient {
       query Projects($first: Int, $after: String, $filter: ProjectFilter) {
         projects(first: $first, after: $after, filter: $filter) {
           nodes {
-            ${PROJECT_FIELDS}
+            ${projectFields(ROW_TEAMS)}
           }
           pageInfo {
             hasNextPage
@@ -302,12 +378,15 @@ export class LinearClient {
       }
     `,
       {
-        first: params?.first || 50,
+        first: pageSize(params?.first),
         after: params?.after,
         filter: params?.filter
       }
     );
-    return data.projects;
+    return {
+      ...data.projects,
+      nodes: await this.completeTeams(data.projects?.nodes || [])
+    };
   }
 
   // ─── Cycles ───
@@ -408,7 +487,7 @@ export class LinearClient {
       }
     `,
       {
-        first: params?.first || 50,
+        first: pageSize(params?.first),
         after: params?.after,
         filter: Object.keys(filter).length > 0 ? filter : undefined
       }
@@ -424,7 +503,7 @@ export class LinearClient {
       query Team($id: String!) {
         team(id: $id) {
           ${TEAM_FIELDS}
-          states {
+          states(first: ${MAX_PAGE_SIZE}) {
             nodes {
               id
               name
@@ -432,15 +511,17 @@ export class LinearClient {
               color
               position
             }
+            pageInfo { hasNextPage }
           }
-          labels {
+          labels(first: ${MAX_PAGE_SIZE}) {
             nodes {
               id
               name
               color
             }
+            pageInfo { hasNextPage }
           }
-          members {
+          members(first: ${MAX_PAGE_SIZE}) {
             nodes {
               id
               name
@@ -449,6 +530,7 @@ export class LinearClient {
               avatarUrl
               active
             }
+            pageInfo { hasNextPage }
           }
         }
       }
@@ -474,7 +556,7 @@ export class LinearClient {
       }
     `,
       {
-        first: params?.first || 50,
+        first: pageSize(params?.first),
         after: params?.after
       }
     );
@@ -600,7 +682,7 @@ export class LinearClient {
       }
     `,
       {
-        first: params?.first || 50,
+        first: pageSize(params?.first),
         after: params?.after,
         filter
       }
@@ -692,7 +774,7 @@ export class LinearClient {
       }
     `,
       {
-        first: params?.first || 50,
+        first: pageSize(params?.first),
         after: params?.after,
         filter: params?.filter
       }
@@ -748,7 +830,7 @@ export class LinearClient {
       }
     `,
       {
-        first: params?.first || 50,
+        first: pageSize(params?.first),
         after: params?.after
       }
     );
@@ -785,7 +867,7 @@ export class LinearClient {
       }
     `,
       {
-        first: params?.first || 250,
+        first: pageSize(params?.first, MAX_PAGE_SIZE),
         after: params?.after,
         filter
       }
@@ -882,7 +964,17 @@ export class LinearClient {
 
 // ─── Field Fragments ───
 
-let ISSUE_FIELDS = `
+let issueLabels = (first: number) => `
+  labels(first: ${first}) {
+    nodes {
+      id
+      name
+      color
+    }
+  }
+`;
+
+let issueFields = (labels: number) => `
   id
   identifier
   title
@@ -937,13 +1029,8 @@ let ISSUE_FIELDS = `
     identifier
     title
   }
-  labels {
-    nodes {
-      id
-      name
-      color
-    }
-  }
+  labelIds
+  ${issueLabels(labels)}
 `;
 
 let COMMENT_FIELDS = `
@@ -965,7 +1052,20 @@ let COMMENT_FIELDS = `
   }
 `;
 
-let PROJECT_FIELDS = `
+let projectTeams = (first: number) => `
+  teams(first: ${first}) {
+    nodes {
+      id
+      name
+      key
+    }
+    pageInfo {
+      hasNextPage
+    }
+  }
+`;
+
+let projectFields = (teams: number) => `
   id
   name
   description
@@ -982,13 +1082,7 @@ let PROJECT_FIELDS = `
     name
     email
   }
-  teams {
-    nodes {
-      id
-      name
-      key
-    }
-  }
+  ${projectTeams(teams)}
 `;
 
 let CYCLE_FIELDS = `

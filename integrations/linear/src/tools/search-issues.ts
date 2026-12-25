@@ -16,7 +16,10 @@ export let searchIssuesTool = SlateTool.create(spec, {
     z.object({
       query: z.string().describe('Search query text'),
       teamId: z.string().optional().describe('Limit search to a specific team'),
-      first: z.number().optional().describe('Number of results to return (default: 50)'),
+      first: z
+        .number()
+        .optional()
+        .describe('Number of results to return (default: 50, max: 250)'),
       after: z.string().optional().describe('Pagination cursor'),
       includeArchived: z.boolean().optional().describe('Include archived issues in results')
     })

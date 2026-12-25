@@ -46,6 +46,7 @@ export let createDocumentTool = SlateTool.create(spec, {
   key: 'create_document',
   description: 'Creates a document in a Linear project with optional Markdown content.',
   tags: {
+    destructive: false,
     readOnly: false
   }
 })
@@ -99,6 +100,7 @@ export let updateDocumentTool = SlateTool.create(spec, {
   key: 'update_document',
   description: `Updates an existing document's title, content, or project association.`,
   tags: {
+    destructive: false,
     readOnly: false
   }
 })
@@ -150,7 +152,10 @@ export let listDocumentsTool = SlateTool.create(spec, {
 })
   .input(
     z.object({
-      first: z.number().optional().describe('Number of documents to return (default: 50)'),
+      first: z
+        .number()
+        .optional()
+        .describe('Number of documents to return (default: 50, max: 250)'),
       after: z.string().optional().describe('Pagination cursor')
     })
   )

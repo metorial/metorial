@@ -37,6 +37,7 @@ export let createCommentTool = SlateTool.create(spec, {
   key: 'create_comment',
   description: `Creates a new comment on a Linear issue. Supports Markdown formatting and @mentions using resource URLs.`,
   tags: {
+    destructive: false,
     readOnly: false
   }
 })
@@ -76,6 +77,7 @@ export let updateCommentTool = SlateTool.create(spec, {
   key: 'update_comment',
   description: `Updates an existing comment on a Linear issue.`,
   tags: {
+    destructive: false,
     readOnly: false
   }
 })

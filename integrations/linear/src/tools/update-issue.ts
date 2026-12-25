@@ -8,7 +8,7 @@ import { issueOutputSchema, mapIssueToOutput } from './create-issue';
 export let updateIssueTool = SlateTool.create(spec, {
   name: 'Update Issue',
   key: 'update_issue',
-  description: `Updates an existing Linear issue. Supports changing title, description, priority, assignee, workflow state, labels, estimates, due dates, project, cycle, and parent issue. You can also archive or unarchive issues.`,
+  description: `Updates an existing Linear issue. Supports changing title, description, priority, assignee, workflow state, labels, estimates, due dates, project, cycle, and parent issue.`,
   instructions: [
     'Accepts either a UUID or a shorthand identifier like ENG-123.',
     'Only include fields you want to change.'

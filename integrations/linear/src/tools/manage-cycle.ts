@@ -41,6 +41,7 @@ export let createCycleTool = SlateTool.create(spec, {
   key: 'create_cycle',
   description: `Creates a new cycle (sprint) for a team in Linear. Cycles are time-boxed iterations that contain a set of issues.`,
   tags: {
+    destructive: false,
     readOnly: false
   }
 })
@@ -84,6 +85,7 @@ export let updateCycleTool = SlateTool.create(spec, {
   key: 'update_cycle',
   description: `Updates an existing cycle in Linear. Supports changing name, description, and dates.`,
   tags: {
+    destructive: false,
     readOnly: false
   }
 })
@@ -130,7 +132,10 @@ export let listCyclesTool = SlateTool.create(spec, {
   .input(
     z.object({
       teamId: z.string().optional().describe('Filter by team ID'),
-      first: z.number().optional().describe('Number of cycles to return (default: 50)'),
+      first: z
+        .number()
+        .optional()
+        .describe('Number of cycles to return (default: 50, max: 250)'),
       after: z.string().optional().describe('Pagination cursor')
     })
   )

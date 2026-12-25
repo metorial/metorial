@@ -53,6 +53,7 @@ export let createProjectTool = SlateTool.create(spec, {
   key: 'create_project',
   description: `Creates a new project in Linear. Projects group related issues across teams and support tracking progress with milestones and target dates.`,
   tags: {
+    destructive: false,
     readOnly: false
   }
 })
@@ -103,6 +104,7 @@ export let updateProjectTool = SlateTool.create(spec, {
   key: 'update_project',
   description: `Updates an existing Linear project. Supports changing name, description, lead, dates, and state.`,
   tags: {
+    destructive: false,
     readOnly: false
   }
 })
@@ -163,7 +165,10 @@ export let listProjectsTool = SlateTool.create(spec, {
 })
   .input(
     z.object({
-      first: z.number().optional().describe('Number of projects to return (default: 50)'),
+      first: z
+        .number()
+        .optional()
+        .describe('Number of projects to return (default: 50, max: 250)'),
       after: z.string().optional().describe('Pagination cursor')
     })
   )
@@ -197,7 +202,7 @@ export let listProjectsTool = SlateTool.create(spec, {
 export let getProjectTool = SlateTool.create(spec, {
   name: 'Get Project',
   key: 'get_project',
-  description: `Retrieves a single project by ID with full details including associated issues.`,
+  description: `Retrieves a single project by ID with full details including up to 250 of its issues.`,
   tags: {
     readOnly: true
   }
@@ -236,6 +241,11 @@ export let getProjectTool = SlateTool.create(spec, {
           assigneeName: z.string().nullable()
         })
       ),
+      hasMoreIssues: z
+        .boolean()
+        .describe(
+          'Whether the project has more issues than returned; page through them with List Issues and projectId'
+        ),
       createdAt: z.string(),
       updatedAt: z.string()
     })
@@ -254,7 +264,8 @@ export let getProjectTool = SlateTool.create(spec, {
           priority: i.priority ?? 0,
           stateName: i.state?.name || '',
           assigneeName: i.assignee?.name || null
-        }))
+        })),
+        hasMoreIssues: project.issues?.pageInfo?.hasNextPage || false
       },
       message: `Retrieved project **${project.name}** (${project.state || 'unknown state'}, ${Math.round((project.progress || 0) * 100)}% complete)`
     };
