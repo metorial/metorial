@@ -14,6 +14,7 @@ let ALL_LABELS = 100;
 let LABELS_CHUNK = 50;
 let TEAMS_CHUNK = 15;
 let MAX_COUNT_PAGES = 10;
+let MAX_BOOTSTRAP_PAGES = 20;
 
 export let pageSize = (first: number | undefined, fallback = 50) =>
   first ? Math.min(Math.max(Math.trunc(first), 1), MAX_PAGE_SIZE) : fallback;
@@ -1009,6 +1010,167 @@ export class LinearClient {
       }
     );
     return data.users;
+  }
+
+  // ─── Workspace ───
+
+  // Several queries, because together they would exceed the limit for one.
+  async getBootstrap() {
+    let { data, serverTime } = await this.queryWithTime(
+      `
+      query BootstrapViewer($first: Int) {
+        viewer {
+          ${USER_FIELDS}
+          teams(first: $first) {
+            nodes {
+              ${TEAM_FIELDS}
+              parent { id }
+              defaultIssueState { id }
+              triageIssueState { id }
+              activeCycle { id }
+            }
+            pageInfo { hasNextPage }
+          }
+        }
+        organization {
+          id
+          name
+          urlKey
+          logoUrl
+        }
+      }
+    `,
+      { first: MAX_PAGE_SIZE }
+    );
+
+    let teams = data.viewer.teams.nodes as any[];
+    let ofMyTeams = { team: { id: { in: teams.map(team => team.id) } } };
+    let none = { nodes: [] as any[], isComplete: true };
+
+    let [states, labels, users, projects, cycles] = await Promise.all([
+      teams.length === 0
+        ? none
+        : this.collect(
+            `
+            query BootstrapStates($filter: WorkflowStateFilter, $first: Int, $after: String) {
+              rows: workflowStates(filter: $filter, first: $first, after: $after) {
+                nodes { id name type color position team { id } }
+                pageInfo { hasNextPage endCursor }
+              }
+            }
+          `,
+            ofMyTeams
+          ),
+      this.collect(
+        `
+        query BootstrapLabels($filter: IssueLabelFilter, $first: Int, $after: String) {
+          rows: issueLabels(filter: $filter, first: $first, after: $after) {
+            nodes { id name description color isGroup team { id } parent { id } }
+            pageInfo { hasNextPage endCursor }
+          }
+        }
+      `,
+        teams.length === 0
+          ? { team: { null: true } }
+          : { or: [{ team: { null: true } }, ofMyTeams] }
+      ),
+      this.collect(
+        `
+        query BootstrapUsers($first: Int, $after: String) {
+          rows: users(first: $first, after: $after) {
+            nodes { id name displayName email avatarUrl active guest app }
+            pageInfo { hasNextPage endCursor }
+          }
+        }
+      `
+      ),
+      teams.length === 0
+        ? none
+        : this.collect(
+            `
+            query BootstrapProjects($filter: ProjectFilter, $first: Int, $after: String) {
+              rows: projects(filter: $filter, first: $first, after: $after) {
+                nodes {
+                  id
+                  name
+                  icon
+                  color
+                  url
+                  progress
+                  startDate
+                  targetDate
+                  status { id name type color }
+                  lead { id }
+                  ${projectTeams(ROW_TEAMS)}
+                }
+                pageInfo { hasNextPage endCursor }
+              }
+            }
+          `,
+            {
+              status: { type: { nin: ['completed', 'canceled'] } },
+              accessibleTeams: { some: { id: ofMyTeams.team.id } }
+            }
+          ),
+      teams.length === 0
+        ? none
+        : this.collect(
+            `
+            query BootstrapCycles($filter: CycleFilter, $first: Int, $after: String) {
+              rows: cycles(filter: $filter, first: $first, after: $after) {
+                nodes {
+                  id
+                  name
+                  number
+                  startsAt
+                  endsAt
+                  progress
+                  isActive
+                  isNext
+                  team { id }
+                }
+                pageInfo { hasNextPage endCursor }
+              }
+            }
+          `,
+            { ...ofMyTeams, or: [{ isActive: { eq: true } }, { isNext: { eq: true } }] }
+          )
+    ]);
+
+    let complete = {
+      teams: !data.viewer.teams.pageInfo.hasNextPage,
+      workflowStates: states.isComplete,
+      labels: labels.isComplete,
+      users: users.isComplete,
+      projects: projects.isComplete,
+      cycles: cycles.isComplete
+    };
+    return {
+      serverTime,
+      viewer: data.viewer,
+      organization: data.organization,
+      teams,
+      states: states.nodes,
+      labels: labels.nodes,
+      users: users.nodes,
+      projects: await this.completeTeams(projects.nodes),
+      cycles: cycles.nodes,
+      truncated: Object.entries(complete)
+        .filter(([, isComplete]) => !isComplete)
+        .map(([name]) => name)
+    };
+  }
+
+  private async collect(query: string, filter?: Record<string, any>) {
+    let nodes: any[] = [];
+    let after: string | undefined;
+    for (let page = 0; page < MAX_BOOTSTRAP_PAGES; page++) {
+      let { rows } = await this.query(query, { filter, first: MAX_PAGE_SIZE, after });
+      nodes.push(...rows.nodes);
+      if (!rows.pageInfo.hasNextPage) return { nodes, isComplete: true };
+      after = rows.pageInfo.endCursor;
+    }
+    return { nodes, isComplete: false };
   }
 
   // ─── Workflow States ───

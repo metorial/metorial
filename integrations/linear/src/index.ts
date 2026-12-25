@@ -13,6 +13,7 @@ import {
   getProjectTool,
   getTeamTool,
   getViewerTool,
+  getWorkspaceBootstrapTool,
   listCyclesTool,
   listDocumentsTool,
   listIssueChangesTool,
@@ -61,6 +62,7 @@ export let provider = Slate.create({
     updateDocumentTool,
     listDocumentsTool,
     getViewerTool,
+    getWorkspaceBootstrapTool,
     listUsersTool,
     listWorkflowStatesTool
   ],
