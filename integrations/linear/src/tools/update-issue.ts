@@ -2,8 +2,8 @@ import { SlateTool } from 'slates';
 import { z } from 'zod';
 import { LinearClient } from '../lib/client';
 import { linearServiceError } from '../lib/errors';
+import { issueRowSchema, mapIssueRow } from '../lib/issue-row';
 import { spec } from '../spec';
-import { issueOutputSchema, mapIssueToOutput } from './create-issue';
 
 export let updateIssueTool = SlateTool.create(spec, {
   name: 'Update Issue',
@@ -60,7 +60,7 @@ export let updateIssueTool = SlateTool.create(spec, {
       teamId: z.string().optional().describe('Move issue to a different team')
     })
   )
-  .output(issueOutputSchema)
+  .output(issueRowSchema)
   .handleInvocation(async ctx => {
     let client = new LinearClient(ctx.auth.token);
 
@@ -86,7 +86,7 @@ export let updateIssueTool = SlateTool.create(spec, {
     }
 
     let issue = result.issue;
-    let output = mapIssueToOutput(issue);
+    let output = mapIssueRow(issue);
 
     return {
       output,

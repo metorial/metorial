@@ -153,7 +153,7 @@ export let withFakeLinear = (actual: Slates): Slates => {
 export let setLinear = (data: Record<string, unknown>, options: { date?: string } = {}) => {
   calls = [];
   failures = [];
-  root = data;
+  root = { comments: page([]), ...data };
   serverDate = options.date;
 };
 
@@ -198,6 +198,23 @@ export let paged =
     let end = Math.min(start + first, all.length);
     return page(all.slice(start, end), end < all.length, String(end));
   };
+
+/** `Query.issues` over `all`, for the filters which the tests rely on. */
+export let issueStore = (all: any[]) => (args: any) => {
+  let { id, parent, updatedAt } = args.filter ?? {};
+  let found = all.filter(
+    issue =>
+      (!id?.in || id.in.includes(issue.id)) &&
+      !id?.nin?.includes(issue.id) &&
+      (!parent || parent.id.in.includes(issue.parent?.id)) &&
+      (!updatedAt?.gte || issue.updatedAt >= updatedAt.gte) &&
+      (args.includeArchived || !issue.archivedAt)
+  );
+  if (args.sort?.[0]?.updatedAt?.order) {
+    found.sort((a, b) => a.updatedAt.localeCompare(b.updatedAt));
+  }
+  return paged(found)(args);
+};
 
 export let uuid = (n: number) => `00000000-0000-4000-8000-${n.toString(16).padStart(12, '0')}`;
 

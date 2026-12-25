@@ -1,6 +1,7 @@
 import { ServiceError } from '@lowerdeck/error';
 import { createAxios } from 'slates';
 import { flattenLinearErrorResponse, linearApiError, linearGraphQLError } from './errors';
+import { isDone } from './issue-row';
 
 // Linear returns at most 250 results a page and refuses queries above 10,000 points:
 // 0.1 per property, 1 per object, and a list multiplies its content by the page size,
@@ -12,6 +13,7 @@ let ROW_TEAMS = 10;
 let ALL_LABELS = 100;
 let LABELS_CHUNK = 50;
 let TEAMS_CHUNK = 15;
+let MAX_COUNT_PAGES = 10;
 
 export let pageSize = (first: number | undefined, fallback = 50) =>
   first ? Math.min(Math.max(Math.trunc(first), 1), MAX_PAGE_SIZE) : fallback;
@@ -109,6 +111,108 @@ export class LinearClient {
     return rows.map(row => ({ ...row, ...complete.get(row.id) }));
   }
 
+  // Linear has no counters on an issue. Counting inside each row would multiply the price
+  // of a page, so this counts for all rows at once: about 1,100 points per 250 entries.
+  private async countChildren(issues: any[]): Promise<any[]> {
+    if (issues.length === 0) return issues;
+
+    let ids = issues.map(issue => issue.id);
+    let counts = new Map(ids.map(id => [id, { subIssues: 0, subIssuesDone: 0, comments: 0 }]));
+    let next = { children: undefined, comments: undefined } as Record<string, any>;
+    let open = { children: true, comments: true };
+
+    for (let page = 0; open.children || open.comments; page++) {
+      // Too many to count in a sensible time. No number is better than a wrong one.
+      if (page === MAX_COUNT_PAGES) {
+        return issues.map(issue => {
+          let { subIssues, subIssuesDone, comments } = counts.get(issue.id)!;
+          return {
+            ...issue,
+            counts: {
+              ...(open.children ? {} : { subIssues, subIssuesDone }),
+              ...(open.comments ? {} : { comments })
+            }
+          };
+        });
+      }
+
+      let data = await this.query(
+        `
+        query IssueCounts(
+          $ids: [ID!]
+          $first: Int
+          $afterChild: String
+          $afterComment: String
+          $withChildren: Boolean!
+          $withComments: Boolean!
+        ) {
+          children: issues(
+            filter: { parent: { id: { in: $ids } } }
+            first: $first
+            after: $afterChild
+          ) @include(if: $withChildren) {
+            nodes { parent { id } state { type } }
+            pageInfo { hasNextPage endCursor }
+          }
+          comments(
+            filter: { issue: { id: { in: $ids } } }
+            first: $first
+            after: $afterComment
+          ) @include(if: $withComments) {
+            nodes { issueId }
+            pageInfo { hasNextPage endCursor }
+          }
+        }
+      `,
+        {
+          ids,
+          first: MAX_PAGE_SIZE,
+          afterChild: next.children,
+          afterComment: next.comments,
+          withChildren: open.children,
+          withComments: open.comments
+        }
+      );
+
+      for (let child of data.children?.nodes || []) {
+        let count = counts.get(child.parent?.id);
+        if (!count) continue;
+        count.subIssues++;
+        if (isDone(child)) count.subIssuesDone++;
+      }
+      for (let comment of data.comments?.nodes || []) {
+        let count = counts.get(comment.issueId);
+        if (count) count.comments++;
+      }
+      for (let list of ['children', 'comments'] as const) {
+        open[list] = data[list]?.pageInfo?.hasNextPage ?? false;
+        next[list] = data[list]?.pageInfo?.endCursor;
+      }
+    }
+
+    return issues.map(issue => ({ ...issue, counts: counts.get(issue.id) }));
+  }
+
+  private async completeIssues(issues: any[]): Promise<any[]> {
+    return this.countChildren(await this.completeLabels(issues));
+  }
+
+  // After a write. The change is made, so a failure here must not look like a failed
+  // change, which would then be repeated. The counts are null instead.
+  private async countWritten(issues: any[]): Promise<any[]> {
+    try {
+      return await this.countChildren(issues);
+    } catch {
+      return issues;
+    }
+  }
+
+  private async withCounts(payload: any) {
+    if (!payload?.issue) return payload;
+    let [issue] = await this.countWritten([payload.issue]);
+    return { ...payload, issue };
+  }
+
   // ─── Issues ───
 
   async createIssue(input: Record<string, any>) {
@@ -125,7 +229,7 @@ export class LinearClient {
     `,
       { input }
     );
-    return data.issueCreate;
+    return this.withCounts(data.issueCreate);
   }
 
   async updateIssue(issueId: string, input: Record<string, any>) {
@@ -142,7 +246,7 @@ export class LinearClient {
     `,
       { id: issueId, input }
     );
-    return data.issueUpdate;
+    return this.withCounts(data.issueUpdate);
   }
 
   async deleteIssue(issueId: string) {
@@ -185,8 +289,8 @@ export class LinearClient {
               identifier
               title
               priority
-              state { id name type }
-              assignee { id name email }
+              state { id name type color }
+              assignee { id name displayName avatarUrl }
             }
             pageInfo { hasNextPage }
           }
@@ -201,7 +305,23 @@ export class LinearClient {
     `,
       { id: issueId }
     );
-    return data.issue;
+    let { issue } = data;
+    let { children, comments } = issue;
+    return {
+      ...issue,
+      counts: {
+        ...(children.pageInfo.hasNextPage
+          ? {}
+          : {
+              subIssues: children.nodes.length,
+              subIssuesDone: children.nodes.filter(isDone).length
+            }),
+        // Comments on the description's text have no issue; the lists don't count them either.
+        ...(comments.pageInfo.hasNextPage
+          ? {}
+          : { comments: comments.nodes.filter((comment: any) => comment.issue).length })
+      }
+    };
   }
 
   async listIssues(params: {
@@ -213,6 +333,7 @@ export class LinearClient {
     first?: number;
     after?: string;
     includeArchived?: boolean;
+    includeDescription?: boolean;
     filter?: Record<string, any>;
   }) {
     let filter: Record<string, any> = params.filter || {};
@@ -227,7 +348,7 @@ export class LinearClient {
       query Issues($filter: IssueFilter, $first: Int, $after: String, $includeArchived: Boolean) {
         issues(filter: $filter, first: $first, after: $after, includeArchived: $includeArchived) {
           nodes {
-            ${issueFields(ROW_LABELS)}
+            ${issueFields(ROW_LABELS, params.includeDescription)}
           }
           pageInfo {
             hasNextPage
@@ -243,12 +364,18 @@ export class LinearClient {
         includeArchived: params.includeArchived
       }
     );
-    return { ...data.issues, nodes: await this.completeLabels(data.issues?.nodes || []) };
+    return { ...data.issues, nodes: await this.completeIssues(data.issues?.nodes || []) };
   }
 
   async searchIssues(
     query: string,
-    params?: { first?: number; after?: string; teamId?: string; includeArchived?: boolean }
+    params?: {
+      first?: number;
+      after?: string;
+      teamId?: string;
+      includeArchived?: boolean;
+      includeDescription?: boolean;
+    }
   ) {
     let filter: Record<string, any> | undefined;
     if (params?.teamId) {
@@ -260,7 +387,7 @@ export class LinearClient {
       query IssueSearch($term: String!, $first: Int, $after: String, $includeArchived: Boolean, $filter: IssueFilter) {
         searchIssues(term: $term, first: $first, after: $after, includeArchived: $includeArchived, filter: $filter) {
           nodes {
-            ${issueFields(ROW_LABELS)}
+            ${issueFields(ROW_LABELS, params?.includeDescription)}
           }
           pageInfo {
             hasNextPage
@@ -279,7 +406,7 @@ export class LinearClient {
     );
     return {
       ...data.searchIssues,
-      nodes: await this.completeLabels(data.searchIssues?.nodes || [])
+      nodes: await this.completeIssues(data.searchIssues?.nodes || [])
     };
   }
 
@@ -974,11 +1101,12 @@ let issueLabels = (first: number) => `
   }
 `;
 
-let issueFields = (labels: number) => `
+let issueFields = (labels: number, description = true) => `
   id
   identifier
+  number
   title
-  description
+  ${description ? 'description' : ''}
   priority
   priorityLabel
   estimate
@@ -990,12 +1118,11 @@ let issueFields = (labels: number) => `
   canceledAt
   completedAt
   startedAt
+  trashed
   sortOrder
-  number
   team {
     id
     name
-    key
   }
   state {
     id
@@ -1006,18 +1133,27 @@ let issueFields = (labels: number) => `
   assignee {
     id
     name
-    email
     displayName
+    email
+    avatarUrl
   }
   creator {
     id
     name
-    email
+  }
+  delegate {
+    id
+    name
+    displayName
+    avatarUrl
   }
   project {
     id
     name
-    url
+  }
+  projectMilestone {
+    id
+    name
   }
   cycle {
     id
@@ -1027,7 +1163,6 @@ let issueFields = (labels: number) => `
   parent {
     id
     identifier
-    title
   }
   labelIds
   ${issueLabels(labels)}

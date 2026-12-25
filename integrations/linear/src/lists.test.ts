@@ -2,6 +2,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { z } from 'zod';
 import {
   failNextCall,
+  issueStore,
   lastCall,
   linearCalls,
   MAX_QUERY_COMPLEXITY,
@@ -99,16 +100,18 @@ describe('lists inside a result', () => {
     let labels = names(14, 'label').map(label => ({ ...label, color: '#000' }));
     let crowded = makeIssue(1, { labelIds: labels.map(l => l.id), labels: paged(labels) });
     let plain = makeIssue(2);
-    setLinear({
-      issues: ({ filter }: any) => page(filter?.id ? [crowded] : [crowded, plain])
-    });
+    setLinear({ issues: issueStore([crowded, plain]) });
 
     let { issues } = await runTool(tools.listIssuesTool, {});
 
     expect(issues[0].labels).toHaveLength(14);
     expect(issues[1].labels).toHaveLength(1);
     expect(lastCall('IssueLabelsComplete')?.variables.ids).toEqual([uuid(1)]);
-    expect(linearCalls()).toHaveLength(2);
+    expect(linearCalls().map(call => call.operation)).toEqual([
+      'Issues',
+      'IssueLabelsComplete',
+      'IssueCounts'
+    ]);
   });
 
   it('completes 250 crowded issues in affordable steps', async () => {
@@ -116,10 +119,7 @@ describe('lists inside a result', () => {
     let all = Array.from({ length: 250 }, (_, i) =>
       makeIssue(i, { labelIds: labels.map(l => l.id), labels: paged(labels) })
     );
-    setLinear({
-      issues: ({ filter }: any) =>
-        page(filter?.id ? all.filter(issue => filter.id.in.includes(issue.id)) : all)
-    });
+    setLinear({ issues: issueStore(all) });
 
     let { issues } = await runTool(tools.listIssuesTool, { first: 250 });
 
