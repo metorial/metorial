@@ -35,6 +35,8 @@ let project = {
   url: 'https://linear.app/p',
   state: 'started',
   progress: 0,
+  status: status('progress', 'In Progress', 'started', 1),
+  issues: page([]),
   teams: page([])
 };
 let defaults = [
@@ -50,10 +52,12 @@ let defaults = [
 let write = async (
   kind: 'create' | 'update',
   input: Record<string, unknown>,
-  projectStatuses = defaults
+  projectStatuses = defaults,
+  current = status('triage', 'Triage', 'backlog', 9)
 ) => {
   setLinear({
     organization: { id: 'org-1', name: 'Acme', urlKey: 'acme', projectStatuses },
+    project: { ...project, status: current },
     projectCreate: { success: true, project },
     projectUpdate: { success: true, project }
   });
@@ -71,8 +75,10 @@ describe.each(['create', 'update'] as const)('the state given to %s_project', ki
     ['started', 'progress'],
     ['completed', 'completed'],
     ['canceled', 'canceled'],
-    ['backlog', 'backlog'],
-    ['in review', 'review']
+    ['in review', 'review'],
+    ['Backlog', 'backlog'],
+    // No status has this name.
+    ['Started', 'progress']
   ])('%s becomes the ID of a status', async (state, statusId) => {
     let input = await write(kind, { state });
     expect(input.statusId).toBe(statusId);
@@ -99,5 +105,56 @@ describe.each(['create', 'update'] as const)('the state given to %s_project', ki
   it('costs no request when it is not given', async () => {
     expect(await write(kind, { name: 'New' })).not.toHaveProperty('statusId');
     expect(linearCalls()).toHaveLength(1);
+  });
+});
+
+describe('the current status of a project', () => {
+  let shipped = status('shipped', 'Shipped', 'completed', -1);
+  let statuses = [...defaults, shipped];
+  let review = defaults[0]!;
+
+  it('stays when it has the type already, without a write when nothing else changes', async () => {
+    expect(await write('update', { state: 'started' }, statuses, review)).toBeUndefined();
+    expect(await write('update', { state: 'started', name: 'New' }, statuses, review)).toEqual(
+      {
+        name: 'New'
+      }
+    );
+    // Also when the workspace no longer offers it.
+    let old = status('gone', 'Doing', 'started', 0, { archivedAt: times.createdAt });
+    expect(await write('update', { state: 'started' }, statuses, old)).toBeUndefined();
+  });
+
+  it('gives way to another type and to a name, which is exact', async () => {
+    expect(await write('update', { state: 'completed' }, statuses, review)).toEqual({
+      statusId: 'shipped'
+    });
+    expect(await write('update', { state: 'In Progress' }, statuses, review)).toEqual({
+      statusId: 'progress'
+    });
+    expect(await write('update', { state: 'Completed' }, statuses, shipped)).toEqual({
+      statusId: 'completed'
+    });
+  });
+
+  it('is named in the answer only to those who set a state', async () => {
+    setLinear({
+      organization: { projectStatuses: defaults },
+      project: { ...project, status: review },
+      projectCreate: { success: true, project },
+      projectUpdate: { success: true, project }
+    });
+    let update = (input: object) =>
+      runTool(tools.updateProjectTool, { projectId: 'project-1', ...input });
+    let create = (input: object) =>
+      runTool(tools.createProjectTool, { name: 'Apollo', teamIds: ['team-1'], ...input });
+
+    expect(await update({ state: 'started' })).toMatchObject({
+      state: 'started',
+      statusName: 'In Review'
+    });
+    expect(await create({ state: 'started' })).toMatchObject({ statusName: 'In Progress' });
+    expect(await update({ name: 'New' })).not.toHaveProperty('statusName');
+    expect(await create({})).not.toHaveProperty('statusName');
   });
 });

@@ -35,6 +35,7 @@ let makeProject = (n: number, teamCount: number) => ({
   url: 'https://linear.app/p',
   state: 'started',
   progress: 0.5,
+  status: { name: 'In Progress' },
   createdAt: '2026-12-01T00:00:00.000Z',
   updatedAt: '2026-12-01T00:00:00.000Z',
   lead: null,

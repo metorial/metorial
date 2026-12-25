@@ -27,6 +27,7 @@ let project = {
   url: 'https://linear.app/p',
   state: 'planned',
   progress: 0,
+  status: { name: 'Planned' },
   teams: page([])
 };
 let cycle = {

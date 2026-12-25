@@ -30,6 +30,16 @@ let projectOutputSchema = z.object({
   updatedAt: z.string()
 });
 
+// Only where a state was given, so that other answers stay as they are.
+let writtenProjectSchema = projectOutputSchema.extend({
+  statusName: z.string().optional().describe('Name of the status, when state was given')
+});
+
+let mapWrittenProject = (project: any, state: string | undefined) => ({
+  ...mapProjectToOutput(project),
+  ...(state ? { statusName: project.status.name as string } : {})
+});
+
 let mapProjectToOutput = (project: any) => ({
   projectId: project.id,
   name: project.name,
@@ -72,11 +82,11 @@ export let createProjectTool = SlateTool.create(spec, {
         .string()
         .optional()
         .describe(
-          'Initial state (backlog, planned, started, paused, completed, canceled) or the name of a project status'
+          'Type of status in lower case (backlog, planned, started, paused, completed, canceled), which uses the first status of that type, or the exact status by its name, like "In Review"'
         )
     })
   )
-  .output(projectOutputSchema)
+  .output(writtenProjectSchema)
   .handleInvocation(async ctx => {
     let client = new LinearClient(ctx.auth.token);
 
@@ -99,7 +109,7 @@ export let createProjectTool = SlateTool.create(spec, {
     }
 
     return {
-      output: mapProjectToOutput(result.project),
+      output: mapWrittenProject(result.project, ctx.input.state),
       message: `Created project **${result.project.name}**`
     };
   })
@@ -134,11 +144,11 @@ export let updateProjectTool = SlateTool.create(spec, {
         .string()
         .optional()
         .describe(
-          'New state (backlog, planned, started, paused, completed, canceled) or the name of a project status'
+          'Type of status in lower case (backlog, planned, started, paused, completed, canceled) or the exact status by its name, like "In Review". A type keeps the current status if it has that type, and otherwise uses the first status of that type.'
         )
     })
   )
-  .output(projectOutputSchema)
+  .output(writtenProjectSchema)
   .handleInvocation(async ctx => {
     let client = new LinearClient(ctx.auth.token);
 
@@ -148,16 +158,22 @@ export let updateProjectTool = SlateTool.create(spec, {
     if (ctx.input.leadId !== undefined) input.leadId = ctx.input.leadId;
     if (ctx.input.startDate !== undefined) input.startDate = ctx.input.startDate;
     if (ctx.input.targetDate !== undefined) input.targetDate = ctx.input.targetDate;
-    if (ctx.input.state) input.statusId = await projectStatusId(client, ctx.input.state);
+    if (ctx.input.state) {
+      let statusId = await projectStatusId(client, ctx.input.state, ctx.input.projectId);
+      if (statusId) input.statusId = statusId;
+    }
 
-    let result = await client.updateProject(ctx.input.projectId, input);
+    let isUnchanged = ctx.input.state && Object.keys(input).length === 0;
+    let result = isUnchanged
+      ? { success: true, project: await client.getProject(ctx.input.projectId) }
+      : await client.updateProject(ctx.input.projectId, input);
 
     if (!result.success) {
       throw linearServiceError('Failed to update project');
     }
 
     return {
-      output: mapProjectToOutput(result.project),
+      output: mapWrittenProject(result.project, ctx.input.state),
       message: `Updated project **${result.project.name}**`
     };
   })

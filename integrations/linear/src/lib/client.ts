@@ -20,6 +20,14 @@ let MAX_BOOTSTRAP_PAGES = 20;
 export let pageSize = (first: number | undefined, fallback = 50) =>
   first ? Math.min(Math.max(Math.trunc(first), 1), MAX_PAGE_SIZE) : fallback;
 
+type ProjectStatus = {
+  id: string;
+  name: string;
+  type: string;
+  position: number;
+  archivedAt: string | null;
+};
+
 export class LinearClient {
   private axios: ReturnType<typeof createAxios>;
 
@@ -506,6 +514,7 @@ export class LinearClient {
           success
           project {
             ${projectFields(MAX_PAGE_SIZE)}
+            status { name }
           }
         }
       }
@@ -523,6 +532,7 @@ export class LinearClient {
           success
           project {
             ${projectFields(MAX_PAGE_SIZE)}
+            status { name }
           }
         }
       }
@@ -532,23 +542,25 @@ export class LinearClient {
     return data.projectUpdate;
   }
 
-  async listProjectStatuses(): Promise<
-    { id: string; name: string; type: string; position: number; archivedAt: string | null }[]
-  > {
-    let data = await this.query(`
-      query ProjectStatuses {
+  /** `current` is the status of the project, if one is given. */
+  async getProjectStatuses(
+    projectId?: string
+  ): Promise<{ all: ProjectStatus[]; current?: ProjectStatus }> {
+    let fields = '{ id name type position archivedAt }';
+    let data = await this.query(
+      `
+      query ProjectStatuses($id: String!, $withProject: Boolean!) {
         organization {
-          projectStatuses {
-            id
-            name
-            type
-            position
-            archivedAt
-          }
+          projectStatuses ${fields}
+        }
+        project(id: $id) @include(if: $withProject) {
+          status ${fields}
         }
       }
-    `);
-    return data.organization.projectStatuses;
+    `,
+      { id: projectId ?? '', withProject: projectId !== undefined }
+    );
+    return { all: data.organization.projectStatuses, current: data.project?.status };
   }
 
   async deleteProject(projectId: string) {
@@ -571,6 +583,7 @@ export class LinearClient {
       query Project($id: String!) {
         project(id: $id) {
           ${projectFields(MAX_PAGE_SIZE)}
+            status { name }
           ${
             includeMilestones
               ? `projectMilestones(first: ${MAX_PAGE_SIZE}) {
