@@ -3,7 +3,7 @@ import { z } from 'zod';
 import { LinearClient } from '../lib/client';
 import { clientIdInput } from '../lib/client-id';
 import { linearServiceError } from '../lib/errors';
-import { issueRowSchema, mapIssueRow } from '../lib/issue-row';
+import { issueSchema, mapIssue } from '../lib/issue-row';
 import { spec } from '../spec';
 
 export let createIssueTool = SlateTool.create(spec, {
@@ -44,7 +44,7 @@ export let createIssueTool = SlateTool.create(spec, {
         .describe('User IDs to subscribe to the issue')
     })
   )
-  .output(issueRowSchema)
+  .output(issueSchema)
   .handleInvocation(async ctx => {
     let client = new LinearClient(ctx.auth.token);
 
@@ -73,7 +73,7 @@ export let createIssueTool = SlateTool.create(spec, {
     }
 
     let issue = result.issue;
-    let output = mapIssueRow(issue);
+    let output = mapIssue(issue);
 
     return {
       output,

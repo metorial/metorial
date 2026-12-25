@@ -3,7 +3,7 @@ import { z } from 'zod';
 import { LinearClient } from '../lib/client';
 import { linearServiceError } from '../lib/errors';
 import { buildIssueUpdate, issueChangeInputs } from '../lib/issue-changes';
-import { issueRowSchema, mapIssueRow } from '../lib/issue-row';
+import { issueRowSchema, issueSchema, mapIssue, mapIssueRow } from '../lib/issue-row';
 import { spec } from '../spec';
 
 export let updateIssueTool = SlateTool.create(spec, {
@@ -34,7 +34,7 @@ export let updateIssueTool = SlateTool.create(spec, {
         )
     })
   )
-  .output(issueRowSchema)
+  .output(issueSchema)
   .handleInvocation(async ctx => {
     let { issueId, ...changes } = ctx.input;
     let input = buildIssueUpdate(changes);
@@ -49,7 +49,7 @@ export let updateIssueTool = SlateTool.create(spec, {
     let issue = result.issue;
 
     return {
-      output: mapIssueRow(issue),
+      output: mapIssue(issue),
       message: `Updated issue **${issue.identifier}**: ${issue.title}`
     };
   })

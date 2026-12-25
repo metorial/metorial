@@ -95,6 +95,21 @@ describe('page sizes', () => {
   });
 });
 
+describe('lists of one issue', () => {
+  it.each([
+    ['list_comments', 'comments'],
+    ['list_attachments', 'attachments']
+  ])('%s stays below the limit with the largest page', async (key, field) => {
+    setLinear({ issue: { [field]: page([]) } });
+    let tool = allTools.find(tool => tool.key === key);
+
+    await runTool(tool, { issueId: 'ENG-1', first: 1000 });
+
+    expect(linearCalls()[0]?.variables.first).toBe(250);
+    expect(linearCalls()[0]?.complexity).toBeLessThan(MAX_QUERY_COMPLEXITY);
+  });
+});
+
 describe('lists inside a result', () => {
   it('reads all labels of an issue which has more than a row carries', async () => {
     let labels = names(14, 'label').map(label => ({ ...label, color: '#000' }));

@@ -128,7 +128,7 @@ export class LinearClient {
   }
 
   // Linear has no counters on an issue. Counting inside each row would multiply the price
-  // of a page, so this counts for all rows at once: about 1,100 points per 250 entries.
+  // of a page, so this counts for all rows at once: at most 1,700 points per 250 entries.
   private async countChildren(issues: any[]): Promise<any[]> {
     if (issues.length === 0) return issues;
 
@@ -797,6 +797,29 @@ export class LinearClient {
 
   // ─── Comments ───
 
+  // Asks through the issue, which includes the comments on its description's text.
+  async listComments(issueId: string, params?: { first?: number; after?: string }) {
+    let data = await this.query(
+      `
+      query IssueComments($id: String!, $first: Int, $after: String) {
+        issue(id: $id) {
+          comments(first: $first, after: $after) {
+            nodes {
+              ${COMMENT_FIELDS}
+            }
+            pageInfo {
+              hasNextPage
+              endCursor
+            }
+          }
+        }
+      }
+    `,
+      { id: issueId, first: pageSize(params?.first), after: params?.after }
+    );
+    return data.issue.comments;
+  }
+
   async createComment(input: Record<string, any>) {
     let data = await this.query(
       `
@@ -1319,18 +1342,7 @@ export class LinearClient {
         attachmentCreate(input: $input) {
           success
           attachment {
-            id
-            title
-            subtitle
-            url
-            metadata
-            issue {
-              id
-              identifier
-              title
-            }
-            createdAt
-            updatedAt
+            ${ATTACHMENT_FIELDS}
           }
         }
       }
@@ -1338,6 +1350,28 @@ export class LinearClient {
       { input }
     );
     return data.attachmentCreate;
+  }
+
+  async listAttachments(issueId: string, params?: { first?: number; after?: string }) {
+    let data = await this.query(
+      `
+      query IssueAttachments($id: String!, $first: Int, $after: String) {
+        issue(id: $id) {
+          attachments(first: $first, after: $after) {
+            nodes {
+              ${ATTACHMENT_FIELDS}
+            }
+            pageInfo {
+              hasNextPage
+              endCursor
+            }
+          }
+        }
+      }
+    `,
+      { id: issueId, first: pageSize(params?.first), after: params?.after }
+    );
+    return data.issue.attachments;
   }
 
   async deleteAttachment(attachmentId: string) {
@@ -1440,10 +1474,48 @@ let COMMENT_FIELDS = `
   url
   createdAt
   updatedAt
+  editedAt
+  parentId
+  quotedText
+  resolvedAt
+  resolvingUser {
+    id
+  }
   user {
     id
     name
     email
+    displayName
+    avatarUrl
+  }
+  externalUser {
+    displayName
+    avatarUrl
+  }
+  botActor {
+    name
+    userDisplayName
+    avatarUrl
+  }
+  issue {
+    id
+    identifier
+    title
+  }
+`;
+
+let ATTACHMENT_FIELDS = `
+  id
+  title
+  subtitle
+  url
+  metadata
+  sourceType
+  createdAt
+  updatedAt
+  creator {
+    id
+    name
     displayName
   }
   issue {

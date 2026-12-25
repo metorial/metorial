@@ -76,6 +76,11 @@ export let issueRowSchema = z.object({
   trashed: z.boolean().describe('Whether the issue is in the trash')
 });
 
+/** For the tools which always return the description. */
+export let issueSchema = issueRowSchema.extend({
+  description: z.string().nullable().describe('Markdown description')
+});
+
 export type IssueRow = z.infer<typeof issueRowSchema>;
 
 let doneTypes = ['completed', 'canceled', 'duplicate'];
@@ -133,4 +138,9 @@ export let mapIssueRow = (issue: any): IssueRow => ({
   canceledAt: issue.canceledAt || null,
   archivedAt: issue.archivedAt || null,
   trashed: issue.trashed ?? false
+});
+
+export let mapIssue = (issue: any): z.infer<typeof issueSchema> => ({
+  ...mapIssueRow(issue),
+  description: issue.description || null
 });

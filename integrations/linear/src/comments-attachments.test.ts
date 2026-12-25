@@ -1,0 +1,176 @@
+import { describe, expect, it, vi } from 'vitest';
+import {
+  lastCall,
+  makeComment,
+  makeIssue,
+  page,
+  paged,
+  runTool,
+  setLinear,
+  uuid
+} from './testing/linear-api';
+
+vi.mock('slates', async original => {
+  let { withFakeLinear } = await import('./testing/linear-api');
+  return withFakeLinear(await original());
+});
+
+let tools = await import('./tools');
+
+describe('comments', () => {
+  it('carry what a thread needs', async () => {
+    let opening = makeComment(1, {
+      resolvedAt: '2026-12-04T00:00:00.000Z',
+      resolvingUser: { id: 'user-2' },
+      quotedText: 'a passage'
+    });
+    let reply = makeComment(2, { parentId: uuid(1), editedAt: '2026-12-03T01:00:00.000Z' });
+    setLinear({ issue: { comments: page([reply, opening]) } });
+
+    let { comments } = await runTool(tools.listCommentsTool, { issueId: 'ENG-1' });
+
+    expect(comments).toEqual([
+      {
+        commentId: uuid(2),
+        body: 'Comment 2',
+        url: 'https://linear.app/acme/issue/ENG-1#comment-2',
+        authorId: 'user-1',
+        authorName: 'ada',
+        authorEmail: 'ada@example.com',
+        parentId: uuid(1),
+        authorAvatarUrl: 'https://example.com/ada.png',
+        isExternalAuthor: false,
+        editedAt: '2026-12-03T01:00:00.000Z',
+        resolvedAt: null,
+        resolvedById: null,
+        quotedText: null,
+        createdAt: '2026-12-03T00:00:00.000Z',
+        updatedAt: '2026-12-03T00:00:00.000Z'
+      },
+      expect.objectContaining({
+        parentId: null,
+        resolvedAt: '2026-12-04T00:00:00.000Z',
+        resolvedById: 'user-2',
+        quotedText: 'a passage'
+      })
+    ]);
+  });
+
+  it('name authors who are not Linear users', async () => {
+    setLinear({
+      issue: {
+        comments: page([
+          makeComment(1, {
+            user: null,
+            externalUser: { displayName: 'Grace', avatarUrl: 'https://example.com/g.png' }
+          }),
+          makeComment(2, { user: null, botActor: { type: 'integration', name: 'GitHub' } }),
+          makeComment(3, { user: null })
+        ])
+      }
+    });
+
+    let { comments } = await runTool(tools.listCommentsTool, { issueId: 'ENG-1' });
+
+    expect(
+      comments.map((c: any) => [
+        c.authorId,
+        c.authorName,
+        c.authorAvatarUrl,
+        c.isExternalAuthor
+      ])
+    ).toEqual([
+      [null, 'Grace', 'https://example.com/g.png', true],
+      [null, 'GitHub', null, true],
+      [null, null, null, false]
+    ]);
+  });
+
+  it('come in pages', async () => {
+    let all = Array.from({ length: 5 }, (_, i) => makeComment(i));
+    setLinear({ issue: { comments: paged(all) } });
+
+    let first = await runTool(tools.listCommentsTool, { issueId: 'ENG-1', first: 3 });
+    expect(first).toMatchObject({ hasNextPage: true, nextCursor: '3' });
+
+    let rest = await runTool(tools.listCommentsTool, {
+      issueId: 'ENG-1',
+      first: 3,
+      after: first.nextCursor
+    });
+    expect(rest.comments.map((c: any) => c.commentId)).toEqual([uuid(3), uuid(4)]);
+    expect(rest.hasNextPage).toBe(false);
+  });
+
+  it('look the same from create_comment and get_issue', async () => {
+    let reply = makeComment(2, { parentId: uuid(1) });
+    setLinear({
+      commentCreate: { success: true, comment: reply },
+      issue: makeIssue(1, { comments: page([reply]) })
+    });
+
+    let created = await runTool(tools.createCommentTool, {
+      issueId: 'ENG-1',
+      body: 'Comment 2',
+      parentId: uuid(1)
+    });
+    let issue = await runTool(tools.getIssueTool, { issueId: 'ENG-1' });
+
+    let { issueId, issueIdentifier, issueTitle, ...row } = created;
+    expect([issueId, issueIdentifier, issueTitle]).toEqual([uuid(1), 'ENG-1', 'Issue 1']);
+    expect(issue.comments).toEqual([row]);
+    expect(row.parentId).toBe(uuid(1));
+  });
+});
+
+describe('attachments', () => {
+  let attachment = {
+    id: uuid(5),
+    title: 'Fix login',
+    subtitle: null,
+    url: 'https://example.com/pull/1',
+    metadata: { station: 'thread-1' },
+    sourceType: 'oauthClient',
+    createdAt: '2026-12-25T00:00:00.000Z',
+    updatedAt: '2026-12-25T00:00:00.000Z',
+    creator: makeIssue(1).assignee,
+    issue: { id: uuid(1), identifier: 'ENG-1', title: 'Issue 1' }
+  };
+  let row = {
+    attachmentId: uuid(5),
+    issueId: uuid(1),
+    issueIdentifier: 'ENG-1',
+    url: 'https://example.com/pull/1',
+    title: 'Fix login',
+    subtitle: null,
+    sourceType: 'oauthClient',
+    metadata: { station: 'thread-1' },
+    creatorId: 'user-1',
+    creatorName: 'ada',
+    createdAt: '2026-12-25T00:00:00.000Z',
+    updatedAt: '2026-12-25T00:00:00.000Z'
+  };
+
+  it('link a URL with data of the caller', async () => {
+    setLinear({ attachmentCreate: { success: true, attachment } });
+    let input = {
+      id: 'b3b0b5a4-8c1d-4e4f-9a35-0c7d7d1f2a11',
+      issueId: 'ENG-1',
+      url: 'https://example.com/pull/1',
+      title: 'Fix login',
+      metadata: { station: 'thread-1' }
+    };
+
+    expect(await runTool(tools.linkAttachmentTool, input)).toEqual(row);
+    expect(lastCall('AttachmentCreate')?.variables.input).toEqual(input);
+  });
+
+  it('are listed per issue', async () => {
+    setLinear({ issue: { attachments: page([attachment]) } });
+    expect(await runTool(tools.listAttachmentsTool, { issueId: 'ENG-1' })).toEqual({
+      attachments: [row],
+      hasNextPage: false,
+      nextCursor: 'end'
+    });
+  });
+});

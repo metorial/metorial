@@ -1,7 +1,8 @@
 import { SlateTool } from 'slates';
 import { z } from 'zod';
 import { LinearClient } from '../lib/client';
-import { issueRowSchema, mapIssueRow } from '../lib/issue-row';
+import { commentRowSchema, mapCommentRow } from '../lib/comment-row';
+import { issueSchema, mapIssue } from '../lib/issue-row';
 import { spec } from '../spec';
 
 export let getIssueTool = SlateTool.create(spec, {
@@ -18,8 +19,7 @@ export let getIssueTool = SlateTool.create(spec, {
     })
   )
   .output(
-    issueRowSchema.extend({
-      description: z.string().nullable().describe('Markdown description'),
+    issueSchema.extend({
       assigneeEmail: z.string().nullable().describe('Assignee email address'),
       subIssues: z.array(
         z.object({
@@ -38,18 +38,10 @@ export let getIssueTool = SlateTool.create(spec, {
       hasMoreSubIssues: z
         .boolean()
         .describe('Whether the issue has more sub-issues than returned'),
-      comments: z.array(
-        z.object({
-          commentId: z.string(),
-          body: z.string(),
-          authorName: z.string().nullable(),
-          authorEmail: z.string().nullable(),
-          createdAt: z.string()
-        })
-      ),
+      comments: z.array(commentRowSchema),
       hasMoreComments: z
         .boolean()
-        .describe('Whether the issue has older comments than returned')
+        .describe('Whether the issue has older comments than returned; see List Comments')
     })
   )
   .handleInvocation(async ctx => {
@@ -57,8 +49,7 @@ export let getIssueTool = SlateTool.create(spec, {
     let issue = await client.getIssue(ctx.input.issueId);
 
     let output = {
-      ...mapIssueRow(issue),
-      description: issue.description || null,
+      ...mapIssue(issue),
       assigneeEmail: issue.assignee?.email || null,
       subIssues: (issue.children?.nodes || []).map((c: any) => ({
         issueId: c.id,
@@ -73,13 +64,7 @@ export let getIssueTool = SlateTool.create(spec, {
         assigneeAvatarUrl: c.assignee?.avatarUrl || null
       })),
       hasMoreSubIssues: issue.children?.pageInfo?.hasNextPage || false,
-      comments: (issue.comments?.nodes || []).map((c: any) => ({
-        commentId: c.id,
-        body: c.body,
-        authorName: c.user?.displayName || c.user?.name || null,
-        authorEmail: c.user?.email || null,
-        createdAt: c.createdAt
-      })),
+      comments: (issue.comments?.nodes || []).map(mapCommentRow),
       hasMoreComments: issue.comments?.pageInfo?.hasNextPage || false
     };
 

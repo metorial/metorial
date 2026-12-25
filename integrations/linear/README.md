@@ -4,21 +4,29 @@ Create, read, update, and delete issues across teams with support for priorities
 
 ## Tools
 
+### Archive, Unarchive, and Restore Issue
+
+Archive an issue with its sub-issues, bring it back, or take it out of the trash within 30 days of deleting it.
+
 ### Create Issue
 
 Creates a new issue in a Linear team. Supports setting title, description (Markdown), priority, assignee, labels, estimates, due dates, workflow state, parent issue, project, and cycle associations.
 
 ### Delete Issue
 
-Moves an issue and its sub-issues to the trash. Linear deletes trashed issues for good after 30 days; until then they can be restored.
+Moves an issue and its sub-issues to the trash. Linear deletes trashed issues for good after 30 days; until then "Restore Issue" brings them back.
 
 ### Get Issue
 
 Retrieves a single Linear issue by ID with full details including sub-issues and comments, up to 250 of each.
 
+### List Issue Changes
+
+Lists the issues created or changed since a point in time, oldest change first, including archived and trashed ones. Made for keeping a copy of the issues up to date. The cursor loses nothing when many issues share one time or change while you page. For the next round use the `serverTime` of the first page, less one minute.
+
 ### List Issues
 
-Lists issues from Linear with optional filtering by team, assignee, project, cycle, or workflow state. Returns paginated results.
+Lists issues from Linear with optional filtering by team, assignee, project, cycle, workflow state or its type, label, priority, due date, and text. Returns paginated results.
 
 ### List Workflow States
 
@@ -44,6 +52,18 @@ Creates a new issue label. Labels can be scoped to a team or shared across the w
 
 Creates a new project in Linear. Projects group related issues across teams and support tracking progress with milestones and target dates.
 
+### Link Attachment
+
+Links a URL to an issue, with title, subtitle, icon, and metadata of your own. Linking the same URL again updates it.
+
+### List Attachments
+
+Lists the links attached to an issue.
+
+### List Comments
+
+Lists the comments on an issue with their replies, authors, and thread state.
+
 ### List Teams
 
 Lists all teams in the workspace. Use this to discover team IDs needed for creating issues, cycles, and filtering.
@@ -52,13 +72,31 @@ Lists all teams in the workspace. Use this to discover team IDs needed for creat
 
 Retrieves the profile of the currently authenticated user, including their organization info.
 
+### Get Workspace Bootstrap
+
+Retrieves in one call what an app needs before it shows issues: the current user, the organization, their teams with estimate scale and default state, and the workflow states, labels, people, open projects, and current cycles.
+
 ### Search Issues
 
 Searches Linear issues using text/vector similarity search. Returns matching issues ranked by relevance.
 
 ### Update Issue
 
-Updates an existing Linear issue. Supports changing title, description, priority, assignee, workflow state, labels, estimates, due dates, project, cycle, and parent issue.
+Updates an existing Linear issue. Supports changing title, description, priority, assignee, delegate, workflow state, labels, estimates, due dates, project, milestone, cycle, parent issue, and manual order.
+
+### Update Issues
+
+Applies the same change to up to 50 issues at once. Either all issues are changed or none.
+
+## Limits
+
+Linear refuses queries above 10,000 [complexity points](https://linear.app/developers/rate-limiting)
+and allows a user 2,000,000 an hour. All lists stay below the first limit up to their largest
+page. A page of 50 issues costs about 1,500 points, plus up to 1,700 for every 250 of its
+sub-issues and comments, which are counted. Points depend on the page size asked for, not on
+the number of results, so ask for small pages when polling.
+
+Every tool that creates something takes an optional `id`, a UUID v4 made by the caller.
 
 ## Triggers
 

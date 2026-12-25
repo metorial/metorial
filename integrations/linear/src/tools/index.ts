@@ -6,7 +6,13 @@ export { getWorkspaceBootstrapTool } from './get-workspace-bootstrap';
 export { listIssueChangesTool } from './list-issue-changes';
 export { listIssuesTool } from './list-issues';
 export { listWorkflowStatesTool } from './list-workflow-states';
-export { createCommentTool, deleteCommentTool, updateCommentTool } from './manage-comment';
+export { linkAttachmentTool, listAttachmentsTool } from './manage-attachment';
+export {
+  createCommentTool,
+  deleteCommentTool,
+  listCommentsTool,
+  updateCommentTool
+} from './manage-comment';
 export { createCycleTool, listCyclesTool, updateCycleTool } from './manage-cycle';
 export { createDocumentTool, listDocumentsTool, updateDocumentTool } from './manage-document';
 export { createLabelTool, listLabelsTool, updateLabelTool } from './manage-label';
