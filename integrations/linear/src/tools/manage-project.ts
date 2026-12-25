@@ -205,7 +205,7 @@ export let listProjectsTool = SlateTool.create(spec, {
 export let getProjectTool = SlateTool.create(spec, {
   name: 'Get Project',
   key: 'get_project',
-  description: `Retrieves a single project by ID with full details including up to 250 of its issues.`,
+  description: `Retrieves a single project by ID with full details including its milestones and up to 250 of its issues.`,
   tags: {
     readOnly: true
   }
@@ -234,6 +234,16 @@ export let getProjectTool = SlateTool.create(spec, {
           key: z.string()
         })
       ),
+      milestones: z
+        .array(
+          z.object({
+            milestoneId: z.string(),
+            name: z.string(),
+            targetDate: z.string().nullable(),
+            sortOrder: z.number()
+          })
+        )
+        .describe('Milestones of the project, for the milestoneId of an issue'),
       issues: z.array(
         z.object({
           issueId: z.string(),
@@ -260,6 +270,12 @@ export let getProjectTool = SlateTool.create(spec, {
     return {
       output: {
         ...mapProjectToOutput(project),
+        milestones: (project.projectMilestones?.nodes || []).map((m: any) => ({
+          milestoneId: m.id,
+          name: m.name,
+          targetDate: m.targetDate || null,
+          sortOrder: m.sortOrder ?? 0
+        })),
         issues: (project.issues?.nodes || []).map((i: any) => ({
           issueId: i.id,
           identifier: i.identifier,

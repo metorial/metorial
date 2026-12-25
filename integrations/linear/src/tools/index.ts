@@ -1,3 +1,4 @@
+export { archiveIssueTool, restoreIssueTool, unarchiveIssueTool } from './archive-issue';
 export { createIssueTool } from './create-issue';
 export { deleteIssueTool } from './delete-issue';
 export { getIssueTool } from './get-issue';
@@ -18,4 +19,4 @@ export {
 export { getTeamTool, listTeamsTool } from './manage-team';
 export { getViewerTool, listUsersTool } from './manage-user';
 export { searchIssuesTool } from './search-issues';
-export { updateIssueTool } from './update-issue';
+export { updateIssuesTool, updateIssueTool } from './update-issue';

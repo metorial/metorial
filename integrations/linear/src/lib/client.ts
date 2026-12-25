@@ -10,6 +10,7 @@ import { isDone } from './issue-row';
 export let MAX_PAGE_SIZE = 250;
 let ROW_LABELS = 10;
 let ROW_TEAMS = 10;
+let BATCH_LABELS = 50;
 let ALL_LABELS = 100;
 let LABELS_CHUNK = 50;
 let TEAMS_CHUNK = 15;
@@ -214,9 +215,9 @@ export class LinearClient {
 
   // After a write. The change is made, so a failure here must not look like a failed
   // change, which would then be repeated. The counts are null instead.
-  private async countWritten(issues: any[]): Promise<any[]> {
+  private async completeWritten(issues: any[]): Promise<any[]> {
     try {
-      return await this.countChildren(issues);
+      return await this.completeIssues(issues);
     } catch {
       return issues;
     }
@@ -224,7 +225,7 @@ export class LinearClient {
 
   private async withCounts(payload: any) {
     if (!payload?.issue) return payload;
-    let [issue] = await this.countWritten([payload.issue]);
+    let [issue] = await this.completeWritten([payload.issue]);
     return { ...payload, issue };
   }
 
@@ -278,18 +279,57 @@ export class LinearClient {
     return data.issueDelete;
   }
 
+  /** `issueIds` must be 1 to 50 distinct UUIDs. */
+  async updateIssues(issueIds: string[], input: Record<string, any>) {
+    let data = await this.query(
+      `
+      mutation IssueBatchUpdate($ids: [UUID!]!, $input: IssueUpdateInput!) {
+        issueBatchUpdate(ids: $ids, input: $input) {
+          success
+          issues {
+            ${issueFields(BATCH_LABELS)}
+          }
+        }
+      }
+    `,
+      { ids: issueIds, input }
+    );
+    let { success, issues } = data.issueBatchUpdate;
+    return { success, issues: await this.completeWritten(issues) };
+  }
+
   async archiveIssue(issueId: string) {
     let data = await this.query(
       `
       mutation IssueArchive($id: String!) {
         issueArchive(id: $id) {
           success
+          issue: entity {
+            ${issueFields(ALL_LABELS)}
+          }
         }
       }
     `,
       { id: issueId }
     );
-    return data.issueArchive;
+    return this.withCounts(data.issueArchive);
+  }
+
+  async unarchiveIssue(issueId: string) {
+    let data = await this.query(
+      `
+      mutation IssueUnarchive($id: String!) {
+        issueUnarchive(id: $id) {
+          success
+          issue: entity {
+            ${issueFields(ALL_LABELS)}
+          }
+        }
+      }
+    `,
+      { id: issueId }
+    );
+    return this.withCounts(data.issueUnarchive);
   }
 
   async getIssue(issueId: string) {
@@ -349,6 +389,7 @@ export class LinearClient {
     after?: string;
     includeArchived?: boolean;
     includeDescription?: boolean;
+    orderBy?: 'createdAt' | 'updatedAt';
     filter?: Record<string, any>;
   }) {
     let filter: Record<string, any> = params.filter || {};
@@ -360,8 +401,20 @@ export class LinearClient {
 
     let data = await this.query(
       `
-      query Issues($filter: IssueFilter, $first: Int, $after: String, $includeArchived: Boolean) {
-        issues(filter: $filter, first: $first, after: $after, includeArchived: $includeArchived) {
+      query Issues(
+        $filter: IssueFilter
+        $first: Int
+        $after: String
+        $includeArchived: Boolean
+        $orderBy: PaginationOrderBy
+      ) {
+        issues(
+          filter: $filter
+          first: $first
+          after: $after
+          includeArchived: $includeArchived
+          orderBy: $orderBy
+        ) {
           nodes {
             ${issueFields(ROW_LABELS, params.includeDescription)}
           }
@@ -376,7 +429,8 @@ export class LinearClient {
         filter: Object.keys(filter).length > 0 ? filter : undefined,
         first: pageSize(params.first),
         after: params.after,
-        includeArchived: params.includeArchived
+        includeArchived: params.includeArchived,
+        orderBy: params.orderBy
       }
     );
     return { ...data.issues, nodes: await this.completeIssues(data.issues?.nodes || []) };
@@ -514,6 +568,9 @@ export class LinearClient {
       query Project($id: String!) {
         project(id: $id) {
           ${projectFields(MAX_PAGE_SIZE)}
+          projectMilestones(first: ${MAX_PAGE_SIZE}) {
+            nodes { id name targetDate sortOrder }
+          }
           issues(first: ${MAX_PAGE_SIZE}) {
             nodes {
               id

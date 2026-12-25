@@ -38,53 +38,53 @@ let cycle = {
   team: makeTeam(1)
 };
 
+let creations: [any, Record<string, unknown>, Record<string, unknown>][] = [
+  [
+    tools.createIssueTool,
+    { teamId: 'team-1', title: 'New' },
+    { issueCreate: { success: true, issue: makeIssue(1, { id }) }, issues: page([]) }
+  ],
+  [
+    tools.createCommentTool,
+    { issueId: 'ENG-1', body: 'Hi' },
+    { commentCreate: { success: true, comment: makeComment(1, { id }) } }
+  ],
+  [
+    tools.createProjectTool,
+    { name: 'New', teamIds: ['team-1'] },
+    { projectCreate: { success: true, project } }
+  ],
+  [
+    tools.createCycleTool,
+    { teamId: 'team-1', startsAt: times.createdAt, endsAt: times.createdAt },
+    { cycleCreate: { success: true, cycle } }
+  ],
+  [
+    tools.createLabelTool,
+    { name: 'New' },
+    {
+      issueLabelCreate: {
+        success: true,
+        issueLabel: { ...times, id, name: 'New', color: '#000', isGroup: false }
+      }
+    }
+  ],
+  [
+    tools.createDocumentTool,
+    { title: 'New', projectId: 'project-1' },
+    {
+      documentCreate: {
+        success: true,
+        document: { ...times, id, title: 'New', url: 'https://linear.app/d' }
+      }
+    }
+  ]
+];
+
 describe('an id made by the caller', () => {
-  it.each([
-    [
-      tools.createIssueTool,
-      { teamId: 'team-1', title: 'New' },
-      { issueCreate: { success: true, issue: makeIssue(1, { id }) }, issues: page([]) }
-    ],
-    [
-      tools.createCommentTool,
-      { issueId: 'ENG-1', body: 'Hi' },
-      { commentCreate: { success: true, comment: makeComment(1, { id }) } }
-    ],
-    [
-      tools.createProjectTool,
-      { name: 'New', teamIds: ['team-1'] },
-      { projectCreate: { success: true, project } }
-    ],
-    [
-      tools.createCycleTool,
-      { teamId: 'team-1', startsAt: times.createdAt, endsAt: times.createdAt },
-      { cycleCreate: { success: true, cycle } }
-    ],
-    [
-      tools.createLabelTool,
-      { name: 'New' },
-      {
-        issueLabelCreate: {
-          success: true,
-          issueLabel: { ...times, id, name: 'New', color: '#000', isGroup: false }
-        }
-      }
-    ],
-    [
-      tools.createDocumentTool,
-      { title: 'New', projectId: 'project-1' },
-      {
-        documentCreate: {
-          success: true,
-          document: { ...times, id, title: 'New', url: 'https://linear.app/d' }
-        }
-      }
-    ]
-  ] as [
-    any,
-    Record<string, unknown>,
-    Record<string, unknown>
-  ][])('is passed on by %o', async (tool, input, linear) => {
+  it.each(
+    creations.map(([tool, input, linear]) => [tool.key, tool, input, linear])
+  )('%s passes it on', async (_key, tool, input, linear) => {
     setLinear(linear);
     await runTool(tool, { ...input, id });
     await runTool(tool, input);

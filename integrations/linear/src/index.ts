@@ -1,6 +1,7 @@
 import { createPublicHealthCheck, Slate } from 'slates';
 import { spec } from './spec';
 import {
+  archiveIssueTool,
   createCommentTool,
   createCycleTool,
   createDocumentTool,
@@ -23,10 +24,13 @@ import {
   listTeamsTool,
   listUsersTool,
   listWorkflowStatesTool,
+  restoreIssueTool,
   searchIssuesTool,
+  unarchiveIssueTool,
   updateCommentTool,
   updateCycleTool,
   updateDocumentTool,
+  updateIssuesTool,
   updateIssueTool,
   updateLabelTool,
   updateProjectTool
@@ -38,10 +42,14 @@ export let provider = Slate.create({
   tools: [
     createIssueTool,
     updateIssueTool,
+    updateIssuesTool,
     getIssueTool,
     listIssuesTool,
     listIssueChangesTool,
+    archiveIssueTool,
+    unarchiveIssueTool,
     deleteIssueTool,
+    restoreIssueTool,
     searchIssuesTool,
     createProjectTool,
     updateProjectTool,

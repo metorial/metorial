@@ -1,16 +1,17 @@
 import { SlateTool } from 'slates';
 import { z } from 'zod';
 import { LinearClient } from '../lib/client';
+import { buildIssueFilter, issueFilterInputs } from '../lib/issue-filter';
 import { issueRowSchema, mapIssueRow } from '../lib/issue-row';
 import { spec } from '../spec';
 
 export let listIssuesTool = SlateTool.create(spec, {
   name: 'List Issues',
   key: 'list_issues',
-  description: `Lists issues from Linear with optional filtering by team, assignee, project, cycle, or workflow state. Returns paginated results.`,
+  description: `Lists issues from Linear with optional filtering by team, assignee, project, cycle, workflow state or its type, label, priority, due date, and text. Returns paginated results.`,
   instructions: [
     'Use cursor-based pagination with the "after" parameter and the returned "nextCursor" value.',
-    'Combine multiple filters to narrow results — all filters are applied with AND logic.'
+    'Combine multiple filters to narrow results — all filters are applied with AND logic. Lists of values match any of them.'
   ],
   tags: {
     readOnly: true
@@ -23,6 +24,11 @@ export let listIssuesTool = SlateTool.create(spec, {
       projectId: z.string().optional().describe('Filter by project ID'),
       cycleId: z.string().optional().describe('Filter by cycle ID'),
       stateId: z.string().optional().describe('Filter by workflow state ID'),
+      ...issueFilterInputs,
+      orderBy: z
+        .enum(['createdAt', 'updatedAt'])
+        .optional()
+        .describe('Newest first by creation (default) or by last update'),
       first: z
         .number()
         .optional()
@@ -54,7 +60,9 @@ export let listIssuesTool = SlateTool.create(spec, {
       first: ctx.input.first,
       after: ctx.input.after,
       includeArchived: ctx.input.includeArchived,
-      includeDescription: ctx.input.includeDescription
+      includeDescription: ctx.input.includeDescription,
+      orderBy: ctx.input.orderBy,
+      filter: buildIssueFilter(ctx.input)
     });
 
     let issues = (result.nodes || []).map(mapIssueRow);

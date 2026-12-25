@@ -161,12 +161,20 @@ describe('lists inside a result', () => {
 
   it('get_project says when it has more issues than returned', async () => {
     let issues = Array.from({ length: 300 }, (_, i) => makeIssue(i));
-    setLinear({ project: { ...makeProject(1, 1), issues: paged(issues) } });
+    let projectMilestones = page([
+      { id: 'milestone-1', name: 'Beta', targetDate: '2027-01-31', sortOrder: 1 }
+    ]);
+    setLinear({
+      project: { ...makeProject(1, 1), projectMilestones, issues: paged(issues) }
+    });
 
     let project = await runTool(tools.getProjectTool, { projectId: uuid(1) });
 
     expect(project.issues).toHaveLength(250);
     expect(project.hasMoreIssues).toBe(true);
+    expect(project.milestones).toEqual([
+      { milestoneId: 'milestone-1', name: 'Beta', targetDate: '2027-01-31', sortOrder: 1 }
+    ]);
     expect(lastCall('Project')?.complexity).toBeLessThan(MAX_QUERY_COMPLEXITY);
   });
 

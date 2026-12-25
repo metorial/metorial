@@ -2,16 +2,18 @@ import { SlateTool } from 'slates';
 import { z } from 'zod';
 import { LinearClient } from '../lib/client';
 import { linearServiceError } from '../lib/errors';
+import { buildIssueUpdate, issueChangeInputs } from '../lib/issue-changes';
 import { issueRowSchema, mapIssueRow } from '../lib/issue-row';
 import { spec } from '../spec';
 
 export let updateIssueTool = SlateTool.create(spec, {
   name: 'Update Issue',
   key: 'update_issue',
-  description: `Updates an existing Linear issue. Supports changing title, description, priority, assignee, workflow state, labels, estimates, due dates, project, cycle, and parent issue.`,
+  description: `Updates an existing Linear issue. Supports changing title, description, priority, assignee, delegate, workflow state, labels, estimates, due dates, project, milestone, cycle, parent issue, and manual order.`,
   instructions: [
     'Accepts either a UUID or a shorthand identifier like ENG-123.',
-    'Only include fields you want to change.'
+    'Only include fields you want to change.',
+    'To change several issues in the same way use "Update Issues".'
   ],
   tags: {
     destructive: false,
@@ -23,74 +25,80 @@ export let updateIssueTool = SlateTool.create(spec, {
       issueId: z.string().describe('Issue ID (UUID or identifier like ENG-123)'),
       title: z.string().optional().describe('New title'),
       description: z.string().optional().describe('New Markdown description'),
-      priority: z
+      ...issueChangeInputs,
+      sortOrder: z
         .number()
         .optional()
-        .describe('Priority level (0=None, 1=Urgent, 2=High, 3=Medium, 4=Low)'),
-      assigneeId: z
-        .string()
-        .optional()
-        .describe('New assignee user ID, or empty string to unassign'),
-      stateId: z.string().optional().describe('New workflow state ID'),
-      labelIds: z
-        .array(z.string())
-        .optional()
-        .describe('Replace all labels with these label IDs'),
-      estimate: z.number().optional().describe('New estimate points'),
-      dueDate: z
-        .string()
-        .nullable()
-        .optional()
-        .describe('New due date (YYYY-MM-DD) or null to clear'),
-      projectId: z
-        .string()
-        .nullable()
-        .optional()
-        .describe('New project ID or null to remove from project'),
-      cycleId: z
-        .string()
-        .nullable()
-        .optional()
-        .describe('New cycle ID or null to remove from cycle'),
-      parentId: z
-        .string()
-        .nullable()
-        .optional()
-        .describe('New parent issue ID or null to remove parent'),
-      teamId: z.string().optional().describe('Move issue to a different team')
+        .describe(
+          'New position in manually sorted lists, lower first. Use a value between those of the two neighbors.'
+        )
     })
   )
   .output(issueRowSchema)
   .handleInvocation(async ctx => {
+    let { issueId, ...changes } = ctx.input;
+    let input = buildIssueUpdate(changes);
+
     let client = new LinearClient(ctx.auth.token);
-
-    let input: Record<string, any> = {};
-
-    if (ctx.input.title !== undefined) input.title = ctx.input.title;
-    if (ctx.input.description !== undefined) input.description = ctx.input.description;
-    if (ctx.input.priority !== undefined) input.priority = ctx.input.priority;
-    if (ctx.input.assigneeId !== undefined) input.assigneeId = ctx.input.assigneeId || null;
-    if (ctx.input.stateId !== undefined) input.stateId = ctx.input.stateId;
-    if (ctx.input.labelIds !== undefined) input.labelIds = ctx.input.labelIds;
-    if (ctx.input.estimate !== undefined) input.estimate = ctx.input.estimate;
-    if (ctx.input.dueDate !== undefined) input.dueDate = ctx.input.dueDate;
-    if (ctx.input.projectId !== undefined) input.projectId = ctx.input.projectId;
-    if (ctx.input.cycleId !== undefined) input.cycleId = ctx.input.cycleId;
-    if (ctx.input.parentId !== undefined) input.parentId = ctx.input.parentId;
-    if (ctx.input.teamId !== undefined) input.teamId = ctx.input.teamId;
-
-    let result = await client.updateIssue(ctx.input.issueId, input);
+    let result = await client.updateIssue(issueId, input);
 
     if (!result.success) {
       throw linearServiceError('Failed to update issue');
     }
 
     let issue = result.issue;
-    let output = mapIssueRow(issue);
 
     return {
-      output,
+      output: mapIssueRow(issue),
       message: `Updated issue **${issue.identifier}**: ${issue.title}`
+    };
+  })
+  .build();
+
+export let updateIssuesTool = SlateTool.create(spec, {
+  name: 'Update Issues',
+  key: 'update_issues',
+  description: `Applies the same change to up to 50 Linear issues at once: priority, assignee, delegate, workflow state, labels, estimate, due date, project, milestone, cycle, parent issue, or team. Either all issues are changed or none.`,
+  instructions: [
+    'Needs issue UUIDs; identifiers like ENG-123 are not accepted.',
+    'Only include fields you want to change.',
+    'Workflow states and cycles belong to a team, so change those only for issues of one team.'
+  ],
+  tags: {
+    destructive: false,
+    readOnly: false
+  }
+})
+  .input(
+    z.object({
+      issueIds: z.array(z.guid()).min(1).max(50).describe('UUIDs of 1 to 50 issues'),
+      ...issueChangeInputs
+    })
+  )
+  .output(
+    z.object({
+      issues: z.array(issueRowSchema).describe('The issues after the change')
+    })
+  )
+  .handleInvocation(async ctx => {
+    let { issueIds, ...changes } = ctx.input;
+    let input = buildIssueUpdate(changes);
+    if (Object.keys(input).length === 0) {
+      throw linearServiceError('Provide at least one field to change.');
+    }
+
+    let client = new LinearClient(ctx.auth.token);
+    let result = await client.updateIssues([...new Set(issueIds)], input);
+
+    if (!result.success) {
+      throw linearServiceError('Failed to update issues');
+    }
+
+    let issues = result.issues.map(mapIssueRow);
+
+    return {
+      output: { issues },
+      message: `Updated **${issues.length}** issues: ${issues.map((issue: any) => issue.identifier).join(', ')}`
     };
   })
   .build();
