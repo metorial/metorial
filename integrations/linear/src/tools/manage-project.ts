@@ -3,6 +3,7 @@ import { z } from 'zod';
 import { LinearClient } from '../lib/client';
 import { clientIdInput } from '../lib/client-id';
 import { linearServiceError } from '../lib/errors';
+import { projectStatusId } from '../lib/project-status';
 import { spec } from '../spec';
 
 let projectOutputSchema = z.object({
@@ -70,7 +71,9 @@ export let createProjectTool = SlateTool.create(spec, {
       state: z
         .string()
         .optional()
-        .describe('Initial state (planned, started, paused, completed, canceled)')
+        .describe(
+          'Initial state (backlog, planned, started, paused, completed, canceled) or the name of a project status'
+        )
     })
   )
   .output(projectOutputSchema)
@@ -87,7 +90,7 @@ export let createProjectTool = SlateTool.create(spec, {
     if (ctx.input.leadId !== undefined) input.leadId = ctx.input.leadId;
     if (ctx.input.startDate !== undefined) input.startDate = ctx.input.startDate;
     if (ctx.input.targetDate !== undefined) input.targetDate = ctx.input.targetDate;
-    if (ctx.input.state !== undefined) input.state = ctx.input.state;
+    if (ctx.input.state) input.statusId = await projectStatusId(client, ctx.input.state);
 
     let result = await client.createProject(input);
 
@@ -130,7 +133,9 @@ export let updateProjectTool = SlateTool.create(spec, {
       state: z
         .string()
         .optional()
-        .describe('New state (planned, started, paused, completed, canceled)')
+        .describe(
+          'New state (backlog, planned, started, paused, completed, canceled) or the name of a project status'
+        )
     })
   )
   .output(projectOutputSchema)
@@ -143,7 +148,7 @@ export let updateProjectTool = SlateTool.create(spec, {
     if (ctx.input.leadId !== undefined) input.leadId = ctx.input.leadId;
     if (ctx.input.startDate !== undefined) input.startDate = ctx.input.startDate;
     if (ctx.input.targetDate !== undefined) input.targetDate = ctx.input.targetDate;
-    if (ctx.input.state !== undefined) input.state = ctx.input.state;
+    if (ctx.input.state) input.statusId = await projectStatusId(client, ctx.input.state);
 
     let result = await client.updateProject(ctx.input.projectId, input);
 

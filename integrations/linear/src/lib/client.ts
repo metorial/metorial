@@ -522,6 +522,25 @@ export class LinearClient {
     return data.projectUpdate;
   }
 
+  async listProjectStatuses(): Promise<
+    { id: string; name: string; type: string; position: number; archivedAt: string | null }[]
+  > {
+    let data = await this.query(`
+      query ProjectStatuses {
+        organization {
+          projectStatuses {
+            id
+            name
+            type
+            position
+            archivedAt
+          }
+        }
+      }
+    `);
+    return data.organization.projectStatuses;
+  }
+
   async deleteProject(projectId: string) {
     let data = await this.query(
       `
