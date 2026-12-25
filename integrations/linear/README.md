@@ -18,7 +18,7 @@ Moves an issue and its sub-issues to the trash. Linear deletes trashed issues fo
 
 ### Get Issue
 
-Retrieves a single Linear issue by ID with full details including sub-issues and comments, up to 250 of each.
+Retrieves a single Linear issue by ID with full details including sub-issues and the newest 50 comments. List Comments has all comments, their authors, and threads.
 
 ### List Issue Changes
 
@@ -100,9 +100,12 @@ Applies the same change to up to 50 issues at once. Either all issues are change
 
 Linear refuses queries above 10,000 [complexity points](https://linear.app/developers/rate-limiting)
 and allows a user 2,000,000 an hour. All lists stay below the first limit up to their largest
-page. A page of 50 issues costs about 1,500 points, plus up to 1,700 for every 250 of its
-sub-issues and comments, which are counted. Points depend on the page size asked for, not on
-the number of results, so ask for small pages when polling.
+page. Points depend on the page size asked for, not on the number of results, so ask for small
+pages when polling.
+
+Issues come with their basic fields. Ask for more with `detailed` (on by default only in List
+Issue Changes) and `includeCounts`, which counts sub-issues and comments with one to four more
+requests. A count that failed, or would need more requests than that, is missing.
 
 Every tool that creates something takes an optional `id`, a UUID v4 made by the caller.
 

@@ -6,7 +6,6 @@ import {
   lastCall,
   linearCalls,
   MAX_QUERY_COMPLEXITY,
-  makeComment,
   makeIssue,
   makeTeam,
   page,
@@ -124,8 +123,7 @@ describe('lists inside a result', () => {
     expect(lastCall('IssueLabelsComplete')?.variables.ids).toEqual([uuid(1)]);
     expect(linearCalls().map(call => call.operation)).toEqual([
       'Issues',
-      'IssueLabelsComplete',
-      'IssueCounts'
+      'IssueLabelsComplete'
     ]);
   });
 
@@ -158,19 +156,14 @@ describe('lists inside a result', () => {
     expect(lastCall('ProjectTeamsComplete')?.complexity).toBeLessThan(700);
   });
 
-  it('get_issue reads up to 250 sub-issues and comments and says when there are more', async () => {
+  it('get_issue says when a detailed answer leaves sub-issues out', async () => {
     let children = Array.from({ length: 251 }, (_, i) => makeIssue(i + 10));
-    let comments = Array.from({ length: 60 }, (_, i) => makeComment(i));
-    setLinear({
-      issue: makeIssue(1, { children: paged(children), comments: paged(comments) })
-    });
+    setLinear({ issue: makeIssue(1, { children: paged(children) }) });
 
-    let issue = await runTool(tools.getIssueTool, { issueId: 'ENG-1' });
+    let issue = await runTool(tools.getIssueTool, { issueId: 'ENG-1', detailed: true });
 
     expect(issue.subIssues).toHaveLength(250);
     expect(issue.hasMoreSubIssues).toBe(true);
-    expect(issue.comments).toHaveLength(60);
-    expect(issue.hasMoreComments).toBe(false);
     expect(lastCall('Issue')?.complexity).toBeLessThan(MAX_QUERY_COMPLEXITY);
   });
 
@@ -183,10 +176,15 @@ describe('lists inside a result', () => {
       project: { ...makeProject(1, 1), projectMilestones, issues: paged(issues) }
     });
 
-    let project = await runTool(tools.getProjectTool, { projectId: uuid(1) });
+    let short = await runTool(tools.getProjectTool, { projectId: uuid(1) });
+    expect(short.issues).toHaveLength(50);
+    expect(short.hasMoreIssues).toBe(true);
+    expect(short).not.toHaveProperty('milestones');
 
-    expect(project.issues).toHaveLength(250);
-    expect(project.hasMoreIssues).toBe(true);
+    let project = await runTool(tools.getProjectTool, {
+      projectId: uuid(1),
+      includeMilestones: true
+    });
     expect(project.milestones).toEqual([
       { milestoneId: 'milestone-1', name: 'Beta', targetDate: '2027-01-31', sortOrder: 1 }
     ]);
@@ -206,7 +204,7 @@ describe('lists inside a result', () => {
 
     let team = await runTool(tools.getTeamTool, { teamId: 'team-1' });
 
-    expect(team.labels).toHaveLength(250);
+    expect(team.labels).toHaveLength(50);
     expect(team).toMatchObject({
       hasMoreLabels: true,
       hasMoreWorkflowStates: false,

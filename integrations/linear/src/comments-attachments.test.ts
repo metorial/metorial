@@ -102,11 +102,9 @@ describe('comments', () => {
     expect(rest.hasNextPage).toBe(false);
   });
 
-  it('look the same from create_comment and get_issue', async () => {
-    let reply = makeComment(2, { parentId: uuid(1) });
+  it('come from create_comment without what only a thread needs', async () => {
     setLinear({
-      commentCreate: { success: true, comment: reply },
-      issue: makeIssue(1, { comments: page([reply]) })
+      commentCreate: { success: true, comment: makeComment(2, { parentId: uuid(1) }) }
     });
 
     let created = await runTool(tools.createCommentTool, {
@@ -114,12 +112,20 @@ describe('comments', () => {
       body: 'Comment 2',
       parentId: uuid(1)
     });
-    let issue = await runTool(tools.getIssueTool, { issueId: 'ENG-1' });
 
-    let { issueId, issueIdentifier, issueTitle, ...row } = created;
-    expect([issueId, issueIdentifier, issueTitle]).toEqual([uuid(1), 'ENG-1', 'Issue 1']);
-    expect(issue.comments).toEqual([row]);
-    expect(row.parentId).toBe(uuid(1));
+    expect(created).toEqual({
+      commentId: uuid(2),
+      body: 'Comment 2',
+      url: 'https://linear.app/acme/issue/ENG-1#comment-2',
+      authorId: 'user-1',
+      authorName: 'ada',
+      authorEmail: 'ada@example.com',
+      issueId: uuid(1),
+      issueIdentifier: 'ENG-1',
+      issueTitle: 'Issue 1',
+      createdAt: '2026-12-03T00:00:00.000Z',
+      updatedAt: '2026-12-03T00:00:00.000Z'
+    });
   });
 });
 

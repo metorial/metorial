@@ -2,7 +2,12 @@ import { SlateTool } from 'slates';
 import { z } from 'zod';
 import { LinearClient } from '../lib/client';
 import { buildIssueFilter, issueFilterInputs } from '../lib/issue-filter';
-import { issueRowSchema, mapIssueRow } from '../lib/issue-row';
+import {
+  countedIssueRowSchema,
+  detailedInput,
+  includeCountsInput,
+  mapIssueRow
+} from '../lib/issue-row';
 import { spec } from '../spec';
 
 export let listIssuesTool = SlateTool.create(spec, {
@@ -38,12 +43,14 @@ export let listIssuesTool = SlateTool.create(spec, {
       includeDescription: z
         .boolean()
         .optional()
-        .describe('Set to false to leave out the descriptions (default: true)')
+        .describe('Set to false to leave out the descriptions (default: true)'),
+      detailed: detailedInput(),
+      includeCounts: includeCountsInput
     })
   )
   .output(
     z.object({
-      issues: z.array(issueRowSchema),
+      issues: z.array(countedIssueRowSchema),
       hasNextPage: z.boolean(),
       nextCursor: z.string().nullable()
     })
@@ -61,11 +68,15 @@ export let listIssuesTool = SlateTool.create(spec, {
       after: ctx.input.after,
       includeArchived: ctx.input.includeArchived,
       includeDescription: ctx.input.includeDescription,
+      detailed: ctx.input.detailed,
+      includeCounts: ctx.input.includeCounts,
       orderBy: ctx.input.orderBy,
       filter: buildIssueFilter(ctx.input)
     });
 
-    let issues = (result.nodes || []).map(mapIssueRow);
+    let issues = (result.nodes || []).map((issue: any) =>
+      mapIssueRow(issue, ctx.input.detailed)
+    );
 
     return {
       output: {

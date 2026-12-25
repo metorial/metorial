@@ -3,7 +3,13 @@ import { z } from 'zod';
 import { LinearClient } from '../lib/client';
 import { linearServiceError } from '../lib/errors';
 import { buildIssueUpdate, issueChangeInputs } from '../lib/issue-changes';
-import { issueRowSchema, issueSchema, mapIssue, mapIssueRow } from '../lib/issue-row';
+import {
+  detailedInput,
+  issueRowSchema,
+  issueSchema,
+  mapIssue,
+  mapIssueRow
+} from '../lib/issue-row';
 import { spec } from '../spec';
 
 export let updateIssueTool = SlateTool.create(spec, {
@@ -31,16 +37,17 @@ export let updateIssueTool = SlateTool.create(spec, {
         .optional()
         .describe(
           'New position in manually sorted lists, lower first. Use a value between those of the two neighbors.'
-        )
+        ),
+      detailed: detailedInput()
     })
   )
   .output(issueSchema)
   .handleInvocation(async ctx => {
-    let { issueId, ...changes } = ctx.input;
+    let { issueId, detailed, ...changes } = ctx.input;
     let input = buildIssueUpdate(changes);
 
     let client = new LinearClient(ctx.auth.token);
-    let result = await client.updateIssue(issueId, input);
+    let result = await client.updateIssue(issueId, input, detailed);
 
     if (!result.success) {
       throw linearServiceError('Failed to update issue');
@@ -49,7 +56,7 @@ export let updateIssueTool = SlateTool.create(spec, {
     let issue = result.issue;
 
     return {
-      output: mapIssue(issue),
+      output: mapIssue(issue, detailed),
       message: `Updated issue **${issue.identifier}**: ${issue.title}`
     };
   })
@@ -72,29 +79,32 @@ export let updateIssuesTool = SlateTool.create(spec, {
   .input(
     z.object({
       issueIds: z.array(z.guid()).min(1).max(50).describe('UUIDs of 1 to 50 issues'),
-      ...issueChangeInputs
+      ...issueChangeInputs,
+      detailed: detailedInput()
     })
   )
   .output(
     z.object({
-      issues: z.array(issueRowSchema).describe('The issues after the change')
+      issues: z
+        .array(issueRowSchema)
+        .describe('The issues after the change, without descriptions')
     })
   )
   .handleInvocation(async ctx => {
-    let { issueIds, ...changes } = ctx.input;
+    let { issueIds, detailed, ...changes } = ctx.input;
     let input = buildIssueUpdate(changes);
     if (Object.keys(input).length === 0) {
       throw linearServiceError('Provide at least one field to change.');
     }
 
     let client = new LinearClient(ctx.auth.token);
-    let result = await client.updateIssues([...new Set(issueIds)], input);
+    let result = await client.updateIssues([...new Set(issueIds)], input, detailed);
 
     if (!result.success) {
       throw linearServiceError('Failed to update issues');
     }
 
-    let issues = result.issues.map(mapIssueRow);
+    let issues = result.issues.map((issue: any) => mapIssueRow(issue, detailed));
 
     return {
       output: { issues },

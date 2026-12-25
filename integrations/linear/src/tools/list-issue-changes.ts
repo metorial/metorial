@@ -9,7 +9,12 @@ import {
 } from '../lib/change-cursor';
 import { LinearClient } from '../lib/client';
 import { linearServiceError } from '../lib/errors';
-import { issueRowSchema, mapIssueRow } from '../lib/issue-row';
+import {
+  countedIssueRowSchema,
+  detailedInput,
+  includeCountsInput,
+  mapIssueRow
+} from '../lib/issue-row';
 import { spec } from '../spec';
 
 export let listIssueChangesTool = SlateTool.create(spec, {
@@ -47,12 +52,14 @@ export let listIssueChangesTool = SlateTool.create(spec, {
       includeDescription: z
         .boolean()
         .optional()
-        .describe('Include the Markdown descriptions (default: false)')
+        .describe('Include the Markdown descriptions (default: false)'),
+      detailed: detailedInput(true),
+      includeCounts: includeCountsInput
     })
   )
   .output(
     z.object({
-      issues: z.array(issueRowSchema),
+      issues: z.array(countedIssueRowSchema),
       hasNextPage: z.boolean(),
       nextCursor: z.string().describe('Position after this page; also set on the last one'),
       serverTime: z
@@ -61,7 +68,15 @@ export let listIssueChangesTool = SlateTool.create(spec, {
     })
   )
   .handleInvocation(async ctx => {
-    let { updatedAfter, cursor: token, teamIds, projectIds, assigneeId, first } = ctx.input;
+    let {
+      updatedAfter,
+      cursor: token,
+      teamIds,
+      projectIds,
+      assigneeId,
+      first,
+      detailed = true
+    } = ctx.input;
     if (!token && !updatedAfter) {
       throw linearServiceError('Provide updatedAfter or cursor.');
     }
@@ -78,10 +93,12 @@ export let listIssueChangesTool = SlateTool.create(spec, {
         ...(assigneeId ? { assignee: { id: { eq: assigneeId } } } : {})
       },
       first: first ? Math.min(first, 100) : undefined,
-      includeDescription: ctx.input.includeDescription
+      includeDescription: ctx.input.includeDescription,
+      detailed,
+      includeCounts: ctx.input.includeCounts
     });
 
-    let issues = result.nodes.map(mapIssueRow);
+    let issues = result.nodes.map(issue => mapIssueRow(issue, detailed));
 
     return {
       output: {

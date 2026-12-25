@@ -14,7 +14,7 @@ let BATCH_LABELS = 50;
 let ALL_LABELS = 100;
 let LABELS_CHUNK = 50;
 let TEAMS_CHUNK = 15;
-let MAX_COUNT_PAGES = 10;
+let MAX_COUNT_PAGES = 4;
 let MAX_BOOTSTRAP_PAGES = 20;
 
 export let pageSize = (first: number | undefined, fallback = 50) =>
@@ -129,76 +129,70 @@ export class LinearClient {
 
   // Linear has no counters on an issue. Counting inside each row would multiply the price
   // of a page, so this counts for all rows at once: at most 1,700 points per 250 entries.
+  // The rows are good without it, so whatever goes wrong here only leaves counts out.
   private async countChildren(issues: any[]): Promise<any[]> {
     if (issues.length === 0) return issues;
 
     let ids = issues.map(issue => issue.id);
-    let counts = new Map(ids.map(id => [id, { subIssues: 0, subIssuesDone: 0, comments: 0 }]));
-    let next = { children: undefined, comments: undefined } as Record<string, any>;
+    let counts = new Map(
+      ids.map(id => [id, { subIssueCount: 0, subIssueDoneCount: 0, commentCount: 0 }])
+    );
+    let next: Record<string, string | undefined> = {};
     let open = { children: true, comments: true };
 
-    for (let page = 0; open.children || open.comments; page++) {
-      // Too many to count in a sensible time. No number is better than a wrong one.
-      if (page === MAX_COUNT_PAGES) {
-        return issues.map(issue => {
-          let { subIssues, subIssuesDone, comments } = counts.get(issue.id)!;
-          return {
-            ...issue,
-            counts: {
-              ...(open.children ? {} : { subIssues, subIssuesDone }),
-              ...(open.comments ? {} : { comments })
+    for (let page = 0; page < MAX_COUNT_PAGES && (open.children || open.comments); page++) {
+      let data: any;
+      try {
+        data = await this.query(
+          `
+          query IssueCounts(
+            $ids: [ID!]
+            $first: Int
+            $afterChild: String
+            $afterComment: String
+            $withChildren: Boolean!
+            $withComments: Boolean!
+          ) {
+            children: issues(
+              filter: { parent: { id: { in: $ids } } }
+              first: $first
+              after: $afterChild
+            ) @include(if: $withChildren) {
+              nodes { parent { id } state { type } }
+              pageInfo { hasNextPage endCursor }
             }
-          };
-        });
+            comments(
+              filter: { issue: { id: { in: $ids } } }
+              first: $first
+              after: $afterComment
+            ) @include(if: $withComments) {
+              nodes { issueId }
+              pageInfo { hasNextPage endCursor }
+            }
+          }
+        `,
+          {
+            ids,
+            first: MAX_PAGE_SIZE,
+            afterChild: next.children,
+            afterComment: next.comments,
+            withChildren: open.children,
+            withComments: open.comments
+          }
+        );
+      } catch {
+        break;
       }
-
-      let data = await this.query(
-        `
-        query IssueCounts(
-          $ids: [ID!]
-          $first: Int
-          $afterChild: String
-          $afterComment: String
-          $withChildren: Boolean!
-          $withComments: Boolean!
-        ) {
-          children: issues(
-            filter: { parent: { id: { in: $ids } } }
-            first: $first
-            after: $afterChild
-          ) @include(if: $withChildren) {
-            nodes { parent { id } state { type } }
-            pageInfo { hasNextPage endCursor }
-          }
-          comments(
-            filter: { issue: { id: { in: $ids } } }
-            first: $first
-            after: $afterComment
-          ) @include(if: $withComments) {
-            nodes { issueId }
-            pageInfo { hasNextPage endCursor }
-          }
-        }
-      `,
-        {
-          ids,
-          first: MAX_PAGE_SIZE,
-          afterChild: next.children,
-          afterComment: next.comments,
-          withChildren: open.children,
-          withComments: open.comments
-        }
-      );
 
       for (let child of data.children?.nodes || []) {
         let count = counts.get(child.parent?.id);
         if (!count) continue;
-        count.subIssues++;
-        if (isDone(child)) count.subIssuesDone++;
+        count.subIssueCount++;
+        if (isDone(child)) count.subIssueDoneCount++;
       }
       for (let comment of data.comments?.nodes || []) {
         let count = counts.get(comment.issueId);
-        if (count) count.comments++;
+        if (count) count.commentCount++;
       }
       for (let list of ['children', 'comments'] as const) {
         open[list] = data[list]?.pageInfo?.hasNextPage ?? false;
@@ -206,63 +200,57 @@ export class LinearClient {
       }
     }
 
-    return issues.map(issue => ({ ...issue, counts: counts.get(issue.id) }));
+    return issues.map(issue => {
+      let { commentCount, ...subIssues } = counts.get(issue.id)!;
+      return {
+        ...issue,
+        counts: {
+          ...(open.children ? {} : subIssues),
+          ...(open.comments ? {} : { commentCount })
+        }
+      };
+    });
   }
 
-  private async completeIssues(issues: any[]): Promise<any[]> {
-    return this.countChildren(await this.completeLabels(issues));
-  }
-
-  // After a write. The change is made, so a failure here must not look like a failed
-  // change, which would then be repeated. The counts are null instead.
-  private async completeWritten(issues: any[]): Promise<any[]> {
-    try {
-      return await this.completeIssues(issues);
-    } catch {
-      return issues;
-    }
-  }
-
-  private async withCounts(payload: any) {
-    if (!payload?.issue) return payload;
-    let [issue] = await this.completeWritten([payload.issue]);
-    return { ...payload, issue };
+  private async completeIssues(issues: any[], includeCounts = false): Promise<any[]> {
+    let complete = await this.completeLabels(issues);
+    return includeCounts ? this.countChildren(complete) : complete;
   }
 
   // ─── Issues ───
 
-  async createIssue(input: Record<string, any>) {
+  async createIssue(input: Record<string, any>, detailed?: boolean) {
     let data = await this.query(
       `
       mutation IssueCreate($input: IssueCreateInput!) {
         issueCreate(input: $input) {
           success
           issue {
-            ${issueFields(ALL_LABELS)}
+            ${issueFields(ALL_LABELS, { detailed })}
           }
         }
       }
     `,
       { input }
     );
-    return this.withCounts(data.issueCreate);
+    return data.issueCreate;
   }
 
-  async updateIssue(issueId: string, input: Record<string, any>) {
+  async updateIssue(issueId: string, input: Record<string, any>, detailed?: boolean) {
     let data = await this.query(
       `
       mutation IssueUpdate($id: String!, $input: IssueUpdateInput!) {
         issueUpdate(id: $id, input: $input) {
           success
           issue {
-            ${issueFields(ALL_LABELS)}
+            ${issueFields(ALL_LABELS, { detailed })}
           }
         }
       }
     `,
       { id: issueId, input }
     );
-    return this.withCounts(data.issueUpdate);
+    return data.issueUpdate;
   }
 
   async deleteIssue(issueId: string) {
@@ -280,22 +268,21 @@ export class LinearClient {
   }
 
   /** `issueIds` must be 1 to 50 distinct UUIDs. */
-  async updateIssues(issueIds: string[], input: Record<string, any>) {
+  async updateIssues(issueIds: string[], input: Record<string, any>, detailed?: boolean) {
     let data = await this.query(
       `
       mutation IssueBatchUpdate($ids: [UUID!]!, $input: IssueUpdateInput!) {
         issueBatchUpdate(ids: $ids, input: $input) {
           success
           issues {
-            ${issueFields(BATCH_LABELS)}
+            ${issueFields(BATCH_LABELS, { includeDescription: false, detailed })}
           }
         }
       }
     `,
       { ids: issueIds, input }
     );
-    let { success, issues } = data.issueBatchUpdate;
-    return { success, issues: await this.completeWritten(issues) };
+    return data.issueBatchUpdate;
   }
 
   async archiveIssue(issueId: string) {
@@ -304,15 +291,12 @@ export class LinearClient {
       mutation IssueArchive($id: String!) {
         issueArchive(id: $id) {
           success
-          issue: entity {
-            ${issueFields(ALL_LABELS)}
-          }
         }
       }
     `,
       { id: issueId }
     );
-    return this.withCounts(data.issueArchive);
+    return data.issueArchive;
   }
 
   async unarchiveIssue(issueId: string) {
@@ -321,62 +305,46 @@ export class LinearClient {
       mutation IssueUnarchive($id: String!) {
         issueUnarchive(id: $id) {
           success
-          issue: entity {
-            ${issueFields(ALL_LABELS)}
-          }
         }
       }
     `,
       { id: issueId }
     );
-    return this.withCounts(data.issueUnarchive);
+    return data.issueUnarchive;
   }
 
-  async getIssue(issueId: string) {
+  async getIssue(issueId: string, subIssues?: number) {
     let data = await this.query(
       `
-      query Issue($id: String!) {
+      query Issue($id: String!, $subIssues: Int) {
         issue(id: $id) {
-          ${issueFields(ALL_LABELS)}
-          children(first: ${MAX_PAGE_SIZE}) {
+          ${issueFields(ALL_LABELS, { detailed: true })}
+          children(first: $subIssues) {
             nodes {
               id
               identifier
               title
               priority
               state { id name type color }
-              assignee { id name displayName avatarUrl }
+              assignee { id name avatarUrl }
             }
             pageInfo { hasNextPage }
           }
-          comments(first: ${MAX_PAGE_SIZE}) {
+          comments(first: 50) {
             nodes {
-              ${COMMENT_FIELDS}
+              id
+              body
+              createdAt
+              user { id name displayName email }
             }
             pageInfo { hasNextPage }
           }
         }
       }
     `,
-      { id: issueId }
+      { id: issueId, subIssues: pageSize(subIssues) }
     );
-    let { issue } = data;
-    let { children, comments } = issue;
-    return {
-      ...issue,
-      counts: {
-        ...(children.pageInfo.hasNextPage
-          ? {}
-          : {
-              subIssues: children.nodes.length,
-              subIssuesDone: children.nodes.filter(isDone).length
-            }),
-        // Comments on the description's text have no issue; the lists don't count them either.
-        ...(comments.pageInfo.hasNextPage
-          ? {}
-          : { comments: comments.nodes.filter((comment: any) => comment.issue).length })
-      }
-    };
+    return data.issue;
   }
 
   async listIssues(params: {
@@ -389,6 +357,8 @@ export class LinearClient {
     after?: string;
     includeArchived?: boolean;
     includeDescription?: boolean;
+    detailed?: boolean;
+    includeCounts?: boolean;
     orderBy?: 'createdAt' | 'updatedAt';
     filter?: Record<string, any>;
   }) {
@@ -416,7 +386,7 @@ export class LinearClient {
           orderBy: $orderBy
         ) {
           nodes {
-            ${issueFields(ROW_LABELS, params.includeDescription)}
+            ${issueFields(ROW_LABELS, params)}
           }
           pageInfo {
             hasNextPage
@@ -433,7 +403,10 @@ export class LinearClient {
         orderBy: params.orderBy
       }
     );
-    return { ...data.issues, nodes: await this.completeIssues(data.issues?.nodes || []) };
+    return {
+      ...data.issues,
+      nodes: await this.completeIssues(data.issues?.nodes || [], params.includeCounts)
+    };
   }
 
   // Oldest change first, so an issue that changes while somebody pages moves to the end
@@ -442,13 +415,15 @@ export class LinearClient {
     filter: Record<string, any>;
     first?: number;
     includeDescription?: boolean;
+    detailed?: boolean;
+    includeCounts?: boolean;
   }) {
     let { data, serverTime } = await this.queryWithTime(
       `
       query IssueChanges($filter: IssueFilter, $first: Int, $sort: [IssueSortInput!]) {
         issues(filter: $filter, first: $first, sort: $sort, includeArchived: true) {
           nodes {
-            ${issueFields(ROW_LABELS, params.includeDescription ?? false)}
+            ${issueFields(ROW_LABELS, { ...params, includeDescription: params.includeDescription ?? false })}
           }
           pageInfo {
             hasNextPage
@@ -463,7 +438,7 @@ export class LinearClient {
       }
     );
     return {
-      nodes: await this.completeIssues(data.issues?.nodes || []),
+      nodes: await this.completeIssues(data.issues?.nodes || [], params.includeCounts),
       hasNextPage: data.issues?.pageInfo?.hasNextPage || false,
       serverTime
     };
@@ -477,6 +452,7 @@ export class LinearClient {
       teamId?: string;
       includeArchived?: boolean;
       includeDescription?: boolean;
+      detailed?: boolean;
     }
   ) {
     let filter: Record<string, any> | undefined;
@@ -489,7 +465,7 @@ export class LinearClient {
       query IssueSearch($term: String!, $first: Int, $after: String, $includeArchived: Boolean, $filter: IssueFilter) {
         searchIssues(term: $term, first: $first, after: $after, includeArchived: $includeArchived, filter: $filter) {
           nodes {
-            ${issueFields(ROW_LABELS, params?.includeDescription)}
+            ${issueFields(ROW_LABELS, params)}
           }
           pageInfo {
             hasNextPage
@@ -562,16 +538,20 @@ export class LinearClient {
     return data.projectDelete;
   }
 
-  async getProject(projectId: string) {
+  async getProject(projectId: string, includeMilestones?: boolean) {
     let data = await this.query(
       `
       query Project($id: String!) {
         project(id: $id) {
           ${projectFields(MAX_PAGE_SIZE)}
-          projectMilestones(first: ${MAX_PAGE_SIZE}) {
-            nodes { id name targetDate sortOrder }
+          ${
+            includeMilestones
+              ? `projectMilestones(first: ${MAX_PAGE_SIZE}) {
+                  nodes { id name targetDate sortOrder }
+                }`
+              : ''
           }
-          issues(first: ${MAX_PAGE_SIZE}) {
+          issues(first: 50) {
             nodes {
               id
               identifier
@@ -735,7 +715,7 @@ export class LinearClient {
       query Team($id: String!) {
         team(id: $id) {
           ${TEAM_FIELDS}
-          states(first: ${MAX_PAGE_SIZE}) {
+          states(first: 50) {
             nodes {
               id
               name
@@ -745,7 +725,7 @@ export class LinearClient {
             }
             pageInfo { hasNextPage }
           }
-          labels(first: ${MAX_PAGE_SIZE}) {
+          labels(first: 50) {
             nodes {
               id
               name
@@ -753,7 +733,7 @@ export class LinearClient {
             }
             pageInfo { hasNextPage }
           }
-          members(first: ${MAX_PAGE_SIZE}) {
+          members(first: 50) {
             nodes {
               id
               name
@@ -1401,12 +1381,16 @@ let issueLabels = (first: number) => `
   }
 `;
 
-let issueFields = (labels: number, description = true) => `
+type IssueFieldChoice = { includeDescription?: boolean; detailed?: boolean };
+
+let issueFields = (
+  labels: number,
+  { includeDescription = true, detailed = false }: IssueFieldChoice = {}
+) => `
   id
   identifier
-  number
   title
-  ${description ? 'description' : ''}
+  ${includeDescription ? 'description' : ''}
   priority
   priorityLabel
   estimate
@@ -1414,12 +1398,6 @@ let issueFields = (labels: number, description = true) => `
   url
   createdAt
   updatedAt
-  archivedAt
-  canceledAt
-  completedAt
-  startedAt
-  trashed
-  sortOrder
   team {
     id
     name
@@ -1427,16 +1405,31 @@ let issueFields = (labels: number, description = true) => `
   state {
     id
     name
-    type
-    color
+    ${detailed ? 'type color' : ''}
   }
   assignee {
     id
     name
     displayName
-    email
-    avatarUrl
+    ${detailed ? 'email avatarUrl' : ''}
   }
+  project {
+    id
+    name
+  }
+  labelIds
+  ${issueLabels(labels)}
+  ${detailed ? ISSUE_DETAIL_FIELDS : ''}
+`;
+
+let ISSUE_DETAIL_FIELDS = `
+  number
+  sortOrder
+  startedAt
+  completedAt
+  canceledAt
+  archivedAt
+  trashed
   creator {
     id
     name
@@ -1446,10 +1439,6 @@ let issueFields = (labels: number, description = true) => `
     name
     displayName
     avatarUrl
-  }
-  project {
-    id
-    name
   }
   projectMilestone {
     id
@@ -1464,8 +1453,6 @@ let issueFields = (labels: number, description = true) => `
     id
     identifier
   }
-  labelIds
-  ${issueLabels(labels)}
 `;
 
 let COMMENT_FIELDS = `

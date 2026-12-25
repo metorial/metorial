@@ -184,20 +184,13 @@ describe('archive, unarchive and restore', () => {
     [tools.unarchiveIssueTool, 'issueUnarchive', 'IssueUnarchive'],
     [tools.restoreIssueTool, 'issueUnarchive', 'IssueUnarchive']
   ] as const)('call the right mutation', async (tool, field, operation) => {
-    setLinear({ [field]: { success: true, entity: makeIssue(1) }, issues: issueStore([]) });
-    let output = await runTool(tool, { issueId: 'ENG-1' });
-    expect(output).toMatchObject({ success: true, issue: { identifier: 'ENG-1' } });
+    setLinear({ [field]: { success: true } });
+    expect(await runTool(tool, { issueId: 'ENG-1' })).toEqual({ success: true });
     expect(lastCall(operation)?.variables).toEqual({ id: 'ENG-1' });
   });
 
-  it('manage without the issue in the answer and report a refusal', async () => {
-    setLinear({ issueArchive: { success: true, entity: null } });
-    expect(await runTool(tools.archiveIssueTool, { issueId: 'ENG-1' })).toEqual({
-      success: true,
-      issue: null
-    });
-
-    setLinear({ issueArchive: { success: false, entity: null } });
+  it('report a refusal', async () => {
+    setLinear({ issueArchive: { success: false } });
     await expect(runTool(tools.archiveIssueTool, { issueId: 'ENG-1' })).rejects.toThrow(
       'did not confirm'
     );

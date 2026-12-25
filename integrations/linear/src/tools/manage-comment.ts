@@ -6,17 +6,32 @@ import { commentRowSchema, mapCommentRow } from '../lib/comment-row';
 import { linearServiceError } from '../lib/errors';
 import { spec } from '../spec';
 
-let commentOutputSchema = commentRowSchema.extend({
+let commentOutputSchema = z.object({
+  commentId: z.string().describe('Comment ID'),
+  body: z.string().describe('Comment body in Markdown'),
+  url: z.string().describe('URL to the comment'),
+  authorId: z.string().nullable().describe('Author user ID'),
+  authorName: z.string().nullable().describe('Author name'),
+  authorEmail: z.string().nullable().describe('Author email'),
   issueId: z.string().describe('Parent issue ID'),
   issueIdentifier: z.string().describe('Parent issue identifier'),
-  issueTitle: z.string().describe('Parent issue title')
+  issueTitle: z.string().describe('Parent issue title'),
+  createdAt: z.string(),
+  updatedAt: z.string()
 });
 
 let mapCommentToOutput = (comment: any) => ({
-  ...mapCommentRow(comment),
+  commentId: comment.id,
+  body: comment.body,
+  url: comment.url,
+  authorId: comment.user?.id || null,
+  authorName: comment.user?.displayName || comment.user?.name || null,
+  authorEmail: comment.user?.email || null,
   issueId: comment.issue?.id || '',
   issueIdentifier: comment.issue?.identifier || '',
-  issueTitle: comment.issue?.title || ''
+  issueTitle: comment.issue?.title || '',
+  createdAt: comment.createdAt,
+  updatedAt: comment.updatedAt
 });
 
 export let listCommentsTool = SlateTool.create(spec, {

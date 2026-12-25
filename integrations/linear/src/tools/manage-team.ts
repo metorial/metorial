@@ -78,7 +78,7 @@ export let listTeamsTool = SlateTool.create(spec, {
 export let getTeamTool = SlateTool.create(spec, {
   name: 'Get Team',
   key: 'get_team',
-  description: `Retrieves detailed information about a team including its workflow states, labels, and members, up to 250 of each.`,
+  description: `Retrieves detailed information about a team including its workflow states, labels, and members, up to 50 of each.`,
   tags: {
     readOnly: true
   }
@@ -109,9 +109,7 @@ export let getTeamTool = SlateTool.create(spec, {
           position: z.number()
         })
       ),
-      hasMoreWorkflowStates: z
-        .boolean()
-        .describe('Whether the team has more states than returned; see List Workflow States'),
+      hasMoreWorkflowStates: z.boolean().describe('If so, use List Workflow States'),
       labels: z.array(
         z.object({
           labelId: z.string(),
@@ -119,9 +117,7 @@ export let getTeamTool = SlateTool.create(spec, {
           color: z.string()
         })
       ),
-      hasMoreLabels: z
-        .boolean()
-        .describe('Whether the team has more labels than returned; see List Labels'),
+      hasMoreLabels: z.boolean().describe('If so, use List Labels'),
       members: z.array(
         z.object({
           userId: z.string(),
@@ -132,7 +128,7 @@ export let getTeamTool = SlateTool.create(spec, {
           active: z.boolean()
         })
       ),
-      hasMoreMembers: z.boolean().describe('Whether the team has more members than returned'),
+      hasMoreMembers: z.boolean(),
       createdAt: z.string(),
       updatedAt: z.string()
     })

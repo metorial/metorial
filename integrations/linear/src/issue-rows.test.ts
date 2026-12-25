@@ -7,7 +7,6 @@ import {
   MAX_QUERY_COMPLEXITY,
   makeComment,
   makeIssue,
-  page,
   paged,
   runTool,
   setLinear,
@@ -30,7 +29,7 @@ let child = (n: number, parent: number, type: string) =>
 let commentOn = (n: number, issue: number) => ({ ...makeComment(n), issueId: uuid(issue) });
 
 describe('issue rows', () => {
-  it('carry everything a list or board shows', async () => {
+  it('carry everything a list or board shows when detailed', async () => {
     let issue = makeIssue(7, {
       delegate: {
         id: 'agent-1',
@@ -48,7 +47,11 @@ describe('issue rows', () => {
     });
     setLinear({ issues: issueStore([issue]) });
 
-    let { issues } = await runTool(tools.listIssuesTool, { includeArchived: true });
+    let { issues } = await runTool(tools.listIssuesTool, {
+      includeArchived: true,
+      detailed: true,
+      includeCounts: true
+    });
 
     expect(issues).toEqual([
       {
@@ -124,7 +127,7 @@ describe('issue rows', () => {
     let comments = Array.from({ length: 600 }, (_, i) => commentOn(i, i < 599 ? 2 : 1));
     setLinear({ issues: issueStore(all), comments: paged(comments) });
 
-    let { issues } = await runTool(tools.listIssuesTool, { first: 2 });
+    let { issues } = await runTool(tools.listIssuesTool, { first: 2, includeCounts: true });
 
     expect(issues).toMatchObject([
       { subIssueCount: 260, subIssueDoneCount: 195, commentCount: 1 },
@@ -138,63 +141,161 @@ describe('issue rows', () => {
     }
   });
 
-  it('say null instead of a wrong number when there is too much to count', async () => {
-    let comments = Array.from({ length: 2501 }, (_, i) => commentOn(i, 1));
+  it('have no count instead of a wrong one when there is too much to count', async () => {
+    let comments = Array.from({ length: 1001 }, (_, i) => commentOn(i, 1));
     setLinear({ issues: issueStore([makeIssue(1)]), comments: paged(comments) });
 
-    let { issues } = await runTool(tools.listIssuesTool, { first: 1 });
+    let { issues } = await runTool(tools.listIssuesTool, { first: 1, includeCounts: true });
 
-    expect(issues[0]).toMatchObject({ commentCount: null, subIssueCount: 0 });
+    expect(issues[0]).toMatchObject({ subIssueCount: 0, subIssueDoneCount: 0 });
+    expect(issues[0]).not.toHaveProperty('commentCount');
+    expect(linearCalls()).toHaveLength(5);
   });
 
-  it('come back from get_issue with counts and state of the sub-issues', async () => {
+  it.each([
+    ['list_issues', tools.listIssuesTool, {}],
+    ['list_issue_changes', tools.listIssueChangesTool, { updatedAfter: '2026-12-01' }]
+  ])('of %s are counted only on request, and come without counts when that fails', async (_key, tool, input) => {
+    let issues = issueStore([makeIssue(1)]);
+    setLinear({ issues });
+    let plain = await runTool(tool, input);
+    expect(linearCalls()).toHaveLength(1);
+    expect(plain.issues[0]).not.toHaveProperty('commentCount');
+
     setLinear({
-      issue: makeIssue(1, {
-        children: page([child(2, 1, 'completed'), child(3, 1, 'started')]),
-        comments: page([makeComment(1), makeComment(2, { issue: null })])
-      })
-    });
-
-    let issue = await runTool(tools.getIssueTool, { issueId: 'ENG-1' });
-
-    expect(issue).toMatchObject({
-      subIssueCount: 2,
-      subIssueDoneCount: 1,
-      commentCount: 1,
-      assigneeEmail: 'ada@example.com',
-      subIssues: [{ stateType: 'completed', stateColor: '#123456' }, { stateType: 'started' }]
-    });
-  });
-});
-
-describe('writes', () => {
-  it('return the same row', async () => {
-    setLinear({
-      issueUpdate: { success: true, issue: makeIssue(1) },
-      issues: issueStore([child(2, 1, 'completed')]),
-      comments: paged([commentOn(1, 1)])
-    });
-
-    let issue = await runTool(tools.updateIssueTool, { issueId: 'ENG-1', title: 'New' });
-
-    expect(issue).toMatchObject({ number: 1, subIssueCount: 1, commentCount: 1 });
-  });
-
-  it('are not reported as failed when only the counting fails', async () => {
-    setLinear({
-      // The write itself passes, the next request doesn't.
-      issueCreate: () => {
+      issues: (args: any) => {
         failNextCall(500, { errors: [{ message: 'Down' }] });
-        return { success: true, issue: makeIssue(1) };
+        return issues(args);
+      }
+    });
+    let failed = await runTool(tool, { ...input, includeCounts: true });
+    expect(linearCalls()).toHaveLength(2);
+    expect(failed.issues).toEqual(plain.issues);
+  });
+
+  it('keep the counts that were complete when a later request fails', async () => {
+    let comments = paged(Array.from({ length: 300 }, (_, i) => commentOn(i, 1)));
+    setLinear({
+      issues: issueStore([makeIssue(1), child(2, 1, 'started')]),
+      comments: (args: any) => {
+        failNextCall(500, { errors: [{ message: 'Down' }] });
+        return comments(args);
       }
     });
 
-    let issue = await runTool(tools.createIssueTool, { teamId: 'team-1', title: 'New' });
+    let { issues } = await runTool(tools.listIssuesTool, { includeCounts: true });
 
-    expect(issue).toMatchObject({
-      identifier: 'ENG-1',
-      subIssueCount: null,
-      commentCount: null
+    expect(issues[0].subIssueCount).toBe(1);
+    expect(issues[0]).not.toHaveProperty('commentCount');
+  });
+
+  it('come from the change feed with details unless told otherwise', async () => {
+    setLinear({ issues: issueStore([makeIssue(1)]) });
+    let input = { updatedAfter: '2026-12-01' };
+
+    let { issues } = await runTool(tools.listIssueChangesTool, input);
+    expect(issues[0]).toMatchObject({ number: 1, stateType: 'started', trashed: false });
+
+    let short = await runTool(tools.listIssueChangesTool, { ...input, detailed: false });
+    expect(Object.keys(short.issues[0]).sort()).toEqual(
+      basicKeys.filter(key => key !== 'description')
+    );
+  });
+});
+
+// What these tools returned before they learned more. Callers who don't ask pay for no more.
+let basicKeys = [
+  'assigneeId',
+  'assigneeName',
+  'createdAt',
+  'description',
+  'dueDate',
+  'estimate',
+  'identifier',
+  'issueId',
+  'labels',
+  'priority',
+  'priorityLabel',
+  'projectId',
+  'projectName',
+  'stateId',
+  'stateName',
+  'teamId',
+  'teamName',
+  'title',
+  'updatedAt',
+  'url'
+];
+
+describe('answers to callers who ask for nothing more', () => {
+  let issue = makeIssue(1);
+  it.each([
+    ['list_issues', tools.listIssuesTool, {}, 'Issues'],
+    ['search_issues', tools.searchIssuesTool, { query: 'x' }, 'IssueSearch'],
+    ['create_issue', tools.createIssueTool, { teamId: 'team-1', title: 'x' }, 'IssueCreate'],
+    ['update_issue', tools.updateIssueTool, { issueId: 'ENG-1', title: 'x' }, 'IssueUpdate'],
+    [
+      'update_issues',
+      tools.updateIssuesTool,
+      { issueIds: [uuid(1)], priority: 1 },
+      'IssueBatchUpdate'
+    ]
+  ])('%s: one request and the basic fields', async (key, tool, input, operation) => {
+    setLinear({
+      issues: issueStore([issue]),
+      searchIssues: paged([issue]),
+      issueCreate: { success: true, issue },
+      issueUpdate: { success: true, issue },
+      issueBatchUpdate: { success: true, issues: [issue] }
     });
+    let read = async (more = {}) => {
+      let output = await runTool(tool, { ...input, ...more });
+      return output.issues?.[0] ?? output;
+    };
+
+    expect(Object.keys(await read()).sort()).toEqual(
+      // The answer to a batch can be 50 rows long.
+      basicKeys.filter(name => key !== 'update_issues' || name !== 'description')
+    );
+    expect(linearCalls().map(call => call.operation)).toEqual([operation]);
+    expect(await read({ detailed: true })).toMatchObject({ number: 1, stateType: 'started' });
+  });
+
+  it('get_issue: 50 comments and sub-issues in the short form', async () => {
+    let children = Array.from({ length: 60 }, (_, i) => child(i + 10, 1, 'completed'));
+    let comments = Array.from({ length: 60 }, (_, i) => makeComment(i));
+    setLinear({
+      issue: makeIssue(1, { children: paged(children), comments: paged(comments) })
+    });
+
+    let output = await runTool(tools.getIssueTool, { issueId: 'ENG-1' });
+
+    expect(output.subIssues).toHaveLength(50);
+    expect(output.subIssues[0]).toEqual({
+      issueId: uuid(10),
+      identifier: 'ENG-10',
+      title: 'Issue 10',
+      priority: 2,
+      stateName: 'completed',
+      assigneeName: 'Ada Lovelace'
+    });
+    expect(output.comments).toHaveLength(50);
+    expect(output.comments[0]).toEqual({
+      commentId: uuid(0),
+      body: 'Comment 0',
+      authorName: 'ada',
+      authorEmail: 'ada@example.com',
+      createdAt: '2026-12-03T00:00:00.000Z'
+    });
+    expect(output).toMatchObject({ hasMoreSubIssues: true, hasMoreComments: true });
+    expect(output).not.toHaveProperty('sortOrder');
+
+    let detailed = await runTool(tools.getIssueTool, { issueId: 'ENG-1', detailed: true });
+    expect(detailed.subIssues).toHaveLength(60);
+    expect(detailed.subIssues[0]).toMatchObject({
+      stateType: 'completed',
+      assigneeId: 'user-1'
+    });
+    expect(detailed).toMatchObject({ sortOrder: -12.5, hasMoreSubIssues: false });
   });
 });

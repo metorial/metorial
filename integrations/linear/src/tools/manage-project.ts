@@ -205,14 +205,18 @@ export let listProjectsTool = SlateTool.create(spec, {
 export let getProjectTool = SlateTool.create(spec, {
   name: 'Get Project',
   key: 'get_project',
-  description: `Retrieves a single project by ID with full details including its milestones and up to 250 of its issues.`,
+  description: `Retrieves a single project by ID with full details including 50 of its issues.`,
   tags: {
     readOnly: true
   }
 })
   .input(
     z.object({
-      projectId: z.string().describe('Project ID')
+      projectId: z.string().describe('Project ID'),
+      includeMilestones: z
+        .boolean()
+        .optional()
+        .describe('Also return the milestones, for the milestoneId of an issue')
     })
   )
   .output(
@@ -243,7 +247,7 @@ export let getProjectTool = SlateTool.create(spec, {
             sortOrder: z.number()
           })
         )
-        .describe('Milestones of the project, for the milestoneId of an issue'),
+        .optional(),
       issues: z.array(
         z.object({
           issueId: z.string(),
@@ -254,28 +258,28 @@ export let getProjectTool = SlateTool.create(spec, {
           assigneeName: z.string().nullable()
         })
       ),
-      hasMoreIssues: z
-        .boolean()
-        .describe(
-          'Whether the project has more issues than returned; page through them with List Issues and projectId'
-        ),
+      hasMoreIssues: z.boolean().describe('If so, use List Issues with projectId'),
       createdAt: z.string(),
       updatedAt: z.string()
     })
   )
   .handleInvocation(async ctx => {
     let client = new LinearClient(ctx.auth.token);
-    let project = await client.getProject(ctx.input.projectId);
+    let project = await client.getProject(ctx.input.projectId, ctx.input.includeMilestones);
 
     return {
       output: {
         ...mapProjectToOutput(project),
-        milestones: (project.projectMilestones?.nodes || []).map((m: any) => ({
-          milestoneId: m.id,
-          name: m.name,
-          targetDate: m.targetDate || null,
-          sortOrder: m.sortOrder ?? 0
-        })),
+        ...(project.projectMilestones
+          ? {
+              milestones: project.projectMilestones.nodes.map((m: any) => ({
+                milestoneId: m.id,
+                name: m.name,
+                targetDate: m.targetDate || null,
+                sortOrder: m.sortOrder ?? 0
+              }))
+            }
+          : {}),
         issues: (project.issues?.nodes || []).map((i: any) => ({
           issueId: i.id,
           identifier: i.identifier,

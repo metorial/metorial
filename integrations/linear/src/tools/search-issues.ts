@@ -1,7 +1,7 @@
 import { SlateTool } from 'slates';
 import { z } from 'zod';
 import { LinearClient } from '../lib/client';
-import { issueRowSchema, mapIssueRow } from '../lib/issue-row';
+import { detailedInput, issueRowSchema, mapIssueRow } from '../lib/issue-row';
 import { spec } from '../spec';
 
 export let searchIssuesTool = SlateTool.create(spec, {
@@ -25,7 +25,8 @@ export let searchIssuesTool = SlateTool.create(spec, {
       includeDescription: z
         .boolean()
         .optional()
-        .describe('Set to false to leave out the descriptions (default: true)')
+        .describe('Set to false to leave out the descriptions (default: true)'),
+      detailed: detailedInput()
     })
   )
   .output(
@@ -43,10 +44,13 @@ export let searchIssuesTool = SlateTool.create(spec, {
       first: ctx.input.first,
       after: ctx.input.after,
       includeArchived: ctx.input.includeArchived,
-      includeDescription: ctx.input.includeDescription
+      includeDescription: ctx.input.includeDescription,
+      detailed: ctx.input.detailed
     });
 
-    let issues = (result.nodes || []).map(mapIssueRow);
+    let issues = (result.nodes || []).map((issue: any) =>
+      mapIssueRow(issue, ctx.input.detailed)
+    );
 
     return {
       output: {

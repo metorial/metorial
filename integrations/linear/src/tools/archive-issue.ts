@@ -2,26 +2,19 @@ import { SlateTool } from 'slates';
 import { z } from 'zod';
 import { LinearClient } from '../lib/client';
 import { linearServiceError } from '../lib/errors';
-import { issueRowSchema, mapIssueRow } from '../lib/issue-row';
 import { spec } from '../spec';
 
 let input = z.object({
   issueId: z.string().describe('Issue ID (UUID or identifier like ENG-123)')
 });
 
-let output = z.object({
-  success: z.boolean(),
-  issue: issueRowSchema.nullable().describe('The issue afterwards, when Linear returns it')
-});
+let output = z.object({ success: z.boolean() });
 
-let toResult = (result: any, issueId: string, verb: string) => {
-  if (!result.success) {
+let toResult = ({ success }: { success: boolean }, issueId: string, verb: string) => {
+  if (!success) {
     throw linearServiceError(`Linear did not confirm the change of issue ${issueId}.`);
   }
-  return {
-    output: { success: true, issue: result.issue ? mapIssueRow(result.issue) : null },
-    message: `${verb} issue **${result.issue?.identifier ?? issueId}**`
-  };
+  return { output: { success }, message: `${verb} issue **${issueId}**` };
 };
 
 export let archiveIssueTool = SlateTool.create(spec, {
