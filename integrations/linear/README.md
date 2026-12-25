@@ -22,7 +22,15 @@ Retrieves a single Linear issue by ID with full details including sub-issues and
 
 ### List Issue Changes
 
-Lists the issues created or changed since a point in time, oldest change first, including archived and trashed ones. Made for keeping a copy of the issues up to date. The cursor loses nothing when many issues share one time or change while you page. For the next round use the `serverTime` of the first page, less one minute.
+Lists the issues created or changed since a point in time, oldest change first, including archived and trashed ones. Made for keeping a copy of the issues up to date. Issues that share one time or change while you page are not lost. For the next round use the `serverTime` of the first page, less one minute, instead of the last cursor: a change can become visible a moment after its timestamp.
+
+The feed shows what Linear reports as updated, which is not everything:
+
+- Some background changes don't advance `updatedAt`.
+- A new or finished sub-issue or a new comment need not update its issue, so the counts of an issue read earlier can be out of date.
+- Issues that no longer match the filters, that the user lost access to, or that were deleted for good are not reported.
+
+Load everything again from time to time to correct such differences.
 
 ### List Issues
 

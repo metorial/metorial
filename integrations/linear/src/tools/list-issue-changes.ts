@@ -18,8 +18,8 @@ export let listIssueChangesTool = SlateTool.create(spec, {
   description: `Lists the issues created or changed since a point in time, oldest change first, including archived and trashed ones. Made for keeping a copy of the issues up to date.`,
   instructions: [
     'Start with "updatedAfter" and pass "nextCursor" as "cursor", with the same filters, until "hasNextPage" is false.',
-    'For the next round use the "serverTime" of the first page as "updatedAfter", less one minute, because a change can become visible a moment after its timestamp. Issues returned twice are harmless.',
-    'An issue that no longer matches the filters, for example after moving to another team, is not returned. Neither are permanently deleted issues.'
+    'For the next round use the "serverTime" of the first page, less one minute, as "updatedAfter". A cursor misses changes that become visible only after a later one was read. Issues returned twice are harmless.',
+    'Not reported: issues that no longer match the filters, that the user lost access to, or that were deleted for good, and background changes for which Linear does not advance "updatedAt". Load everything again from time to time.'
   ],
   tags: {
     readOnly: true
@@ -54,9 +54,7 @@ export let listIssueChangesTool = SlateTool.create(spec, {
     z.object({
       issues: z.array(issueRowSchema),
       hasNextPage: z.boolean(),
-      nextCursor: z
-        .string()
-        .describe('Position after this page. Also set on the last page and on an empty one.'),
+      nextCursor: z.string().describe('Position after this page; also set on the last one'),
       serverTime: z
         .string()
         .describe("Linear's clock when this page was requested, for the next round")

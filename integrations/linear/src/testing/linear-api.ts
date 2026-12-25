@@ -199,16 +199,18 @@ export let paged =
     return page(all.slice(start, end), end < all.length, String(end));
   };
 
+let matches = (issue: any, { id, parent, updatedAt, and, or }: any): boolean =>
+  (!id?.in || id.in.includes(issue.id)) &&
+  !id?.nin?.includes(issue.id) &&
+  (!parent || parent.id.in.includes(issue.parent?.id)) &&
+  (!updatedAt?.gte || issue.updatedAt >= updatedAt.gte) &&
+  (and ?? []).every((filter: any) => matches(issue, filter)) &&
+  (!or?.length || or.some((filter: any) => matches(issue, filter)));
+
 /** `Query.issues` over `all`, for the filters which the tests rely on. */
 export let issueStore = (all: any[]) => (args: any) => {
-  let { id, parent, updatedAt } = args.filter ?? {};
   let found = all.filter(
-    issue =>
-      (!id?.in || id.in.includes(issue.id)) &&
-      !id?.nin?.includes(issue.id) &&
-      (!parent || parent.id.in.includes(issue.parent?.id)) &&
-      (!updatedAt?.gte || issue.updatedAt >= updatedAt.gte) &&
-      (args.includeArchived || !issue.archivedAt)
+    issue => matches(issue, args.filter ?? {}) && (args.includeArchived || !issue.archivedAt)
   );
   if (args.sort?.[0]?.updatedAt?.order) {
     found.sort((a, b) => a.updatedAt.localeCompare(b.updatedAt));

@@ -89,6 +89,42 @@ describe('list_issue_changes', () => {
     expect(ids.at(-1)).toBe(uuid(3));
   });
 
+  it('returns an issue again when it changes after the cursor was made', async () => {
+    let [x, y] = [changed(1, 1), changed(2, 0)];
+    setLinear({ issues: issueStore([x, y]) });
+    let { nextCursor } = await runTool(tool, { updatedAfter: at(0) });
+    let poll = async () => {
+      let output = await runTool(tool, { cursor: nextCursor });
+      nextCursor = output.nextCursor;
+      return output.issues.map((issue: any) => issue.issueId);
+    };
+
+    expect(await poll()).toEqual([]);
+    x.updatedAt = at(10);
+    y.updatedAt = at(20);
+    expect(await poll()).toEqual([uuid(1), uuid(2)]);
+    expect(await poll()).toEqual([]);
+  });
+
+  it('tells times apart which are one millisecond apart', async () => {
+    let time = Date.parse(at(1));
+    let all = [0, 0, 1].map((ms, i) =>
+      makeIssue(i, { updatedAt: new Date(time + ms).toISOString() })
+    );
+    setLinear({ issues: issueStore(all) });
+
+    let { nextCursor } = await runTool(tool, { updatedAfter: at(1), first: 1 });
+    // The one read already changes within the next millisecond.
+    all[0]!.updatedAt = new Date(time + 1).toISOString();
+    let { issues } = await runTool(tool, { cursor: nextCursor });
+
+    expect(issues.map((issue: any) => issue.issueId).sort()).toEqual([
+      uuid(0),
+      uuid(1),
+      uuid(2)
+    ]);
+  });
+
   it('keeps its position on an empty page', async () => {
     setLinear({ issues: issueStore([]) });
     let { nextCursor } = await runTool(tool, { updatedAfter: '2026-12-25T11:00:00+01:00' });

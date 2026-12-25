@@ -33,9 +33,22 @@ export let decodeChangeCursor = (value: string): ChangeCursor => {
   }
 };
 
+/**
+ * `seen` only counts at `time` itself: an issue in it which changes later is news again.
+ * "Later" starts a millisecond on, not with `gt`, because Linear may store times more
+ * finely than it prints them, and an issue read at 10:00:00.123 would then be later than
+ * its own time. A second change within that same millisecond is the one thing this misses.
+ */
 export let changeFilter = ({ time, seen }: ChangeCursor) => ({
   updatedAt: { gte: time },
-  ...(seen.length > 0 ? { id: { nin: seen } } : {})
+  ...(seen.length > 0
+    ? {
+        or: [
+          { updatedAt: { gte: new Date(Date.parse(time) + 1).toISOString() } },
+          { id: { nin: seen } }
+        ]
+      }
+    : {})
 });
 
 export let advanceChangeCursor = (
