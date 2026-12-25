@@ -44,7 +44,7 @@ export let createLabelTool = SlateTool.create(spec, {
 })
   .input(
     z.object({
-      id: clientIdInput('label', 'It is in List Labels then.'),
+      id: clientIdInput('label'),
       name: z.string().describe('Label name'),
       color: z.string().optional().describe('Label color as hex code (e.g., #FF0000)'),
       description: z.string().optional().describe('Label description'),

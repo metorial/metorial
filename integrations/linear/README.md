@@ -111,7 +111,10 @@ Issues come with their basic fields. Ask for more with `detailed` (on by default
 Issue Changes) and `includeCounts`, which counts sub-issues and comments with one to four more
 requests. A count that failed, or would need more requests than that, is missing.
 
-Every tool that creates something takes an optional `id`, a UUID v4 made by the caller.
+Every tool that creates something takes an optional `id`, a UUID v4 made by the caller, so
+that the new item can be looked up when the answer got lost. Linear doesn't document what it does
+with an ID that is already taken, so look before you repeat a call. Attachments are the
+exception: Linear keeps one per issue and URL, and linking the URL again updates it.
 
 ## Triggers
 

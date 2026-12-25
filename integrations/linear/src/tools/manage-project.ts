@@ -60,7 +60,7 @@ export let createProjectTool = SlateTool.create(spec, {
 })
   .input(
     z.object({
-      id: clientIdInput('project', 'Read it with Get Project then.'),
+      id: clientIdInput('project'),
       name: z.string().describe('Project name'),
       description: z.string().optional().describe('Project description (Markdown)'),
       teamIds: z.array(z.string()).describe('Team IDs to associate with the project'),

@@ -94,7 +94,7 @@ export let createCommentTool = SlateTool.create(spec, {
 })
   .input(
     z.object({
-      id: clientIdInput('comment', 'It is in List Comments then.'),
+      id: clientIdInput('comment'),
       issueId: z.string().describe('Issue ID (UUID or identifier like ENG-123) to comment on'),
       body: z.string().describe('Comment body in Markdown'),
       parentId: z.string().optional().describe('Parent comment ID for threaded replies')

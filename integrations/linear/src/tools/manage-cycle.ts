@@ -48,7 +48,7 @@ export let createCycleTool = SlateTool.create(spec, {
 })
   .input(
     z.object({
-      id: clientIdInput('cycle', 'It is in List Cycles then.'),
+      id: clientIdInput('cycle'),
       teamId: z.string().describe('Team ID to create the cycle for'),
       name: z.string().optional().describe('Cycle name'),
       description: z.string().optional().describe('Cycle description'),

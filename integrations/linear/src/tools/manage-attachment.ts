@@ -49,7 +49,10 @@ export let linkAttachmentTool = SlateTool.create(spec, {
 })
   .input(
     z.object({
-      id: clientIdInput('attachment', 'It is in List Attachments then.'),
+      id: clientIdInput(
+        'attachment',
+        '; a URL already linked to the issue updates that attachment instead'
+      ),
       issueId: z.string().describe('Issue ID (UUID or identifier like ENG-123)'),
       url: z.string().describe('URL to link'),
       title: z.string().describe('Title shown on the issue'),

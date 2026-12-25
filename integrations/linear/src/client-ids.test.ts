@@ -1,4 +1,5 @@
 import { describe, expect, it, vi } from 'vitest';
+import { z } from 'zod';
 import {
   linearCalls,
   makeComment,
@@ -92,5 +93,15 @@ describe('an id made by the caller', () => {
     let sent = linearCalls().filter(call => call.variables.input);
     expect(sent.map(call => call.variables.input.id)).toEqual([id, undefined]);
     expect(() => tool.inputSchema.parse({ ...input, id: 'mine-1' })).toThrow();
+  });
+
+  it('is described without promises about an id used twice', () => {
+    for (let tool of [...creations.map(([tool]) => tool), tools.linkAttachmentTool]) {
+      let { id } = z.toJSONSchema(tool.inputSchema).properties as any;
+      expect(id.description, tool.key).toMatch(/UUID v4/);
+      expect(id.description, tool.key).not.toMatch(/refuse|safe/i);
+      // Linear documents this for attachments only.
+      expect(/URL/.test(id.description), tool.key).toBe(tool === tools.linkAttachmentTool);
+    }
   });
 });

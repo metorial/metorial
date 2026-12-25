@@ -22,7 +22,7 @@ export let createIssueTool = SlateTool.create(spec, {
 })
   .input(
     z.object({
-      id: clientIdInput('issue', 'Read it with Get Issue then.'),
+      id: clientIdInput('issue'),
       teamId: z.string().describe('ID of the team to create the issue in'),
       title: z.string().describe('Title of the issue'),
       description: z.string().optional().describe('Markdown description of the issue'),

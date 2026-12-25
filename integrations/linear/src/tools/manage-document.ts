@@ -53,7 +53,7 @@ export let createDocumentTool = SlateTool.create(spec, {
 })
   .input(
     z.object({
-      id: clientIdInput('document', 'It is in List Documents then.'),
+      id: clientIdInput('document'),
       title: z.string().describe('Document title'),
       content: z.string().optional().describe('Document content in Markdown'),
       projectId: z
