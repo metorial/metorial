@@ -1,4 +1,4 @@
-export { archiveIssueTool, restoreIssueTool, unarchiveIssueTool } from './archive-issue';
+export { archiveIssueTool, unarchiveIssueTool } from './archive-issue';
 export { createIssueTool } from './create-issue';
 export { deleteIssueTool } from './delete-issue';
 export { getIssueTool } from './get-issue';
@@ -6,7 +6,7 @@ export { getWorkspaceBootstrapTool } from './get-workspace-bootstrap';
 export { listIssueChangesTool } from './list-issue-changes';
 export { listIssuesTool } from './list-issues';
 export { listWorkflowStatesTool } from './list-workflow-states';
-export { linkAttachmentTool, listAttachmentsTool } from './manage-attachment';
+export { linkAttachmentTool } from './manage-attachment';
 export {
   createCommentTool,
   deleteCommentTool,

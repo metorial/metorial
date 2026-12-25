@@ -55,6 +55,17 @@ describe('tool registration', () => {
     }
   });
 
+  it('refers only to tools that exist', () => {
+    let names = new Set(allTools.map(tool => tool.name));
+    for (let { key, description, instructions = [] } of allTools) {
+      for (let [, name] of [description, ...instructions]
+        .join(' ')
+        .matchAll(/"((?:[A-Z][a-z]+ )+[A-Z][a-z]+)"/g)) {
+        expect(names.has(name!), `${key}: ${name}`).toBe(true);
+      }
+    }
+  });
+
   it('says for every tool whether it reads, writes or destroys', () => {
     for (let { key, tags } of allTools) {
       let reads = /^(get|list|search)_/.test(key);
@@ -96,8 +107,7 @@ describe('page sizes', () => {
 
 describe('lists of one issue', () => {
   it.each([
-    ['list_comments', 'comments'],
-    ['list_attachments', 'attachments']
+    ['list_comments', 'comments']
   ])('%s stays below the limit with the largest page', async (key, field) => {
     setLinear({ issue: { [field]: page([]) } });
     let tool = allTools.find(tool => tool.key === key);

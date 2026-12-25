@@ -1,13 +1,14 @@
 import { SlateTool } from 'slates';
 import { z } from 'zod';
-import { LinearClient, MAX_PAGE_SIZE } from '../lib/client';
+import { attachmentRowSchema, mapAttachmentRow } from '../lib/attachment-row';
+import { LinearClient } from '../lib/client';
 import { detailedInput, issueSchema, mapIssue } from '../lib/issue-row';
 import { spec } from '../spec';
 
 export let getIssueTool = SlateTool.create(spec, {
   name: 'Get Issue',
   key: 'get_issue',
-  description: `Retrieves a single Linear issue by ID with full details including sub-issues and the newest 50 comments. Use "List Comments" for all comments, their authors, and threads.`,
+  description: `Retrieves a single Linear issue by ID with full details including sub-issues and the newest 50 comments. Use "List Comments" for all comments, their authors, and threads. With "detailed" it also returns the attached links.`,
   tags: {
     readOnly: true
   }
@@ -57,13 +58,15 @@ export let getIssueTool = SlateTool.create(spec, {
           createdAt: z.string()
         })
       ),
-      hasMoreComments: z.boolean()
+      hasMoreComments: z.boolean(),
+      attachments: z.array(attachmentRowSchema).optional().describe('Links, with detailed'),
+      hasMoreAttachments: z.boolean().optional()
     })
   )
   .handleInvocation(async ctx => {
     let client = new LinearClient(ctx.auth.token);
     let { issueId, detailed } = ctx.input;
-    let issue = await client.getIssue(issueId, detailed ? MAX_PAGE_SIZE : undefined);
+    let issue = await client.getIssue(issueId, detailed);
 
     let output = {
       ...mapIssue(issue, detailed),
@@ -102,7 +105,13 @@ export let getIssueTool = SlateTool.create(spec, {
         authorEmail: c.user?.email || null,
         createdAt: c.createdAt
       })),
-      hasMoreComments: issue.comments?.pageInfo?.hasNextPage || false
+      hasMoreComments: issue.comments?.pageInfo?.hasNextPage || false,
+      ...(issue.attachments
+        ? {
+            attachments: issue.attachments.nodes.map(mapAttachmentRow),
+            hasMoreAttachments: issue.attachments.pageInfo.hasNextPage
+          }
+        : {})
     };
 
     return {

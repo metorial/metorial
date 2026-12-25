@@ -263,6 +263,7 @@ export let makeIssue = (n: number, overrides: Record<string, unknown> = {}) => (
   labels: page([{ id: 'label-1', name: 'Bug', color: '#f00' }]),
   children: page([]),
   comments: page([]),
+  attachments: page([]),
   ...overrides
 });
 

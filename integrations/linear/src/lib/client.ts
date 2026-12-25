@@ -311,13 +311,13 @@ export class LinearClient {
     return data.issueUnarchive;
   }
 
-  async getIssue(issueId: string, subIssues?: number) {
+  async getIssue(issueId: string, detailed?: boolean) {
     let data = await this.query(
       `
-      query Issue($id: String!, $subIssues: Int) {
+      query Issue($id: String!) {
         issue(id: $id) {
           ${issueFields(ALL_LABELS, { detailed: true })}
-          children(first: $subIssues) {
+          children(first: ${detailed ? MAX_PAGE_SIZE : 50}) {
             nodes {
               id
               identifier
@@ -337,10 +337,20 @@ export class LinearClient {
             }
             pageInfo { hasNextPage }
           }
+          ${
+            detailed
+              ? `attachments(first: ${MAX_PAGE_SIZE}) {
+                  nodes {
+                    ${ATTACHMENT_FIELDS}
+                  }
+                  pageInfo { hasNextPage }
+                }`
+              : ''
+          }
         }
       }
     `,
-      { id: issueId, subIssues: pageSize(subIssues) }
+      { id: issueId }
     );
     return data.issue;
   }
@@ -1340,6 +1350,7 @@ export class LinearClient {
           success
           attachment {
             ${ATTACHMENT_FIELDS}
+            issue { identifier }
           }
         }
       }
@@ -1347,28 +1358,6 @@ export class LinearClient {
       { input }
     );
     return data.attachmentCreate;
-  }
-
-  async listAttachments(issueId: string, params?: { first?: number; after?: string }) {
-    let data = await this.query(
-      `
-      query IssueAttachments($id: String!, $first: Int, $after: String) {
-        issue(id: $id) {
-          attachments(first: $first, after: $after) {
-            nodes {
-              ${ATTACHMENT_FIELDS}
-            }
-            pageInfo {
-              hasNextPage
-              endCursor
-            }
-          }
-        }
-      }
-    `,
-      { id: issueId, first: pageSize(params?.first), after: params?.after }
-    );
-    return data.issue.attachments;
   }
 
   async deleteAttachment(attachmentId: string) {
@@ -1521,11 +1510,6 @@ let ATTACHMENT_FIELDS = `
     id
     name
     displayName
-  }
-  issue {
-    id
-    identifier
-    title
   }
 `;
 

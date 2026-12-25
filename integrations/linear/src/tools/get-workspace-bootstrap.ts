@@ -31,7 +31,7 @@ export let getWorkspaceBootstrapTool = SlateTool.create(spec, {
       organization: z.object({
         organizationId: z.string(),
         name: z.string(),
-        urlKey: z.string().describe('Name of the workspace in URLs'),
+        urlKey: z.string(),
         logoUrl: z.string().nullable()
       }),
       teams: z
@@ -86,7 +86,7 @@ export let getWorkspaceBootstrapTool = SlateTool.create(spec, {
             description: z.string().nullable(),
             color: z.string(),
             isGroup: z.boolean().describe('Groups hold labels and cannot be applied'),
-            parentId: z.string().nullable().describe('Label group'),
+            parentId: z.string().nullable(),
             teamId: z.string().nullable().describe('null for workspace labels')
           })
         )

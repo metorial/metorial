@@ -71,14 +71,14 @@ export let detailedInput = (byDefault = false) =>
     .boolean()
     .optional()
     .describe(
-      `Also return number, state type and color, avatars, creator, delegate, milestone, cycle, parent, manual order and more times (default: ${byDefault})`
+      `Also return state type and color, avatars, creator, delegate, milestone, cycle, parent, sort order and more (default: ${byDefault})`
     );
 
 export let includeCountsInput = z
   .boolean()
   .optional()
   .describe(
-    'Also count sub-issues and comments, with 1 to 4 more requests (default: false). A count that could not be made is missing.'
+    'Also count sub-issues and comments, with 1 to 4 more requests. A count that failed is missing.'
   );
 
 export type IssueRow = z.infer<typeof countedIssueRowSchema>;

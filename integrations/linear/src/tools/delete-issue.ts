@@ -6,7 +6,7 @@ import { spec } from '../spec';
 export let deleteIssueTool = SlateTool.create(spec, {
   name: 'Delete Issue',
   key: 'delete_issue',
-  description: `Moves an issue and its sub-issues to the trash. Linear deletes trashed issues for good after 30 days; until then "Restore Issue" brings them back.`,
+  description: `Moves an issue and its sub-issues to the trash. Linear deletes trashed issues for good after 30 days; until then "Unarchive Issue" brings them back.`,
   tags: {
     destructive: true,
     readOnly: false

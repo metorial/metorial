@@ -144,8 +144,6 @@ describe('attachments', () => {
   };
   let row = {
     attachmentId: uuid(5),
-    issueId: uuid(1),
-    issueIdentifier: 'ENG-1',
     url: 'https://example.com/pull/1',
     title: 'Fix login',
     subtitle: null,
@@ -171,12 +169,14 @@ describe('attachments', () => {
     expect(lastCall('AttachmentCreate')?.variables.input).toEqual(input);
   });
 
-  it('are listed per issue', async () => {
-    setLinear({ issue: { attachments: page([attachment]) } });
-    expect(await runTool(tools.listAttachmentsTool, { issueId: 'ENG-1' })).toEqual({
-      attachments: [row],
-      hasNextPage: false,
-      nextCursor: 'end'
-    });
+  it('come with an issue only when it is asked for with details', async () => {
+    setLinear({ issue: makeIssue(1, { attachments: page([attachment], true) }) });
+
+    let plain = await runTool(tools.getIssueTool, { issueId: 'ENG-1' });
+    expect(plain).not.toHaveProperty('attachments');
+    expect(lastCall('Issue')?.query).not.toMatch(/attachments/);
+
+    let detailed = await runTool(tools.getIssueTool, { issueId: 'ENG-1', detailed: true });
+    expect(detailed).toMatchObject({ attachments: [row], hasMoreAttachments: true });
   });
 });

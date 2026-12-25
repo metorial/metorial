@@ -38,25 +38,7 @@ export let archiveIssueTool = SlateTool.create(spec, {
 export let unarchiveIssueTool = SlateTool.create(spec, {
   name: 'Unarchive Issue',
   key: 'unarchive_issue',
-  description: `Brings an archived issue and its sub-issues back to the normal lists.`,
-  tags: {
-    destructive: false,
-    readOnly: false
-  }
-})
-  .input(input)
-  .output(output)
-  .handleInvocation(async ctx => {
-    let client = new LinearClient(ctx.auth.token);
-    let result = await client.unarchiveIssue(ctx.input.issueId);
-    return toResult(result, ctx.input.issueId, 'Unarchived');
-  })
-  .build();
-
-export let restoreIssueTool = SlateTool.create(spec, {
-  name: 'Restore Issue',
-  key: 'restore_issue',
-  description: `Takes an issue and its sub-issues out of the trash, undoing "Delete Issue". Possible for 30 days after the deletion.`,
+  description: `Brings an archived or deleted issue and its sub-issues back to the normal lists. Deleted issues stay in the trash for 30 days.`,
   tags: {
     destructive: false,
     readOnly: false
@@ -68,6 +50,6 @@ export let restoreIssueTool = SlateTool.create(spec, {
     let client = new LinearClient(ctx.auth.token);
     // Linear has one mutation for both: a trashed issue is an archived one with a mark.
     let result = await client.unarchiveIssue(ctx.input.issueId);
-    return toResult(result, ctx.input.issueId, 'Restored');
+    return toResult(result, ctx.input.issueId, 'Unarchived');
   })
   .build();

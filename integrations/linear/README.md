@@ -4,9 +4,9 @@ Create, read, update, and delete issues across teams with support for priorities
 
 ## Tools
 
-### Archive, Unarchive, and Restore Issue
+### Archive and Unarchive Issue
 
-Archive an issue with its sub-issues, bring it back, or take it out of the trash within 30 days of deleting it.
+Archive an issue with its sub-issues, or bring it back, also from the trash within 30 days of deleting it.
 
 ### Create Issue
 
@@ -14,11 +14,11 @@ Creates a new issue in a Linear team. Supports setting title, description (Markd
 
 ### Delete Issue
 
-Moves an issue and its sub-issues to the trash. Linear deletes trashed issues for good after 30 days; until then "Restore Issue" brings them back.
+Moves an issue and its sub-issues to the trash. Linear deletes trashed issues for good after 30 days; until then "Unarchive Issue" brings them back.
 
 ### Get Issue
 
-Retrieves a single Linear issue by ID with full details including sub-issues and the newest 50 comments. List Comments has all comments, their authors, and threads.
+Retrieves a single Linear issue by ID with full details including sub-issues and the newest 50 comments. List Comments has all comments, their authors, and threads. With `detailed` it also returns the attached links and the milestone, cycle, avatars, and more.
 
 ### List Issue Changes
 
@@ -63,10 +63,6 @@ Creates a new project in Linear. Projects group related issues across teams and 
 ### Link Attachment
 
 Links a URL to an issue, with title, subtitle, icon, and metadata of your own. Linking the same URL again updates it.
-
-### List Attachments
-
-Lists the links attached to an issue.
 
 ### List Comments
 

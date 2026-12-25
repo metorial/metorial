@@ -178,11 +178,10 @@ describe('update_issues', () => {
   });
 });
 
-describe('archive, unarchive and restore', () => {
+describe('archive and unarchive', () => {
   it.each([
     [tools.archiveIssueTool, 'issueArchive', 'IssueArchive'],
-    [tools.unarchiveIssueTool, 'issueUnarchive', 'IssueUnarchive'],
-    [tools.restoreIssueTool, 'issueUnarchive', 'IssueUnarchive']
+    [tools.unarchiveIssueTool, 'issueUnarchive', 'IssueUnarchive']
   ] as const)('call the right mutation', async (tool, field, operation) => {
     setLinear({ [field]: { success: true } });
     expect(await runTool(tool, { issueId: 'ENG-1' })).toEqual({ success: true });

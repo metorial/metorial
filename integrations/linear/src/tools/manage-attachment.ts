@@ -1,42 +1,10 @@
 import { SlateTool } from 'slates';
 import { z } from 'zod';
+import { attachmentRowSchema, mapAttachmentRow } from '../lib/attachment-row';
 import { LinearClient } from '../lib/client';
 import { clientIdInput } from '../lib/client-id';
 import { linearServiceError } from '../lib/errors';
 import { spec } from '../spec';
-
-let attachmentOutputSchema = z.object({
-  attachmentId: z.string().describe('Attachment ID'),
-  issueId: z.string().describe('ID of the issue it belongs to'),
-  issueIdentifier: z.string().describe('Identifier of that issue, like ENG-123'),
-  url: z.string().describe('Linked URL'),
-  title: z.string(),
-  subtitle: z.string().nullable(),
-  sourceType: z
-    .string()
-    .nullable()
-    .describe('Where the link comes from, such as github, slack or oauthClient'),
-  metadata: z.record(z.string(), z.unknown()).describe('Details supplied by the source'),
-  creatorId: z.string().nullable().describe('User ID of who added it'),
-  creatorName: z.string().nullable(),
-  createdAt: z.string(),
-  updatedAt: z.string()
-});
-
-let mapAttachmentToOutput = (attachment: any): z.infer<typeof attachmentOutputSchema> => ({
-  attachmentId: attachment.id,
-  issueId: attachment.issue.id,
-  issueIdentifier: attachment.issue.identifier,
-  url: attachment.url,
-  title: attachment.title,
-  subtitle: attachment.subtitle || null,
-  sourceType: attachment.sourceType || null,
-  metadata: attachment.metadata ?? {},
-  creatorId: attachment.creator?.id || null,
-  creatorName: attachment.creator?.displayName || attachment.creator?.name || null,
-  createdAt: attachment.createdAt,
-  updatedAt: attachment.updatedAt
-});
 
 export let linkAttachmentTool = SlateTool.create(spec, {
   name: 'Link Attachment',
@@ -64,7 +32,7 @@ export let linkAttachmentTool = SlateTool.create(spec, {
         .describe('Data of your own to keep with the link; replaces earlier metadata')
     })
   )
-  .output(attachmentOutputSchema)
+  .output(attachmentRowSchema)
   .handleInvocation(async ctx => {
     let client = new LinearClient(ctx.auth.token);
     let { id, issueId, url, title, subtitle, iconUrl, metadata } = ctx.input;
@@ -83,55 +51,10 @@ export let linkAttachmentTool = SlateTool.create(spec, {
       throw linearServiceError('Failed to link attachment');
     }
 
-    let output = mapAttachmentToOutput(result.attachment);
+    let output = mapAttachmentRow(result.attachment);
     return {
       output,
-      message: `Linked **${output.title}** to issue **${output.issueIdentifier}**`
-    };
-  })
-  .build();
-
-export let listAttachmentsTool = SlateTool.create(spec, {
-  name: 'List Attachments',
-  key: 'list_attachments',
-  description: `Lists the links attached to a Linear issue, newest first, such as pull requests, designs, and support tickets.`,
-  tags: {
-    readOnly: true
-  }
-})
-  .input(
-    z.object({
-      issueId: z.string().describe('Issue ID (UUID or identifier like ENG-123)'),
-      first: z
-        .number()
-        .optional()
-        .describe('Number of attachments to return (default: 50, max: 250)'),
-      after: z.string().optional().describe('Pagination cursor')
-    })
-  )
-  .output(
-    z.object({
-      attachments: z.array(attachmentOutputSchema),
-      hasNextPage: z.boolean(),
-      nextCursor: z.string().nullable()
-    })
-  )
-  .handleInvocation(async ctx => {
-    let client = new LinearClient(ctx.auth.token);
-    let result = await client.listAttachments(ctx.input.issueId, {
-      first: ctx.input.first,
-      after: ctx.input.after
-    });
-
-    let attachments = (result.nodes || []).map(mapAttachmentToOutput);
-
-    return {
-      output: {
-        attachments,
-        hasNextPage: result.pageInfo?.hasNextPage || false,
-        nextCursor: result.pageInfo?.endCursor || null
-      },
-      message: `Found **${attachments.length}** attachments`
+      message: `Linked **${output.title}** to issue **${result.attachment.issue.identifier}**`
     };
   })
   .build();
