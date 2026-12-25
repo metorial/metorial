@@ -35,6 +35,15 @@ export class LinearClient {
   }
 
   async query<T = any>(queryString: string, variables?: Record<string, any>): Promise<T> {
+    return (await this.queryWithTime<T>(queryString, variables)).data;
+  }
+
+  /** Also returns Linear's clock at the moment the request was sent. */
+  async queryWithTime<T = any>(
+    queryString: string,
+    variables?: Record<string, any>
+  ): Promise<{ data: T; serverTime: string }> {
+    let sentAt = Date.now();
     try {
       let response = await this.axios.post('/graphql', {
         query: queryString,
@@ -45,7 +54,12 @@ export class LinearClient {
         throw linearGraphQLError(response.data);
       }
 
-      return response.data?.data;
+      let now = Date.now();
+      let answeredAt = Date.parse(response.headers?.date ?? '') || now;
+      return {
+        data: response.data?.data,
+        serverTime: new Date(answeredAt - (now - sentAt)).toISOString()
+      };
     } catch (error) {
       if (error instanceof ServiceError) {
         throw error;
@@ -365,6 +379,39 @@ export class LinearClient {
       }
     );
     return { ...data.issues, nodes: await this.completeIssues(data.issues?.nodes || []) };
+  }
+
+  // Oldest change first, so an issue that changes while somebody pages moves to the end
+  // and is read again instead of being skipped.
+  async listIssueChanges(params: {
+    filter: Record<string, any>;
+    first?: number;
+    includeDescription?: boolean;
+  }) {
+    let { data, serverTime } = await this.queryWithTime(
+      `
+      query IssueChanges($filter: IssueFilter, $first: Int, $sort: [IssueSortInput!]) {
+        issues(filter: $filter, first: $first, sort: $sort, includeArchived: true) {
+          nodes {
+            ${issueFields(ROW_LABELS, params.includeDescription ?? false)}
+          }
+          pageInfo {
+            hasNextPage
+          }
+        }
+      }
+    `,
+      {
+        filter: params.filter,
+        first: pageSize(params.first),
+        sort: [{ updatedAt: { order: 'Ascending' } }]
+      }
+    );
+    return {
+      nodes: await this.completeIssues(data.issues?.nodes || []),
+      hasNextPage: data.issues?.pageInfo?.hasNextPage || false,
+      serverTime
+    };
   }
 
   async searchIssues(

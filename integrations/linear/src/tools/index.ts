@@ -1,6 +1,7 @@
 export { createIssueTool } from './create-issue';
 export { deleteIssueTool } from './delete-issue';
 export { getIssueTool } from './get-issue';
+export { listIssueChangesTool } from './list-issue-changes';
 export { listIssuesTool } from './list-issues';
 export { listWorkflowStatesTool } from './list-workflow-states';
 export { createCommentTool, deleteCommentTool, updateCommentTool } from './manage-comment';
