@@ -1,6 +1,7 @@
 import { SlateTool } from 'slates';
 import { z } from 'zod';
 import { LinearClient } from '../lib/client';
+import { clientIdInput } from '../lib/client-id';
 import { linearServiceError } from '../lib/errors';
 import { issueRowSchema, mapIssueRow } from '../lib/issue-row';
 import { spec } from '../spec';
@@ -21,6 +22,7 @@ export let createIssueTool = SlateTool.create(spec, {
 })
   .input(
     z.object({
+      id: clientIdInput('issue', 'Read it with Get Issue then.'),
       teamId: z.string().describe('ID of the team to create the issue in'),
       title: z.string().describe('Title of the issue'),
       description: z.string().optional().describe('Markdown description of the issue'),
@@ -50,6 +52,7 @@ export let createIssueTool = SlateTool.create(spec, {
       teamId: ctx.input.teamId,
       title: ctx.input.title
     };
+    if (ctx.input.id) input.id = ctx.input.id;
 
     if (ctx.input.description !== undefined) input.description = ctx.input.description;
     if (ctx.input.priority !== undefined) input.priority = ctx.input.priority;

@@ -1,6 +1,7 @@
 import { SlateTool } from 'slates';
 import { z } from 'zod';
 import { LinearClient } from '../lib/client';
+import { clientIdInput } from '../lib/client-id';
 import { linearServiceError } from '../lib/errors';
 import { spec } from '../spec';
 
@@ -52,6 +53,7 @@ export let createDocumentTool = SlateTool.create(spec, {
 })
   .input(
     z.object({
+      id: clientIdInput('document', 'It is in List Documents then.'),
       title: z.string().describe('Document title'),
       content: z.string().optional().describe('Document content in Markdown'),
       projectId: z
@@ -78,6 +80,7 @@ export let createDocumentTool = SlateTool.create(spec, {
       title: ctx.input.title,
       projectId
     };
+    if (ctx.input.id) input.id = ctx.input.id;
     if (ctx.input.content !== undefined) input.content = ctx.input.content;
     if (ctx.input.icon) input.icon = ctx.input.icon;
     if (ctx.input.color) input.color = ctx.input.color;

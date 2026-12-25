@@ -1,6 +1,7 @@
 import { SlateTool } from 'slates';
 import { z } from 'zod';
 import { LinearClient } from '../lib/client';
+import { clientIdInput } from '../lib/client-id';
 import { linearServiceError } from '../lib/errors';
 import { spec } from '../spec';
 
@@ -47,6 +48,7 @@ export let createCycleTool = SlateTool.create(spec, {
 })
   .input(
     z.object({
+      id: clientIdInput('cycle', 'It is in List Cycles then.'),
       teamId: z.string().describe('Team ID to create the cycle for'),
       name: z.string().optional().describe('Cycle name'),
       description: z.string().optional().describe('Cycle description'),
@@ -63,6 +65,7 @@ export let createCycleTool = SlateTool.create(spec, {
       startsAt: ctx.input.startsAt,
       endsAt: ctx.input.endsAt
     };
+    if (ctx.input.id) input.id = ctx.input.id;
 
     if (ctx.input.name) input.name = ctx.input.name;
     if (ctx.input.description) input.description = ctx.input.description;

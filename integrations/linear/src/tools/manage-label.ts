@@ -1,6 +1,7 @@
 import { SlateTool } from 'slates';
 import { z } from 'zod';
 import { LinearClient } from '../lib/client';
+import { clientIdInput } from '../lib/client-id';
 import { linearServiceError } from '../lib/errors';
 import { spec } from '../spec';
 
@@ -43,6 +44,7 @@ export let createLabelTool = SlateTool.create(spec, {
 })
   .input(
     z.object({
+      id: clientIdInput('label', 'It is in List Labels then.'),
       name: z.string().describe('Label name'),
       color: z.string().optional().describe('Label color as hex code (e.g., #FF0000)'),
       description: z.string().optional().describe('Label description'),
@@ -57,6 +59,7 @@ export let createLabelTool = SlateTool.create(spec, {
     let client = new LinearClient(ctx.auth.token);
 
     let input: Record<string, any> = { name: ctx.input.name };
+    if (ctx.input.id) input.id = ctx.input.id;
     if (ctx.input.color) input.color = ctx.input.color;
     if (ctx.input.description) input.description = ctx.input.description;
     if (ctx.input.teamId) input.teamId = ctx.input.teamId;

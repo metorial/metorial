@@ -1,6 +1,7 @@
 import { SlateTool } from 'slates';
 import { z } from 'zod';
 import { LinearClient } from '../lib/client';
+import { clientIdInput } from '../lib/client-id';
 import { linearServiceError } from '../lib/errors';
 import { spec } from '../spec';
 
@@ -59,6 +60,7 @@ export let createProjectTool = SlateTool.create(spec, {
 })
   .input(
     z.object({
+      id: clientIdInput('project', 'Read it with Get Project then.'),
       name: z.string().describe('Project name'),
       description: z.string().optional().describe('Project description (Markdown)'),
       teamIds: z.array(z.string()).describe('Team IDs to associate with the project'),
@@ -79,6 +81,7 @@ export let createProjectTool = SlateTool.create(spec, {
       name: ctx.input.name,
       teamIds: ctx.input.teamIds
     };
+    if (ctx.input.id) input.id = ctx.input.id;
 
     if (ctx.input.description !== undefined) input.description = ctx.input.description;
     if (ctx.input.leadId !== undefined) input.leadId = ctx.input.leadId;

@@ -1,6 +1,7 @@
 import { SlateTool } from 'slates';
 import { z } from 'zod';
 import { LinearClient } from '../lib/client';
+import { clientIdInput } from '../lib/client-id';
 import { linearServiceError } from '../lib/errors';
 import { spec } from '../spec';
 
@@ -43,6 +44,7 @@ export let createCommentTool = SlateTool.create(spec, {
 })
   .input(
     z.object({
+      id: clientIdInput('comment', 'It is among the comments of the issue then.'),
       issueId: z.string().describe('Issue ID (UUID or identifier like ENG-123) to comment on'),
       body: z.string().describe('Comment body in Markdown'),
       parentId: z.string().optional().describe('Parent comment ID for threaded replies')
@@ -56,6 +58,7 @@ export let createCommentTool = SlateTool.create(spec, {
       issueId: ctx.input.issueId,
       body: ctx.input.body
     };
+    if (ctx.input.id) input.id = ctx.input.id;
 
     if (ctx.input.parentId) input.parentId = ctx.input.parentId;
 
