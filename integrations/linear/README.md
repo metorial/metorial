@@ -4,21 +4,37 @@ Create, read, update, and delete issues across teams with support for priorities
 
 ## Tools
 
+### Archive and Unarchive Issue
+
+Archive an issue with its sub-issues, or bring it back, also from the trash within 30 days of deleting it.
+
 ### Create Issue
 
 Creates a new issue in a Linear team. Supports setting title, description (Markdown), priority, assignee, labels, estimates, due dates, workflow state, parent issue, project, and cycle associations.
 
 ### Delete Issue
 
-Permanently deletes an issue from Linear. This action cannot be undone. Use "Update Issue" to archive instead if you want to preserve the issue.
+Moves an issue and its sub-issues to the trash. Linear deletes trashed issues for good after 30 days; until then "Unarchive Issue" brings them back.
 
 ### Get Issue
 
-Retrieves a single Linear issue by ID with full details including sub-issues and comments.
+Retrieves a single Linear issue by ID with full details including sub-issues and the newest 50 comments. List Comments has all comments, their authors, and threads. With `detailed` it also returns the attached links and the milestone, cycle, avatars, and more.
+
+### List Issue Changes
+
+Lists the issues created or changed since a point in time, oldest change first, including archived and trashed ones. Made for keeping a copy of the issues up to date. Issues that share one time or change while you page are not lost. For the next round use the `serverTime` of the first page, less one minute, instead of the last cursor: a change can become visible a moment after its timestamp.
+
+The feed shows what Linear reports as updated, which is not everything:
+
+- Some background changes don't advance `updatedAt`.
+- A new or finished sub-issue or a new comment need not update its issue, so the counts of an issue read earlier can be out of date.
+- Issues that no longer match the filters, that the user lost access to, or that were deleted for good are not reported.
+
+Load everything again from time to time to correct such differences.
 
 ### List Issues
 
-Lists issues from Linear with optional filtering by team, assignee, project, cycle, or workflow state. Returns paginated results.
+Lists issues from Linear with optional filtering by team, assignee, project, cycle, workflow state or its type, label, priority, due date, and text. Returns paginated results.
 
 ### List Workflow States
 
@@ -44,6 +60,14 @@ Creates a new issue label. Labels can be scoped to a team or shared across the w
 
 Creates a new project in Linear. Projects group related issues across teams and support tracking progress with milestones and target dates.
 
+### Link Attachment
+
+Links a URL to an issue, with title, subtitle, icon, and metadata of your own. Linking the same URL again updates it.
+
+### List Comments
+
+Lists the comments on an issue with their replies, authors, and thread state.
+
 ### List Teams
 
 Lists all teams in the workspace. Use this to discover team IDs needed for creating issues, cycles, and filtering.
@@ -52,13 +76,41 @@ Lists all teams in the workspace. Use this to discover team IDs needed for creat
 
 Retrieves the profile of the currently authenticated user, including their organization info.
 
+### Get Workspace Bootstrap
+
+Retrieves in one call what an app needs before it shows issues: the current user, the organization, their teams with estimate scale and default state, and the workflow states, labels, people, open projects, and current cycles.
+
 ### Search Issues
 
 Searches Linear issues using text/vector similarity search. Returns matching issues ranked by relevance.
 
 ### Update Issue
 
-Updates an existing Linear issue. Supports changing title, description, priority, assignee, workflow state, labels, estimates, due dates, project, cycle, and parent issue. You can also archive or unarchive issues.
+Updates an existing Linear issue. Supports changing title, description, priority, assignee, delegate, workflow state, labels, estimates, due dates, project, milestone, cycle, parent issue, and manual order.
+
+### Update Issues
+
+Applies the same change to up to 50 issues at once. Either all issues are changed or none.
+
+## Limits
+
+Linear refuses queries above 10,000 [complexity points](https://linear.app/developers/rate-limiting)
+and allows a user 2,000,000 an hour. All lists stay below the first limit up to their largest
+page. Points depend on the page size asked for, not on the number of results, so ask for small
+pages when polling.
+
+An error for a used up limit carries `retryAfter`, the seconds from Linear's `Retry-After` header,
+and `rateLimitReset`, when the used up limit starts anew in UTC epoch milliseconds, as far as
+Linear sends them.
+
+Issues come with their basic fields. Ask for more with `detailed` (on by default only in List
+Issue Changes) and `includeCounts`, which counts sub-issues and comments with one to four more
+requests. A count that failed, or would need more requests than that, is missing.
+
+Every tool that creates something takes an optional `id`, a UUID v4 made by the caller, so
+that the new item can be looked up when the answer got lost. Linear doesn't document what it does
+with an ID that is already taken, so look before you repeat a call. Attachments are the
+exception: Linear keeps one per issue and URL, and linking the URL again updates it.
 
 ## Triggers
 

@@ -6,7 +6,7 @@ import { spec } from '../spec';
 export let deleteIssueTool = SlateTool.create(spec, {
   name: 'Delete Issue',
   key: 'delete_issue',
-  description: `Permanently deletes an issue from Linear. This action cannot be undone. Use "Update Issue" to archive instead if you want to preserve the issue.`,
+  description: `Moves an issue and its sub-issues to the trash. Linear deletes trashed issues for good after 30 days; until then "Unarchive Issue" brings them back.`,
   tags: {
     destructive: true,
     readOnly: false
@@ -29,7 +29,7 @@ export let deleteIssueTool = SlateTool.create(spec, {
     return {
       output: { success: result.success },
       message: result.success
-        ? `Deleted issue **${ctx.input.issueId}**`
+        ? `Moved issue **${ctx.input.issueId}** to the trash`
         : `Failed to delete issue ${ctx.input.issueId}`
     };
   })

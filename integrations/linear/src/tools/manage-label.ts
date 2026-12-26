@@ -1,6 +1,7 @@
 import { SlateTool } from 'slates';
 import { z } from 'zod';
 import { LinearClient } from '../lib/client';
+import { clientIdInput } from '../lib/client-id';
 import { linearServiceError } from '../lib/errors';
 import { spec } from '../spec';
 
@@ -37,11 +38,13 @@ export let createLabelTool = SlateTool.create(spec, {
   key: 'create_label',
   description: `Creates a new issue label. Labels can be scoped to a team or shared across the workspace.`,
   tags: {
+    destructive: false,
     readOnly: false
   }
 })
   .input(
     z.object({
+      id: clientIdInput('label'),
       name: z.string().describe('Label name'),
       color: z.string().optional().describe('Label color as hex code (e.g., #FF0000)'),
       description: z.string().optional().describe('Label description'),
@@ -56,6 +59,7 @@ export let createLabelTool = SlateTool.create(spec, {
     let client = new LinearClient(ctx.auth.token);
 
     let input: Record<string, any> = { name: ctx.input.name };
+    if (ctx.input.id) input.id = ctx.input.id;
     if (ctx.input.color) input.color = ctx.input.color;
     if (ctx.input.description) input.description = ctx.input.description;
     if (ctx.input.teamId) input.teamId = ctx.input.teamId;
@@ -78,6 +82,7 @@ export let updateLabelTool = SlateTool.create(spec, {
   key: 'update_label',
   description: `Updates an existing issue label's name, color, or description.`,
   tags: {
+    destructive: false,
     readOnly: false
   }
 })
@@ -114,7 +119,7 @@ export let updateLabelTool = SlateTool.create(spec, {
 export let listLabelsTool = SlateTool.create(spec, {
   name: 'List Labels',
   key: 'list_labels',
-  description: `Lists issue labels, optionally filtered by team. Returns both workspace-level and team-scoped labels.`,
+  description: `Lists the workspace-level and team-scoped issue labels. With teamId it returns only that team's own labels, without the workspace-level ones.`,
   tags: {
     readOnly: true
   }
@@ -122,7 +127,10 @@ export let listLabelsTool = SlateTool.create(spec, {
   .input(
     z.object({
       teamId: z.string().optional().describe('Filter by team ID'),
-      first: z.number().optional().describe('Number of labels to return (default: 50)'),
+      first: z
+        .number()
+        .optional()
+        .describe('Number of labels to return (default: 50, max: 250)'),
       after: z.string().optional().describe('Pagination cursor')
     })
   )

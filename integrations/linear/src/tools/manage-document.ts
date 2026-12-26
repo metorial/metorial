@@ -1,6 +1,7 @@
 import { SlateTool } from 'slates';
 import { z } from 'zod';
 import { LinearClient } from '../lib/client';
+import { clientIdInput } from '../lib/client-id';
 import { linearServiceError } from '../lib/errors';
 import { spec } from '../spec';
 
@@ -46,11 +47,13 @@ export let createDocumentTool = SlateTool.create(spec, {
   key: 'create_document',
   description: 'Creates a document in a Linear project with optional Markdown content.',
   tags: {
+    destructive: false,
     readOnly: false
   }
 })
   .input(
     z.object({
+      id: clientIdInput('document'),
       title: z.string().describe('Document title'),
       content: z.string().optional().describe('Document content in Markdown'),
       projectId: z
@@ -77,6 +80,7 @@ export let createDocumentTool = SlateTool.create(spec, {
       title: ctx.input.title,
       projectId
     };
+    if (ctx.input.id) input.id = ctx.input.id;
     if (ctx.input.content !== undefined) input.content = ctx.input.content;
     if (ctx.input.icon) input.icon = ctx.input.icon;
     if (ctx.input.color) input.color = ctx.input.color;
@@ -99,6 +103,7 @@ export let updateDocumentTool = SlateTool.create(spec, {
   key: 'update_document',
   description: `Updates an existing document's title, content, or project association.`,
   tags: {
+    destructive: false,
     readOnly: false
   }
 })
@@ -150,7 +155,10 @@ export let listDocumentsTool = SlateTool.create(spec, {
 })
   .input(
     z.object({
-      first: z.number().optional().describe('Number of documents to return (default: 50)'),
+      first: z
+        .number()
+        .optional()
+        .describe('Number of documents to return (default: 50, max: 250)'),
       after: z.string().optional().describe('Pagination cursor')
     })
   )

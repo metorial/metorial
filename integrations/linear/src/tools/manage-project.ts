@@ -1,7 +1,9 @@
 import { SlateTool } from 'slates';
 import { z } from 'zod';
 import { LinearClient } from '../lib/client';
+import { clientIdInput } from '../lib/client-id';
 import { linearServiceError } from '../lib/errors';
+import { projectStatusId } from '../lib/project-status';
 import { spec } from '../spec';
 
 let projectOutputSchema = z.object({
@@ -26,6 +28,16 @@ let projectOutputSchema = z.object({
     .describe('Teams associated with the project'),
   createdAt: z.string(),
   updatedAt: z.string()
+});
+
+// Only where a state was given, so that other answers stay as they are.
+let writtenProjectSchema = projectOutputSchema.extend({
+  statusName: z.string().optional().describe('Name of the status, when state was given')
+});
+
+let mapWrittenProject = (project: any, state: string | undefined) => ({
+  ...mapProjectToOutput(project),
+  ...(state ? { statusName: project.status.name as string } : {})
 });
 
 let mapProjectToOutput = (project: any) => ({
@@ -53,11 +65,13 @@ export let createProjectTool = SlateTool.create(spec, {
   key: 'create_project',
   description: `Creates a new project in Linear. Projects group related issues across teams and support tracking progress with milestones and target dates.`,
   tags: {
+    destructive: false,
     readOnly: false
   }
 })
   .input(
     z.object({
+      id: clientIdInput('project'),
       name: z.string().describe('Project name'),
       description: z.string().optional().describe('Project description (Markdown)'),
       teamIds: z.array(z.string()).describe('Team IDs to associate with the project'),
@@ -67,10 +81,12 @@ export let createProjectTool = SlateTool.create(spec, {
       state: z
         .string()
         .optional()
-        .describe('Initial state (planned, started, paused, completed, canceled)')
+        .describe(
+          'Type of status in lower case (backlog, planned, started, paused, completed, canceled), which uses the first status of that type, or the exact status by its name, like "In Review"'
+        )
     })
   )
-  .output(projectOutputSchema)
+  .output(writtenProjectSchema)
   .handleInvocation(async ctx => {
     let client = new LinearClient(ctx.auth.token);
 
@@ -78,12 +94,13 @@ export let createProjectTool = SlateTool.create(spec, {
       name: ctx.input.name,
       teamIds: ctx.input.teamIds
     };
+    if (ctx.input.id) input.id = ctx.input.id;
 
     if (ctx.input.description !== undefined) input.description = ctx.input.description;
     if (ctx.input.leadId !== undefined) input.leadId = ctx.input.leadId;
     if (ctx.input.startDate !== undefined) input.startDate = ctx.input.startDate;
     if (ctx.input.targetDate !== undefined) input.targetDate = ctx.input.targetDate;
-    if (ctx.input.state !== undefined) input.state = ctx.input.state;
+    if (ctx.input.state) input.statusId = await projectStatusId(client, ctx.input.state);
 
     let result = await client.createProject(input);
 
@@ -92,7 +109,7 @@ export let createProjectTool = SlateTool.create(spec, {
     }
 
     return {
-      output: mapProjectToOutput(result.project),
+      output: mapWrittenProject(result.project, ctx.input.state),
       message: `Created project **${result.project.name}**`
     };
   })
@@ -103,6 +120,7 @@ export let updateProjectTool = SlateTool.create(spec, {
   key: 'update_project',
   description: `Updates an existing Linear project. Supports changing name, description, lead, dates, and state.`,
   tags: {
+    destructive: false,
     readOnly: false
   }
 })
@@ -125,10 +143,12 @@ export let updateProjectTool = SlateTool.create(spec, {
       state: z
         .string()
         .optional()
-        .describe('New state (planned, started, paused, completed, canceled)')
+        .describe(
+          'Type of status in lower case (backlog, planned, started, paused, completed, canceled) or the exact status by its name, like "In Review". A type keeps the current status if it has that type, and otherwise uses the first status of that type.'
+        )
     })
   )
-  .output(projectOutputSchema)
+  .output(writtenProjectSchema)
   .handleInvocation(async ctx => {
     let client = new LinearClient(ctx.auth.token);
 
@@ -138,16 +158,22 @@ export let updateProjectTool = SlateTool.create(spec, {
     if (ctx.input.leadId !== undefined) input.leadId = ctx.input.leadId;
     if (ctx.input.startDate !== undefined) input.startDate = ctx.input.startDate;
     if (ctx.input.targetDate !== undefined) input.targetDate = ctx.input.targetDate;
-    if (ctx.input.state !== undefined) input.state = ctx.input.state;
+    if (ctx.input.state) {
+      let statusId = await projectStatusId(client, ctx.input.state, ctx.input.projectId);
+      if (statusId) input.statusId = statusId;
+    }
 
-    let result = await client.updateProject(ctx.input.projectId, input);
+    let isUnchanged = ctx.input.state && Object.keys(input).length === 0;
+    let result = isUnchanged
+      ? { success: true, project: await client.getProject(ctx.input.projectId) }
+      : await client.updateProject(ctx.input.projectId, input);
 
     if (!result.success) {
       throw linearServiceError('Failed to update project');
     }
 
     return {
-      output: mapProjectToOutput(result.project),
+      output: mapWrittenProject(result.project, ctx.input.state),
       message: `Updated project **${result.project.name}**`
     };
   })
@@ -163,7 +189,10 @@ export let listProjectsTool = SlateTool.create(spec, {
 })
   .input(
     z.object({
-      first: z.number().optional().describe('Number of projects to return (default: 50)'),
+      first: z
+        .number()
+        .optional()
+        .describe('Number of projects to return (default: 50, max: 250)'),
       after: z.string().optional().describe('Pagination cursor')
     })
   )
@@ -197,14 +226,18 @@ export let listProjectsTool = SlateTool.create(spec, {
 export let getProjectTool = SlateTool.create(spec, {
   name: 'Get Project',
   key: 'get_project',
-  description: `Retrieves a single project by ID with full details including associated issues.`,
+  description: `Retrieves a single project by ID with full details including 50 of its issues.`,
   tags: {
     readOnly: true
   }
 })
   .input(
     z.object({
-      projectId: z.string().describe('Project ID')
+      projectId: z.string().describe('Project ID'),
+      includeMilestones: z
+        .boolean()
+        .optional()
+        .describe('Also return the milestones, for the milestoneId of an issue')
     })
   )
   .output(
@@ -226,6 +259,16 @@ export let getProjectTool = SlateTool.create(spec, {
           key: z.string()
         })
       ),
+      milestones: z
+        .array(
+          z.object({
+            milestoneId: z.string(),
+            name: z.string(),
+            targetDate: z.string().nullable(),
+            sortOrder: z.number()
+          })
+        )
+        .optional(),
       issues: z.array(
         z.object({
           issueId: z.string(),
@@ -236,17 +279,28 @@ export let getProjectTool = SlateTool.create(spec, {
           assigneeName: z.string().nullable()
         })
       ),
+      hasMoreIssues: z.boolean().describe('If so, use List Issues with projectId'),
       createdAt: z.string(),
       updatedAt: z.string()
     })
   )
   .handleInvocation(async ctx => {
     let client = new LinearClient(ctx.auth.token);
-    let project = await client.getProject(ctx.input.projectId);
+    let project = await client.getProject(ctx.input.projectId, ctx.input.includeMilestones);
 
     return {
       output: {
         ...mapProjectToOutput(project),
+        ...(project.projectMilestones
+          ? {
+              milestones: project.projectMilestones.nodes.map((m: any) => ({
+                milestoneId: m.id,
+                name: m.name,
+                targetDate: m.targetDate || null,
+                sortOrder: m.sortOrder ?? 0
+              }))
+            }
+          : {}),
         issues: (project.issues?.nodes || []).map((i: any) => ({
           issueId: i.id,
           identifier: i.identifier,
@@ -254,7 +308,8 @@ export let getProjectTool = SlateTool.create(spec, {
           priority: i.priority ?? 0,
           stateName: i.state?.name || '',
           assigneeName: i.assignee?.name || null
-        }))
+        })),
+        hasMoreIssues: project.issues?.pageInfo?.hasNextPage || false
       },
       message: `Retrieved project **${project.name}** (${project.state || 'unknown state'}, ${Math.round((project.progress || 0) * 100)}% complete)`
     };

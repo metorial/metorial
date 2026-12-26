@@ -1,41 +1,10 @@
 import { SlateTool } from 'slates';
 import { z } from 'zod';
 import { LinearClient } from '../lib/client';
+import { clientIdInput } from '../lib/client-id';
 import { linearServiceError } from '../lib/errors';
+import { detailedInput, issueSchema, mapIssue } from '../lib/issue-row';
 import { spec } from '../spec';
-
-let issueOutputSchema = z.object({
-  issueId: z.string().describe('Unique ID of the issue'),
-  identifier: z.string().describe('Human-readable identifier like ENG-123'),
-  title: z.string().describe('Title of the issue'),
-  description: z.string().nullable().describe('Markdown description'),
-  priority: z.number().describe('Priority level (0=None, 1=Urgent, 2=High, 3=Medium, 4=Low)'),
-  priorityLabel: z.string().describe('Human-readable priority label'),
-  estimate: z.number().nullable().describe('Estimate points'),
-  dueDate: z.string().nullable().describe('Due date'),
-  url: z.string().describe('URL to the issue in Linear'),
-  teamId: z.string().describe('Team ID'),
-  teamName: z.string().describe('Team name'),
-  stateId: z.string().describe('Workflow state ID'),
-  stateName: z.string().describe('Workflow state name'),
-  assigneeId: z.string().nullable().describe('Assignee user ID'),
-  assigneeName: z.string().nullable().describe('Assignee name'),
-  projectId: z.string().nullable().describe('Associated project ID'),
-  projectName: z.string().nullable().describe('Associated project name'),
-  labels: z
-    .array(
-      z.object({
-        labelId: z.string(),
-        name: z.string(),
-        color: z.string()
-      })
-    )
-    .describe('Labels attached to the issue'),
-  createdAt: z.string().describe('Creation timestamp'),
-  updatedAt: z.string().describe('Last update timestamp')
-});
-
-export { issueOutputSchema };
 
 export let createIssueTool = SlateTool.create(spec, {
   name: 'Create Issue',
@@ -53,6 +22,7 @@ export let createIssueTool = SlateTool.create(spec, {
 })
   .input(
     z.object({
+      id: clientIdInput('issue'),
       teamId: z.string().describe('ID of the team to create the issue in'),
       title: z.string().describe('Title of the issue'),
       description: z.string().optional().describe('Markdown description of the issue'),
@@ -71,10 +41,11 @@ export let createIssueTool = SlateTool.create(spec, {
       subscriberIds: z
         .array(z.string())
         .optional()
-        .describe('User IDs to subscribe to the issue')
+        .describe('User IDs to subscribe to the issue'),
+      detailed: detailedInput()
     })
   )
-  .output(issueOutputSchema)
+  .output(issueSchema)
   .handleInvocation(async ctx => {
     let client = new LinearClient(ctx.auth.token);
 
@@ -82,6 +53,7 @@ export let createIssueTool = SlateTool.create(spec, {
       teamId: ctx.input.teamId,
       title: ctx.input.title
     };
+    if (ctx.input.id) input.id = ctx.input.id;
 
     if (ctx.input.description !== undefined) input.description = ctx.input.description;
     if (ctx.input.priority !== undefined) input.priority = ctx.input.priority;
@@ -95,14 +67,14 @@ export let createIssueTool = SlateTool.create(spec, {
     if (ctx.input.parentId !== undefined) input.parentId = ctx.input.parentId;
     if (ctx.input.subscriberIds !== undefined) input.subscriberIds = ctx.input.subscriberIds;
 
-    let result = await client.createIssue(input);
+    let result = await client.createIssue(input, ctx.input.detailed);
 
     if (!result.success) {
       throw linearServiceError('Failed to create issue');
     }
 
     let issue = result.issue;
-    let output = mapIssueToOutput(issue);
+    let output = mapIssue(issue, ctx.input.detailed);
 
     return {
       output,
@@ -110,30 +82,3 @@ export let createIssueTool = SlateTool.create(spec, {
     };
   })
   .build();
-
-export let mapIssueToOutput = (issue: any) => ({
-  issueId: issue.id,
-  identifier: issue.identifier,
-  title: issue.title,
-  description: issue.description || null,
-  priority: issue.priority ?? 0,
-  priorityLabel: issue.priorityLabel || 'No priority',
-  estimate: issue.estimate ?? null,
-  dueDate: issue.dueDate || null,
-  url: issue.url,
-  teamId: issue.team?.id || '',
-  teamName: issue.team?.name || '',
-  stateId: issue.state?.id || '',
-  stateName: issue.state?.name || '',
-  assigneeId: issue.assignee?.id || null,
-  assigneeName: issue.assignee?.displayName || issue.assignee?.name || null,
-  projectId: issue.project?.id || null,
-  projectName: issue.project?.name || null,
-  labels: (issue.labels?.nodes || []).map((l: any) => ({
-    labelId: l.id,
-    name: l.name,
-    color: l.color
-  })),
-  createdAt: issue.createdAt,
-  updatedAt: issue.updatedAt
-});

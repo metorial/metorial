@@ -87,7 +87,10 @@ export let listUsersTool = SlateTool.create(spec, {
 })
   .input(
     z.object({
-      first: z.number().optional().describe('Number of users to return (default: 50)'),
+      first: z
+        .number()
+        .optional()
+        .describe('Number of users to return (default: 50, max: 250)'),
       after: z.string().optional().describe('Pagination cursor')
     })
   )

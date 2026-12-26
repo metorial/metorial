@@ -28,7 +28,10 @@ export let listTeamsTool = SlateTool.create(spec, {
 })
   .input(
     z.object({
-      first: z.number().optional().describe('Number of teams to return (default: 50)'),
+      first: z
+        .number()
+        .optional()
+        .describe('Number of teams to return (default: 50, max: 250)'),
       after: z.string().optional().describe('Pagination cursor')
     })
   )
@@ -75,7 +78,7 @@ export let listTeamsTool = SlateTool.create(spec, {
 export let getTeamTool = SlateTool.create(spec, {
   name: 'Get Team',
   key: 'get_team',
-  description: `Retrieves detailed information about a team including its workflow states, labels, and members.`,
+  description: `Retrieves detailed information about a team including its workflow states, labels, and members, up to 50 of each.`,
   tags: {
     readOnly: true
   }
@@ -106,6 +109,7 @@ export let getTeamTool = SlateTool.create(spec, {
           position: z.number()
         })
       ),
+      hasMoreWorkflowStates: z.boolean().describe('If so, use List Workflow States'),
       labels: z.array(
         z.object({
           labelId: z.string(),
@@ -113,6 +117,7 @@ export let getTeamTool = SlateTool.create(spec, {
           color: z.string()
         })
       ),
+      hasMoreLabels: z.boolean().describe('If so, use List Labels'),
       members: z.array(
         z.object({
           userId: z.string(),
@@ -123,6 +128,7 @@ export let getTeamTool = SlateTool.create(spec, {
           active: z.boolean()
         })
       ),
+      hasMoreMembers: z.boolean(),
       createdAt: z.string(),
       updatedAt: z.string()
     })
@@ -150,11 +156,13 @@ export let getTeamTool = SlateTool.create(spec, {
           color: s.color,
           position: s.position
         })),
+        hasMoreWorkflowStates: team.states?.pageInfo?.hasNextPage || false,
         labels: (team.labels?.nodes || []).map((l: any) => ({
           labelId: l.id,
           name: l.name,
           color: l.color
         })),
+        hasMoreLabels: team.labels?.pageInfo?.hasNextPage || false,
         members: (team.members?.nodes || []).map((m: any) => ({
           userId: m.id,
           name: m.name,
@@ -163,6 +171,7 @@ export let getTeamTool = SlateTool.create(spec, {
           avatarUrl: m.avatarUrl || null,
           active: m.active ?? true
         })),
+        hasMoreMembers: team.members?.pageInfo?.hasNextPage || false,
         createdAt: team.createdAt,
         updatedAt: team.updatedAt
       },
