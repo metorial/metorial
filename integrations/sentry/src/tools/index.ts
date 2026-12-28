@@ -2,6 +2,7 @@ export * from './discover-query';
 export * from './get-event';
 export * from './get-issue';
 export * from './get-organization';
+export * from './list-issue-views';
 export * from './list-issues';
 export * from './list-members';
 export * from './list-projects';

@@ -10,7 +10,8 @@ export let listIssuesTool = SlateTool.create(spec, {
   description: `Search and list issues in the Sentry organization. Supports Sentry's structured search query syntax for filtering by status, assignment, tags, and more.`,
   instructions: [
     'Use the query parameter with Sentry search syntax, e.g. "is:unresolved assigned:me" or "is:resolved level:error"',
-    'Sort options include: "date" (last seen), "new" (first seen), "freq" (event count), "priority"'
+    'Sort options include: "date" (last seen), "new" (first seen), "freq" (event count), "user" (affected users), "trends", "inbox" (date added), "recommended", "priority"',
+    'To list the issues of a saved view, pass what "List Issue Views" returned for it'
   ],
   tags: {
     readOnly: true
@@ -26,12 +27,27 @@ export let listIssuesTool = SlateTool.create(spec, {
       projectIds: z
         .array(z.number())
         .optional()
-        .describe('Filter by Sentry numeric project IDs'),
+        .describe(
+          'Filter by Sentry numeric project IDs. [-1] means all projects; without it Sentry looks into the projects of the user'
+        ),
+      environments: z
+        .array(z.string())
+        .optional()
+        .describe('Only issues seen in these environments, e.g. ["production"]'),
       sort: z
-        .enum(['date', 'new', 'freq', 'priority'])
+        .enum(['date', 'new', 'freq', 'priority', 'user', 'trends', 'inbox', 'recommended'])
         .optional()
         .describe('Sort order for results'),
       statsPeriod: z.string().optional().describe('Stats period (e.g. "24h", "14d")'),
+      start: z
+        .string()
+        .optional()
+        .describe('Start of the time range (ISO 8601). Needs end, and no statsPeriod'),
+      end: z
+        .string()
+        .optional()
+        .describe('End of the time range (ISO 8601). Needs start, and no statsPeriod'),
+      utc: z.boolean().optional().describe('Whether start and end are in UTC'),
       cursor: z.string().optional().describe('Pagination cursor for fetching next page')
     })
   )
@@ -70,6 +86,10 @@ export let listIssuesTool = SlateTool.create(spec, {
       projectIds: ctx.input.projectIds,
       sort: ctx.input.sort,
       statsPeriod: ctx.input.statsPeriod,
+      start: ctx.input.start,
+      end: ctx.input.end,
+      utc: ctx.input.utc,
+      environments: ctx.input.environments,
       cursor: ctx.input.cursor
     });
 

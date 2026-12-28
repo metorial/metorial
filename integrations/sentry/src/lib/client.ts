@@ -230,6 +230,10 @@ export class Client {
     cursor?: string;
     sort?: string;
     statsPeriod?: string;
+    start?: string;
+    end?: string;
+    utc?: boolean;
+    environments?: string[];
     shortIdLookup?: boolean;
   }) {
     let projectIds = await this.resolveProjectFilter(params);
@@ -241,10 +245,33 @@ export class Client {
         cursor: params?.cursor,
         sort: params?.sort,
         statsPeriod: params?.statsPeriod,
+        start: params?.start,
+        end: params?.end,
+        utc: params?.utc,
+        environment: params?.environments,
         shortIdLookup: params?.shortIdLookup
       })
     });
     return response.data;
+  }
+
+  async listIssueViews(params?: {
+    createdBy?: 'me' | 'others';
+    query?: string;
+    cursor?: string;
+  }) {
+    let response = await this.http.get(`/organizations/${this.orgSlug}/group-search-views/`, {
+      params: this.toSearchParams({
+        createdBy: params?.createdBy,
+        query: params?.query,
+        cursor: params?.cursor,
+        per_page: 100
+      })
+    });
+    return {
+      data: response.data as unknown,
+      link: getResponseHeaderValue(response.headers, 'link')
+    };
   }
 
   async getIssue(issueId: string) {

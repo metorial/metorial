@@ -26,6 +26,10 @@ Retrieve detailed information about a specific Sentry issue, including its lates
 
 Retrieve details about the configured Sentry organization, including quotas, settings, features, and member/project counts.
 
+### List Issue Views
+
+List the saved issue views of the Sentry organization with their search query, projects, environments, time range and sort order. Starred views come first. Needs `member:read`.
+
 ### List Issues
 
 Search and list issues in the Sentry organization. Supports Sentry's structured search query syntax for filtering by status, assignment, tags, and more.
