@@ -54,10 +54,7 @@ export let getAvailableSlots = SlateTool.create(spec, {
     })
   )
   .handleInvocation(async ctx => {
-    let client = new Client({
-      token: ctx.auth.token,
-      baseUrl: ctx.config.baseUrl
-    });
+    let client = Client.fromContext(ctx);
 
     let start = ctx.input.start ?? ctx.input.startTime;
     let end = ctx.input.end ?? ctx.input.endTime;

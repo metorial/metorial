@@ -37,6 +37,9 @@ const letter = z.object({
   shipped_date: z.number().int().nullish(),
   returned: z.object({ date: z.number().int(), reason: z.string() }).nullish()
 });
+// Intelliprint's sample of a letter that was not returned keeps `returned` with null members.
+// https://www.intelliprint.net/reference/prints/list
+const emptyReturn = z.object({ date: z.null(), reason: z.null() });
 const eventSchema = letter.extend({ deliveryId: headerId });
 const outputSchema = z.object({
   letterId: resourceId,
@@ -132,10 +135,13 @@ export const letterEvents = triggerGroup(spec, {
       } catch {
         return skip('body_invalid', 400);
       }
-      const discriminator = z.object({ type: z.string() }).safeParse(payload);
+      const discriminator = z.looseObject({ type: z.string() }).safeParse(payload);
       if (!discriminator.success) return skip('payload_invalid', 400);
       if (discriminator.data.type !== 'letter.updated') return skip('unsupported_event', 200);
-      const parsed = letter.safeParse(payload);
+      const body = discriminator.data;
+      const parsed = letter.safeParse(
+        emptyReturn.safeParse(body.returned).success ? { ...body, returned: null } : body
+      );
       if (!parsed.success) return skip('payload_invalid', 400);
       if (parsed.data.account !== saved.data.accountId) return skip('account_mismatch', 403);
       return {

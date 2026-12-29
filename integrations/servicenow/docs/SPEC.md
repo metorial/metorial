@@ -90,7 +90,8 @@ The instance and record ID form the event and retry key. The poll uses the
 database creation timestamp in UTC and resumes bounded pages in creation-time
 and record-ID order. It does not report updates or replay existing history.
 Deleted or inaccessible rows, backdated inserts and records that become visible
-after their creation window has been checkpointed may be missed.
+after their creation window has been checkpointed may be missed. So may some rows
+when more than about 1,000 incidents are created between two checks.
 
 ServiceNow does not provide a built-in, first-class webhook subscription mechanism through its API. Instead, outbound event notifications are constructed using a combination of Business Rules and Outbound REST Messages.
 

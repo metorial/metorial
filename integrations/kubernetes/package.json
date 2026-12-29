@@ -10,10 +10,11 @@
     "@lowerdeck/error": "^1.1.0",
     "@types/node": "^20",
     "slates": "1.0.0-rc.37",
+    "yaml": "^2.9.1",
     "zod": "^4.2"
   },
   "devDependencies": {
     "typescript": "^5"
   },
-  "version": "0.2.1"
+  "version": "0.2.2"
 }

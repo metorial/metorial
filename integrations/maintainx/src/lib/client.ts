@@ -73,7 +73,11 @@ export class Client {
     return response.data;
   }
 
-  async createSubscription(body: { type: string; url: string }) {
+  async createSubscription(body: {
+    type: string;
+    url: string;
+    options?: { serializeEntity: boolean };
+  }) {
     return (await this.axios.post('/subscriptions', body)).data;
   }
 

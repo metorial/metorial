@@ -80,6 +80,7 @@ export interface RawAttempt {
 
 export class Client {
   private http;
+  private token;
 
   constructor(config: { token: string }) {
     if (!config.token?.trim()) {
@@ -88,6 +89,7 @@ export class Client {
       });
     }
 
+    this.token = config.token;
     this.http = createAuthenticatedAxios({
       baseURL: BASE_URL,
       authHeader: { value: `Bearer ${config.token}` },
@@ -111,7 +113,19 @@ export class Client {
 
   async listCompletedInterviews(): Promise<unknown> {
     // This documented endpoint differs from the older interview-responses tool endpoint.
-    let response = await this.http.get('/interviews', { maxContentLength: 8 * 1024 * 1024 });
+    let options = { maxContentLength: 8 * 1024 * 1024 };
+    // Documented as `Authorization: {api_token}`, without a scheme:
+    // https://app.asyncinterview.ai/docs/api
+    let response = await this.http.get('/interviews', {
+      ...options,
+      headers: { Authorization: this.token },
+      validateStatus: () => true
+    });
+    // The other routes here are called with Bearer. No refusal status is documented, so
+    // retry that way whenever the documented value does not return the list.
+    if (response.status !== 200 || !Array.isArray(response.data)) {
+      response = await this.http.get('/interviews', options);
+    }
     return response.data;
   }
 

@@ -66,11 +66,11 @@ export let youtubeActionScopes = {
   manageComments: youtubeWrite,
   manageSubscriptions: youtubeWrite,
   channelActivity: youtubeRead,
+  // activities.list does not accept the youtubepartner scope.
   newVideo: anyOf(
     youtubeScopes.youtubeReadonly,
     youtubeScopes.youtube,
-    youtubeScopes.youtubeForceSsl,
-    youtubeScopes.youtubepartner
+    youtubeScopes.youtubeForceSsl
   ),
   inboundWebhook: youtubeRead
 } as const;

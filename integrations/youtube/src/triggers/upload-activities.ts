@@ -294,7 +294,8 @@ export const uploadActivities = triggerGroup(spec, {
         const seenVideos = [...seen.values()].filter(
           video => Date.parse(video.publishedAt) >= retainAfter
         );
-        const following = windowEnd + (windowEnd - earliest);
+        // Widen after each success: a fixed window shorter than the poll interval never catches up.
+        const following = windowEnd + 2 * (windowEnd - earliest);
         channels.set(channelId, {
           channelId,
           activatedAt: prior.activatedAt,

@@ -45,10 +45,7 @@ export let listFormsTool = SlateTool.create(spec, {
     })
   )
   .handleInvocation(async ctx => {
-    let client = new Client({
-      token: ctx.auth.token,
-      apiDomain: ctx.config.apiDomain
-    });
+    let client = Client.fromContext(ctx);
 
     let filter: Record<string, any> | undefined;
     if (ctx.input.status) {

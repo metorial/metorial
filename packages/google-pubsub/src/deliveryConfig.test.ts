@@ -192,6 +192,8 @@ describe('delivery config setup', () => {
     expect(document).not.toMatch(/slates|runtime|hub|binding|registration/i);
     expect(document).toContain('open the project that owns your OAuth app');
     expect(document).not.toMatch(/client ID/i);
+    // https://developers.google.com/workspace/events/guides/create-subscription
+    expect(document.includes('Google Workspace Events API')).toBe(product === 'meet');
   });
 
   // A column-0 line that is not a numbered step ends the list and breaks the numbering.

@@ -70,6 +70,8 @@ export const submissions = triggerGroup(spec, {
       const results = await api.listForms({ page });
       if (!results.length) return [...forms.values()];
       for (const form of results) {
+        // Basin's API schema makes uuid nullable; such a form has no endpoint ID to route.
+        if (form.uuid === null) continue;
         const match = formMatcher(
           parseWithServiceError(
             formSchema,

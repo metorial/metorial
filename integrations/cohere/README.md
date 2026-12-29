@@ -53,6 +53,7 @@ Transcribe speech from an uploaded audio file using Cohere Transcribe.
 Enable **Any Embedding Job Finished** to watch every embedding job in the account, with no job ID to enter.
 The [List Embed Jobs API](https://docs.cohere.com/reference/list-embed-jobs) is checked every 15 minutes.
 It reports `complete`, `failed`, or `cancelled` once per job. Jobs already finished when it is enabled are not reported.
+Checks use about 2,900 API calls a month, so use a production key. Trial keys are [limited to 1,000 calls a month](https://docs.cohere.com/docs/rate-limits).
 The event ID and retry key are both `cohere:embed_job:<jobId>:finished`.
 
 Example output: `{"jobId":"job-123","status":"complete","createdAt":"2024-01-15T09:30:00Z","model":"embed-english-v3.0","inputDatasetId":"data-1","outputDatasetId":"data-2"}`.

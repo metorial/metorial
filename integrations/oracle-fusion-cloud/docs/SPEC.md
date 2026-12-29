@@ -118,11 +118,11 @@ Physical on-hand quantities retain their organization, subinventory/location and
 
 ## Events
 
-Enable **Purchase Order Created** with a Fusion OAuth user granted View Purchase Order (`PO_VIEW_PURCHASE_ORDER_PRIV`) and data access to the relevant purchase orders. See [purchase-order data security](https://docs.oracle.com/en/cloud/saas/procurement/26b/fapra/use_case_get_purchase_orders_based_on_the_data_security.html). No Oracle Integration Cloud subscription is needed.
+Enable **Purchase Order Created** with a Fusion OAuth user granted View Purchase Order (`PO_VIEW_PURCHASE_ORDER_PRIV`) and procurement agent access to the relevant purchase orders. Accounts Payable and line-of-business users see only approved orders, so an order approved after its creation window is checked is missed. See [purchase-order data security](https://docs.oracle.com/en/cloud/saas/procurement/26b/fapra/use_case_get_purchase_orders_based_on_the_data_security.html). No Oracle Integration Cloud subscription is needed.
 
 The trigger checks the [purchase order collection](https://docs.oracle.com/en/cloud/saas/procurement/26c/fapra/op-purchaseorders-get.html) every 15 minutes using `CreationDate`. Example output: `{"purchaseOrderId":1001,"createdAt":"2026-12-21T18:05:00Z"}`. The event type is `purchase_order.created`; the stable event ID is the Oracle purchase order header ID.
 
-The first check starts tracking without replaying older orders. Owner, financial, and supplier details are not included. The trigger does not report drafts, approvals, or revisions. Orders deleted, hidden by data access, or not yet visible when their creation window is checked may be missed. Switching Fusion user, instance, or resource scope starts a new baseline.
+The first check starts tracking without replaying older orders. Owner, financial, and supplier details are not included. Orders are not filtered by status, so incomplete orders can be reported. The trigger does not report approvals or revisions. Orders deleted, hidden by data access, or not yet visible when their creation window is checked may be missed. Switching Fusion user, instance, or resource scope starts a new baseline.
 
 ## Official references
 - [OAuth](https://docs.oracle.com/en/cloud/saas/applications-common/26c/farca/configure_oauth.html)

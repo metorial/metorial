@@ -43,6 +43,9 @@ let storySchema = z.object({
   created_at: timestamp,
   updated_at: timestamp
 });
+// StorySlim documents updated_at as "Date or null".
+// https://developer.shortcut.com/api/rest/v3#StorySlim
+let storyRowSchema = storySchema.extend({ updated_at: timestamp.nullish() });
 let eventSchema = z.object({
   id: z.string(),
   type: z.enum(['story.created', 'story.updated']),
@@ -134,11 +137,12 @@ export let storyEvents = triggerGroup(spec, {
           }
           continue;
         }
-        for (let story of parseWithServiceError(
-          z.array(storySchema),
+        for (let row of parseWithServiceError(
+          z.array(storyRowSchema),
           rows,
           'Shortcut returned invalid story records.'
         )) {
+          let story = { ...row, updated_at: row.updated_at ?? row.created_at };
           let created = Date.parse(story.created_at);
           let updated = Date.parse(story.updated_at);
           let at = window.field === 'created' ? created : updated;

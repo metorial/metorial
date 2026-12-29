@@ -1,4 +1,5 @@
 import { badRequestError, ServiceError } from '@lowerdeck/error';
+import { getUpstreamErrorStatus } from 'slates';
 
 type ErrorResponse = {
   status?: number;
@@ -66,11 +67,12 @@ export let lemonSqueezyApiError = (error: unknown, operation = 'request') => {
   if (error instanceof ServiceError) return error;
 
   let response = isRecord(error) ? (error.response as ErrorResponse | undefined) : undefined;
+  let status = getUpstreamErrorStatus(error);
   let serviceError = lemonSqueezyServiceError(
-    `Lemon Squeezy API ${operation} failed: ${statusLabelFor(response)}${extractLemonSqueezyMessage(error)}`
+    `Lemon Squeezy API ${operation} failed: ${statusLabelFor({ ...response, status })}${extractLemonSqueezyMessage(error)}`
   );
   serviceError.data.reason = 'lemon_squeezy_api_error';
-  serviceError.data.upstreamStatus = response?.status;
+  serviceError.data.upstreamStatus = status;
   serviceError.data.upstreamCode = upstreamCodeFor(response);
 
   if (error instanceof Error) serviceError.setParent(error);

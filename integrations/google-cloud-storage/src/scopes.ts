@@ -32,7 +32,9 @@ export let googleCloudStorageActionScopes = {
   getBucket: anyBucketOrObjectRead,
   listObjects: anyBucketOrObjectRead,
   getObject: anyBucketOrObjectRead,
-  objectChanges: anyBucketOrObjectRead,
+  // The trigger creates and deletes bucket notifications, which read-only access cannot do:
+  // https://storage.googleapis.com/$discovery/rest?version=v1 (storage.notifications.insert/delete)
+  objectChanges: objectAndBucketMutate,
   manageBucket: objectAndBucketMutate,
   uploadObject: objectAndBucketMutate,
   deleteObject: objectAndBucketMutate,

@@ -30,27 +30,16 @@ const eventSchema = z.object({
   timestamp: z.string(),
   data: z.record(z.string(), z.unknown())
 });
-const envelope = z.object({
+const envelope = z.looseObject({
   id: z.string().min(1).optional(),
-  timestamp: z.union([z.string().min(1), z.number()]),
-  data: z.record(z.string(), z.unknown()),
-  signatures: z.array(z.string()).min(1)
+  data: z.record(z.string(), z.unknown()).optional()
 });
 
-// Cardly signs the data member as it was encoded, so re-serializing would change the hash.
-const rawMember = (text: string, name: string) => {
-  let depth = 0;
-  let key: string | undefined;
-  let start: number | undefined;
-  for (const match of text.matchAll(/"(?:\\.|[^"\\])*"|[{}[\]:,]/g)) {
-    const token = match[0];
-    if (depth === 1 && start !== undefined && (token === ',' || token === '}'))
-      return text.slice(start, match.index).trim();
-    if (token === '{' || token === '[') depth++;
-    else if (token === '}' || token === ']') depth--;
-    else if (depth === 1 && token === ':' && key === JSON.stringify(name))
-      start = match.index + 1;
-    else if (depth === 1 && token.startsWith('"')) key = token;
+const parseJson = (text: string): unknown => {
+  try {
+    return JSON.parse(text);
+  } catch {
+    return undefined;
   }
 };
 
@@ -135,33 +124,35 @@ export const cardEvents = triggerGroup(spec, {
       const hook = saved.data.hooks.find(candidate => candidate.event === event);
       if (!hook) return skipWebhook('cardly_webhook_event_unsupported', { status: 200 });
       const text = await request.text();
-      let body: unknown;
-      try {
-        body = JSON.parse(text);
-      } catch {
-        return skipWebhook('cardly_webhook_body_invalid', { status: 400 });
-      }
-      const parsed = envelope.safeParse(body);
-      const data = rawMember(text, 'data');
-      if (!parsed.success || !data)
-        return skipWebhook('cardly_webhook_body_invalid', { status: 400 });
-      const signed = `${hook.secret}.${parsed.data.timestamp}.${data}`;
-      const expected = createHash('md5').update(signed).digest('hex');
+      // "Secure Your Endpoint" in https://api.card.ly/v2/docs: MD5 over the raw body, with the
+      // signatures in a JSON-encoded header. "Best Practices" there still describes the
+      // `signatures` body property that this replaced in 2025.
+      const timestamp = request.headers.get('cardly-timestamp');
+      const signatures = parseJson(request.headers.get('cardly-signatures') ?? '');
+      const expected = createHash('md5')
+        .update(`${hook.secret}.${timestamp}.${text}`)
+        .digest('hex');
       if (
-        !parsed.data.signatures.some(signature => timingSafeStringEqual(signature, expected))
+        !timestamp ||
+        !Array.isArray(signatures) ||
+        !signatures.some(
+          signature =>
+            typeof signature === 'string' && timingSafeStringEqual(signature, expected)
+        )
       )
         return skipWebhook('cardly_webhook_signature_invalid', { status: 401 });
+      const parsed = envelope.safeParse(parseJson(text));
+      if (!parsed.success) return skipWebhook('cardly_webhook_body_invalid', { status: 400 });
       const eventId =
-        parsed.data.id ??
-        createHash('sha256').update(`${parsed.data.timestamp}.${data}`).digest('hex');
+        parsed.data.id ?? createHash('sha256').update(`${timestamp}.${text}`).digest('hex');
       return {
         events: [
           {
             payload: {
               eventId,
               eventType: hook.event,
-              timestamp: String(parsed.data.timestamp),
-              data: parsed.data.data
+              timestamp,
+              data: parsed.data.data ?? parsed.data
             },
             idempotencyKey: `${hook.event}:${eventId}`,
             matchers: []

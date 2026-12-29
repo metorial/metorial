@@ -1,4 +1,10 @@
-import { parseWithServiceError, SlateTrigger, seenEntryKey, triggerGroup } from 'slates';
+import {
+  getUpstreamErrorStatus,
+  parseWithServiceError,
+  SlateTrigger,
+  seenEntryKey,
+  triggerGroup
+} from 'slates';
 import { z } from 'zod';
 import { AutoboundClient } from '../lib/client';
 import { spec } from '../spec';
@@ -86,6 +92,7 @@ export let alertEvents = triggerGroup(spec, {
       );
       let requests = 0;
       let next: string | undefined;
+      let limited = false;
 
       for (let alert of alerts.slice(first)) {
         if (requests >= requestBudget) {
@@ -99,9 +106,19 @@ export let alertEvents = triggerGroup(spec, {
         let pages = known ? maxPagesPerAlert : maxBaselinePages;
         for (let page = 0; page < pages; page++) {
           requests++;
+          let response: unknown;
+          try {
+            response = await client.getAlertSignals(alert.id, cursor ?? undefined);
+          } catch (error) {
+            // Requests per minute are limited, per plan: https://signals.autobound.ai/v1/openapi.json
+            // Keep what this poll already read instead of repeating it into the same limit.
+            if (getUpstreamErrorStatus(error) !== 429 || requests === 1) throw error;
+            limited = true;
+            break;
+          }
           let result = parseWithServiceError(
             pageSchema,
-            await client.getAlertSignals(alert.id, cursor ?? undefined),
+            response,
             'Autobound returned invalid alert signals.'
           );
           if (known) {
@@ -114,6 +131,13 @@ export let alertEvents = triggerGroup(spec, {
           }
           cursor = result.cursor ?? cursor;
           if (!result.has_more) break;
+        }
+        if (limited) {
+          // A half-read baseline is not saved, so its older sends are never delivered.
+          if (known) cursors[alert.id] = cursor;
+          next = alert.id;
+          ctx.warn('autobound_alerts_continue_next_poll');
+          break;
         }
         cursors[alert.id] = cursor;
       }

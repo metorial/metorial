@@ -161,7 +161,9 @@ async function removeHook(
         'Gitea returned an invalid webhook list.'
       );
       if (hooks.some(hook => hook.id === hookId)) throw error;
-      if (!response.hasNext) return;
+      // The hooks list sends only X-Total-Count, no Link header, so an empty page ends it.
+      // https://github.com/go-gitea/gitea/blob/v1.26.0/routers/api/v1/repo/hook.go
+      if (!hooks.length) return;
     }
     throw error;
   }

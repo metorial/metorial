@@ -306,7 +306,9 @@ export const jobRunEvents = triggerGroup(spec, {
         return skip('target_mismatch', 403);
       const type = z.enum(types).safeParse(eventType);
       if (!type.success) return skip('event_unsupported', 200);
-      // The official errored example puts run fields at the top level, unlike started/completed.
+      // Run fields are documented under data for all three events:
+      // https://docs.getdbt.com/docs/deploy/webhooks#examples-of-json-payloads
+      // Errored deliveries with top-level run fields are still accepted.
       const run = data.safeParse(
         parsed.data.data ?? (type.data === 'job.run.errored' ? parsed.data : undefined)
       );

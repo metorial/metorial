@@ -17,7 +17,9 @@ export const calendlyEnvelopeSchema = z.object({
 });
 const scheduledEventSchema = z.looseObject({
   uri: scheduledEventUri,
-  name: z.string().optional(),
+  // Nullable per InviteePayloadScheduledEvent:
+  // https://developer.calendly.com/openapi/calendly-api.yaml
+  name: z.string().nullish(),
   start_time: dateTime.optional(),
   end_time: dateTime.optional()
 });

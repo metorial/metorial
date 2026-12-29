@@ -194,14 +194,15 @@ export class Client {
     to: string;
     nextLink?: string;
   }): Promise<unknown> {
-    let response = opts.nextLink
-      ? await this.http.get(resolvePageChangeLink(opts.nextLink, opts.accountId))
-      : await this.http.get('/me/onenote/pages', {
-          params: {
-            // The default page size has a documented continuation when more pages exist.
-            $filter: `lastModifiedDateTime ge ${opts.from} and lastModifiedDateTime lt ${opts.to}`
-          }
-        });
+    let filter = `lastModifiedDateTime ge ${opts.from} and lastModifiedDateTime lt ${opts.to}`;
+    let response = await this.http.get(
+      opts.nextLink
+        ? resolvePageChangeLink(opts.nextLink, opts.accountId)
+        : // OneNote requires %20 for query spaces:
+          // https://learn.microsoft.com/en-us/graph/onenote-get-content
+          // The default page size has a documented continuation when more pages exist.
+          `/me/onenote/pages?$filter=${encodeURIComponent(filter)}`
+    );
     return response.data;
   }
 

@@ -70,8 +70,9 @@ export const transactionEvents = triggerGroup(spec, {
               status: text(row.status),
               source: text(row.source),
               paymentMethod: text(row.paymentMethod),
-              dateCreated: text(row.dateCreated),
-              dateClosed: text(row.dateClosed)
+              // The API names these properties in lowercase.
+              dateCreated: text(row.datecreated) ?? text(row.dateCreated),
+              dateClosed: text(row.dateclosed) ?? text(row.dateClosed)
             }
           });
         }

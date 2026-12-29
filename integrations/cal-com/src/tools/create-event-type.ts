@@ -59,10 +59,7 @@ export let createEventType = SlateTool.create(spec, {
     })
   )
   .handleInvocation(async ctx => {
-    let client = new Client({
-      token: ctx.auth.token,
-      baseUrl: ctx.config.baseUrl
-    });
+    let client = Client.fromContext(ctx);
 
     let body: Record<string, any> = {
       title: ctx.input.title,

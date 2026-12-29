@@ -55,6 +55,8 @@ let textProperties = new Set([
   'source',
   'dateCreated',
   'dateClosed',
+  'datecreated',
+  'dateclosed',
   'paymentMethod',
   'startDate',
   'expires',

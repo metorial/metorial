@@ -91,8 +91,9 @@ The first check records the highest visible campaign ID without replaying
 existing campaigns. Subsequent 15-minute checks read campaigns in descending
 ID order, resuming after at most four pages per check. Newly visible campaigns
 must have IDs above the saved baseline; a campaign removed before a check or
-one that becomes visible late with an older ID can be missed. Changes to
-existing campaigns are not events.
+one that becomes visible late with an older ID can be missed. Pinterest lists
+active and paused campaigns by default, so drafts and archived campaigns are not
+reported. Changes to existing campaigns are not events.
 
 `campaign.created` carries `{"adAccountId":"549755885175","campaignId":"549755885176","name":"ACME Tools","status":"ACTIVE","createdAt":"2015-05-27T16:39:04.000Z"}`.
 The event ID is the campaign ID, and delivery is deduplicated by ad account and

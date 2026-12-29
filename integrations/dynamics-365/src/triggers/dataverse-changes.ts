@@ -65,9 +65,17 @@ const maxPages = 4;
 // ExpiredVersionStamp:
 // https://learn.microsoft.com/en-us/power-apps/developer/data-platform/reference/web-service-error-codes
 const expiredCursorCode = '0x80044352';
-const isExpiredCursor = (error: unknown) =>
-  (error as { data?: { upstreamCode?: unknown } } | null)?.data?.upstreamCode ===
-  expiredCursorCode;
+// The HTTP client normalizes failures before the Dataverse error adapter sees them, so in
+// production the OData error code is only on the wrapped error's upstream details.
+const isExpiredCursor = (error: unknown) => {
+  const failure = error as {
+    data?: { upstreamCode?: unknown };
+    parent?: { data?: { upstream?: { code?: unknown } } } | null;
+  } | null;
+  return [failure?.data?.upstreamCode, failure?.parent?.data?.upstream?.code].includes(
+    expiredCursorCode
+  );
+};
 
 const connection = (ctx: {
   auth: { dataverseToken?: string; dataverseInstanceUrl?: string };

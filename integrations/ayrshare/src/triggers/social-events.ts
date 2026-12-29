@@ -257,10 +257,13 @@ export let messageReceived = SlateTrigger.create(spec, {
   )
   .matches(payload => {
     let input = eventSchema.safeParse(payload).data;
+    // messageCreated also reports sent and deleted messages.
+    // https://www.ayrshare.com/docs/apis/webhooks/actions#new-message-events
     return (
       input?.action === 'messages' &&
       input.subAction === 'messageCreated' &&
-      input.type !== 'sent'
+      input.type !== 'sent' &&
+      input.type !== 'deleted'
     );
   })
   .map(async ({ input }) => ({

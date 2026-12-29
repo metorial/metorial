@@ -16,6 +16,10 @@ api.interceptors.response.use(
   error => Promise.reject(hellosignApiError(error, 'auth request'))
 );
 
+// The token endpoint is not on the API host.
+// https://developers.hellosign.com/docs/guides/o-auth/token-generate
+let oauthBaseURL = 'https://app.hellosign.com';
+
 export let auth = SlateAuth.create()
   .output(
     z.object({
@@ -100,13 +104,17 @@ export let auth = SlateAuth.create()
     },
 
     handleCallback: async ctx => {
-      let response = await api.post('/oauth/token', {
-        state: ctx.state,
-        code: ctx.code,
-        client_id: ctx.clientId,
-        client_secret: ctx.clientSecret,
-        grant_type: 'authorization_code'
-      });
+      let response = await api.post(
+        '/oauth/token',
+        {
+          state: ctx.state,
+          code: ctx.code,
+          client_id: ctx.clientId,
+          client_secret: ctx.clientSecret,
+          grant_type: 'authorization_code'
+        },
+        { baseURL: oauthBaseURL }
+      );
 
       let token = normalizeOAuthTokenResponse(response.data, {
         providerLabel: 'Dropbox Sign',
@@ -137,9 +145,7 @@ export let auth = SlateAuth.create()
           client_id: ctx.clientId,
           client_secret: ctx.clientSecret
         },
-        {
-          params: { refresh: true }
-        }
+        { baseURL: oauthBaseURL, params: { refresh: true } }
       );
 
       let token = normalizeOAuthTokenResponse(response.data, {

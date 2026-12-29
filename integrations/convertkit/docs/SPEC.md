@@ -79,7 +79,9 @@ API key authentication is intended for personal account automation and testing. 
 
 Enable **Broadcast Completed** (`broadcast_completed`, group `broadcast_events`)
 on a Kit connection with API access. OAuth and V4 API keys are supported; a
-restricted key needs [`emails:read`](https://developers.kit.com/api-reference/authentication).
+restricted key needs
+[`account:read`](https://developers.kit.com/api-reference/accounts/get-current-account)
+and [`emails:read`](https://developers.kit.com/api-reference/authentication).
 There is no webhook to configure. The event type is `broadcast.completed`.
 
 [Kit's broadcast list](https://developers.kit.com/api-reference/broadcasts/list-broadcasts)

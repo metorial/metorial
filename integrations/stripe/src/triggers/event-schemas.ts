@@ -69,7 +69,7 @@ export const customerEventSchema = eventSchema(
   z.discriminatedUnion('object', [
     customerFields.extend({ object: z.literal('customer') }),
     customerFields.extend({
-      object: z.enum(['card', 'bank_account', 'source']),
+      object: z.enum(['card', 'bank_account', 'source', 'alipay_account', 'bitcoin_receiver']),
       customer: referenceSchema
     })
   ])

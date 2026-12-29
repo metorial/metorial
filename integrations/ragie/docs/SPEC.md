@@ -89,7 +89,7 @@ Ragie supports webhooks for event-driven notifications. Ragie can call HTTP endp
 
 ### Document Status Events
 
-This event is dispatched when a document enters indexed, keyword_indexed, ready, or failed state. When a document enters indexed it is retrievable via semantic search. When it enters keyword_indexed, hybrid search is enabled. When it enters ready, all retrieval features are functional.
+This event is dispatched when a document enters indexed, keyword_indexed, ready, or failed state. When a document enters indexed it is retrievable via semantic search. When it enters keyword_indexed, hybrid search is enabled. When it enters ready, all retrieval features are functional. The webhook schema also allows the refined and paused_insufficient_credits statuses, so consumers should not treat the status list as limited to the four states above.
 
 ### Document Deletion Events
 

@@ -202,9 +202,11 @@ export class Client {
   }
   async unsubscribeWebhook(webhookUrl: string): Promise<void> {
     requireText(webhookUrl, 'webhookUrl');
+    // The endpoint is documented as DELETE, like Zylvie's other delete endpoints; only the
+    // example on the page uses POST: https://developers.zylvie.com/webhooks/unsubscribe
     await this.request(
       'unsubscribe webhook',
-      () => this.axios.post('/webhooks/unsubscribe', { webhook_url: webhookUrl }),
+      () => this.axios.delete('/webhooks/unsubscribe', { data: { webhook_url: webhookUrl } }),
       z.unknown()
     );
   }

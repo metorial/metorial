@@ -31,10 +31,7 @@ export let createReportTool = SlateTool.create(spec, {
     })
   )
   .handleInvocation(async ctx => {
-    let client = new Client({
-      token: ctx.auth.token,
-      apiDomain: ctx.config.apiDomain
-    });
+    let client = Client.fromContext(ctx);
 
     let result = await client.createFormReport(ctx.input.formId, {
       title: ctx.input.title,

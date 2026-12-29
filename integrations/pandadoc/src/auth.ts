@@ -1,4 +1,4 @@
-import { createAxios, SlateAuth } from 'slates';
+import { createAxios, getOAuthExpiresAtFromExpiresIn, SlateAuth } from 'slates';
 import { z } from 'zod';
 import { applyPandaDocApiErrorInterceptor } from './lib/client';
 import { pandadocServiceError } from './lib/errors';
@@ -74,9 +74,7 @@ export let auth = SlateAuth.create()
         output: {
           token: data.access_token,
           refreshToken: data.refresh_token,
-          expiresAt: data.expires_at
-            ? new Date(data.expires_at * 1000).toISOString()
-            : undefined,
+          expiresAt: getOAuthExpiresAtFromExpiresIn(data.expires_in),
           authType: 'oauth' as const
         }
       };
@@ -105,9 +103,7 @@ export let auth = SlateAuth.create()
         output: {
           token: data.access_token,
           refreshToken: data.refresh_token || ctx.output.refreshToken,
-          expiresAt: data.expires_at
-            ? new Date(data.expires_at * 1000).toISOString()
-            : undefined,
+          expiresAt: getOAuthExpiresAtFromExpiresIn(data.expires_in),
           authType: 'oauth' as const
         }
       };

@@ -1,10 +1,21 @@
-import { createAxios } from '@slates/provider';
+import { createAxios, parseWithServiceError } from '@slates/provider';
 import type { AxiosResponse } from 'axios';
+import { z } from 'zod';
 import { jotformApiError, jotformApiResponseError } from './errors';
+
+export const standardDomain = 'https://api.jotform.com';
+export const apiDomainSchema = z.enum([
+  standardDomain,
+  'https://eu-api.jotform.com',
+  'https://hipaa-api.jotform.com'
+]);
+
+export const resolveApiDomain = (value: unknown) =>
+  parseWithServiceError(apiDomainSchema, value, 'Select a valid Jotform API region.');
 
 export interface JotFormClientConfig {
   token: string;
-  apiDomain: string;
+  apiDomain: unknown;
 }
 
 export interface ListParams {
@@ -53,10 +64,24 @@ let toFormBody = (payload: Record<string, unknown>) => {
 
 export class Client {
   private http: ReturnType<typeof createAxios>;
+  readonly apiDomain: string;
+
+  static fromContext(ctx: {
+    auth: { token: string; apiDomain?: string };
+    config: Record<string, unknown>;
+  }) {
+    return new Client({
+      token: ctx.auth.token,
+      apiDomain: ctx.auth.apiDomain ?? ctx.config.apiDomain ?? standardDomain
+    });
+  }
 
   constructor(config: JotFormClientConfig) {
+    this.apiDomain = resolveApiDomain(config.apiDomain);
     this.http = createAxios({
-      baseURL: config.apiDomain,
+      baseURL: this.apiDomain,
+      allowAbsoluteUrls: false,
+      maxRedirects: 0,
       headers: {
         APIKEY: config.token
       }

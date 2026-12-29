@@ -55,7 +55,7 @@ Example change output:
 }
 ```
 
-The account ID, page ID, and modification time identify the observed revision and determine its stable event ID. The output also includes the page’s creation timestamp when available. Polls overlap by 30 minutes to tolerate delayed visibility, and recently reported revisions are deduplicated. This is a listing, not a change log: intermediate edits, deleted pages, revisions that become visible after the overlap, or pages no longer accessible may not be reported.
+The account ID, page ID, and modification time identify the observed revision and determine its stable event ID. The output also includes the page’s creation timestamp when available. Polls overlap by 30 minutes to tolerate delayed visibility, and recently reported revisions are deduplicated. This is a listing, not a change log: intermediate edits, deleted pages, revisions that become visible after the overlap, or pages no longer accessible may not be reported. Accounts with a very large number of sections cannot be watched, because Microsoft Graph rejects listing pages across all of them ([error 20266](https://learn.microsoft.com/en-us/graph/onenote-error-codes)).
 
 ## Features
 

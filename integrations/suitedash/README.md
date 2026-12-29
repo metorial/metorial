@@ -4,7 +4,7 @@ Create, update, list, and find SuiteDash CRM contacts and companies. Discover co
 
 ## Triggers
 
-The **Contact Created** and **Company Created** triggers check for new CRM records every 15 minutes. No setup is needed. Records that existed when the trigger was enabled are not reported.
+The **Contact Created** and **Company Created** triggers check for new CRM records every hour, using at least two API calls each time (about 1,440 a month). The Free Trial and Start plans include fewer calls than that. No setup is needed. Records that existed when the trigger was enabled are not reported.
 
 ## License
 

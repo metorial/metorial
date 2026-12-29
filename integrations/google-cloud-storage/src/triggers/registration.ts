@@ -43,7 +43,8 @@ const pageSchema = z.object({
 const bucketSchema = z.object({
   name: z.string().min(3),
   projectNumber: z.string().regex(/^[1-9]\d*$/),
-  timeCreated: z.iso.datetime({ offset: true })
+  timeCreated: z.iso.datetime({ offset: true }),
+  billing: z.object({ requesterPays: z.boolean().optional() }).optional()
 });
 const listedSchema = z.object({
   items: z.array(bucketSchema).optional(),
@@ -221,7 +222,11 @@ export const storageAutoRegistration = {
         if (!REQUIRED_PERMISSIONS.every(permission => permissions.includes(permission)))
           continue;
       } catch (error) {
-        if ([403, 404].includes(getUpstreamErrorStatus(error) ?? 0)) continue;
+        const status = getUpstreamErrorStatus(error) ?? 0;
+        if ([403, 404].includes(status)) continue;
+        // Without a billing project, a Requester Pays bucket can answer 400 UserProjectMissing:
+        // https://docs.cloud.google.com/storage/docs/requester-pays
+        if (status === 400 && bucket.billing?.requesterPays) continue;
         throw error;
       }
       const target = {

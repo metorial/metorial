@@ -1,4 +1,5 @@
 import { createHash } from 'node:crypto';
+import { setTimeout as delay } from 'node:timers/promises';
 import { ServiceError } from '@lowerdeck/error';
 import {
   createApiServiceError,
@@ -15,7 +16,7 @@ import { spec } from '../spec';
 const INTERVAL_SECONDS = 900;
 const OVERLAP_MS = INTERVAL_SECONDS * 1000;
 const WINDOW_MS = 60 * 60_000;
-const PAGE_SIZE = 100;
+const PAGE_SIZE = 1_000;
 const MAX_PAGES = 4;
 const MAX_SEEN = 5_000;
 const MAX_TOKENS = 500;
@@ -113,6 +114,7 @@ export const suppressionEvents = triggerGroup(spec, {
       const events: { payload: z.infer<typeof eventSchema>; idempotencyKey: string }[] = [];
 
       for (let page = 0; page < MAX_PAGES; page++) {
+        if (page > 0) await delay(1_100); // SES allows one request per second.
         let response: Awaited<ReturnType<SesClient['listSuppressedDestinations']>>;
         try {
           // REST JSON query timestamps are RFC 3339, unlike response timestamps.
@@ -172,10 +174,14 @@ export const suppressionEvents = triggerGroup(spec, {
       const recent = [...seen]
         .filter(([, at]) => at >= checkpoint - OVERLAP_MS)
         .map(([key, at]) => ({ key, at }));
-      if (recent.length > MAX_SEEN)
-        throw createApiServiceError(
-          'Too many suppression entries in the current SES polling window.'
-        );
+      if (recent.length > MAX_SEEN) {
+        // Too many to remember, so continue after this window without looking back into it.
+        ctx.warn('aws_ses_suppression_window_too_large');
+        return {
+          events,
+          updatedState: { accountId, region, enrolledAt: until, through: until, seen: [] }
+        };
+      }
       return {
         events,
         updatedState: {

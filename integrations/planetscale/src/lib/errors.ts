@@ -1,4 +1,5 @@
 import { badRequestError, ServiceError } from '@lowerdeck/error';
+import { getUpstreamErrorStatus } from 'slates';
 
 type ErrorResponse = {
   status?: number;
@@ -77,16 +78,17 @@ export let planetscaleApiError = (error: unknown, operation = 'request') => {
   }
 
   let response = isRecord(error) ? (error.response as ErrorResponse | undefined) : undefined;
+  let status = getUpstreamErrorStatus(error);
   let statusLabel =
-    response?.status !== undefined
-      ? `HTTP ${response.status}${response.statusText ? ` ${response.statusText}` : ''}: `
+    status !== undefined
+      ? `HTTP ${status}${response?.statusText ? ` ${response.statusText}` : ''}: `
       : '';
 
   let serviceError = planetscaleServiceError(
     `PlanetScale API ${operation} failed: ${statusLabel}${extractMessage(error)}`
   );
   serviceError.data.reason = 'planetscale_api_error';
-  serviceError.data.upstreamStatus = response?.status;
+  serviceError.data.upstreamStatus = status;
   serviceError.data.upstreamCode = upstreamCodeFor(response);
 
   if (error instanceof Error) {

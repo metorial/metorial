@@ -103,10 +103,12 @@ Intermediate edits, archived/deleted projects, and writes not visible within
 the two-minute indexing allowance are not guaranteed. The ID combines event
 type, project ID, and the creation or last-update timestamp.
 
-Each poll commits at most one complete slice of up to one hour, using inclusive
-`updatedAt.ge` and exclusive `updatedAt.lt`. Slices with more than 100
-results are split using at most eight requests per poll, and a narrower slice
-is saved if necessary. A single millisecond that exceeds one page blocks
+Each poll commits at most one complete slice of up to one hour, reading updates
+with `updatedAt.ge`/`updatedAt.lt` and creations with
+`createdAt.ge`/`createdAt.lt` (inclusive start, exclusive end), so a project
+edited after its creation slice is still reported as created. Slices with more
+than 100 results are split in at most eight attempts per poll, and a narrower
+slice is saved if necessary. A single millisecond that exceeds one page blocks
 progress rather than silently dropping projects. The provider's
 [page tokens](https://developer.rocketlane.com/docs/pagination) expire after
 15 minutes and are not saved between polls.

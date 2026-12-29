@@ -163,6 +163,6 @@ The first poll establishes a sync token without backfill. Each 15-minute
 poll reads one page (up to 100 events) and saves its next sync token, including
 when another page is pending. Sustained higher activity can outpace polling.
 Asana documents at-most-once delivery and sync tokens that expire within
-24 hours, sometimes sooner. Expiration stops the trigger rather than silently
-skipping unread events. Re-enable to begin from the current time; missed
-events are not recovered. See [Asana Events](https://developers.asana.com/docs/events).
+24 hours, sometimes sooner. After an expiration the trigger continues from
+the current time. Events missed in between are not recovered.
+See [Asana Events](https://developers.asana.com/docs/events).

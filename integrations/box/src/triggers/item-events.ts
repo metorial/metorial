@@ -12,12 +12,21 @@ let pageSchema = z.object({
   entries: z.array(z.object({ event_type: id }).passthrough())
 });
 let kinds = z.enum(['ITEM_UPLOAD', 'ITEM_TRASH']);
+let itemType = z.enum(['file', 'folder']);
+// Box documents both a full file or folder and the compact event source shape.
+// https://github.com/box/box-openapi/blob/main/openapi.json (EventSourceResource)
+let eventSource = z.union([
+  z.object({ id, type: itemType, name: z.string().optional() }),
+  z
+    .object({ item_id: id, item_type: itemType, item_name: z.string().optional() })
+    .transform(item => ({ id: item.item_id, type: item.item_type, name: item.item_name }))
+]);
 let itemEvent = z.object({
   type: z.literal('event'),
   event_type: kinds,
   event_id: id,
   created_at: id,
-  source: z.object({ id, type: z.enum(['file', 'folder']), name: z.string().optional() })
+  source: eventSource
 });
 let output = z.object({
   eventId: id,
@@ -91,7 +100,7 @@ export let itemEvents = triggerGroup(spec, {
           if (!kinds.safeParse(entry.event_type).success) continue;
           // Bookmarks share these event types but are not files or folders.
           let source = entry.source as { type?: unknown } | null | undefined;
-          if (source === null || source?.type === 'web_link') continue;
+          if (source == null || source.type === 'web_link') continue;
           let event = parseWithServiceError(itemEvent, entry, 'Invalid Box item event.');
           let payload = {
             accountId,

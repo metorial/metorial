@@ -6,7 +6,7 @@ import { azureSpeechServiceError } from '../lib/errors';
 import { spec } from '../spec';
 
 const pageSize = 100;
-const pagesPerPoll = 4;
+const pagesPerPoll = 20;
 const settlingMs = 15 * 60 * 1000;
 const maxWindowMs = 60 * 60 * 1000;
 const timestamp = z.iso.datetime({ offset: true });

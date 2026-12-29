@@ -9,6 +9,10 @@ import { spec } from '../spec';
 
 export let DISCORD_GATEWAY_VERSION = '10';
 
+// HTTP API clients must send `DiscordBot ($url, $versionNumber)`.
+// https://docs.discord.com/developers/reference#user-agent
+let DISCORD_USER_AGENT = 'DiscordBot (https://metorial.com, 1.0)';
+
 export let GatewayOp = {
   DISPATCH: 0,
   HEARTBEAT: 1,
@@ -166,7 +170,7 @@ let gatewayHttpError = async (response: Response, operation: string) => {
 
 let getGatewayBot = async (token: string) => {
   let response = await fetch(`${DISCORD_API_BASE_URL}/gateway/bot`, {
-    headers: { Authorization: `Bot ${token}` }
+    headers: { Authorization: `Bot ${token}`, 'User-Agent': DISCORD_USER_AGENT }
   });
   if (!response.ok) throw await gatewayHttpError(response, 'gateway lookup');
 
@@ -182,7 +186,7 @@ let deferInteraction = async (interaction: { id: string; token: string }) => {
     `${DISCORD_API_BASE_URL}/interactions/${encodeURIComponent(interaction.id)}/${encodeURIComponent(interaction.token)}/callback`,
     {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
+      headers: { 'Content-Type': 'application/json', 'User-Agent': DISCORD_USER_AGENT },
       body: JSON.stringify({
         type: InteractionCallbackType.DEFERRED_CHANNEL_MESSAGE_WITH_SOURCE
       })
@@ -234,8 +238,11 @@ export let discordGatewayTriggerGroup = triggerGroup(spec, {
       let state = parseState(ctx.input.state);
 
       if (state.sessionId && state.resumeGatewayUrl && state.seq !== null) {
+        // Still resuming: the last attempt failed, so use the main URL.
+        // https://docs.discord.com/developers/events/gateway#resuming
+        let url = state.resuming ? (await getGatewayBot(token)).url : state.resumeGatewayUrl;
         return {
-          url: withGatewayQuery(state.resumeGatewayUrl),
+          url: withGatewayQuery(url),
           state: { ...state, resuming: true, ready: false }
         };
       }
@@ -265,35 +272,12 @@ export let discordGatewayTriggerGroup = triggerGroup(spec, {
       let auth = ctx.auth as GatewayAuth;
       let state = parseState(ctx.input.state);
 
-      let closed = ctx.input.closed;
-      if (closed) {
-        let fatal = FATAL_CLOSE_CODES[closed.code];
-        if (fatal) {
-          return {
-            state: closed.code === 4004 ? resetSession(state) : state,
-            heartbeat: null,
-            close: {
-              reconnect: false,
-              reason: `Discord closed the gateway (${closed.code}). ${fatal}`
-            }
-          };
-        }
-
-        return {
-          state: SESSION_RESET_CLOSE_CODES.has(closed.code) ? resetSession(state) : state,
-          heartbeat: null,
-          close: {
-            reconnect: true,
-            reason: `Discord gateway closed (${closed.code}${closed.reason ? `: ${closed.reason}` : ''})`
-          }
-        };
-      }
-
       let token = requireBotToken(auth);
       let send: string[] = [];
       let events: { payload: DiscordGatewayEventPayload; idempotencyKey: string }[] = [];
       let close: { reconnect: boolean; reason?: string } | null = null;
       let heartbeatAcked = false;
+      let deferrals: Promise<void>[] = [];
 
       for (let frame of ctx.input.frames) {
         let message: { op?: number; d?: any; s?: number | null; t?: string | null };
@@ -395,24 +379,24 @@ export let discordGatewayTriggerGroup = triggerGroup(spec, {
         if (type === 'INTERACTION_CREATE') {
           if (data.type !== APPLICATION_COMMAND_INTERACTION) continue;
 
-          let receivedAt = Date.now();
-          let deferred = false;
-          try {
-            await deferInteraction({ id: String(data.id), token: String(data.token) });
-            deferred = true;
-          } catch (error) {
-            ctx.warn({
-              message: `Could not acknowledge Discord interaction ${data.id}: ${error instanceof Error ? error.message : String(error)}`
-            });
-          }
-
+          let interaction = { deferred: false, ephemeral: false, receivedAt: Date.now() };
           events.push({
-            payload: {
-              ...eventPayload(state, type, data),
-              interaction: { deferred, ephemeral: false, receivedAt }
-            },
+            payload: { ...eventPayload(state, type, data), interaction },
             idempotencyKey: idempotencyKey(state)
           });
+          // Not awaited here: every interaction has its own 3-second deadline.
+          deferrals.push(
+            deferInteraction({ id: String(data.id), token: String(data.token) }).then(
+              () => {
+                interaction.deferred = true;
+              },
+              error => {
+                ctx.warn({
+                  message: `Could not acknowledge Discord interaction ${data.id}: ${error instanceof Error ? error.message : String(error)}`
+                });
+              }
+            )
+          );
           continue;
         }
 
@@ -420,6 +404,35 @@ export let discordGatewayTriggerGroup = triggerGroup(spec, {
           payload: eventPayload(state, type, data),
           idempotencyKey: idempotencyKey(state)
         });
+      }
+
+      await Promise.all(deferrals);
+
+      // The close notice arrives with the last batch of frames, so handle it after them.
+      let closed = ctx.input.closed;
+      if (closed) {
+        let fatal = FATAL_CLOSE_CODES[closed.code];
+        if (fatal) {
+          return {
+            state: closed.code === 4004 ? resetSession(state) : state,
+            events,
+            heartbeat: null,
+            close: {
+              reconnect: false,
+              reason: `Discord closed the gateway (${closed.code}). ${fatal}`
+            }
+          };
+        }
+
+        return {
+          state: SESSION_RESET_CLOSE_CODES.has(closed.code) ? resetSession(state) : state,
+          events,
+          heartbeat: null,
+          close: {
+            reconnect: true,
+            reason: `Discord gateway closed (${closed.code}${closed.reason ? `: ${closed.reason}` : ''})`
+          }
+        };
       }
 
       return {

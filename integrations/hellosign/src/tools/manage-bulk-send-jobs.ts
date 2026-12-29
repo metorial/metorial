@@ -101,7 +101,7 @@ export let manageBulkSendJobs = SlateTool.create(spec, {
           signatureRequests: (result.signature_requests || []).map(mapSignatureRequest),
           page: listInfo?.page,
           numPages: listInfo?.num_pages,
-          numResults: listInfo?.num_results
+          numResults: listInfo?.num_results ?? undefined
         },
         message: `Bulk send job **${ctx.input.bulkSendJobId}** retrieved.`
       };

@@ -32,12 +32,16 @@ let stateSchema = z.object({
   through: timestamp,
   retryWindowMs: z.number().int().min(minWindowMs).max(maxWindowMs).optional()
 });
+// The organizer reference lists guests under `guests` (§5.10) and under `guest`, with a
+// bare object for a single match (§2.5).
+let guestList = z.union([z.array(z.unknown()), z.looseObject({}).transform(guest => [guest])]);
 let pageSchema = z.object({
   firstResult: z.union([z.number(), z.string().regex(/^\d+$/)]).transform(Number),
   more: z
     .union([z.boolean(), z.literal('true'), z.literal('false')])
     .transform(flag => flag === true || flag === 'true'),
-  guests: z.array(z.unknown())
+  guests: guestList.optional(),
+  guest: guestList.optional()
 });
 
 let pageSize = 100;
@@ -100,10 +104,11 @@ export let guests = triggerGroup(spec, {
           result.raw,
           'Invalid Evenium guest page.'
         );
+        let listed = metadata.guests ?? metadata.guest;
         if (
           metadata.firstResult !== 0 ||
-          metadata.guests.length !== result.guests.length ||
-          metadata.guests.length > pageSize ||
+          listed?.length !== result.guests.length ||
+          result.guests.length > pageSize ||
           (metadata.more && result.guests.length === 0)
         )
           throw createApiServiceError('Evenium returned an inconsistent guest page.');

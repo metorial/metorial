@@ -135,7 +135,7 @@ export let auth = SlateAuth.create()
 
       try {
         let response = await axios.post(
-          'https://cloud.digitalocean.com/v1/oauth/refresh',
+          'https://cloud.digitalocean.com/v1/oauth/token',
           null,
           {
             params: {

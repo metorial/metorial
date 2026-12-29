@@ -1,4 +1,5 @@
 import { badRequestError, ServiceError } from '@lowerdeck/error';
+import { getApiErrorResponseWithBody } from 'slates';
 
 type ErrorResponse = {
   status?: number;
@@ -39,8 +40,7 @@ let addJsonDetail = (details: string[], value: unknown) => {
 };
 
 let extractDropboxMessage = (error: unknown) => {
-  let response = isRecord(error) ? (error.response as ErrorResponse | undefined) : undefined;
-  let data = response?.data;
+  let data = getApiErrorResponseWithBody(error)?.data;
   let details: string[] = [];
 
   if (isRecord(data)) {

@@ -6,18 +6,18 @@ export { boardActivity };
 
 export const activityTriggers = [
   {
-    event: 'create_pulse',
+    events: ['create_pulse'],
     key: 'board_item_created',
     name: 'Board Item Created',
     type: 'item.created'
   },
   {
-    event: 'update_column_value',
+    events: ['update_column_value', 'batch_change_pulses_column_value'],
     key: 'board_column_value_changed',
     name: 'Board Column Value Changed',
     type: 'item.column_value_changed'
   }
-].map(({ event, key, name, type }) =>
+].map(({ events, key, name, type }) =>
   SlateTrigger.create(spec, { key, name })
     .triggerGroup(boardActivity)
     .input(activitySchema)
@@ -25,7 +25,7 @@ export const activityTriggers = [
     .eventAttributes(['boardId', 'accountId', 'userId'])
     .matches(payload => {
       let parsed = activitySchema.safeParse(payload);
-      return parsed.success && parsed.data.event === event;
+      return parsed.success && events.includes(parsed.data.event);
     })
     .map(async ctx => ({ type, id: activityKey(ctx.input), output: ctx.input }))
     .build()

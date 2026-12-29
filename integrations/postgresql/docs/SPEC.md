@@ -95,7 +95,7 @@ Inherited child rows are not read. No SQL or changes to the database are
 required to configure this trigger.
 
 The first successful check records the latest key (or an empty table) without
-emitting historical rows. Subsequent 15-minute checks read up to 100 keys in
+emitting historical rows. Subsequent 15-minute checks read up to 500 keys in
 ascending order from the last successfully delivered page. The
 [primary-key index](https://www.postgresql.org/docs/18/indexes-ordering.html)
 supports the ordered read. The event type is `row.appended`, and the event ID

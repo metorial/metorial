@@ -4,7 +4,7 @@ import { createKubeClient } from '../lib/client';
 import { kubernetesServiceError } from '../lib/errors';
 import { spec } from '../spec';
 
-const pageSize = 100;
+const pageSize = 500;
 const pageBudget = 10;
 const namespaceSchema = z.string().regex(/^[a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?$/);
 const selectionSchema = z.object({

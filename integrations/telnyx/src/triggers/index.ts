@@ -19,6 +19,18 @@ const webhookUrl = z.url({ protocol: /^https$/ }).refine(url => {
   return !parsed.username && !parsed.password && !parsed.hash;
 });
 const registration = target.extend({ publicKey, webhookUrl });
+// RCS agents are identified by agent_id, not phone_number:
+// https://developers.telnyx.com/public/llms/messaging/rcs-full.txt
+const party = z.union([
+  z.object({ phone_number: z.string() }).passthrough(),
+  z.object({ agent_id: z.string() }).passthrough()
+]);
+const recipient = z.union([
+  z.object({ phone_number: z.string(), status: z.string().nullish() }).passthrough(),
+  z.object({ agent_id: z.string(), status: z.string().nullish() }).passthrough()
+]);
+const address = (value: { phone_number?: unknown; agent_id?: unknown }) =>
+  String(value.phone_number ?? value.agent_id);
 const envelope = z.object({
   data: z.object({
     id: z.string().min(1),
@@ -35,10 +47,10 @@ const eventSchema = envelope.shape.data.extend({
       id: z.string().min(1),
       messaging_profile_id: z.uuid(),
       direction: z.enum(['inbound', 'outbound']),
-      from: z.object({ phone_number: z.string() }).passthrough(),
-      to: z.array(
-        z.object({ phone_number: z.string(), status: z.string().nullish() }).passthrough()
-      )
+      from: party,
+      // Inbound WhatsApp sends one E.164 string instead of an array:
+      // https://github.com/team-telnyx/openapi/blob/master/openapi/spec3.json
+      to: z.union([z.array(recipient), z.string()])
     })
     .passthrough()
 });
@@ -251,8 +263,11 @@ const messageTrigger = (type: (typeof types)[number], key: string, name: string)
         messagingProfileId: input.payload.messaging_profile_id,
         direction: input.payload.direction,
         occurredAt: input.occurred_at,
-        from: input.payload.from.phone_number,
-        to: input.payload.to.map(item => item.phone_number),
+        from: address(input.payload.from),
+        to:
+          typeof input.payload.to === 'string'
+            ? [input.payload.to]
+            : input.payload.to.map(address),
         message: input.payload
       }
     }))

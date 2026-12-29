@@ -42,7 +42,7 @@ const row = z.object({
   status: z.string(),
   outcome: z.enum(['success', 'failure', 'neutral']).nullish(),
   termination_reason: z.string().nullish(),
-  updated_at: at
+  updated_at: at.nullish()
 });
 const makePage = <T extends z.ZodType>(item: T) =>
   z.object({ items: z.array(item).max(PAGE_SIZE), total: ms, offset: ms.optional() });
@@ -155,6 +155,8 @@ export const workflowEvents = triggerGroup(spec, {
           for (const row of page.items) {
             if (row.campaign_id !== found.id)
               throw sourceError('Bolna returned an execution for a different campaign.');
+            // Only id, campaign_id and status are guaranteed; without a timestamp it cannot be windowed.
+            if (!row.updated_at) continue;
             const updated = Date.parse(row.updated_at);
             if (updated < floor) {
               foundOlder = true;

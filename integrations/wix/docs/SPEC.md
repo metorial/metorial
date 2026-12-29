@@ -141,7 +141,8 @@ Example `order.created` output:
 `{"orderId":"43e92791-45f1-452b-ac5c-85233300255e","createdDate":"2026-11-01T00:05:00.000Z","status":"APPROVED"}`.
 The event ID combines the site or app installation and order ID so repeated
 search results identify the same order. Order number and payment status are
-included when returned.
+included when returned. `demo` is `true` for test orders and `imported` is `true`
+for orders migrated from another system.
 
 Other [Wix webhook capabilities](https://dev.wix.com/docs/build-apps/develop-your-app/api-integrations/events-and-webhooks/about-webhooks)
 below are not enabled by this integration.

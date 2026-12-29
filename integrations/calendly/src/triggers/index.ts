@@ -117,7 +117,7 @@ export const calendlyTriggers = calendlyEvents.map(type => {
         output: {
           inviteeUri: invitee.uri,
           scheduledEventUri: invitee.uri.slice(0, invitee.uri.indexOf('/invitees/')),
-          eventName: invitee.scheduled_event?.name,
+          eventName: invitee.scheduled_event?.name ?? undefined,
           name: invitee.name,
           email: invitee.email,
           status: invitee.status,

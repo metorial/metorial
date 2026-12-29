@@ -197,7 +197,8 @@ export class SatisMeterClient {
         page: z.object({
           hasNextPage: z.boolean(),
           size: z.number().int().min(1).max(100),
-          nextPageCursor: z.string().optional()
+          // Documented as nullable: https://app.satismeter.com/apidoc
+          nextPageCursor: z.string().nullish()
         })
       }),
       await this.request('GET', `${scope}/responses`, {
@@ -227,7 +228,9 @@ export class SatisMeterClient {
     if (!result.page.hasNextPage && result.page.nextPageCursor) incomplete();
     return {
       data: result.data,
-      nextPageCursor: result.page.hasNextPage ? result.page.nextPageCursor : undefined
+      nextPageCursor: result.page.hasNextPage
+        ? (result.page.nextPageCursor ?? undefined)
+        : undefined
     };
   }
   async getSurveyStatistics(input: SurveyStatisticsParams) {

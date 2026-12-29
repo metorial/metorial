@@ -40,6 +40,11 @@ const checkpoint = z.object({
   started: instant,
   cursor: cursor.optional()
 });
+// Nango rejects a modified_after older than 365 days.
+// https://github.com/NangoHQ/nango/blob/master/packages/server/lib/controllers/records/getRecords.ts
+const maxLookbackMs = 364 * 24 * 60 * 60_000;
+const withinLookback = (started: string) =>
+  new Date(Math.max(Date.parse(started), Date.now() - maxLookbackMs)).toISOString();
 const digest = (value: string) => createHash('sha256').update(value).digest('hex');
 const identity = (token: string, origin: string) => ({
   credential: digest(JSON.stringify([origin, token]))
@@ -91,7 +96,9 @@ export const syncedRecords = triggerGroup(spec, {
       for (let page = 0; page < 4; page++) {
         const result = await client.getRecords({
           ...selected,
-          ...(position ? { cursor: position } : { modifiedAfter: previous.started }),
+          ...(position
+            ? { cursor: position }
+            : { modifiedAfter: withinLookback(previous.started) }),
           limit: 100
         });
         let last = position;

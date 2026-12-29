@@ -1,6 +1,7 @@
 import { createAuthenticatedAxios } from 'slates';
 import { segmentApiError } from './errors';
 
+// Public API paths carry no version prefix: https://docs.segmentapis.com
 export class SegmentClient {
   private http: ReturnType<typeof createAuthenticatedAxios>;
 
@@ -33,12 +34,12 @@ export class SegmentClient {
     if (params.count) pagination['pagination.count'] = params.count;
     if (params.page) pagination['pagination.cursor'] = params.page;
 
-    let response = await this.http.get('/v1/sources', { params: pagination });
+    let response = await this.http.get('/sources', { params: pagination });
     return response.data?.data;
   }
 
   async getSource(sourceId: string) {
-    let response = await this.http.get(`/v1/sources/${sourceId}`);
+    let response = await this.http.get(`/sources/${sourceId}`);
     return response.data?.data?.source;
   }
 
@@ -48,7 +49,7 @@ export class SegmentClient {
     metadataId: string;
     settings?: Record<string, any>;
   }) {
-    let response = await this.http.post('/v1/sources', data);
+    let response = await this.http.post('/sources', data);
     return response.data?.data?.source;
   }
 
@@ -61,21 +62,21 @@ export class SegmentClient {
       settings?: Record<string, any>;
     }
   ) {
-    let response = await this.http.patch(`/v1/sources/${sourceId}`, data);
+    let response = await this.http.patch(`/sources/${sourceId}`, data);
     return response.data?.data?.source;
   }
 
   async deleteSource(sourceId: string) {
-    await this.http.delete(`/v1/sources/${sourceId}`);
+    await this.http.delete(`/sources/${sourceId}`);
   }
 
   async createSourceWriteKey(sourceId: string) {
-    let response = await this.http.post(`/v1/sources/${sourceId}/writekey`);
+    let response = await this.http.post(`/sources/${sourceId}/writekey`);
     return response.data?.data;
   }
 
   async removeSourceWriteKey(sourceId: string, writeKey: string) {
-    let response = await this.http.delete(`/v1/sources/${sourceId}/writekey/${writeKey}`);
+    let response = await this.http.delete(`/sources/${sourceId}/writekey/${writeKey}`);
     return response.data?.data;
   }
 
@@ -87,7 +88,7 @@ export class SegmentClient {
     if (params.count) pagination['pagination.count'] = params.count;
     if (params.cursor) pagination['pagination.cursor'] = params.cursor;
 
-    let response = await this.http.get(`/v1/sources/${sourceId}/destinations`, {
+    let response = await this.http.get(`/sources/${sourceId}/connected-destinations`, {
       params: pagination
     });
     return response.data?.data;
@@ -101,7 +102,7 @@ export class SegmentClient {
     if (params.count) pagination['pagination.count'] = params.count;
     if (params.cursor) pagination['pagination.cursor'] = params.cursor;
 
-    let response = await this.http.get(`/v1/sources/${sourceId}/warehouses`, {
+    let response = await this.http.get(`/sources/${sourceId}/connected-warehouses`, {
       params: pagination
     });
     return response.data?.data;
@@ -114,12 +115,12 @@ export class SegmentClient {
     if (params.count) pagination['pagination.count'] = params.count;
     if (params.cursor) pagination['pagination.cursor'] = params.cursor;
 
-    let response = await this.http.get('/v1/destinations', { params: pagination });
+    let response = await this.http.get('/destinations', { params: pagination });
     return response.data?.data;
   }
 
   async getDestination(destinationId: string) {
-    let response = await this.http.get(`/v1/destinations/${destinationId}`);
+    let response = await this.http.get(`/destinations/${destinationId}`);
     return response.data?.data?.destination;
   }
 
@@ -138,7 +139,7 @@ export class SegmentClient {
     if (data.enabled !== undefined) body.enabled = data.enabled;
     if (data.name) body.name = data.name;
 
-    let response = await this.http.post('/v1/destinations', body);
+    let response = await this.http.post('/destinations', body);
     return response.data?.data?.destination;
   }
 
@@ -150,12 +151,12 @@ export class SegmentClient {
       settings?: Record<string, any>;
     }
   ) {
-    let response = await this.http.patch(`/v1/destinations/${destinationId}`, data);
+    let response = await this.http.patch(`/destinations/${destinationId}`, data);
     return response.data?.data?.destination;
   }
 
   async deleteDestination(destinationId: string) {
-    await this.http.delete(`/v1/destinations/${destinationId}`);
+    await this.http.delete(`/destinations/${destinationId}`);
   }
 
   async listDeliveryMetrics(
@@ -173,7 +174,7 @@ export class SegmentClient {
     if (params.endTime) query.endTime = params.endTime;
     if (params.granularity) query.granularity = params.granularity;
 
-    let response = await this.http.get(`/v1/destinations/${destinationId}/delivery-metrics`, {
+    let response = await this.http.get(`/destinations/${destinationId}/delivery-metrics`, {
       params: query
     });
     return response.data?.data;
@@ -189,7 +190,7 @@ export class SegmentClient {
     if (params.count) pagination['pagination.count'] = params.count;
     if (params.cursor) pagination['pagination.cursor'] = params.cursor;
 
-    let response = await this.http.get(`/v1/destinations/${destinationId}/subscriptions`, {
+    let response = await this.http.get(`/destinations/${destinationId}/subscriptions`, {
       params: pagination
     });
     return response.data?.data;
@@ -197,7 +198,7 @@ export class SegmentClient {
 
   async getDestinationSubscription(destinationId: string, subscriptionId: string) {
     let response = await this.http.get(
-      `/v1/destinations/${destinationId}/subscriptions/${subscriptionId}`
+      `/destinations/${destinationId}/subscriptions/${subscriptionId}`
     );
     return response.data?.data?.subscription;
   }
@@ -212,10 +213,7 @@ export class SegmentClient {
       settings?: Record<string, any>;
     }
   ) {
-    let response = await this.http.post(
-      `/v1/destinations/${destinationId}/subscriptions`,
-      data
-    );
+    let response = await this.http.post(`/destinations/${destinationId}/subscriptions`, data);
     return response.data?.data?.subscription;
   }
 
@@ -230,16 +228,14 @@ export class SegmentClient {
     }
   ) {
     let response = await this.http.patch(
-      `/v1/destinations/${destinationId}/subscriptions/${subscriptionId}`,
+      `/destinations/${destinationId}/subscriptions/${subscriptionId}`,
       data
     );
     return response.data?.data?.subscription;
   }
 
   async removeDestinationSubscription(destinationId: string, subscriptionId: string) {
-    await this.http.delete(
-      `/v1/destinations/${destinationId}/subscriptions/${subscriptionId}`
-    );
+    await this.http.delete(`/destinations/${destinationId}/subscriptions/${subscriptionId}`);
   }
 
   // ─── Destination Filters ───────────────────────────────────────
@@ -252,16 +248,14 @@ export class SegmentClient {
     if (params.count) pagination['pagination.count'] = params.count;
     if (params.cursor) pagination['pagination.cursor'] = params.cursor;
 
-    let response = await this.http.get(`/v1/destinations/${destinationId}/filters`, {
+    let response = await this.http.get(`/destination/${destinationId}/filters`, {
       params: pagination
     });
     return response.data?.data;
   }
 
   async getDestinationFilter(destinationId: string, filterId: string) {
-    let response = await this.http.get(
-      `/v1/destinations/${destinationId}/filters/${filterId}`
-    );
+    let response = await this.http.get(`/destination/${destinationId}/filters/${filterId}`);
     return response.data?.data?.filter;
   }
 
@@ -279,7 +273,7 @@ export class SegmentClient {
       enabled?: boolean;
     }
   ) {
-    let response = await this.http.post(`/v1/destinations/${destinationId}/filters`, data);
+    let response = await this.http.post(`/destination/${destinationId}/filters`, data);
     return response.data?.data?.filter;
   }
 
@@ -298,27 +292,21 @@ export class SegmentClient {
     }
   ) {
     let response = await this.http.patch(
-      `/v1/destinations/${destinationId}/filters/${filterId}`,
+      `/destination/${destinationId}/filters/${filterId}`,
       data
     );
     return response.data?.data?.filter;
   }
 
   async removeDestinationFilter(destinationId: string, filterId: string) {
-    await this.http.delete(`/v1/destinations/${destinationId}/filters/${filterId}`);
+    await this.http.delete(`/destination/${destinationId}/filters/${filterId}`);
   }
 
-  async previewDestinationFilter(
-    destinationId: string,
-    data: {
-      filter: { if: string; actions: Array<{ type: string; fields?: Record<string, any> }> };
-      input: Record<string, any>;
-    }
-  ) {
-    let response = await this.http.post(
-      `/v1/destinations/${destinationId}/filters/preview`,
-      data
-    );
+  async previewDestinationFilter(data: {
+    filter: { if: string; actions: Array<{ type: string; fields?: Record<string, any> }> };
+    payload: Record<string, any>;
+  }) {
+    let response = await this.http.post('/destination/filters/preview', data);
     return response.data?.data;
   }
 
@@ -329,12 +317,12 @@ export class SegmentClient {
     if (params.count) pagination['pagination.count'] = params.count;
     if (params.cursor) pagination['pagination.cursor'] = params.cursor;
 
-    let response = await this.http.get('/v1/tracking-plans', { params: pagination });
+    let response = await this.http.get('/tracking-plans', { params: pagination });
     return response.data?.data;
   }
 
   async getTrackingPlan(trackingPlanId: string) {
-    let response = await this.http.get(`/v1/tracking-plans/${trackingPlanId}`);
+    let response = await this.http.get(`/tracking-plans/${trackingPlanId}`);
     return response.data?.data?.trackingPlan;
   }
 
@@ -344,7 +332,7 @@ export class SegmentClient {
     type?: string;
     rules?: Record<string, any>;
   }) {
-    let response = await this.http.post('/v1/tracking-plans', data);
+    let response = await this.http.post('/tracking-plans', data);
     return response.data?.data?.trackingPlan;
   }
 
@@ -355,12 +343,12 @@ export class SegmentClient {
       description?: string;
     }
   ) {
-    let response = await this.http.patch(`/v1/tracking-plans/${trackingPlanId}`, data);
+    let response = await this.http.patch(`/tracking-plans/${trackingPlanId}`, data);
     return response.data?.data;
   }
 
   async deleteTrackingPlan(trackingPlanId: string) {
-    await this.http.delete(`/v1/tracking-plans/${trackingPlanId}`);
+    await this.http.delete(`/tracking-plans/${trackingPlanId}`);
   }
 
   async listTrackingPlanRules(
@@ -371,7 +359,7 @@ export class SegmentClient {
     if (params.count) pagination['pagination.count'] = params.count;
     if (params.cursor) pagination['pagination.cursor'] = params.cursor;
 
-    let response = await this.http.get(`/v1/tracking-plans/${trackingPlanId}/rules`, {
+    let response = await this.http.get(`/tracking-plans/${trackingPlanId}/rules`, {
       params: pagination
     });
     return response.data?.data;
@@ -383,7 +371,7 @@ export class SegmentClient {
       rules: Record<string, any>[];
     }
   ) {
-    let response = await this.http.patch(`/v1/tracking-plans/${trackingPlanId}/rules`, data);
+    let response = await this.http.patch(`/tracking-plans/${trackingPlanId}/rules`, data);
     return response.data?.data;
   }
 
@@ -393,7 +381,7 @@ export class SegmentClient {
       rules: Record<string, any>[];
     }
   ) {
-    let response = await this.http.put(`/v1/tracking-plans/${trackingPlanId}/rules`, data);
+    let response = await this.http.put(`/tracking-plans/${trackingPlanId}/rules`, data);
     return response.data?.data;
   }
 
@@ -403,7 +391,7 @@ export class SegmentClient {
       rules: Record<string, any>[];
     }
   ) {
-    let response = await this.http.delete(`/v1/tracking-plans/${trackingPlanId}/rules`, {
+    let response = await this.http.delete(`/tracking-plans/${trackingPlanId}/rules`, {
       data
     });
     return response.data?.data;
@@ -417,21 +405,23 @@ export class SegmentClient {
     if (params.count) pagination['pagination.count'] = params.count;
     if (params.cursor) pagination['pagination.cursor'] = params.cursor;
 
-    let response = await this.http.get(`/v1/tracking-plans/${trackingPlanId}/sources`, {
+    let response = await this.http.get(`/tracking-plans/${trackingPlanId}/sources`, {
       params: pagination
     });
     return response.data?.data;
   }
 
   async connectSourceToTrackingPlan(trackingPlanId: string, sourceId: string) {
-    let response = await this.http.post(`/v1/tracking-plans/${trackingPlanId}/sources`, {
+    let response = await this.http.post(`/tracking-plans/${trackingPlanId}/sources`, {
       sourceId
     });
     return response.data?.data;
   }
 
   async disconnectSourceFromTrackingPlan(trackingPlanId: string, sourceId: string) {
-    await this.http.delete(`/v1/tracking-plans/${trackingPlanId}/sources/${sourceId}`);
+    await this.http.delete(`/tracking-plans/${trackingPlanId}/sources`, {
+      params: { sourceId }
+    });
   }
 
   // ─── Warehouses ────────────────────────────────────────────────
@@ -441,12 +431,12 @@ export class SegmentClient {
     if (params.count) pagination['pagination.count'] = params.count;
     if (params.cursor) pagination['pagination.cursor'] = params.cursor;
 
-    let response = await this.http.get('/v1/warehouses', { params: pagination });
+    let response = await this.http.get('/warehouses', { params: pagination });
     return response.data?.data;
   }
 
   async getWarehouse(warehouseId: string) {
-    let response = await this.http.get(`/v1/warehouses/${warehouseId}`);
+    let response = await this.http.get(`/warehouses/${warehouseId}`);
     return response.data?.data?.warehouse;
   }
 
@@ -456,7 +446,7 @@ export class SegmentClient {
     enabled?: boolean;
     name?: string;
   }) {
-    let response = await this.http.post('/v1/warehouses', data);
+    let response = await this.http.post('/warehouses', data);
     return response.data?.data?.warehouse;
   }
 
@@ -468,23 +458,23 @@ export class SegmentClient {
       settings?: Record<string, any>;
     }
   ) {
-    let response = await this.http.patch(`/v1/warehouses/${warehouseId}`, data);
+    let response = await this.http.patch(`/warehouses/${warehouseId}`, data);
     return response.data?.data?.warehouse;
   }
 
   async deleteWarehouse(warehouseId: string) {
-    await this.http.delete(`/v1/warehouses/${warehouseId}`);
+    await this.http.delete(`/warehouses/${warehouseId}`);
   }
 
   async addSourceToWarehouse(warehouseId: string, sourceId: string) {
     let response = await this.http.post(
-      `/v1/warehouses/${warehouseId}/connected-sources/${sourceId}`
+      `/warehouses/${warehouseId}/connected-sources/${sourceId}`
     );
     return response.data?.data;
   }
 
   async removeSourceFromWarehouse(warehouseId: string, sourceId: string) {
-    await this.http.delete(`/v1/warehouses/${warehouseId}/connected-sources/${sourceId}`);
+    await this.http.delete(`/warehouses/${warehouseId}/connected-sources/${sourceId}`);
   }
 
   async listConnectedSourcesFromWarehouse(
@@ -495,14 +485,14 @@ export class SegmentClient {
     if (params.count) pagination['pagination.count'] = params.count;
     if (params.cursor) pagination['pagination.cursor'] = params.cursor;
 
-    let response = await this.http.get(`/v1/warehouses/${warehouseId}/connected-sources`, {
+    let response = await this.http.get(`/warehouses/${warehouseId}/connected-sources`, {
       params: pagination
     });
     return response.data?.data;
   }
 
   async getWarehouseConnectionState(warehouseId: string) {
-    let response = await this.http.get(`/v1/warehouses/${warehouseId}/connection-state`);
+    let response = await this.http.get(`/warehouses/${warehouseId}/connection-state`);
     return response.data?.data;
   }
 
@@ -513,12 +503,12 @@ export class SegmentClient {
     if (params.count) pagination['pagination.count'] = params.count;
     if (params.cursor) pagination['pagination.cursor'] = params.cursor;
 
-    let response = await this.http.get('/v1/catalog/sources', { params: pagination });
+    let response = await this.http.get('/catalog/sources', { params: pagination });
     return response.data?.data;
   }
 
   async getCatalogSource(sourceMetadataId: string) {
-    let response = await this.http.get(`/v1/catalog/sources/${sourceMetadataId}`);
+    let response = await this.http.get(`/catalog/sources/${sourceMetadataId}`);
     return response.data?.data?.sourceCatalogItem;
   }
 
@@ -527,12 +517,12 @@ export class SegmentClient {
     if (params.count) pagination['pagination.count'] = params.count;
     if (params.cursor) pagination['pagination.cursor'] = params.cursor;
 
-    let response = await this.http.get('/v1/catalog/destinations', { params: pagination });
+    let response = await this.http.get('/catalog/destinations', { params: pagination });
     return response.data?.data;
   }
 
   async getCatalogDestination(destinationMetadataId: string) {
-    let response = await this.http.get(`/v1/catalog/destinations/${destinationMetadataId}`);
+    let response = await this.http.get(`/catalog/destinations/${destinationMetadataId}`);
     return response.data?.data?.destinationCatalogItem;
   }
 
@@ -541,7 +531,7 @@ export class SegmentClient {
     if (params.count) pagination['pagination.count'] = params.count;
     if (params.cursor) pagination['pagination.cursor'] = params.cursor;
 
-    let response = await this.http.get('/v1/catalog/warehouses', { params: pagination });
+    let response = await this.http.get('/catalog/warehouses', { params: pagination });
     return response.data?.data;
   }
 
@@ -555,12 +545,12 @@ export class SegmentClient {
     if (params.cursor) query['pagination.cursor'] = params.cursor;
     if (params.resourceType) query.resourceType = params.resourceType;
 
-    let response = await this.http.get('/v1/functions', { params: query });
+    let response = await this.http.get('/functions', { params: query });
     return response.data?.data;
   }
 
   async getFunction(functionId: string) {
-    let response = await this.http.get(`/v1/functions/${functionId}`);
+    let response = await this.http.get(`/functions/${functionId}`);
     return response.data?.data?.function;
   }
 
@@ -577,7 +567,7 @@ export class SegmentClient {
     resourceType: string;
     description?: string;
   }) {
-    let response = await this.http.post('/v1/functions', data);
+    let response = await this.http.post('/functions', data);
     return response.data?.data?.function;
   }
 
@@ -596,12 +586,12 @@ export class SegmentClient {
       description?: string;
     }
   ) {
-    let response = await this.http.patch(`/v1/functions/${functionId}`, data);
+    let response = await this.http.patch(`/functions/${functionId}`, data);
     return response.data?.data?.function;
   }
 
   async deleteFunction(functionId: string) {
-    await this.http.delete(`/v1/functions/${functionId}`);
+    await this.http.delete(`/functions/${functionId}`);
   }
 
   // ─── Transformations ───────────────────────────────────────────
@@ -611,12 +601,12 @@ export class SegmentClient {
     if (params.count) pagination['pagination.count'] = params.count;
     if (params.cursor) pagination['pagination.cursor'] = params.cursor;
 
-    let response = await this.http.get('/v1/transformations', { params: pagination });
+    let response = await this.http.get('/transformations', { params: pagination });
     return response.data?.data;
   }
 
   async getTransformation(transformationId: string) {
-    let response = await this.http.get(`/v1/transformations/${transformationId}`);
+    let response = await this.http.get(`/transformations/${transformationId}`);
     return response.data?.data?.transformation;
   }
 
@@ -630,7 +620,7 @@ export class SegmentClient {
     fqlDefinedProperties?: Array<{ fql: string; propertyName: string }>;
     enabled?: boolean;
   }) {
-    let response = await this.http.post('/v1/transformations', data);
+    let response = await this.http.post('/transformations', data);
     return response.data?.data?.transformation;
   }
 
@@ -645,12 +635,12 @@ export class SegmentClient {
       enabled?: boolean;
     }
   ) {
-    let response = await this.http.patch(`/v1/transformations/${transformationId}`, data);
+    let response = await this.http.patch(`/transformations/${transformationId}`, data);
     return response.data?.data?.transformation;
   }
 
   async deleteTransformation(transformationId: string) {
-    await this.http.delete(`/v1/transformations/${transformationId}`);
+    await this.http.delete(`/transformations/${transformationId}`);
   }
 
   // ─── Reverse ETL ──────────────────────────────────────────────
@@ -660,12 +650,12 @@ export class SegmentClient {
     if (params.count) pagination['pagination.count'] = params.count;
     if (params.cursor) pagination['pagination.cursor'] = params.cursor;
 
-    let response = await this.http.get('/v1/reverse-etl-models', { params: pagination });
+    let response = await this.http.get('/reverse-etl-models', { params: pagination });
     return response.data?.data;
   }
 
   async getReverseEtlModel(modelId: string) {
-    let response = await this.http.get(`/v1/reverse-etl-models/${modelId}`);
+    let response = await this.http.get(`/reverse-etl-models/${modelId}`);
     return response.data?.data?.reverseEtlModel;
   }
 
@@ -679,7 +669,7 @@ export class SegmentClient {
     scheduleStrategy: string;
     scheduleConfig?: Record<string, any>;
   }) {
-    let response = await this.http.post('/v1/reverse-etl-models', data);
+    let response = await this.http.post('/reverse-etl-models', data);
     return response.data?.data?.reverseEtlModel;
   }
 
@@ -695,12 +685,12 @@ export class SegmentClient {
       scheduleConfig?: Record<string, any>;
     }
   ) {
-    let response = await this.http.patch(`/v1/reverse-etl-models/${modelId}`, data);
+    let response = await this.http.patch(`/reverse-etl-models/${modelId}`, data);
     return response.data?.data?.reverseEtlModel;
   }
 
   async deleteReverseEtlModel(modelId: string) {
-    await this.http.delete(`/v1/reverse-etl-models/${modelId}`);
+    await this.http.delete(`/reverse-etl-models/${modelId}`);
   }
 
   // ─── Deletion and Suppression ──────────────────────────────────
@@ -710,7 +700,7 @@ export class SegmentClient {
     subjectType: string;
     subjectIds: string[];
   }) {
-    let response = await this.http.post('/v1/regulations', data);
+    let response = await this.http.post('/regulations', data);
     return response.data?.data;
   }
 
@@ -720,7 +710,7 @@ export class SegmentClient {
     if (params.count) query['pagination.count'] = params.count;
     if (params.cursor) query['pagination.cursor'] = params.cursor;
 
-    let response = await this.http.get('/v1/regulations', { params: query });
+    let response = await this.http.get('/regulations', { params: query });
     return response.data?.data;
   }
 
@@ -732,7 +722,7 @@ export class SegmentClient {
       subjectIds: string[];
     }
   ) {
-    let response = await this.http.post(`/v1/sources/${sourceId}/regulations`, data);
+    let response = await this.http.post(`/regulations/sources/${sourceId}`, data);
     return response.data?.data;
   }
 
@@ -747,7 +737,7 @@ export class SegmentClient {
     if (params.count) query['pagination.count'] = params.count;
     if (params.cursor) query['pagination.cursor'] = params.cursor;
 
-    let response = await this.http.get('/v1/usage/api-calls/daily', { params: query });
+    let response = await this.http.get('/usage/api-calls/daily', { params: query });
     return response.data?.data;
   }
 
@@ -760,7 +750,7 @@ export class SegmentClient {
     if (params.count) query['pagination.count'] = params.count;
     if (params.cursor) query['pagination.cursor'] = params.cursor;
 
-    let response = await this.http.get('/v1/usage/api-calls/sources/daily', {
+    let response = await this.http.get('/usage/api-calls/sources/daily', {
       params: query
     });
     return response.data?.data;
@@ -775,7 +765,7 @@ export class SegmentClient {
     if (params.count) query['pagination.count'] = params.count;
     if (params.cursor) query['pagination.cursor'] = params.cursor;
 
-    let response = await this.http.get('/v1/usage/mtu/daily', { params: query });
+    let response = await this.http.get('/usage/mtu/daily', { params: query });
     return response.data?.data;
   }
 
@@ -788,7 +778,7 @@ export class SegmentClient {
     if (params.count) query['pagination.count'] = params.count;
     if (params.cursor) query['pagination.cursor'] = params.cursor;
 
-    let response = await this.http.get('/v1/usage/mtu/sources/daily', {
+    let response = await this.http.get('/usage/mtu/sources/daily', {
       params: query
     });
     return response.data?.data;
@@ -819,7 +809,7 @@ export class SegmentClient {
     if (params.count) query['pagination.count'] = params.count;
     if (params.cursor) query['pagination.cursor'] = params.cursor;
 
-    let response = await this.http.get('/v1/events/volume', { params: query });
+    let response = await this.http.get('/events/volume', { params: query });
     return response.data?.data;
   }
 

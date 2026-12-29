@@ -81,7 +81,7 @@ export const formSubmissions = triggerGroup(spec, {
   .selectionOptions({
     formId: {
       list: async ctx => {
-        const client = new Client({ token: ctx.auth.token, apiDomain: ctx.config.apiDomain });
+        const client = Client.fromContext(ctx);
         const offset =
           ctx.input.pageToken == null
             ? 0
@@ -107,14 +107,10 @@ export const formSubmissions = triggerGroup(spec, {
       }
     }
   })
-  .routingMatchers(async ctx => [
-    {
-      account: await readAccount(
-        new Client({ token: ctx.auth.token, apiDomain: ctx.config.apiDomain })
-      ),
-      region: ctx.config.apiDomain
-    }
-  ])
+  .routingMatchers(async ctx => {
+    const client = Client.fromContext(ctx);
+    return [{ account: await readAccount(client), region: client.apiDomain }];
+  })
   .polling({
     intervalSeconds: 900,
     pollEvents: async ctx => {
@@ -123,8 +119,8 @@ export const formSubmissions = triggerGroup(spec, {
         ctx.input.selection,
         'Select the Jotform form to watch.'
       );
-      const region = ctx.config.apiDomain;
-      const client = new Client({ token: ctx.auth.token, apiDomain: region });
+      const client = Client.fromContext(ctx);
+      const region = client.apiDomain;
       const account = await readAccount(client);
       const now = Math.floor(Date.now() / second) * second;
       if (ctx.input.state == null) {

@@ -89,7 +89,7 @@ export let intercomEvents = triggerGroup(spec, {
           '1. In your Intercom Developer Hub, open an app dedicated to the workspace you want to monitor. Enter your workspace ID and the app’s client secret from **Basic Info** below. This endpoint accepts only that workspace; use a different app and endpoint for each additional workspace.',
           '2. Complete this setup before you save the endpoint in Intercom. Intercom validates the endpoint when you save it, and the endpoint cannot receive that request before setup is complete.',
           `3. Under **Configure → Webhooks**, enter \`${ctx.input.webhookUrl}\`.`,
-          `4. Subscribe to the desired topics: ${[...conversationTopics, 'ticket.created'].map(topic => `\`${topic}\``).join(', ')}. Grant the **Read conversations** or **Read tickets** permission for the topics you enable. The connected credential also needs \`read_single_admin\` or \`read_admins\` so it can resolve its workspace.`
+          `4. Subscribe to the desired topics: ${[...conversationTopics, 'ticket.created'].map(topic => `\`${topic}\``).join(', ')}. Grant the **Read conversations** or **Read tickets** permission for the topics you enable. \`conversation.operator.replied\` (Fin and bot replies) is available only if the app uses API version 2.14 or later. The connected credential also needs \`read_single_admin\` or \`read_admins\` so it can resolve its workspace.`
         ].join('\n'),
         partialWebhookRegistrationPayload: {}
       }),

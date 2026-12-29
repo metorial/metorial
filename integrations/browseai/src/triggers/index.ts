@@ -33,6 +33,7 @@ const taskSchema = z.object({
   inputParameters: z.record(z.string(), z.unknown()).nullish(),
   capturedTexts: z.record(z.string(), z.unknown()).nullish(),
   capturedLists: z.record(z.string(), z.unknown()).nullish(),
+  capturedDataTemporaryUrl: z.string().nullish(),
   userFriendlyError: z.string().nullish()
 });
 const pageSchema = z.object({ items: z.array(z.unknown()), hasMore: z.boolean() });
@@ -47,6 +48,10 @@ const eventSchema = z.object({
   inputParameters: z.record(z.string(), z.unknown()),
   capturedTexts: z.record(z.string(), z.unknown()),
   capturedLists: z.record(z.string(), z.unknown()),
+  capturedDataTemporaryUrl: z
+    .string()
+    .nullish()
+    .describe('Temporary link to the captured data when it is too large to include'),
   error: z.string().nullable()
 });
 
@@ -123,6 +128,7 @@ export const taskEvents = triggerGroup(spec, {
               inputParameters: task.inputParameters ?? {},
               capturedTexts: task.capturedTexts ?? {},
               capturedLists: task.capturedLists ?? {},
+              capturedDataTemporaryUrl: task.capturedDataTemporaryUrl ?? null,
               error: task.userFriendlyError ?? null
             }
           });

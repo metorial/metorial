@@ -128,7 +128,7 @@ verification before claiming current support.
 - [Templates](https://www.dailybot.com/developers/api/templates/)
 - [Messaging](https://www.dailybot.com/developers/api/messaging/)
 - [Kudos](https://www.dailybot.com/developers/api/kudos/)
-- [Webhook API](https://www.dailybot.com/developers/api/webhooks/)
+- [Webhook API](https://www.dailybot.com/developers/api/webhooks/) and the [previous API reference](https://web.archive.org/web/2025/https://www.dailybot.com/docs/api-methods), which has the `/webhook-subscription/` request bodies
 - [Webhooks & Events](https://www.dailybot.com/developers/webhooks)
 - [Plan webhook events](https://www.dailybot.com/developers/plan/recipes/webhooks)
 - [Plan credentials and permissions](https://www.dailybot.com/developers/plan/authentication/)

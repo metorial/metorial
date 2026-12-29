@@ -1,4 +1,9 @@
-import { createAxios, SlateAuth } from '@slates/provider';
+import {
+  createAxios,
+  getApiErrorResponseWithBody,
+  normalizeOAuthTokenResponse,
+  SlateAuth
+} from '@slates/provider';
 import { z } from 'zod';
 import { xeroApiError, xeroServiceError } from './lib/errors';
 
@@ -123,6 +128,59 @@ export let GRANULAR_CUSTOM_CONNECTION_SCOPES = [
   'accounting.reports.taxreports.read',
   'accounting.reports.tenninetynine.read'
 ].join(' ');
+
+const customConnectionInput = z.object({
+  clientId: z.string().trim().min(1).describe('Client ID from Xero Developer Portal'),
+  clientSecret: z.string().min(1).describe('Client Secret from Xero Developer Portal')
+});
+
+// Custom Connections renew with the same client credentials, without a refresh token.
+async function exchangeCustomConnection({
+  input
+}: {
+  input: z.infer<typeof customConnectionInput>;
+}) {
+  const client = createAxios({
+    baseURL: 'https://identity.xero.com',
+    allowAbsoluteUrls: false,
+    maxRedirects: 0
+  });
+  const credentials = Buffer.from(`${input.clientId}:${input.clientSecret}`).toString(
+    'base64'
+  );
+  const exchange = (scope: string) =>
+    client.post<unknown>(
+      '/connect/token',
+      new URLSearchParams({ grant_type: 'client_credentials', scope }).toString(),
+      {
+        headers: {
+          'Content-Type': 'application/x-www-form-urlencoded',
+          Authorization: `Basic ${credentials}`
+        }
+      }
+    );
+
+  try {
+    const response = await exchange(LEGACY_CUSTOM_CONNECTION_SCOPES).catch(
+      (error: unknown) => {
+        const body = getApiErrorResponseWithBody(error)?.data;
+        if (!isRecord(body) || body.error !== 'invalid_scope') throw error;
+        return exchange(GRANULAR_CUSTOM_CONNECTION_SCOPES);
+      }
+    );
+    const { token, expiresAt } = normalizeOAuthTokenResponse(response.data, {
+      providerLabel: 'Xero',
+      operation: 'client credentials exchange',
+      required: true
+    });
+    if (!expiresAt || Date.parse(expiresAt) <= Date.now()) {
+      throw xeroServiceError('Xero returned an expired Custom Connection token.');
+    }
+    return { output: { token, expiresAt } };
+  } catch (error) {
+    throw xeroApiError(error, 'client credentials token exchange');
+  }
+}
 
 export let auth = SlateAuth.create()
   .output(
@@ -437,61 +495,7 @@ export let auth = SlateAuth.create()
     name: 'Custom Connection (Client Credentials)',
     key: 'client_credentials',
 
-    inputSchema: z.object({
-      clientId: z.string().describe('Client ID from Xero Developer Portal'),
-      clientSecret: z.string().describe('Client Secret from Xero Developer Portal')
-    }),
-
-    getOutput: async ctx => {
-      let tokenClient = createAxios({ baseURL: 'https://identity.xero.com' });
-      let credentials = btoa(`${ctx.input.clientId}:${ctx.input.clientSecret}`);
-
-      let tokenResponse: any;
-      let tokenError: any;
-      for (let scope of [LEGACY_CUSTOM_CONNECTION_SCOPES, GRANULAR_CUSTOM_CONNECTION_SCOPES]) {
-        try {
-          tokenResponse = await tokenClient.post(
-            '/connect/token',
-            new URLSearchParams({
-              grant_type: 'client_credentials',
-              scope
-            }).toString(),
-            {
-              headers: {
-                'Content-Type': 'application/x-www-form-urlencoded',
-                Authorization: `Basic ${credentials}`
-              }
-            }
-          );
-          break;
-        } catch (error) {
-          tokenError = error;
-        }
-      }
-
-      if (!tokenResponse) {
-        throw xeroApiError(tokenError, 'client credentials token exchange');
-      }
-
-      let tokenData = tokenResponse.data as {
-        access_token: string;
-        expires_in?: number;
-      };
-
-      if (!tokenData.access_token) {
-        throw xeroServiceError('Failed to obtain access token via client credentials.');
-      }
-
-      let expiresAt: string | undefined;
-      if (tokenData.expires_in) {
-        expiresAt = new Date(Date.now() + tokenData.expires_in * 1000).toISOString();
-      }
-
-      return {
-        output: {
-          token: tokenData.access_token,
-          expiresAt
-        }
-      };
-    }
+    inputSchema: customConnectionInput,
+    getOutput: exchangeCustomConnection,
+    handleTokenRefresh: exchangeCustomConnection
   });

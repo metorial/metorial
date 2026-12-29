@@ -30,7 +30,8 @@ export const execution = (container: Row) => ({
   phantomId: optionalId(container.agentId),
   status: text(container.status ?? container.lastEndStatus),
   exitCode: number(container.exitCode),
-  exitMessage: text(container.exitMessage ?? container.lastEndMessage),
+  // API v2 containers report why a run ended as endType.
+  exitMessage: text(container.exitMessage ?? container.lastEndMessage ?? container.endType),
   launchTimestamp: number(
     container.launchDate ?? container.startedAt ?? container.queueDate ?? container.queuedAt
   ),

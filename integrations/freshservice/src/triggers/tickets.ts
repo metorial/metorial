@@ -123,8 +123,9 @@ export const ticketEvents = triggerGroup(spec, {
           const eventId = `freshservice:${account}:ticket.created:${row.id}`;
           events.set(eventId, { payload: { ...row, eventId }, idempotencyKey: eventId });
         }
-        // The API documents the direction but not the field it sorts by.
-        if (!hasNext) {
+        const tail = rows.at(-1);
+        // Rows are newest first by creation time, so the rest predate this window.
+        if (!hasNext || (tail && Date.parse(tail.created_at) <= after)) {
           complete = true;
           break;
         }
@@ -132,7 +133,6 @@ export const ticketEvents = triggerGroup(spec, {
           throw freshserviceServiceError(
             'Freshservice ticket polling reached its page safety limit.'
           );
-        const tail = rows.at(-1);
         boundary = tail ? { id: tail.id, created_at: tail.created_at } : null;
       }
       // Re-read in reverse before publishing: a deletion before an offset can

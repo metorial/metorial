@@ -33,7 +33,8 @@ const pageSchema = z.object({
   list_info: z.object({
     page: z.number().int().positive(),
     num_pages: z.number().int().nonnegative(),
-    num_results: z.number().int().nonnegative()
+    // Nullable in Dropbox Sign's OpenAPI ListInfoResponse.
+    num_results: z.number().int().nonnegative().nullish()
   })
 });
 const output = z.object({
@@ -97,23 +98,27 @@ export const signatureRequests = triggerGroup(spec, {
           }),
           'Dropbox Sign returned an invalid signature request page.'
         );
+        const count = info.num_results ?? undefined;
         if (
           info.page !== page ||
-          (info.num_results > 0 && info.num_pages !== Math.ceil(info.num_results / pageSize))
+          (count !== undefined && count > 0 && info.num_pages !== Math.ceil(count / pageSize))
         ) {
           throw hellosignServiceError(
             'Dropbox Sign returned inconsistent signature request pagination.'
           );
         }
-        if (total !== undefined && info.num_results !== total) {
+        if (total !== undefined && count !== undefined && count !== total) {
           // Offset pages could have shifted. Replay this same time window from page one.
           return {
             events: [],
             updatedState: { ...identity, from: saved.from, scan: { to, page: 1 } }
           };
         }
-        total = info.num_results;
-        if (rows.length !== Math.max(0, Math.min(pageSize, total - (page - 1) * pageSize))) {
+        total = count ?? total;
+        if (
+          count !== undefined &&
+          rows.length !== Math.max(0, Math.min(pageSize, count - (page - 1) * pageSize))
+        ) {
           throw hellosignServiceError(
             'Dropbox Sign returned an incomplete signature request page.'
           );

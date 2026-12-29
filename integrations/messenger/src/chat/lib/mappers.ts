@@ -99,6 +99,13 @@ let stringField = (payload: Record<string, unknown> | null | undefined, key: str
   return typeof value === 'string' && value ? value : undefined;
 };
 
+// Meta documents `sticker_id` as a number.
+// https://developers.facebook.com/docs/messenger-platform/reference/webhook-events/messages
+let stickerId = (payload: Record<string, unknown> | undefined) => {
+  let value = payload?.sticker_id;
+  return Number.isSafeInteger(value) ? String(value) : stringField(payload, 'sticker_id');
+};
+
 export let mapInboundAttachments = (
   messageId: string,
   attachments: InboundAttachment[] | undefined
@@ -115,7 +122,7 @@ export let mapInboundAttachments = (
       let reference: MessengerFileReference = { messageId, index, url, type: attachment.type };
       files.push({
         type: fileType,
-        id: stringField(payload, 'sticker_id') ?? `${messageId}:${index}`,
+        id: stickerId(payload) ?? `${messageId}:${index}`,
         status: 'complete',
         providerFileReference: reference,
         raw: attachment

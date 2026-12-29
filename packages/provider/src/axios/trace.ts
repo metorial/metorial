@@ -114,6 +114,7 @@ let CORE_SECRET_KEY_ATOMS = [
   'shared[-_.]?secret',
   'webhook[-_.]?secret',
   'webhook[-_.]?signing[-_.]?secret',
+  'mac[-_.]?secret[-_.]?base64',
 
   // OAuth codes & PKCE
   'auth[-_.]?code',

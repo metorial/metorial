@@ -126,7 +126,10 @@ let parseConnectionString = (
   return {
     host: url.hostname || 'localhost',
     port,
-    database: url.pathname.replace(/^\//, '') || 'postgres',
+    database:
+      url.searchParams.get('dbname') ||
+      decodeURIComponent(url.pathname.replace(/^\//, '')) ||
+      'postgres',
     username: decodeURIComponent(url.username || 'postgres'),
     password: decodeURIComponent(url.password || ''),
     sslMode: sslModeParam as (typeof validSslModes)[number]

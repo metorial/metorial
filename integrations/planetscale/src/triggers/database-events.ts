@@ -108,7 +108,10 @@ export const planetscaleDatabaseEvents = triggerGroup(spec, {
               );
         const client = new Client({ ...ctx.auth, organization });
         const listing = await client.listDatabases({ page, perPage: 100 }).catch(error => {
-          if ([403, 404].includes(upstreamStatus(error) ?? 0)) return null;
+          if ([403, 404].includes(upstreamStatus(error) ?? 0)) {
+            ctx.warn('planetscale_webhook_access_denied');
+            return null;
+          }
           throw error;
         });
         if (!listing) return { targets: [], nextPageToken: null, isPartial: true };
@@ -259,7 +262,8 @@ export const planetscaleDatabaseEvents = triggerGroup(spec, {
       const event = delivery.data;
       if (Math.abs(Math.floor(Date.now() / 1000) - event.timestamp) > 900)
         return skip('timestamp_outside_window', 401);
-      if (event.organization !== saved.organization || event.database !== saved.database) {
+      // The webhook's own secret identifies the database. Its name can change.
+      if (event.organization !== saved.organization) {
         return skip('database_mismatch', 403);
       }
       if (event.event === 'webhook.test') {
@@ -273,7 +277,7 @@ export const planetscaleDatabaseEvents = triggerGroup(spec, {
       if (!branch.success) return skip('envelope_invalid', 400);
       const payload = {
         organization: saved.organization,
-        database: saved.database,
+        database: event.database,
         databaseId: saved.databaseId,
         branchId: branch.data.id,
         branchName: branch.data.name,

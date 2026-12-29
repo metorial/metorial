@@ -34,6 +34,16 @@ const hook = z.object({
   notification: z.boolean(),
   payloadVersion: z.string()
 });
+// Help Scout leaves out `_embedded` when a list is empty.
+// https://github.com/helpscout/helpscout-api-php/blob/master/tests/Payloads/WebhookPayloads.php
+const webhookPage = z.object({
+  page,
+  _embedded: z.object({ webhooks: z.array(z.object({ id })) }).optional()
+});
+const inboxPage = z.object({
+  page,
+  _embedded: z.object({ mailboxes: z.array(inbox) }).optional()
+});
 const byTarget = (value: z.infer<typeof target>) => `helpscout:${value.id}:${value.createdAt}`;
 const maxPages = 20;
 const eventName = 'convo.created';
@@ -67,14 +77,10 @@ async function assertInbox(client: HelpScoutClient, saved: z.infer<typeof target
 
 async function assertHookAbsent(client: HelpScoutClient, hookId: number) {
   for (let number = 1; number <= maxPages; number++) {
-    const list = parse(
-      z.object({ page, _embedded: z.object({ webhooks: z.array(z.object({ id })) }) }),
-      await client.listWebhooks(number),
-      'webhook list'
-    );
+    const list = parse(webhookPage, await client.listWebhooks(number), 'webhook list');
     if (
       list.page.number !== number ||
-      list._embedded.webhooks.some(thrown => thrown.id === hookId)
+      list._embedded?.webhooks.some(thrown => thrown.id === hookId)
     ) {
       break;
     }
@@ -114,7 +120,7 @@ export const conversationEvents = triggerGroup(spec, {
           }
         }
         const list = parse(
-          z.object({ page, _embedded: z.object({ mailboxes: z.array(inbox) }) }),
+          inboxPage,
           await client.listMailboxes({ page: number }),
           'inbox list'
         );
@@ -125,7 +131,7 @@ export const conversationEvents = triggerGroup(spec, {
         if (isPartial) ctx.warn('helpscout_inbox_discovery_limit');
         return {
           targets: [
-            ...new Map(list._embedded.mailboxes.map(item => [item.id, item])).values()
+            ...new Map((list._embedded?.mailboxes ?? []).map(item => [item.id, item])).values()
           ].map(item => ({
             webhookTargetIdentifier: byTarget(item),
             webhookTargetPayload: { id: item.id, createdAt: item.createdAt },

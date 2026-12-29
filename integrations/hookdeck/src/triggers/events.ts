@@ -7,8 +7,8 @@ import { spec } from '../spec';
 // Pin the event API independently of the version used by existing tools.
 // https://hookdeck.com/docs/api#changelog
 const eventApiVersion = '2026-09-01';
-const pageSize = 100;
-const pageBudget = 4;
+const pageSize = 250;
+const pageBudget = 10;
 const recentCursors = 16;
 const settlingMs = 2 * 60_000;
 const windowMs = 60 * 60_000;

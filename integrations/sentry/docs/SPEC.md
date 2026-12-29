@@ -135,6 +135,6 @@ Example event output:
 }
 ```
 
-Event IDs combine region, organization, project, and the Sentry event ID. The same issue can have multiple distinct events. Sentry signs the body with a per-hook secret and sends the timestamp in a separate, unsigned header. Redeliveries use the same event ID.
+Event IDs combine region, organization, project, the Sentry event ID, and the issue ID, because one transaction can raise several issues. The same issue can have multiple distinct events. Sentry signs the body with a per-hook secret and sends the timestamp in a separate, unsigned header. Redeliveries use the same event ID.
 
 Provider reference: [register a project service hook](https://docs.sentry.io/api/projects/register-a-new-service-hook/) and [service hook delivery format](https://github.com/getsentry/sentry/blob/ab5f24687319a7abb9d0b23378feb3a7e0b00254/src/sentry/sentry_apps/tasks/service_hooks.py).

@@ -65,6 +65,7 @@ let eventSchema = z.object({
 });
 let eventId = (event: z.infer<typeof eventSchema>) =>
   `${event.accountId}:${event.projectId}:${event.deploymentId}:${event.status}`;
+let stateSchema = z.object({ reported: z.array(z.string()) }).nullish();
 let pageBudget = 10;
 let windowMs = 60 * 60 * 1000;
 
@@ -82,6 +83,13 @@ export let pagesDeploymentEvents = triggerGroup(spec, {
         selectionSchema,
         ctx.input.selection,
         'Choose a Cloudflare account and Pages project.'
+      );
+      let reported = new Set(
+        parseWithServiceError(
+          stateSchema,
+          ctx.input.state,
+          'Invalid saved Pages deployment checkpoint.'
+        )?.reported
       );
       let client = new Client(ctx.auth);
       let project = parseWithServiceError(
@@ -158,7 +166,11 @@ export let pagesDeploymentEvents = triggerGroup(spec, {
           });
         }
       }
-      return { events: [...events.values()] };
+      // Checks overlap, so leave out the outcomes that the previous check already returned.
+      return {
+        events: [...events.values()].filter(event => !reported.has(event.idempotencyKey)),
+        updatedState: { reported: [...events.keys()] }
+      };
     }
   })
   .routingMatchers(async ctx => {

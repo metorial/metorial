@@ -16,6 +16,7 @@ const output = jobSchema.extend({
   status: terminal,
   lastUpdatedAt: z.string()
 });
+const second = 1000;
 const minute = 60_000;
 const overlap = 30 * minute;
 const horizon = 60 * minute;
@@ -79,23 +80,28 @@ const readRange = async (
         updatedAtEnd: new Date(through + 1).toISOString(),
         orderBy: 'updatedAt|ASC'
       });
+      // Airbyte sets `next` on every non-empty page, so only a full page can have more.
+      // https://github.com/airbytehq/airbyte-platform/blob/main/airbyte-server/src/main/kotlin/io/airbyte/server/apis/publicapi/mappers/PaginationMapper.kt
+      const more = result.data.length >= pageSize;
       // Avoid offset pagination on moving update timestamps when a split is possible.
-      if (result.next && from < through) return null;
+      if (more && from < through) return null;
       for (const job of result.data) {
         if (job.jobType !== 'sync' || job.status !== status) continue;
         const at = timestamp(job.lastUpdatedAt);
-        if (at < from || at > through) continue;
+        // lastUpdatedAt is cut to whole seconds, while the filters compare full timestamps.
+        // https://github.com/airbytehq/airbyte-platform/blob/main/airbyte-server/src/main/kotlin/io/airbyte/server/apis/publicapi/mappers/JobResponseMapper.kt
+        if (at <= from - second || at > through) continue;
         jobs.push({
           payload: parseWithServiceError(output, job, 'Invalid Airbyte terminal sync job.'),
           at
         });
       }
-      if (!result.next) break;
-      if (links.has(result.next) || page === tiedPageCap - 1)
+      if (!more) break;
+      if ((result.next && links.has(result.next)) || page === tiedPageCap - 1)
         throw createApiServiceError(
           'Airbyte could not finish paging one millisecond of sync updates; no checkpoint was advanced.'
         );
-      links.add(result.next);
+      if (result.next) links.add(result.next);
     }
   }
   return jobs;
@@ -153,7 +159,7 @@ export const syncJobEvents = triggerGroup(spec, {
       }
       const complete = from > through;
       const rows = [...seen]
-        .filter(([, at]) => at >= (complete ? through : saved.through) - overlap)
+        .filter(([, at]) => at > (complete ? through : saved.through) - overlap - second)
         .map(([key, at]) => ({ key, at }));
       if (rows.length > 20_000) {
         throw createApiServiceError(

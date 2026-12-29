@@ -63,7 +63,8 @@ const stateSchema = z.object({
   start: time,
   through: time,
   recent: z.array(z.object({ id: graphId, at: time })),
-  until: time.optional()
+  until: time.optional(),
+  from: time.optional()
 });
 
 const createClient = (
@@ -173,8 +174,10 @@ export const leadFormSubmissions = triggerGroup(spec, {
 
       const client = createClient(ctx, ctx.auth.token);
       const until = saved.until ?? now;
+      // While catching up, continue from the last slice without repeating the overlap.
+      const from = saved.from ?? saved.through - OVERLAP;
       const filtering = [
-        { field: 'time_created', operator: 'GREATER_THAN', value: saved.through - OVERLAP },
+        { field: 'time_created', operator: 'GREATER_THAN', value: from },
         ...(saved.until
           ? [{ field: 'time_created', operator: 'LESS_THAN', value: until }]
           : [])
@@ -234,21 +237,22 @@ export const leadFormSubmissions = triggerGroup(spec, {
       }
 
       if (!complete) {
-        const span = until - saved.through;
+        const span = until - from;
         if (span < 4)
           throw metaAdsServiceError('Too many Meta leads in one second to finish paging.');
         return {
           events: [],
-          updatedState: { ...saved, until: saved.through + Math.floor(span / 2) }
+          updatedState: { ...saved, from, until: from + Math.floor(span / 2) }
         };
       }
-      const through = saved.until ? until - 1 : now;
+      const through = saved.until ? Math.max(saved.through, until - 1) : now;
       return {
         events,
         updatedState: {
           formId,
           start: saved.start,
           through,
+          from: saved.until && until - 1,
           recent: recent.filter(entry => entry.at > through - OVERLAP)
         }
       };

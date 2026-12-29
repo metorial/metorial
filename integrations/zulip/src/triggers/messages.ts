@@ -72,6 +72,15 @@ export const messageEvents = triggerGroup(spec, {
         };
       }
 
+      // sender_email is the Zulip API email, a user{id}@host placeholder when email
+      // visibility is restricted, so it can differ from the sign-in email. Compare IDs.
+      // https://zulip.com/api/get-own-user
+      const ownUser = parseWithServiceError(
+        z.object({ user_id: z.number().int() }),
+        await client.getOwnUser(),
+        'Zulip returned an invalid account profile.'
+      );
+
       let lastId = state.lastId;
       const events: { payload: z.infer<typeof outputSchema>; idempotencyKey: string }[] = [];
       // Message IDs only increase, so a backlog beyond the page bound continues next poll.
@@ -95,7 +104,7 @@ export const messageEvents = triggerGroup(spec, {
               senderId: row.sender_id,
               senderEmail: row.sender_email,
               senderName: row.sender_full_name ?? null,
-              isOwnMessage: row.sender_email.toLowerCase() === ctx.auth.email.toLowerCase(),
+              isOwnMessage: row.sender_id === ownUser.user_id,
               channelId: row.stream_id ?? null,
               channelName:
                 channel && typeof row.display_recipient === 'string'

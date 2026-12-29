@@ -58,7 +58,11 @@ let fullConfigSchema = userConfigSchema.extend({
 });
 
 // Other event types are acknowledged without events.
-export let GOOGLE_CHAT_FORWARDED_EVENT_TYPES = ['MESSAGE', 'APP_COMMAND'] as const;
+export let GOOGLE_CHAT_FORWARDED_EVENT_TYPES = [
+  'MESSAGE',
+  'APP_COMMAND',
+  'ADDED_TO_SPACE'
+] as const;
 
 let interactionEventSchema = z
   .object({
@@ -126,13 +130,29 @@ let jsonResponse = (status: number, body: unknown = {}) => ({
   body: JSON.stringify(body)
 });
 
+// A classic app gets the mention or slash command that added it only as ADDED_TO_SPACE with
+// `message`: https://developers.google.com/workspace/add-ons/chat/convert
+export let isGoogleChatMessageInteraction = (event: GoogleChatInteractionEvent) =>
+  event.type === 'MESSAGE' ||
+  (event.type === 'ADDED_TO_SPACE' && Boolean(event.message?.name));
+
+// A message action's `message` is the one it was invoked on, not one the invocation created:
+// https://developers.google.com/workspace/chat/commands
+export let isGoogleChatMessageActionEvent = (event: GoogleChatInteractionEvent) =>
+  event.type === 'APP_COMMAND' &&
+  event.appCommandMetadata?.appCommandType === 'MESSAGE_ACTION';
+
 let isCommandEvent = (event: GoogleChatInteractionEvent) =>
   event.type === 'APP_COMMAND' ||
-  (event.type === 'MESSAGE' && Boolean((event.message as any)?.slashCommand));
+  (isGoogleChatMessageInteraction(event) && Boolean((event.message as any)?.slashCommand));
 
 // MESSAGE and APP_COMMAND events for one slash command share the `command:` key.
 export let getGoogleChatEventIdempotencyKey = (event: GoogleChatInteractionEvent) => {
   let messageName = event.message?.name;
+  if (isGoogleChatMessageActionEvent(event)) {
+    let commandId = event.appCommandMetadata?.appCommandId ?? 'unknown';
+    return `message_action:${messageName ?? event.space.name}:${commandId}:${event.user?.name ?? 'unknown'}:${event.eventTime ?? ''}`;
+  }
   if (isCommandEvent(event)) {
     if (messageName) return `command:${messageName}`;
     let commandId = event.appCommandMetadata?.appCommandId ?? 'unknown';
@@ -297,7 +317,7 @@ export let googleChatInteractionEvents = triggerGroup(spec, {
       if (
         !(GOOGLE_CHAT_FORWARDED_EVENT_TYPES as readonly string[]).includes(event.type) ||
         event.isDialogEvent === true ||
-        (event.type === 'MESSAGE' && !event.message?.name)
+        (event.type !== 'APP_COMMAND' && !event.message?.name)
       ) {
         ctx.info({ message: 'Ignored Google Chat interaction event', type: event.type });
         return skipWebhook('google_chat_webhook_ignored_event_type', jsonResponse(200));

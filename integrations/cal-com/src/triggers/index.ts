@@ -95,16 +95,13 @@ function eventId(value: z.infer<typeof eventSchema>) {
     value.payload.organizer.id,
     value.triggerEvent,
     value.payload.uid,
+    value.createdAt,
     ...(bookedSeat === null ? [] : [bookedSeat])
   ]);
 }
 
-async function current(token: string, value: string) {
-  const parsed = parseWithServiceError(httpsUrl, value, 'Invalid Cal.com instance URL.');
-  const url = new URL(parsed);
-  if (url.search) throw calComServiceError('The Cal.com instance URL cannot contain a query.');
-  const baseUrl = url.href.replace(/\/+$/, '');
-  const client = new Client({ token, baseUrl });
+async function current(client: Client) {
+  const baseUrl = client.baseUrl;
   const profile = await client.getMe();
   const scoped = parseWithServiceError(
     target,
@@ -130,7 +127,7 @@ export const bookingEvents = triggerGroup(spec, {
       webhookTargetList: async ctx => {
         if (ctx.input.pageToken !== null)
           throw calComServiceError('Invalid Cal.com page token.');
-        const { scoped, name } = await current(ctx.auth.token, ctx.config.baseUrl);
+        const { scoped, name } = await current(Client.fromContext(ctx));
         return {
           targets: [
             {
@@ -150,7 +147,7 @@ export const bookingEvents = triggerGroup(spec, {
           ctx.input.webhookTargetPayload,
           'Invalid Cal.com webhook target.'
         );
-        const { client, scoped } = await current(ctx.auth.token, ctx.config.baseUrl);
+        const { client, scoped } = await current(Client.fromContext(ctx));
         if (
           targetId(scoped) !== targetId(expected) ||
           targetId(scoped) !== ctx.input.webhookTargetIdentifier
@@ -204,7 +201,7 @@ export const bookingEvents = triggerGroup(spec, {
           ctx.input.webhookRegistrationPayload,
           'Invalid saved Cal.com webhook.'
         );
-        const { client, scoped } = await current(ctx.auth.token, ctx.config.baseUrl);
+        const { client, scoped } = await current(Client.fromContext(ctx));
         if (targetId(scoped) !== targetId(saved))
           throw calComServiceError(
             'The saved webhook belongs to a different Cal.com profile.'

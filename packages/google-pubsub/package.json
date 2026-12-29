@@ -1,6 +1,6 @@
 {
   "name": "@slates/google-pubsub",
-  "version": "1.0.2",
+  "version": "1.0.3",
   "license": "FSL 1.1",
   "type": "module",
   "source": "src/index.ts",

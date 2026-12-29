@@ -1,4 +1,5 @@
 import { badRequestError, ServiceError } from '@lowerdeck/error';
+import { getUpstreamErrorStatus } from '@slates/provider';
 
 type ErrorResponse = {
   status?: number;
@@ -86,7 +87,7 @@ export let vercelApiError = (error: unknown, operation = 'request') => {
     `Vercel API ${operation} failed: ${statusLabelFor(response)}${extractVercelMessage(error)}`
   );
   serviceError.data.reason = 'vercel_api_error';
-  serviceError.data.upstreamStatus = response?.status;
+  serviceError.data.upstreamStatus = getUpstreamErrorStatus(error);
 
   if (error instanceof Error) {
     serviceError.setParent(error);

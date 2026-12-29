@@ -92,6 +92,8 @@ Enable `task_run_finished` in the `task_runs` group and specify the selected
 task's database, schema, and unquoted name. Use a connection with a warehouse
 and a role that can read
 [`SNOWFLAKE.ACCOUNT_USAGE.TASK_HISTORY`](https://docs.snowflake.com/en/sql-reference/account-usage/task_history).
+OAuth connections use the user's default role. Key pair JWT connections are not
+supported for events because the token expires within an hour.
 This watch does not configure a notification integration or modify any tasks.
 
 Checks run every 15 minutes. The first check starts at the current time without
@@ -100,8 +102,10 @@ behind the current time and read at most one hour and 100 runs per check.
 Lag beyond that buffer may cause a run to be missed. Outages can be recovered
 from the saved completion-time and query-ID checkpoint within Snowflake's
 365-day retention; high-volume windows can take multiple checks to drain.
-Only executed runs with a query ID and status `SUCCEEDED`, `FAILED`, or
-`CANCELLED` are included. Skipped, pending and unexecuted runs are not reported.
+Only executed runs with a query ID and status `SUCCEEDED`, `FAILED`,
+`FAILED_AND_AUTO_SUSPENDED` (the failure after which Snowflake suspended the
+task), or `CANCELLED` are included. Skipped, pending and unexecuted runs are
+not reported.
 
 The event type is `task.run_finished`; its ID is the account identifier and
 query ID joined by a colon, stable across retries. Example output:

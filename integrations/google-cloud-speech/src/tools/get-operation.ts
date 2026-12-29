@@ -52,7 +52,8 @@ Returns the current status, and when complete, the full transcription results or
     let client = new SpeechToTextClient({
       token: ctx.auth.token,
       projectId: ctx.config.projectId,
-      region: ctx.config.region
+      region: ctx.input.operationName.split('/')[3] ?? 'global',
+      regionalEndpoint: true
     });
 
     let response = await client.getOperation(ctx.input.operationName);

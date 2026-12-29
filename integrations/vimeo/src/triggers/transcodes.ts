@@ -14,7 +14,9 @@ const recentVideoSchema = z.object({
   name: z.string(),
   created_time: timestamp,
   status: z.string(),
-  transcode: z.object({ status: z.enum(['in_progress', 'complete', 'error']) }).nullish()
+  transcode: z
+    .object({ status: z.enum(['in_progress', 'complete', 'error']).optional() })
+    .nullish()
 });
 // Vimeo exposes availability before the nullable transcode object is populated.
 const pendingAvailability = new Set([

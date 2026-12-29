@@ -50,7 +50,7 @@ export let eventMentionsBot = (payload: unknown) =>
 
 export let eventCommand = (payload: unknown) => {
   try {
-    let peeked = peekEventMessage(payload, ['message']);
+    let peeked = peekEventMessage(payload, ['message', 'channel_post']);
     return peeked ? parseTelegramCommand(peeked.message, peeked.bot) : undefined;
   } catch {
     return undefined;

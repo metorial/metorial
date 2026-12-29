@@ -37,6 +37,7 @@ describe('isSecretKeyName (structured keys)', () => {
     'private_key',
     'privateKey',
     'webhook-signing-secret',
+    'macSecretBase64',
     'auth_code',
     'authorization_code',
     'code_verifier',

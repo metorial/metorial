@@ -187,6 +187,17 @@ export class Client {
     );
   }
 
+  async listProjectsCreatedInWindow(from: number, until: number) {
+    return this.listPage(
+      '/projects',
+      { limit: 100 },
+      {
+        'createdAt.ge': from,
+        'createdAt.lt': until
+      }
+    );
+  }
+
   async getProject(projectId: number) {
     let res = await this.axios.get(`/projects/${projectId}`, {
       params: { includeAllFields: true }

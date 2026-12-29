@@ -151,8 +151,10 @@ export const episodeProcessed = SlateTrigger.create(spec, {
       episodeId: input.episode_uuid!,
       source: input.source ?? null,
       graphType: input.graph_type ?? null,
-      graphId: input.graph_uuid ?? input.graph_id ?? null,
-      userId: input.user_uuid ?? input.user_id ?? null,
+      // The tools address users and graphs by their assigned IDs; UUIDs are the fallback.
+      // https://help.getzep.com/v3/webhooks
+      graphId: input.graph_id ?? input.graph_uuid ?? null,
+      userId: input.user_id ?? input.user_uuid ?? null,
       completedAt: input.completed_at ?? null
     }
   }))

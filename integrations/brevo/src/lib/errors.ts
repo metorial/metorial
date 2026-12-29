@@ -1,4 +1,5 @@
 import { badRequestError, ServiceError } from '@lowerdeck/error';
+import { getApiErrorResponseWithBody } from 'slates';
 
 type ErrorResponse = {
   status?: number;
@@ -82,7 +83,7 @@ export let brevoApiError = (error: unknown, operation = 'request') => {
     return error;
   }
 
-  let response = isRecord(error) ? (error.response as ErrorResponse | undefined) : undefined;
+  let response = getApiErrorResponseWithBody(error) as ErrorResponse | undefined;
   let serviceError = brevoServiceError(
     `Brevo API ${operation} failed: ${statusLabelFor(response)}${extractBrevoMessage(error)}`
   );

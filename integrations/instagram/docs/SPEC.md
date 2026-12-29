@@ -93,6 +93,8 @@ The Instagram Ads API, being a part of Meta's marketing API, is used for managin
 
 Enable the trigger on a professional account connected through Instagram Login or Facebook Login. Every 15 minutes it checks the account’s [media listing](https://developers.facebook.com/documentation/instagram-platform/instagram-graph-api/reference/ig-user/media) and emits `media.published` for new media. It does not emit events for Stories, edits, comments, or messages, and no webhook setup is needed.
 
+With Facebook Login, a user whose role on the linked Page was granted only through Business Manager also needs `ads_management` or `business_management`, which this connection does not request, so connect with Instagram Login or give the user a direct Page role.
+
 The first check sets a silent baseline. Subsequent checks overlap by one hour to catch late listings and remember IDs across that overlap. The ID is `<accountId>:<mediaId>`. Example output:
 
 ```json

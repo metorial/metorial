@@ -70,7 +70,7 @@ Managed captcha solving, residential proxies, and fingerprint generation help ke
 
 Enable any trigger with the configured project ID and its Browserbase API key. The connection creates a dedicated webhook for that project. Do not separately register the same URL or rotate its signing secret in Browserbase; replace the subscription if the credential needs to change. Events that happened before registration are not replayed.
 
-If creation times out and retrying reports a conflict, the original request may have created an endpoint without returning its signing secret. In Browserbase Settings, find the exact callback URL in the configured project. Compare it with your active subscriptions and the failed setup. Delete it and retry only if you can confirm it belongs to the failed setup and no active subscription uses it. Otherwise leave it untouched and set up a new callback URL. The webhook list never returns signing secrets.
+If an earlier setup or cleanup left a webhook at the same callback URL, the next setup replaces it, because Browserbase accepts each URL once per project and never shows its signing secret again. Other webhooks in the project are not changed.
 
 | Trigger | Browserbase events | Output |
 |---|---|---|

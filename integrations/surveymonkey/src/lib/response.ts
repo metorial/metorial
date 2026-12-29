@@ -92,7 +92,11 @@ export let responseSchema = z
     id: nativeId,
     survey_id: maybeId,
     collector_id: maybeId,
-    recipient_id: maybeId,
+    // Empty when the response has no email recipient.
+    recipient_id: z
+      .union([z.literal(''), nativeId])
+      .nullish()
+      .transform(value => value || undefined),
     response_status: text,
     date_created: text,
     date_modified: text,

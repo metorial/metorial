@@ -55,7 +55,7 @@ the newest five minutes to allow history to settle and overlaps the last
 successful scan by 30 minutes. The first check only records the start time and
 reports nothing. Gaps beyond 24 hours, messages not in the account's
 history, and changes visible after the overlap can be missed. If a poll
-cannot read its entire window in five pages of 1,000 records, it fails
+cannot read its entire window in 50 pages of 1,000 records, it fails
 without advancing the saved checkpoint.
 
 ## Features

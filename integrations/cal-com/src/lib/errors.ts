@@ -1,4 +1,5 @@
 import { badRequestError, ServiceError } from '@lowerdeck/error';
+import { getUpstreamErrorStatus } from 'slates';
 
 type ErrorResponse = {
   status?: number;
@@ -65,11 +66,12 @@ export let calComApiError = (error: unknown, operation = 'request') => {
   if (error instanceof ServiceError) return error;
 
   let response = isRecord(error) ? (error.response as ErrorResponse | undefined) : undefined;
+  let status = getUpstreamErrorStatus(error);
   let serviceError = calComServiceError(
-    `Cal.com API ${operation} failed: ${statusLabelFor(response)}${extractCalComMessage(error)}`
+    `Cal.com API ${operation} failed: ${statusLabelFor({ ...response, status })}${extractCalComMessage(error)}`
   );
   serviceError.data.reason = 'calcom_api_error';
-  serviceError.data.upstreamStatus = response?.status;
+  serviceError.data.upstreamStatus = status;
   serviceError.data.upstreamCode = upstreamCodeFor(response);
 
   if (error instanceof Error) serviceError.setParent(error);

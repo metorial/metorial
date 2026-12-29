@@ -84,19 +84,21 @@ export const documentEvents = triggerGroup(spec, {
           await client.listWebhookSubscriptions(),
           'Invalid PandaDoc subscription list.'
         ).items;
-        if (items.some(item => item.workspace_id !== member.workspace)) {
-          throw pandadocServiceError(
-            'The active PandaDoc workspace does not match the webhook workspace.'
-          );
+        // The member's active workspace can differ from the workspace of the credential.
+        const workspaceId = items[0]?.workspace_id ?? member.workspace;
+        if (items.some(item => item.workspace_id !== workspaceId)) {
+          throw pandadocServiceError('PandaDoc listed webhooks of more than one workspace.');
         }
         return {
           targets: [
             {
-              webhookTargetIdentifier: member.workspace,
-              webhookTargetPayload: { workspaceId: member.workspace },
-              metadata: { workspaceId: member.workspace },
+              webhookTargetIdentifier: workspaceId,
+              webhookTargetPayload: { workspaceId },
+              metadata: { workspaceId },
               targetOwnership: 'multi_user',
-              name: member.workspace_name ?? 'PandaDoc workspace'
+              name:
+                (workspaceId === member.workspace && member.workspace_name) ||
+                'PandaDoc workspace'
             }
           ],
           nextPageToken: null
@@ -109,12 +111,9 @@ export const documentEvents = triggerGroup(spec, {
           'Invalid PandaDoc webhook target.'
         );
         const client = new PandaDocClient(ctx.auth);
-        if (
-          expected.workspaceId !== ctx.input.webhookTargetIdentifier ||
-          (await workspace(client)).workspace !== expected.workspaceId
-        ) {
+        if (expected.workspaceId !== ctx.input.webhookTargetIdentifier) {
           throw pandadocServiceError(
-            'The current PandaDoc workspace does not match the webhook target.'
+            'The PandaDoc workspace does not match the webhook target.'
           );
         }
         const url = parseWithServiceError(
@@ -166,11 +165,6 @@ export const documentEvents = triggerGroup(spec, {
           'Invalid saved PandaDoc webhook.'
         );
         const client = new PandaDocClient(ctx.auth);
-        if ((await workspace(client)).workspace !== saved.workspaceId) {
-          throw pandadocServiceError(
-            'The saved webhook belongs to a different PandaDoc workspace.'
-          );
-        }
         try {
           const hook = parseWithServiceError(
             remoteIdentity,
@@ -192,7 +186,12 @@ export const documentEvents = triggerGroup(spec, {
           ).items;
           // An empty authorized workspace list proves absence. A nonempty list has
           // no documented continuation, so absence from that result is inconclusive.
-          if (items.length !== 0) throw error;
+          if (
+            items.length !== 0 ||
+            (await workspace(client)).workspace !== saved.workspaceId
+          ) {
+            throw error;
+          }
         }
       }
     },

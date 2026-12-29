@@ -58,7 +58,7 @@ export let manageSnippets = SlateTool.create(spec, {
     })
   )
   .handleInvocation(async ctx => {
-    let client = new Client({ token: ctx.auth.token });
+    let client = new Client(ctx.auth);
 
     let mapSnippet = (snippet: any) => ({
       snippetId: snippet.id,

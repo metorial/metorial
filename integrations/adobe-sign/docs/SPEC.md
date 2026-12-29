@@ -99,4 +99,4 @@ Retrieve agreement data and form field values programmatically. Export field dat
 
 ## Events
 
-`any_agreement_completed` and `any_agreement_rejected` (`account_agreements` group) come from a [webhook](https://developer.adobe.com/acrobat-sign/docs/overview/acrobat_sign_events) an account administrator adds in Acrobat Sign (manual setup). Acrobat Sign does not sign deliveries, so the URL carries a generated secret. Include agreement information in the webhook and leave signed documents out.
+`any_agreement_completed` and `any_agreement_rejected` (`account_agreements` group) come from a [webhook](https://developer.adobe.com/acrobat-sign/docs/overview/acrobat_sign_events/webhookpayloadoverview) an account administrator adds in Acrobat Sign (manual setup). Acrobat Sign does not sign deliveries, so the URL carries a generated secret. Include agreement information in the webhook and leave signed documents out.

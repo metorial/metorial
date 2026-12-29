@@ -114,7 +114,8 @@ export let auth = SlateAuth.create()
         new URLSearchParams({
           grant_type: 'authorization_code',
           code: ctx.code,
-          redirect_uri: ctx.redirectUri
+          redirect_uri: ctx.redirectUri,
+          continuous_refresh: 'true'
         }).toString(),
         {
           headers: {

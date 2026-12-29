@@ -48,9 +48,9 @@ Connect an API key with access to the dataset and save the account email for dat
 
 The trigger starts at activation and checks every 15 minutes with a one-hour overlap. First-seen events are deduplicated by dataset and lead; activity also includes the latest activity timestamp in its identity. Several actions by one lead between polls can collapse into a single observation: individual sessions and raw events require lead/session lookups.
 
-Each poll reads up to 100 pages of 100 rows for each of the `first_session_unix_timestamp` and `eventEsTimestamp` searches. That limit includes all rows in the provider's date-level results, even if the exact time check excludes them. Larger searches keep the most recently active leads and skip the rest. The [provider's pagination tokens](https://developers.leadboxer.com/reference/users) expire after 10 minutes, so they cannot be resumed on the next 15-minute poll. Durable polling state is required.
+Each poll reads up to 30 pages of 100 rows in total: at most 15 for the `first_session_unix_timestamp` search, then the remainder for the `eventEsTimestamp` search. This keeps one poll within the provider's [limit of 30 lead-list requests per minute per account](https://developers.leadboxer.com/docs/credits-rate-limits). Other watches and lead retrieval on the same account share that allowance, so they can still be rate limited; a failed poll keeps its checkpoint. The page limit includes all rows in the provider's date-level results, even if the exact time check excludes them. Larger searches keep the most recently active leads and skip the rest. The [provider's pagination tokens](https://developers.leadboxer.com/reference/users) expire after 10 minutes, so they cannot be resumed on the next 15-minute poll. Durable polling state is required.
 
-LeadBoxer [offers webhooks on request](https://www.leadboxer.com/developers), but does not publish a registration, signing, or delivery contract for them.
+These triggers poll. LeadBoxer also documents [signed webhooks](https://developers.leadboxer.com/docs/webhooks-guide) for lead visits, segment entry, and added tags, which this integration does not use.
 
 ## Official documentation
 

@@ -16,11 +16,15 @@ import { spec } from '../spec';
 
 const cloud = z.enum(['us', 'eu']);
 const projectId = z.string().regex(/^[1-9]\d{0,15}$/);
+// Destination IDs are PostHog UUIDTs and event IDs are client-supplied, so neither
+// carries the RFC version and variant bits that z.uuid() requires.
+// https://github.com/PostHog/posthog/blob/master/posthog/uuidt.py
+const providerId = z.guid();
 const name = z.string().min(1).max(200);
 const selection = z.object({ eventName: name.describe('Exact PostHog event name to watch.') });
 const target = selection.extend({ region: cloud, projectId });
 const registration = target.extend({
-  destinationId: z.uuid(),
+  destinationId: providerId,
   callbackId: z.uuid(),
   signingSecret: z.string().regex(/^whsec_[A-Za-z0-9+/]{43}=$/)
 });
@@ -29,7 +33,7 @@ const getTimestamp = (value: string) =>
 const output = z.object({
   region: cloud,
   projectId,
-  eventId: z.uuid(),
+  eventId: providerId,
   eventName: name,
   distinctId: z.string().min(1),
   timestamp: z.iso
@@ -56,7 +60,7 @@ const bodyTemplate = (callbackId: string) => ({
   timestamp: '{event.timestamp}'
 });
 const created = z.object({
-  id: z.uuid(),
+  id: providerId,
   enabled: z.boolean(),
   type: z.literal('destination'),
   template: z.object({ id: z.literal(template) }),
@@ -77,9 +81,11 @@ const created = z.object({
 });
 const list = z.object({
   next: z.string().nullable(),
-  results: z.array(z.object({ id: z.uuid() }))
+  results: z.array(z.object({ id: providerId }))
 });
-const removed = z.object({ id: z.uuid(), deleted: z.literal(true) });
+// PostHog declares `deleted` write-only, so a successful removal does not return it.
+// https://us.posthog.com/api/schema/?format=json
+const removed = z.object({ id: providerId, deleted: z.literal(true).optional() });
 const targetId = (value: z.infer<typeof target>) =>
   `posthog:${JSON.stringify([value.region, value.projectId, value.eventName])}`;
 const eventId = (value: z.infer<typeof output>) => {
@@ -215,7 +221,7 @@ export const capturedEvents = triggerGroup(spec, {
             'Could not create the PostHog callback destination. Confirm the personal API key has destination write access.'
           );
         }
-        const id = z.object({ id: z.uuid() }).safeParse(response);
+        const id = z.object({ id: providerId }).safeParse(response);
         if (!id.success) throw postHogServiceError('PostHog did not return a destination ID.');
         const verify = (value: unknown, enabled: boolean) => {
           const parsed = created.safeParse(value);

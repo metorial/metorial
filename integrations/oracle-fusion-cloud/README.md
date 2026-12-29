@@ -71,7 +71,7 @@ For connection settings, API resources, and response formats, see the [integrati
 
 ## Events
 
-Enable **Purchase Order Created** with a Fusion OAuth user who can view purchase orders in the relevant business units. The trigger checks the [purchase order collection](https://docs.oracle.com/en/cloud/saas/procurement/26c/fapra/op-purchaseorders-get.html) every 15 minutes. Example: `{"purchaseOrderId":1001,"createdAt":"2026-12-21T18:05:00Z"}`. The Oracle header ID is the stable event ID. The first check does not replay earlier orders, and the trigger does not report revisions, approvals, or status transitions. See [event behavior](docs/SPEC.md#events).
+Enable **Purchase Order Created** with a Fusion OAuth user who has procurement agent access to the relevant purchase orders. The trigger checks the [purchase order collection](https://docs.oracle.com/en/cloud/saas/procurement/26c/fapra/op-purchaseorders-get.html) every 15 minutes. Example: `{"purchaseOrderId":1001,"createdAt":"2026-12-21T18:05:00Z"}`. The Oracle header ID is the stable event ID. The first check does not replay earlier orders, and the trigger does not report revisions, approvals, or status transitions. See [event behavior](docs/SPEC.md#events).
 
 ## License
 

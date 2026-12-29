@@ -18,7 +18,7 @@ export const recordEvents = triggerGroup(spec, {
 })
   .webhook({
     autoRegistration: airtableAutoRegistration,
-    reconcileIntervalSeconds: 900,
+    reconcileIntervalSeconds: 3600,
     expandWebhook: expandAirtableWebhook,
     process: async ctx => {
       const { request, webhookRegistrationPayload } = ctx.input;

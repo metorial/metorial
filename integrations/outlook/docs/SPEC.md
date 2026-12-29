@@ -122,6 +122,7 @@ observations are suppressed; retrying the same checkpoint reproduces the same
 IDs. Graph message IDs are case-sensitive and can change when a message moves.
 
 The first completed sync establishes a baseline without replaying older messages.
+Mail received after that sync begins is still reported.
 Busy Inboxes may need several checks to finish the baseline or catch up. The
 triggers depend on saved checkpoints; if Graph invalidates a checkpoint, they
 establish a fresh baseline without backfill. Intermediate revisions may be

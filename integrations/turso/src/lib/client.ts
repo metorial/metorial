@@ -749,9 +749,11 @@ export class Client {
         audit_logs: z.array(
           z.object({
             code: z.string(),
-            message: z.string(),
-            origin: z.string(),
-            author: z.string(),
+            // The API reference does not require these, and Turso's CLI omits empty values:
+            // https://docs.turso.tech/api-reference/audit-logs/list
+            message: z.string().default(''),
+            origin: z.string().default(''),
+            author: z.string().default(''),
             created_at: z.string(),
             data: z.record(z.string(), z.unknown()).optional()
           })

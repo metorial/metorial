@@ -30,7 +30,7 @@ export let addSubscriberToForm = SlateTool.create(spec, {
     })
   )
   .handleInvocation(async ctx => {
-    let client = new Client({ token: ctx.auth.token });
+    let client = new Client(ctx.auth);
 
     if (!ctx.input.subscriberId && !ctx.input.emailAddress) {
       throw kitServiceError('Provide either subscriberId or emailAddress');

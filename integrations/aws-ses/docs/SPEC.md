@@ -44,9 +44,9 @@ reason, and last update time. The first poll sets a baseline; later polls run at
 15-minute intervals and look back an extra 15 minutes for late results.
 The source is a current list with AWS date filters, not an event log:
 removals, overwritten entries, some updates to older entries, tenant lists,
-and individual message delivery events aren't captured. If a scan exceeds
-its 5,000 overlap and in-progress event IDs, polling reports an error without
-advancing past unread entries. See
+and individual message delivery events aren't captured. If one window holds
+more than 5,000 entries, for example after a bulk import, the rest of that
+window can be skipped. See
 [ListSuppressedDestinations](https://docs.aws.amazon.com/ses/latest/APIReference-V2/API_ListSuppressedDestinations.html)
 and [account-level suppression](https://docs.aws.amazon.com/ses/latest/dg/sending-email-suppression-list.html).
 

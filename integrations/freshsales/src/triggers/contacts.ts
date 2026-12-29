@@ -15,7 +15,7 @@ const event = contact.extend({ viewId: id, eventId: z.string().min(1) });
 const window = z
   .object({
     through: z.number().int(),
-    page: z.number().int().min(1).max(500),
+    page: z.number().int().min(1),
     boundary: contact.pick({ id: true, created_at: true }).optional()
   })
   .refine(({ page, boundary }) => (page === 1) === (boundary === undefined));
@@ -139,9 +139,9 @@ export const contactEvents = triggerGroup(spec, {
       const scanned: { page: number; rows: z.infer<typeof contact>[] }[] = [];
       let complete = false;
       let boundary = active.boundary;
-      let previous = Number.POSITIVE_INFINITY;
       for (let page = start; page < start + pageBudget; page++) {
         const rows = await read(page);
+        let previous = Number.POSITIVE_INFINITY;
         scanned.push({ page, rows });
         for (const row of rows) {
           const created = Date.parse(row.created_at);
@@ -159,10 +159,6 @@ export const contactEvents = triggerGroup(spec, {
           complete = true;
           break;
         }
-        if (page === 500)
-          throw freshsalesServiceError(
-            'Freshsales contact polling reached its page safety limit.'
-          );
         const tail = rows.at(-1);
         if (tail) boundary = { id: tail.id, created_at: tail.created_at };
       }

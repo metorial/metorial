@@ -25,7 +25,8 @@ const row = z.object({
   status: failed,
   updated_at: timestamp,
   completed_at: timestamp.nullish(),
-  error: z.string().max(4096).nullish(),
+  // Mem0 documents no length limit, and a rejected row would stall the watch.
+  error: z.string().nullish(),
   latency: z.number().nonnegative().nullish()
 });
 const identity = z.object({ orgId: id, projectId: id });

@@ -33,10 +33,9 @@ ARN of one owned, standard SNS topic. Only one manual registration applies
 to a given connection. Once it is active, subscribe the supplied HTTPS URL
 in SNS with raw delivery disabled. Creating the subscription requires
 `sns:Subscribe`; the connection needs `sns:ListTopics` and
-`sns:GetTopicAttributes`. Discovery supports up to ten pages (100 topics
-per page) in the connected region. The endpoint verifies and confirms SNS's
-request asynchronously. Verify a confirmed subscription in SNS and delete
-it in SNS when it is no longer needed.
+`sns:GetTopicAttributes`. The endpoint verifies and confirms SNS's request
+asynchronously. Verify a confirmed subscription in SNS and delete it in SNS
+when it is no longer needed.
 
 Automatic registration isn't supported: [SNS posts a confirmation when
 `Subscribe` is called](https://docs.aws.amazon.com/sns/latest/dg/SendMessageToHttp.prepare.html),

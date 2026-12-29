@@ -17,7 +17,17 @@ const memberEvents: Record<number, string> = {
   1509: 'member.reset_sso_link',
   1510: 'member.first_sso_login',
   1511: 'member.revoked',
-  1512: 'member.restored'
+  1512: 'member.restored',
+  1515: 'member.deleted',
+  1516: 'member.left',
+  1517: 'member.automatically_confirmed',
+  1518: 'member.self_revoked',
+  1519: 'member.two_step_reset_by_admin',
+  // 1520, 1521 and 1526 are listed only in the server's EventType enum.
+  1520: 'member.revoked_two_step_noncompliance',
+  1521: 'member.revoked_single_organization_noncompliance',
+  1525: 'member.email_changed_by_admin',
+  1526: 'member.confirmed_by_invite_link'
 };
 const loginEvents: Record<number, string> = {
   1000: 'login.succeeded',

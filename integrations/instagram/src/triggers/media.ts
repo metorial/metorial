@@ -92,7 +92,8 @@ async function connectedAccount(
   if (apiHost === INSTAGRAM_API) {
     // Meta distinguishes the app-scoped `id` from the account ID used by /<IG_ID>/media.
     const profile = await client.getProfile('me', 'user_id');
-    userId = profile?.user_id;
+    // Meta's get-started example wraps the /me fields in `data`; accept the bare node too.
+    userId = profile?.data?.[0]?.user_id ?? profile?.user_id;
   }
   const account = accountIdSchema.safeParse(userId);
   if (!account.success) {

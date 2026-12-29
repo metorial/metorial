@@ -12,7 +12,8 @@ const userId = z.string().uuid();
 const timestamp = z.iso.datetime({ offset: true });
 const checkpoint = z.object({ userId, through: z.number().int().nonnegative() });
 const sourceTask = z.object({
-  _id: z.string().uuid(),
+  // Clients may choose a task ID, and Habitica accepts any UUID-shaped value.
+  _id: z.guid(),
   // Assigned group plan tasks have no personal owner.
   userId: userId.optional(),
   text: z.string(),

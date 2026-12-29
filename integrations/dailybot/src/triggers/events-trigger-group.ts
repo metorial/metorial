@@ -26,12 +26,17 @@ const organizationSchema = z.object({ uuid: z.uuid(), name: z.string().min(1) })
 const secretSchema = z.string().regex(/^[a-f0-9]{64}$/);
 const registrationSchema = targetSchema.extend({
   hookId: webhookIdSchema,
+  hookUrl: z.url(),
   secret: secretSchema
 });
-const createdSchema = z.object({
-  id: webhookIdSchema,
-  url: z.string(),
-  events: z.array(z.string())
+const createdSchema = z.object({ id: webhookIdSchema, url: z.string() });
+// Deliveries carry an ISO string in the webhook guide, epoch seconds in the API reference:
+// https://web.archive.org/web/20260520070037/https://www.dailybot.com/developers/api/webhooks/
+const deliverySchema = envelopeSchema.extend({
+  event_timestamp: z.union([
+    envelopeSchema.shape.event_timestamp,
+    z.number().transform(seconds => new Date(seconds * 1000).toISOString())
+  ])
 });
 const isHttpsUrl = (value: string) => {
   if (!URL.canParse(value)) return false;
@@ -126,28 +131,26 @@ const createEventsGroup = (plan: boolean) => {
           if (plan) await client.checkPlanAccess();
           const secret = randomBytes(32).toString('hex');
           const result = await client.createWebhook({
-            url,
+            hook_url: url,
             name,
-            events,
-            bearer_token: secret
+            subscriptions: events,
+            bearer: secret
           });
           const parsed = createdSchema.safeParse(result);
-          if (
-            !parsed.success ||
-            parsed.data.url !== url ||
-            parsed.data.events.length !== events.length ||
-            new Set(parsed.data.events).size !== events.length ||
-            parsed.data.events.some(event => !eventSet.has(event))
-          ) {
+          if (!parsed.success || parsed.data.url !== url) {
             const hook = createdSchema.pick({ id: true }).safeParse(result);
-            if (hook.success) await client.deleteWebhook(hook.data.id);
-            throw createApiServiceError(
-              'DailyBot did not confirm the requested webhook URL and events.'
-            );
+            if (hook.success)
+              await client.deleteWebhook(hook.data.id, parsed.data?.url ?? url);
+            throw createApiServiceError('DailyBot did not confirm the requested webhook URL.');
           }
           return {
-            webhookRegistrationIdentifier: parsed.data.id,
-            webhookRegistrationPayload: { ...target, hookId: parsed.data.id, secret }
+            webhookRegistrationIdentifier: String(parsed.data.id),
+            webhookRegistrationPayload: {
+              ...target,
+              hookId: parsed.data.id,
+              hookUrl: url,
+              secret
+            }
           };
         },
         webhookUnregister: async ctx => {
@@ -163,7 +166,7 @@ const createEventsGroup = (plan: boolean) => {
             );
           }
           // There is no documented read/list endpoint to confirm deletion on a 404.
-          await client.deleteWebhook(registration.hookId);
+          await client.deleteWebhook(registration.hookId, registration.hookUrl);
         }
       },
       process: async ctx => {
@@ -179,7 +182,10 @@ const createEventsGroup = (plan: boolean) => {
           return skip('method_not_allowed', 405, { Allow: 'POST' });
 
         // DailyBot documents an HTTPS bearer token, not a signature of the body.
-        const bearer = request.headers.get('x-bearer');
+        // The webhook guide names X-BEARER, the API reference the Authorization header.
+        const bearer =
+          request.headers.get('x-bearer') ??
+          request.headers.get('authorization')?.replace(/^Bearer\s+/i, '');
         if (
           !secretSchema.safeParse(bearer).success ||
           !timingSafeStringEqual(registration.data.secret, bearer)
@@ -194,9 +200,9 @@ const createEventsGroup = (plan: boolean) => {
         } catch {
           return skip('body_invalid', 400);
         }
-        const parsed = envelopeSchema.safeParse(body);
+        const parsed = deliverySchema.safeParse(body);
         if (!parsed.success) return skip('envelope_invalid', 400);
-        if (parsed.data.hook.id !== registration.data.hookId)
+        if (String(parsed.data.hook.id) !== String(registration.data.hookId))
           return skip('hook_mismatch', 403);
         if (!eventSet.has(parsed.data.event)) return skip('event_unsupported', 200);
 

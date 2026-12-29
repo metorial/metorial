@@ -97,6 +97,8 @@ IDs are decimal strings, so large unsigned values are not rounded.
 
 Use only a table that already retains append-only rows and makes commits
 visible in increasing key order. [Auto-increment alone does not ensure this](https://dev.mysql.com/doc/refman/8.4/en/innodb-auto-increment-handling.html).
+The server's default isolation level must be [READ COMMITTED or stronger](https://dev.mysql.com/doc/refman/8.4/en/innodb-transaction-isolation-levels.html),
+so the poll cannot emit or checkpoint uncommitted rows.
 Late commits behind the checkpoint are missed. The first poll skips existing
 rows; later 15-minute polls read up to 500 IDs. Outage recovery depends on rows
 remaining in the table. Updates, deletions, and table replacement are not

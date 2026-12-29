@@ -5,6 +5,13 @@ let figmaApi = createAxios({
   baseURL: 'https://api.figma.com'
 });
 
+// The token and refresh endpoints take the client credentials over HTTP Basic:
+// https://developers.figma.com/docs/rest-api/oauth-apps/
+let tokenRequestHeaders = (clientId: string, clientSecret: string) => ({
+  Authorization: `Basic ${Buffer.from(`${clientId}:${clientSecret}`).toString('base64')}`,
+  'Content-Type': 'application/x-www-form-urlencoded'
+});
+
 export let auth = SlateAuth.create()
   .output(
     z.object({
@@ -133,15 +140,11 @@ export let auth = SlateAuth.create()
       let response = await figmaApi.post(
         '/v1/oauth/token',
         new URLSearchParams({
-          client_id: ctx.clientId,
-          client_secret: ctx.clientSecret,
           redirect_uri: ctx.redirectUri,
           code: ctx.code,
           grant_type: 'authorization_code'
         }).toString(),
-        {
-          headers: { 'Content-Type': 'application/x-www-form-urlencoded' }
-        }
+        { headers: tokenRequestHeaders(ctx.clientId, ctx.clientSecret) }
       );
 
       let data = response.data;
@@ -168,14 +171,8 @@ export let auth = SlateAuth.create()
 
       let response = await figmaApi.post(
         '/v1/oauth/refresh',
-        new URLSearchParams({
-          client_id: ctx.clientId,
-          client_secret: ctx.clientSecret,
-          refresh_token: ctx.output.refreshToken
-        }).toString(),
-        {
-          headers: { 'Content-Type': 'application/x-www-form-urlencoded' }
-        }
+        new URLSearchParams({ refresh_token: ctx.output.refreshToken }).toString(),
+        { headers: tokenRequestHeaders(ctx.clientId, ctx.clientSecret) }
       );
 
       let data = response.data;

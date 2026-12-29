@@ -63,26 +63,13 @@ export let auth = SlateAuth.create()
       }
     ],
 
+    // Every declared scope is requested and Snowflake accepts one role scope at most,
+    // so sign-in uses the user's default role.
     scopes: [
       {
         title: 'Refresh Token',
         description: 'Request a refresh token for long-lived access',
         scope: 'refresh_token'
-      },
-      {
-        title: 'Public Role',
-        description: 'Use the PUBLIC role for the session',
-        scope: 'session:role:PUBLIC'
-      },
-      {
-        title: 'Sysadmin Role',
-        description: 'Use the SYSADMIN role for the session',
-        scope: 'session:role:SYSADMIN'
-      },
-      {
-        title: 'Useradmin Role',
-        description: 'Use the USERADMIN role for the session',
-        scope: 'session:role:USERADMIN'
       }
     ],
 

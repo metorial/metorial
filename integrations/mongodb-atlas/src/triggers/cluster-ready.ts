@@ -16,8 +16,8 @@ const sourceSchema = z.object({
   created: z.iso.datetime({ offset: true })
 });
 const pageSchema = z.object({
-  results: z.array(sourceSchema).max(100),
-  totalCount: z.number().int().nonnegative()
+  links: z.array(z.object({ rel: z.string() })).optional(),
+  results: z.array(sourceSchema).max(100)
 });
 const time = z.number().int().nonnegative();
 const stateSchema = z.object({
@@ -61,8 +61,12 @@ export const atlasClusterEvents = triggerGroup(spec, {
         return { events: [], updatedState: { projectId, from: Date.now() } };
       }
 
-      const { from, scan } = saved.data;
-      const until = scan?.until ?? Math.min(Date.now() - delay, from + 86_400_000);
+      const { scan } = saved.data;
+      // Atlas reports `created` to the second, so start and end each window on a whole second.
+      const from = Math.floor(saved.data.from / 1000) * 1000;
+      const until =
+        scan?.until ??
+        Math.floor(Math.min(Date.now() - delay, from + 86_400_000) / 1000) * 1000;
       if (until <= from) return { events: [] };
       const events = new Map<
         string,
@@ -86,10 +90,6 @@ export const atlasClusterEvents = triggerGroup(spec, {
             'Atlas returned invalid or mismatched cluster activity records.'
           );
         }
-        const remaining = Math.max(0, result.data.totalCount - (page - 1) * pageSize);
-        if (result.data.results.length !== Math.min(pageSize, remaining)) {
-          throw atlasServiceError('Atlas returned an incomplete cluster activity page.');
-        }
         for (const row of result.data.results) {
           const created = Date.parse(row.created);
           if (created < from || created > until) {
@@ -108,7 +108,11 @@ export const atlasClusterEvents = triggerGroup(spec, {
           const idempotencyKey = eventId(payload);
           events.set(idempotencyKey, { payload, idempotencyKey });
         }
-        if (page * pageSize >= result.data.totalCount) {
+        // Atlas documents totalCount as an estimate (and it may be omitted), so the
+        // window ends on a short page without a next link.
+        const { results, links } = result.data;
+        const hasNext = links?.some(link => link.rel === 'next');
+        if (results.length < pageSize && !hasNext) {
           return { events: [...events.values()], updatedState: { projectId, from: until } };
         }
       }

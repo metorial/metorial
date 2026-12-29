@@ -1,4 +1,7 @@
-import type { GoogleChatInteractionEvent } from '../../triggers/interactionEvents';
+import {
+  type GoogleChatInteractionEvent,
+  isGoogleChatMessageInteraction
+} from '../../triggers/interactionEvents';
 import type { GoogleChatAppIdentity } from './identity';
 import {
   type GoogleChatMessageResource,
@@ -31,7 +34,7 @@ export let isGoogleChatMessageEvent = (payload: unknown) => {
   if (!event || typeof event !== 'object' || Array.isArray(event)) return false;
   let message = event.message as GoogleChatMessageResource | undefined;
   return (
-    event.type === 'MESSAGE' &&
+    isGoogleChatMessageInteraction(event) &&
     typeof message === 'object' &&
     message !== null &&
     typeof message.name === 'string' &&
@@ -53,7 +56,7 @@ export let isGoogleChatCommandEvent = (payload: unknown) => {
   if (typeof event.space?.name !== 'string' || event.isDialogEvent === true) return false;
   if (event.type === 'APP_COMMAND') return true;
   let message = event.message as GoogleChatMessageResource | undefined;
-  return event.type === 'MESSAGE' && Boolean(message?.slashCommand);
+  return isGoogleChatMessageInteraction(event) && Boolean(message?.slashCommand);
 };
 
 export let mapGoogleChatEventChannel = (

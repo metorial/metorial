@@ -53,7 +53,7 @@ export let manageCustomFields = SlateTool.create(spec, {
     })
   )
   .handleInvocation(async ctx => {
-    let client = new Client({ token: ctx.auth.token });
+    let client = new Client(ctx.auth);
 
     if (ctx.input.action === 'list') {
       let result = await client.listCustomFields();

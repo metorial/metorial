@@ -393,6 +393,7 @@ export class TrelloClient {
     options?: {
       filter?: string;
       limit?: number;
+      memberCreator?: boolean;
       before?: string;
       since?: string;
     }
@@ -401,6 +402,7 @@ export class TrelloClient {
       params: this.params({
         limit: options?.limit || 50,
         filter: options?.filter,
+        memberCreator: options?.memberCreator,
         before: options?.before,
         since: options?.since
       })

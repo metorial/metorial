@@ -33,19 +33,23 @@ export interface GitHubRestResult<T> {
 
 export const GITHUB_RATE_LIMITED_CODE = 'rate_limited';
 
-// GitHub signals primary rate limits with 403/429 plus x-ratelimit-remaining: 0 and secondary
-// limits with retry-after: https://docs.github.com/en/rest/using-the-rest-api/rate-limits-for-the-rest-api
+// GitHub signals primary rate limits with 403/429 plus x-ratelimit-remaining: 0. Secondary
+// limits may send retry-after, but are always named in the error message:
+// https://docs.github.com/en/rest/using-the-rest-api/rate-limits-for-the-rest-api
 // GitHub's 403 body carries no machine code, so the shared axios inference would classify a
 // rate-limited 403 as permission.denied; the headers are only visible on the raw axios error.
 let isGitHubRateLimitResponse = (
-  response: { status?: unknown; headers?: unknown } | undefined
+  response: { status?: unknown; headers?: unknown; data?: unknown } | undefined
 ) => {
   let status = Number(response?.status);
   if (status === 429) return true;
   if (status !== 403) return false;
   return (
     getResponseHeaderValue(response?.headers, 'x-ratelimit-remaining') === '0' ||
-    getResponseHeaderValue(response?.headers, 'retry-after') !== undefined
+    getResponseHeaderValue(response?.headers, 'retry-after') !== undefined ||
+    /secondary rate limit/i.test(
+      String((response?.data as { message?: unknown } | undefined)?.message)
+    )
   );
 };
 

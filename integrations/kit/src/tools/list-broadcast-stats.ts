@@ -43,7 +43,7 @@ export let listBroadcastStats = SlateTool.create(spec, {
     })
   )
   .handleInvocation(async ctx => {
-    let client = new Client({ token: ctx.auth.token });
+    let client = new Client(ctx.auth);
     let result = await client.listBroadcastStats({
       sentAfter: ctx.input.sentAfter,
       sentBefore: ctx.input.sentBefore,

@@ -108,5 +108,5 @@ The source is Reddit's [new-post listing](https://www.reddit.com/dev/api/#GET_%5
 and [Listing and link response contract](https://github.com/reddit-archive/reddit/wiki/JSON).
 Only posts visible in the listing can be detected. Long outages, very busy
 subreddits, or posts that become visible outside the overlap may leave gaps.
-Each check reads at most 10 listing pages; an unfinished check does not move
+Each check reads at most 11 listing pages; an unfinished check does not move
 its checkpoint.

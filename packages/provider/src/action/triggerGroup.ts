@@ -124,7 +124,7 @@ export type SlateTriggerGroupGatewayConnectHandler<
   context: SlateContext<ConfigType, AuthType, { state: any | null }>
 ) => Promise<{ url: string; state?: any }>;
 
-/** `closed` is set, with no frames, when the socket closed unexpectedly. */
+/** `closed` is set when the socket closed unexpectedly; the last `frames` can arrive with it. */
 export type SlateTriggerGroupGatewayReceiveHandler<
   ConfigType extends {},
   AuthType extends {}

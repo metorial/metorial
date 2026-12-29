@@ -39,7 +39,7 @@ export let listTagSubscribers = SlateTool.create(spec, {
     })
   )
   .handleInvocation(async ctx => {
-    let client = new Client({ token: ctx.auth.token });
+    let client = new Client(ctx.auth);
     let result = await client.listSubscribersForTag(ctx.input.tagId, {
       status: ctx.input.status,
       perPage: ctx.input.perPage,

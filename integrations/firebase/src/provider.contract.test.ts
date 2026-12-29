@@ -28,7 +28,7 @@ describe('firebase provider contract', () => {
         'manage_storage',
         'get_firebase_apps'
       ],
-      triggerIds: [],
+      triggerIds: ['remote_config_published', 'remote_config_rolled_back'],
       authMethodIds: ['google_oauth', 'service_account'],
       tools: [
         { id: 'manage_firestore_document', readOnly: false, destructive: true },
@@ -44,10 +44,10 @@ describe('firebase provider contract', () => {
         { id: 'manage_storage', readOnly: false, destructive: true },
         { id: 'get_firebase_apps', readOnly: true, destructive: false }
       ],
-      triggers: []
+      triggers: [{ id: 'remote_config_published' }, { id: 'remote_config_rolled_back' }]
     });
 
-    expect(contract.actions).toHaveLength(12);
+    expect(contract.actions).toHaveLength(14);
     expect(Object.keys(contract.configSchema.properties ?? {}).sort()).toEqual([
       'databaseUrl',
       'projectId',

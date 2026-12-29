@@ -17,12 +17,35 @@ const outputSchema = z.object({
   createdAt: z.iso.datetime({ offset: true }),
   data: z.record(z.string(), z.unknown())
 });
-const rowSchema = z.object({
-  id: outputSchema.shape.id,
-  event_type: outputSchema.shape.eventType,
-  created_at: outputSchema.shape.createdAt,
-  data: outputSchema.shape.data.optional()
-});
+// The API specification names these fields event_type/created_at, while the provider's
+// API reference shows kind/event_at with the event details at the top level.
+const rowSchema = z.union([
+  z
+    .object({
+      id: outputSchema.shape.id,
+      event_type: outputSchema.shape.eventType,
+      created_at: outputSchema.shape.createdAt,
+      data: outputSchema.shape.data.optional()
+    })
+    .transform(({ id, event_type, created_at, data }) => ({
+      id,
+      eventType: event_type,
+      createdAt: created_at,
+      data: data ?? {}
+    })),
+  z
+    .looseObject({
+      id: outputSchema.shape.id,
+      kind: outputSchema.shape.eventType,
+      event_at: outputSchema.shape.createdAt
+    })
+    .transform(({ id, kind, event_at, ...data }) => ({
+      id,
+      eventType: kind,
+      createdAt: event_at,
+      data: data as Record<string, unknown>
+    }))
+]);
 const pageSchema = z.object({ events: z.array(rowSchema), has_more: z.boolean() });
 const stateSchema = z.object({
   through: z.number().int().nonnegative(),
@@ -69,19 +92,10 @@ export let activityEvents = triggerGroup(spec, {
           if (scanned.has(row.id))
             throw createApiServiceError('PersistIQ repeated an activity while paging.');
           scanned.add(row.id);
-          let at = Date.parse(row.created_at);
+          let at = Date.parse(row.createdAt);
           if (at < from || at >= through || previous.has(row.id)) continue;
           previous.set(row.id, at);
-          if (state)
-            events.push({
-              idempotencyKey: row.id,
-              payload: {
-                id: row.id,
-                eventType: row.event_type,
-                createdAt: row.created_at,
-                data: row.data ?? {}
-              }
-            });
+          if (state) events.push({ idempotencyKey: row.id, payload: row });
         }
         if (!response.has_more) {
           let seen = [...previous].filter(([, at]) => at >= through - overlap);

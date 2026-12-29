@@ -31,16 +31,19 @@ export const eventSchema = outputSchema.extend({
   region: regionSchema
 });
 export const eventId = (event: z.infer<typeof eventSchema>) =>
-  `${event.region}:${event.organizationId}:${event.projectId}:${event.eventId}`;
+  `${event.region}:${event.organizationId}:${event.projectId}:${event.eventId}:${event.issueId}`;
 
 // Project service hooks use a different v0 envelope from Sentry app webhooks:
 // https://github.com/getsentry/sentry/blob/ab5f24687319a7abb9d0b23378feb3a7e0b00254/src/sentry/sentry_apps/tasks/service_hooks.py
+// The event serializer sends `dateCreated` for error events only. Transaction
+// events (performance issues) carry the same instant as epoch `endTimestamp`:
+// https://github.com/getsentry/sentry/blob/master/src/sentry/api/serializers/models/event.py
 export const deliverySchema = z.object({
   project: z.object({ slug: z.string().min(1), name: z.string().optional() }),
   group: z.object({
     id: identifier,
     project: z.object({ id: identifier }),
-    shortId: z.string().optional(),
+    shortId: z.string().nullish(),
     title: z.string().optional(),
     url: z.url()
   }),
@@ -48,7 +51,8 @@ export const deliverySchema = z.object({
     eventID: outputSchema.shape.eventId,
     groupID: identifier,
     projectID: identifier,
-    dateCreated: outputSchema.shape.dateCreated,
+    dateCreated: outputSchema.shape.dateCreated.optional(),
+    endTimestamp: z.number().nonnegative().max(253402300799).nullish(),
     url: z.url(),
     platform: z.string().nullish()
   })

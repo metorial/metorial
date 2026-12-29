@@ -1,6 +1,4 @@
-Let me get more details on the webhook triggers and the API v2 OAuth flow.Now let me get more detail on the OAuth flow and available API features/resources.Now let me check the OAuth documentation page for more details on the OAuth2 flow.Now I have all the information needed. Let me compile the specification.
-
-# Slates Specification for Cal.com
+# Cal.com Specification
 
 ## Overview
 
@@ -28,6 +26,8 @@ OAuth is the recommended method, especially for building integrations or applica
 - Access tokens are passed via the `Authorization: Bearer <access_token>` header.
 
 ### 2. API Key
+
+For a self-hosted account, enter the HTTPS API base URL with your API key. Include any deployment path and omit the final `/v2`. Leave the URL blank for the hosted service at `https://api.cal.com`. OAuth uses the hosted service. The account check, tools and booking webhooks use the same server.
 
 - Generate an API key from **Settings > Security** in the Cal.com dashboard.
 - Test keys have the prefix `cal_`, live keys have the prefix `cal_live_`.
@@ -109,10 +109,11 @@ Example output:
 {"bookingUid":"new-booking-unique-id","bookingId":201,"seatUid":"00000000-0000-4000-8000-000000000001","organizerId":1,"title":"Consultation","occurredAt":"2026-07-04T10:00:00Z","startTime":"2026-07-05T10:00:00Z","endTime":"2026-07-05T10:30:00Z","previousBookingUid":"old-booking-id"}
 ```
 
-The identity combines API instance, organizer, event type, and booking UID,
-plus `seatUid` when the signed payload identifies a specific seat. Separate
-seats on the same booking produce separate events. `seatUid` is `null` for
-booking-level deliveries and when a payload does not identify a specific seat.
+The identity combines API instance, organizer, event type, booking UID, and the
+delivery's `createdAt`, plus `seatUid` when the signed payload identifies a
+specific seat. Separate seats on the same booking produce separate events.
+`seatUid` is `null` for booking-level deliveries and when a payload does not
+identify a specific seat.
 Rescheduling includes the previous UID when present. Deliveries more than
 24 hours old or more than five minutes in the future are not accepted.
 Past bookings are not replayed.

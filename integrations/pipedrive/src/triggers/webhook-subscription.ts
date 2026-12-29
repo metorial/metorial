@@ -24,8 +24,7 @@ export const registrationSchema = targetSchema.extend({
   webhookId: numericId,
   password: z.string().regex(/^[a-f0-9]{64}$/),
   webhookType,
-  callbackUrl: callbackUrlSchema.optional(),
-  replacementUnconfirmed: z.literal(true).optional()
+  callbackUrl: callbackUrlSchema.optional()
 });
 type Registration = z.infer<typeof registrationSchema>;
 type Recovery = Registration & { callbackUrl: string };
@@ -139,20 +138,17 @@ export const recoverWebhook = async (
   warn: (reason: string) => void,
   removeHook: (id: number) => Promise<void>
 ) => {
-  const { replacementUnconfirmed, ...registration } = saved;
   const hookId = await findOwnedSubscription(client, saved);
   // A retry can adopt an earlier replacement only after confirming its exact
   // target, URL, event configuration and per-registration Basic credentials.
-  if (hookId !== null) return scheduledRegistration({ ...registration, webhookId: hookId });
+  if (hookId !== null) return scheduledRegistration({ ...saved, webhookId: hookId });
 
   const unconfirmed = () => {
     warn('pipedrive_webhook_replacement_unconfirmed');
-    return scheduledRegistration({ ...registration, replacementUnconfirmed: true });
+    return scheduledRegistration(saved);
   };
-  // No idempotency key is documented for POST /webhooks. If a call's outcome
-  // was unknown, recheck for the replacement but do not send a second POST.
-  if (replacementUnconfirmed) return unconfirmed();
-
+  // No idempotency key is documented for POST /webhooks. If a call's outcome is unknown,
+  // don't repeat it here: the next check lists first and creates only if still missing.
   let response: Awaited<ReturnType<typeof createProviderHook>>;
   try {
     response = await createProviderHook(
@@ -184,5 +180,5 @@ export const recoverWebhook = async (
       'Pipedrive did not confirm the requested replacement webhook.'
     );
   }
-  return scheduledRegistration({ ...registration, webhookId: created.data.data.id });
+  return scheduledRegistration({ ...saved, webhookId: created.data.data.id });
 };

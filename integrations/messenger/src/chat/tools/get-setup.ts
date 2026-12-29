@@ -51,7 +51,7 @@ ${redirectList}
 4. Copy the **App Secret** from **App settings > Basic** and choose a **Verify Token**. Enter both in the webhook setup for this integration and save it *before* configuring Meta, because Meta verifies the callback immediately.
 5. Under **Messenger > Messenger API Settings**, set the **Callback URL** to \`${webhookUrl ?? 'YOUR_WEBHOOK_URL'}\`, enter the same Verify Token, and select **Verify and save**.
 6. Subscribe to the webhook fields ${WEBHOOK_FIELDS.map(field => `\`${field}\``).join(', ')}.
-7. Under **Generate access tokens**, select **Add subscriptions** for the Page and enable the same fields, or call \`POST /{page-id}/subscribed_apps?subscribed_fields=${WEBHOOK_FIELDS.join(',')}\` with the Page access token.
+7. Under **Generate access tokens**, select **Add subscriptions** for the Page and enable the same fields, or call \`POST /{page-id}/subscribed_apps?subscribed_fields=${WEBHOOK_FIELDS.join(',')}\` with a Page access token that has \`pages_manage_metadata\` and \`pages_show_list\`.
 8. Submit the app for App Review before switching it to live mode.`;
 
     return {

@@ -43,8 +43,8 @@ Create an OAuth app to use OAuth 2, which lets you make requests with access tok
 
 - **Register your app** at `https://www.figma.com/developers/apps`, providing a name, team/organization, and redirect URL(s).
 - **Authorization URL**: `https://www.figma.com/oauth` — redirect users here with `client_id`, `redirect_uri`, `scope`, `state`, and `response_type=code`.
-- **Token exchange URL**: `https://api.figma.com/v1/oauth/token` — exchange the authorization code for an access token and refresh token using `grant_type=authorization_code`, `client_id`, `client_secret`, `redirect_uri`, and `code`.
-- **Token refresh URL**: `https://api.figma.com/v1/oauth/token` — refresh tokens using `client_id`, `client_secret`, and `refresh_token`.
+- **Token exchange URL**: `https://api.figma.com/v1/oauth/token` — exchange the authorization code for an access token and refresh token using `grant_type=authorization_code`, `redirect_uri`, and `code`, with the client ID and secret sent as HTTP Basic authentication.
+- **Token refresh URL**: `https://api.figma.com/v1/oauth/refresh` — refresh tokens using `refresh_token`, with the client ID and secret sent as HTTP Basic authentication.
 - PKCE is supported (S256). Both space-separated and comma-separated scopes are supported.
 - Include the access token in requests via the `Authorization` header: `Authorization: Bearer <access_token>`.
 - If your OAuth app is public, it undergoes review by Figma. Private apps are restricted to your team/organization.

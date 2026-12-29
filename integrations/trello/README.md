@@ -87,8 +87,9 @@ Search across Trello boards and cards. Supports full-text search with optional f
 ## Board card events
 
 Find an accessible board with Get Boards, then enable Card Created, Card
-Updated, or Card Comment Posted for that board. The connected Trello token
-must have read access and may be obtained through OAuth or the authorize route.
+Updated, or Card Comment Posted for that board. Card Created also covers
+copied cards. The connected Trello token must have read access and may be
+obtained through OAuth or the authorize route.
 
 The [board's action history](https://developer.atlassian.com/cloud/trello/guides/rest-api/action-types/)
 is checked every 15 minutes without historical backfill. Example:

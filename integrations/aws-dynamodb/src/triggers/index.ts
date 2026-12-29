@@ -52,7 +52,7 @@ const recordPage = z.object({
         })
       })
     )
-    .max(25)
+    .max(250)
 });
 const initialEmptyPageBudget = 4;
 const maxEmptyPageBudget = 24;
@@ -245,7 +245,7 @@ export const streamItems = triggerGroup(spec, {
           try {
             response = parseWithServiceError(
               recordPage,
-              await client.getRecords({ shardIterator: next, limit: 25 }),
+              await client.getRecords({ shardIterator: next, limit: 250 }),
               'DynamoDB returned an invalid stream records page.'
             );
           } catch (error) {
@@ -326,7 +326,8 @@ export const streamItems = triggerGroup(spec, {
           emptyPageBudget:
             nextEmptyBudget > initialEmptyPageBudget ? nextEmptyBudget : undefined
         };
-        lastVisited = id;
+        // A shard whose next record did not fit is read first in the next poll.
+        if (!limited || last !== checkpoint?.sequence) lastVisited = id;
         if (limited) break;
       }
 

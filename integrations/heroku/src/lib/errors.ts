@@ -1,4 +1,5 @@
 import { badRequestError, ServiceError } from '@lowerdeck/error';
+import { getUpstreamErrorStatus } from '@slates/provider';
 
 type ErrorResponse = {
   status?: number;
@@ -78,7 +79,7 @@ export let herokuApiError = (error: unknown, operation = 'request') => {
   );
 
   serviceError.data.reason = 'heroku_api_error';
-  serviceError.data.upstreamStatus = response?.status;
+  serviceError.data.upstreamStatus = getUpstreamErrorStatus(error);
 
   if (error instanceof Error) {
     serviceError.setParent(error);

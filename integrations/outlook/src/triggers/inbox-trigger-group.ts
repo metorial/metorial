@@ -22,7 +22,7 @@ import {
 } from './event-schemas';
 
 const pageBudget = 5;
-// The first sync reads the whole folder and reports nothing, so finish it quickly.
+// The first sync reads the whole folder and reports only mail received since it began.
 const baselinePageBudget = 20;
 const recentPageLimit = 32;
 const firstQuery =
@@ -33,6 +33,7 @@ let stateSchema = z.object({
   mailboxId: identitySchema.shape.id,
   folderId: identitySchema.shape.id,
   ready: z.boolean(),
+  startedAt: z.number().int().optional(),
   cursor: cursorSchema.nullable(),
   recentPages: z.array(z.string().regex(/^[0-9a-f]{64}$/)).max(recentPageLimit),
   readHistory: readHistorySchema
@@ -119,6 +120,7 @@ export let inboxEvents = triggerGroup(spec, {
                   { reason: 'outlook_inbox_identity_invalid' }
                 ).id,
                 ready: false,
+                startedAt: Date.now(),
                 cursor: null,
                 recentPages: [],
                 readHistory: []
@@ -167,7 +169,13 @@ export let inboxEvents = triggerGroup(spec, {
               message:
                 'Microsoft Graph expired the Inbox checkpoint. A new baseline is needed.'
             });
-            state = { ...state, ready: false, cursor: null, recentPages: [] };
+            state = {
+              ...state,
+              ready: false,
+              startedAt: Date.now(),
+              cursor: null,
+              recentPages: []
+            };
             break;
           }
           let page = parseWithServiceError(
@@ -184,12 +192,13 @@ export let inboxEvents = triggerGroup(spec, {
           if (next !== undefined && !rememberPageToken(recentPages, digest(nextQuery))) {
             throw invalidCursor();
           }
-          if (state.ready) {
-            let pageKey = digest(query);
-            for (let item of page.value) {
-              let event = inboxEvent(mailboxId, state.folderId, item, readHistory, pageKey);
-              if (event) changes.set(event.id, event);
-            }
+          let pageKey = digest(query);
+          for (let item of page.value) {
+            let event = inboxEvent(mailboxId, state.folderId, item, readHistory, pageKey);
+            let isNew =
+              state.ready ||
+              Date.parse(item.receivedDateTime ?? '') >= (state.startedAt ?? Infinity);
+            if (event && isNew) changes.set(event.id, event);
           }
           state = {
             ...state,

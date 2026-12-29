@@ -86,7 +86,7 @@ export const matchesStripeEvent = (category: StripeEventCategory, payload: unkno
       break;
     case 'customer':
       objects = type.startsWith('customer.source.')
-        ? ['card', 'bank_account', 'source']
+        ? ['card', 'bank_account', 'source', 'alipay_account', 'bitcoin_receiver']
         : ['customer'];
       break;
     case 'checkout':

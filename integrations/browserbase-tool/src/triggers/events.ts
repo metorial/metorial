@@ -38,7 +38,8 @@ const hookSchema = targetSchema.extend({
   eventTypes: z.array(z.string())
 });
 const pageSchema = z.object({
-  data: z.array(hookSchema).max(100),
+  // Other webhooks in the project can use URL forms that ours does not.
+  data: z.array(hookSchema.extend({ endpoint: z.string() })).max(100),
   nextCursor: z.string().min(1).max(4096).nullable()
 });
 
@@ -94,7 +95,7 @@ const envelope = z.object({ id, type: z.string(), resourceId: id, data: z.unknow
 
 const recoveryError = (status?: number) =>
   createApiServiceError(
-    'Browserbase webhook creation could not be verified. In Browserbase Settings, check this project for the exact callback URL. Remove it and retry only if you can confirm it belongs to this failed setup and no active subscription uses it. Otherwise leave it in place and use a new callback URL.',
+    'Browserbase webhook creation could not be verified. If this keeps failing, check the webhooks of this project in Browserbase Settings.',
     { reason: 'browserbase_webhook_create_unconfirmed', upstreamStatus: status }
   );
 
@@ -192,14 +193,26 @@ export const projectEvents = triggerGroup(spec, {
             'The Browserbase webhook target is no longer authorized.'
           );
 
+        const create = () => client.createWebhook(endpoint, eventTypes);
         let result: unknown;
         try {
-          result = await client.createWebhook(endpoint, eventTypes);
+          result = await create().catch(async error => {
+            if (getUpstreamErrorStatus(error) !== 409) throw error;
+            // An earlier webhook is still at this target's own callback URL. Its secret is
+            // only shown on creation, so replace it.
+            // https://docs.browserbase.com/platform/webhooks/registering-endpoints
+            const { data } = parseWithServiceError(
+              pageSchema,
+              await client.listWebhooks(),
+              'Browserbase returned an invalid webhook list.'
+            );
+            const leftover = data.find(hook => hook.endpoint === endpoint);
+            if (!leftover) throw error;
+            await client.deleteWebhook(leftover.id);
+            return create();
+          });
         } catch (error) {
           const status = getUpstreamErrorStatus(error);
-          // A lost response can commit the endpoint. A subsequent conflict or even an exact
-          // list match cannot distinguish an orphan from an active or independently created hook.
-          // https://docs.browserbase.com/platform/webhooks/registering-endpoints
           if (status === undefined || status === 408 || status === 409 || status >= 500)
             throw recoveryError(status);
           throw error;

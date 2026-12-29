@@ -17,6 +17,16 @@ let OTHER_CONTACTS_SEARCH_WARMUP_DELAY_MS = 1000;
 
 let wait = (ms: number) => new Promise(resolve => setTimeout(resolve, ms));
 
+// https://developers.google.com/people/api/rest/v1/people#Name
+let toPerson = (contact: ContactInput) => ({
+  ...contact,
+  names: contact.names?.map(({ prefix, suffix, ...name }) => ({
+    ...name,
+    honorificPrefix: prefix,
+    honorificSuffix: suffix
+  }))
+});
+
 export class Client {
   private headers: Record<string, string>;
 
@@ -29,7 +39,7 @@ export class Client {
   // ---- People / Contacts ----
 
   async createContact(contactData: ContactInput) {
-    let response = await api.post('people:createContact', contactData, {
+    let response = await api.post('people:createContact', toPerson(contactData), {
       params: { personFields: DEFAULT_PERSON_FIELDS },
       headers: this.headers
     });
@@ -44,7 +54,7 @@ export class Client {
   ) {
     assertGooglePeopleResourceName(resourceName, 'person');
     let body = {
-      ...contactData,
+      ...toPerson(contactData),
       etag
     };
     let response = await api.patch(`${resourceName}:updateContact`, body, {
@@ -131,7 +141,7 @@ export class Client {
       let response = await api.post(
         'people:batchCreateContacts',
         {
-          contacts: contacts.map(contactPerson => ({ contactPerson })),
+          contacts: contacts.map(contact => ({ contactPerson: toPerson(contact) })),
           readMask: DEFAULT_PERSON_FIELDS
         },
         { headers: this.headers }
@@ -150,7 +160,9 @@ export class Client {
       let response = await api.post(
         'people:batchUpdateContacts',
         {
-          contacts,
+          contacts: Object.fromEntries(
+            Object.entries(contacts).map(([name, contact]) => [name, toPerson(contact)])
+          ),
           updateMask,
           readMask: DEFAULT_PERSON_FIELDS
         },

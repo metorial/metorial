@@ -18,7 +18,7 @@ const rowSchema = z.object({
 });
 const pageSchema = z.object({
   items: z.array(rowSchema),
-  pagination: z.object({ has_more_after: z.boolean() })
+  pagination: z.object({ has_more_after: z.boolean(), after: z.string().nullish() })
 });
 const instancesSchema = z.object({
   items: z.array(z.object({ id: z.string() })),
@@ -140,7 +140,9 @@ export const sessionErrorEvents = triggerGroup(spec, {
               }
             });
           }
-          after = response.items.at(-1)?.id;
+          // Lists that page by cursor return it; otherwise the last id continues the list.
+          // https://metorial.com/api/session-errors
+          after = response.pagination.after ?? response.items.at(-1)?.id;
           complete ||= !response.pagination.has_more_after || !after;
         }
         // Failing here would widen the window on every retry; keep the newest errors.

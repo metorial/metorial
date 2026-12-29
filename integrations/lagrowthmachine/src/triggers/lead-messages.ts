@@ -68,9 +68,9 @@ const received = (latest: Message): Message[] => {
         ...item,
         leadId: latest.leadId,
         lead: latest.lead,
-        identityId: same ? latest.identityId : null,
-        campaignId: same ? latest.campaignId : null,
-        campaignName: same ? latest.campaignName : null
+        identityId: item.identityId ?? (same ? latest.identityId : null),
+        campaignId: item.campaignId ?? (same ? latest.campaignId : null),
+        campaignName: item.campaignName ?? (same ? latest.campaignName : null)
       }
     ];
   });

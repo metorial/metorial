@@ -56,9 +56,13 @@ const changes = <T extends z.ZodType>(fields: T) =>
 const modelOrigin = z
   .object({ type: z.enum(['copy', 'demo', 'transfer', 'processing', 'unknown']) })
   .passthrough();
+// The webhook overview lists fewer values than the ModelActivationState and
+// ModelAccessVisibility enums of the Model API reference (`flagged`, `password`).
 const types = {
   activation_state_changed: changes(
-    z.object({ state: z.enum(['pending', 'active', 'inactive', 'archived']) }).passthrough()
+    z
+      .object({ state: z.enum(['pending', 'active', 'inactive', 'archived', 'flagged']) })
+      .passthrough()
   ),
   bundle_updated: z
     .object({ status: z.enum(['requested', 'delivered', 'canceled', 'failed']), bundleId: id })
@@ -74,7 +78,9 @@ const types = {
   transferred_out: z.object({ destination: id }).passthrough(),
   visibility_changed: changes(
     z
-      .object({ accessVisibility: z.enum(['private', 'public', 'unlisted', 'active']) })
+      .object({
+        accessVisibility: z.enum(['private', 'public', 'unlisted', 'active', 'password'])
+      })
       .passthrough()
   )
 };

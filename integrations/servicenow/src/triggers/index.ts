@@ -4,7 +4,9 @@ import { servicenowServiceError } from '../lib/errors';
 import { createClient } from '../lib/helpers';
 import { spec } from '../spec';
 
-const pageSize = 100;
+// The relative filter moves with the clock, so rows can shift between pages. A large page
+// keeps a normal check to one request.
+const pageSize = 1000;
 const time = z.number().int().nonnegative().max(253_402_300_799_000);
 const databaseTimestamp = z.string().regex(/^\d{4}-\d{2}-\d{2} \d{2}:\d{2}:\d{2}$/);
 const sysId = z.string().regex(/^[a-f0-9]{32}$/);

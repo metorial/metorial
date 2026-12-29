@@ -87,12 +87,13 @@ Enable Streams on the table and select its ARN (from List Streams) as
 The stream ARN and provider record ID are the stable event and retry ID.
 The [GetRecords](https://docs.aws.amazon.com/amazondynamodb/latest/APIReference/API_streams_GetRecords.html)
 key and image attribute values retain DynamoDB's typed JSON format.
-Polling runs every 15 minutes, skips changes made before activation, and
+Polling runs every 15 minutes, skips changes made more than a minute before
+activation (AWS timestamps are approximate), and
 resumes per shard after its last returned sequence. Parent shards are read
 before their children. AWS guarantees ordering per item, not across the stream.
 This option is for low-volume streams: at most 64 described shards, 8
 shards and 48 record-read requests per poll, and 12 nonempty pages of up to
-25 records per shard, subject to a response-size cap. Empty pages do not
+250 records per shard, subject to a response-size cap. Empty pages do not
 advance a sequence checkpoint. A scan that hits its empty-page budget
 without finding records retraces the same position with a larger budget,
 up to 24 empty pages per shard. Iterators expire after 15 minutes and are

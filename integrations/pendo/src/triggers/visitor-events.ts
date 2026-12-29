@@ -11,7 +11,7 @@ let pollState = z.object({
   through: timestamp,
   candidate: timestamp.optional()
 });
-let limit = 200;
+let limit = 1000;
 let hour = 60 * 60_000;
 let recentVisitors = (through: number) => {
   // An earlier date keeps the provider-side last-updated filter inclusive of this window.

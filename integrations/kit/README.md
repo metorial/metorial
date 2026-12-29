@@ -5,9 +5,9 @@ Manage email subscribers, send broadcast emails, and automate marketing workflow
 ## Subscriber events
 
 Enable the Subscriber Events group on a connected Kit account with API access.
-Use OAuth or a V4 API key with subscriber read access. The endpoint is
-registered automatically. It receives `subscriber.created` and
-`subscriber.unsubscribed` with the same output shape:
+Use OAuth or a V4 API key. A restricted key needs `account:read` and
+`subscribers:read`. The endpoint is registered automatically. It receives
+`subscriber.created` and `subscriber.unsubscribed` with the same output shape:
 
 ```json
 {"subscriberId":987654,"emailAddress":"ada@example.com","firstName":"Ada","state":"active","occurredAt":"2026-07-29T14:32:10Z"}

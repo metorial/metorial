@@ -13,7 +13,7 @@ const HISTORY_LIMIT = 10;
 const MAX_TASK_AGE_MS = 48 * 60 * 60_000; // AWS redrive runs for at most 36 hours.
 const queueArn = z
   .string()
-  .regex(/^arn:aws:sqs:[a-z]{2}(?:-[a-z]+)+-\d+:\d{12}:[\w-]{1,80}(?:\.fifo)?$/);
+  .regex(/^arn:aws(?:-us-gov)?:sqs:[a-z]{2}(?:-[a-z]+)+-\d+:\d{12}:[\w-]{1,80}(?:\.fifo)?$/);
 const terminalStatus = z.enum(['COMPLETED', 'FAILED', 'CANCELLED']);
 const taskResult = z.object({
   status: z.string().min(1),

@@ -289,14 +289,14 @@ export const githubEventSchemas = {
       html_url: z.string(),
       dependency: z.looseObject({
         package: z.looseObject({ name: z.string(), ecosystem: z.string() }).optional(),
-        manifest_path: z.string().optional(),
+        manifest_path: text,
         scope: text
       }),
       security_advisory: z.looseObject({
         ghsa_id: z.string(),
         cve_id: text,
-        summary: z.string(),
-        severity: z.string()
+        summary: z.string().optional(),
+        severity: z.string().optional()
       }),
       created_at: timestamp,
       updated_at: timestamp,

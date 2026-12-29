@@ -86,6 +86,14 @@ export const processServiceHook = async (ctx: {
       'Service hook project or issue identity mismatch.'
     );
   }
+  const dateCreated =
+    event.dateCreated ??
+    (event.endTimestamp == null
+      ? undefined
+      : new Date(event.endTimestamp * 1000).toISOString());
+  if (!dateCreated) {
+    return reject(400, 'sentry_webhook_payload_invalid', 'Invalid service hook event.');
+  }
   const payload = {
     type: 'event.created' as const,
     region,
@@ -94,12 +102,12 @@ export const processServiceHook = async (ctx: {
     projectSlug: project.slug,
     projectName: project.name,
     issueId: group.id,
-    shortId: group.shortId,
+    shortId: group.shortId ?? undefined,
     issueTitle: group.title,
     issueUrl: group.url,
     eventId: event.eventID,
     eventUrl: event.url,
-    dateCreated: event.dateCreated,
+    dateCreated,
     platform: event.platform
   };
   return {

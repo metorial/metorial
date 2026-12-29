@@ -14,21 +14,35 @@ const windowSeconds = 12 * 60 * 60;
 const timestamp = z.number().int().nonnegative();
 const messageId = z.string().min(1).max(128);
 const checkpoint = z.object({ since: timestamp });
-const inbound = z.object({
-  message_id: messageId,
-  timestamp_send: timestamp,
-  from: z.string(),
-  to: z.string(),
-  body: z.string(),
-  original_message_id: z.string().nullish()
-});
+// ClickSend's response schemas and examples disagree on these shapes, so both are read:
+// https://developers.clicksend.com/docs/_spec/messaging/sms.json
+const providerCode = z.union([z.string(), z.number().int()]).transform(String);
+const inbound = z
+  .object({
+    message_id: messageId,
+    // Only the value that is used gets validated, so the other cannot fail the poll.
+    timestamp_send: z.unknown().optional(),
+    timestamp: z.unknown().optional(),
+    from: z.string(),
+    to: z.string(),
+    body: z.string(),
+    original_message_id: z.string().nullish()
+  })
+  .transform((row, ctx) => {
+    const receivedAt = timestamp.safeParse(row.timestamp_send ?? row.timestamp);
+    if (!receivedAt.success) {
+      ctx.addIssue({ code: 'custom', message: 'Missing or invalid inbound SMS timestamp.' });
+      return z.NEVER;
+    }
+    return { ...row, receivedAt: receivedAt.data };
+  });
 const receipt = z.object({
   message_id: messageId,
   timestamp: timestamp,
   timestamp_send: timestamp.optional(),
-  status_code: z.string().min(1).max(32),
+  status_code: providerCode.pipe(z.string().min(1).max(32)),
   status_text: z.string(),
-  error_code: z.string().nullish(),
+  error_code: providerCode.nullish(),
   error_text: z.string().nullish(),
   message_type: z.string().optional()
 });
@@ -121,14 +135,14 @@ export const inboundSms = triggerGroup(spec, {
         row => ({
           payload: {
             id: row.message_id,
-            receivedAt: row.timestamp_send,
+            receivedAt: row.receivedAt,
             from: row.from,
             to: row.to,
             body: row.body,
             originalMessageId: row.original_message_id ?? undefined
           },
           idempotencyKey: row.message_id,
-          time: row.timestamp_send
+          time: row.receivedAt
         }),
         ctx.input.state
       );

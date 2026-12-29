@@ -1,6 +1,5 @@
 import { verify, X509Certificate } from 'node:crypto';
 import {
-  assertNewPageToken,
   createApiServiceError,
   parseWithServiceError,
   SlateTrigger,
@@ -48,6 +47,11 @@ const envelopeSchema = z.discriminatedUnion('Type', [
 ]);
 
 const topicMatcher = (topicArn: string) => ({ topicArn });
+// Matchers are read once per connection, so match its account and region: a topic list
+// would miss topics created later.
+const accountMatcher = (topicArn: string) => ({
+  account: topicArn.split(':').slice(0, 5).join(':')
+});
 const eventId = (event: z.infer<typeof eventSchema>) => `${event.topicArn}:${event.messageId}`;
 const regionOf = (topicArn: string) => topicArn.split(':')[3];
 const originOf = (topicArn: string) => `https://sns.${regionOf(topicArn)}.amazonaws.com`;
@@ -200,7 +204,8 @@ export const topicNotifications = triggerGroup(spec, {
           {
             payload,
             idempotencyKey: eventId(payload),
-            matchers: [topicMatcher(payload.topicArn)]
+            // Connections activated earlier still hold topic matchers.
+            matchers: [accountMatcher(payload.topicArn), topicMatcher(payload.topicArn)]
           }
         ],
         response: { status: 200, body: '' }
@@ -213,22 +218,9 @@ export const topicNotifications = triggerGroup(spec, {
       ctx.config.region,
       'Choose a valid AWS region.'
     );
-    const client = new SnsClient({ ...ctx.auth, region });
-    const topics = new Set<string>();
-    const tokens = new Set<string>();
-    let token: string | undefined;
-    for (let page = 0; page < 10; page++) {
-      const result = await client.listTopics(token);
-      for (const arn of result.topicArns) {
-        if (topicArnSchema.safeParse(arn).success && regionOf(arn) === region) topics.add(arn);
-      }
-      token = result.nextToken;
-      if (!token) return [...topics].map(topicMatcher);
-      assertNewPageToken(tokens, token, () =>
-        createApiServiceError('SNS repeated a topic list page token.')
-      );
-    }
-    throw createApiServiceError('SNS topic discovery exceeded 1,000 topics.');
+    // Every topic listed belongs to the connected account, so one is enough.
+    const { topicArns } = await new SnsClient({ ...ctx.auth, region }).listTopics();
+    return topicArns.slice(0, 1).map(accountMatcher);
   })
   .build();
 

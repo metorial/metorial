@@ -56,7 +56,7 @@ let applyPagination = (query: Record<string, any>, params?: PaginationParams) =>
 export class Client {
   private http: ReturnType<typeof createAxios>;
 
-  constructor(private config: { token: string }) {
+  constructor(private config: { token: string; refreshToken?: string; expiresAt?: string }) {
     if (!config.token) {
       throw kitServiceError('Kit authentication token is required.');
     }
@@ -71,8 +71,14 @@ export class Client {
 
     this.http.interceptors.request.use(reqConfig => {
       let headers = (reqConfig.headers ?? {}) as Record<string, string>;
-      headers.Authorization = `Bearer ${this.config.token}`;
-      headers['X-Kit-Api-Key'] = this.config.token;
+      // Kit reads a Bearer value as an OAuth access token and rejects an API key sent that way.
+      // Only OAuth connections store a refresh token or expiry.
+      // https://developers.kit.com/api-reference/authentication
+      if (this.config.refreshToken || this.config.expiresAt) {
+        headers.Authorization = `Bearer ${this.config.token}`;
+      } else {
+        headers['X-Kit-Api-Key'] = this.config.token;
+      }
       reqConfig.headers = headers as any;
       return reqConfig;
     });

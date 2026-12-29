@@ -59,12 +59,21 @@ export let projectEvents = triggerGroup(spec, {
       // The provider page token can expire before the next poll. Only commit
       // complete half-open slices, splitting dense windows before emitting anything.
       for (let attempt = 0; attempt < 8; attempt++) {
-        const result = parseWithServiceError(
+        const updated = parseWithServiceError(
           page,
           await client.listProjectsUpdatedInWindow(through, until),
           'Rocketlane returned an invalid project page.'
         );
-        if (result.pagination.hasMore) {
+        // updatedAt moves with every edit, so a project edited after this slice is
+        // only found by its creation time.
+        const created = updated.pagination.hasMore
+          ? undefined
+          : parseWithServiceError(
+              page,
+              await client.listProjectsCreatedInWindow(through, until),
+              'Rocketlane returned an invalid project page.'
+            );
+        if (!created || created.pagination.hasMore) {
           if (until - through <= 1) {
             throw createApiServiceError(
               'More than one page of Rocketlane projects shares the polling checkpoint millisecond.'
@@ -73,22 +82,26 @@ export let projectEvents = triggerGroup(spec, {
           until = through + Math.floor((until - through) / 2);
           continue;
         }
+        const inSlice = (value: number) => value >= through && value < until;
         if (
-          result.pagination.totalRecordCount !== result.data.length ||
-          new Set(result.data.map(row => row.projectId)).size !== result.data.length ||
-          result.data.some(
-            row =>
-              row.updatedAt < through ||
-              row.updatedAt >= until ||
-              row.createdAt > row.updatedAt
-          )
+          [updated, created].some(
+            result =>
+              result.pagination.totalRecordCount !== result.data.length ||
+              new Set(result.data.map(row => row.projectId)).size !== result.data.length ||
+              result.data.some(row => row.createdAt > row.updatedAt)
+          ) ||
+          updated.data.some(row => !inSlice(row.updatedAt)) ||
+          created.data.some(row => !inSlice(row.createdAt))
         ) {
           throw createApiServiceError(
             'Rocketlane returned an inconsistent project polling page.'
           );
         }
+        const rows = new Map(
+          [...updated.data, ...created.data].map(row => [row.projectId, row])
+        );
         return {
-          events: result.data.map(row => {
+          events: [...rows.values()].map(row => {
             const kind = row.createdAt >= through ? 'project.created' : 'project.updated';
             return { payload: { ...row, kind }, idempotencyKey: eventId(row, kind) };
           }),

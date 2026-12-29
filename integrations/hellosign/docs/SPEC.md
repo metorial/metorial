@@ -27,8 +27,8 @@ API keys are long-lived and do not expire. Each Dropbox Sign account may have up
 Dropbox Sign uses OAuth 2.0 so that users can securely grant access to apps built with the Dropbox Sign API.
 
 - **Authorization URL:** `https://app.hellosign.com/oauth/authorize`
-- **Token URL:** `https://api.hellosign.com/v3/oauth/token`
-- **Refresh Token URL:** `https://api.hellosign.com/v3/oauth/token?refresh`
+- **Token URL:** `https://app.hellosign.com/oauth/token`
+- **Refresh Token URL:** `https://app.hellosign.com/oauth/token?refresh`
 - Requires a `client_id` and `client_secret` obtained by creating an API App in HelloSign settings.
 - Access tokens are only valid for a given period of time (typically one hour). You can use the refresh_token to generate a new access_token for a user that has previously authorized your app without prompting them to complete another OAuth flow.
 - Access token is passed via the `Authorization: Bearer <access_token>` header.

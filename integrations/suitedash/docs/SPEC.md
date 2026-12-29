@@ -87,4 +87,4 @@ No live provider calls, E2E tests, or tool-use evals were run for this refresh.
 
 ## Events
 
-The **Contact Created** and **Company Created** triggers check for new CRM records every 15 minutes. No setup is needed. Records that existed when the trigger was enabled are not reported.
+The **Contact Created** and **Company Created** triggers check for new CRM records every hour, using at least two API calls each time (about 1,440 a month). The Free Trial and Start plans include fewer calls than that. No setup is needed. Records that existed when the trigger was enabled are not reported.

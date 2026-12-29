@@ -9,7 +9,7 @@ const repositoryNameSchema = z
   .string()
   .trim()
   .regex(
-    /^[a-zA-Z0-9][a-zA-Z0-9-]*\/[a-zA-Z0-9_.-]+$/,
+    /^[a-zA-Z0-9][a-zA-Z0-9_-]*\/[a-zA-Z0-9_.-]+$/,
     'Use a repository name in owner/repo form.'
   )
   .refine(
@@ -69,12 +69,11 @@ export const githubTargetIdentifier = (
 
 const repositoryPath = (target: Pick<GitHubTarget, 'owner' | 'repo'>) =>
   `/repos/${encodeURIComponent(target.owner)}/${encodeURIComponent(target.repo)}`;
-const resolveRepository = async (client: GitHubClient, instanceUrl: string, name: string) => {
-  const [owner, repo] = name.split('/') as [string, string];
+const resolveRepository = async (client: GitHubClient, instanceUrl: string, path: string) => {
   const response = await client.requestRest<unknown>({
     method: 'GET',
-    path: repositoryPath({ owner, repo }),
-    operation: `resolve webhook repository ${name}`,
+    path,
+    operation: `resolve webhook repository ${path}`,
     reason: 'github_webhook_repository_unavailable'
   });
   const parsed = repositoryIdentitySchema.safeParse(response);
@@ -239,11 +238,7 @@ export const registerGitHubWebhook = async (
     throw createApiServiceError('The selected GitHub webhook target is invalid.');
   }
   const client = new GitHubClient(auth);
-  const target = await resolveRepository(
-    client,
-    instanceUrl,
-    `${supplied.data.owner}/${supplied.data.repo}`
-  );
+  const target = await resolveRepository(client, instanceUrl, repositoryPath(supplied.data));
   if (target.repositoryId !== supplied.data.repositoryId) {
     throw createApiServiceError(
       'The repository identity changed; rediscover webhook targets before registering.'
@@ -308,10 +303,11 @@ export const unregisterGitHubWebhook = async (auth: Auth, registration: unknown)
     );
   }
   const client = new GitHubClient(auth);
+  // Look up by ID: after a rename or transfer, the saved name can belong to a new repository.
   const target = await resolveRepository(
     client,
     saved.instanceUrl,
-    `${saved.owner}/${saved.repo}`
+    `/repositories/${saved.repositoryId}`
   );
   if (target.repositoryId !== saved.repositoryId) {
     throw createApiServiceError(

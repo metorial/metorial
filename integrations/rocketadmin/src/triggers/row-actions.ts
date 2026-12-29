@@ -25,9 +25,11 @@ const operationSchema = z.enum(operations.map(([operation]) => operation));
 const text = z.string().min(1);
 const tableName = text.max(255);
 const identifier = z.uuid();
+// New connections get an 8-character nanoid; older ones keep a UUID.
+const connectionIdentifier = z.union([identifier, z.string().regex(/^[A-Za-z0-9_-]{8}$/)]);
 const targetSchema = z.object({
   instance: z.url(),
-  connectionId: identifier,
+  connectionId: connectionIdentifier,
   tableName,
   operation: operationSchema
 });
@@ -37,14 +39,14 @@ const savedSchema = targetSchema.extend({
   signingKey: text
 });
 const cursorSchema = z.object({
-  connectionId: identifier,
+  connectionId: connectionIdentifier,
   lastTable: tableName.nullable(),
   pages: z.number().int().min(1).max(49)
 });
 const connectionSchema = z.object({
   accessLevel: z.string(),
   connection: z.object({
-    id: identifier,
+    id: connectionIdentifier,
     title: z.string().nullable().optional(),
     masterEncryption: z.boolean().nullable().optional(),
     isFrozen: z.boolean().nullable().optional(),
@@ -69,7 +71,7 @@ const ruleSchema = z.object({
   ])
 });
 const outputSchema = z.object({
-  connectionId: identifier,
+  connectionId: connectionIdentifier,
   tableName,
   actionId: identifier,
   actorId: text.nullable(),

@@ -53,7 +53,8 @@ const created = z.object({
     httpMethod: z.literal('POST').optional(),
     hmacConfig: z.object({
       header: z.literal(signatureHeader),
-      timestampHeader: z.literal(timestampHeader)
+      timestampHeader: z.literal(timestampHeader),
+      secret: z.string().optional()
     })
   })
 });
@@ -182,11 +183,13 @@ export const alertEvents = triggerGroup(spec, {
           !point.success ||
           point.data.uid !== uid ||
           point.data.name !== name ||
-          point.data.settings.url !== url.href
+          point.data.settings.url !== url.href ||
+          // Grafana before 12.0 keeps this secret in plain text; before 11.6 it never signs.
+          point.data.settings.hmacConfig.secret === secret
         ) {
           await client.deleteContactPoint(uid);
           throw createApiServiceError(
-            'Grafana returned an unexpected alert contact point configuration.'
+            'Grafana returned an unexpected alert contact point configuration. Grafana 12.0 or later is required.'
           );
         }
         return {
@@ -249,12 +252,7 @@ export const alertEvents = triggerGroup(spec, {
       }
       const body = envelope.safeParse(json);
       if (!body.success) return reject('payload_invalid', 400);
-      if (
-        body.data.orgId !== config.data.orgId ||
-        body.data.receiver !== contactName(config.data.uid)
-      ) {
-        return reject('identity_mismatch', 403);
-      }
+      if (body.data.orgId !== config.data.orgId) return reject('identity_mismatch', 403);
       if (body.data.truncatedAlerts) ctx.warn('grafana_webhook_alerts_truncated');
       const events = new Map<
         string,

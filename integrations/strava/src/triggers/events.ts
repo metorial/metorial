@@ -54,7 +54,8 @@ export const athleteActivities = triggerGroup(spec, {
       const events: { payload: z.infer<typeof activity>; idempotencyKey: string }[] = [];
 
       for (let page = 1; ; page++) {
-        if (page > 10)
+        // Up to 10 pages of activities, plus the empty page that ends the list.
+        if (page > 11)
           throw createApiServiceError('Strava activities exceeded the page limit.');
         const rows = parseWithServiceError(
           z.array(activity),
@@ -67,7 +68,9 @@ export const athleteActivities = triggerGroup(spec, {
           seen.set(key, Date.parse(row.start_date));
           if (state) events.push({ payload: row, idempotencyKey: key });
         }
-        if (rows.length < 100) break;
+        // Strava can return a short page before the last one, so only an empty page ends
+        // the list: https://developers.strava.com/docs/#Pagination
+        if (rows.length === 0) break;
       }
 
       return {

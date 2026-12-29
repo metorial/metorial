@@ -718,18 +718,20 @@ export class EmeliaClient {
     return res.data.webhooks ?? res.data;
   }
 
-  async createWebhook(data: { campaignId: string; url: string; event: string }) {
-    let res = await this.axios.post('/webhooks', data);
+  // Without `type: advanced` these act on legacy campaigns:
+  // https://docs.emelia.io/openapi/emelia.json
+  async createWebhook(data: { campaignId: string; hookUrl: string; events: string[] }) {
+    let res = await this.axios.post('/webhook', { ...data, type: 'advanced' });
     return res.data;
   }
 
-  async deleteWebhook(webhookId: string) {
-    let res = await this.axios.delete(`/webhooks/${webhookId}`);
+  async deleteWebhook(data: { campaignId: string; hookUrl: string }) {
+    let res = await this.axios.delete('/webhook', { data: { ...data, type: 'advanced' } });
     return res.data;
   }
 
   async testWebhook(webhookId: string) {
-    let res = await this.axios.post(`/webhooks/${webhookId}/test`);
+    let res = await this.axios.post(`/webhook/${encodeURIComponent(webhookId)}/test`);
     return res.data;
   }
 

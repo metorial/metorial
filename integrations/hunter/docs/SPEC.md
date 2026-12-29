@@ -4,7 +4,7 @@ The integration uses the current Hunter V2 API at `https://api.hunter.io/v2` wit
 
 ## Lead events
 
-The `lead_events` group supports `lead_created`. Enable it with a Hunter API key that can read the team's saved leads. Hunter does not document lead webhooks; the callback uses “List all your leads” in the [V2 API reference](https://hunter.io/api-documentation/v2), Hunter's creation-date filter (beta), offset pagination, and a 30-minute overlap. It checks every 15 minutes and starts at the first successful check without backfill.
+The `lead_events` group supports `lead_created`. Enable it with a Hunter API key that can read the team's saved leads. Hunter's beta [webhooks](https://hunter.io/api-documentation/v2#webhooks) are unsigned and send `lead.created` only through the Zapier integration, so the callback polls instead. It uses “List all your leads” in the [V2 API reference](https://hunter.io/api-documentation/v2), Hunter's creation-date filter (beta), offset pagination, and a 30-minute overlap. It checks every 15 minutes and starts at the first successful check without backfill.
 
 Each check reads up to 10 pages of up to 1,000 leads. A larger window resumes oldest-first with the same UTC date filters and exact timestamp bounds, excluding any leads at or before activation. A changed boundary row restarts that window; the completed timestamp advances only after the scan reaches the end of the exact window. Hunter limits requested offsets to 100,000, so a date-filtered scan that needs a higher offset cannot finish. Offset pagination does not provide a snapshot: leads removed before listing, changes that do not move the checked boundary, and records indexed after the overlap can be missed.
 

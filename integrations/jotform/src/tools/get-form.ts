@@ -33,10 +33,7 @@ export let getFormTool = SlateTool.create(spec, {
     })
   )
   .handleInvocation(async ctx => {
-    let client = new Client({
-      token: ctx.auth.token,
-      apiDomain: ctx.config.apiDomain
-    });
+    let client = Client.fromContext(ctx);
 
     let form = await client.getForm(ctx.input.formId);
     let questions = await client.getFormQuestions(ctx.input.formId);

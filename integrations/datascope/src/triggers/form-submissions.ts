@@ -65,7 +65,9 @@ export const formSubmissionEvents = triggerGroup(spec, {
         'The saved DataScope submission checkpoint is invalid.'
       );
       const client = new Client(ctx.auth);
-      const from = state.through - overlap;
+      // Answers V5 limits start..end to 90 days (https://dscope.github.io/docs/).
+      // Older rows can no longer be emitted, so a stale checkpoint skips to the window.
+      const from = Math.max(state.through - overlap, now - window);
       const seen = new Map(state.seen);
       const events: { payload: z.infer<typeof outputSchema>; idempotencyKey: string }[] = [];
       let since = `${iso(from)}|0`;

@@ -168,7 +168,7 @@ export class TablesClient {
               vendor_code: z.string().min(1),
               datatable_code: z.string().min(1),
               name: z.string(),
-              description: z.string(),
+              description: z.string().nullable(),
               columns: z.array(columnSchema),
               filters: z.array(z.string()),
               primary_key: z.array(z.string()),
@@ -176,8 +176,8 @@ export class TablesClient {
               status: z
                 .object({
                   refreshed_at: z.string().min(1),
-                  status: z.string().min(1),
-                  update_frequency: z.string()
+                  status: z.string().nullable(),
+                  update_frequency: z.string().nullable()
                 })
                 .passthrough()
             })

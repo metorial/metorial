@@ -84,10 +84,14 @@ export let newMessage = SlateTrigger.create(spec, {
       subtype?: unknown;
       ts?: unknown;
       channel?: unknown;
+      hidden?: unknown;
     };
     return (
       !!event &&
       event.type === 'message' &&
+      // Hidden messages are history records, not new posts. `message_replied` can even
+      // arrive without its subtype: https://docs.slack.dev/reference/events/message/message_replied
+      event.hidden !== true &&
       event.subtype !== 'message_changed' &&
       event.subtype !== 'message_deleted' &&
       typeof event.ts === 'string' &&

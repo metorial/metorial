@@ -21,8 +21,10 @@ This integration does not expose invitations, job mutations, downloads, or trans
 
 ## Interview events
 
-Enable Interview Response Received (`interview.response_received`) with a Bearer
+Enable Interview Response Received (`interview.response_received`) with an
 API token that can call the [interview list](https://app.asyncinterview.ai/docs/api).
+The list is requested with the token as the whole `Authorization` value, as
+documented, and with a Bearer token if that does not return the list.
 For example, the event returns a stable opaque `responseKey`,
 `jobTitle: "Software Engineer"`, `interviewTitle: "Technical Questions"`, and
 `recordedAt: "2021-08-05T02:51:18+00:00"`. The event does not include

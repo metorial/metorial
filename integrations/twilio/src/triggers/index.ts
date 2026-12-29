@@ -34,7 +34,7 @@ const rowSchema = z.object({
   messaging_service_sid: z.string().nullish()
 });
 const pageSize = 1000;
-const pageLimit = 5;
+const pageLimit = 50;
 const pageSchema = z.object({
   messages: z.array(rowSchema).max(pageSize),
   next_page_uri: z.string().max(4096).nullable()

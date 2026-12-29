@@ -28,8 +28,7 @@ const checkpoint = z.object({
   active: z
     .object({
       to: epoch,
-      cursor: z.string().min(1).max(2048),
-      pages: z.number().int().positive()
+      cursor: z.string().min(1).max(2048)
     })
     .optional()
 });
@@ -117,7 +116,6 @@ export const monitorEvents = triggerGroup(spec, {
         { payload: z.infer<typeof event>; idempotencyKey: string }
       >();
       let cursor = saved.active?.cursor;
-      let pages = saved.active?.pages ?? 0;
       for (let count = 0; count < 3; count++) {
         const result = parseWithServiceError(
           page,
@@ -170,7 +168,7 @@ export const monitorEvents = triggerGroup(spec, {
             updatedState: { site, monitorId, from: to + 1 }
           };
         }
-        if (cursor === next || ++pages >= 100) {
+        if (cursor === next) {
           throw createApiServiceError(
             'Datadog event pagination could not be completed safely.'
           );
@@ -179,7 +177,7 @@ export const monitorEvents = triggerGroup(spec, {
       }
       return {
         events: [...events.values()],
-        updatedState: { ...saved, active: { to, cursor, pages } }
+        updatedState: { ...saved, active: { to, cursor } }
       };
     }
   })

@@ -82,7 +82,7 @@ let setupDocument = (product: GooglePubSubProduct, webhookUrl: string) =>
   [
     `Set up Google Cloud Pub/Sub delivery so ${productNames[product]} events reach your connections. You do this once for each Google OAuth app.`,
     '',
-    '1. In the [Google Cloud console](https://console.cloud.google.com/), open the project that owns your OAuth app and enable the **Cloud Pub/Sub API**. Under **Pub/Sub > Topics**, create a topic with **Add a default subscription** cleared.',
+    `1. In the [Google Cloud console](https://console.cloud.google.com/), open the project that owns your OAuth app and enable the **Cloud Pub/Sub API**${product === 'meet' ? ' and the **Google Workspace Events API**' : ''}. Under **Pub/Sub > Topics**, create a topic with **Add a default subscription** cleared.`,
     ...publisherStep(product),
     '3. In the same project, create a service account under **IAM & Admin > Service Accounts**. It only signs the deliveries, so it needs no project roles and no keys. On its **Permissions** tab, select **Grant access** and give two principals a role on it, which step 4 needs:',
     '   - your own Google account: the **Service Account User** role',

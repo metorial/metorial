@@ -78,10 +78,16 @@ export const rankEvents = triggerGroup(spec, {
           const resource = requireRecord(row, 'keyword');
           const attributes = getAttributes(resource);
           const value = attributes.grank ?? attributes.rank;
-          if (resource.id == null || value == null) continue;
+          if (resource.id == null) continue;
           const keywordId = String(resource.id);
-          ranks[keywordId] = String(value);
           const previous = state?.ranks[keywordId];
+          if (value == null) {
+            // grank is null while a check is in progress (https://keyword.com/serp_api.yaml),
+            // so keep the saved position to compare the finished check against.
+            if (previous !== undefined) ranks[keywordId] = previous;
+            continue;
+          }
+          ranks[keywordId] = String(value);
           if (previous === undefined || rank(Number(previous)) === rank(value)) continue;
           const eventId = `${identity}:${keywordId}:${attributes.crawled_at ?? ''}:${previous}:${value}`;
           events.push({

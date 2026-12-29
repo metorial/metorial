@@ -39,7 +39,7 @@ export let getAccountStats = SlateTool.create(spec, {
     })
   )
   .handleInvocation(async ctx => {
-    let client = new Client({ token: ctx.auth.token });
+    let client = new Client(ctx.auth);
 
     if (ctx.input.statsType === 'email') {
       let data = await client.getEmailStats();

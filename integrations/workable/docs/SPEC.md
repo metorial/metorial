@@ -99,7 +99,9 @@ event ID and the deduplication key. Example output:
 ```
 
 Activation does not backfill. Each closed creation window covers at most one
-day; each poll reads up to 20 pages (100 records per page). Completed page
+day; each poll reads up to 8 pages (100 records per page), which stays within the
+[API rate limit](https://workable.readme.io/reference/rate-limits) of 10 requests
+per 10 seconds for access tokens. Completed page
 batches keep the same window and save the next cursor until the window closes.
 Workable's [oldest-first order](https://workable.readme.io/reference/whats-new-in-v3)
 lets the poll stop at rows newer than that window. Failed reads leave the

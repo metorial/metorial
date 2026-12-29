@@ -19,7 +19,7 @@ import {
 const OVERLAP_MS = 15 * 60_000;
 const MAX_ADVANCE_MS = 60 * 60_000;
 const MAX_LOOKBACK_MS = 29 * 24 * 60 * 60_000; // CloudWatch retains 30 days.
-const MAX_PAGES = 10;
+const MAX_PAGES = 25;
 const PAGE_SIZE = 100;
 const MAX_SEEN = 2 * MAX_PAGES * PAGE_SIZE;
 
@@ -174,7 +174,7 @@ export const cloudWatchAlarmEvents = triggerGroup(spec, {
       // History is ascending, so a busy window can resume at the last transition read.
       if (latest > checkpoint) return commit(latest);
       throw createApiServiceError(
-        'CloudWatch alarm history exceeded 10 pages. Select one metric alarm to narrow the watch.',
+        `CloudWatch alarm history exceeded ${MAX_PAGES} pages. Select one metric alarm to narrow the watch.`,
         {
           reason: 'aws_cloudwatch_history_page_limit'
         }

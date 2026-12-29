@@ -18,6 +18,9 @@ const hookIdSchema = z.object({ id: z.int().positive() });
 
 export const registrationSchema = targetSchema.extend({
   hookId: z.int().positive(),
+  // GitLab builds web_url and X-Gitlab-Instance from its own configured URL, which can
+  // differ from the connected one. Registrations saved before this field do not have it.
+  senderOrigin: z.string().optional(),
   signingToken: z.string().regex(/^whsec_[A-Za-z0-9+/]{42}[AEIMQUYcgkosw048]=$/)
 });
 
@@ -188,7 +191,7 @@ export const registerWebhook = async (
   }
   const client = new GitLabClient({ ...auth, instanceUrl: url });
   const project = parseWithServiceError(
-    projectSchema,
+    projectSchema.extend({ web_url: z.url() }),
     await client.getProject(target.projectId),
     'GitLab returned an invalid webhook project.'
   );
@@ -242,7 +245,12 @@ export const registerWebhook = async (
   }
   return {
     webhookRegistrationIdentifier: JSON.stringify([url, target.projectId, hookId]),
-    webhookRegistrationPayload: { ...target, hookId, signingToken }
+    webhookRegistrationPayload: {
+      ...target,
+      hookId,
+      senderOrigin: new URL(project.web_url).origin,
+      signingToken
+    }
   };
 };
 

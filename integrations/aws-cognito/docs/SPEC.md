@@ -89,7 +89,9 @@ The pool ARN and Cognito `sub` provide the stable event and retry ID. The
 resumes within the same scan window, and overlaps completed scans by one
 hour. [ListUsers](https://docs.aws.amazon.com/cognito-user-identity-pools/latest/APIReference/API_ListUsers.html)
 is unordered and eventually consistent. Large pools take several runs to
-scan. An expired continuation restarts the same window and may replay events.
+scan. Above about 23,000 users a scan takes more than a day, and users created
+in the overlap hour can be reported twice with the same ID. An expired
+continuation restarts the same window and may replay events.
 This only reports visible profile creation, including federated profiles.
 It can miss users deleted before observation or profiles that appear too late
 for the overlap, and does not report confirmation, sign-in, or other changes.

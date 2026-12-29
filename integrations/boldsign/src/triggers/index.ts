@@ -29,10 +29,10 @@ const pageSchema = z.object({
   pageDetails: z.object({
     currentPage: z.number().int().positive(),
     totalPages: z.number().int().nonnegative(),
-    sortedColumn: z.string().optional(),
-    sortDirection: z.string().optional()
+    sortedColumn: z.string().nullish(),
+    sortDirection: z.string().nullish()
   }),
-  result: z.array(row).max(pageSize)
+  result: z.array(row).max(pageSize).nullable()
 });
 const stateSchema = z.object({
   region,
@@ -84,11 +84,13 @@ export const documents = triggerGroup(spec, {
       let previousTime = Number.POSITIVE_INFINITY;
       let complete = false;
       for (let page = 1; page <= maxPages; page++) {
-        const { pageDetails, result } = parseWithServiceError(
+        const parsed = parseWithServiceError(
           pageSchema,
           await client.listDocuments({ page, pageSize, status: [...terminal.options] }),
           'BoldSign returned an invalid document page.'
         );
+        const { pageDetails } = parsed;
+        const result = parsed.result ?? [];
         if (
           pageDetails.currentPage !== page ||
           (pageDetails.sortedColumn &&

@@ -10,12 +10,13 @@ const hourMs = 3_600_000;
 export const changes = ['created', 'updated'] as const;
 const dates = { created: 'dateCreated', updated: 'dateUpdated' } as const;
 const timeSchema = z.iso.datetime({ offset: true });
+// The v4 account schema allows null dates and flags: https://developer.forcemanager.com/openapi.yaml
 const accountSchema = z.object({
   id: z.number().int().positive(),
   name: z.string().nullish(),
-  dateCreated: timeSchema,
+  dateCreated: timeSchema.nullish(),
   dateUpdated: timeSchema.nullish(),
-  deleted: z.boolean()
+  deleted: z.boolean().nullish()
 });
 const pageSchema = z.array(accountSchema);
 const checkpointTime = z.number().int().min(0).max(8.64e15);
@@ -113,7 +114,12 @@ export const accountEvents = triggerGroup(spec, {
               'Sage Sales Management returned an account outside the requested change window.'
             );
           if (account.deleted) continue;
-          if (change === 'updated' && timestamp <= Date.parse(account.dateCreated)) continue;
+          if (
+            change === 'updated' &&
+            account.dateCreated &&
+            timestamp <= Date.parse(account.dateCreated)
+          )
+            continue;
           const payload = { change, occurredAt, accountId: account.id, name: account.name };
           events.push({ idempotencyKey: eventId(payload), payload });
         }

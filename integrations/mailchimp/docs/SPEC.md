@@ -66,7 +66,11 @@ member. Unrecorded confirmation or unsubscribe actions, changes reversed
 between polls, and events visible only after the overlap can be missed.
 
 Opt-ins and unsubscribes advance independently. Opt-ins read up to five pages
-per poll. Unsubscribes check up to 25 members' activity per poll and resume
+per poll. If a window contains more than 5,000 opt-ins, reporting stalls
+until the window fits within that limit. Opt-ins that fall outside the
+24-hour recovery window during the stall can be lost.
+
+Unsubscribes check up to 25 members' activity per poll and resume
 unfinished scans on later polls. The unsubscribe scan divides candidates by
 last-change time if they cannot fit on one page. If even a one-second slice
 exceeds Mailchimp's 1,000-row page limit, the unsubscribe scan cannot safely

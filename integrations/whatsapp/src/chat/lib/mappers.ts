@@ -193,6 +193,19 @@ let mapInteractiveParts = (interactive: Record<string, any> | undefined): ChatPa
     return [text(typeof flowReply.body === 'string' && flowReply.body ? flowReply.body : '')];
   }
 
+  // Single-product messages: https://developers.facebook.com/documentation/business-messaging/whatsapp/webhooks/reference/messages/interactive
+  let product = interactive?.product;
+  if (product && typeof product.title === 'string') {
+    let parts: ChatPart[] = [text(product.title)];
+    if (typeof product.description === 'string' && product.description) {
+      parts.push({ type: 'text', content: product.description, style: 'muted' });
+    }
+    if (typeof product.url === 'string' && product.url) {
+      parts.push({ type: 'link', url: product.url, label: product.title });
+    }
+    return parts;
+  }
+
   return [WHATSAPP_EMPTY_TEXT_PART];
 };
 

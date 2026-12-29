@@ -79,7 +79,7 @@ settings:
 1. Open Slack's app management console and create an app **from a manifest**.
 2. Paste the generated manifest below. Replace placeholder URLs if no webhook URL or redirect URI was supplied.
 3. Install the app to the workspace and connect the resulting bot OAuth token to Slates.
-4. Copy the app's **Signing Secret** into the Slack integration configuration so event, command, and interaction requests are verified.
+4. Save the app's **Signing Secret** and an **App-Level Token** with the authorizations:read scope in the webhook registration for this app. Slack can verify the request URL only after that, so set or re-verify the URL last.
 
 Slack accepts one Events API request URL and one interactivity request URL per app. Point both at the Slates callback URL that routes this chat adapter's webhook triggers.`;
     return {

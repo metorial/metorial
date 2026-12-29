@@ -63,7 +63,7 @@ export let manageBroadcasts = SlateTool.create(spec, {
     })
   )
   .handleInvocation(async ctx => {
-    let client = new Client({ token: ctx.auth.token });
+    let client = new Client(ctx.auth);
 
     let mapBroadcast = (b: any) => ({
       broadcastId: b.id,

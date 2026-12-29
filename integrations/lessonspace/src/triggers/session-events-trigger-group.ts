@@ -78,17 +78,22 @@ export let sessionEvents = triggerGroup(spec, {
 
         for (let session of response.results) {
           // Reconcile all returned rows, including ones filtered out of the event stream.
-          let sessionId = parseWithServiceError(
-            sessionUuid,
-            session.uuid,
-            'Lessonspace returned an invalid session UUID.'
-          ).toLowerCase();
-          if (sessionIds.has(sessionId)) {
+          // The API reference marks uuid nullable: such a row counts but cannot be reported.
+          let sessionId =
+            session.uuid == null
+              ? null
+              : parseWithServiceError(
+                  sessionUuid,
+                  session.uuid,
+                  'Lessonspace returned an invalid session UUID.'
+                ).toLowerCase();
+          let rowKey = sessionId ?? `id:${session.id}`;
+          if (sessionIds.has(rowKey)) {
             throw createApiServiceError(
               'Lessonspace repeated a session UUID during pagination.'
             );
           }
-          sessionIds.add(sessionId);
+          sessionIds.add(rowKey);
           if (sessionIds.size > total) {
             throw createApiServiceError(
               'Lessonspace returned more sessions than its reported count.'
@@ -96,6 +101,10 @@ export let sessionEvents = triggerGroup(spec, {
           }
 
           if (session.endTime === null) continue;
+          if (sessionId === null) {
+            ctx.warn('lessonspace_session_uuid_missing');
+            continue;
+          }
           let output = parseWithServiceError(
             sessionSchema,
             {

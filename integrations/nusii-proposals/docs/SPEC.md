@@ -27,4 +27,6 @@ The legacy account-wide line-item request remains available for compatibility, b
 
 Reports proposals that are sent, viewed, accepted, or rejected. The webhook is created and removed automatically; Nusii allows up to 20 webhooks per account and does not retry failed deliveries. Deliveries are authenticated by a private receiver URL because Nusii does not sign them.
 
+Nusii describes a view as a proposal activity, so the viewed proposal is looked up by its public ID. View events do not include the public link or the formatted total.
+
 Reference: [Nusii webhooks](https://developer.nusii.com/#webhooks).

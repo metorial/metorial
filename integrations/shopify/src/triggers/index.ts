@@ -196,7 +196,9 @@ const pollCreated = async <N extends { id: string; createdAt: string }, E>(
         !Number.isFinite(created) ||
         created < from ||
         created >= to ||
-        (afterId && BigInt(resourceId) <= BigInt(afterId))
+        // IDs do not imply order, but the last seen record must not come back.
+        // https://shopify.dev/changelog/posts/shopify-ids-are-opaque-strings-and-will-no-longer-imply-order
+        resourceId === afterId
       ) {
         throw shopifyServiceError(
           `Shopify returned ${resource}s outside the requested range or order.`

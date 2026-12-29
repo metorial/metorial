@@ -3,7 +3,8 @@ import { skipWebhook, timingSafeStringEqual } from 'slates';
 import { leadWebhookSchema } from './event-schemas';
 import { leadRegistrationSchema } from './registration';
 
-// https://developers.google.com/google-ads/webhook/docs/implementation documents "{}" as the 200 body.
+// https://developers.google.com/google-ads/webhook/docs/implementation documents "{}" as the 200
+// body and a JSON "message" as the 4XX and 5XX body.
 const accepted = {
   status: 200,
   headers: { 'content-type': 'application/json' },
@@ -17,7 +18,13 @@ export const processLeadWebhook = async (
   const reject = (reason: string, status: number, headers?: Record<string, string>) => {
     const code = `google_ads_lead_webhook_${reason}`;
     log.warn({ reason: code });
-    return skipWebhook(code, { status, headers, body: '' });
+    return skipWebhook(code, {
+      status,
+      headers: { ...headers, 'content-type': 'application/json' },
+      body: JSON.stringify({
+        message: `The lead webhook request was not accepted: ${reason}.`
+      })
+    });
   };
   const registration = leadRegistrationSchema.safeParse(input.webhookRegistrationPayload);
   if (!registration.success) return reject('registration_invalid', 500);

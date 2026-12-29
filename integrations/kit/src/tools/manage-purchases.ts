@@ -80,7 +80,7 @@ export let managePurchases = SlateTool.create(spec, {
     })
   )
   .handleInvocation(async ctx => {
-    let client = new Client({ token: ctx.auth.token });
+    let client = new Client(ctx.auth);
 
     let mapPurchase = (p: any) => ({
       purchaseId: p.id,

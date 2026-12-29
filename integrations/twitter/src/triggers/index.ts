@@ -12,7 +12,7 @@ import { TwitterClient } from '../lib/client';
 import { twitterServiceError } from '../lib/errors';
 import { spec } from '../spec';
 
-const MAX_PAGES = 8;
+const MAX_PAGES = 10;
 const MAX_SEEN = 1600;
 const OVERLAP_MS = 15 * 60 * 1000;
 const INDEXING_DELAY_MS = 2 * 60 * 1000;
@@ -180,7 +180,7 @@ export const mentionsTimeline = triggerGroup(spec, {
           twitterServiceError('X repeated a mentions cursor. The checkpoint was not advanced.')
         );
       }
-      throw twitterServiceError('X did not finish the mentions window in eight pages.');
+      throw twitterServiceError('X did not finish the mentions window in ten pages.');
     }
   })
   .routingMatchers(async ctx => [

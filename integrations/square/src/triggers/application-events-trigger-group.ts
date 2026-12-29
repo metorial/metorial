@@ -92,9 +92,7 @@ export const squareApplicationEvents = triggerGroup(spec, {
       if (request.method !== 'POST') {
         return reject('square_webhook_method_invalid', 405, { Allow: 'POST' });
       }
-      if (request.url !== registration.data.notificationUrl) {
-        return reject('square_webhook_url_mismatch', 403);
-      }
+      // The signature covers the saved URL. request.url can differ behind a TLS proxy.
       const signature = request.headers.get(SIGNATURE_HEADER);
       if (!signature) return reject('square_webhook_signature_missing', 403);
       // A SHA-256 digest is exactly 44 base64 characters with one trailing padding character.

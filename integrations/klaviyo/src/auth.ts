@@ -223,13 +223,12 @@ export let auth = SlateAuth.create()
         grant_type: 'authorization_code',
         code: ctx.code,
         redirect_uri: ctx.redirectUri,
-        code_verifier: ctx.input.codeVerifier ?? '',
-        client_id: ctx.clientId,
-        client_secret: ctx.clientSecret
+        code_verifier: ctx.input.codeVerifier ?? ''
       });
 
       let response = await axios
         .post('https://a.klaviyo.com/oauth/token', body.toString(), {
+          auth: { username: ctx.clientId, password: ctx.clientSecret },
           headers: {
             'Content-Type': 'application/x-www-form-urlencoded'
           }
@@ -265,13 +264,12 @@ export let auth = SlateAuth.create()
 
       let body = new URLSearchParams({
         grant_type: 'refresh_token',
-        refresh_token: ctx.output.refreshToken,
-        client_id: ctx.clientId,
-        client_secret: ctx.clientSecret
+        refresh_token: ctx.output.refreshToken
       });
 
       let response = await axios
         .post('https://a.klaviyo.com/oauth/token', body.toString(), {
+          auth: { username: ctx.clientId, password: ctx.clientSecret },
           headers: {
             'Content-Type': 'application/x-www-form-urlencoded'
           }

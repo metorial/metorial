@@ -271,10 +271,11 @@ const referenceSchema = z.object({
   channel: eventResource.nullish()
 });
 const reference = (value: unknown) => referenceSchema.safeParse(value).data;
+// Delivery, read and reaction events omit some of these fields.
 const messageReference = referenceSchema.extend({
-  direction: z.unknown(),
-  from: z.unknown(),
-  to: z.unknown()
+  direction: z.unknown().optional(),
+  from: z.unknown().optional(),
+  to: z.unknown().optional()
 });
 const party = z.object({
   id: z.string().optional(),

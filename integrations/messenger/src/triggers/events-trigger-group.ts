@@ -108,7 +108,7 @@ export let messengerEventsTriggerGroup = triggerGroup(spec, {
           '',
           '   Enter the same **Verify Token**, then select **Verify and save**.',
           '5. Subscribe to the webhook fields `messages`, `message_reactions`, and `message_edits`.',
-          '6. Under **Generate access tokens**, select **Add subscriptions** for each Facebook Page you connect and enable the same fields. Alternatively call `POST /{page-id}/subscribed_apps?subscribed_fields=messages,message_reactions,message_edits` with that Page access token.',
+          '6. Under **Generate access tokens**, select **Add subscriptions** for each Facebook Page you connect and enable the same fields. Alternatively call `POST /{page-id}/subscribed_apps?subscribed_fields=messages,message_reactions,message_edits` with a Page access token that has `pages_manage_metadata` and `pages_show_list`.',
           '',
           'Message echoes, deliveries, reads, and postbacks are acknowledged without producing events.'
         ].join('\n'),

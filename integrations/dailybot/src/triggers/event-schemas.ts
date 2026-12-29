@@ -88,7 +88,8 @@ export const planFamilies = [
 
 export const coreEvents = coreFamilies.flatMap(family => family.events);
 export const planEvents = planFamilies.flatMap(family => family.events);
-export const webhookIdSchema = z.string().regex(webhookIdPattern);
+// DailyBot's references show both string and numeric webhook IDs.
+export const webhookIdSchema = z.union([z.string().regex(webhookIdPattern), z.number().int()]);
 const timestampSchema = z.iso.datetime({ offset: true });
 
 export const envelopeSchema = z.object({

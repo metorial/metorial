@@ -112,20 +112,20 @@ export const cohortMembership = triggerGroup(spec, {
       if (!received.success) return reject('action_invalid', 400);
       const { action } = received.data;
       const headers = { 'content-type': 'application/json' };
-      // This is a provider protocol response, not a skipped delivery: Mixpanel needs the
-      // actual status and body to reject the sync instead of advancing its snapshot.
+      // Mixpanel reads the failure from this body. It goes out with HTTP 200 because a 4xx
+      // without events is treated as a skipped delivery and its body is never sent.
       // https://docs.mixpanel.com/docs/cohort-sync/webhooks#expected-response-format
-      const failSync = (reason: string, status: number, message: string) => {
+      const failSync = (reason: string, code: number, message: string) => {
         ctx.warn(`mixpanel_webhook_${reason}`);
         return {
           events: [],
           response: {
-            status,
+            status: 200,
             headers,
             body: JSON.stringify({
               action,
               status: 'failure',
-              error: { code: status, message }
+              error: { code, message }
             })
           }
         };

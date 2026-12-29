@@ -1,5 +1,21 @@
 import { createAxios } from 'slates';
-import { calComApiError } from './errors';
+import { calComApiError, calComServiceError } from './errors';
+
+export const cloudBaseUrl = 'https://api.cal.com';
+
+export function normalizeBaseUrl(value: unknown) {
+  const raw = typeof value === 'string' ? value.trim() : '';
+  if (!/^https:\/\/[^/]/i.test(raw) || /[?#\\]/.test(raw) || !URL.canParse(raw)) {
+    throw calComServiceError(
+      'Enter an HTTPS Cal.com API base URL without a query or fragment.'
+    );
+  }
+  const url = new URL(raw);
+  if (url.username || url.password) {
+    throw calComServiceError('The Cal.com API base URL cannot contain credentials.');
+  }
+  return url.href.replace(/\/+$/, '');
+}
 
 let BOOKING_CREATE_VERSION = '2024-08-13';
 let BOOKING_LIFECYCLE_VERSION = '2026-02-25';
@@ -13,10 +29,26 @@ let hasDataProperty = (value: unknown): value is { data: unknown } =>
 
 export class Client {
   private http;
+  readonly baseUrl: string;
 
-  constructor(config: { token: string; baseUrl: string }) {
+  static fromContext(ctx: {
+    auth: { token: string; baseUrl?: string; refreshToken?: string; expiresAt?: string };
+    config: Record<string, unknown>;
+  }) {
+    // Older OAuth outputs predate the binding, but their tokens always came from Cal.com.
+    const oauth = ctx.auth.refreshToken !== undefined || ctx.auth.expiresAt !== undefined;
+    return new Client({
+      token: ctx.auth.token,
+      baseUrl: oauth ? cloudBaseUrl : (ctx.auth.baseUrl ?? ctx.config.baseUrl ?? cloudBaseUrl)
+    });
+  }
+
+  constructor(config: { token: string; baseUrl: unknown }) {
+    this.baseUrl = normalizeBaseUrl(config.baseUrl);
     this.http = createAxios({
-      baseURL: `${config.baseUrl}/v2`,
+      baseURL: `${this.baseUrl}/v2`,
+      allowAbsoluteUrls: false,
+      maxRedirects: 0,
       headers: {
         Authorization: `Bearer ${config.token}`,
         'Content-Type': 'application/json'

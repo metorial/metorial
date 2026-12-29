@@ -31,7 +31,28 @@ const hookEvents = {
     'err_blacklisted',
     'err_domain_inactive',
     'err_unreachable',
-    'err_delivery_failed'
+    'err_delivery_failed',
+    'err_resend',
+    'err_internal',
+    'err_no_dns',
+    'err_no_smtp',
+    'err_destination_misconfigured',
+    'err_too_large',
+    'err_giveup',
+    'err_spam_removed',
+    'err_spam_may_retry',
+    'err_skip_letter',
+    'err_spam_skipped',
+    'err_unsubscribed',
+    'err_src_invalid',
+    'err_dest_invalid',
+    'err_not_allowed',
+    'err_over_quota',
+    'err_not_available',
+    'err_lost',
+    'skip_dup_unreachable',
+    'skip_dup_temp_unreachable',
+    'skip_dup_mailbox_full'
   ].join(',')
 };
 const names = ['email_status', 'subscribe', 'unsubscribe', 'campaign_status'] as const;

@@ -112,7 +112,8 @@ Insert or upsert one or more rows into a Coda table. When **keyColumns** are pro
 
 Enable **Table Row Changed** and select a doc and base table using IDs from
 List Docs and List Tables. The API token needs read access to that table.
-The first scan establishes a baseline; later checks run every 15 minutes.
+Checks run every 15 minutes. The first scan establishes a baseline at 400 rows
+per check, so a large table takes several checks before changes are reported.
 
 Example: `{"docId":"AbCDeFGH","tableId":"grid-pqRst-U","rowId":"i-tuVwxYz","name":"Apple","url":"https://coda.io/d/_dAbCDeFGH","createdAt":"2026-01-01T10:00:00.000Z","updatedAt":"2026-01-01T10:15:00.000Z","values":{"c-tuVwxYz":"Apple"}}`.
 Repeats use the same event ID for the same account, table, row and update timestamp.

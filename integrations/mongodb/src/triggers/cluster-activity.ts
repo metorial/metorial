@@ -30,12 +30,11 @@ const stateSchema = selectionSchema
   .refine(({ fromMs, untilHintMs }) => untilHintMs == null || untilHintMs > fromMs);
 const pageSchema = z.object({
   links: z.array(z.object({ rel: z.string() })).optional(),
-  totalCount: z.number().int().nonnegative().optional(),
   results: z
     .array(
       z.object({
         id: atlasId,
-        groupId: atlasId,
+        groupId: atlasId.optional(),
         created: z.string().datetime(),
         eventTypeName: z.string(),
         // Atlas only returns event-specific fields when applicable.
@@ -82,24 +81,27 @@ export const clusterActivity = triggerGroup(spec, {
             {
               eventType: lifecycle.options,
               minDate: new Date(fromMs - 1).toISOString(),
-              maxDate: new Date(untilMs).toISOString(),
+              // Atlas examples print created to the second, so read the whole last second.
+              // The exact window is applied below.
+              maxDate: new Date(untilMs + 999).toISOString(),
               itemsPerPage: pageSize,
               pageNum: 1
             },
             true
           )
         );
-        if (!page.success || page.data.results.some(event => event.groupId !== projectId)) {
+        if (
+          !page.success ||
+          page.data.results.some(event => event.groupId && event.groupId !== projectId)
+        ) {
           throw mongodbServiceError(
             'Invalid activity feed response for the selected project.'
           );
         }
-        const { results, links, totalCount } = page.data;
-        if (
-          results.length >= pageSize ||
-          links?.some(link => link.rel === 'next') ||
-          (totalCount !== undefined && totalCount > results.length)
-        ) {
+        const { results, links } = page.data;
+        // Atlas documents totalCount as an estimate, so only the page itself shows
+        // whether more records remain.
+        if (results.length >= pageSize || links?.some(link => link.rel === 'next')) {
           if (untilMs - fromMs <= 1) {
             throw mongodbServiceError('Atlas activity exceeded the smallest poll window.');
           }

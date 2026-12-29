@@ -10,9 +10,9 @@ Removed**. The connection needs `dynamodb:DescribeStream`,
 `dynamodb:GetShardIterator`, and `dynamodb:GetRecords` on the selected stream.
 
 Example: `{"streamArn":"arn:aws:dynamodb:us-east-1:123456789012:table/Orders/stream/2026-12-21T18:00:00.000","tableName":"Orders","region":"us-east-1","eventId":"e2fd9c34eff2d779b297b26f5fef4206","change":"INSERT","sequenceNumber":"300000000000000499659","keys":{"OrderId":{"S":"1001"}}}`.
-The stream ARN and record ID identify retries. Changes made before activation are
-skipped, and unread records expire after 24 hours. Use a new selection if the stream
-is re-created. See [DynamoDB Streams](https://docs.aws.amazon.com/amazondynamodb/latest/developerguide/Streams.html).
+The stream ARN and record ID identify retries. Changes made more than a
+minute before activation are skipped, and unread records expire after 24 hours. Use a new
+selection if the stream is re-created. See [DynamoDB Streams](https://docs.aws.amazon.com/amazondynamodb/latest/developerguide/Streams.html).
 
 ## Tools
 

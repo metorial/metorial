@@ -16,7 +16,7 @@ The send tools return `status` from the provider's top-level string status, when
 
 Current developer documentation describes letter and postcard submission, but provides no response-field schema for these routes and no documented routes in the 1.1 guide for listing/retrieving mail jobs (the letter status trigger uses the v2 letter list), cancellation, account identity, address books, webhooks, or file exports. Those capabilities were not inferred from dashboard features. Existing balance behavior is retained rather than declared invalid because its route is absent from the current guide.
 
-Track mail and cancel eligible submissions from their detail pages in the dashboard. Cancellation availability varies and is not guaranteed. Export PDFs or CSVs and manage address-book entries in the dashboard. No downloadable-result tool or event trigger is registered.
+Track mail and cancel eligible submissions from their detail pages in the dashboard. Cancellation availability varies and is not guaranteed. Export PDFs or CSVs and manage address-book entries in the dashboard. No downloadable-result tool is registered.
 
 ## Official references
 
@@ -33,4 +33,4 @@ Only static and local verification was performed for this refresh. No operationa
 
 ### Available trigger
 
-**Letter Status Changed** polls every 15 minutes for processing and delivery status changes on letters created in the last 30 days (up to 1,000 letters). Postcards and checks are not covered because DocuPost offers no list endpoint for them.
+**Letter Status Changed** polls every 15 minutes for processing and delivery status changes on letters created in the last 30 days (up to 5,000 letters). DocuPost [lists only submitted letters](https://api.docupost.com/openapi.yaml), so letters that are still queued, or that fail before submission, do not trigger. Postcards and checks are not covered because DocuPost offers no list endpoint for them.

@@ -12,8 +12,9 @@ let file = z.object({
   id: z.string().min(1),
   rev: z.string().min(1),
   name: z.string(),
-  path_lower: z.string().optional(),
-  path_display: z.string().optional(),
+  // Both are nullable for unmounted entries (dropbox-api-spec files.stone, Metadata).
+  path_lower: z.string().nullish(),
+  path_display: z.string().nullish(),
   server_modified: z.string().min(1)
 });
 let pageSchema = z.object({
@@ -84,7 +85,7 @@ export let fileChanges = triggerGroup(spec, {
         } catch (error) {
           if (!(error instanceof Error) || !/\breset\//.test(error.message)) throw error;
           ctx.warn('dropbox_cursor_reset');
-          return await startOver();
+          return { ...(await startOver()), events: [...events.values()] };
         }
         let page = parseWithServiceError(pageSchema, response, 'Invalid Dropbox change page.');
         if (

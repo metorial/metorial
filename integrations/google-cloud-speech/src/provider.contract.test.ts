@@ -24,12 +24,11 @@ describe('google-cloud-speech provider contract', () => {
         'synthesize_speech',
         'list_voices'
       ],
-      triggerIds: [],
-      authMethodIds: ['google_oauth', 'api_key'],
-      triggers: []
+      triggerIds: ['batch_transcription_completed'],
+      authMethodIds: ['google_oauth', 'api_key']
     });
 
-    expect(contract.actions).toHaveLength(10);
+    expect(contract.actions).toHaveLength(11);
 
     let expectedScopes = {
       transcribe_audio: googleCloudSpeechActionScopes.transcribeAudio,

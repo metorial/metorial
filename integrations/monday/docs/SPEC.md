@@ -81,7 +81,8 @@ monday.com verifies webhook URLs during creation by sending a JSON challenge to 
 ## Board activity events
 
 Select one accessible board when enabling `board_item_created` (`create_pulse`,
-including subitems) or `board_column_value_changed` (`update_column_value`).
+including subitems) or `board_column_value_changed` (`update_column_value`, or
+`batch_change_pulses_column_value` for a bulk edit, which arrives as one event).
 Use List Boards to look up IDs. OAuth requires existing `account:read` and
 `boards:read` grants; a personal token also works when it can read the board.
 
@@ -96,9 +97,9 @@ Reads lag by at least two minutes to allow indexing. High-volume ranges are
 split. If the poll uses its request budget before completing a read, it saves
 a narrower range for the next poll without moving the checkpoint. A range
 still full at millisecond resolution reports an error without advancing.
-Logs delayed beyond the indexing allowance may be missed. On outages
-exceeding the 90-day history window, re-enable to
-start from the current time. Automatic registration is not used because
+Logs delayed beyond the indexing allowance may be missed. After an outage,
+polling resumes from the saved checkpoint, up to one day of history per poll,
+as far back as monday.com still keeps the log. Automatic registration is not used because
 [monday.com requires a synchronous URL challenge](https://developer.monday.com/api-reference/reference/webhooks).
 
 ## Non-Implemented Surfaces

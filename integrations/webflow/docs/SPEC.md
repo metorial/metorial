@@ -115,9 +115,7 @@ every 15 minutes using the provider's `createdOn` time. It starts at activation
 with a five-minute settling delay and does not backfill older records. The API
 returns the [primary locale](https://developers.webflow.com/data/docs/working-with-the-cms/localization)
 by default; items deleted or not yet visible when
-their creation window is read may be missed. If a single timestamp has more
-items than the provider will return on one page, that timestamp is kept
-pending rather than skipped.
+their creation window is read may be missed.
 
 Example `cms.item.created` output:
 `{"siteId":"580e63e98c9a982ac9b8b741","collectionId":"63692ab61fb2852f582ba8f5","itemId":"62b720ef280c7a7a3be8cabe","cmsLocaleId":"66f6e966c9e1dc700a857ca3","createdOn":"2022-06-25T14:51:27.809Z","isDraft":false,"isArchived":false,"name":"Senior Data Analyst","slug":"senior-data-analyst"}`.

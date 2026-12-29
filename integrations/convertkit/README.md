@@ -71,8 +71,9 @@ Create, update, list tags, or manage tag-subscriber associations.
 ## Events
 
 Connect a Kit account with API access using OAuth or a V4 API key. A restricted
-key needs `emails:read`. Enable **Broadcast Completed** to detect completed
-broadcast sends. No webhook setup is needed.
+key needs [`account:read`](https://developers.kit.com/api-reference/accounts/get-current-account)
+and `emails:read`. Enable **Broadcast Completed** to detect completed broadcast
+sends. No webhook setup is needed.
 
 The trigger checks [Kit's broadcast list](https://developers.kit.com/api-reference/broadcasts/list-broadcasts)
 every 15 minutes. It starts at the first successful check without replaying

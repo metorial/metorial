@@ -10,9 +10,12 @@ export let chatMessageReceived = contract
   .implement(spec, slackEventsTriggerGroup)
   .scopes(slackActionScopes.messageEvents)
   .matches(payload => {
-    let event = payload as { type?: unknown; subtype?: unknown };
+    let event = payload as { type?: unknown; subtype?: unknown; hidden?: unknown };
     return (
       event.type === 'message' &&
+      // Hidden messages are history records, not new posts. `message_replied` can even
+      // arrive without its subtype: https://docs.slack.dev/reference/events/message/message_replied
+      event.hidden !== true &&
       !['message_changed', 'message_deleted'].includes(String(event.subtype))
     );
   })

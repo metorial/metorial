@@ -40,8 +40,9 @@ export let listTransactions = SlateTool.create(spec, {
       active: item.active,
       status: item.status,
       source: item.source,
-      dateCreated: item.dateCreated,
-      dateClosed: item.dateClosed,
+      // The API names these properties in lowercase.
+      dateCreated: item.datecreated ?? item.dateCreated,
+      dateClosed: item.dateclosed ?? item.dateClosed,
       paymentMethod: item.paymentMethod
     }));
     return {

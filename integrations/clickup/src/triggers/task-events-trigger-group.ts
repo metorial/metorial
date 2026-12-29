@@ -18,7 +18,10 @@ const history = z.object({
   date: z.string().regex(/^\d+$/).optional(),
   parent_id: z.string().optional(),
   field: z.string().optional(),
-  user: z.object({ id: numericId }).nullable().optional(),
+  user: z
+    .object({ id: numericId.or(z.int().transform(String)) })
+    .nullable()
+    .optional(),
   before: z.unknown().optional(),
   after: z.unknown().optional()
 });

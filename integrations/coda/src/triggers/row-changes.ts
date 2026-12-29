@@ -1,4 +1,4 @@
-import { parseWithServiceError, SlateTrigger, triggerGroup } from 'slates';
+import { parseWithServiceError, SlateTrigger, seenEntryKey, triggerGroup } from 'slates';
 import { z } from 'zod';
 import { Client } from '../lib/client';
 import { codaServiceError } from '../lib/errors';
@@ -116,7 +116,8 @@ export let rowChanges = triggerGroup(spec, {
           for (let item of page.items) {
             let payload = {
               ...selection,
-              accountId,
+              // The login ID is an email address; keep it out of the event ID.
+              accountId: seenEntryKey(accountId),
               rowId: item.id,
               name: item.name,
               url: item.browserLink,

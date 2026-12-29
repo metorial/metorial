@@ -119,7 +119,7 @@ export let manageSequences = SlateTool.create(spec, {
     })
   )
   .handleInvocation(async ctx => {
-    let client = new Client({ token: ctx.auth.token });
+    let client = new Client(ctx.auth);
 
     let mapSequence = (s: any) => ({
       sequenceId: s.id,

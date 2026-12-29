@@ -13,7 +13,8 @@ const selection = z.object({
   siteId: id.describe('Site to watch'),
   collectionId: id.describe('CMS collection to watch')
 });
-const resources = z.array(z.object({ id, displayName: z.string() }));
+// Site and collection names are optional: https://developers.webflow.com/data/reference/sites/list
+const resources = z.array(z.object({ id, displayName: z.string().nullish() }));
 const item = z.object({
   id,
   cmsLocaleId: z.string().min(1).nullish(),
@@ -26,18 +27,16 @@ const event = item.extend({ ...selection.shape, source: z.literal('cms.items') }
 const page = z.object({
   items: z.array(item).max(100),
   pagination: z.object({
-    offset: z.literal(0).optional(),
+    offset: z.int().nonnegative().optional(),
     limit: z.int().min(1).max(100).default(100),
     total: z.int().nonnegative().optional()
   })
 });
 const timestamp = z.number().int().nonnegative().max(8_640_000_000_000_000);
-const stateSchema = selection
-  .extend({
-    from: timestamp,
-    narrowedTo: timestamp.optional()
-  })
-  .refine(value => value.narrowedTo === undefined || value.narrowedTo > value.from);
+const stateSchema = selection.extend({
+  from: timestamp,
+  offset: z.int().nonnegative().default(0)
+});
 const output = selection.extend({
   itemId: id,
   cmsLocaleId: item.shape.cmsLocaleId,
@@ -60,13 +59,11 @@ const options = (values: z.infer<typeof resources>, query: string | null, token:
       'Invalid Webflow selection page token.'
     ) ?? 0;
   const filter = query?.trim().toLowerCase();
-  const entries = values.filter(
-    item => !filter || item.displayName.toLowerCase().includes(filter)
-  );
+  const entries = values
+    .map(item => ({ label: item.displayName || item.id, value: item.id }))
+    .filter(item => !filter || item.label.toLowerCase().includes(filter));
   return {
-    options: entries
-      .slice(offset, offset + 50)
-      .map(item => ({ label: item.displayName, value: item.id })),
+    options: entries.slice(offset, offset + 50),
     nextPageToken: offset + 50 < entries.length ? offset + 50 : null
   };
 };
@@ -140,14 +137,14 @@ export const cmsItems = triggerGroup(spec, {
         );
       }
       const horizon = Date.now() - settleMs;
-      let from = state.from;
-      let narrowedTo = state.narrowedTo;
+      let { from, offset } = state;
       const events = new Map<string, z.infer<typeof event>>();
       for (let attempt = 0; attempt < 8 && from < horizon; attempt++) {
-        const to = Math.min(narrowedTo ?? from + initialWindowMs, horizon);
+        const to = Math.min(from + initialWindowMs, horizon);
         const result = parseWithServiceError(
           page,
           await client.listCollectionItems(collectionId, {
+            offset,
             limit: 100,
             sortBy: 'createdOn',
             sortOrder: 'asc',
@@ -168,32 +165,22 @@ export const cmsItems = triggerGroup(spec, {
             );
           }
         }
-        // Offset paging can shift when items are deleted, so read only complete first pages.
-        // `total` may count the whole collection, so only a full page means more remain.
-        if (result.items.length === limit) {
-          if (to - from === 1) {
-            throw createApiServiceError(
-              'Too many Webflow items share the same creation timestamp.'
-            );
-          }
-          narrowedTo = from + Math.floor((to - from) / 2);
-          continue;
-        }
         for (const item of result.items) {
           const payload = { ...item, siteId, collectionId, source: 'cms.items' } as const;
           events.set(eventKey(payload), payload);
         }
-        from = to;
-        narrowedTo = undefined;
+        // `total` may count the whole collection, so only a full page means more remain.
+        // Items are in creation order, so a full page is complete up to its last timestamp.
+        const last = result.items.length === limit ? result.items.at(-1) : undefined;
+        const next = last ? Date.parse(last.createdOn) : to;
+        // Items created together share a timestamp, so page through that one. Pages overlap so
+        // a deletion between reads does not shift an item past them.
+        offset = next === from ? offset + limit - 10 : 0;
+        from = next;
       }
       return {
         events: [...events].map(([idempotencyKey, payload]) => ({ payload, idempotencyKey })),
-        updatedState: {
-          siteId,
-          collectionId,
-          from,
-          ...(narrowedTo === undefined ? {} : { narrowedTo })
-        }
+        updatedState: { siteId, collectionId, from, offset }
       };
     }
   })

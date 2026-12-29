@@ -97,7 +97,9 @@ export let recordEvents = triggerGroup(spec, {
 })
   .routingMatchers(async ctx => [{ connection: seenEntryKey(ctx.auth.publicId) }])
   .polling({
-    intervalSeconds: 900,
+    // Plans allow 400 to 20,000 API calls a month and each poll makes at least two:
+    // https://help.suitedash.com/article/550-secure-api
+    intervalSeconds: 3600,
     pollEvents: async ctx => {
       let state =
         ctx.input.state == null

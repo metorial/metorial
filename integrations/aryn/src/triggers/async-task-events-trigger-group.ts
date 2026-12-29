@@ -15,14 +15,17 @@ const taskId = z
   .regex(/^aryn:t-[a-zA-Z0-9_-]+$/)
   .max(128);
 const terminal = z.enum(['done', 'abort', 'cancel']);
+// The REST reference lists done/abort/cancel/run/queue, while the official Python
+// SDK models queued/running/done/cancelled without regard to case. Only terminal
+// states emit, so any other status must not fail the whole poll.
+// https://docs.aryn.ai/api-reference/partition/list-async-tasks
+// https://pypi.org/project/aryn-sdk/0.2.15/ (aryn_sdk/types/task.py)
+const taskStatus = z.string().transform(value => {
+  let status = value.toLowerCase();
+  return status === 'cancelled' ? 'cancel' : status;
+});
 const taskList = z.object({
-  tasks: z.record(
-    taskId,
-    z.object({
-      action: z.string(),
-      task_status: z.enum(['done', 'abort', 'cancel', 'run', 'queue', 'pending'])
-    })
-  )
+  tasks: z.record(taskId, z.object({ action: z.string(), task_status: taskStatus }))
 });
 const eventSchema = z.object({
   taskType: z.enum(['partition', 'add_document']),

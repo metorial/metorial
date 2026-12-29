@@ -117,12 +117,17 @@ export const documentEvents = triggerGroup(spec, {
       } catch {
         return reject('body_invalid', 400);
       }
-      const result = envelopeSchema.safeParse(raw);
+      // Docsumo documents an array with modified_at_iso and a single object with modified_at:
+      // https://docsumo.freshdesk.com/support/solutions/articles/88000032872-webhook-notifications
+      const result = envelopeSchema.safeParse(Array.isArray(raw) ? raw : [raw]);
       if (!result.success) return reject('payload_invalid', 400);
       const deliveries = new Map<string, z.infer<typeof eventSchema>>();
       for (const { meta_data } of result.data) {
         if (meta_data.status !== 'processed') continue;
-        const approved = approvedSchema.safeParse(meta_data);
+        const approved = approvedSchema.safeParse({
+          modified_at_iso: meta_data.modified_at,
+          ...meta_data
+        });
         if (!approved.success) return reject('payload_invalid', 400);
         const doc = approved.data;
         const payload = {

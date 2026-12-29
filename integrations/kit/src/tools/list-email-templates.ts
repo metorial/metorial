@@ -23,7 +23,7 @@ export let listEmailTemplates = SlateTool.create(spec, {
     })
   )
   .handleInvocation(async ctx => {
-    let client = new Client({ token: ctx.auth.token });
+    let client = new Client(ctx.auth);
     let result = await client.listEmailTemplates();
     let templates = result.data.map(t => ({
       templateId: t.id,

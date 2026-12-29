@@ -30,10 +30,7 @@ export let createSubmissionTool = SlateTool.create(spec, {
     })
   )
   .handleInvocation(async ctx => {
-    let client = new Client({
-      token: ctx.auth.token,
-      apiDomain: ctx.config.apiDomain
-    });
+    let client = Client.fromContext(ctx);
 
     let result = await client.createSubmission(ctx.input.formId, ctx.input.answers);
 

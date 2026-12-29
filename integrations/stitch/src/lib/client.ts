@@ -125,9 +125,17 @@ const safeProperties = new Set([
 ]);
 const sensitiveKey =
   /password|secret|token|credential|authorization|private.?key|client.?key|access.?key|connection.?string|certificate|^value$|^default$|^examples?$/i;
-const scrub = (value: unknown, token: string): unknown => {
+// Source and table names are the user's own and may look like a token (at_risk_customers), so
+// only the connected token is removed from them.
+// https://www.stitchdata.com/docs/developers/stitch-connect/api#list-last-loads-for-account
+const nameKeys = new Set(['source_name', 'stream_name', 'tap_stream_id']);
+const scrub = (value: unknown, token: string, isName = false): unknown => {
   if (typeof value === 'string') {
-    if ((token && value.includes(token)) || /(?:ac_|at_)[A-Za-z0-9_-]{12,}/.test(value))
+    // The lookbehind keeps text such as chat_message_reactions intact.
+    if (
+      (token && value.includes(token)) ||
+      (!isName && /(?<![A-Za-z0-9_-])(?:ac_|at_)[A-Za-z0-9_-]{12,}/.test(value))
+    )
       return '[redacted]';
     return value.replace(/https?:\/\/[^\s"'<>]+/gi, match => {
       try {
@@ -147,7 +155,7 @@ const scrub = (value: unknown, token: string): unknown => {
     return Object.fromEntries(
       Object.entries(value)
         .filter(([key]) => key === 'is_credential' || !sensitiveKey.test(key))
-        .map(([key, item]) => [key, scrub(item, token)])
+        .map(([key, item]) => [key, scrub(item, token, nameKeys.has(key))])
     );
   return value;
 };

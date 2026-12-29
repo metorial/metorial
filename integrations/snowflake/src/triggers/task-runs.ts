@@ -18,7 +18,7 @@ const selectionSchema = z.object({
   task: identifier.describe('Task name as listed by Manage Task. Use its unquoted name.')
 });
 const queryId = z.guid();
-const status = z.enum(['SUCCEEDED', 'FAILED', 'CANCELLED']);
+const status = z.enum(['SUCCEEDED', 'FAILED', 'FAILED_AND_AUTO_SUSPENDED', 'CANCELLED']);
 const nanos = z.string().regex(/^[1-9][0-9]{0,18}$/);
 const millis = z.number().int().min(0).max(8_640_000_000_000_000);
 const sourceSchema = selectionSchema.extend({
@@ -72,6 +72,11 @@ export const taskRuns = triggerGroup(spec, {
   .polling({
     intervalSeconds: 900,
     pollEvents: async ctx => {
+      // Snowflake limits these tokens to one hour, less than the history delay below.
+      if (ctx.auth.tokenType === 'KEYPAIR_JWT')
+        throw fail(
+          'Task run events do not work with a key pair JWT, which expires within an hour. Connect with a programmatic access token or OAuth.'
+        );
       const selected = selectionSchema.safeParse(ctx.input.selection);
       if (!selected.success)
         throw fail('Specify the unquoted database, schema and task names.');
@@ -140,7 +145,8 @@ export const taskRuns = triggerGroup(spec, {
           WHERE DATABASE_NAME = ? AND SCHEMA_NAME = ? AND NAME = ?
             AND COMPLETED_TIME >= TO_TIMESTAMP_LTZ(?::NUMBER, 3)
             AND COMPLETED_TIME < TO_TIMESTAMP_LTZ(?::NUMBER, 3)
-            AND QUERY_ID IS NOT NULL AND STATE IN ('SUCCEEDED', 'FAILED', 'CANCELLED')
+            AND QUERY_ID IS NOT NULL
+            AND STATE IN ('SUCCEEDED', 'FAILED', 'FAILED_AND_AUTO_SUSPENDED', 'CANCELLED')
             ${
               page
                 ? `AND (COMPLETED_TIME > TO_TIMESTAMP_LTZ(?::NUMBER, 9)

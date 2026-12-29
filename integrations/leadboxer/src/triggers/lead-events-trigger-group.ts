@@ -14,7 +14,9 @@ import { leadNumber, leadString } from '../lib/responses';
 import { spec } from '../spec';
 
 const overlap = 60 * 60 * 1000;
-const pageBudget = 100;
+// GET /v1/leads allows 30 requests a minute per account; both searches of a poll share them.
+// https://developers.leadboxer.com/docs/credits-rate-limits
+const requestBudget = 30;
 const pageSize = 100;
 const rawLead = z
   .object({
@@ -112,18 +114,22 @@ export const leadEvents = triggerGroup(spec, {
       const from = Math.max(saved.startedAt, saved.through - overlap);
       const seen = new Map(saved.seen.map(entry => [entry.key, entry]));
       const events = [];
+      let requests = 0;
       for (const [kind, field] of [
         ['created', 'first_session_unix_timestamp'],
         ['activity', 'eventEsTimestamp']
       ] as const satisfies readonly [string, NonNullable<LeadFilters['timeField']>][]) {
         let nextToken: string | undefined;
         const tokens = new Set<string>();
-        for (let pageNumber = 0; ; pageNumber++) {
+        // The first search may use half; the second gets whatever the first left.
+        const ceiling = kind === 'created' ? requestBudget / 2 : requestBudget;
+        for (;;) {
           // Page tokens expire before the next poll; rows are newest first, so keep those.
-          if (pageNumber >= pageBudget) {
+          if (requests >= ceiling) {
             ctx.warn({ reason: 'leadboxer_lead_page_limit', field });
             break;
           }
+          requests++;
           const batch = await client.getLeads({
             limit: pageSize,
             nextToken,

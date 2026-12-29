@@ -11,6 +11,7 @@ type InboundSms = {
   body: string;
   original_body?: string | null;
   timestamp_send?: number | string;
+  timestamp?: number | string;
   custom_string?: string | null;
 };
 
@@ -61,16 +62,20 @@ export let listInboundSmsTool = SlateTool.create(spec, {
     let result = await client.getInboundSms(ctx.input);
     let data = result.data;
     let rows: InboundSms[] = data?.data ?? [];
-    let messages = rows.map(message => ({
-      messageId: message.message_id,
-      originalMessageId: message.original_message_id || undefined,
-      from: message.from,
-      to: message.to,
-      body: message.body,
-      originalBody: message.original_body || undefined,
-      sentAt: message.timestamp_send == null ? undefined : Number(message.timestamp_send),
-      customString: message.custom_string || undefined
-    }));
+    let messages = rows.map(message => {
+      // ClickSend's response schema and example name this time differently.
+      let sentAt = message.timestamp_send ?? message.timestamp;
+      return {
+        messageId: message.message_id,
+        originalMessageId: message.original_message_id || undefined,
+        from: message.from,
+        to: message.to,
+        body: message.body,
+        originalBody: message.original_body || undefined,
+        sentAt: sentAt == null ? undefined : Number(sentAt),
+        customString: message.custom_string || undefined
+      };
+    });
     return {
       output: {
         currentPage: data?.current_page ?? 1,

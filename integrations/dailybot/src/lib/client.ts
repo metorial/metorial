@@ -1,4 +1,4 @@
-import { createApiServiceError, pickDefined } from 'slates';
+import { pickDefined } from 'slates';
 import { createDailyBotAxios } from './http';
 
 export const webhookIdPattern = /^[A-Za-z0-9_-]+$/;
@@ -363,20 +363,22 @@ export class DailyBotClient {
     await this.axios.get('/plan/projects/', { params: { page_size: 1 } });
   }
 
+  // The API reference also describes /webhooks/, but that path returns 404. The request
+  // bodies for the live one are in "Managing Webhooks" of the previous reference:
+  // https://web.archive.org/web/2025/https://www.dailybot.com/docs/api-methods
   async createWebhook(data: {
-    url: string;
+    hook_url: string;
     name: string;
-    events: readonly string[];
-    bearer_token: string;
+    subscriptions: readonly string[];
+    bearer: string;
   }): Promise<unknown> {
-    let response = await this.axios.post('/webhooks/', data);
+    let response = await this.axios.post('/webhook-subscription/', data);
     return response.data;
   }
 
-  async deleteWebhook(hookId: string): Promise<void> {
-    if (!webhookIdPattern.test(hookId)) {
-      throw createApiServiceError('The DailyBot webhook ID is invalid.');
-    }
-    await this.axios.delete(`/webhooks/${hookId}/`);
+  async deleteWebhook(hookId: string | number, hookUrl: string): Promise<void> {
+    await this.axios.delete('/webhook-subscription/', {
+      data: { hook_id: hookId, hook_url: hookUrl }
+    });
   }
 }

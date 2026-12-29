@@ -72,8 +72,10 @@ export const contactEvents = triggerGroup(spec, {
           .filter(record => targets.has(record.id))
           .map(row => [row.id, row.at])
       );
+      // Search leaves out board members unless asked, so a selected one would never be seen.
+      // https://docs.gtm.ai/openapi/openapi-data-v1.yaml
       const response = await client.searchContacts(
-        { personId: [...targets].join(',') },
+        { personId: [...targets].join(','), boardMember: 'include' },
         1,
         limit
       );

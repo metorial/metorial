@@ -27,7 +27,7 @@ Use this to understand a table's structure before querying it.`,
       vendorCode: z.string().describe('Vendor/publisher code.'),
       tableCode: z.string().describe('Table code.'),
       name: z.string().describe('Table name.'),
-      description: z.string().describe('Table description.'),
+      description: z.string().nullable().describe('Table description.'),
       columns: z
         .array(
           z.object({
@@ -40,8 +40,8 @@ Use this to understand a table's structure before querying it.`,
       primaryKey: z.array(z.string()).describe('Primary key columns.'),
       premium: z.boolean().describe('Whether a subscription is required.'),
       refreshedAt: z.string().describe('Last refresh timestamp.'),
-      status: z.string().describe('Current data status.'),
-      updateFrequency: z.string().describe('How often the data is updated.')
+      status: z.string().nullable().describe('Current data status.'),
+      updateFrequency: z.string().nullable().describe('How often the data is updated.')
     })
   )
   .handleInvocation(async ctx => {

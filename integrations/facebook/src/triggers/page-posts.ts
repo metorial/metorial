@@ -1,6 +1,7 @@
 import {
   allOf,
   assertNewPageToken,
+  getApiErrorResponseWithBody,
   pruneSeenEntries,
   SlateTrigger,
   seenEntryKey,
@@ -186,13 +187,25 @@ export const pagePostEvents = triggerGroup(spec, {
           for await (const post of readPages(
             postSchema,
             (after, end = until) =>
-              client.getPublishedPagePosts(id, {
-                fields,
-                limit: 100,
-                after,
-                since: Math.max(0, since - 1),
-                until: end
-              }),
+              client
+                .getPublishedPagePosts(id, {
+                  fields,
+                  limit: 100,
+                  after,
+                  since: Math.max(0, since - 1),
+                  until: end
+                })
+                .catch(error => {
+                  // Skip unreadable Pages. Throttling still fails the poll.
+                  // https://developers.facebook.com/docs/graph-api/guides/error-handling
+                  const body = getApiErrorResponseWithBody(error?.parent)?.data as
+                    | { error?: { code?: number } }
+                    | undefined;
+                  const code = Number(body?.error?.code);
+                  if (code !== 10 && !(code >= 200 && code <= 299)) throw error;
+                  ctx.warn('facebook_page_post_access_denied');
+                  return { data: [] };
+                }),
             budget,
             until
           )) {

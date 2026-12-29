@@ -34,7 +34,8 @@ const pageSchema = z.object({
   partial_results_only: z.literal(false).optional(),
   pagination: z.object({
     page: z.number().int().positive(),
-    total_pages: z.number().int().nonnegative()
+    total_pages: z.number().int().nonnegative(),
+    total_entries: z.number().int().nonnegative()
   })
 });
 const eventSchema = z.object({
@@ -105,6 +106,7 @@ export const dealEvents = triggerGroup(spec, {
       const until = saved.pending?.until ?? Math.min(now - settlingMs, from + windowMs);
       if (until <= from) return { events: [], updatedState: saved };
 
+      let lastTotal = 0;
       const readPage = async (page: number) => {
         const result = parseWithServiceError(
           pageSchema,
@@ -128,6 +130,11 @@ export const dealEvents = triggerGroup(spec, {
             'Apollo returned a deal page outside the requested page or workspace.'
           );
         }
+        // A deal deleted between two reads moves an unread deal onto a page already read.
+        if (result.pagination.total_entries < lastTotal) {
+          throw apolloServiceError('The Apollo deal list changed while it was being read.');
+        }
+        lastTotal = result.pagination.total_entries;
         return result;
       };
 

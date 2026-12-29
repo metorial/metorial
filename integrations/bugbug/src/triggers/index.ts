@@ -78,14 +78,29 @@ const readBudget = 600;
 const maxReads = 1500;
 const initialLookback = 86_400_000;
 const readDelay = 120_000;
+const rateLimitPause = 1000;
+const rateLimitRetries = 3;
 const page = <T extends z.ZodType>(row: T) =>
   z.object({ results: z.array(row), next: z.string().nullish() });
 const runKey = (family: z.infer<typeof kind>, runId: string) => `${family}:${runId}`;
 
+// BugBug allows 5 requests per second per token and asks callers to pause after a 429.
+// https://docs.bugbug.io/integrations/public-api
+async function retryRateLimited<T>(request: () => Promise<T>) {
+  for (let attempt = 1; ; attempt++) {
+    try {
+      return await request();
+    } catch (error) {
+      if (attempt > rateLimitRetries || getUpstreamErrorStatus(error) !== 429) throw error;
+      await new Promise(resolve => setTimeout(resolve, rateLimitPause));
+    }
+  }
+}
+
 async function getProject(client: Client) {
   const { results, next } = parseWithServiceError(
     page(entity.extend({ name: z.string().nullish() })),
-    await client.listProjects({ page: 1, pageSize: 2 }),
+    await retryRateLimited(() => client.listProjects({ page: 1, pageSize: 2 })),
     'BugBug returned an invalid project list.'
   );
   if (results.length !== 1 || next) {
@@ -129,7 +144,7 @@ export const runEvents = triggerGroup(spec, {
         if (++reads > maxReads) {
           throw createApiServiceError('BugBug run discovery exceeded its read limit.');
         }
-        return request();
+        return retryRateLimited(request);
       };
       const scan = async <T extends z.ZodType>(
         schema: T,

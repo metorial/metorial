@@ -36,7 +36,8 @@ const envelope = z.object({
   actor: z.object({ id: uuid }).nullish(),
   createdAt: output.shape.createdAt,
   url: output.shape.url,
-  updatedFrom: output.shape.previousValues
+  // Nullable in the webhook schema: https://github.com/linear/linear/blob/master/packages/sdk/src/schema.graphql
+  updatedFrom: output.shape.previousValues.nullable()
 });
 const issue = z.object({
   id: uuid,
@@ -113,7 +114,7 @@ export let linearEvents = triggerGroup(spec, {
         deliveryId: deliveryId.data,
         createdAt,
         url,
-        previousValues: updatedFrom
+        previousValues: updatedFrom ?? undefined
       };
       let payload: z.infer<typeof event>;
       if (issueDelivery) {

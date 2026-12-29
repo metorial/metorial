@@ -111,8 +111,8 @@ Example output:
 The stable event ID combines account, project, deployment, and outcome.
 
 The check runs every 15 minutes and considers deployments that finished within
-the previous hour, among the first 250 rows from Cloudflare. Observations across
-overlapping checks use the same event IDs. This is a recent observer, not a
+the previous hour, among the first 250 rows from Cloudflare. Overlapping
+checks report each outcome once. This is a recent observer, not a
 historical replay: deployments outside those pages or missed during a longer outage
 are not recovered. See the [Cloudflare deployment list reference](https://developers.cloudflare.com/api/pages/deployments/methods/list/).
 

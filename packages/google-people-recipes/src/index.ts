@@ -311,7 +311,11 @@ export let formatContact = (person: any) => {
   return {
     resourceName: person.resourceName,
     etag: person.etag,
-    names: person.names,
+    names: person.names?.map((name: any) => ({
+      ...name,
+      prefix: name.honorificPrefix,
+      suffix: name.honorificSuffix
+    })),
     emailAddresses: person.emailAddresses,
     phoneNumbers: person.phoneNumbers,
     addresses: person.addresses,

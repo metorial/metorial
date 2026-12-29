@@ -2,11 +2,57 @@ import { createAxios, SlateAuth } from 'slates';
 import { z } from 'zod';
 import { splunkApiError, splunkServiceError } from './lib/errors';
 
+type LoginInput = {
+  scheme: string;
+  host: string;
+  managementPort: string;
+  username: string;
+  password: string;
+  hecToken?: string;
+};
+
+let logIn = async (input: LoginInput) => {
+  let axiosInstance = createAxios({
+    baseURL: `${input.scheme}://${input.host}:${input.managementPort}`
+  });
+  let response: any;
+  try {
+    response = await axiosInstance.post(
+      '/services/auth/login',
+      `username=${encodeURIComponent(input.username)}&password=${encodeURIComponent(input.password)}&output_mode=json`,
+      {
+        headers: {
+          'Content-Type': 'application/x-www-form-urlencoded'
+        }
+      }
+    );
+  } catch (error) {
+    throw splunkApiError(error, 'authentication login');
+  }
+
+  let sessionKey = response.data?.sessionKey;
+  if (!sessionKey) {
+    throw splunkServiceError('Failed to obtain session key from Splunk.');
+  }
+  return {
+    output: {
+      token: sessionKey,
+      hecToken: input.hecToken,
+      // Splunk sessions time out after one hour by default.
+      expiresAt: new Date(Date.now() + 60 * 60 * 1000).toISOString()
+    }
+  };
+};
+
 export let auth = SlateAuth.create()
   .output(
     z.object({
       token: z.string().describe('Splunk session key or authentication token'),
-      hecToken: z.string().optional().describe('HTTP Event Collector token for data ingestion')
+      hecToken: z
+        .string()
+        .optional()
+        .describe('HTTP Event Collector token for data ingestion'),
+      expiresAt: z.string().optional()
     })
   )
   .addTokenAuth({
@@ -69,44 +115,8 @@ export let auth = SlateAuth.create()
         .optional()
         .describe('HTTP Event Collector token for data ingestion (optional)')
     }),
-    getOutput: async (ctx: {
-      input: {
-        scheme: string;
-        host: string;
-        managementPort: string;
-        username: string;
-        password: string;
-        hecToken?: string;
-      };
-    }) => {
-      let baseURL = `${ctx.input.scheme}://${ctx.input.host}:${ctx.input.managementPort}`;
-      let axiosInstance = createAxios({ baseURL });
-      let response: any;
-      try {
-        response = await axiosInstance.post(
-          '/services/auth/login',
-          `username=${encodeURIComponent(ctx.input.username)}&password=${encodeURIComponent(ctx.input.password)}&output_mode=json`,
-          {
-            headers: {
-              'Content-Type': 'application/x-www-form-urlencoded'
-            }
-          }
-        );
-      } catch (error) {
-        throw splunkApiError(error, 'authentication login');
-      }
-
-      let sessionKey = response.data?.sessionKey;
-      if (!sessionKey) {
-        throw splunkServiceError('Failed to obtain session key from Splunk.');
-      }
-      return {
-        output: {
-          token: sessionKey,
-          hecToken: ctx.input.hecToken
-        }
-      };
-    },
+    getOutput: async (ctx: { input: LoginInput }) => logIn(ctx.input),
+    handleTokenRefresh: async (ctx: { input: LoginInput }) => logIn(ctx.input),
     getProfile: async (_ctx: { output: { token: string; hecToken?: string }; input: any }) => {
       return {
         profile: {}

@@ -797,13 +797,13 @@ export let readUser = (r: ThriftReader): EvernoteUser => {
       case 7:
         user.privilege = r.readI32();
         break;
-      case 9:
+      case 21:
         user.serviceLevel = r.readI32();
         break;
-      case 10:
+      case 9:
         user.created = r.readI64();
         break;
-      case 11:
+      case 10:
         user.updated = r.readI64();
         break;
       case 13:
@@ -812,7 +812,7 @@ export let readUser = (r: ThriftReader): EvernoteUser => {
       case 14:
         user.shardId = r.readString();
         break;
-      case 16:
+      case 19:
         user.photoUrl = r.readString();
         break;
       default:

@@ -28,7 +28,7 @@ const createdHook = hook.extend({ secret });
 const team = z.object({
   id: teamIdSchema,
   name: z.string().min(1).nullable(),
-  billing: z.object({ plan: z.string() }),
+  billing: z.object({ plan: z.string() }).nullable(),
   limited: z.boolean().optional(),
   membership: z.object({ role: z.string(), confirmed: z.boolean().optional() }).optional()
 });
@@ -94,7 +94,7 @@ const readTeam = async (client: Client, teamId: string, allowLimited = false) =>
 };
 const eligible = (found: z.infer<typeof discoveryTeam>) =>
   found.limited !== true &&
-  found.billing !== undefined &&
+  found.billing != null &&
   ['pro', 'enterprise'].includes(found.billing.plan) &&
   ['OWNER', 'MEMBER'].includes(found.membership?.role ?? '') &&
   found.membership?.confirmed !== false;
@@ -159,6 +159,7 @@ export let deploymentEvents = triggerGroup(spec, {
               );
         } catch (error) {
           if (configured && (upstreamStatus(error) === 403 || upstreamStatus(error) === 404)) {
+            ctx.warn('vercel_webhook_access_denied');
             return { targets: [], nextPageToken: null };
           }
           throw error;

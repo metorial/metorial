@@ -18,6 +18,7 @@ const registration = z.object({
   webhookIds: z.array(z.number().int().positive()).min(1),
   secret: z.string().min(1)
 });
+const workspaceInfo = z.object({ data: z.object({ workspace_id: z.string().min(1) }) });
 const text = z.string().nullish();
 const account = z.looseObject({ phone: text });
 const messageEvent = z.looseObject({
@@ -57,6 +58,13 @@ const chatEvent = z.looseObject({
 });
 const event = z.discriminatedUnion('event_type', [messageEvent, chatEvent]);
 const chatId = (chat: z.infer<typeof chatEvent>['chat']) => chat.chat_id ?? chat.id ?? null;
+// https://timelines.ai/docs/public-api-reference/workspace-info-and-all-current-quotas-and-utilization-stats
+const getWorkspaceId = async (client: Client) =>
+  parseWithServiceError(
+    workspaceInfo,
+    await client.getWorkspace(),
+    'TimelinesAI did not return the workspace ID.'
+  ).data.workspace_id;
 
 // https://timelines.ai/docs/webhook-reference/overview
 export const workspaceEvents = triggerGroup(spec, {
@@ -67,20 +75,29 @@ export const workspaceEvents = triggerGroup(spec, {
 })
   .webhook({
     autoRegistration: {
-      webhookTargetList: async () => ({
-        targets: [
-          {
-            webhookTargetIdentifier: 'workspace',
-            webhookTargetPayload: {},
-            name: 'TimelinesAI workspace',
-            metadata: {},
-            targetOwnership: 'multi_user' as const
-          }
-        ],
-        nextPageToken: null
-      }),
+      webhookTargetList: async ctx => {
+        // Webhooks belong to one workspace, so its ID keeps shared hooks apart.
+        const workspaceId = await getWorkspaceId(new Client(ctx.auth));
+        return {
+          targets: [
+            {
+              webhookTargetIdentifier: workspaceId,
+              webhookTargetPayload: {},
+              name: 'TimelinesAI workspace',
+              metadata: {},
+              targetOwnership: 'multi_user' as const
+            }
+          ],
+          nextPageToken: null
+        };
+      },
       webhookRegister: async ctx => {
         const client = new Client(ctx.auth);
+        if ((await getWorkspaceId(client)) !== ctx.input.webhookTargetIdentifier) {
+          throw createApiServiceError(
+            'The TimelinesAI API token now belongs to a different workspace.'
+          );
+        }
         const secret = randomBytes(32).toString('hex');
         const receiver = new URL(ctx.input.webhookUrl);
         receiver.searchParams.set(tokenParam, secret);

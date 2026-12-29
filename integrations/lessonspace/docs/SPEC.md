@@ -14,7 +14,8 @@ Session Ended (`session.ended`) checks the [organisation session list](https://w
 using the connected organisation key and the documented end-time filters.
 For example, the event returns `sessionId: "b27e6d4a-3f1c-4e8b-9a5d-6c2f8e1b7a39"`,
 the Space UUID when available, the session name, and ISO `startTime` and `endTime`.
-The session UUID identifies a unique end event.
+The session UUID identifies a unique end event. The API reference allows a
+session to have no UUID; such a session cannot be identified and is not reported.
 
 The list is checked about every 15 minutes. The first check only records a starting point and reports
 no sessions. Later reads overlap to pick up delayed records. Results must be

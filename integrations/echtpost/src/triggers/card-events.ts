@@ -263,20 +263,28 @@ export const cardEvents = triggerGroup(spec, {
       const saved = registration.safeParse(webhookRegistrationPayload);
       if (!saved.success) return reject('registration_invalid', 500);
       if (request.method !== 'POST') return reject('method_invalid', 405);
-      const signature = request.headers.get('x-echtpost-signature');
+      const signature = request.headers.get('x-echtpost-signature-v2');
       if (!signature) return reject('signature_missing', 401);
       if (!/^sha256=[0-9a-f]{64}$/.test(signature)) return reject('signature_invalid', 401);
+      const attemptAt = request.headers.get('x-echtpost-timestamp');
+      if (!attemptAt || !timestamp.safeParse(attemptAt).success) {
+        return reject('envelope_invalid', 400);
+      }
       const raw = new Uint8Array(await request.arrayBuffer());
       if (
         !verifyHmacSignature({
           secret: saved.data.signingSecret,
-          payload: raw,
+          payload: Buffer.concat([Buffer.from(`${attemptAt}.`), raw]),
           signature,
           prefix: 'sha256=',
           digest: 'hex'
         })
       )
         return reject('signature_invalid', 401);
+      // Every retry carries a new signed timestamp, so only the attempt has to be recent.
+      if (Math.abs(Date.now() - Date.parse(attemptAt)) > 5 * 60_000) {
+        return reject('timestamp_stale', 401);
+      }
 
       let body: unknown;
       try {
@@ -286,8 +294,7 @@ export const cardEvents = triggerGroup(spec, {
       }
       const envelope = z.object({ event: z.string().min(1) }).safeParse(body);
       const delivery = hookId.safeParse(request.headers.get('x-echtpost-delivery'));
-      const attemptAt = timestamp.safeParse(request.headers.get('x-echtpost-timestamp'));
-      if (!envelope.success || !delivery.success || !attemptAt.success) {
+      if (!envelope.success || !delivery.success) {
         return reject('envelope_invalid', 400);
       }
       if (request.headers.get('x-echtpost-event') !== envelope.data.event) {
@@ -302,10 +309,7 @@ export const cardEvents = triggerGroup(spec, {
       ) {
         return reject('target_mismatch', 403);
       }
-      // The attempt timestamp and delivery ID are unsigned. The signed body is stable
-      // across the documented ~80-minute retry schedule and there is one event per card.
-      const age = Date.now() - Date.parse(parsed.data.created_at);
-      if (age > 2 * 60 * 60_000 || age < -5 * 60_000) return reject('timestamp_stale', 401);
+      // The delivery ID is unsigned; the signed card ID is stable and has one event.
       return {
         events: [
           { payload: parsed.data, matchers: [], idempotencyKey: parsed.data.data.card.id }

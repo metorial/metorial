@@ -20,6 +20,7 @@ let instagramGraphApi = createAxios({
 let facebookGraphBaseUrl = 'https://graph.facebook.com';
 let instagramGraphBaseUrl = 'https://graph.instagram.com';
 let authApiVersion = 'v21.0';
+let MAX_ACCOUNT_PAGES = 10;
 
 let encodeGraphId = (value: unknown) => {
   let id = typeof value === 'string' ? value.trim() : '';
@@ -104,8 +105,11 @@ export let auth = SlateAuth.create()
           }
         );
 
-        let shortLivedToken = tokenResponse.data.access_token;
-        let userId = String(tokenResponse.data.user_id);
+        // Meta's business-login example wraps the token fields in `data`.
+        // Accept the bare object too.
+        let shortLived = tokenResponse.data.data?.[0] ?? tokenResponse.data;
+        let shortLivedToken = shortLived.access_token;
+        let userId = String(shortLived.user_id);
 
         let longLivedResponse = await instagramGraphApi.get('/access_token', {
           params: {
@@ -168,14 +172,17 @@ export let auth = SlateAuth.create()
           }
         });
 
+        // Meta's get-started example wraps the /me fields in `data`; accept the bare node too.
+        let me = response.data.data?.[0] ?? response.data;
+
         return {
           profile: {
-            id: response.data.id,
-            name: response.data.name || response.data.username,
+            id: me.id,
+            name: me.name || me.username,
             email: undefined,
-            imageUrl: response.data.profile_picture_url,
-            username: response.data.username,
-            accountType: response.data.account_type
+            imageUrl: me.profile_picture_url,
+            username: me.username,
+            accountType: me.account_type
           }
         };
       } catch (error) {
@@ -271,26 +278,31 @@ export let auth = SlateAuth.create()
         let expiresIn = longLivedResponse.data.expires_in as number;
         let expiresAt = new Date(Date.now() + expiresIn * 1000).toISOString();
 
-        let pagesResponse = await graphApi.get(`/${authApiVersion}/me/accounts`, {
-          params: {
-            fields: 'id,name,instagram_business_account',
-            access_token: longLivedToken
-          }
-        });
-
         let userId: string | undefined;
-        let pages = pagesResponse.data.data as Array<{
-          id: string;
-          name?: string;
-          instagram_business_account?: { id?: string };
-        }>;
-        if (pages && pages.length > 0) {
-          for (let page of pages) {
+        let after: string | undefined;
+        for (let pageIndex = 0; pageIndex < MAX_ACCOUNT_PAGES; pageIndex++) {
+          let pagesResponse = await graphApi.get(`/${authApiVersion}/me/accounts`, {
+            params: {
+              fields: 'id,name,instagram_business_account',
+              limit: 100,
+              access_token: longLivedToken,
+              after
+            }
+          });
+          let pages = pagesResponse.data.data as Array<{
+            id: string;
+            name?: string;
+            instagram_business_account?: { id?: string };
+          }>;
+          for (let page of pages ?? []) {
             if (page.instagram_business_account?.id) {
               userId = page.instagram_business_account.id;
               break;
             }
           }
+          let { paging } = pagesResponse.data;
+          after = paging?.next ? paging.cursors?.after : undefined;
+          if (userId || !after) break;
         }
 
         if (!userId) {

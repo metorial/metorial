@@ -1,4 +1,5 @@
 import { badRequestError, ServiceError } from '@lowerdeck/error';
+import { getUpstreamErrorStatus } from 'slates';
 
 type ErrorResponse = {
   status?: number;
@@ -82,7 +83,7 @@ export let klaviyoApiError = (error: unknown, operation = 'request') => {
     `Klaviyo API ${operation} failed: ${statusLabelFor(response)}${extractKlaviyoMessage(error)}`
   );
   serviceError.data.reason = 'klaviyo_api_error';
-  serviceError.data.upstreamStatus = response?.status;
+  serviceError.data.upstreamStatus = getUpstreamErrorStatus(error);
 
   if (error instanceof Error) {
     serviceError.setParent(error);

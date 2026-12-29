@@ -33,6 +33,7 @@ let stateSchema = z.object({
   mailboxId: identity,
   folderId: identity,
   ready: z.boolean(),
+  startedAt: z.number().int().optional(),
   cursor: cursorSchema.nullable(),
   recentPages: z.array(z.string().regex(/^[0-9a-f]{64}$/)).max(recentPageLimit),
   readHistory: z.array(readRevisionSchema).max(recentReadLimit).default([])
@@ -178,6 +179,7 @@ export let inboxConversations = triggerGroup(spec, {
                   { reason: 'superhuman_microsoft365_inbox_identity_invalid' }
                 ).id,
                 ready: false,
+                startedAt: Date.now(),
                 cursor: null,
                 recentPages: [],
                 readHistory: []
@@ -225,7 +227,13 @@ export let inboxConversations = triggerGroup(spec, {
               message:
                 'Microsoft Graph expired the Inbox checkpoint. A new baseline is needed.'
             });
-            state = { ...state, ready: false, cursor: null, recentPages: [] };
+            state = {
+              ...state,
+              ready: false,
+              startedAt: Date.now(),
+              cursor: null,
+              recentPages: []
+            };
             break;
           }
           let page = parseWithServiceError(
@@ -242,33 +250,35 @@ export let inboxConversations = triggerGroup(spec, {
           if (next !== undefined && !rememberPageToken(recentPages, digest(nextQuery))) {
             throw invalidCursor();
           }
-          if (state.ready) {
-            let pageKey = digest(query);
-            for (let item of page.value) {
-              // Graph tombstones only identify a message, so they cannot identify its thread.
-              if (item['@removed']) continue;
-              let message = {
-                ...messageFields.parse(item),
-                mailboxId,
-                folderId: state.folderId,
-                messageId: item.id,
-                isRead: typeof item.isRead === 'string' ? item.isRead === 'true' : item.isRead
-              };
-              let { isRead, ...revisionFields } = message;
-              let revision =
-                item.changeKey ||
-                item['@odata.etag'] ||
-                item.lastModifiedDateTime ||
-                revisionFields;
-              const type = 'conversation.message_changed';
-              let revisionId = digest(
-                JSON.stringify([mailboxId, state.folderId, item.id, revision])
-              );
-              let eventKey = observeReadRevision(readHistory, revisionId, pageKey, isRead);
-              if (eventKey === null) continue;
-              let id = `${type}:${eventKey}`;
-              changes.set(id, { id, type, message });
-            }
+          let pageKey = digest(query);
+          for (let item of page.value) {
+            // Graph tombstones only identify a message, so they cannot identify its thread.
+            if (item['@removed']) continue;
+            let message = {
+              ...messageFields.parse(item),
+              mailboxId,
+              folderId: state.folderId,
+              messageId: item.id,
+              isRead: typeof item.isRead === 'string' ? item.isRead === 'true' : item.isRead
+            };
+            let { isRead, ...revisionFields } = message;
+            let revision =
+              item.changeKey ||
+              item['@odata.etag'] ||
+              item.lastModifiedDateTime ||
+              revisionFields;
+            const type = 'conversation.message_changed';
+            let revisionId = digest(
+              JSON.stringify([mailboxId, state.folderId, item.id, revision])
+            );
+            let eventKey = observeReadRevision(readHistory, revisionId, pageKey, isRead);
+            // The first sync reads the whole folder. Report only mail received since it began.
+            let isNew =
+              state.ready ||
+              Date.parse(item.receivedDateTime ?? '') >= (state.startedAt ?? Infinity);
+            if (eventKey === null || !isNew) continue;
+            let id = `${type}:${eventKey}`;
+            changes.set(id, { id, type, message });
           }
           state = {
             ...state,

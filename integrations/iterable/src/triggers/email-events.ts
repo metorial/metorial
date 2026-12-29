@@ -24,7 +24,12 @@ const userConfig = z.object({
     .describe('Unique random bearer token configured for this webhook.')
 });
 const registration = userConfig.extend({ endpoint: httpsEndpoint });
-const envelope = z.object({ eventName: z.string(), dataFields: z.object({}).loose() });
+const envelope = z.object({
+  eventName: z.string(),
+  dataFields: z.object({}).loose(),
+  email: z.string().nullish().catch(undefined),
+  userId: z.string().nullish().catch(undefined)
+});
 const eventName = z.enum(['emailSend', 'emailBounce']);
 const fields = z.object({
   messageId: z.string().min(1),
@@ -149,9 +154,14 @@ export const systemEmailEvents = triggerGroup(spec, {
       const date = new Date(createdAt.replace(' ', 'T').replace(' ', ''));
       if (!Number.isFinite(date.getTime())) return reject('invalid_timestamp', 400);
       const route = matcher(saved.data.dataCenter, saved.data.webhookId, saved.data.endpoint);
+      // Iterable documents the user identifiers as top-level payload fields.
+      const address = email.email ?? event.data.email;
+      const userId = email.userId ?? event.data.userId;
       const payload = {
         ...route,
         ...email,
+        ...(address ? { email: address } : {}),
+        ...(userId ? { userId } : {}),
         timestamp: date.toISOString(),
         eventName: name.data
       };

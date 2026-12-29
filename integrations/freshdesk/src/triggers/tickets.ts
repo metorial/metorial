@@ -101,6 +101,12 @@ export const ticketEvents = triggerGroup(spec, {
         string,
         { payload: z.infer<typeof event>; idempotencyKey: string }
       >();
+      const collect = (row: z.infer<typeof ticket>) => {
+        const created = Date.parse(row.created_at);
+        if (created <= after || created > active.through) return;
+        const eventId = `freshdesk:${account}:ticket.created:${row.id}`;
+        events.set(eventId, { payload: { ...row, eventId }, idempotencyKey: eventId });
+      };
       const scanned: { page: number; rows: z.infer<typeof ticket>[] }[] = [];
       let complete = false;
       let boundary = active.boundary;
@@ -114,9 +120,7 @@ export const ticketEvents = triggerGroup(spec, {
           if (created > previous)
             throw freshdeskServiceError('Freshdesk returned tickets out of order.');
           previous = created;
-          if (created <= after || created > active.through) continue;
-          const eventId = `freshdesk:${account}:ticket.created:${row.id}`;
-          events.set(eventId, { payload: { ...row, eventId }, idempotencyKey: eventId });
+          collect(row);
         }
         if (page === 300 && previous > after && (hasNext || rows.length === pageSize))
           throw freshdeskServiceError(
@@ -132,7 +136,9 @@ export const ticketEvents = triggerGroup(spec, {
       // Re-read in reverse before publishing: a deletion before an offset can
       // move an unread row to a page we already scanned.
       for (const { page, rows } of scanned.reverse()) {
-        if (movedUp(rows, (await read(after, page)).rows)) return replay();
+        const current = (await read(after, page)).rows;
+        if (movedUp(rows, current)) return replay();
+        current.forEach(collect);
       }
       if (start > 1 && !(await boundaryMatches())) return replay();
       return {

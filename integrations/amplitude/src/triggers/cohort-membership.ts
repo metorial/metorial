@@ -149,6 +149,7 @@ const membershipTrigger = (inCohort: boolean) => {
     name: inCohort ? 'Cohort Users Included' : 'Cohort Users Excluded',
     description: 'Receive a batch of user IDs reported by an Amplitude cohort sync.'
   })
+    .authMethods(['api_key_secret'])
     .triggerGroup(cohortMembership)
     .input(input)
     .output(output)

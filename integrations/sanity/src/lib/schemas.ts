@@ -89,7 +89,8 @@ export const nativeHook = z
     name: z.string(),
     url: z.string().url(),
     dataset: z.string(),
-    type: z.enum(['document', 'transaction']),
+    // Transaction webhooks may omit type: https://www.sanity.io/docs/http-reference/webhooks
+    type: z.enum(['document', 'transaction']).default('transaction'),
     apiVersion: z.string().optional(),
     isDisabledByUser: z.boolean().optional(),
     isDisabled: z.boolean().optional(),

@@ -42,6 +42,7 @@ const post = z.object({
   published_at: z.string().nullish(),
   updated_at: z.string().nullish()
 });
+const emptySnapshot = z.strictObject({});
 const envelope = z.object({
   event: z.string().min(1).optional(),
   post: z.object({ current: z.unknown(), previous: z.unknown() }).optional()
@@ -185,9 +186,16 @@ export const posts = triggerGroup(spec, {
       const event = saved.data.event;
       if (parsed.data.event && parsed.data.event !== event) return skip('event_mismatch', 403);
       // Older senders omit event; the endpoint-specific secret binds site and event.
-      const snapshot = post.safeParse(
-        event === 'post.deleted' ? parsed.data.post?.previous : parsed.data.post?.current
-      );
+      // Deleting a post leaves `current` empty, both for post.deleted and for the
+      // post.unpublished that precedes it when the post was published:
+      // https://github.com/TryGhost/Ghost/blob/main/ghost/core/server/models/post.js
+      // https://github.com/TryGhost/Ghost/blob/main/ghost/core/server/services/webhooks/serialize.js
+      const { current, previous } = parsed.data.post ?? {};
+      const removed =
+        current === undefined
+          ? event === 'post.deleted'
+          : emptySnapshot.safeParse(current).success;
+      const snapshot = post.safeParse(removed ? previous : current);
       if (!snapshot.success) return skip('post_invalid', 400);
       const deliveryId = `ghost:${createHash('sha256').update(event).update(raw).update(timestamp!).digest('hex')}`;
       return {

@@ -1,6 +1,4 @@
-Now let me get the detailed API endpoint documentation to understand all features:Let me get the full API reference to understand all endpoints:Now I have enough information to write the specification.
-
-# Slates Specification for JotForm
+# Jotform Specification
 
 ## Overview
 
@@ -26,9 +24,7 @@ The API key can be provided in two ways:
 
 ### API Domains
 
-You can access our API through the following URLs: Standard API Usage: Use the default API URL: `https://api.jotform.com`. For EU: Use the EU API URL: `https://eu-api.jotform.com`. For HIPAA: Use the HIPAA API URL: `https://hipaa-api.jotform.com`.
-
-The correct API domain must be selected based on the user's account type and region. Enterprise customers may have custom API domains (e.g., `your-domain.com/API` or `subdomain.jotform.com/API`).
+Choose the API domain when entering your key. Use `https://api.jotform.com` for standard accounts (the default), `https://eu-api.jotform.com` for EU accounts or `https://hipaa-api.jotform.com` for HIPAA accounts. The account check, tools and submission trigger use this domain.
 
 ## Features
 

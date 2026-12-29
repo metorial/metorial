@@ -91,14 +91,14 @@ export class SesClient {
     method: string,
     path: string,
     body?: any,
-    queryParams?: Record<string, string>
+    queryParams?: Record<string, string | string[]>
   ): Promise<T> {
     let requestPath = path;
     if (queryParams) {
       let params = new URLSearchParams();
       for (let [k, v] of Object.entries(queryParams)) {
         if (v !== undefined && v !== null && v !== '') {
-          params.set(k, v);
+          for (let value of [v].flat()) params.append(k, value);
         }
       }
       let qs = params.toString();
@@ -896,7 +896,7 @@ export class SesClient {
   async getSuppressedDestination(emailAddress: string): Promise<{
     emailAddress: string;
     reason: string;
-    lastUpdateTime: string;
+    lastUpdateTime: number;
     attributes?: { messageId?: string; feedbackId?: string };
   }> {
     let result = await this.request<any>(
@@ -934,17 +934,19 @@ export class SesClient {
     suppressedDestinations: {
       emailAddress: string;
       reason: string;
-      lastUpdateTime: string;
+      lastUpdateTime: number;
     }[];
     nextToken?: string;
   }> {
-    let query: Record<string, string> = {};
+    let query: Record<string, string | string[]> = {};
     if (params?.nextToken) query.NextToken = params.nextToken;
     if (params?.pageSize) query.PageSize = String(params.pageSize);
     if (params?.startDate) query.StartDate = params.startDate;
     if (params?.endDate) query.EndDate = params.endDate;
+    // Repeated `Reason` parameter, one per value.
+    // https://docs.aws.amazon.com/ses/latest/APIReference-V2/API_ListSuppressedDestinations.html
     if (params?.reasons && params.reasons.length > 0) {
-      query.Reasons = params.reasons.join(',');
+      query.Reason = params.reasons;
     }
 
     let result = await this.request<any>(

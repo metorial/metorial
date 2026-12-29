@@ -107,7 +107,7 @@ Outputs include `eventId`, `accountId`, `userId`, `groupId`, `experienceId`, `it
 
 Appcues supports outbound webhooks that push event data in real-time to a configured endpoint URL. You can subscribe to one or more core Appcues events and send information about that event to a different tool of your choice as soon as it occurs. Webhooks are created and managed by Admins in Appcues Studio under Settings > Integrations > Webhooks.
 
-Webhooks can be configured to fire on all occurrences of selected event types, or filtered to only fire when events occur on specific flows or experiences. Webhook payloads can be secured using an account secret key, which generates `X-Apc-Signature` (HMAC SHA256) and `X-Apc-Timestamp` headers for verification.
+Webhooks can be configured to fire on all occurrences of selected event types, or filtered to only fire when events occur on specific flows or experiences. Webhook payloads can be secured using an account secret key, which generates `X-Apc-Signature` (base64 HMAC SHA256) and `X-Apc-Timestamp` headers for verification.
 
 ### Experience Events
 

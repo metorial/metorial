@@ -77,7 +77,7 @@ export let channelCreated = SlateTrigger.create(spec, {
 export let channelRenamed = SlateTrigger.create(spec, {
   name: 'Channel Renamed',
   key: 'channel_renamed',
-  description: 'Triggers when a channel is renamed.'
+  description: 'Triggers when a public channel is renamed.'
 })
   .scopes(slackActionScopes.channelEvents)
   .triggerGroup(slackEventsTriggerGroup)
@@ -105,7 +105,7 @@ export let channelRenamed = SlateTrigger.create(spec, {
 export let channelArchived = SlateTrigger.create(spec, {
   name: 'Channel Archived',
   key: 'channel_archived',
-  description: 'Triggers when a channel is archived.'
+  description: 'Triggers when a public channel is archived.'
 })
   .scopes(slackActionScopes.channelEvents)
   .triggerGroup(slackEventsTriggerGroup)
@@ -130,7 +130,7 @@ export let channelArchived = SlateTrigger.create(spec, {
 export let channelUnarchived = SlateTrigger.create(spec, {
   name: 'Channel Unarchived',
   key: 'channel_unarchived',
-  description: 'Triggers when a channel is unarchived.'
+  description: 'Triggers when a public channel is unarchived.'
 })
   .scopes(slackActionScopes.channelEvents)
   .triggerGroup(slackEventsTriggerGroup)

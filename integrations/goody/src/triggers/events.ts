@@ -34,7 +34,7 @@ const envelope = z.object({
   event_id: z.string().nullish(),
   data: z.object({
     id: z.string().min(1),
-    workspace_id: z.string().min(1),
+    workspace_id: z.string().min(1).nullish(),
     status: z.string().nullish(),
     order_batch_id: z.string().nullish(),
     reference_id: z.string().nullish(),
@@ -74,7 +74,9 @@ export const orderEvents = triggerGroup(spec, {
         return {
           partialWebhookRegistrationPayload: {},
           webhookSetupDocument: [
-            '1. As a Goody organization admin, open **Organization → Commerce API → your app** and go to its webhooks.',
+            // Each API has its own webhook page: https://developer.ongoody.com/automation-api/webhooks
+            // and https://developer.ongoody.com/commerce-api/webhooks
+            '1. As a Goody organization admin, open **Organization** and go to the webhooks of the API your key belongs to: **Automation API** for an Automation API key, or **Commerce API → your app** for a Commerce API key.',
             `2. Add an endpoint with the URL \`${input.webhookUrl}\` and subscribe to the order events you need.`,
             '3. Copy the endpoint **Signing Secret** (starts with `whsec_`) and submit it here.',
             'Use the webhook of the same environment (production or sandbox) as the connection.'
@@ -134,6 +136,9 @@ export const orderEvents = triggerGroup(spec, {
       const parsed = envelope.safeParse(body);
       if (!parsed.success) return skipWebhook('goody_webhook_body_invalid', { status: 400 });
       const order = parsed.data.data;
+      // Events are routed by workspace, and Goody allows orders without one.
+      if (!order.workspace_id)
+        return skipWebhook('goody_webhook_workspace_missing', { status: 200 });
       const eventId = parsed.data.event_id ?? id;
       return {
         events: [

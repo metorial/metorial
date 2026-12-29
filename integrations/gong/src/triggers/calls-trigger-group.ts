@@ -2,8 +2,11 @@ import { createHash } from 'node:crypto';
 import {
   allOf,
   getUpstreamErrorStatus,
+  pruneSeenEntries,
   rememberPageToken,
   SlateTrigger,
+  seenEntryKey,
+  seenEntrySchema,
   triggerGroup
 } from 'slates';
 import { z } from 'zod';
@@ -13,7 +16,7 @@ import { spec } from '../spec';
 
 let intervalSeconds = 15 * 60;
 let historyMs = 6 * 60 * 60 * 1000;
-let snapshotMaxAgeMs = 2 * 60 * 60 * 1000;
+let snapshotMaxAgeMs = 5 * 60 * 60 * 1000;
 // Gong's default company-wide burst limit is three requests per second.
 let pageBudget = 3;
 let gongId = z.string().regex(/^\d{1,20}$/);
@@ -45,7 +48,8 @@ let pendingSchema = z
 let stateSchema = z.object({
   version: z.literal(1),
   activeSince: epochMs,
-  pending: pendingSchema.optional()
+  pending: pendingSchema.optional(),
+  seen: z.array(seenEntrySchema).optional()
 });
 let cursorHash = (cursor: string) => createHash('sha256').update(cursor).digest('hex');
 let workspaceListSchema = z.object({ workspaces: z.array(z.object({ id: gongId })) });
@@ -72,6 +76,7 @@ export let gongCallEvents = triggerGroup(spec, {
         ctx.warn('gong_call_poll_snapshot_expired');
         pending = undefined;
       }
+      let seen = (saved.success && saved.data.seen) || [];
       let from = pending?.from ?? Math.max(activeSince, now - historyMs);
       let to = pending?.to ?? now;
       if (from >= to) return { events: [], updatedState: { version: 1, activeSince } };
@@ -119,11 +124,18 @@ export let gongCallEvents = triggerGroup(spec, {
           'Gong returned too many call list pages for one polling window.'
         );
       }
+      // Windows overlap, so leave out calls that an earlier poll already returned.
+      let known = new Set(seen.map(entry => entry.key));
+      let fresh = [...calls.values()].filter(call => !known.has(seenEntryKey(call.id)));
       return {
-        events: [...calls.values()].map(payload => ({ payload, idempotencyKey: payload.id })),
+        events: fresh.map(payload => ({ payload, idempotencyKey: payload.id })),
         updatedState: {
           version: 1,
           activeSince,
+          seen: pruneSeenEntries(
+            [...seen, ...fresh.map(call => ({ key: seenEntryKey(call.id), at: now }))],
+            { cutoff: now - historyMs - snapshotMaxAgeMs, maxEntries: 5000 }
+          ),
           ...(cursor ? { pending: { from, to, cursor, cursorHashes: [...hashes] } } : {})
         }
       };

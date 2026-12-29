@@ -130,8 +130,8 @@ where the account is an admin are eligible without extra requests; archived
 repositories are skipped. Repositories where the account is not an admin are checked
 for webhook access (custom roles), at most 50 per scan; further non-admin repositories
 are skipped and a warning is logged. Repositories that deny webhook access are skipped.
-Rate limits (detected from GitHub's rate-limit headers), invalid credentials, and
-service failures are surfaced. The read-only access check cannot distinguish a
+Rate limits (detected from GitHub's rate-limit headers or error message), invalid
+credentials, and service failures are surfaced. The read-only access check cannot distinguish a
 fine-grained token with only webhook read permission from one with write permission;
 GitHub validates write access during hook creation and any failure is reported.
 

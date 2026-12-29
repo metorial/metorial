@@ -119,7 +119,8 @@ Retrieve available emoji for use in reactions.
 
 ## Events
 
-Enable `card_created` (`createCard`), `card_updated` (`updateCard`), or
+Enable `card_created` (`createCard`, or `copyCard` for a copied card),
+`card_updated` (`updateCard`), or
 `card_comment_posted` (`commentCard`) and select an accessible board by its
 full ID (use Get Boards). OAuth 1.0 or a Trello API key and user token with
 board read access works. The triggers poll the

@@ -139,6 +139,16 @@ export const auth = SlateAuth.create()
         title: 'Glossary',
         description: 'Manage terminology and glossary exports.',
         scope: 'glossary'
+      },
+      {
+        title: 'Project Webhooks',
+        description: 'Manage project webhooks for event delivery.',
+        scope: 'project.webhook'
+      },
+      {
+        title: 'Account Webhooks',
+        description: 'Manage account and organization webhooks for event delivery.',
+        scope: 'webhook'
       }
     ],
     getAuthorizationUrl: async ctx => {

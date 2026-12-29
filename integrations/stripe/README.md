@@ -30,9 +30,9 @@ connections continue using their original endpoints and auth method.
 Receive payment (including disputes), customer and legacy source, subscription,
 invoice, Checkout (including asynchronous payment), and payout events. One endpoint
 is created automatically for the connection's effective Stripe account and test/live
-mode and shared by subscribers in the same tenant. Optional connected-account
-configuration applies to events as well as tools; this does not subscribe to every
-account on a Connect platform.
+mode and shared by subscribers in the same tenant. Automatic registration requires
+webhook management access on the Stripe account itself. Stripe Connect OAuth and platform
+keys acting on behalf of a connected account cannot create that account's endpoint.
 
 Credentials need account and balance read access for identity discovery and webhook
 endpoint management access. Endpoint payloads use API `2026-08-26.dahlia`. Deliveries

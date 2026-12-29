@@ -1,6 +1,7 @@
 {
   "name": "@microsoft/azure-speech",
   "description": "Transcribe short audio, fast single files, or batch audio URLs with Azure AI Speech. Convert text or SSML to neural speech audio attachments, list available voices and base speech models, assess pronunciation on short audio, and manage text-independent speaker profiles for enrollment, verification, and identification.",
+  "timeout": 120,
   "categories": ["apis-and-http-requests", "speech-recognition-and-synthesis"],
   "skills": [
     "transcribe audio to text",

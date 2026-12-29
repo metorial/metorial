@@ -84,9 +84,10 @@ export let manageSuppression = SlateTool.create(spec, {
     if (action === 'get') {
       let emailAddress = requireAwsSesString(ctx.input.emailAddress, 'emailAddress', action);
       let result = await client.getSuppressedDestination(emailAddress);
+      let lastUpdateTime = new Date(Math.round(result.lastUpdateTime * 1000)).toISOString();
       return {
-        output: result,
-        message: `**${result.emailAddress}** is suppressed (reason: ${result.reason}, since: ${result.lastUpdateTime}).`
+        output: { ...result, lastUpdateTime },
+        message: `**${result.emailAddress}** is suppressed (reason: ${result.reason}, since: ${lastUpdateTime}).`
       };
     }
 
@@ -109,7 +110,10 @@ export let manageSuppression = SlateTool.create(spec, {
       });
       return {
         output: {
-          suppressedDestinations: result.suppressedDestinations,
+          suppressedDestinations: result.suppressedDestinations.map(row => ({
+            ...row,
+            lastUpdateTime: new Date(Math.round(row.lastUpdateTime * 1000)).toISOString()
+          })),
           nextToken: result.nextToken
         },
         message: `Found **${result.suppressedDestinations.length}** suppressed address(es).${result.nextToken ? ' More results available.' : ''}`

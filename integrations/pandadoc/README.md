@@ -5,8 +5,9 @@ Create, send, track, and electronically sign documents such as proposals, contra
 ## Document triggers
 
 Enable the document state changed callback with a PandaDoc API key or OAuth
-connection allowed to manage webhooks in its active workspace. It automatically
-subscribes to document status changes in that workspace.
+connection allowed to manage webhooks. It automatically subscribes to document
+status changes in the workspace that the key or connection belongs to. Make that
+workspace your active one in PandaDoc before you enable the callback.
 See the [webhook reference](https://developers.pandadoc.com/reference/webhooks-overview)
 and [output and delivery details](docs/SPEC.md#integration-triggers).
 

@@ -53,7 +53,9 @@ const accountFamilies = {
 } as const;
 const resourceKeys: Record<string, string> = {
   stringComment: 'comment',
-  suggestion: 'translation'
+  suggestion: 'translation',
+  translation: 'newTranslation',
+  'project.built': 'build'
 };
 const pageSize = 100;
 const maxPages = 10;
@@ -383,36 +385,44 @@ const buildGroup = (scope: 'project' | 'account') =>
         } catch {
           return rejected('json_invalid', 400);
         }
-        const parsed = rawEvent.safeParse(json);
+        // String events arrive wrapped in an `events` array:
+        // https://support.crowdin.com/developer/webhooks/
+        const batch = z.object({ events: z.array(z.unknown()).min(1) }).safeParse(json);
+        const parsed = z.array(rawEvent).safeParse(batch.success ? batch.data.events : [json]);
         if (!parsed.success) return rejected('envelope_invalid', 400);
-        const { data } = parsed;
-        if (!saved.data.events.includes(data.event)) return rejected('event_unsupported', 200);
-        const explicitProject = projectIdentity(data);
-        if (
-          saved.data.projectId !== undefined &&
-          explicitProject !== undefined &&
-          explicitProject !== String(saved.data.projectId)
-        ) {
-          return rejected('project_mismatch', 403);
-        }
-        const family = data.event.split('.')[0]!;
-        const resource = entity.safeParse(data[resourceKeys[family] ?? family]);
-        const idempotencyKey = createHash('sha256').update(raw).digest('hex');
+        const records = parsed.data.filter(data => saved.data.events.includes(data.event));
+        if (!records.length) return rejected('event_unsupported', 200);
+        const mismatched = records.some(data => {
+          const explicitProject = projectIdentity(data);
+          return (
+            saved.data.projectId !== undefined &&
+            explicitProject !== undefined &&
+            explicitProject !== String(saved.data.projectId)
+          );
+        });
+        if (mismatched) return rejected('project_mismatch', 403);
         return {
-          events: [
-            {
+          events: records.map((data, index) => {
+            const family = data.event.split('.')[0]!;
+            const resourceKey = resourceKeys[data.event] ?? resourceKeys[family] ?? family;
+            const resource = entity.safeParse(data[resourceKey]);
+            const digest = createHash('sha256').update(raw);
+            if (batch.success) digest.update(`:${index}`);
+            const idempotencyKey = digest.digest('hex');
+            return {
               payload: {
                 event: data.event,
                 id: idempotencyKey,
                 projectId:
-                  explicitProject ?? (saved.data.projectId && String(saved.data.projectId)),
+                  projectIdentity(data) ??
+                  (saved.data.projectId && String(saved.data.projectId)),
                 resourceId: resource.success ? String(resource.data.id) : undefined,
                 data
               },
               idempotencyKey,
               matchers: []
-            }
-          ],
+            };
+          }),
           response: { status: 200, body: '' }
         };
       }

@@ -40,8 +40,9 @@ export let getTransaction = SlateTool.create(spec, {
         active: result.active,
         status: result.status,
         source: result.source,
-        dateCreated: result.dateCreated,
-        dateClosed: result.dateClosed,
+        // The API names these properties in lowercase.
+        dateCreated: result.datecreated ?? result.dateCreated,
+        dateClosed: result.dateclosed ?? result.dateClosed,
         paymentMethod: result.paymentMethod
       },
       message: `Transaction **${result.number}** (${result.status}) retrieved.`

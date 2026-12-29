@@ -41,7 +41,7 @@ export let getSubscriberStats = SlateTool.create(spec, {
     })
   )
   .handleInvocation(async ctx => {
-    let client = new Client({ token: ctx.auth.token });
+    let client = new Client(ctx.auth);
     let data = await client.getSubscriberStats(ctx.input.subscriberId, {
       emailSentAfter: ctx.input.emailSentAfter,
       emailSentBefore: ctx.input.emailSentBefore

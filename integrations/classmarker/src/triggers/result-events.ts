@@ -131,7 +131,11 @@ export const resultEvents = triggerGroup(spec, {
         return skip('registration_invalid', 500, 'Invalid ClassMarker webhook registration.');
       if (request.method !== 'POST')
         return skip('method_invalid', 405, 'Use POST.', { Allow: 'POST' });
-      const signature = request.headers.get(signatureHeader);
+      // The header can arrive comma-joined ("sig=,sig="); ClassMarker's Ruby and Python
+      // samples verify the first value.
+      // https://www.classmarker.com/online-testing/docs/webhook-code/
+      // https://github.com/classmarker/retrieve-quiz-results-webhooks-python
+      const signature = request.headers.get(signatureHeader)?.split(',')[0]?.trim();
       if (!signature)
         return skip('signature_missing', 401, 'Missing ClassMarker webhook signature.');
       if (!/^[A-Za-z0-9+/]{43}=$/.test(signature))

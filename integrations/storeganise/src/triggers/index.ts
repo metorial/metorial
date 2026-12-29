@@ -1,5 +1,6 @@
 import { createHash } from 'node:crypto';
 import {
+  createApiServiceError,
   parseWithServiceError,
   SlateTrigger,
   skipWebhook,
@@ -91,9 +92,12 @@ const config = z.object({
     'Business code (the subdomain of your Storeganise portal).'
   ),
   signingSecret: signingSecret.describe(
-    'Webhook secret from the business Admin Settings API response.'
+    'Secret of this webhook, from its entry in `webhooks` in the Admin Settings API response.'
   )
 });
+// Each configured webhook has its own secret.
+// https://help.storeganise.dev/article/19-webhooks (settings response screenshot)
+const webhookSettings = z.array(z.object({ secret: signingSecret.nullish() })).nullish();
 const data = z.record(z.string(), z.unknown());
 const id = z.string().min(1).max(128);
 const timestamp = z.iso.datetime({ offset: true });
@@ -126,13 +130,13 @@ export const activity = triggerGroup(spec, {
       config.subdomain,
       'Enter a Storeganise business code.'
     );
-    const settings = await new Client({ token: auth.token, subdomain }).getSettings();
-    const secret = parseWithServiceError(
-      signingSecret,
-      settings?.webhookSecret,
-      'Use a Storeganise API key that can read the business webhook signing settings.'
-    );
-    return [matcher(subdomain, secret)];
+    const settings = await new Client({ token: auth.token, subdomain }).getSettings('*');
+    const unavailable =
+      'Add the webhook in Storeganise and use an API key that can read the business webhook signing settings.';
+    const webhooks = parseWithServiceError(webhookSettings, settings?.webhooks, unavailable);
+    const secrets = new Set(webhooks?.flatMap(({ secret }) => (secret ? [secret] : [])));
+    if (!secrets.size) throw createApiServiceError(unavailable);
+    return [...secrets].map(secret => matcher(subdomain, secret));
   })
   .webhook({
     manualRegistration: {
@@ -141,10 +145,10 @@ export const activity = triggerGroup(spec, {
       async setup({ input: { webhookUrl } }) {
         return {
           webhookSetupDocument: [
-            'Enter the business code and the signing secret from the Storeganise Admin Settings API response (`GET /api/v1/admin/settings`). The connected API key must have access to those settings.',
-            'Complete this setup before creating or testing a webhook; the URL rejects requests until setup is complete.',
             `As a manager, open **Main Settings → Developer → Webhooks**, add a webhook, and enter \`${webhookUrl}\`.`,
-            'Choose the desired notification events and add an alert email address. Do not select billing or add-on validation request hooks. Remove the webhook in Storeganise when you stop using it.'
+            'Choose the desired notification events and add an alert email address. Do not select billing or add-on validation request hooks.',
+            'Read the new webhook’s secret from the Admin Settings API response (`GET /api/v1/admin/settings?include=*`): copy `secret` from the entry in `webhooks` with the URL above. The connected API key must have access to those settings.',
+            'Enter the business code and that secret here right away. The URL rejects deliveries until setup is complete, and Storeganise marks the related job as failed if its retries also fail. Remove the webhook in Storeganise when you stop using it.'
           ].join('\n\n'),
           partialWebhookRegistrationPayload: {}
         };

@@ -90,7 +90,15 @@ describe('google people recipes', () => {
     let formatted = formatContact({
       resourceName: 'people/c123',
       etag: 'etag-123',
-      names: [{ displayName: 'Ada Lovelace', givenName: 'Ada', familyName: 'Lovelace' }],
+      names: [
+        {
+          displayName: 'Countess Ada Lovelace',
+          givenName: 'Ada',
+          familyName: 'Lovelace',
+          honorificPrefix: 'Countess',
+          honorificSuffix: 'FRS'
+        }
+      ],
       emailAddresses: [{ value: 'ada@example.com', type: 'work' }],
       phoneNumbers: [{ value: '+15551234567', type: 'mobile' }],
       organizations: [{ name: 'Analytical Engines', title: 'Programmer' }],
@@ -108,7 +116,15 @@ describe('google people recipes', () => {
     expect(formatted).toMatchObject({
       resourceName: 'people/c123',
       etag: 'etag-123',
-      names: [{ displayName: 'Ada Lovelace', givenName: 'Ada', familyName: 'Lovelace' }],
+      names: [
+        {
+          displayName: 'Countess Ada Lovelace',
+          givenName: 'Ada',
+          familyName: 'Lovelace',
+          prefix: 'Countess',
+          suffix: 'FRS'
+        }
+      ],
       emailAddresses: [{ value: 'ada@example.com', type: 'work' }],
       phoneNumbers: [{ value: '+15551234567', type: 'mobile' }],
       organizations: [{ name: 'Analytical Engines', title: 'Programmer' }],

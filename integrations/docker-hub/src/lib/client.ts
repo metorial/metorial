@@ -242,7 +242,6 @@ export class Client {
     this.token = opts.token;
     this.identifier = opts.identifier;
     this.secret = opts.secret;
-    this.tokenExpiresAt = Date.now() + 9 * 60 * 1000;
 
     this.http = createAxios({
       baseURL: 'https://hub.docker.com',
@@ -658,6 +657,17 @@ export class Client {
       }
     });
     let data = response.data;
+
+    // `logs` is not a required response property, so an empty object is an empty page.
+    // https://docs.docker.com/reference/api/hub/latest/operations/AuditLogs_ListAuditLogs/
+    if (
+      data &&
+      typeof data === 'object' &&
+      !Array.isArray(data) &&
+      Object.keys(data).length === 0
+    ) {
+      return { count: 0, next: null, previous: null, results: [] };
+    }
 
     if (Array.isArray(data?.logs)) {
       return {

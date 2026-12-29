@@ -84,7 +84,8 @@ export const clearoutEvents = triggerGroup(spec, {
         return {
           partialWebhookRegistrationPayload: { routingKeyDigest: digest },
           webhookSetupDocument: [
-            '1. In Clearout, open **Developers → Webhook**. Copy the account **Secret Token**. Generate it if none exists; rotating it changes the secret for every webhook in the account.',
+            // Shown once: https://docs.clearout.io/developers/webhooks/set-up-and-edit-webhooks
+            '1. In Clearout, open **Developers → Webhook** and find the account **Secret Token**. Clearout shows it only when it is generated or rotated: generate it if none exists and copy it, or use your saved copy. Rotating it changes the secret for every webhook in the account.',
             '2. Use the API token of the connection that should receive these events, from the same Clearout account. Run this command locally with Bash and OpenSSL. It prompts for the token without echoing it and prints only its fingerprint:',
             '',
             '   ```sh',

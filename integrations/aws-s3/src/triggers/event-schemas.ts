@@ -1,9 +1,12 @@
 import { seenEntryKey } from 'slates';
 import { z } from 'zod';
 
+// us-east-1 buckets created before March 2018 can have uppercase letters, underscores
+// and up to 255 characters.
+// https://docs.aws.amazon.com/AmazonS3/latest/userguide/bucketnamingrules.html
 const bucketName = z
   .string()
-  .regex(/^[a-z0-9][a-z0-9.-]{1,61}[a-z0-9]$/)
+  .regex(/^[A-Za-z0-9][A-Za-z0-9._-]{1,253}[A-Za-z0-9]$/)
   .refine(
     name =>
       !name.includes('..') &&

@@ -116,9 +116,17 @@ export const projectEvents = triggerGroup(spec, {
       // Commit one page per poll. Asana says earlier tokens may be invalid after advancing.
       let response = await client.getEvents(projectId, state.sync);
       if (response.status === 412) {
-        throw createApiServiceError(
-          'The Asana event sync token expired. Re-enable the trigger to start from now; missed events cannot be replayed.'
+        let fresh = parseWithServiceError(
+          z.object({ sync }),
+          response.body,
+          'Asana returned an invalid replacement sync token.'
         );
+        ctx.warn({
+          reason: 'asana_sync_token_expired',
+          message:
+            'Asana expired the project event token. Continuing from now. Events in the gap cannot be recovered.'
+        });
+        return { events: [], updatedState: { ...scope, sync: fresh.sync, recent: [] } };
       }
       let page = parseWithServiceError(
         eventPage,

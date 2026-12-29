@@ -16,5 +16,5 @@
     "@slates/test": "1.0.0-rc.31",
     "typescript": "^5"
   },
-  "version": "0.2.3"
+  "version": "0.2.4"
 }

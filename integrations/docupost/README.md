@@ -16,4 +16,4 @@ This integration is licensed under the [FSL-1.1](https://github.com/metorial/met
 
 ## Triggers
 
-**Letter Status Changed** polls every 15 minutes for processing and delivery status changes on letters created in the last 30 days (up to 1,000 letters). Postcards and checks are not covered because DocuPost offers no list endpoint for them.
+**Letter Status Changed** polls every 15 minutes for processing and delivery status changes on letters created in the last 30 days (up to 5,000 letters). DocuPost [lists only submitted letters](https://api.docupost.com/openapi.yaml), so letters that are still queued, or that fail before submission, do not trigger. Postcards and checks are not covered because DocuPost offers no list endpoint for them.

@@ -2,8 +2,9 @@ import { createApiServiceError } from 'slates';
 
 let UUID_PATTERN = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 let COMPACT_UUID_PATTERN = /^[0-9a-f]{32}$/i;
-let UUID_IN_TEXT_PATTERN = /[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}/i;
-let COMPACT_UUID_IN_TEXT_PATTERN = /[0-9a-f]{32}/i;
+let UUID_IN_TEXT_PATTERN =
+  /[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}(?=\/|$)/i;
+let COMPACT_UUID_IN_TEXT_PATTERN = /[0-9a-f]{32}(?=\/|$)/i;
 
 let formatCompactUuid = (value: string) => {
   let normalized = value.toLowerCase();
@@ -32,9 +33,7 @@ export let extractNotionPageId = (value: string): string | null => {
 
   if (url.protocol !== 'https:' && url.protocol !== 'http:') return null;
 
-  let pathId = extractUuidCandidate(url.pathname);
-  if (pathId) return pathId;
-
+  // An open peek (`?p=<page>&pm=s`) names the selected page; the path is the page behind it.
   for (let key of ['p', 'page_id']) {
     let queryId = url.searchParams.get(key);
     if (!queryId) continue;
@@ -43,7 +42,7 @@ export let extractNotionPageId = (value: string): string | null => {
     if (extracted) return extracted;
   }
 
-  return null;
+  return extractUuidCandidate(url.pathname);
 };
 
 export let requireNotionPageId = (value: string): string => {

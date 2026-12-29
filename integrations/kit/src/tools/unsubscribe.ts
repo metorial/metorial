@@ -24,7 +24,7 @@ export let unsubscribe = SlateTool.create(spec, {
     })
   )
   .handleInvocation(async ctx => {
-    let client = new Client({ token: ctx.auth.token });
+    let client = new Client(ctx.auth);
     let data = await client.unsubscribeSubscriber(ctx.input.subscriberId);
     let s = data.subscriber;
 

@@ -15,7 +15,7 @@ const segment = z
   .refine(
     value =>
       !['.', '..', '-'].includes(value) &&
-      !/[/\\%]/u.test(value) &&
+      !/[/\\]/u.test(value) &&
       !Array.from(value).some(char => char.charCodeAt(0) < 32),
     'Enter an exact Splunk namespace or saved-search name, not a wildcard or path.'
   );
@@ -37,6 +37,7 @@ const feed = z.object({
     .array(
       z.object({
         name: output.shape.alertId,
+        author: z.string().optional(),
         links: z.object({ savedsearch: z.string() }),
         content: z.object({
           savedsearch_name: z.string(),
@@ -63,7 +64,7 @@ const checkpoint = selectionSchema.extend({
 });
 const eventId = (e: z.infer<typeof event>) =>
   JSON.stringify([e.serverId, e.owner, e.app, e.searchName, e.alertId]);
-const matchesSearch = (link: string, selected: z.infer<typeof selectionSchema>) => {
+const savedSearchOwner = (link: string, selected: z.infer<typeof selectionSchema>) => {
   // Splunk documents a namespace-qualified savedsearch link. Inspect its path;
   // do not follow it or send credentials to any returned host.
   try {
@@ -73,18 +74,17 @@ const matchesSearch = (link: string, selected: z.infer<typeof selectionSchema>) 
     ).pathname
       .split('/')
       .map(decodeURIComponent);
-    return (
+    const matches =
       root === '' &&
       namespace === 'servicesNS' &&
-      owner === selected.owner &&
       app === selected.app &&
       saved === 'saved' &&
       searches === 'searches' &&
       name === selected.searchName &&
-      extra === undefined
-    );
+      extra === undefined;
+    return matches ? owner : undefined;
   } catch {
-    return false;
+    return undefined;
   }
 };
 
@@ -168,13 +168,19 @@ export const firedAlerts = triggerGroup(spec, {
         { payload: z.infer<typeof event>; idempotencyKey: string }
       >();
       for (const record of result.entry) {
+        const owner = savedSearchOwner(record.links.savedsearch, selected);
         if (
-          !matchesSearch(record.links.savedsearch, selected) ||
+          (owner !== selected.owner && owner !== 'nobody') ||
           record.content.savedsearch_name !== selected.searchName
         ) {
           throw createApiServiceError(
             'Splunk returned a fired alert for a different saved search.'
           );
+        }
+        // A shared search links to nobody. Only its author can match a named selection.
+        if (owner !== selected.owner && record.author !== selected.owner) {
+          ctx.warn('splunk_fired_alert_owner_mismatch');
+          continue;
         }
         const content = record.content;
         if (content.trigger_time < saved.from || content.trigger_time > to) continue;

@@ -31,6 +31,8 @@ and event type. Enable `work_order_created` (`NEW_WORK_ORDER`),
 `work_order_updated` (`WORK_ORDER_CHANGE`), `work_order_status_changed`
 (`WORK_ORDER_STATUS_CHANGE`), or `work_order_deleted` (`WORK_ORDER_DELETE`).
 Use a Premium or Enterprise REST API key with subscription management access.
+Subscriptions ask MaintainX to include the work order details, delivered as
+`newWorkOrder` (`WorkOrder` for deletions).
 The source discovers organizations automatically (up to 10 pages of 200 per
 scan). It uses the organization header only for multi-organization keys.
 

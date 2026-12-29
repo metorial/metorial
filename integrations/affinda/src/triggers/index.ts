@@ -36,7 +36,8 @@ const checkpointSchema = identitySchema
   .refine(state => !state.sweep || state.sweep.to > state.from);
 // https://docs.affinda.com/api-reference/documents/get-list-of-all-documents
 const pageSchema = z.object({
-  next: z.string().min(1).nullable(),
+  // Nullable and not listed as required: an absent link also ends the list.
+  next: z.string().min(1).nullish(),
   results: z
     .array(
       z.object({
@@ -167,14 +168,17 @@ export const documentEvents = triggerGroup(spec, {
           identifiers.add(meta.identifier);
         }
 
-        // An overlapping row detects shifting offsets. Restart the same window rather
-        // than committing a position that might have skipped unread records.
-        if (cursor && results[0]?.meta.identifier !== cursor.anchor) {
+        // The overlapping row is the last document read, and newer documents only push it
+        // down the page. If it is gone, restart the window rather than skip unread records.
+        const read = cursor
+          ? results.findIndex(({ meta }) => meta.identifier === cursor?.anchor) + 1
+          : 0;
+        if (cursor && read === 0) {
           ctx.warn('affinda_document_poll_offset_shifted');
           return { events, updatedState: { ...identity, from, sweep: { to } } };
         }
 
-        for (const { meta } of results.slice(cursor ? 1 : 0)) {
+        for (const { meta } of results.slice(read)) {
           const created = Date.parse(meta.createdDt);
           if (created < from) {
             return { events, updatedState: { ...identity, from: to } };

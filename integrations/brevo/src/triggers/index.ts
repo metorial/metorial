@@ -1,4 +1,5 @@
 import { randomBytes } from 'node:crypto';
+import { ServiceError } from '@lowerdeck/error';
 import {
   getUpstreamErrorStatus,
   parseWithServiceError,
@@ -63,7 +64,12 @@ const resolveAccount = async (client: Client) => {
 const listHooks = async (client: Client) =>
   parseWithServiceError(
     listedHooks,
-    await client.getWebhooks('transactional'),
+    await client.getWebhooks('transactional').catch(error => {
+      // Without any webhook, Brevo answers with this error instead of an empty list.
+      if (error instanceof ServiceError && error.data.upstreamCode === 'document_not_found')
+        return { webhooks: [] };
+      throw error;
+    }),
     'Brevo did not return a valid transactional webhook list.'
   ).webhooks;
 const removeHook = async (client: Client, id: number) => {

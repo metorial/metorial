@@ -129,7 +129,9 @@ event on different connections. `status` is the state at read time, not a
 transition. The trigger does not include request bodies or report retries or
 ignored requests. Events no longer within
 [plan retention](https://hookdeck.com/docs/hookdeck-basics#data-retention) and
-those indexed after their window closes can be missed.
+those indexed after their window closes can be missed. Each check reads up to
+2,500 events. A project that stays above that falls behind and can lose events
+that pass its retention.
 
 See [Hookdeck event retrieval](https://hookdeck.com/docs/api#retrieve-events)
 and [API key scopes](https://hookdeck.com/docs/platform/api-keys).

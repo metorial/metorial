@@ -42,7 +42,8 @@ export let noteSchema = z
     reviewState: z.string().optional(),
     owner: ownerSchema.optional(),
     columns: z.array(z.string()).optional(),
-    attributes: z.array(z.string()).optional(),
+    // Null marks a cell of a type the API writes no text for.
+    attributes: z.array(z.string().nullable()).optional(),
     listPosition: z.number().nullable().optional()
   })
   .passthrough();

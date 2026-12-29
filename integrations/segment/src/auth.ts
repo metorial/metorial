@@ -48,7 +48,8 @@ export let auth = SlateAuth.create()
 
       let response: any;
       try {
-        response = await http.get('/v1/workspace');
+        // Get Workspace is the API root: https://docs.segmentapis.com/tag/Workspaces
+        response = await http.get('/');
       } catch (error) {
         throw segmentApiError(error, 'get workspace profile');
       }

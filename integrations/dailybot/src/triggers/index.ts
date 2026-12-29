@@ -40,7 +40,7 @@ export const coreTriggers = coreFamilies.map(({ key, name, events }) =>
       output: {
         event: input.event,
         occurredAt: input.event_timestamp,
-        webhookId: input.hook.id,
+        webhookId: String(input.hook.id),
         data: input.body
       }
     }))
@@ -68,7 +68,7 @@ export const planTriggers = planFamilies.map(({ key, name, entity, events }) =>
       output: {
         event: input.event,
         occurredAt: input.body.occurred_at,
-        webhookId: input.hook.id,
+        webhookId: String(input.hook.id),
         organizationId: input.body.organization_uuid,
         entityType: input.body.entity.type,
         entityId: input.body.entity.uuid,

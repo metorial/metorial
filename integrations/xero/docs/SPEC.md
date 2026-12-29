@@ -28,7 +28,7 @@ The primary authentication method. Xero also supports the PKCE extension to the 
 
 **Custom Connections (Client Credentials grant)**
 
-Custom Connections use the `client_credentials` grant type, enabling background processes without user authentication. This is a premium option that only requires a client ID and client secret to request new access tokens. Custom Connections are only valid for a single organisation, so you don't need to pass the xero-tenant-id.
+[Custom Connections](https://developer.xero.com/documentation/guides/oauth2/custom-connections) use `client_credentials` for one organisation. When the access token expires, the connection requests a new one using the saved client ID and secret. These requests require neither a refresh token nor a tenant ID. Reconnect once if an older connection stops working after 30 minutes.
 
 **Scopes**
 

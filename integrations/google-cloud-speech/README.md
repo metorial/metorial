@@ -30,7 +30,7 @@ Transcribe audio to text using Google Cloud Speech-to-Text (synchronous recognit
 
 ## Events
 
-Enable **Batch Transcription Completed** on a Google OAuth connection with permission to list Speech-to-Text operations. It checks every 15 minutes for finished batch jobs in the configured project and location. The event includes an operation name you can pass to Get Operation. See the [event format](docs/SPEC.md#events) and [Google's operation reference](https://docs.cloud.google.com/speech-to-text/docs/operations).
+Enable **Batch Transcription Completed** on a Google OAuth connection with permission to list Speech-to-Text operations. It checks every 15 minutes for finished batch jobs in the configured project and location. Batch Transcribe Audio runs its jobs in `global` when Google rejects the configured location. Set the region to `global` to receive events for those. The event includes an operation name you can pass to Get Operation. See the [event format](docs/SPEC.md#events) and [Google's operation reference](https://docs.cloud.google.com/speech-to-text/docs/operations).
 
 ## Notes
 

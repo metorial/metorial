@@ -18,7 +18,7 @@
     "typescript": "^5",
     "vitest": "^4.1.12"
   },
-  "version": "0.4.0",
+  "version": "0.4.1",
   "peerDependencies": {
     "@slates/public-download": "1.0.0"
   },

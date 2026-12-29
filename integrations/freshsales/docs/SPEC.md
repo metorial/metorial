@@ -16,8 +16,8 @@ Output: `{"contactId":42,"viewId":4,"name":"Jamie Doe","createdAt":"2026-12-21T1
 
 An old contact joining the view is not a creation. If the page recheck detects
 a shift, the same time window is scanned again from page one. View membership
-changes, deletion and indexing delays can still cause gaps, and exceptionally
-large backlogs can reach the scan limit. Choose a broad view to observe more creations.
+changes, deletion and indexing delays can still cause gaps. Choose a broad view
+to observe more creations.
 
 ## Authentication
 

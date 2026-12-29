@@ -1,5 +1,6 @@
 import { createAxios, SlateAuth } from '@slates/provider';
 import { z } from 'zod';
+import { isMessengerPagePermissionError } from './chat/lib/errors';
 import { MESSENGER_DEFAULT_API_VERSION } from './config';
 import { messengerOAuthError, messengerServiceError } from './lib/errors';
 
@@ -222,21 +223,32 @@ export let auth = SlateAuth.create()
     getOutput: async ctx => {
       let pageId = ctx.input.pageId?.trim() || undefined;
 
-      // A Page access token resolves `me` to its Page; webhook routing needs that id.
-      // Best-effort: tools still work through `me` when the lookup is refused.
-      if (!pageId) {
-        try {
-          let graphApi = createAxios({
-            baseURL: `https://graph.facebook.com/${MESSENGER_DEFAULT_API_VERSION}`
-          });
-          let response = await graphApi.get<{ id?: string | number }>('/me', {
-            params: { fields: 'id', access_token: ctx.input.token }
-          });
-          let id = response.data?.id;
-          if (id !== undefined && id !== null && String(id)) pageId = String(id);
-        } catch {
-          pageId = undefined;
+      // Webhook events are routed by this id, so it must be the Page the token belongs to.
+      // https://developers.facebook.com/docs/graph-api/overview
+      try {
+        let graphApi = createAxios({
+          baseURL: `https://graph.facebook.com/${MESSENGER_DEFAULT_API_VERSION}`
+        });
+        let page = await graphRequest<{ id?: string | number } | null>(
+          'detect the Page for this token',
+          () =>
+            graphApi.get('/me', { params: { fields: 'id', access_token: ctx.input.token } })
+        );
+        let id = page?.id;
+        if (!id) {
+          throw messengerServiceError(
+            'Could not detect the Facebook Page for this token. Check the token and connect again.'
+          );
         }
+        if (pageId && pageId !== String(id)) {
+          throw messengerServiceError(
+            'The Page ID does not belong to this Page access token. Correct it or leave it empty, then connect again.'
+          );
+        }
+        pageId = String(id);
+      } catch (error) {
+        // A messaging-only token may not be allowed to read its Page; keep the entered id.
+        if (!isMessengerPagePermissionError(error)) throw error;
       }
 
       // Without a Page id the connection has no routing matcher, so events would be dropped silently.

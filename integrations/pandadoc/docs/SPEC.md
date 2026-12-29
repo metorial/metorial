@@ -84,8 +84,9 @@ Retrieve API request logs for monitoring and debugging integration activity.
 
 Enable the `document_state_changed` callback from the `document_events` group
 with a PandaDoc API key or OAuth connection allowed to manage webhooks. A
-subscription is created automatically for the active workspace and does not
-replay prior changes. See the [provider event reference](https://developers.pandadoc.com/reference/webhooks-overview).
+subscription is created automatically for the workspace of the key or connection,
+which must be the user's active workspace during setup. It does not replay prior
+changes. See the [provider event reference](https://developers.pandadoc.com/reference/webhooks-overview).
 
 Example output:
 

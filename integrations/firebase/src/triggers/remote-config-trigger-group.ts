@@ -112,7 +112,7 @@ export let remoteConfigEvents = triggerGroup(spec, {
         for (let version of history.versions) {
           let number = BigInt(version.versionNumber);
           if (number <= checkpoint) break;
-          if (number !== expected || ++count > RETAINED_VERSIONS) throw invalidHistory();
+          if (number > expected || ++count > RETAINED_VERSIONS) throw invalidHistory();
           expected = number - 1n;
           // Legacy or unknown operations aren't claimed as either known event.
           if (!updateTypeSchema.safeParse(version.updateType).success) continue;

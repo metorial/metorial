@@ -72,11 +72,9 @@ export let albumImageEvents = triggerGroup(spec, {
       let events: { payload: z.infer<typeof outputSchema>; idempotencyKey: string }[] = [];
 
       // Album order is user-defined, so every page has to be read.
+      let start = 1;
       for (let page = 0; page < maxPages; page++) {
-        let result = await client.getAlbumImages(albumKey, {
-          start: page * pageSize + 1,
-          count: pageSize
-        });
+        let result = await client.getAlbumImages(albumKey, { start, count: pageSize });
         for (let item of result.items) {
           let row = rowSchema.safeParse(item);
           if (!row.success || current.has(row.data.ImageKey)) continue;
@@ -97,7 +95,9 @@ export let albumImageEvents = triggerGroup(spec, {
             }
           });
         }
-        if ((page + 1) * pageSize >= result.pages.total) {
+        // SmugMug may clamp the count to an endpoint maximum, so advance by what it returned.
+        start += result.items.length || pageSize;
+        if (start > result.pages.total) {
           let gone = [...known].filter(key => !current.has(key));
           let seen = [...gone, ...current].slice(-maxSeen);
           return { events, updatedState: { albumKey, seen } };

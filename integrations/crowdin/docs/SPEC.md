@@ -20,4 +20,4 @@ References:
 
 ## Triggers
 
-Triggers cover file, project, translation, string, suggestion, comment, task, project lifecycle and group events. Webhooks are created and removed automatically, per project or for the account; this needs permission to manage webhooks.
+Triggers cover file, project, translation, string, suggestion, comment, task, project lifecycle and group events. Webhooks are created and removed automatically, per project or for the account; this needs permission to manage webhooks. OAuth connections request the `project.webhook` and `webhook` scopes, which the OAuth app must allow; connections authorized without them need to be reconnected.

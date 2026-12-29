@@ -20,7 +20,7 @@ The API exposes all team users but no documented current-user or account identit
 
 ## Events
 
-Enable `activity_recorded` on a connection with an API key that can list account events. Polling reads [`GET /v1/events`](https://api.persistiq.com/api-docs/v1/swagger.json) every 15 minutes. `activity.recorded` uses the provider event ID and preserves the provider's event type and nested details, for example `{"id":"event_1","eventType":"example_activity","createdAt":"2026-12-21T11:50:00Z","data":{"lead":{"id":"lead_1"}}}`. The public schema does not enumerate event type names.
+Enable `activity_recorded` on a connection with an API key that can list account events. Polling reads [`GET /v1/events`](https://api.persistiq.com/api-docs/v1/swagger.json) every 15 minutes. `activity.recorded` uses the provider event ID and preserves the provider's event type and nested details, for example `{"id":"event_1","eventType":"example_activity","createdAt":"2026-12-21T11:50:00Z","data":{"lead":{"id":"lead_1"}}}`. The public schema does not enumerate event type names. The provider's earlier API reference shows the same rows with `kind` and `event_at` and the details at the top level; both shapes are read, and the top-level details are returned in `data`.
 
 The poll uses a saved checkpoint, a 30-minute overlap, and a two-minute indexing delay. Its first poll only records a starting point and reports nothing; later polls advance by at most one hour and stop on incomplete pages (20-page limit). Activity arriving outside the overlap can be missed. The webhook plugin has only one URL per category, so existing webhook settings are left unchanged.
 

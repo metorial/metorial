@@ -118,7 +118,9 @@ export const experienceEvents = triggerGroup(spec, {
       const signature = request.headers.get('x-apc-signature');
       if (!signature || !timestamp) return reject('signature_missing', 401);
       const sentAt = getSignatureTime(timestamp);
-      if (!/^[a-f0-9]{64}$/.test(signature) || !Number.isFinite(sentAt))
+      // The documented example header is a base64 HMAC-SHA256 digest, not hex:
+      // https://docs.appcues.com/integration-extras/webhooks-management#webhook-security
+      if (!/^[A-Za-z0-9+/]{43}=$/.test(signature) || !Number.isFinite(sentAt))
         return reject('signature_invalid', 401);
       if (Math.abs(Date.now() - sentAt) > 300_000) return reject('request_stale', 401);
       const raw = Buffer.from(await request.arrayBuffer());
@@ -127,7 +129,7 @@ export const experienceEvents = triggerGroup(spec, {
           secret: registration.data.signingSecret,
           signature,
           payload: Buffer.concat([Buffer.from(`${timestamp}:`), raw]),
-          digest: 'hex'
+          digest: 'base64'
         })
       )
         return reject('signature_invalid', 401);

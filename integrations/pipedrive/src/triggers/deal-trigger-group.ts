@@ -25,8 +25,9 @@ import {
   webhookUser
 } from './webhook-subscription';
 
-// Provider retries are spaced 3s, 30s and 150s. Allow for queueing and limited clock skew.
-const maxEventAgeMs = 15 * 60 * 1000;
+// The timestamp is when the deal changed, and deliveries can be delayed. Events are
+// deduplicated by ID for 24 hours, so accept them for that long.
+const maxEventAgeMs = 24 * 60 * 60 * 1000;
 const allowedFutureSkewMs = 5 * 60 * 1000;
 const profileSchema = z.object({
   success: z.literal(true),

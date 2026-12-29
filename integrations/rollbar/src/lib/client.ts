@@ -527,7 +527,12 @@ export class Client {
     return this.request('get', `/deploy/${validId(id, 'deployId')}`, deploySchema);
   }
   listProjects() {
-    return this.request('get', '/projects', z.array(projectSchema), undefined, undefined, {
+    // Deleted projects stay in the list with a null name.
+    // https://github.com/rollbar/terraform-provider-rollbar/blob/master/client/project.go
+    const projects = z
+      .array(projectSchema.extend({ name: z.string().nullish() }))
+      .transform(rows => rows.flatMap(({ name, ...row }) => (name ? [{ ...row, name }] : [])));
+    return this.request('get', '/projects', projects, undefined, undefined, {
       account: true
     });
   }

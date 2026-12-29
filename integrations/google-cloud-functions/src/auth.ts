@@ -10,6 +10,95 @@ let userinfoAxios = createAxios({
   baseURL: 'https://www.googleapis.com'
 });
 
+let exchangeServiceAccount = async (serviceAccountJson: string) => {
+  let serviceAccount = JSON.parse(serviceAccountJson);
+
+  let header = btoa(JSON.stringify({ alg: 'RS256', typ: 'JWT' }))
+    .replace(/\+/g, '-')
+    .replace(/\//g, '_')
+    .replace(/=+$/, '');
+
+  let now = Math.floor(Date.now() / 1000);
+  let claimSet = {
+    iss: serviceAccount.client_email,
+    scope: googleCloudFunctionsScopes.cloudPlatform,
+    aud: 'https://oauth2.googleapis.com/token',
+    iat: now,
+    exp: now + 3600
+  };
+
+  let payload = btoa(JSON.stringify(claimSet))
+    .replace(/\+/g, '-')
+    .replace(/\//g, '_')
+    .replace(/=+$/, '');
+
+  let signingInput = `${header}.${payload}`;
+
+  let pemKey = serviceAccount.private_key;
+  let pemContents = pemKey
+    .replace(/-----BEGIN PRIVATE KEY-----/, '')
+    .replace(/-----END PRIVATE KEY-----/, '')
+    .replace(/\s/g, '');
+
+  let binaryKey = atob(pemContents);
+  let keyBuffer = new Uint8Array(binaryKey.length);
+  for (let i = 0; i < binaryKey.length; i++) {
+    keyBuffer[i] = binaryKey.charCodeAt(i);
+  }
+
+  let cryptoKey = await crypto.subtle.importKey(
+    'pkcs8',
+    keyBuffer.buffer,
+    { name: 'RSASSA-PKCS1-v1_5', hash: 'SHA-256' },
+    false,
+    ['sign']
+  );
+
+  let encoder = new TextEncoder();
+  let signatureBuffer = await crypto.subtle.sign(
+    'RSASSA-PKCS1-v1_5',
+    cryptoKey,
+    encoder.encode(signingInput)
+  );
+
+  let signatureArray = new Uint8Array(signatureBuffer);
+  let signatureStr = '';
+  for (let i = 0; i < signatureArray.length; i++) {
+    signatureStr += String.fromCharCode(signatureArray[i]!);
+  }
+  let signature = btoa(signatureStr)
+    .replace(/\+/g, '-')
+    .replace(/\//g, '_')
+    .replace(/=+$/, '');
+
+  let jwt = `${signingInput}.${signature}`;
+
+  let response = await googleAxios.post(
+    '/token',
+    new URLSearchParams({
+      grant_type: 'urn:ietf:params:oauth:grant-type:jwt-bearer',
+      assertion: jwt
+    }).toString(),
+    {
+      headers: {
+        'Content-Type': 'application/x-www-form-urlencoded'
+      }
+    }
+  );
+
+  let data = response.data;
+  let expiresAt = data.expires_in
+    ? new Date(Date.now() + data.expires_in * 1000).toISOString()
+    : undefined;
+
+  return {
+    output: {
+      token: data.access_token,
+      expiresAt
+    }
+  };
+};
+
 export let auth = SlateAuth.create()
   .output(
     z.object({
@@ -167,92 +256,9 @@ export let auth = SlateAuth.create()
         .describe('The full JSON key file content for the Google Cloud service account')
     }),
 
-    getOutput: async ctx => {
-      let serviceAccount = JSON.parse(ctx.input.serviceAccountJson);
+    getOutput: async ctx => exchangeServiceAccount(ctx.input.serviceAccountJson),
 
-      let header = btoa(JSON.stringify({ alg: 'RS256', typ: 'JWT' }))
-        .replace(/\+/g, '-')
-        .replace(/\//g, '_')
-        .replace(/=+$/, '');
-
-      let now = Math.floor(Date.now() / 1000);
-      let claimSet = {
-        iss: serviceAccount.client_email,
-        scope: googleCloudFunctionsScopes.cloudPlatform,
-        aud: 'https://oauth2.googleapis.com/token',
-        iat: now,
-        exp: now + 3600
-      };
-
-      let payload = btoa(JSON.stringify(claimSet))
-        .replace(/\+/g, '-')
-        .replace(/\//g, '_')
-        .replace(/=+$/, '');
-
-      let signingInput = `${header}.${payload}`;
-
-      let pemKey = serviceAccount.private_key;
-      let pemContents = pemKey
-        .replace(/-----BEGIN PRIVATE KEY-----/, '')
-        .replace(/-----END PRIVATE KEY-----/, '')
-        .replace(/\s/g, '');
-
-      let binaryKey = atob(pemContents);
-      let keyBuffer = new Uint8Array(binaryKey.length);
-      for (let i = 0; i < binaryKey.length; i++) {
-        keyBuffer[i] = binaryKey.charCodeAt(i);
-      }
-
-      let cryptoKey = await crypto.subtle.importKey(
-        'pkcs8',
-        keyBuffer.buffer,
-        { name: 'RSASSA-PKCS1-v1_5', hash: 'SHA-256' },
-        false,
-        ['sign']
-      );
-
-      let encoder = new TextEncoder();
-      let signatureBuffer = await crypto.subtle.sign(
-        'RSASSA-PKCS1-v1_5',
-        cryptoKey,
-        encoder.encode(signingInput)
-      );
-
-      let signatureArray = new Uint8Array(signatureBuffer);
-      let signatureStr = '';
-      for (let i = 0; i < signatureArray.length; i++) {
-        signatureStr += String.fromCharCode(signatureArray[i]!);
-      }
-      let signature = btoa(signatureStr)
-        .replace(/\+/g, '-')
-        .replace(/\//g, '_')
-        .replace(/=+$/, '');
-
-      let jwt = `${signingInput}.${signature}`;
-
-      let response = await googleAxios.post(
-        '/token',
-        new URLSearchParams({
-          grant_type: 'urn:ietf:params:oauth:grant-type:jwt-bearer',
-          assertion: jwt
-        }).toString(),
-        {
-          headers: {
-            'Content-Type': 'application/x-www-form-urlencoded'
-          }
-        }
-      );
-
-      let data = response.data;
-      let expiresAt = data.expires_in
-        ? new Date(Date.now() + data.expires_in * 1000).toISOString()
-        : undefined;
-
-      return {
-        output: {
-          token: data.access_token,
-          expiresAt
-        }
-      };
-    }
+    // Google limits these access tokens to one hour, so sign a new request from the saved key.
+    handleTokenRefresh: async (ctx: { input: { serviceAccountJson: string } }) =>
+      exchangeServiceAccount(ctx.input.serviceAccountJson)
   });

@@ -3,6 +3,7 @@ import {
   verifyGooglePubSubPushForProcessing
 } from '@slates/google-pubsub';
 import {
+  allOf,
   anyOf,
   createApiServiceError,
   getUpstreamErrorStatus,
@@ -282,7 +283,13 @@ const artifactTrigger = (
     .triggerGroup(meetArtifactEvents)
     .input(artifactSchema)
     .output(artifactSchema)
-    .scopes(anyOf(googleMeetScopes.spaceReadonly))
+    // The owner check reads userinfo, which the Meet scopes do not cover.
+    .scopes(
+      allOf(
+        anyOf(googleMeetScopes.userInfoProfile, googleMeetScopes.userInfoEmail),
+        anyOf(googleMeetScopes.spaceReadonly)
+      )
+    )
     .matches(value => {
       const parsed = artifactSchema.safeParse(value);
       return parsed.success && parsed.data.kind === kind;

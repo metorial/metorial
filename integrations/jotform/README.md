@@ -2,6 +2,12 @@
 
 Create, manage, and collect data through online forms. Build forms programmatically by defining questions, properties, and email notifications. Retrieve, create, update, and delete form submissions with filtering by date, status, or custom fields. Manage form fields/questions, configure form properties, and set up webhooks for submission notifications. List form folders, generate reports (Excel, CSV, charts), and list uploaded file metadata and download URLs from forms. Access user account details and usage statistics.
 
+## Connecting
+
+Choose the API domain when entering your key. Use `https://api.jotform.com` for standard accounts (the default), `https://eu-api.jotform.com` for EU accounts or `https://hipaa-api.jotform.com` for HIPAA accounts. The account check, tools and submission trigger use this domain.
+
+If an older connection asks you to confirm the API region, reconnect with your key and select the correct destination.
+
 ## Events
 
 Enable **Form Submission Created** and select a form in the connected Jotform

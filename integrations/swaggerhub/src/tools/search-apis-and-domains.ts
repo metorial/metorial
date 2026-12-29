@@ -4,7 +4,12 @@ import { Client } from '../lib/client';
 import { spec } from '../spec';
 
 let apiEntrySchema = z.object({
-  name: z.string().optional().describe('Name of the API or domain'),
+  name: z
+    .string()
+    .optional()
+    .describe(
+      'Title of the API or domain. Other tools take the name in the X-Name property instead.'
+    ),
   owner: z.string().optional().describe('Owner of the API or domain'),
   description: z.string().optional().describe('Description'),
   url: z.string().optional().describe('URL to the resource on SwaggerHub'),

@@ -112,7 +112,7 @@ export class Client {
   ) {
     this.credential = parse(token, config.token).replace(/^Bearer /i, '');
     this.http = createAuthenticatedAxios({
-      baseURL: 'https://gql.hashnode.com',
+      baseURL: 'https://gql-beta.hashnode.com',
       authHeader: { value: `Bearer ${this.credential}` },
       timeout: 30000,
       maxRedirects: 0,

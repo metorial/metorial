@@ -9,7 +9,17 @@ const ordinal = (release: string) => {
   const [major, minor] = release.split('.');
   return Number(major) * 3 + Number(minor);
 };
-// Quarterly plans list only major releases, so list neighbours are the consecutive pairs.
+// The list mixes monthly releases with older quarterly (major) ones. A comparison steps one
+// month within the last three monthly comparisons, or one quarter from a major release. A
+// major release can stay listed for quarterly use after it has left the monthly window.
+// https://docs.peopledatalabs.com/docs/person-changelog-api-faqs
+const nextRelease = (releases: string[], from: string) => {
+  const step = (months: number) =>
+    releases.find(release => ordinal(release) === ordinal(from) + months);
+  if (!from.endsWith('.0')) return step(1);
+  const monthly = ordinal(releases.at(-1)!) - ordinal(from) <= 3 ? step(1) : undefined;
+  return monthly ?? step(3);
+};
 const personId = z
   .string()
   .regex(/^[A-Za-z0-9_-]+$/)
@@ -106,12 +116,17 @@ export const personChangelogEvents = triggerGroup(spec, {
       if (!parsed.success) return { events: [], updatedState: { watch, release: latest } };
       const previous = parsed.data.release;
       if (previous === latest) return { events: [] };
-      const start = releases.indexOf(previous);
-      if (start < 0) {
+      const pending = [previous];
+      if (releases.includes(previous)) {
+        for (let next = nextRelease(releases, previous); next; ) {
+          pending.push(next);
+          next = nextRelease(releases, next);
+        }
+      }
+      if (pending.at(-1) !== latest) {
         ctx.warn('peopledatalabs_changelog_release_expired');
         return { events: [], updatedState: { watch, release: latest } };
       }
-      const pending = releases.slice(start);
       const events: { payload: z.infer<typeof eventSchema>; idempotencyKey: string }[] = [];
       const requestedIds = new Set(ids);
       for (let index = 1; index < pending.length; index++) {

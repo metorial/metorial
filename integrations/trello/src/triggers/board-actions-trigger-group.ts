@@ -4,7 +4,7 @@ import { TrelloClient } from '../lib/client';
 import { spec } from '../spec';
 
 const objectId = z.string().regex(/^[a-f0-9]{24}$/);
-const limit = 100;
+const limit = 1000;
 const minute = 60_000;
 const day = 24 * 60 * minute;
 const selectionSchema = z.object({
@@ -29,7 +29,7 @@ const stateSchema = z
     ({ from, pendingTo }) =>
       pendingTo === undefined || (pendingTo > from && pendingTo - from <= day)
   );
-const eventName = z.enum(['createCard', 'updateCard', 'commentCard']);
+const eventName = z.enum(['createCard', 'copyCard', 'updateCard', 'commentCard']);
 const actionSchema = z.object({
   id: objectId,
   type: z.string(),
@@ -107,6 +107,7 @@ export const boardActions = triggerGroup(spec, {
           await client.getBoardActions(boardId, {
             filter: eventName.options.join(','),
             limit,
+            memberCreator: false,
             since: new Date(state.from - 1).toISOString(),
             before: new Date(to).toISOString()
           }),

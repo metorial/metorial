@@ -201,7 +201,8 @@ export const projectEvents = triggerGroup(spec, {
 
       // The signed body carries the project identity. GitLab's webhook UUID is not
       // the numeric Hook ID returned at registration; the per-hook key binds the hook.
-      if (originOf(request.headers.get('x-gitlab-instance')) !== originOf(saved.instanceUrl)) {
+      const senderOrigin = saved.senderOrigin ?? originOf(saved.instanceUrl);
+      if (originOf(request.headers.get('x-gitlab-instance')) !== senderOrigin) {
         return skip('instance_mismatch', 403);
       }
       let body: unknown;

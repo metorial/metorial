@@ -147,7 +147,9 @@ export let pageEvents = triggerGroup(spec, {
           const key = seenEntryKey(idempotencyKey);
           if (seen.has(key)) continue;
           seen.set(key, at);
-          if (saved) events.push({ payload, idempotencyKey });
+          // A scan that still ends at its checkpoint is the unfinished baseline.
+          if (saved && saved.scan?.to !== saved.checkpoint)
+            events.push({ payload, idempotencyKey });
         }
         // A whole page older than the overlap ends the descending recent-version scan.
         const rows = result.data.results;

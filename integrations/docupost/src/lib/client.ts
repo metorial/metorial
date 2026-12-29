@@ -241,6 +241,8 @@ export class Client {
     cursor?: string;
   }): Promise<unknown> {
     let response = await this.http.get('https://api.docupost.com/v2/letters', {
+      // The v2 API lives on a different host than the baseURL.
+      allowAbsoluteUrls: true,
       params,
       headers: { Authorization: `Bearer ${this.token}` }
     });

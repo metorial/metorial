@@ -54,7 +54,8 @@ const speedReport = z.object({
           call_id: opaqueId,
           widget_key: opaqueId,
           call_status: z.string().min(1),
-          time_ended_iso_string: time,
+          // Documented as nullable: https://app.brightcall.ai/brightcall-external-api/
+          time_ended_iso_string: time.nullish(),
           total_duration_sec: z.number().nonnegative().nullish()
         }),
         z.object({
@@ -263,7 +264,11 @@ export const speedToLeadCalls = triggerGroup(spec, {
             items: response.endCallPayloadList.flatMap<z.infer<typeof speedSourceEvent>>(
               row => {
                 if (row.widget_key !== widgetKey) return [];
-                if (row.type === 'end_call')
+                if (row.type === 'end_call') {
+                  if (!row.time_ended_iso_string) {
+                    ctx.warn('convolo_poll_call_without_end_time');
+                    return [];
+                  }
                   return [
                     {
                       callId: row.call_id,
@@ -273,6 +278,7 @@ export const speedToLeadCalls = triggerGroup(spec, {
                       durationSeconds: row.total_duration_sec
                     }
                   ];
+                }
                 const lead = reportLead.safeParse(row.lead);
                 return lead.success
                   ? [

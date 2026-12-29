@@ -16,7 +16,11 @@ let isMembership = (payload: unknown, membership: 'joined' | 'left') => {
 
 let mapMember = (event: TelegramEvent, action: string) => {
   let update = readEventMember(event, action);
-  let channel = mapTelegramChat(update.chat, event.bot.id);
+  let channel = {
+    ...mapTelegramChat(update.chat, event.bot.id),
+    // my_chat_member describes the bot itself, so leaving ends its access to the chat.
+    hasAccess: !(event.kind === 'my_chat_member' && event.membership === 'left')
+  };
   return {
     id: eventId(event, `member:${event.membership}`),
     fields: {

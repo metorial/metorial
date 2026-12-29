@@ -31,8 +31,9 @@ const event = z
     version: id,
     type: id,
     timestamp: z.string().datetime({ offset: true }),
-    event_category: id,
-    event_label: id,
+    // Deprecated by E2B, and empty on some events (checkpoints), so `type` selects the event.
+    event_category: z.string().nullish(),
+    event_label: z.string().nullish(),
     event_data: z.record(z.string(), z.unknown()).nullish(),
     sandbox_id: id,
     sandbox_execution_id: id,
@@ -242,11 +243,7 @@ export const sandboxLifecycle = triggerGroup(spec, {
       if (!parsed.success) return skip('payload_invalid', 400);
       if (parsed.data.sandbox_team_id !== saved.data.projectId)
         return skip('identity_mismatch', 403);
-      if (
-        parsed.data.version !== 'v2' ||
-        parsed.data.event_category !== 'lifecycle' ||
-        !eventTypes.includes(parsed.data.type)
-      ) {
+      if (parsed.data.version !== 'v2' || !eventTypes.includes(parsed.data.type)) {
         return skip('event_unsupported', 200);
       }
       return {
@@ -270,7 +267,6 @@ export const sandboxTriggers = Object.entries(families).map(([key, name]) =>
       return (
         parsed.success &&
         parsed.data.version === 'v2' &&
-        parsed.data.event_category === 'lifecycle' &&
         parsed.data.type === `sandbox.lifecycle.${key}`
       );
     })

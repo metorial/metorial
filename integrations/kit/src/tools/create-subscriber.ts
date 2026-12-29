@@ -35,7 +35,7 @@ export let createSubscriber = SlateTool.create(spec, {
     })
   )
   .handleInvocation(async ctx => {
-    let client = new Client({ token: ctx.auth.token });
+    let client = new Client(ctx.auth);
     let data = await client.createSubscriber({
       emailAddress: ctx.input.emailAddress,
       firstName: ctx.input.firstName,

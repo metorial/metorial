@@ -23,7 +23,8 @@ let taskSchema = z.object({
   name: z.string(),
   workspace: z.object({ id }),
   project: z.object({ id }).nullish(),
-  status: z.object({ name: z.string() }).nullish(),
+  // The list-tasks reference does not mark status.name as required.
+  status: z.object({ name: z.string().nullish() }).nullish(),
   createdTime: dateTime,
   completed: z.boolean(),
   completedTime: dateTime.nullish()
@@ -164,7 +165,7 @@ export let taskEvents = triggerGroup(spec, {
                 name: task.name,
                 workspaceId: task.workspace.id,
                 projectId: task.project?.id,
-                status: task.status?.name,
+                status: task.status?.name ?? undefined,
                 occurredAt
               }
             });

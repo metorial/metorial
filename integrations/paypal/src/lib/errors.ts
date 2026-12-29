@@ -1,4 +1,5 @@
 import { badRequestError, ServiceError } from '@lowerdeck/error';
+import { getUpstreamErrorStatus } from '@slates/provider';
 
 type ErrorResponse = {
   status?: number;
@@ -73,7 +74,7 @@ export let paypalApiError = (error: unknown, operation = 'request') => {
   }
 
   let response = isRecord(error) ? (error.response as ErrorResponse | undefined) : undefined;
-  let status = response?.status;
+  let status = getUpstreamErrorStatus(error);
   let statusLabel =
     status !== undefined
       ? `HTTP ${status}${response?.statusText ? ` ${response.statusText}` : ''}: `

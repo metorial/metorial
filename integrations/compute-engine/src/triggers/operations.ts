@@ -4,7 +4,7 @@ import { ComputeEngineClient } from '../lib/client';
 import { computeEngineActionScopes } from '../scopes';
 import { spec } from '../spec';
 
-const PAGE_SIZE = 200;
+const PAGE_SIZE = 500;
 const PAGES_PER_POLL = 4;
 const DAY_MS = 24 * 60 * 60_000;
 const SETTLE_MS = 2 * 60_000;

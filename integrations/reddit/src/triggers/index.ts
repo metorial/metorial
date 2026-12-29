@@ -13,7 +13,7 @@ import { redditServiceError } from '../lib/errors';
 import { spec } from '../spec';
 
 const PAGE_SIZE = 100;
-const MAX_PAGES = 10;
+const MAX_PAGES = 11;
 const MAX_SEEN = 2000;
 const OVERLAP_SECONDS = 30 * 60;
 
@@ -176,7 +176,7 @@ export const subredditPosts = triggerGroup(spec, {
           page.children.length > 0 &&
           page.children.every(({ data }) => data.created_utc < from);
         if (reachedBoundary || !page.after) {
-          if (!reachedBoundary && pageIndex === MAX_PAGES - 1) {
+          if (!reachedBoundary && pageIndex >= MAX_PAGES - 2) {
             ctx.warn({
               reason: 'reddit_subreddit_listing_limit',
               message: 'The new-post listing may have dropped older posts from this window.'
@@ -211,7 +211,7 @@ export const subredditPosts = triggerGroup(spec, {
         );
         after = page.after;
       }
-      throw redditServiceError('Reddit did not finish the new-post window in 10 pages.');
+      throw redditServiceError('Reddit did not finish the new-post window in 11 pages.');
     }
   })
   .routingMatchers(async ctx => [

@@ -27,4 +27,8 @@ Consolidated manage tools retain their action enums and require the fields relev
 
 HTTP failures use provider error details and status in user-facing errors. Requests have a 30-second timeout. Resource identifiers and email lookups are encoded as URL path segments.
 
-There are no event triggers or downloadable-file tools. This integration does not expose site creation, unit creation, unit transfers, recurring-billing configuration, or webhook monitoring. The public customer `/auth/userinfo` documentation does not establish an Admin API-key identity endpoint, so no identity operation is inferred from it.
+There are no downloadable-file tools. This integration does not expose site creation, unit creation, unit transfers, recurring-billing configuration, or webhook monitoring. The public customer `/auth/userinfo` documentation does not establish an Admin API-key identity endpoint, so no identity operation is inferred from it.
+
+## Events
+
+The `activity` trigger group receives manually configured [webhooks](https://help.storeganise.dev/article/19-webhooks). `sg-signature` is the base64 HMAC-SHA256 of the raw body, keyed by the webhook's own secret. Each entry in `webhooks` of `GET /admin/settings?include=*` carries that `secret`; connection routing matches against all of them. Add the webhook first, then finish receiver setup with its secret.

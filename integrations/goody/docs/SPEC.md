@@ -47,4 +47,4 @@ Production uses `https://api.ongoody.com`; sandbox uses `https://api.sandbox.ong
 
 `gift_recipient_responded` reports opened or accepted gifts and thank-you notes. `gift_fulfillment_updated` reports shipped, delivered, canceled and refunded orders.
 
-Setup is manual: an organization admin adds the webhook URL to the Commerce API app and enters its Signing Secret. Events reach connections that can access the order workspace.
+Setup is manual: an organization admin adds the webhook URL under the Automation API or the Commerce API app, matching the API key, and enters its Signing Secret. Events reach connections that can access the order workspace.

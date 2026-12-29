@@ -139,8 +139,9 @@ export class RevAIClient {
       ...options
     });
 
+    // Base URL per https://docs.rev.ai/api/custom-vocabulary
     this.vocabularyAxios = createAuthenticatedAxios({
-      baseURL: 'https://api.rev.ai',
+      baseURL: 'https://api.rev.ai/speechtotext/v1',
       ...options
     });
 

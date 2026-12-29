@@ -122,8 +122,8 @@ not grant the [Events API](https://developers.asana.com/reference/getevents).
 Example change: `{"projectId":"12345","workspaceId":"12346","taskId":"12348","actorId":"12347","change":{"field":"assignee","action":"changed"}}`.
 Event IDs are stable for retries of the same stream page. Polling begins
 without historical backfill and reads up to 100 changes every 15 minutes.
-Asana can omit events or expire its sync token within 24 hours; re-enable
-after expiry to resume from now.
+Asana can omit events or expire its sync token within 24 hours. After an
+expiry the trigger resumes from now, and events missed in between are not recovered.
 
 ## License
 

@@ -42,7 +42,7 @@ const createdHook = z.object({
     })
   )
 });
-const listedHooks = z.array(z.object({ id: hookIdentity }));
+const listedHooks = z.array(z.object({ id: hookIdentity, target_url: z.string().optional() }));
 const targetId = (target: z.infer<typeof targetSchema>) =>
   `${target.workspaceId}:${target.clientId}`;
 
@@ -158,10 +158,24 @@ export const recordEvents = triggerGroup(spec, {
           );
         }
 
-        const response = await client.createWebhook(
-          url.data,
-          recordEventType.options.map(eventType => ({ eventType }))
-        );
+        const create = () =>
+          client.createWebhook(
+            url.data,
+            recordEventType.options.map(eventType => ({ eventType }))
+          );
+        const response = await create().catch(async error => {
+          if (getUpstreamErrorStatus(error) !== 409) throw error;
+          // An earlier webhook is still at this target's own callback URL. Its secret is
+          // only shown on creation, so replace it.
+          const hooks = parseWithServiceError(
+            listedHooks,
+            await client.listWebhooks({ limit: 100 }),
+            'Attio did not return a valid webhook list.'
+          ).filter(item => item.target_url === url.data);
+          if (!hooks.length) throw error;
+          for (const item of hooks) await client.deleteWebhook(item.id.webhook_id);
+          return create();
+        });
         const hook = createdHook.safeParse(response);
         if (
           !hook.success ||

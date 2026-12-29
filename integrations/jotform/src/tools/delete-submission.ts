@@ -23,10 +23,7 @@ export let deleteSubmissionTool = SlateTool.create(spec, {
     })
   )
   .handleInvocation(async ctx => {
-    let client = new Client({
-      token: ctx.auth.token,
-      apiDomain: ctx.config.apiDomain
-    });
+    let client = Client.fromContext(ctx);
 
     await client.deleteSubmission(ctx.input.submissionId);
 

@@ -1,4 +1,5 @@
 import { SlateAuth } from 'slates';
+import { parse } from 'yaml';
 import { z } from 'zod';
 import { kubernetesServiceError } from './lib/errors';
 
@@ -97,124 +98,45 @@ let parseKubeconfig = (
   clientKey?: string;
   caCertificate?: string;
 } => {
-  // Simple YAML-like parser for kubeconfig
-  // Kubeconfig is a YAML file; we parse the essential fields
-  let lines = raw.split('\n');
-  let result: Record<string, any> = {};
-
-  // Find current-context
-  let currentContext = '';
-  for (let line of lines) {
-    let match = line.match(/^current-context:\s*(.+)/);
-    if (match?.[1]) {
-      currentContext = match[1].trim().replace(/^["']|["']$/g, '');
-      break;
-    }
+  let config: any;
+  try {
+    // The failsafe schema keeps unquoted names and tokens such as `123` as text.
+    config = parse(raw, { logLevel: 'error', prettyErrors: false, schema: 'failsafe' });
+  } catch {
+    // YAML errors can quote lines containing credentials.
+    throw kubernetesServiceError('Kubeconfig must be valid YAML.');
   }
-  if (!currentContext) {
+
+  let currentContext = config?.['current-context'];
+  if (typeof currentContext !== 'string' || !currentContext) {
     throw kubernetesServiceError('Kubeconfig must include current-context.');
   }
 
-  // Find the context entry to get cluster and user names
-  let contextCluster = '';
-  let contextUser = '';
-  let inContexts = false;
-  let inTargetContext = false;
-  for (let line of lines) {
-    if (line.match(/^contexts:/)) {
-      inContexts = true;
-      continue;
-    }
-    if (inContexts && line.match(/^[a-z]/)) {
-      inContexts = false;
-      continue;
-    }
-    if (inContexts && line.includes('name:') && line.includes(currentContext)) {
-      inTargetContext = true;
-      continue;
-    }
-    if (inTargetContext && line.includes('cluster:')) {
-      let part = line.split('cluster:')[1];
-      if (part) contextCluster = part.trim().replace(/^["']|["']$/g, '');
-    }
-    if (inTargetContext && line.includes('user:')) {
-      let part = line.split('user:')[1];
-      if (part) contextUser = part.trim().replace(/^["']|["']$/g, '');
-    }
-    if (inTargetContext && contextCluster && contextUser) break;
-    if (inContexts && line.match(/^\s*- name:/) && inTargetContext) break;
-  }
-  if (!contextCluster || !contextUser) {
+  let named = (entries: unknown, name: unknown) => {
+    if (!Array.isArray(entries) || typeof name !== 'string' || !name) return;
+    let matches = entries.filter(entry => entry?.name === name);
+    return matches.length === 1 ? matches[0] : undefined;
+  };
+  let context = named(config.contexts, currentContext)?.context;
+  let contextUser = context?.user;
+  let user = named(config.users, contextUser)?.user;
+  let cluster = named(config.clusters, context?.cluster)?.cluster;
+  if (!user || !context?.cluster) {
     throw kubernetesServiceError(
       `Kubeconfig current-context "${currentContext}" must reference a cluster and user.`
     );
   }
 
-  // Find user credentials
-  let inUsers = false;
-  let inTargetUser = false;
-  for (let line of lines) {
-    if (line.match(/^users:/)) {
-      inUsers = true;
-      continue;
-    }
-    if (inUsers && line.match(/^[a-z]/)) {
-      inUsers = false;
-      continue;
-    }
-    if (inUsers && line.includes('name:') && line.includes(contextUser)) {
-      inTargetUser = true;
-      continue;
-    }
-    if (inTargetUser) {
-      if (line.includes('client-certificate-data:')) {
-        let b64 = line.split('client-certificate-data:')[1] || '';
-        result.clientCertificate = decodeKubeconfigBase64(
-          b64.trim(),
-          'client-certificate-data'
-        );
-      }
-      if (line.includes('client-key-data:')) {
-        let b64 = line.split('client-key-data:')[1] || '';
-        result.clientKey = decodeKubeconfigBase64(b64.trim(), 'client-key-data');
-      }
-      if (line.includes('token:') && !line.includes('token-file')) {
-        let part = line.split('token:')[1] || '';
-        result.token = part.trim().replace(/^["']|["']$/g, '');
-      }
-    }
-    if (inUsers && line.match(/^\s*- name:/) && inTargetUser && !line.includes(contextUser))
-      break;
-  }
-
-  // Find cluster CA
-  let inClusters = false;
-  let inTargetCluster = false;
-  for (let line of lines) {
-    if (line.match(/^clusters:/)) {
-      inClusters = true;
-      continue;
-    }
-    if (inClusters && line.match(/^[a-z]/)) {
-      inClusters = false;
-      continue;
-    }
-    if (inClusters && line.includes('name:') && line.includes(contextCluster)) {
-      inTargetCluster = true;
-      continue;
-    }
-    if (inTargetCluster && line.includes('certificate-authority-data:')) {
-      let b64 = line.split('certificate-authority-data:')[1] || '';
-      result.caCertificate = decodeKubeconfigBase64(b64.trim(), 'certificate-authority-data');
-    }
-    if (
-      inClusters &&
-      line.match(/^\s*- name:/) &&
-      inTargetCluster &&
-      !line.includes(contextCluster)
-    )
-      break;
-  }
+  let decoded = (entry: Record<string, unknown> | undefined, key: string) => {
+    let value = entry?.[key];
+    return typeof value === 'string' && value ? decodeKubeconfigBase64(value, key) : undefined;
+  };
+  let result = {
+    token: typeof user.token === 'string' ? user.token : undefined,
+    clientCertificate: decoded(user, 'client-certificate-data'),
+    clientKey: decoded(user, 'client-key-data'),
+    caCertificate: decoded(cluster, 'certificate-authority-data')
+  };
 
   if (!result.token && (!result.clientCertificate || !result.clientKey)) {
     throw kubernetesServiceError(

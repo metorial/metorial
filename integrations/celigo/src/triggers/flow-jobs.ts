@@ -30,8 +30,17 @@ const millis = z.number().int().min(1).max(8_640_000_000_000_000);
 const stateSchema = z.object({
   region: z.string(),
   through: millis,
-  scan: z.object({ end: millis, next: z.string().min(1).max(4096) }).optional()
+  scan: z
+    .object({
+      end: millis,
+      next: z.string().min(1).max(4096).optional(),
+      before: millis.optional()
+    })
+    .optional()
 });
+// The Jobs reference returns up to 1001 newest-first rows and pages older ones by createdAt_lte.
+// https://developer.celigo.com/api/api-reference/monitoring/jobs
+const fullPage = 1000;
 const match = (token: string, region: string) => ({
   credential: createHash('sha256')
     .update(JSON.stringify([region, token.trim()]))
@@ -74,12 +83,15 @@ export const flowJobs = triggerGroup(spec, {
         );
       const end = state.scan?.end ?? Math.min(now - 120_000, state.through + 3_600_000);
       if (end <= state.through) return { events: [] };
-      const filters = params(state.through + 1, end);
+      const from = state.through + 1;
+      let before = state.scan?.before ?? end;
       let next = state.scan?.next;
       const pageUrls = new Set(next === undefined ? [] : [next]);
       const jobs = new Map<string, z.infer<typeof output>>();
-      for (let page = 0; page < 4; page++) {
-        const result = await client.list('jobs', filters, next);
+      let more = true;
+      for (let page = 0; page < 4 && more; page++) {
+        const result = await client.list('jobs', params(from, before), next);
+        let last = before;
         for (const raw of result.items) {
           const row = parseWithServiceError(
             job,
@@ -91,6 +103,7 @@ export const flowJobs = triggerGroup(spec, {
             throw createApiServiceError(
               'Celigo returned a flow job outside the requested window.'
             );
+          last = created;
           jobs.set(row._id, {
             jobId: row._id,
             flowId: row._flowId,
@@ -100,17 +113,28 @@ export const flowJobs = triggerGroup(spec, {
           });
         }
         next = result.nextPageUrl;
-        if (!next) break;
-        if (pageUrls.has(next))
-          throw createApiServiceError('Celigo job pagination repeated a link.');
-        pageUrls.add(next);
+        if (next) {
+          if (pageUrls.has(next))
+            throw createApiServiceError('Celigo job pagination repeated a link.');
+          pageUrls.add(next);
+        } else if (result.items.length < fullPage) {
+          more = false;
+        } else {
+          // A full page without a Link header. Continue from the last record, not the minimum,
+          // so an older job listed out of order cannot move the bound past unread jobs. The
+          // bound is inclusive: jobs sharing that millisecond are read again and deduplicated.
+          before = last < before ? last : before - 1;
+          more = before >= from;
+        }
       }
       return {
         events: [...jobs.values()].map(payload => ({
           payload,
           idempotencyKey: payload.jobId
         })),
-        updatedState: next ? { ...state, scan: { end, next } } : { ...binding, through: end }
+        updatedState: more
+          ? { ...state, scan: { end, before, next } }
+          : { ...binding, through: end }
       };
     }
   })

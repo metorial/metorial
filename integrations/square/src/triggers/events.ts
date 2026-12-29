@@ -405,6 +405,20 @@ export const loyaltyEvents = createFamily(
   event => {
     const kind = event.data.type;
     const value = resource(event, kind);
+    // A loyalty event nests its program and promotion IDs in the detail object named after
+    // its type. https://developer.squareup.com/reference/square/objects/LoyaltyEvent
+    const details = object(
+      [
+        value.accumulate_points,
+        value.accumulate_promotion_points,
+        value.adjust_points,
+        value.create_reward,
+        value.delete_reward,
+        value.expire_points,
+        value.other_event,
+        value.redeem_reward
+      ].find(Boolean)
+    );
     return {
       ...base(event),
       loyaltyAccountId:
@@ -413,11 +427,11 @@ export const loyaltyEvents = createFamily(
       loyaltyProgramId:
         kind === 'loyalty_program'
           ? (value.id ?? event.data.id)
-          : (value.program_id ??
-            value.loyalty_program_id ??
-            value.adjust_points?.loyalty_program_id),
+          : (value.program_id ?? value.loyalty_program_id ?? details.loyalty_program_id),
       loyaltyPromotionId:
-        kind === 'loyalty_promotion' ? (value.id ?? event.data.id) : undefined,
+        kind === 'loyalty_promotion'
+          ? (value.id ?? event.data.id)
+          : details.loyalty_promotion_id,
       customerId: value.customer_id,
       balance: value.balance,
       lifetimePoints: value.lifetime_points,

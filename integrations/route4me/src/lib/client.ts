@@ -399,11 +399,13 @@ export class Client {
       offset?: number;
       start?: number;
       end?: number;
+      team?: boolean;
     } = {}
   ) {
     let params: Record<string, any> = {};
     if (options.routeId) params.route_id = options.routeId;
     if (options.activityType) params.activity_type = options.activityType;
+    if (options.team) params.team = 'true';
     if (options.limit) params.limit = options.limit;
     if (options.offset) params.offset = options.offset;
     if (options.start) params.start = options.start;

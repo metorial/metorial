@@ -98,10 +98,7 @@ export let createBooking = SlateTool.create(spec, {
     })
   )
   .handleInvocation(async ctx => {
-    let client = new Client({
-      token: ctx.auth.token,
-      baseUrl: ctx.config.baseUrl
-    });
+    let client = Client.fromContext(ctx);
 
     if (!ctx.input.eventTypeId && !ctx.input.eventTypeSlug) {
       throw calComServiceError(

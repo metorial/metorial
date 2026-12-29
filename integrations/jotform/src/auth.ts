@@ -1,12 +1,13 @@
 import { SlateAuth } from '@slates/provider';
 import { z } from 'zod';
-import { Client } from './lib/client';
+import { apiDomainSchema, Client, standardDomain } from './lib/client';
 import { jotformServiceError } from './lib/errors';
 
 export let auth = SlateAuth.create()
   .output(
     z.object({
-      token: z.string().describe('JotForm API key')
+      token: z.string().describe('JotForm API key'),
+      apiDomain: apiDomainSchema.optional()
     })
   )
   .addTokenAuth({
@@ -15,22 +16,32 @@ export let auth = SlateAuth.create()
     key: 'api_key',
 
     inputSchema: z.object({
-      token: z.string().describe('Your JotForm API key. Generate one at Settings > API.')
+      token: z.string().describe('Your JotForm API key. Generate one at Settings > API.'),
+      apiDomain: apiDomainSchema
+        .optional()
+        .describe(
+          'Select the API domain for your account. Standard accounts use api.jotform.com by default. EU and HIPAA accounts need their regional domain.'
+        )
     }),
 
     getOutput: async ctx => {
       return {
         output: {
-          token: ctx.input.token
+          token: ctx.input.token,
+          apiDomain: ctx.input.apiDomain ?? standardDomain
         }
       };
     },
 
-    getProfile: async (ctx: { output: { token: string }; input: { token: string } }) => {
-      let client = new Client({
-        token: ctx.output.token,
-        apiDomain: 'https://api.jotform.com'
-      });
+    getProfile: async (ctx: {
+      output: { token: string; apiDomain?: string };
+      input: { token: string; apiDomain?: string };
+      config?: Record<string, unknown>;
+    }) => {
+      const apiDomain = ctx.output.apiDomain ?? ctx.input.apiDomain ?? ctx.config?.apiDomain;
+      if (!apiDomain)
+        throw jotformServiceError('Reconnect Jotform to confirm the API region.');
+      const client = new Client({ token: ctx.output.token, apiDomain });
 
       let user = await client.getUser();
 

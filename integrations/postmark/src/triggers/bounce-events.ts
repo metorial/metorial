@@ -110,16 +110,27 @@ export const bounceEvents = triggerGroup(spec, {
       for (let reads = 0; through < fence && reads < readBudget; reads++) {
         const first = through + 1;
         const last = Math.min(through + width, fence);
-        const response = await client.getBounces({
+        const query = {
           count: pageSize,
-          offset: 0,
           messageStream: streamId,
           ...bounds(first, last + 1)
-        });
-        const page = pageSchema.safeParse(response);
+        };
+        const page = pageSchema.safeParse(await client.getBounces({ ...query, offset: 0 }));
         if (!page.success)
           throw postmarkServiceError('Postmark returned an invalid bounce page.');
-        if (page.data.TotalCount > pageSize) {
+        if (
+          (isRepeatedTime(first) || isRepeatedTime(last + 1)) &&
+          page.data.TotalCount <= (readBudget - reads) * pageSize
+        ) {
+          // Splitting cannot narrow a range widened for the fall DST overlap. Read every page.
+          while (page.data.Bounces.length < page.data.TotalCount && ++reads < readBudget) {
+            const more = pageSchema.safeParse(
+              await client.getBounces({ ...query, offset: page.data.Bounces.length })
+            );
+            if (!more.success || !more.data.Bounces.length) break;
+            page.data.Bounces.push(...more.data.Bounces);
+          }
+        } else if (page.data.TotalCount > pageSize) {
           // The API documents offsets but no stable sort/snapshot. Split time
           // ranges until a complete single page is available instead.
           if (last === first) {

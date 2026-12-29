@@ -209,7 +209,12 @@ let CONTENT_KEYS = [
   'game',
   'story',
   'paid_media',
-  'checklist'
+  'checklist',
+  'rich_message',
+  'widget',
+  'invoice',
+  'giveaway',
+  'giveaway_winners'
 ];
 
 export let isTelegramContentMessage = (message: Record<string, unknown>) =>
@@ -251,18 +256,16 @@ export let parseTelegramCommand = (
   message: TelegramMessage,
   bot: { username?: string }
 ): TelegramCommand | undefined => {
-  if (message.text === undefined) return undefined;
-  let entity = message.entities?.find(
-    item => item.type === 'bot_command' && item.offset === 0
-  );
+  let { text: source, entities } = messageEntities(message);
+  let entity = entities?.find(item => item.type === 'bot_command' && item.offset === 0);
   if (!entity) return undefined;
 
-  let raw = entityText(message.text, entity).replace(/^\//, '');
+  let raw = entityText(source, entity).replace(/^\//, '');
   let [name, addressee] = raw.split('@');
   if (!name) return undefined;
   if (addressee && addressee.toLowerCase() !== bot.username?.toLowerCase()) return undefined;
 
-  let text = message.text.slice(entity.offset + entity.length).trim();
+  let text = source.slice(entity.offset + entity.length).trim();
   return { name, text: text || undefined };
 };
 
@@ -287,10 +290,11 @@ export let mapTelegramMessage = (
 ): MappedTelegramMessage => {
   let channel = mapTelegramChat(message.chat, bot.id);
   let thread = mapTelegramThread(message);
-  let author = message.from
-    ? mapTelegramUser(message.from, bot.id)
-    : message.sender_chat
-      ? mapTelegramSenderChat(message.sender_chat)
+  // On behalf of a chat, `from` is only a placeholder user: https://core.telegram.org/bots/api#message
+  let author = message.sender_chat
+    ? mapTelegramSenderChat(message.sender_chat)
+    : message.from
+      ? mapTelegramUser(message.from, bot.id)
       : unknownAuthor();
 
   let { text } = messageEntities(message);

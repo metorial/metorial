@@ -40,17 +40,9 @@ export let auth = SlateAuth.create()
     },
 
     getProfile: async (ctx: { output: { token: string }; input: { token: string } }) => {
-      let data = await new TwoChatClient({ token: ctx.output.token }).getAccountInfo();
+      // https://developers.2chat.co/docs/API/billing
+      let { account } = await new TwoChatClient({ token: ctx.output.token }).getAccountInfo();
 
-      return {
-        profile: {
-          id:
-            data.id !== undefined && data.id !== null
-              ? String(data.id)
-              : (data.uuid ?? undefined),
-          email: data.email ?? undefined,
-          name: data.name ?? data.account_name ?? undefined
-        }
-      };
+      return { profile: { id: account?.uuid, name: account?.name } };
     }
   });

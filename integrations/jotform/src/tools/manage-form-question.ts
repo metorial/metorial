@@ -64,10 +64,7 @@ export let manageFormQuestionTool = SlateTool.create(spec, {
     })
   )
   .handleInvocation(async ctx => {
-    let client = new Client({
-      token: ctx.auth.token,
-      apiDomain: ctx.config.apiDomain
-    });
+    let client = Client.fromContext(ctx);
 
     if (ctx.input.action === 'list') {
       let questions = await client.getFormQuestions(ctx.input.formId);

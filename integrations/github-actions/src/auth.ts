@@ -110,7 +110,7 @@ export const auth = SlateAuth.create()
       token: z
         .string()
         .describe(
-          'GitHub personal access token with Actions permissions; secrets, variables, environments, and runners need their separate permissions'
+          'GitHub personal access token with Actions permissions; secrets, variables, environments, and runners need their separate permissions, and workflow event triggers need the repository Webhooks write permission'
         )
     }),
     getOutput: async ctx => {

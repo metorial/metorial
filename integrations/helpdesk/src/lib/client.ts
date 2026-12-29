@@ -91,6 +91,7 @@ let normalizeTicket = (ticket: ApiTicket): Ticket => {
   return {
     ...ticket,
     id: ticket.ID,
+    subject: ticket.subject ?? '',
     status: ticket.status === 'onhold' ? 'on hold' : ticket.status,
     priority,
     teamID: ticket.assignment.team.ID,

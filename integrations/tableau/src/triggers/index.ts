@@ -145,7 +145,10 @@ export const extractRefreshEvents = triggerGroup(spec, {
         if (!resumePage) jobIds.clear();
         let nextPage: number | undefined = resumePage ? scan.page : 1;
         let restart = false;
-        const filter = `jobType:in:[refresh_extracts,increment_extracts],completedAt:gte:${filterTimestamp(from)},completedAt:lt:${filterTimestamp(to)}`;
+        // Tableau applies only the last clause for a repeated field, so createdAt bounds the
+        // window from above. Completion times at or after `to` are skipped below.
+        // https://help.tableau.com/current/api/rest_api/en-us/REST/rest_api_concepts_filtering_and_sorting.htm
+        const filter = `jobType:in:[refresh_extracts,increment_extracts],completedAt:gte:${filterTimestamp(from)},createdAt:lt:${filterTimestamp(to)}`;
 
         for (let pages = 0; nextPage !== undefined && pages < PAGES_PER_POLL; pages += 1) {
           const pageNumber: number = nextPage;

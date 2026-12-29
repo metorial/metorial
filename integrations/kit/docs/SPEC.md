@@ -39,9 +39,9 @@ V3 is the legacy API that most older integrations were built on. For any third-p
 ## Subscriber events
 
 Enable Subscriber Events for a connected account on a plan with API and
-webhook access. Use OAuth or a V4 API key with subscriber read access; setup
-registers a signed endpoint automatically. The supported events are
-`subscriber.created` and `subscriber.unsubscribed`.
+webhook access. Use OAuth or a V4 API key; a restricted key needs `account:read`
+and `subscribers:read`. Setup registers a signed endpoint automatically. The
+supported events are `subscriber.created` and `subscriber.unsubscribed`.
 
 ```json
 {"subscriberId":987654,"emailAddress":"ada@example.com","firstName":"Ada","state":"active","occurredAt":"2026-07-29T14:32:10Z"}

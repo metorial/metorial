@@ -1,9 +1,12 @@
 import { createAxios, SlateAuth } from 'slates';
 import { z } from 'zod';
+import { Client, cloudBaseUrl, normalizeBaseUrl } from './lib/client';
 import { calComApiError, calComServiceError } from './lib/errors';
 
 let tokenHttp = createAxios({
-  baseURL: 'https://api.cal.com/v2'
+  baseURL: `${cloudBaseUrl}/v2`,
+  allowAbsoluteUrls: false,
+  maxRedirects: 0
 });
 
 let tokenExpiresAt = (expiresIn: unknown) => {
@@ -32,39 +35,26 @@ let exchangeOAuthToken = async (body: Record<string, unknown>, operation: string
   }
 };
 
-let getProfileFromToken = async (token: string, operation: string) => {
-  let http = createAxios({
-    baseURL: 'https://api.cal.com/v2',
-    headers: {
-      Authorization: `Bearer ${token}`
-    }
-  });
-
-  try {
-    let response = await http.get('/me');
-    let user = response.data?.data;
-
-    if (!user?.id && !user?.email) {
-      throw calComServiceError('Cal.com profile response did not include a user id or email.');
-    }
-
-    return {
-      profile: {
-        id: user?.id?.toString(),
-        email: user?.email,
-        name: user?.name,
-        imageUrl: user?.avatarUrl
-      }
-    };
-  } catch (error) {
-    throw calComApiError(error, operation);
+async function getProfile(client: Client) {
+  const user = await client.getMe();
+  if (!user?.id && !user?.email) {
+    throw calComServiceError('Cal.com profile response did not include a user id or email.');
   }
-};
+  return {
+    profile: {
+      id: user.id?.toString(),
+      email: user.email,
+      name: user.name,
+      imageUrl: user.avatarUrl
+    }
+  };
+}
 
 export let auth = SlateAuth.create()
   .output(
     z.object({
       token: z.string(),
+      baseUrl: z.string().optional(),
       refreshToken: z.string().optional(),
       expiresAt: z.string().optional()
     })
@@ -168,6 +158,7 @@ export let auth = SlateAuth.create()
       return {
         output: {
           token: data.access_token,
+          baseUrl: cloudBaseUrl,
           refreshToken: data.refresh_token,
           expiresAt: tokenExpiresAt(data.expires_in)
         }
@@ -192,15 +183,15 @@ export let auth = SlateAuth.create()
       return {
         output: {
           token: data.access_token,
+          baseUrl: cloudBaseUrl,
           refreshToken: data.refresh_token || ctx.output.refreshToken,
           expiresAt: tokenExpiresAt(data.expires_in)
         }
       };
     },
 
-    getProfile: async (ctx: any) => {
-      return await getProfileFromToken(ctx.output.token, 'get OAuth profile');
-    }
+    getProfile: (ctx: { output: { token: string } }) =>
+      getProfile(new Client({ token: ctx.output.token, baseUrl: cloudBaseUrl }))
   })
   .addTokenAuth({
     type: 'auth.token',
@@ -208,7 +199,13 @@ export let auth = SlateAuth.create()
     key: 'api_key',
 
     inputSchema: z.object({
-      apiKey: z.string().describe('Cal.com API key (starts with cal_ or cal_live_)')
+      apiKey: z.string().describe('Cal.com API key (starts with cal_ or cal_live_)'),
+      baseUrl: z
+        .string()
+        .optional()
+        .describe(
+          'For a self-hosted account, enter its HTTPS API base URL without /v2. Leave blank for https://api.cal.com.'
+        )
     }),
 
     getOutput: async ctx => {
@@ -217,12 +214,19 @@ export let auth = SlateAuth.create()
 
       return {
         output: {
-          token: apiKey
+          token: apiKey,
+          baseUrl: normalizeBaseUrl(ctx.input.baseUrl?.trim() || cloudBaseUrl)
         }
       };
     },
 
-    getProfile: async (ctx: any) => {
-      return await getProfileFromToken(ctx.output.token, 'get API key profile');
+    getProfile: (ctx: {
+      output: { token: string; baseUrl?: string };
+      input: { apiKey: string; baseUrl?: string };
+      config?: Record<string, unknown>;
+    }) => {
+      const baseUrl = ctx.output.baseUrl ?? ctx.input.baseUrl ?? ctx.config?.baseUrl;
+      if (!baseUrl) throw calComServiceError('Reconnect Cal.com to confirm the API base URL.');
+      return getProfile(new Client({ token: ctx.output.token, baseUrl }));
     }
   });

@@ -93,13 +93,10 @@ async function verifyTarget(
     throw pagerDutyServiceError('The PagerDuty connection is in a different region.');
   }
   const current = serviceTarget(await client.getService(target.serviceId), region);
-  if (
-    !current ||
-    current.target.serviceId !== target.serviceId ||
-    current.target.accountHost !== target.accountHost
-  ) {
+  if (!current || current.target.serviceId !== target.serviceId) {
     throw pagerDutyServiceError('The PagerDuty connection does not match the saved service.');
   }
+  return current.target.accountHost;
 }
 
 async function hasSubscription(client: PagerDutyClient, saved: z.infer<typeof savedSchema>) {
@@ -193,7 +190,11 @@ export let incidentEvents = triggerGroup(spec, {
           throw pagerDutyServiceError('PagerDuty requires an HTTPS callback URL.');
         const region = ctx.config.region;
         const client = new PagerDutyClient({ ...ctx.auth, region });
-        await verifyTarget(client, region, target.data);
+        if ((await verifyTarget(client, region, target.data)) !== target.data.accountHost) {
+          throw pagerDutyServiceError(
+            'The PagerDuty connection does not match the discovered account.'
+          );
+        }
         const created = await client.createWebhookSubscription({
           deliveryUrl: url.data,
           events: [...incidentEventTypes],
@@ -235,6 +236,7 @@ export let incidentEvents = triggerGroup(spec, {
           throw pagerDutyServiceError('Invalid saved PagerDuty subscription.');
         const region = ctx.config.region;
         const client = new PagerDutyClient({ ...ctx.auth, region });
+        // The account subdomain can change, so only the service ID is checked here.
         await verifyTarget(client, region, saved.data);
         if (!(await hasSubscription(client, saved.data))) return;
         try {
@@ -274,7 +276,8 @@ export let incidentEvents = triggerGroup(spec, {
       )
         return skip('signature_invalid', 401);
       if (request.headers.get('x-webhook-subscription') !== saved.data.subscriptionId) {
-        return skip('subscription_mismatch', 403);
+        // This value is undocumented, and the subscription's own secret already matched.
+        ctx.warn('pagerduty_webhook_subscription_mismatch');
       }
       let body: unknown;
       try {

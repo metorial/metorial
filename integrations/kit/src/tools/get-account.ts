@@ -21,7 +21,7 @@ export let getAccount = SlateTool.create(spec, {
     })
   )
   .handleInvocation(async ctx => {
-    let client = new Client({ token: ctx.auth.token });
+    let client = new Client(ctx.auth);
     let data = await client.getAccount();
     let user = data.user;
 

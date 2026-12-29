@@ -56,7 +56,7 @@ export class ElasticsearchClient {
   }
 
   async getSnapshotLifecyclePolicy(policyId: string) {
-    if (!/^[A-Za-z0-9][A-Za-z0-9_-]{0,254}$/.test(policyId)) {
+    if (!/^(?!_)(?!\.{1,2}$)[^\\/*?"<>| ,]{1,255}$/.test(policyId)) {
       throw createApiServiceError('Select one snapshot lifecycle policy.');
     }
     let response = await this.axios.get(`/_slm/policy/${encodeURIComponent(policyId)}`, {

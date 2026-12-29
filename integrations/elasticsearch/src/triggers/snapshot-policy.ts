@@ -6,7 +6,8 @@ import { spec } from '../spec';
 const selectionSchema = z.object({
   policyId: z
     .string()
-    .regex(/^[A-Za-z0-9][A-Za-z0-9_-]{0,254}$/)
+    // Elasticsearch allows dots and other punctuation; wildcards and separators stay excluded.
+    .regex(/^(?!_)(?!\.{1,2}$)[^\\/*?"<>| ,]{1,255}$/)
     .describe('Exact snapshot lifecycle policy ID, with no wildcards.')
 });
 const clusterSchema = z.object({ cluster_uuid: z.string().regex(/^[A-Za-z0-9_-]{1,128}$/) });

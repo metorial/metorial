@@ -200,7 +200,8 @@ const trainingOutput = projectScope.extend({
 });
 const trainingEvent = trainingOutput.extend({ eventId: id });
 const trainingRow = z.object({
-  id,
+  // Null when the version has no training (status `not_started`).
+  id: id.nullable(),
   versionId: z.string().nullish(),
   status: z.string(),
   start: ms.nullish(),
@@ -239,6 +240,7 @@ export const trainings = triggerGroup(spec, {
       for (const row of data.trainings ?? []) {
         if (row.versionId != null && row.versionId !== String(selected.version))
           throw reject('Roboflow returned a training run from a different dataset version.');
+        if (row.id === null) continue;
         const resource = digest(row.id);
         present.push(resource);
         const status = trainingStatus.safeParse(row.status);

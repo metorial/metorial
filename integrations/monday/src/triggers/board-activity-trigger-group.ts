@@ -21,7 +21,11 @@ const stateSchema = z
     ({ from, pendingTo }) =>
       pendingTo === undefined || (pendingTo > from && pendingTo - from <= day)
   );
-const eventName = z.enum(['create_pulse', 'update_column_value']);
+const eventName = z.enum([
+  'create_pulse',
+  'update_column_value',
+  'batch_change_pulses_column_value'
+]);
 const log = z.object({
   id: z.string().min(1),
   event: z.string(),
@@ -98,11 +102,6 @@ export const boardActivity = triggerGroup(spec, {
             );
       if (!state || state.accountId !== accountId || state.boardId !== boardId) {
         return { events: [], updatedState: { accountId, boardId, from: Date.now() } };
-      }
-      if (state.from < Date.now() - 90 * day + minute) {
-        throw createApiServiceError(
-          'The monday.com activity checkpoint exceeds the 90-day history window. Re-enable the trigger to start from now.'
-        );
       }
       // Page offsets cannot safely disambiguate tied timestamps. Split saturated ranges
       // until the complete half-open window fits a single result, then commit only that range.

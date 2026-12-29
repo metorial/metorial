@@ -117,14 +117,18 @@ export const ragieEvents = triggerGroup(spec, {
 export const documentStatusChanged = SlateTrigger.create(spec, {
   key: 'document_status_changed',
   name: 'Document Status Changed',
-  description: 'A document became indexed, keyword indexed, ready or failed.'
+  description: 'A document processing status changed, for example to indexed, ready or failed.'
 })
   .triggerGroup(ragieEvents)
   .input(envelope)
   .output(
     z.object({
       documentId: z.string(),
-      status: z.string().describe('indexed, keyword_indexed, ready or failed.'),
+      status: z
+        .string()
+        .describe(
+          'Processing status: indexed, keyword_indexed, refined, ready, failed or paused_insufficient_credits.'
+        ),
       externalId: z.string().nullable(),
       partition: z.string().nullable(),
       syncId: z.string().nullable(),

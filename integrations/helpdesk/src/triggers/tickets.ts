@@ -110,7 +110,8 @@ export const ticketEvents = triggerGroup(spec, {
               ticketId: ticket.id,
               teamId: ticket.teamID,
               assigneeId: ticket.assigneeID,
-              subject: ticket.subject,
+              // A ticket can be created without a subject.
+              subject: ticket.subject ?? '',
               status: ticket.status,
               createdAt: ticket.createdAt
             },

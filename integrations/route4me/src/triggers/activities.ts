@@ -54,7 +54,10 @@ export const activityFeed = triggerGroup(spec, {
           const response = await client.getActivities({
             limit,
             offset,
-            start: Math.floor(from / 1000)
+            start: Math.floor(from / 1000),
+            // Team members' activities (drivers, dispatchers) are included only on request.
+            // https://route4me.io/docs/#get-team-activities-on-a-route
+            team: true
           });
           const results: unknown = response?.results;
           if (!Array.isArray(results))

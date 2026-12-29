@@ -143,9 +143,18 @@ export async function registerHook(
     );
   }
   const current = parse(
-    identitySchema.extend({ team }),
+    identitySchema.extend({
+      team: team.extend({
+        webhooks: z.object({
+          nodes: z.array(z.object({ id: uuid, url: z.string().nullish() }))
+        })
+      })
+    }),
     await client.query(
-      'query WebhookTeam($id: String!) { organization { id } team(id: $id) { id name } }',
+      `query WebhookTeam($id: String!) {
+        organization { id }
+        team(id: $id) { id name webhooks(first: 250) { nodes { id url } } }
+      }`,
       { id: selected.teamId }
     ),
     'Linear did not return the team selected for the webhook.'
@@ -155,6 +164,10 @@ export async function registerHook(
     current.team.id !== selected.teamId
   ) {
     throw linearServiceError('The Linear workspace or team changed before registration.');
+  }
+  // A lost create result leaves our hook at this URL, and Linear refuses a second one there.
+  for (const hook of current.team.webhooks.nodes) {
+    if (hook.url === input.webhookUrl) await deleteHook(client, hook.id);
   }
   const webhookId = randomUUID();
   const secret = randomBytes(32).toString('hex');
@@ -213,7 +226,6 @@ export async function unregisterHook(client: LinearClient, payload: unknown) {
   try {
     await deleteHook(client, saved.webhookId);
   } catch (error) {
-    if (!denied(error)) throw error;
     // A team-scoped, authorized listing is required; a lookup 404 is ambiguous.
     const schema = z.object({
       team: z.object({ id: uuid, webhooks: connection(z.object({ id: uuid })) })

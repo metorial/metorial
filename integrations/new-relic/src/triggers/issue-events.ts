@@ -94,7 +94,7 @@ export const issueEvents = triggerGroup(spec, {
       >();
       let cursor = saved.active?.cursor ?? '';
       let pages = saved.active?.pages ?? 0;
-      for (let count = 0; count < 3; count++) {
+      for (let count = 0; count < 10; count++) {
         const result = parseWithServiceError(
           response,
           await client.listIssueEvents({

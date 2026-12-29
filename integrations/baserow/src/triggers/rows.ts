@@ -175,7 +175,9 @@ export const rowEvents = triggerGroup(spec, {
             row,
             previousRow: previous.get(rowId) ?? null
           },
-          idempotencyKey: `${data.event_id}:${rowId}`,
+          // Baserow reuses one event_id for every webhook a change calls, including
+          // those of linked tables, where row IDs can repeat.
+          idempotencyKey: `${data.event_id}:${data.table_id}:${rowId}`,
           matchers: []
         })),
         response: { status: 200 }
@@ -198,7 +200,7 @@ export const rowTriggers = [
     .matches(payload => eventSchema.safeParse(payload).data?.eventType === type)
     .map(async ({ input }) => {
       const { eventId, eventType: _, ...rest } = input;
-      return { type: output, id: `${eventId}:${input.rowId}`, output: rest };
+      return { type: output, id: `${eventId}:${input.tableId}:${input.rowId}`, output: rest };
     })
     .build()
 );

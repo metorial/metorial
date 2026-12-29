@@ -5,7 +5,7 @@ import { RedisCloudClient } from '../lib/client';
 import { redisServiceError } from '../lib/errors';
 import { spec } from '../spec';
 
-const pageSize = 100;
+const pageSize = 1000;
 const pageBudget = 5;
 const logId = z.number().int().nonnegative();
 const outputSchema = z.object({

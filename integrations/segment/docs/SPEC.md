@@ -60,8 +60,8 @@ poll establishes a starting point and does not replay older activity. Polls
 run at least 15 minutes apart, wait five minutes for new entries to appear,
 and resume larger result sets by page. Delivery order is not guaranteed.
 Records published after their time window closes may be missed, and recovery
-cannot go past Segment's 90-day retention: an expired checkpoint resumes from
-the oldest retained activity.
+cannot go past Segment's 90-day retention: an expired checkpoint resumes
+about 89 days back.
 
 ## Features
 

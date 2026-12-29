@@ -181,10 +181,6 @@ export const commerceOrders = triggerGroup(spec, {
               'Squarespace returned a subscription for a different website or OAuth client.'
             );
           }
-          if (entries.length === 25)
-            throw squarespaceServiceError(
-              'The Squarespace subscription list may be incomplete.'
-            );
           return false;
         };
         if (!(await isPresent())) return;

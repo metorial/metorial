@@ -15,9 +15,12 @@ let slackSubteam = z
     date_create: z.number().optional(),
     date_update: z.number().optional(),
     date_delete: z.number().optional(),
-    created_by: z.string().optional(),
-    updated_by: z.string().optional(),
-    user_count: z.number().optional()
+    // Null for groups without a creator or editor, and Slack's examples send the count
+    // as a string: https://docs.slack.dev/reference/objects/usergroup-object
+    // https://docs.slack.dev/reference/events/subteam_created
+    created_by: z.string().nullish(),
+    updated_by: z.string().nullish(),
+    user_count: z.coerce.number().optional()
   })
   .loose();
 
@@ -75,8 +78,8 @@ export let userGroupCreated = SlateTrigger.create(spec, {
         description: subteam.description,
         isExternal: subteam.is_external,
         userCount: subteam.user_count,
-        createdBy: subteam.created_by,
-        updatedBy: subteam.updated_by
+        createdBy: subteam.created_by ?? undefined,
+        updatedBy: subteam.updated_by ?? undefined
       }
     };
   })
@@ -104,8 +107,8 @@ export let userGroupUpdated = SlateTrigger.create(spec, {
         description: subteam.description,
         isExternal: subteam.is_external,
         userCount: subteam.user_count,
-        createdBy: subteam.created_by,
-        updatedBy: subteam.updated_by
+        createdBy: subteam.created_by ?? undefined,
+        updatedBy: subteam.updated_by ?? undefined
       }
     };
   })

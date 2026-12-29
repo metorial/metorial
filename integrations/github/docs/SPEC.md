@@ -388,8 +388,8 @@ Worst case per connection per cycle is 60 requests. Discovery deduplicates repos
 IDs per page and preserves the next page token even when no repositories on a page
 qualify. The runtime deduplicates stable targets across pages and connections.
 Resource-level 403/404 responses are skipped; rate limits are recognised from GitHub's
-`x-ratelimit-remaining`/`retry-after` headers (429, or 403 with those headers) and
-propagate together with authentication errors and other service failures. Read access
+`x-ratelimit-remaining`/`retry-after` headers or secondary rate limit message (429, or
+403 with one of those) and propagate together with authentication errors and other service failures. Read access
 does not prove fine-grained token write access; creation reports missing write
 permissions. No manual target-selection or webhook configuration is exposed.
 

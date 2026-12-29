@@ -1,3 +1,4 @@
+import { createHash, randomBytes } from 'node:crypto';
 import { createAxios, SlateAuth } from 'slates';
 import { z } from 'zod';
 import { databricksApiError, databricksServiceError } from './lib/errors';
@@ -6,6 +7,39 @@ let normalizeWorkspaceUrl = (workspaceUrl: string) => workspaceUrl.replace(/\/+$
 
 let expiresAtFrom = (expiresIn: unknown) =>
   typeof expiresIn === 'number' ? Date.now() + expiresIn * 1000 : undefined;
+
+type MachineInput = { workspaceUrl: string; clientId: string; clientSecret: string };
+
+let exchangeMachineToken = async (input: MachineInput) => {
+  let host = normalizeWorkspaceUrl(input.workspaceUrl);
+  let http = createAxios({ baseURL: host });
+
+  try {
+    let response = await http.post(
+      '/oidc/v1/token',
+      new URLSearchParams({
+        grant_type: 'client_credentials',
+        client_id: input.clientId,
+        client_secret: input.clientSecret,
+        scope: 'all-apis'
+      }).toString(),
+      {
+        headers: { 'Content-Type': 'application/x-www-form-urlencoded' }
+      }
+    );
+
+    let data = response.data as any;
+
+    return {
+      output: {
+        token: data.access_token,
+        expiresAt: expiresAtFrom(data.expires_in)
+      }
+    };
+  } catch (error) {
+    throw databricksApiError(error, 'machine-to-machine token exchange');
+  }
+};
 
 export let auth = SlateAuth.create()
   .output(
@@ -58,23 +92,29 @@ export let auth = SlateAuth.create()
 
     getAuthorizationUrl: async ctx => {
       let host = normalizeWorkspaceUrl(ctx.input.workspaceUrl);
+      let codeVerifier = randomBytes(32).toString('base64url');
       let params = new URLSearchParams({
         client_id: ctx.clientId,
         redirect_uri: ctx.redirectUri,
         response_type: 'code',
         state: ctx.state,
         scope: ctx.scopes.join(' '),
-        code_challenge: ctx.state,
-        code_challenge_method: 'plain'
+        code_challenge: createHash('sha256').update(codeVerifier).digest('base64url'),
+        code_challenge_method: 'S256'
       });
 
       return {
         url: `${host}/oidc/v1/authorize?${params.toString()}`,
-        input: ctx.input
+        input: ctx.input,
+        callbackState: { codeVerifier }
       };
     },
 
     handleCallback: async ctx => {
+      let codeVerifier = ctx.callbackState?.codeVerifier;
+      if (typeof codeVerifier !== 'string') {
+        throw databricksServiceError('The Databricks sign-in is incomplete. Connect again.');
+      }
       let host = normalizeWorkspaceUrl(ctx.input.workspaceUrl);
       let http = createAxios({ baseURL: host });
 
@@ -87,7 +127,7 @@ export let auth = SlateAuth.create()
             redirect_uri: ctx.redirectUri,
             client_id: ctx.clientId,
             client_secret: ctx.clientSecret,
-            code_verifier: ctx.state
+            code_verifier: codeVerifier
           }).toString(),
           {
             headers: { 'Content-Type': 'application/x-www-form-urlencoded' }
@@ -201,34 +241,8 @@ export let auth = SlateAuth.create()
         )
     }),
 
-    getOutput: async ctx => {
-      let host = normalizeWorkspaceUrl(ctx.input.workspaceUrl);
-      let http = createAxios({ baseURL: host });
+    getOutput: async ctx => exchangeMachineToken(ctx.input),
 
-      try {
-        let response = await http.post(
-          '/oidc/v1/token',
-          new URLSearchParams({
-            grant_type: 'client_credentials',
-            client_id: ctx.input.clientId,
-            client_secret: ctx.input.clientSecret,
-            scope: 'all-apis'
-          }).toString(),
-          {
-            headers: { 'Content-Type': 'application/x-www-form-urlencoded' }
-          }
-        );
-
-        let data = response.data as any;
-
-        return {
-          output: {
-            token: data.access_token,
-            expiresAt: expiresAtFrom(data.expires_in)
-          }
-        };
-      } catch (error) {
-        throw databricksApiError(error, 'machine-to-machine token exchange');
-      }
-    }
+    // Machine tokens have no refresh token. Exchange the saved credentials again.
+    handleTokenRefresh: async (ctx: { input: MachineInput }) => exchangeMachineToken(ctx.input)
   });

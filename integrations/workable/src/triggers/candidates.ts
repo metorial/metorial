@@ -45,6 +45,9 @@ const output = z.object({
 const event = output.extend({ type: z.literal('candidate.created') });
 const slug = (value: string) => value.toLowerCase();
 const matcher = (subdomain: string) => ({ accountSubdomain: subdomain });
+// Account tokens allow 10 requests per 10 seconds; a longer burst would fail every retry.
+// https://workable.readme.io/reference/rate-limits
+const maxPages = 8;
 
 export const candidateEvents = triggerGroup(spec, {
   key: 'candidate_events',
@@ -91,7 +94,7 @@ export const candidateEvents = triggerGroup(spec, {
           payload,
           idempotencyKey: payload.candidateId
         }));
-      for (let count = 0; count < 20; count++) {
+      for (let count = 0; count < maxPages; count++) {
         const result = parseWithServiceError(
           page,
           await client.listCandidateEventPage(params),

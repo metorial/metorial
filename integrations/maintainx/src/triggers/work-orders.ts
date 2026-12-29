@@ -184,7 +184,12 @@ export let workOrderEvents = triggerGroup(spec, {
           'MaintainX requires an HTTPS callback URL of at most 512 characters.'
         );
         const client = await organizationClient(ctx.auth, selected.orgId);
-        const result = await client.createSubscription({ type: selected.eventType, url });
+        const result = await client.createSubscription({
+          type: selected.eventType,
+          url,
+          // Without this option deliveries carry no `newWorkOrder` / `WorkOrder` data.
+          options: { serializeEntity: true }
+        });
         const hookId = parseWithServiceError(
           id,
           result?.id,

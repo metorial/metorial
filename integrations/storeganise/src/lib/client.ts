@@ -349,8 +349,10 @@ export class Client {
 
   // ---- Settings ----
 
-  async getSettings(): Promise<any> {
-    let response = await this.axios.get('/admin/settings');
+  async getSettings(include?: string): Promise<any> {
+    let response = await this.axios.get('/admin/settings', {
+      params: include ? { include } : undefined
+    });
     return response.data;
   }
 

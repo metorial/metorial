@@ -1,4 +1,5 @@
 import { badRequestError, ServiceError } from '@lowerdeck/error';
+import { getUpstreamErrorStatus } from 'slates';
 
 type ErrorResponse = {
   status?: number;
@@ -63,7 +64,7 @@ export let clickupApiError = (error: unknown, operation = 'request') => {
   }
 
   let response = getErrorResponse(error);
-  let status = response?.status;
+  let status = getUpstreamErrorStatus(error);
   let statusLabel =
     status !== undefined
       ? `HTTP ${status}${response?.statusText ? ` ${response.statusText}` : ''}: `

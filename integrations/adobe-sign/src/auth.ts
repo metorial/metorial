@@ -89,7 +89,7 @@ function createAdobeSignOauth(name: string, key: string, shard: Shard) {
     scopes,
 
     getAuthorizationUrl: async (ctx: any) => {
-      let scopeString = ctx.scopes.join('+');
+      let scopeString = ctx.scopes.join(' ');
       let url = `https://secure.${shard}.adobesign.com/public/oauth/v2?response_type=code&client_id=${encodeURIComponent(ctx.clientId)}&redirect_uri=${encodeURIComponent(ctx.redirectUri)}&scope=${encodeURIComponent(scopeString)}&state=${encodeURIComponent(ctx.state)}`;
       return { url };
     },

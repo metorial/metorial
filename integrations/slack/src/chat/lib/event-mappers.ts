@@ -25,7 +25,7 @@ export let mapMessageEvent = async (
     identity,
     hydratePermalink: true
   });
-  message.isMention = mention;
+  if (mention) message.isMention = true;
   let threadTs =
     slackMessage.thread_ts ??
     (slackMessage.reply_count !== undefined ? slackMessage.ts : undefined);

@@ -21,10 +21,14 @@ const selection = z.object({
 });
 const target = z.object({ instance: z.url(), owner: segment, api: segment, version: segment });
 const registration = target.extend({ hookId: id, secret: z.string().regex(/^[a-f0-9]{64}$/) });
-const property = z.object({ type: id, value: z.string().optional() });
+const property = z.object({
+  type: id,
+  value: z.string().optional(),
+  url: z.string().optional()
+});
 const listing = z.object({
   totalCount: z.number().int().nonnegative(),
-  apis: z.array(z.object({ name: segment, properties: z.array(property) }))
+  apis: z.array(z.object({ properties: z.array(property) }))
 });
 const hookSummary = z.object({ id, name: id.optional(), configType: id.optional() });
 const hooks = z.object({ integrations: z.array(hookSummary) });
@@ -133,6 +137,14 @@ export const apiVersionEvents = triggerGroup(spec, {
         );
         const candidates = new Map<string, z.infer<typeof target>>();
         for (const api of apis) {
+          // The listing's `name` is the definition title. The API name used in
+          // Registry API paths is in X-Name and in the definition URL.
+          const apiName =
+            api.properties.find(p => p.type === 'X-Name')?.value ??
+            api.properties
+              .find(p => p.type === 'Swagger')
+              ?.url?.split('/')
+              .at(-2);
           const versions =
             api.properties.find(p => p.type === 'X-Versions')?.value?.split(',') ??
             api.properties.filter(p => p.type === 'X-Version').map(p => p.value ?? '');
@@ -140,8 +152,10 @@ export const apiVersionEvents = triggerGroup(spec, {
             const candidate = target.safeParse({
               instance,
               owner,
-              api: api.name,
-              version: version.replace(/^\*/, '')
+              api: apiName,
+              // X-Versions entries carry a `*` or `-` status marker; real version
+              // names start with a letter or digit.
+              version: version.replace(/^[*-]/, '')
             });
             if (!candidate.success) {
               throw createApiServiceError('Swagger Studio returned an invalid API version.');

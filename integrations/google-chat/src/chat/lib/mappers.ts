@@ -202,9 +202,7 @@ export let mapGoogleChatAttachment = (
 export let messageHasAppMention = (message: GoogleChatMessageResource | undefined) =>
   (message?.annotations ?? []).some(
     annotation =>
-      annotation.type === 'USER_MENTION' &&
-      annotation.userMention?.type !== 'ADD' &&
-      annotation.userMention?.user?.type === 'BOT'
+      annotation.type === 'USER_MENTION' && annotation.userMention?.user?.type === 'BOT'
   );
 
 export let mapGoogleChatMessage = (

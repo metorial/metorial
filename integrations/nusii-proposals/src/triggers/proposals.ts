@@ -10,6 +10,7 @@ import {
 } from 'slates';
 import { z } from 'zod';
 import { Client } from '../lib/client';
+import { nullableText, record } from '../lib/response';
 import { spec } from '../spec';
 
 const tokenParam = 'receiver_token';
@@ -24,6 +25,7 @@ const kinds = [
   }
 ] as const;
 const eventNames = kinds.map(kind => kind.event);
+const viewedEvent = 'proposal_activity_client_viewed_proposal';
 const text = z.string().nullish();
 const proposalSchema = z.looseObject({
   id: z.union([z.number(), z.string()]),
@@ -39,11 +41,28 @@ const proposalSchema = z.looseObject({
   client_business: text,
   client_email: text
 });
-const eventSchema = z.object({
-  event_name: z.enum(eventNames),
-  proposal: proposalSchema,
-  deliveryKey: z.string().optional()
+// View events carry a `proposal_activity` instead of a `proposal`:
+// https://github.com/Nusii/nusii-typescript/blob/main/src/webhooks.ts
+const activitySchema = z.looseObject({
+  proposal_public_id: text,
+  proposal_title: text,
+  proposal_status: text,
+  proposal_sent_at: text,
+  client_name: text,
+  client_business: text,
+  client_email: text
 });
+const eventSchema = z
+  .object({
+    event_name: z.enum(eventNames),
+    proposal: proposalSchema.optional(),
+    proposal_activity: activitySchema.optional(),
+    deliveryKey: z.string().optional()
+  })
+  // A view that carries the proposal itself is still accepted and needs no lookup.
+  .refine(event =>
+    Boolean(event.proposal ?? (event.event_name === viewedEvent && event.proposal_activity))
+  );
 const outputSchema = z.object({
   proposalId: z.string(),
   title: z.string().nullable(),
@@ -65,6 +84,37 @@ const registrationSchema = z.object({
 });
 
 const targetIdentifier = (accountId: string) => `nusii:account:${accountId}`;
+
+// An activity identifies its proposal only by public ID, which the proposal list searches:
+// https://developer.nusii.com/#get-all-proposals
+const findViewedProposal = async (
+  client: Client,
+  activity: z.infer<typeof activitySchema>
+): Promise<z.infer<typeof proposalSchema>> => {
+  const publicId = activity.proposal_public_id;
+  if (!publicId)
+    throw createApiServiceError('The Nusii view event does not identify its proposal.');
+  // Archived proposals are listed separately.
+  for (const archived of [false, true]) {
+    const { items } = await client.listProposals({ query: publicId, archived, perPage: 100 });
+    const found = items.find(item => item.publicId === publicId);
+    if (!found) continue;
+    const attributes = record(found.raw?.attributes, 'proposal attributes');
+    return {
+      id: found.proposalId,
+      title: activity.proposal_title ?? found.title,
+      status: activity.proposal_status ?? found.status,
+      currency: found.currency,
+      sent_at: activity.proposal_sent_at,
+      accepted_at: nullableText(attributes.accepted_at, 'acceptance date'),
+      client_id: found.clientId,
+      client_name: activity.client_name,
+      client_business: activity.client_business,
+      client_email: activity.client_email
+    };
+  }
+  throw createApiServiceError('The viewed Nusii proposal could not be found.');
+};
 
 export const proposalEvents = triggerGroup(spec, {
   key: 'proposal_events',
@@ -183,24 +233,29 @@ export const proposalTriggers = kinds.map(kind =>
       const parsed = eventSchema.safeParse(payload);
       return parsed.success && parsed.data.event_name === kind.event;
     })
-    .map(async ({ input: { proposal, deliveryKey } }) => ({
-      type: `proposal.${kind.key.replace('proposal_', '')}`,
-      // A proposal can be viewed or sent more than once.
-      id: `${proposal.id}:${kind.key}:${deliveryKey}`,
-      output: {
-        proposalId: String(proposal.id),
-        title: proposal.title ?? null,
-        status: proposal.status ?? null,
-        publicUrl: proposal.public_url ?? null,
-        currency: proposal.currency ?? null,
-        totalFormatted: proposal.total_formatted ?? null,
-        sentAt: proposal.sent_at ?? null,
-        acceptedAt: proposal.accepted_at ?? null,
-        clientId: proposal.client_id == null ? null : String(proposal.client_id),
-        clientName: proposal.client_name ?? null,
-        clientBusiness: proposal.client_business ?? null,
-        clientEmail: proposal.client_email ?? null
-      }
-    }))
+    .map(async ({ auth, input }) => {
+      const proposal =
+        input.proposal ??
+        (await findViewedProposal(new Client(auth), input.proposal_activity!));
+      return {
+        type: `proposal.${kind.key.replace('proposal_', '')}`,
+        // A proposal can be viewed or sent more than once.
+        id: `${proposal.id}:${kind.key}:${input.deliveryKey}`,
+        output: {
+          proposalId: String(proposal.id),
+          title: proposal.title ?? null,
+          status: proposal.status ?? null,
+          publicUrl: proposal.public_url ?? null,
+          currency: proposal.currency ?? null,
+          totalFormatted: proposal.total_formatted ?? null,
+          sentAt: proposal.sent_at ?? null,
+          acceptedAt: proposal.accepted_at ?? null,
+          clientId: proposal.client_id == null ? null : String(proposal.client_id),
+          clientName: proposal.client_name ?? null,
+          clientBusiness: proposal.client_business ?? null,
+          clientEmail: proposal.client_email ?? null
+        }
+      };
+    })
     .build()
 );

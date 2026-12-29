@@ -278,7 +278,7 @@ export let auth = SlateAuth.create()
         state: ctx.state
       });
       return {
-        url: `https://${domain}/oauth/authorize?${params.toString()}`,
+        url: `https://${domain}/org/oauth/v2/authorize?${params.toString()}`,
         input: ctx.input
       };
     },
@@ -290,7 +290,7 @@ export let auth = SlateAuth.create()
       let response: any;
       try {
         response = await axios.post(
-          `https://${domain}/oauth/token`,
+          `https://${domain}/org/oauth/v2/token`,
           {
             code: ctx.code,
             grant_type: 'authorization_code',
@@ -299,7 +299,7 @@ export let auth = SlateAuth.create()
           {
             headers: {
               Authorization: `Basic ${encoded}`,
-              'Content-Type': 'application/json'
+              'Content-Type': 'application/x-www-form-urlencoded'
             }
           }
         );
@@ -335,7 +335,7 @@ export let auth = SlateAuth.create()
       let response: any;
       try {
         response = await axios.post(
-          `https://${domain}/oauth/token`,
+          `https://${domain}/org/oauth/v2/token`,
           {
             grant_type: 'refresh_token',
             refresh_token: ctx.output.refreshToken
@@ -343,7 +343,7 @@ export let auth = SlateAuth.create()
           {
             headers: {
               Authorization: `Basic ${encoded}`,
-              'Content-Type': 'application/json'
+              'Content-Type': 'application/x-www-form-urlencoded'
             }
           }
         );

@@ -6,7 +6,7 @@ Manage MongoDB Atlas cloud database infrastructure programmatically. Provision, 
 
 Enable **Cluster Ready** and select an Atlas project ID from **List Projects**. The connection's Atlas service account or API key needs at least Project Read Only access. No alert or webhook configuration is required.
 
-The [project activity feed](https://www.mongodb.com/docs/api/doc/atlas-admin-api-v2/operation/operation-listgroupevents) is checked every 15 minutes for `CLUSTER_READY`. Example: `{"projectId":"5d1b6f8e8c2e4e2d3c4a5b6d","eventId":"5d1b6f8e8c2e4e2d3c4a5b6c","eventType":"CLUSTER_READY","clusterName":"example","occurredAt":"2026-12-21T18:04:00Z"}`. Project and event ID identify retries. Pre-activation history is not replayed; records visible more than five minutes late or no longer available from Atlas may be missed.
+The [project activity feed](https://www.mongodb.com/docs/api/doc/atlas-admin-api-v2/operation/operation-listgroupevents) is checked every 15 minutes for `CLUSTER_READY`. Example: `{"projectId":"5d1b6f8e8c2e4e2d3c4a5b6d","eventId":"5d1b6f8e8c2e4e2d3c4a5b6c","eventType":"CLUSTER_READY","clusterName":"example","occurredAt":"2026-12-21T18:04:00Z"}`. `clusterName` is null when Atlas does not return it. Project and event ID identify retries. Pre-activation history is not replayed; records visible more than five minutes late or no longer available from Atlas may be missed.
 
 ## Tools
 

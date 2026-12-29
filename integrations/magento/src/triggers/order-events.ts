@@ -16,11 +16,14 @@ const checkpointSchema = endpointSchema.extend({
     .object({ until: z.number().int().nonnegative(), afterId: z.number().int().positive() })
     .optional()
 });
+// OrderInterface types these getters as `|null`, and REST responses omit null fields.
+// https://github.com/magento/magento2/blob/2.4-develop/app/code/Magento/Sales/Api/Data/OrderInterface.php
+// https://github.com/magento/magento2/blob/2.4-develop/lib/internal/Magento/Framework/Reflection/DataObjectProcessor.php
 const rowSchema = z.object({
   entity_id: z.number().int().positive(),
-  store_id: z.number().int().nonnegative().nullable(),
-  increment_id: z.string().min(1),
-  status: z.string().min(1),
+  store_id: z.number().int().nonnegative().nullish(),
+  increment_id: z.string().nullish(),
+  status: z.string().nullish(),
   created_at: z.string().regex(/^\d{4}-\d\d-\d\d \d\d:\d\d:\d\d$/)
 });
 const outputSchema = endpointSchema.extend({
@@ -110,10 +113,10 @@ export const orderEvents = triggerGroup(spec, {
             ...identity,
             kind: 'order.created' as const,
             orderId: row.entity_id,
-            storeId: row.store_id,
-            orderNumber: row.increment_id,
+            storeId: row.store_id ?? null,
+            orderNumber: row.increment_id ?? '',
             createdAt: new Date(created).toISOString(),
-            status: row.status
+            status: row.status ?? ''
           };
           events.push({ payload, idempotencyKey: eventId(payload) });
         }

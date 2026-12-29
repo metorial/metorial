@@ -60,7 +60,13 @@ export const batchPredictionEvents = triggerGroup(spec, {
               'The saved DataRobot job checkpoint is invalid.'
             );
       const from = Date.now() - window;
-      const client = new DataRobotClient(ctx.auth);
+      // The API root is the instance's own hostname; connections saved before the
+      // URL moved into auth keep it in config, as the tools do.
+      // https://docs.datarobot.com/en/api/get-started/api-quickstart
+      const client = new DataRobotClient({
+        token: ctx.auth.token,
+        endpointUrl: ctx.auth.endpointUrl ?? ctx.config.endpointUrl
+      });
       const seen = new Map(state?.seen);
       const events: { payload: z.infer<typeof outputSchema>; idempotencyKey: string }[] = [];
       for (let page = 0; ; page++) {

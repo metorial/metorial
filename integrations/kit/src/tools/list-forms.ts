@@ -35,7 +35,7 @@ export let listForms = SlateTool.create(spec, {
     })
   )
   .handleInvocation(async ctx => {
-    let client = new Client({ token: ctx.auth.token });
+    let client = new Client(ctx.auth);
     let result = await client.listForms({
       type: ctx.input.type,
       status: ctx.input.status

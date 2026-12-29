@@ -23,7 +23,9 @@ const order = z.object({
   createdDate: time,
   number: z.string().regex(/^\d+$/).optional(),
   status,
-  paymentStatus: z.string().optional()
+  paymentStatus: z.string().optional(),
+  demo: z.boolean().optional(),
+  imported: z.boolean().optional()
 });
 const event = order.extend({ owner: ownerSchema, source: z.literal('orders.search') });
 const response = z.object({
@@ -166,10 +168,8 @@ export const commerceOrders = triggerGroup(spec, {
       if (!next) return { events, updatedState: { owner, from: to } };
       const seenCursors = resumed?.seenCursors ?? [];
       const fingerprint = cursorId(next);
-      if (seenCursors.includes(fingerprint) || seenCursors.length === capacity) {
-        throw createApiServiceError(
-          'Wix order pagination repeated or exceeded its safety limit.'
-        );
+      if (seenCursors.includes(fingerprint)) {
+        throw createApiServiceError('Wix order pagination repeated a cursor.');
       }
       return {
         events,
@@ -179,7 +179,7 @@ export const commerceOrders = triggerGroup(spec, {
           inFlight: {
             to,
             cursor: next,
-            seenCursors: [...seenCursors, fingerprint],
+            seenCursors: [...seenCursors, fingerprint].slice(-capacity),
             ...(restarts ? { restarts } : {})
           }
         }
@@ -200,11 +200,19 @@ export const orderCreated = SlateTrigger.create(spec, {
   .eventAttributes(['orderId', 'status', 'paymentStatus'])
   .matches(payload => event.safeParse(payload).success)
   .map(async ctx => {
-    const { id: orderId, createdDate, number, status, paymentStatus } = ctx.input;
+    const {
+      id: orderId,
+      createdDate,
+      number,
+      status,
+      paymentStatus,
+      demo,
+      imported
+    } = ctx.input;
     return {
       type: 'order.created',
       id: eventKey(ctx.input),
-      output: { orderId, createdDate, number, status, paymentStatus }
+      output: { orderId, createdDate, number, status, paymentStatus, demo, imported }
     };
   })
   .build();

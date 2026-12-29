@@ -2,6 +2,12 @@
 
 Create, manage, and cancel bookings, including recurring and seated events. Define event types with custom durations, locations, and scheduling rules for individuals and teams. Manage availability schedules and query available time slots. Connect external calendars (Google, Outlook, Apple) for conflict checking. Handle team and organization management with role-based access control. Set up routing forms to direct bookings to appropriate team members. Connect conferencing apps (Zoom, Google Meet) and Stripe for paid bookings. Register webhooks for real-time notifications on booking lifecycle events, payments, meeting activity, recording readiness, no-show detection, and form submissions. Manage out-of-office entries and automated workflows for reminders and notifications.
 
+## Connecting
+
+For a self-hosted account, enter the HTTPS API base URL with your API key. Include any deployment path and omit the final `/v2`. Leave the URL blank for the hosted service at `https://api.cal.com`. OAuth uses the hosted service. The account check, tools and booking webhooks use the same server.
+
+If an older connection asks you to confirm the API base URL, reconnect with your key and select the correct destination.
+
 ## Booking triggers
 
 Enable booking callbacks with an API key or OAuth with `PROFILE_READ`,
