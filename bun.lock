@@ -5796,11 +5796,11 @@
     },
     "integrations/gmail": {
       "name": "@slates-integrations/gmail",
-      "version": "0.3.7",
+      "version": "0.3.8",
       "dependencies": {
         "@lowerdeck/error": "^1.1.0",
         "@slates/google-people-recipes": "1.0.0-rc.16",
-        "@slates/google-pubsub": "1.0.2",
+        "@slates/google-pubsub": "1.0.3",
         "@slates/tool-recipes": "1.0.0-rc.13",
         "@types/node": "^20",
         "slates": "1.0.0-rc.37",
@@ -6030,9 +6030,9 @@
     },
     "integrations/google-cloud-storage": {
       "name": "@slates-integrations/google-cloud-storage",
-      "version": "0.3.3",
+      "version": "0.3.4",
       "dependencies": {
-        "@slates/google-pubsub": "1.0.2",
+        "@slates/google-pubsub": "1.0.3",
         "@types/node": "^20",
         "slates": "1.0.0-rc.37",
         "zod": "^4.2",
@@ -6126,9 +6126,9 @@
     },
     "integrations/google-forms": {
       "name": "@slates-integrations/google-forms",
-      "version": "0.3.5",
+      "version": "0.3.6",
       "dependencies": {
-        "@slates/google-pubsub": "1.0.2",
+        "@slates/google-pubsub": "1.0.3",
         "@types/node": "^20",
         "slates": "1.0.0-rc.37",
         "zod": "^4.2",
