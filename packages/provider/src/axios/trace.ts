@@ -48,6 +48,10 @@ let traceDraftsByConfig = new WeakMap<object, SlateHttpTraceDraft>();
 let traceDraftsByHeaders = new WeakMap<object, SlateHttpTraceDraft>();
 
 let TRACE_TEXT_LIMIT = 10 * 1024;
+// Extra text scanned past the limit so a secret that crosses it is normally matched whole.
+let TRACE_SCAN_MARGIN = 8 * 1024;
+let TRACE_SCAN_LIMIT = TRACE_TEXT_LIMIT + TRACE_SCAN_MARGIN;
+let TRUNCATION_SUFFIX = '...[truncated]';
 let REDACTED_VALUE = '[redacted]';
 let STRUCTURED_DEPTH_LIMIT = 6;
 let STRUCTURED_ENTRY_LIMIT = 50;
@@ -421,6 +425,16 @@ let GENERIC_KEY_VALUE_PATTERN =
 let GENERIC_JSON_KEY_VALUE_PATTERN =
   /"([^"\\]*(?:\\.[^"\\]*)*)"(\s*:\s*)"([^"\\]*(?:\\.[^"\\]*)*)"/g;
 
+// Secrets whose patterns above need a terminator (closing quote, END marker, later JWT
+// segments). Cutting the text can remove it, so these match the unterminated form instead.
+let UNTERMINATED_SECRET_VALUE_PATTERNS: RegExp[] = [
+  /\beyJ[A-Za-z0-9_-]{4,}(?:\.[A-Za-z0-9_-]*){0,2}$/,
+  /\bSG\.[A-Za-z0-9_-]{20,}(?:\.[A-Za-z0-9_-]*)?$/,
+  /-----BEGIN[A-Z ]*PRIVATE KEY-----[\s\S]*$/
+];
+let UNTERMINATED_JSON_KEY_VALUE_PATTERN =
+  /"([^"\\]*(?:\\.[^"\\]*)*)"(\s*:\s*)"[^"\\]*(?:\\.[^"\\]*)*\\?$/;
+
 let SAFE_HEADER_NAMES = new Set([
   'accept',
   'accept-encoding',
@@ -493,7 +507,7 @@ let truncateText = (text: string) => {
   }
 
   return {
-    text: `${text.slice(0, TRACE_TEXT_LIMIT)}...[truncated]`,
+    text: `${text.slice(0, TRACE_TEXT_LIMIT)}${TRUNCATION_SUFFIX}`,
     truncated: true
   };
 };
@@ -706,8 +720,38 @@ export let sanitizeSecretValuesInText = (text: string) => {
   );
 };
 
-let sanitizeScalar = (value: string, redactor?: AuthConfigSecretRedactor) =>
-  truncateText(sanitizeFreeText(value, redactor));
+// Redacts a secret that runs into the end of cut text. Expects sanitizeFreeText output, so
+// secrets that are still complete have already been replaced.
+let redactUnterminatedSecret = (text: string) => {
+  let result = text;
+  for (let pattern of UNTERMINATED_SECRET_VALUE_PATTERNS) {
+    result = result.replace(pattern, REDACTED_VALUE);
+  }
+  return result.replace(
+    UNTERMINATED_JSON_KEY_VALUE_PATTERN,
+    (match, key: string, colon: string) =>
+      isSecretKeyName(key) ? `"${key}"${colon}"${REDACTED_VALUE}` : match
+  );
+};
+
+// Only the part of a value that can appear in the trace is scanned. The secret patterns
+// are not safe on unbounded input: a long unbroken run such as a base64 file body takes
+// quadratic time or overflows the regex stack ("Maximum call stack size exceeded"), which
+// would fail the request being traced.
+let sanitizeScalar = (value: string, redactor?: AuthConfigSecretRedactor) => {
+  // Auth-config secrets match whole values, so they are replaced before the cut.
+  let text = redactor ? redactor.redact(value, isAuthConfigSecretValue) : value;
+  if (text.length <= TRACE_SCAN_LIMIT) return truncateText(sanitizeFreeText(text));
+
+  let sanitized = redactUnterminatedSecret(sanitizeFreeText(text.slice(0, TRACE_SCAN_LIMIT)));
+  // The cut can also leave a fragment too short for any pattern to match. Redaction shortens the
+  // text and could pull that fragment under the limit, so the final margin is never kept.
+  let keptLength = Math.min(
+    TRACE_TEXT_LIMIT,
+    Math.max(sanitized.length - TRACE_SCAN_MARGIN, 0)
+  );
+  return { text: `${sanitized.slice(0, keptLength)}${TRUNCATION_SUFFIX}`, truncated: true };
+};
 
 let redactStructuredValue = (
   value: unknown,
@@ -723,7 +767,7 @@ let redactStructuredValue = (
     typeof value === 'boolean' ||
     typeof value === 'bigint'
   ) {
-    return typeof value === 'string' ? sanitizeFreeText(value, redactor) : value;
+    return typeof value === 'string' ? sanitizeScalar(value, redactor).text : value;
   }
 
   if (Array.isArray(value)) {
@@ -771,11 +815,10 @@ let sanitizeTextBody = (
 
   let normalizedContentType = normalizeContentType(contentType);
   let parsedJson = maybeParseJson(text, normalizedContentType);
-  let normalizedText =
+  let { text: truncatedText, truncated } =
     parsedJson !== null
-      ? JSON.stringify(redactStructuredValue(parsedJson, 0, redactor))
-      : sanitizeFreeText(text, redactor);
-  let { text: truncatedText, truncated } = truncateText(normalizedText);
+      ? truncateText(JSON.stringify(redactStructuredValue(parsedJson, 0, redactor)))
+      : sanitizeScalar(text, redactor);
 
   return {
     ...(normalizedContentType ? { contentType: normalizedContentType } : {}),

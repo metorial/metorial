@@ -1,6 +1,6 @@
 {
   "name": "slates",
-  "version": "1.0.0-rc.37",
+  "version": "1.0.0-rc.38",
   "publishConfig": {
     "access": "public"
   },
@@ -32,7 +32,7 @@
     "biome:check": "biome check --write src"
   },
   "dependencies": {
-    "@slates/provider": "1.0.0-rc.38"
+    "@slates/provider": "1.0.0-rc.39"
   },
   "devDependencies": {
     "microbundle": "^0.15.1",

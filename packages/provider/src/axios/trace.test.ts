@@ -1,8 +1,13 @@
+import type { AxiosResponse, InternalAxiosRequestConfig } from 'axios';
 import { describe, expect, it } from 'vitest';
 import { AuthConfigSecretRedactor } from '../auth/redact';
+import type { SlatePublicContext } from '../context';
 import {
   __traceInternals,
+  attachHttpTraceDraft,
+  recordHttpTraceFromResponse,
   redactAuthConfigSecretsInText,
+  type SlateHttpTrace,
   sanitizeSecretValuesInText
 } from './trace';
 
@@ -699,5 +704,123 @@ describe('sanitizeUrl credential query values', () => {
     expect(sanitizeUrl('https://example.com/x?sort_key=name&partition_key=p1')).toBe(
       'https://example.com/x?sort_key=name&partition_key=p1'
     );
+  });
+});
+
+describe('large bodies in traces', () => {
+  let traceBodies = (opts: {
+    request?: unknown;
+    response?: unknown;
+    contentType?: string;
+    authConfig?: Record<string, unknown>;
+  }) => {
+    let traces: SlateHttpTrace[] = [];
+    let context = {
+      _getAuthConfigForRedaction: () => opts.authConfig,
+      recordHttpTrace: (trace: SlateHttpTrace) => traces.push(trace)
+    } as unknown as SlatePublicContext<any>;
+    let headers = { 'content-type': opts.contentType ?? 'application/json' };
+    let config = {
+      method: 'post',
+      url: 'https://api.example.com/files',
+      headers,
+      data: opts.request
+    } as unknown as InternalAxiosRequestConfig;
+
+    attachHttpTraceDraft(config, context);
+    recordHttpTraceFromResponse({
+      config,
+      status: 200,
+      statusText: 'OK',
+      headers,
+      data: opts.response
+    } as unknown as AxiosResponse);
+    return { request: traces[0]?.request.body, response: traces[0]?.response?.body };
+  };
+
+  // `-sk-` occurs by chance in base64url data and starts the OpenAI key pattern, whose
+  // match over the rest of the run overflowed the regex stack.
+  let fileData = `AAAA-sk-${'A'.repeat(8 * 1024 * 1024)}`;
+  let maxLength = 10 * 1024 + '...[truncated]'.length;
+
+  it('records multi-megabyte base64url fields and text without overflowing', () => {
+    let json = traceBodies({
+      request: { raw: fileData },
+      response: { size: fileData.length, data: fileData }
+    });
+    expect(json.response?.text).toContain(`{"size":${fileData.length},"data":"`);
+    let text = traceBodies({
+      request: fileData,
+      response: fileData,
+      contentType: 'text/plain'
+    });
+
+    for (let body of [json.request, json.response, text.request, text.response]) {
+      expect(body?.text).toContain('...[truncated]');
+      expect(body?.text.length).toBeLessThanOrEqual(maxLength);
+    }
+  });
+
+  it('does not show part of a secret that crosses the display limit', () => {
+    let key = `-----BEGIN PRIVATE KEY-----\n${'Zm9v'.repeat(800)}\n-----END PRIVATE KEY-----`;
+    let value = `${'x '.repeat(5 * 1024 - 100)}${key}${' y'.repeat(20 * 1024)}`;
+
+    for (let contentType of ['application/json', 'text/plain']) {
+      let response = contentType === 'text/plain' ? value : { note: value };
+      let body = traceBodies({ response, contentType }).response;
+      expect(body?.text).toContain('x x x');
+      expect(body?.text).toContain('...[truncated]');
+      expect(body?.text).not.toContain('PRIVATE KEY');
+      expect(body?.text).not.toContain('Zm9v');
+    }
+  });
+
+  it('redacts secrets that end past the scan window', () => {
+    let secret = 'q1Zz'.repeat(5000);
+    let prefix = 'context '.repeat(100);
+    let values = [
+      `${prefix}{"access_token":"${secret}"}`,
+      `${prefix}{"access_token":"${'\\\\n'.repeat(3)}${secret}"}`,
+      `${prefix}eyJ${secret}.payload.signature`,
+      `${prefix}eyJhbGciOi.${secret}.signature`,
+      `${prefix}eyJhbGciOi.payload.${secret}`,
+      `${prefix}-----BEGIN RSA PRIVATE KEY-----\n${secret}\n-----END RSA PRIVATE KEY-----`,
+      `${prefix}SG.${secret}.${'a'.repeat(30)}`,
+      `${prefix}token=${secret}`,
+      `${prefix}Bearer ${secret}`
+    ];
+
+    for (let value of values) {
+      let text = traceBodies({ response: value, contentType: 'text/plain' }).response?.text;
+      let json = traceBodies({ response: { message: value } }).response?.text;
+      expect(text).not.toContain('q1Zz');
+      expect(json).not.toContain('q1Zz');
+    }
+  });
+
+  it('keeps long non-secret JSON values up to the display limit', () => {
+    let value = `{"description":"${'lorem '.repeat(5000)}"}`;
+    let body = traceBodies({ response: `log: ${value}`, contentType: 'text/plain' }).response;
+    expect(body?.text).toHaveLength(maxLength);
+    expect(body?.text.startsWith('log: {"description":"lorem lorem')).toBe(true);
+  });
+
+  it('never shows a secret fragment split by the scan cut', () => {
+    // Redacting the leading keys shrinks the scanned text below the display limit.
+    let keys = `ghp_${'a'.repeat(996)} `.repeat(18);
+    let split = `${keys}${'z'.repeat(18 * 1024 - keys.length - 10)} ghp_SPLIT${'S'.repeat(9000)}`;
+
+    let body = traceBodies({ response: split, contentType: 'text/plain' }).response;
+    expect(body?.truncated).toBe(true);
+    expect(body?.text).not.toContain('ghp_');
+  });
+
+  it('replaces an auth-config secret longer than the scan window', () => {
+    let privateKey = 'k9'.repeat(12 * 1024);
+    let body = traceBodies({
+      response: { echoed: privateKey },
+      authConfig: { privateKey }
+    }).response;
+    expect(body?.text).toBe('{"echoed":"$$MT$secret$authConfig$privateKey"}');
   });
 });
