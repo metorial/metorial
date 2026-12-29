@@ -6,6 +6,7 @@ import {
   getIssueTool,
   getOrganizationTool,
   listIssuesTool,
+  listIssueViewsTool,
   listMembersTool,
   listProjectsTool,
   listTeamsTool,
@@ -22,6 +23,7 @@ export let provider = Slate.create({
   spec,
   tools: [
     listIssuesTool,
+    listIssueViewsTool,
     getIssueTool,
     updateIssueTool,
     listProjectsTool,
