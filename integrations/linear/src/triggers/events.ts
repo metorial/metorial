@@ -184,6 +184,7 @@ export const linearTriggers = (
 ).map(([key, name, type, description]) =>
   SlateTrigger.create(spec, { key, name, description })
     .triggerGroup(linearEvents)
+    .authMethods(['oauth', 'api_key'])
     .input(event)
     .output(output)
     .eventAttributes(['teamId', 'issueId', 'stateId', 'commentId'])

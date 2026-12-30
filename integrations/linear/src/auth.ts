@@ -1,9 +1,18 @@
-import { createAxios, SlateAuth } from 'slates';
+import { createAxios, SlateAuth, type SlateAuthWithOauth } from 'slates';
 import { z } from 'zod';
 
 let linearApi = createAxios({
   baseURL: 'https://api.linear.app'
 });
+
+let outputSchema = z.object({
+  token: z.string(),
+  refreshToken: z.string().optional(),
+  expiresAt: z.string().optional(),
+  actor: z.literal('app').optional()
+});
+
+type AuthOutput = z.infer<typeof outputSchema>;
 
 let sharedScopes = [
   {
@@ -34,18 +43,18 @@ let createLinearOauth = (opts: {
   key: string;
   actor?: 'app';
   scopes: { title: string; description: string; scope: string }[];
-}) => ({
-  type: 'auth.oauth' as const,
+}): SlateAuthWithOauth<Record<string, never>, AuthOutput> => ({
+  type: 'auth.oauth',
   name: opts.name,
   key: opts.key,
   docs: [
     {
-      type: 'docs.auth.oauth' as const,
+      type: 'docs.auth.oauth',
       name: 'OAuth documentation',
       url: 'https://linear.app/developers/oauth-2-0-authentication'
     },
     {
-      type: 'docs.auth.oauth_scopes' as const,
+      type: 'docs.auth.oauth_scopes',
       name: 'OAuth scopes',
       url: 'https://linear.app/developers/oauth-2-0-authentication'
     }
@@ -53,7 +62,7 @@ let createLinearOauth = (opts: {
 
   scopes: [...sharedScopes, ...opts.scopes],
 
-  getAuthorizationUrl: async (ctx: any) => {
+  getAuthorizationUrl: async ctx => {
     let params = new URLSearchParams({
       client_id: ctx.clientId,
       redirect_uri: ctx.redirectUri,
@@ -69,7 +78,7 @@ let createLinearOauth = (opts: {
     };
   },
 
-  handleCallback: async (ctx: any) => {
+  handleCallback: async ctx => {
     let response = await linearApi.post(
       '/oauth/token',
       {
@@ -102,7 +111,7 @@ let createLinearOauth = (opts: {
     };
   },
 
-  handleTokenRefresh: async (ctx: any) => {
+  handleTokenRefresh: async ctx => {
     if (!ctx.output.refreshToken) {
       return { output: ctx.output };
     }
@@ -138,7 +147,7 @@ let createLinearOauth = (opts: {
     };
   },
 
-  getProfile: async (ctx: any) => {
+  getProfile: async ctx => {
     let response = await linearApi.post(
       '/graphql',
       {
@@ -168,14 +177,7 @@ let createLinearOauth = (opts: {
 });
 
 export let auth = SlateAuth.create()
-  .output(
-    z.object({
-      token: z.string(),
-      refreshToken: z.string().optional(),
-      expiresAt: z.string().optional(),
-      actor: z.literal('app').optional()
-    })
-  )
+  .output(outputSchema)
   .addOauth(
     createLinearOauth({
       name: 'OAuth',
