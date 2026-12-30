@@ -60,6 +60,7 @@ The same flow with [`actor=app`](https://linear.app/developers/oauth-actor-autho
 - **Scopes:** `read`, `write`, `issues:create` and `comments:create` as above, `app:assignable` so that people can delegate issues to the app, and `app:mentionable` so that they can mention it. Linear refuses `admin` for apps.
 - **Identity:** The app has a user of its own in each workspace, with an ID of its own. The profile has that ID, and the name of the workspace after that of the app.
 - **Tokens:** Valid for 24 hours and refreshed like those of a person.
+- **Author:** `createAsUser` and `displayIconUrl` on new issues and comments name whom the app writes for, shown as "Ada (via Example App)". Linear offers them only with `actor=app`.
 
 ## Features
 

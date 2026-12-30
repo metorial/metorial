@@ -65,7 +65,15 @@ describe('comments', () => {
             externalUser: { displayName: 'Grace', avatarUrl: 'https://example.com/g.png' }
           }),
           makeComment(2, { user: null, botActor: { type: 'integration', name: 'GitHub' } }),
-          makeComment(3, { user: null })
+          makeComment(3, { user: null }),
+          makeComment(4, {
+            botActor: {
+              type: 'oauthClient',
+              name: 'Example App',
+              userDisplayName: 'Alan',
+              avatarUrl: 'https://example.com/alan.png'
+            }
+          })
         ])
       }
     });
@@ -82,7 +90,8 @@ describe('comments', () => {
     ).toEqual([
       [null, 'Grace', 'https://example.com/g.png', true],
       [null, 'GitHub', null, true],
-      [null, null, null, false]
+      [null, null, null, false],
+      ['user-1', 'Alan', 'https://example.com/alan.png', false]
     ]);
   });
 
@@ -100,6 +109,26 @@ describe('comments', () => {
     });
     expect(rest.comments.map((c: any) => c.commentId)).toEqual([uuid(3), uuid(4)]);
     expect(rest.hasNextPage).toBe(false);
+  });
+
+  it('and issues can name whom the app writes for', async () => {
+    let shown = { createAsUser: 'Alan', displayIconUrl: 'https://example.com/alan.png' };
+    let botActor = { type: 'oauthClient', name: 'Example App', userDisplayName: 'Alan' };
+    setLinear({
+      commentCreate: { success: true, comment: makeComment(1, { user: null, botActor }) },
+      issueCreate: { success: true, issue: makeIssue(1) }
+    });
+
+    let comment = await runTool(tools.createCommentTool, {
+      issueId: 'ENG-1',
+      body: 'Hi',
+      ...shown
+    });
+    await runTool(tools.createIssueTool, { teamId: 'team-1', title: 'New', ...shown });
+
+    expect(comment).toMatchObject({ authorId: null, authorName: 'Alan' });
+    expect(lastCall('CommentCreate')?.variables.input).toMatchObject(shown);
+    expect(lastCall('IssueCreate')?.variables.input).toMatchObject(shown);
   });
 
   it('come from create_comment without what only a thread needs', async () => {

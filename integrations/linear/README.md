@@ -74,7 +74,7 @@ Lists all teams in the workspace. Use this to discover team IDs needed for creat
 
 ### Get Current User
 
-Retrieves the profile of the currently authenticated user, including their organization info.
+Retrieves the profile of the currently authenticated user, including their organization info. For a connection that acts as the app this is the app, which can delegate an issue to itself with its `userId`.
 
 ### Get Workspace Bootstrap
 
@@ -91,6 +91,16 @@ Updates an existing Linear issue. Supports changing title, description, priority
 ### Update Issues
 
 Applies the same change to up to 50 issues at once. Either all issues are changed or none.
+
+## Acting as the app
+
+"OAuth (as the app)" installs your Linear app in a workspace, which needs an admin of that
+workspace. Everything is then done by the app instead of the person who connected it, as
+[Linear recommends for agents](https://linear.app/developers/agents). People can delegate issues to
+the app and mention it.
+
+`createAsUser` and `displayIconUrl` of Create Issue and Create Comment name whom the app writes
+for, which Linear shows as "Ada (via Example App)". They only work with such a connection.
 
 ## Limits
 
