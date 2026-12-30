@@ -83,14 +83,13 @@ export let estimateComplexity = (query: string, variables: Record<string, any> =
 let calls: LinearCall[] = [];
 let root: Record<string, unknown> = {};
 let failures: Failure[] = [];
+let tokenRequests: Record<string, string>[] = [];
 let serverDate: string | undefined;
 let slates: Slates;
 
 // Answers like Linear would: refuses what the public schema refuses, and returns
 // exactly the selected fields, so reading a field nobody asked for shows up as missing.
 let adapter = async (config: any) => {
-  let { query, variables = {} } = JSON.parse(config.data);
-  let document = parse(query);
   let respond = (status: number, data: unknown, headers = {}) => {
     let response = {
       status,
@@ -108,6 +107,18 @@ let adapter = async (config: any) => {
     });
   };
 
+  if (config.url === '/oauth/token') {
+    tokenRequests.push(Object.fromEntries(new URLSearchParams(config.data)));
+    let n = tokenRequests.length;
+    return respond(200, {
+      access_token: `access-${n}`,
+      refresh_token: `refresh-${n}`,
+      expires_in: 86399
+    });
+  }
+
+  let { query, variables = {} } = JSON.parse(config.data);
+  let document = parse(query);
   let problems = validate(linearSchema, document);
   if (problems.length > 0) {
     return respond(400, { errors: problems.map(({ message }) => ({ message })) });
@@ -153,6 +164,7 @@ export let withFakeLinear = (actual: Slates): Slates => {
 export let setLinear = (data: Record<string, unknown>, options: { date?: string } = {}) => {
   calls = [];
   failures = [];
+  tokenRequests = [];
   root = { comments: page([]), ...data };
   serverDate = options.date;
 };
@@ -166,24 +178,26 @@ export let failNextCall = (
 };
 
 export let linearCalls = () => calls;
+export let linearTokenRequests = () => tokenRequests;
 export let lastCall = (operation: string) =>
   calls.filter(call => call.operation === operation).at(-1);
 
 let logger = { debug() {}, error() {}, info() {}, progress() {}, warn() {} } as any;
 
+/** Runs a handler of the integration with the context which the hub would give it. */
+export let runInContext = async (
+  run: (context: any) => Promise<any>,
+  input: Record<string, unknown> = {},
+  auth: Record<string, unknown> = { token: 'test-token' }
+): Promise<any> => {
+  let context = new slates.SlateContext({}, input, auth, { key: 'linear' } as any, logger);
+  return slates.runWithContext(context as any, () => run(context));
+};
+
 /** Runs a tool as the hub does and checks its output against its own schema. */
 export let runTool = async (tool: any, input: Record<string, unknown>) => {
   let parsed = tool.inputSchema.parse(input);
-  let context = new slates.SlateContext(
-    {},
-    parsed,
-    { token: 'test-token' },
-    { key: 'linear' } as any,
-    logger
-  );
-  let result: any = await slates.runWithContext(context as any, () =>
-    tool.handleInvocation(context)
-  );
+  let result = await runInContext(context => tool.handleInvocation(context), parsed);
   // A key missing from the schema would be stripped here, and refused by strict MCP clients.
   expect(tool.outputSchema.parse(result.output)).toEqual(result.output);
   return result.output;

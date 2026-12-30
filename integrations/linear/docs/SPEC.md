@@ -6,7 +6,7 @@ Linear is a project management and issue tracking tool designed for software dev
 
 ## Authentication
 
-Linear supports two authentication methods:
+The integration offers three authentication methods:
 
 ### 1. Personal API Keys
 
@@ -52,6 +52,14 @@ OAuth2 applications created from October 1, 2025 onwards have refresh tokens ena
 
 **API Endpoint:** Linear's GraphQL endpoint is `https://api.linear.app/graphql`.
 Only OAuth access tokens use `Authorization: Bearer <ACCESS_TOKEN>`.
+
+### 3. OAuth 2.0 as the app
+
+The same flow with [`actor=app`](https://linear.app/developers/oauth-actor-authorization), which Linear recommends for agents and service accounts. It installs the app in a workspace, which needs an admin of that workspace, and everything is then done by the app instead of the person who connected it.
+
+- **Scopes:** `read`, `write`, `issues:create` and `comments:create` as above, `app:assignable` so that people can delegate issues to the app, and `app:mentionable` so that they can mention it. Linear refuses `admin` for apps.
+- **Identity:** The app has a user of its own in each workspace, with an ID of its own. The profile has that ID, and the name of the workspace after that of the app.
+- **Tokens:** Valid for 24 hours and refreshed like those of a person.
 
 ## Features
 
