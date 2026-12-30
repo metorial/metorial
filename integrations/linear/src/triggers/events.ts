@@ -1,6 +1,7 @@
 import { SlateTrigger, skipWebhook, triggerGroup, verifyHmacSignature } from 'slates';
 import { z } from 'zod';
 import { LinearClient } from '../lib/client';
+import { linearServiceError } from '../lib/errors';
 import { spec } from '../spec';
 import { listTargets, registerHook, registrationSchema, unregisterHook } from './registration';
 
@@ -58,10 +59,16 @@ export let linearEvents = triggerGroup(spec, {
 })
   .webhook({
     autoRegistration: {
-      webhookTargetList: ctx =>
-        listTargets(new LinearClient(ctx.auth.token), ctx.input.pageToken, message =>
+      webhookTargetList: async ctx => {
+        if (ctx.auth.actor === 'app') {
+          throw linearServiceError(
+            'Triggers need the admin scope, which Linear refuses for connections that act as the app. Connect with "OAuth" or an API key instead.'
+          );
+        }
+        return listTargets(new LinearClient(ctx.auth.token), ctx.input.pageToken, message =>
           ctx.warn(message)
-        ),
+        );
+      },
       webhookRegister: ctx => registerHook(new LinearClient(ctx.auth.token), ctx.input),
       webhookUnregister: ctx =>
         unregisterHook(new LinearClient(ctx.auth.token), ctx.input.webhookRegistrationPayload)

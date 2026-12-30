@@ -123,7 +123,8 @@ Upload images, videos, and other files directly to Linear's cloud storage via th
 
 Subscribing to Team Issue Activity requires an OAuth connection with the
 `admin` scope or a workspace administrator’s personal API key. A restricted
-personal API key must include the Admin permission. The integration registers
+personal API key must include the Admin permission. Connections that act as the
+app are refused, because they can't have that scope. The integration registers
 a signed [Linear webhook](https://linear.app/developers/webhooks) for each team
 the connection can discover. Each webhook is scoped to one workspace and team.
 

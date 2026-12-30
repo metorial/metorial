@@ -1,5 +1,10 @@
 import { describe, expect, it, vi } from 'vitest';
-import { linearTokenRequests, runInContext, setLinear } from './testing/linear-api';
+import {
+  linearCalls,
+  linearTokenRequests,
+  runInContext,
+  setLinear
+} from './testing/linear-api';
 
 vi.mock('slates', async original => {
   let { withFakeLinear } = await import('./testing/linear-api');
@@ -7,6 +12,7 @@ vi.mock('slates', async original => {
 });
 
 let { auth } = await import('./auth');
+let { linearEvents } = await import('./triggers/events');
 
 let method = (key: string) => auth.authStack.find(m => m.key === key) as any;
 let scopesOf = (key: string) => method(key).scopes.map((s: any) => s.scope);
@@ -104,5 +110,15 @@ describe('OAuth', () => {
       name: 'example (Acme)',
       imageUrl: 'https://example.com/app.png'
     });
+  });
+
+  it('refuses triggers for the app instead of finding no teams', async () => {
+    setLinear({});
+    let list = linearEvents.webhook!.autoRegistration!.webhookTargetList;
+
+    await expect(
+      runInContext(list, { pageToken: null }, { token: 'access-1', actor: 'app' })
+    ).rejects.toThrow('refuses for connections that act as the app');
+    expect(linearCalls()).toEqual([]);
   });
 });

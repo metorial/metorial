@@ -116,7 +116,8 @@ exception: Linear keeps one per issue and URL, and linking the URL again updates
 
 Subscribing to Team Issue Activity requires a workspace administrator’s
 personal API key with Admin permission or an OAuth connection with the
-`admin` scope. Enter the personal API key as-is, without `Bearer`; that
+`admin` scope. It doesn't work with "OAuth (as the app)", because Linear
+refuses that scope for apps. Enter the personal API key as-is, without `Bearer`; that
 prefix is only for OAuth access tokens. A signed webhook is registered
 automatically for each accessible team. `issue_created`,
 `issue_updated`, and `issue_comment_created` return the workspace, team, and
