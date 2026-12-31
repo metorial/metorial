@@ -12,5 +12,6 @@
     "check email draft status",
     "retrieve contact fields",
     "manage email attachments"
-  ]
+  ],
+  "logoUrl": "https://provider-logos.metorial-cdn.com/mailsoftly.png"
 }

@@ -13,5 +13,6 @@
     "lookup current carriers",
     "check verification credits",
     "verify phone numbers in CSV files"
-  ]
+  ],
+  "logoUrl": "https://provider-logos.metorial-cdn.com/veriphone.png"
 }

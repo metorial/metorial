@@ -13,5 +13,6 @@
     "send events for contacts",
     "list email templates",
     "subscribe and unsubscribe contacts"
-  ]
+  ],
+  "logoUrl": "https://provider-logos.metorial-cdn.com/loops-so.png"
 }

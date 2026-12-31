@@ -13,5 +13,6 @@
     "paginate news search with cursors",
     "retrieve supported languages and regions",
     "check the connected API key"
-  ]
+  ],
+  "logoUrl": "https://provider-logos.metorial-cdn.com/currents-api.svg"
 }

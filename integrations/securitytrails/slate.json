@@ -13,5 +13,6 @@
     "explore IP neighbors",
     "access SSL certificates",
     "retrieve historical WHOIS"
-  ]
+  ],
+  "logoUrl": "https://provider-logos.metorial-cdn.com/securitytrails.png"
 }

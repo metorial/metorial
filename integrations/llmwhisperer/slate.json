@@ -13,5 +13,6 @@
     "highlight text with bounding boxes",
     "register extraction webhooks",
     "track usage metrics"
-  ]
+  ],
+  "logoUrl": "https://provider-logos.metorial-cdn.com/llmwhisperer.webp"
 }

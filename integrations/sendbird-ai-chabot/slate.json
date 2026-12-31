@@ -13,5 +13,6 @@
     "manage webhook events",
     "define bot personas and prompts",
     "manage channel membership"
-  ]
+  ],
+  "logoUrl": "https://provider-logos.metorial-cdn.com/sendbird-ai-chabot.png"
 }

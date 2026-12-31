@@ -15,5 +15,6 @@
     "search tasks",
     "retrieve completed tasks",
     "move tasks between projects"
-  ]
+  ],
+  "logoUrl": "https://provider-logos.metorial-cdn.com/ticktick.svg"
 }

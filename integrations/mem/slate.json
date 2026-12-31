@@ -10,5 +10,6 @@
     "manage collection membership",
     "create and update collections",
     "asynchronous content processing"
-  ]
+  ],
+  "logoUrl": "https://provider-logos.metorial-cdn.com/mem.png"
 }

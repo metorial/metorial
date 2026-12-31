@@ -13,5 +13,6 @@
     "filter invoices by status",
     "provide invoice PDF source URLs",
     "pause and resume payment chasing"
-  ]
+  ],
+  "logoUrl": "https://provider-logos.metorial-cdn.com/chaser.jpg"
 }

@@ -2,5 +2,6 @@
   "name": "@metorial/fingertip",
   "description": "Retired: Fingertip closed on May 1, 2026 and its API is no longer available. Existing tools are retained for compatibility and report that the service is unavailable.",
   "categories": ["document-processing", "e-commerce-and-retail", "scheduling-and-calendars"],
-  "skills": []
+  "skills": [],
+  "logoUrl": "https://provider-logos.metorial-cdn.com/fingertip.png"
 }

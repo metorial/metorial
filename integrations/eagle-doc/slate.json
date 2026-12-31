@@ -16,5 +16,6 @@
     "auto-classify document types",
     "provide extraction feedback",
     "monitor API usage quota"
-  ]
+  ],
+  "logoUrl": "https://provider-logos.metorial-cdn.com/eagle-doc.png"
 }

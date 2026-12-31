@@ -11,5 +11,6 @@
     "retrieve panoramic imagery",
     "inspect model dimensions",
     "read notes and comments"
-  ]
+  ],
+  "logoUrl": "https://provider-logos.metorial-cdn.com/matterport.svg"
 }

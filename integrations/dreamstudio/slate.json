@@ -14,5 +14,6 @@
     "check account credits",
     "download generated images and models",
     "retrieve asynchronous image results"
-  ]
+  ],
+  "logoUrl": "https://provider-logos.metorial-cdn.com/dreamstudio.png"
 }

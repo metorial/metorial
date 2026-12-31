@@ -16,5 +16,6 @@
     "upload text knowledge sources",
     "run outbound call campaigns",
     "retrieve call transcripts and recordings"
-  ]
+  ],
+  "logoUrl": "https://provider-logos.metorial-cdn.com/vapi.png"
 }

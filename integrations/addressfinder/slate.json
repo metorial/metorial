@@ -12,5 +12,6 @@
     "verify phone numbers",
     "bulk address verification",
     "search locations and suburbs"
-  ]
+  ],
+  "logoUrl": "https://provider-logos.metorial-cdn.com/addressfinder.png"
 }

@@ -12,5 +12,6 @@
     "retrieve application metadata",
     "sort and filter data",
     "query connected records"
-  ]
+  ],
+  "logoUrl": "https://provider-logos.metorial-cdn.com/knack.svg"
 }

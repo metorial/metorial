@@ -11,5 +11,6 @@
     "assess proxy fraud score",
     "detect TOR exit nodes",
     "retrieve ASN and ISP info"
-  ]
+  ],
+  "logoUrl": "https://provider-logos.metorial-cdn.com/ip2location.png"
 }

@@ -11,5 +11,6 @@
     "query MySQL databases",
     "send OAuth service requests",
     "inspect account usage and recent errors"
-  ]
+  ],
+  "logoUrl": "https://provider-logos.metorial-cdn.com/procfu.png"
 }

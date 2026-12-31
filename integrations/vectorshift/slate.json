@@ -13,5 +13,6 @@
     "create and delete chatbots",
     "bulk run pipelines",
     "manage knowledge base documents"
-  ]
+  ],
+  "logoUrl": "https://provider-logos.metorial-cdn.com/vectorshift.png"
 }

@@ -17,5 +17,5 @@
     "vitest": "^4.1.12",
     "typescript": "^5"
   },
-  "version": "0.3.2"
+  "version": "0.3.3"
 }

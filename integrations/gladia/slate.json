@@ -17,5 +17,6 @@
     "generate subtitles",
     "extract structured data",
     "custom prompt responses"
-  ]
+  ],
+  "logoUrl": "https://provider-logos.metorial-cdn.com/gladia.png"
 }

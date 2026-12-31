@@ -13,5 +13,6 @@
     "generate chatbot images",
     "search nearest locations",
     "track image impressions"
-  ]
+  ],
+  "logoUrl": "https://provider-logos.metorial-cdn.com/niftyimages.png"
 }

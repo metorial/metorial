@@ -13,5 +13,6 @@
     "send operational messages",
     "manage email templates",
     "configure webhooks"
-  ]
+  ],
+  "logoUrl": "https://provider-logos.metorial-cdn.com/active-trail.png"
 }

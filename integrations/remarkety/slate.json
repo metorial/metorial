@@ -11,5 +11,6 @@
     "send custom events",
     "batch upload contacts",
     "unsubscribe email and SMS contacts"
-  ]
+  ],
+  "logoUrl": "https://provider-logos.metorial-cdn.com/remarkety.png"
 }

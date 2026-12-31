@@ -20,5 +20,6 @@
     "download a note",
     "read existing Ask threads",
     "read current profile"
-  ]
+  ],
+  "logoUrl": "https://provider-logos.metorial-cdn.com/slite.png"
 }

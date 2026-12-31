@@ -10,5 +10,6 @@
     "list account events",
     "check tickets in",
     "check tickets out"
-  ]
+  ],
+  "logoUrl": "https://provider-logos.metorial-cdn.com/humanitix.png"
 }

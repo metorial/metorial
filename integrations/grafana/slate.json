@@ -13,5 +13,6 @@
     "manage service accounts",
     "manage cloud stacks",
     "configure notification policies"
-  ]
+  ],
+  "logoUrl": "https://provider-logos.metorial-cdn.com/grafana.svg"
 }

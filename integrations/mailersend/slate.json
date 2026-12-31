@@ -13,5 +13,6 @@
     "process bulk email verification",
     "schedule email delivery",
     "manage sender identities"
-  ]
+  ],
+  "logoUrl": "https://provider-logos.metorial-cdn.com/mailersend.svg"
 }

@@ -13,5 +13,6 @@
     "track sequence email events",
     "search domain emails",
     "retrieve company logos"
-  ]
+  ],
+  "logoUrl": "https://provider-logos.metorial-cdn.com/hunter.png"
 }

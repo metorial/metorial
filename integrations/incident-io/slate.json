@@ -16,5 +16,6 @@
     "read post-incident follow-ups",
     "discover users and incident configuration",
     "inspect automation workflows"
-  ]
+  ],
+  "logoUrl": "https://provider-logos.metorial-cdn.com/incident-io.svg"
 }

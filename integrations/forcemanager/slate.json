@@ -13,5 +13,6 @@
     "search and filter records",
     "map external system IDs",
     "manage saved view filters"
-  ]
+  ],
+  "logoUrl": "https://provider-logos.metorial-cdn.com/forcemanager.png"
 }

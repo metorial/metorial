@@ -13,5 +13,6 @@
     "retrieve channel metadata",
     "translate video transcripts",
     "list playlist videos"
-  ]
+  ],
+  "logoUrl": "https://provider-logos.metorial-cdn.com/supadata.png"
 }

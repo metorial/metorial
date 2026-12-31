@@ -15,5 +15,6 @@
     "stop project time tracking",
     "look up employees by email",
     "retrieve attendance data"
-  ]
+  ],
+  "logoUrl": "https://provider-logos.metorial-cdn.com/desktime.png"
 }

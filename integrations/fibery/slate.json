@@ -12,5 +12,6 @@
     "execute GraphQL queries",
     "filter and paginate records",
     "manage entity relations"
-  ]
+  ],
+  "logoUrl": "https://provider-logos.metorial-cdn.com/fibery.png"
 }

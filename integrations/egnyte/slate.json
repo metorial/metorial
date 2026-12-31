@@ -12,5 +12,6 @@
     "manage workflows and approvals",
     "add file metadata",
     "restore exact trash items"
-  ]
+  ],
+  "logoUrl": "https://provider-logos.metorial-cdn.com/egnyte.svg"
 }

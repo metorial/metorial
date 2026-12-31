@@ -11,5 +11,6 @@
     "invoke no-code agents",
     "upload and manage files",
     "download original files"
-  ]
+  ],
+  "logoUrl": "https://provider-logos.metorial-cdn.com/writer.svg"
 }

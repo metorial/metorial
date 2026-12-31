@@ -13,5 +13,6 @@
     "detect and manage secrets",
     "run API security checks",
     "manage team roles and permissions"
-  ]
+  ],
+  "logoUrl": "https://provider-logos.metorial-cdn.com/postman.svg"
 }

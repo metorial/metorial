@@ -14,5 +14,6 @@
     "read users and current team identity",
     "read workflows",
     "log intended meeting and call activities"
-  ]
+  ],
+  "logoUrl": "https://provider-logos.metorial-cdn.com/salesflare.svg"
 }

@@ -13,5 +13,6 @@
     "upload attachments",
     "manage webhooks",
     "list teams and users"
-  ]
+  ],
+  "logoUrl": "https://provider-logos.metorial-cdn.com/helpwise.webp"
 }

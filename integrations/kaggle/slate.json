@@ -11,5 +11,6 @@
     "inspect notebook output and run status",
     "search and manage ML models and variations",
     "download model variation versions"
-  ]
+  ],
+  "logoUrl": "https://provider-logos.metorial-cdn.com/kaggle.svg"
 }

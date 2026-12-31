@@ -11,5 +11,6 @@
     "monitor social login events",
     "filter data by location",
     "verify API credentials"
-  ]
+  ],
+  "logoUrl": "https://provider-logos.metorial-cdn.com/hotspotsystem.png"
 }

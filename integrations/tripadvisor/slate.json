@@ -12,5 +12,6 @@
     "send review request emails",
     "check hotel opt-in status",
     "retrieve campaign performance data"
-  ]
+  ],
+  "logoUrl": "https://provider-logos.metorial-cdn.com/tripadvisor.svg"
 }

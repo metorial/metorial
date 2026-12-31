@@ -9,5 +9,6 @@
     "legacy IdentityCheck verification",
     "legacy IdentityCheck AML screening",
     "legacy IdentityCheck KYB reports"
-  ]
+  ],
+  "logoUrl": "https://provider-logos.metorial-cdn.com/resistant-ai.svg"
 }

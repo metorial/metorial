@@ -13,5 +13,6 @@
     "get probabilistic forecasts",
     "retrieve live weather estimates",
     "manage PV power sites"
-  ]
+  ],
+  "logoUrl": "https://provider-logos.metorial-cdn.com/solcast.jpg"
 }

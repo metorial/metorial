@@ -12,5 +12,6 @@
     "retrieve transaction reports",
     "inspect promotions",
     "discover shipping options"
-  ]
+  ],
+  "logoUrl": "https://provider-logos.metorial-cdn.com/gift-up.webp"
 }

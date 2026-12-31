@@ -9,5 +9,6 @@
     "discover sandbox templates",
     "manage persistent volumes",
     "manage lifecycle webhooks"
-  ]
+  ],
+  "logoUrl": "https://provider-logos.metorial-cdn.com/e2b.png"
 }

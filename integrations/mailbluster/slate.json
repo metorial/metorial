@@ -11,5 +11,6 @@
     "create and manage orders",
     "attribute orders to campaigns",
     "track e-commerce revenue"
-  ]
+  ],
+  "logoUrl": "https://provider-logos.metorial-cdn.com/mailbluster.svg"
 }

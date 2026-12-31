@@ -12,5 +12,6 @@
     "manage conversation histories",
     "organize projects into folders",
     "run configured actions"
-  ]
+  ],
+  "logoUrl": "https://provider-logos.metorial-cdn.com/stack-ai.svg"
 }

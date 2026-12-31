@@ -13,5 +13,6 @@
     "retrieve shipping options",
     "validate recipient addresses",
     "update customer information"
-  ]
+  ],
+  "logoUrl": "https://provider-logos.metorial-cdn.com/finerworks.png"
 }

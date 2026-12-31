@@ -13,5 +13,6 @@
     "search Wikipedia pages",
     "filter by topic category",
     "check account usage limits"
-  ]
+  ],
+  "logoUrl": "https://provider-logos.metorial-cdn.com/perigon.png"
 }

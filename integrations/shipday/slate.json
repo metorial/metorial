@@ -11,5 +11,6 @@
     "assign on-demand delivery services",
     "track driver location",
     "query partner member orders"
-  ]
+  ],
+  "logoUrl": "https://provider-logos.metorial-cdn.com/shipday.svg"
 }

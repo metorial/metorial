@@ -13,5 +13,6 @@
     "send DIDComm messages",
     "manage organization profiles",
     "create verification templates"
-  ]
+  ],
+  "logoUrl": "https://provider-logos.metorial-cdn.com/dock-labs-truvera.png"
 }

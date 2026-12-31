@@ -13,5 +13,6 @@
     "check API credit usage",
     "submit data corrections",
     "enrich prospect data"
-  ]
+  ],
+  "logoUrl": "https://provider-logos.metorial-cdn.com/leadiq.png"
 }

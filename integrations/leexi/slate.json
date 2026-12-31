@@ -15,5 +15,6 @@
     "list workspace users",
     "list workspace teams",
     "create call records"
-  ]
+  ],
+  "logoUrl": "https://provider-logos.metorial-cdn.com/leexi.png"
 }

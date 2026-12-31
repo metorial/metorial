@@ -11,5 +11,6 @@
     "cancel subscriptions",
     "update company profile",
     "retrieve company statistics"
-  ]
+  ],
+  "logoUrl": "https://provider-logos.metorial-cdn.com/payhere.png"
 }

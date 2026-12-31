@@ -13,5 +13,6 @@
     "connect external data sources",
     "manage workspace members",
     "filter and sort data"
-  ]
+  ],
+  "logoUrl": "https://provider-logos.metorial-cdn.com/nocodb.svg"
 }

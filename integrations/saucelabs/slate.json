@@ -13,5 +13,6 @@
     "manage accounts and teams",
     "retrieve performance metrics",
     "manage real devices"
-  ]
+  ],
+  "logoUrl": "https://provider-logos.metorial-cdn.com/saucelabs.svg"
 }

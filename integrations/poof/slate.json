@@ -11,5 +11,6 @@
     "manage transactions",
     "fetch token prices",
     "generate deposit addresses"
-  ]
+  ],
+  "logoUrl": "https://provider-logos.metorial-cdn.com/poof.svg"
 }

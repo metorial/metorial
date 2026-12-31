@@ -12,5 +12,6 @@
     "configure webhook notifications",
     "merge PDFs",
     "fetch data from integrations"
-  ]
+  ],
+  "logoUrl": "https://provider-logos.metorial-cdn.com/docsautomator.webp"
 }

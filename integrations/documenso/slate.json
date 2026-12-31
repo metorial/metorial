@@ -12,5 +12,6 @@
     "organize documents in folders",
     "inspect document audit history",
     "download envelope PDFs and certificates"
-  ]
+  ],
+  "logoUrl": "https://provider-logos.metorial-cdn.com/documenso.png"
 }

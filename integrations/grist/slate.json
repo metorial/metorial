@@ -17,5 +17,6 @@
     "apply batch user actions",
     "download document exports",
     "manage organizations"
-  ]
+  ],
+  "logoUrl": "https://provider-logos.metorial-cdn.com/grist.svg"
 }

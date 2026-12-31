@@ -16,5 +16,6 @@
     "create and retrieve checkout configurations",
     "list invoices",
     "retrieve user profiles"
-  ]
+  ],
+  "logoUrl": "https://provider-logos.metorial-cdn.com/whop.svg"
 }

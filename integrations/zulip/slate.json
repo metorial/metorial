@@ -13,5 +13,6 @@
     "manage user groups",
     "send user invitations",
     "track user presence status"
-  ]
+  ],
+  "logoUrl": "https://provider-logos.metorial-cdn.com/zulip.svg"
 }

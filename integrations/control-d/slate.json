@@ -13,5 +13,6 @@
     "configure analytics logging",
     "retrieve billing information",
     "toggle content filters"
-  ]
+  ],
+  "logoUrl": "https://provider-logos.metorial-cdn.com/control-d.svg"
 }

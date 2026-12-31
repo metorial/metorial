@@ -11,5 +11,6 @@
     "manage projects and collaborators",
     "track releases and stability",
     "create saved error searches"
-  ]
+  ],
+  "logoUrl": "https://provider-logos.metorial-cdn.com/bugsnag.png"
 }

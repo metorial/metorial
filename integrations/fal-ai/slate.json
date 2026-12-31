@@ -17,5 +17,6 @@
     "upload files to CDN storage",
     "submit and track queue requests",
     "read account credit balance"
-  ]
+  ],
+  "logoUrl": "https://provider-logos.metorial-cdn.com/fal-ai.svg"
 }

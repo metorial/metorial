@@ -12,5 +12,6 @@
     "manage releases",
     "manage collaborators",
     "manage wiki pages"
-  ]
+  ],
+  "logoUrl": "https://provider-logos.metorial-cdn.com/gitea.svg"
 }

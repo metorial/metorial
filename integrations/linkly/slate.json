@@ -12,5 +12,6 @@
     "configure retargeting pixels",
     "set link expiry rules",
     "list custom domains"
-  ]
+  ],
+  "logoUrl": "https://provider-logos.metorial-cdn.com/linkly.svg"
 }

@@ -13,5 +13,6 @@
     "query test locations",
     "check account status",
     "configure network throttling"
-  ]
+  ],
+  "logoUrl": "https://provider-logos.metorial-cdn.com/gtmetrix.svg"
 }

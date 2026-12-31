@@ -12,5 +12,6 @@
     "detect disposable emails",
     "check email deliverability",
     "upload and process email files"
-  ]
+  ],
+  "logoUrl": "https://provider-logos.metorial-cdn.com/emaillistverify.png"
 }

@@ -12,5 +12,6 @@
     "deliver OTPs multi-channel",
     "retrieve campaign reports",
     "manage activities and tasks"
-  ]
+  ],
+  "logoUrl": "https://provider-logos.metorial-cdn.com/zixflow.png"
 }

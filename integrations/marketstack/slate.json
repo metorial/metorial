@@ -13,5 +13,6 @@
     "look up stock splits and dividends",
     "search SEC EDGAR filings",
     "get company information"
-  ]
+  ],
+  "logoUrl": "https://provider-logos.metorial-cdn.com/marketstack.png"
 }

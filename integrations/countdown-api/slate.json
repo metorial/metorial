@@ -13,5 +13,6 @@
     "lookup products by GTIN/UPC/EAN",
     "export results to cloud storage",
     "monitor account usage"
-  ]
+  ],
+  "logoUrl": "https://provider-logos.metorial-cdn.com/countdown-api.webp"
 }

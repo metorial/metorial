@@ -15,5 +15,6 @@
     "manage NLU apps",
     "manage model version tags",
     "export apps"
-  ]
+  ],
+  "logoUrl": "https://provider-logos.metorial-cdn.com/wit-ai.png"
 }

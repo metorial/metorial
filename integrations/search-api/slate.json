@@ -13,5 +13,6 @@
     "query Google Trends",
     "search travel listings",
     "retrieve ad transparency data"
-  ]
+  ],
+  "logoUrl": "https://provider-logos.metorial-cdn.com/search-api.svg"
 }

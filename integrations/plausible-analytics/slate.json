@@ -13,5 +13,6 @@
     "filter and segment data",
     "send custom events",
     "list teams"
-  ]
+  ],
+  "logoUrl": "https://provider-logos.metorial-cdn.com/plausible-analytics.png"
 }

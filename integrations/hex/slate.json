@@ -12,5 +12,6 @@
     "manage groups and collections",
     "list users and deactivate users",
     "inspect data-connection and queried-table metadata"
-  ]
+  ],
+  "logoUrl": "https://provider-logos.metorial-cdn.com/hex.png"
 }

@@ -16,5 +16,6 @@
     "archive and delete documents",
     "export Markdown documents",
     "inspect workspace identity"
-  ]
+  ],
+  "logoUrl": "https://provider-logos.metorial-cdn.com/outline.svg"
 }

@@ -11,5 +11,6 @@
     "diagnose SMTP servers",
     "track API usage",
     "check domain health"
-  ]
+  ],
+  "logoUrl": "https://provider-logos.metorial-cdn.com/mx-toolbox.png"
 }

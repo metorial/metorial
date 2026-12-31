@@ -17,5 +17,6 @@
     "upload and download files",
     "manage products and services",
     "query stored emails"
-  ]
+  ],
+  "logoUrl": "https://provider-logos.metorial-cdn.com/firmao.svg"
 }

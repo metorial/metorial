@@ -11,5 +11,6 @@
     "query compensation and goals",
     "submit workflow-aware time off",
     "insert or merge supported scalar fields"
-  ]
+  ],
+  "logoUrl": "https://provider-logos.metorial-cdn.com/sap-successfactors.png"
 }

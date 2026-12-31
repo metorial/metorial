@@ -9,5 +9,6 @@
     "fetch treasury bill rates",
     "fetch government bond rates",
     "analyze historical Norges Bank data"
-  ]
+  ],
+  "logoUrl": "https://provider-logos.metorial-cdn.com/norges-bank.svg"
 }

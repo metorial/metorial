@@ -10,5 +10,6 @@
     "use custom domains",
     "generate custom slugs",
     "organize links with tags"
-  ]
+  ],
+  "logoUrl": "https://provider-logos.metorial-cdn.com/short-menu.png"
 }

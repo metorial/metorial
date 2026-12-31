@@ -13,5 +13,6 @@
     "retrieve embeddable preview cards",
     "bypass anti-bot protections",
     "render JavaScript-heavy sites"
-  ]
+  ],
+  "logoUrl": "https://provider-logos.metorial-cdn.com/opengraph-io.png"
 }

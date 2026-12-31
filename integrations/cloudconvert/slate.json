@@ -19,5 +19,6 @@
     "import and export files",
     "inspect jobs and tasks",
     "download existing results"
-  ]
+  ],
+  "logoUrl": "https://provider-logos.metorial-cdn.com/cloudconvert.png"
 }

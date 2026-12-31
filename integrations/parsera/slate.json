@@ -12,5 +12,6 @@
     "configure proxy locations",
     "manage custom scrapers",
     "extract data with attributes"
-  ]
+  ],
+  "logoUrl": "https://provider-logos.metorial-cdn.com/parsera.png"
 }

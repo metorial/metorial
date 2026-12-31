@@ -9,5 +9,6 @@
     "define action classes",
     "discover contact attribute keys",
     "retrieve workspace context"
-  ]
+  ],
+  "logoUrl": "https://provider-logos.metorial-cdn.com/formbricks.svg"
 }

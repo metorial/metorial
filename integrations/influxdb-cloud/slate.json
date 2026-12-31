@@ -15,5 +15,6 @@
     "manage secrets",
     "manage Telegraf configurations",
     "organize labels and resources"
-  ]
+  ],
+  "logoUrl": "https://provider-logos.metorial-cdn.com/influxdb-cloud.svg"
 }

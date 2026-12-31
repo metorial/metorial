@@ -13,5 +13,6 @@
     "export data in STIX format",
     "browse threat analysis reports",
     "track API usage"
-  ]
+  ],
+  "logoUrl": "https://provider-logos.metorial-cdn.com/ibm-x-force-exchange.png"
 }

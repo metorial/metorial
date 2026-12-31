@@ -12,5 +12,6 @@
     "search CRM records",
     "read interaction timelines",
     "delete records with revision checking"
-  ]
+  ],
+  "logoUrl": "https://provider-logos.metorial-cdn.com/nutshell.png"
 }

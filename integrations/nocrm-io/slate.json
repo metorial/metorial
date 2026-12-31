@@ -13,5 +13,6 @@
     "manage client folders",
     "configure webhooks",
     "manage users and teams"
-  ]
+  ],
+  "logoUrl": "https://provider-logos.metorial-cdn.com/nocrm-io.svg"
 }

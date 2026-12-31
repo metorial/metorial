@@ -17,5 +17,6 @@
     "approve or reject timesheets",
     "manage time-off requests",
     "generate time and billing reports"
-  ]
+  ],
+  "logoUrl": "https://provider-logos.metorial-cdn.com/everhour.png"
 }

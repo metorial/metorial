@@ -11,5 +11,6 @@
     "track document status",
     "send signing reminders",
     "configure signing workflows"
-  ]
+  ],
+  "logoUrl": "https://provider-logos.metorial-cdn.com/signwell.png"
 }

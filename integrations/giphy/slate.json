@@ -14,5 +14,6 @@
     "autocomplete search queries",
     "register analytics events",
     "create anonymous end-user identifier"
-  ]
+  ],
+  "logoUrl": "https://provider-logos.metorial-cdn.com/giphy.svg"
 }

@@ -11,5 +11,6 @@
     "compose character code arrays",
     "control smart display locally",
     "send colored block layouts"
-  ]
+  ],
+  "logoUrl": "https://provider-logos.metorial-cdn.com/vestaboard.png"
 }

@@ -13,5 +13,6 @@
     "check API health",
     "measure global latency",
     "reuse probes from previous tests"
-  ]
+  ],
+  "logoUrl": "https://provider-logos.metorial-cdn.com/globalping.png"
 }
