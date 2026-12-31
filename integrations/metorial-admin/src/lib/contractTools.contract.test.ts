@@ -66,14 +66,18 @@ let sentRequests = (fetchMock: ReturnType<typeof stubFetch>) =>
     ] as const;
   });
 
-let createTestClient = (runtimeInfo?: SlateRuntimeInfo) =>
+let createTestClient = (runtimeInfo?: SlateRuntimeInfo, customApiUrl?: string) =>
   createLocalSlateTestClient({
     slate: provider,
     state: {
       config: LEGACY_SETTINGS,
       auth: {
         authenticationMethodId: 'api_key',
-        output: { token: 'test-token', apiUrl: 'https://legacy-auth.example.test' }
+        output: {
+          token: 'test-token',
+          apiUrl: 'https://legacy-auth.example.test',
+          customApiUrl
+        }
       },
       runtimeInfo
     }
@@ -148,6 +152,22 @@ describe('Metorial API target (contract test: the API accepts any supported vers
     expect(sentRequests(fetchMock).map(([url]) => url)).toEqual([
       'https://metorial.example.test/v1/metorial/introspect/endpoints',
       'https://metorial.example.test/v1/dashboard/instances/inst_1'
+    ]);
+  });
+
+  it.each([
+    ['instead of', { metorial: { apiUrl: 'https://api.metorial.test' } }],
+    ['without', undefined]
+  ])('uses the custom API URL of the connection %s an environment API URL', async (_, runtimeInfo) => {
+    let fetchMock = stubFetch();
+
+    await createTestClient(runtimeInfo, 'https://other.example.test/v1').invokeTool(
+      'files_get',
+      { file_id: 'file_1', instance_id: 'inst_1' }
+    );
+
+    expect(sentRequests(fetchMock).map(([url]) => url)).toEqual([
+      'https://other.example.test/v1/files/file_1'
     ]);
   });
 

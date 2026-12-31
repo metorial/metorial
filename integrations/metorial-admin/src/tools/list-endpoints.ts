@@ -54,7 +54,7 @@ export let listEndpoints = SlateTool.create(spec, {
     })
   )
   .handleInvocation(async ctx => {
-    let client = new MetorialClient();
+    let client = new MetorialClient(ctx.auth);
     let docs = await client.introspectEndpoints();
     let result = listMetorialEndpoints(docs, {
       search: ctx.input.search,

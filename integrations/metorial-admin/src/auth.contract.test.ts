@@ -43,6 +43,21 @@ describe('Metorial Admin auth', () => {
     });
   });
 
+  it('saves a custom API URL with the API key it was entered with', async () => {
+    let getOutput = async (customApiUrl: string) =>
+      (await getApiKey().getOutput({ input: { apiKey: 'metorial-api-key', customApiUrl } }))
+        .output;
+
+    expect(await getOutput(' https://metorial.example.test/v1/ ')).toEqual({
+      token: 'metorial-api-key',
+      customApiUrl: 'https://metorial.example.test/v1'
+    });
+    expect(await getOutput('')).toEqual({ token: 'metorial-api-key' });
+    await expect(getOutput('metorial.example.test')).rejects.toMatchObject({
+      message: expect.stringContaining('Invalid Metorial API URL')
+    });
+  });
+
   it('uses S256 PKCE for authorization URLs', async () => {
     let result = await getAuthorizationUrl({
       metorial: { apiUrl: 'https://api.metorial.test' }

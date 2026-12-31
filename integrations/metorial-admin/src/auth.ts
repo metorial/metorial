@@ -1,7 +1,7 @@
 import { createHash, randomBytes } from 'node:crypto';
 import { createAxios, getOAuthExpiresAtFromExpiresIn, SlateAuth } from 'slates';
 import { z } from 'zod';
-import { getMetorialApiUrl } from './config';
+import { getMetorialApiUrl, normalizeApiUrl } from './config';
 import { metorialOAuthError, metorialValidationError } from './lib/errors';
 
 type TokenResponse = {
@@ -245,6 +245,7 @@ export let auth = SlateAuth.create()
   .output(
     z.object({
       token: z.string(),
+      customApiUrl: z.string().optional(),
       refreshToken: z.string().optional(),
       expiresAt: z.string().optional(),
       userId: z.string().optional(),
@@ -254,6 +255,7 @@ export let auth = SlateAuth.create()
       organizationName: z.string().optional()
     })
   )
+  // OAuth takes no custom API URL: whoever set it would receive the OAuth app's client secret.
   .addOauth({
     type: 'auth.oauth',
     name: 'OAuth',
@@ -387,11 +389,22 @@ export let auth = SlateAuth.create()
         .string()
         .trim()
         .min(1)
-        .describe('Metorial API key to use as a bearer token for admin API calls.')
+        .describe('Metorial API key to use as a bearer token for admin API calls.'),
+      customApiUrl: z
+        .string()
+        .trim()
+        .optional()
+        .meta({ title: 'API URL' })
+        .describe(
+          'Only needed to manage another Metorial installation: its API URL, such as https://metorial.example.com/v1. Leave empty to manage the installation running this integration.'
+        )
     }),
     getOutput: async ctx => ({
       output: {
-        token: ctx.input.apiKey
+        token: ctx.input.apiKey,
+        ...(ctx.input.customApiUrl
+          ? { customApiUrl: normalizeApiUrl(ctx.input.customApiUrl) }
+          : {})
       }
     })
   });

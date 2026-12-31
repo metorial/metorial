@@ -36,7 +36,7 @@ Endpoint discovery optionally includes documented response schemas with `include
 
 ## Connection settings
 
-Connect with Metorial OAuth or a Metorial API key; no other settings are needed. Calls always go to the API of the Metorial environment and region running the integration, using the API version this integration was built against.
+Connect with Metorial OAuth or a Metorial API key; no other settings are needed. Calls go to the API of the Metorial installation and region running the integration. To manage another installation, connect with an API key from it and set its API URL, such as `https://metorial.example.com/v1`. All calls use the API version this integration was built against.
 
 ## Events
 

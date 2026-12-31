@@ -71,7 +71,7 @@ export let callEndpoint = SlateTool.create(spec, {
       throw metorialValidationError('GET Metorial endpoint calls cannot include a body.');
     }
 
-    let client = new MetorialClient();
+    let client = new MetorialClient(ctx.auth);
     let docs = await client.introspectEndpoints();
     let endpoint = resolveMetorialEndpointForCall(docs, {
       method: ctx.input.method,

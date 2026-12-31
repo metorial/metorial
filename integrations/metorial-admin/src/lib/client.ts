@@ -97,14 +97,10 @@ let readResponseBuffer = async (response: Response) =>
 
 export class MetorialClient {
   private readonly apiUrl: string;
-  private readonly apiVersion: string;
+  private readonly apiVersion = DEFAULT_API_VERSION;
 
-  constructor({
-    apiUrl = getMetorialApiUrl(),
-    apiVersion = DEFAULT_API_VERSION
-  }: { apiUrl?: string; apiVersion?: string } = {}) {
-    this.apiUrl = apiUrl;
-    this.apiVersion = apiVersion;
+  constructor(auth: { customApiUrl?: string }) {
+    this.apiUrl = getMetorialApiUrl(auth);
   }
 
   private buildUrl(path: string, query?: Record<string, QueryValue>) {

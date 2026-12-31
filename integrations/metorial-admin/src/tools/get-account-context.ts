@@ -21,7 +21,7 @@ export let getAccountContext = SlateTool.create(spec, {
     })
   )
   .handleInvocation(async ctx => {
-    let client = new MetorialClient();
+    let client = new MetorialClient(ctx.auth);
     let context = await client.getTokenContext(ctx.auth.token);
     return {
       output: { context },
