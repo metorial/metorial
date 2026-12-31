@@ -8673,7 +8673,7 @@
     },
     "integrations/metorial-admin": {
       "name": "@slates-integrations/metorial-admin",
-      "version": "0.5.3",
+      "version": "0.5.4",
       "dependencies": {
         "@lowerdeck/error": "^1.1.0",
         "@types/node": "^20",

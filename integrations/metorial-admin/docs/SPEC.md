@@ -6,7 +6,7 @@ The `metorial-admin` integration uses Metorial OAuth or API key authentication t
 
 ## Config
 
-The integration has no settings. The API host (`apiUrl` below) is the API of the Metorial environment and region running the integration, falling back to `https://api.metorial.com` when the environment provides none. It must use https except in local development. The API version is fixed to `DEFAULT_API_VERSION` in `src/config.ts` (`mt_2026_01_01_magnetar`). Settings saved by earlier versions (`apiUrl`, `apiVersion`) are ignored.
+The integration has no settings. The API host (`apiUrl` below) is the API of the Metorial environment and region running the integration, including any path such as `/v1` on-prem. Calls fail when the environment provides none, so credentials never reach another installation. The API version is fixed to `DEFAULT_API_VERSION` in `src/config.ts` (`mt_2026_01_01_magnetar`). Settings saved by earlier versions (`apiUrl`, `apiVersion`) are ignored.
 
 ## Auth
 

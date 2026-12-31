@@ -108,7 +108,8 @@ export class MetorialClient {
   }
 
   private buildUrl(path: string, query?: Record<string, QueryValue>) {
-    let url = new URL(path, `${this.apiUrl}/`);
+    // `new URL(path, apiUrl)` would drop the path of the API URL, such as /v1 on-prem.
+    let url = new URL(`${this.apiUrl}${path}`);
 
     for (let [key, value] of Object.entries(query ?? {})) {
       appendQueryValue(url.searchParams, key, value);

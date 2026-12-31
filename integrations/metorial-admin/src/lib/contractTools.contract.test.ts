@@ -1,7 +1,7 @@
 import { createLocalSlateTestClient } from '@slates/test';
 import type { SlateRuntimeInfo } from 'slates';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { DEFAULT_API_URL, DEFAULT_API_VERSION } from '../config';
+import { DEFAULT_API_VERSION } from '../config';
 import { provider } from '../index';
 import { contract } from './contractTools';
 
@@ -99,13 +99,15 @@ describe('Metorial API target (contract test: the API accepts any supported vers
   it('uses the catalog for provider search and exposes one provider list tool', async () => {
     let fetchMock = stubFetch();
 
-    await createTestClient().invokeTool('providers_list', {
+    await createTestClient({
+      metorial: { apiUrl: 'https://api.metorial.test' }
+    }).invokeTool('providers_list', {
       search: 'github',
       instance_id: 'inst_1'
     });
 
     expect(sentRequests(fetchMock)).toEqual([
-      [`${DEFAULT_API_URL}/provider-listings`, contract.generatedFrom.apiVersion]
+      ['https://api.metorial.test/provider-listings', contract.generatedFrom.apiVersion]
     ]);
     expect(new URL(String(fetchMock.mock.calls[0]?.[0])).searchParams.get('search')).toBe(
       'github'
@@ -132,16 +134,30 @@ describe('Metorial API target (contract test: the API accepts any supported vers
     ]);
   });
 
-  it('falls back to the default API URL and ignores saved URL and version settings', async () => {
+  it('keeps the path of the environment API URL', async () => {
     let fetchMock = stubFetch();
 
-    await createTestClient().invokeTool('files_get', {
-      file_id: 'file_1',
-      instance_id: 'inst_1'
+    await createTestClient({
+      metorial: { apiUrl: 'https://metorial.example.test/v1' }
+    }).invokeTool('call_endpoint', {
+      method: 'get',
+      endpointPath: '/dashboard/instances/:instanceId',
+      instanceId: 'inst_1'
     });
 
-    expect(sentRequests(fetchMock)).toEqual([
-      [`${DEFAULT_API_URL}/files/file_1`, DEFAULT_API_VERSION]
+    expect(sentRequests(fetchMock).map(([url]) => url)).toEqual([
+      'https://metorial.example.test/v1/metorial/introspect/endpoints',
+      'https://metorial.example.test/v1/dashboard/instances/inst_1'
     ]);
+  });
+
+  it('sends nothing without an environment API URL, even with saved URL settings', async () => {
+    let fetchMock = stubFetch();
+
+    await expect(
+      createTestClient().invokeTool('files_get', { file_id: 'file_1', instance_id: 'inst_1' })
+    ).rejects.toMatchObject({ message: expect.stringContaining('does not know the API URL') });
+
+    expect(fetchMock).not.toHaveBeenCalled();
   });
 });
