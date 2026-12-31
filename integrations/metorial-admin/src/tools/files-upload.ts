@@ -80,7 +80,7 @@ export let filesUpload = SlateTool.create(spec, {
   )
   .handleInvocation(async ctx => {
     let { bytes, contentType } = decodeFile(ctx.input.fileBase64);
-    let client = new MetorialClient();
+    let client = new MetorialClient(ctx.auth);
     let file = await client.uploadFile({
       token: ctx.auth.token,
       instanceId: ctx.input.instance_id,

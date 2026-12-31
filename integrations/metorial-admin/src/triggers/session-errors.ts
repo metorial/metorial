@@ -41,23 +41,32 @@ const stateSchema = z.object({
   sweep: z.object({ startedAt: z.number(), next: z.string() }).optional()
 });
 
-const get = async (input: {
+type ConnectionAuth = { token: string; customApiUrl?: string };
+
+const get = async ({
+  auth,
+  ...input
+}: {
+  auth: ConnectionAuth;
   path: string;
-  token: string;
   instanceId?: string;
   query: Record<string, unknown>;
 }) => {
-  const response = await new MetorialClient().callEndpoint({ method: 'get', ...input });
+  const response = await new MetorialClient(auth).callEndpoint({
+    method: 'get',
+    token: auth.token,
+    ...input
+  });
   return response.kind === 'json' ? response.data : undefined;
 };
 
-const listInstanceIds = async (token: string, onTruncated: () => void) => {
+const listInstanceIds = async (auth: ConnectionAuth, onTruncated: () => void) => {
   const ids: string[] = [];
   let after: string | undefined;
   for (let page = 0; page < 10; page++) {
     const response = parseWithServiceError(
       instancesSchema,
-      await get({ path: '/instances', token, query: { limit: 100, after } }),
+      await get({ path: '/instances', auth, query: { limit: 100, after } }),
       'Metorial returned an invalid instance list.'
     );
     ids.push(...response.items.map(item => item.id));
@@ -91,7 +100,7 @@ export const sessionErrorEvents = triggerGroup(spec, {
       const startedAt = state.sweep?.startedAt ?? now;
       const previous = new Map(state.seen);
       const events: { payload: z.infer<typeof outputSchema>; idempotencyKey: string }[] = [];
-      const instanceIds = await listInstanceIds(ctx.auth.token, () =>
+      const instanceIds = await listInstanceIds(ctx.auth, () =>
         ctx.warn('metorial_instance_list_truncated')
       );
       const first = state.sweep ? Math.max(0, instanceIds.indexOf(state.sweep.next)) : 0;
@@ -111,7 +120,7 @@ export const sessionErrorEvents = triggerGroup(spec, {
             pageSchema,
             await get({
               path: '/session-errors',
-              token: ctx.auth.token,
+              auth: ctx.auth,
               instanceId,
               query: { limit: 100, order: 'desc', after }
             }),

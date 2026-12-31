@@ -98,7 +98,7 @@ let generatedTool = (tool: ContractTool) =>
     )
     .handleInvocation(async ctx => {
       let input = ctx.input as Record<string, unknown>;
-      let client = new MetorialClient();
+      let client = new MetorialClient(ctx.auth);
       let request = buildRequest(tool, input);
       let response = await client.callEndpoint({
         method: tool.method.toLowerCase() as MetorialMethod,

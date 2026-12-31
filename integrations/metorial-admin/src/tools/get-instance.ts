@@ -24,7 +24,7 @@ export let getInstance = SlateTool.create(spec, {
     })
   )
   .handleInvocation(async ctx => {
-    let client = new MetorialClient();
+    let client = new MetorialClient(ctx.auth);
     let instance = await client.getInstance(ctx.auth.token, ctx.input.instanceId);
     return {
       output: { instance },

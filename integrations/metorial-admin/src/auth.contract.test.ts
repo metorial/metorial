@@ -2,7 +2,6 @@ import { createLocalSlateTestClient } from '@slates/test';
 import type { SlateRuntimeInfo } from 'slates';
 import { describe, expect, it } from 'vitest';
 import { auth } from './auth';
-import { DEFAULT_API_URL } from './config';
 import { provider } from './index';
 
 describe('Metorial Admin auth', () => {
@@ -12,14 +11,6 @@ describe('Metorial Admin auth', () => {
       | undefined;
     expect(apiKey).toBeDefined();
     return apiKey!;
-  };
-
-  let getOauth = () => {
-    let oauth = auth.authStack.find(method => method.key === 'oauth') as
-      | { getAuthorizationUrl: (ctx: any) => Promise<any> }
-      | undefined;
-    expect(oauth).toBeDefined();
-    return oauth!;
   };
 
   let getAuthorizationUrl = (runtimeInfo?: SlateRuntimeInfo) =>
@@ -52,16 +43,26 @@ describe('Metorial Admin auth', () => {
     });
   });
 
-  it('uses S256 PKCE for authorization URLs', async () => {
-    let result = await getOauth().getAuthorizationUrl({
-      redirectUri: 'http://localhost:1234/callback',
-      state: 'state-123',
-      input: {},
-      clientId: 'client-123',
-      clientSecret: 'secret-123',
-      scopes: ['openid', 'profile', 'organization.instance:read']
+  it('saves a custom API URL with the API key it was entered with', async () => {
+    let getOutput = async (customApiUrl: string) =>
+      (await getApiKey().getOutput({ input: { apiKey: 'metorial-api-key', customApiUrl } }))
+        .output;
+
+    expect(await getOutput(' https://metorial.example.test/v1/ ')).toEqual({
+      token: 'metorial-api-key',
+      customApiUrl: 'https://metorial.example.test/v1'
     });
-    let url = new URL(result.url);
+    expect(await getOutput('')).toEqual({ token: 'metorial-api-key' });
+    await expect(getOutput('metorial.example.test')).rejects.toMatchObject({
+      message: expect.stringContaining('Invalid Metorial API URL')
+    });
+  });
+
+  it('uses S256 PKCE for authorization URLs', async () => {
+    let result = await getAuthorizationUrl({
+      metorial: { apiUrl: 'https://api.metorial.test' }
+    });
+    let url = new URL(result.authorizationUrl);
 
     expect(url.searchParams.get('code_challenge_method')).toBe('S256');
     expect(url.searchParams.get('code_challenge')).toMatch(/^[A-Za-z0-9_-]+$/);
@@ -81,20 +82,20 @@ describe('Metorial Admin auth', () => {
     expect(result.callbackState).toEqual({ codeVerifier: expect.any(String) });
   });
 
-  it('falls back to the default API URL when the environment provides none', async () => {
-    let result = await getAuthorizationUrl();
+  it('keeps the path and protocol of the API URL', async () => {
+    let result = await getAuthorizationUrl({
+      metorial: { apiUrl: 'http://metorial.example.test/v1', environment: 'production' }
+    });
+    let url = new URL(result.authorizationUrl);
 
-    expect(new URL(result.authorizationUrl).origin).toBe(DEFAULT_API_URL);
+    expect(`${url.origin}${url.pathname}`).toBe(
+      'http://metorial.example.test/v1/oauth/authorize'
+    );
   });
 
-  it('refuses plain http API URLs outside local development', async () => {
-    await expect(
-      getAuthorizationUrl({ metorial: { apiUrl: 'http://api-eu1.metorial.test' } })
-    ).rejects.toMatchObject({ message: expect.stringContaining('must use https') });
-
-    let result = await getAuthorizationUrl({
-      metorial: { apiUrl: 'http://metorial-dev:4310', environment: 'development' }
+  it('fails when the environment provides no API URL', async () => {
+    await expect(getAuthorizationUrl()).rejects.toMatchObject({
+      message: expect.stringContaining('does not know the API URL')
     });
-    expect(new URL(result.authorizationUrl).origin).toBe('http://metorial-dev:4310');
   });
 });
