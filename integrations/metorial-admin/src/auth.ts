@@ -255,7 +255,7 @@ export let auth = SlateAuth.create()
       organizationName: z.string().optional()
     })
   )
-  // OAuth takes no custom API URL: whoever set it would receive the OAuth app's client secret.
+  // OAuth takes no custom API URL: an OAuth app belongs to one installation.
   .addOauth({
     type: 'auth.oauth',
     name: 'OAuth',

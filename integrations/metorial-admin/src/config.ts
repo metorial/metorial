@@ -19,7 +19,7 @@ export let normalizeApiUrl = (apiUrl: string) => {
   return `${url.origin}${url.pathname}`.replace(/\/+$/, '');
 };
 
-// There is no default API URL: guessing one would send credentials to the wrong installation.
+// There is no default API URL: credentials belong to one installation, so it has to be known.
 export let getMetorialApiUrl = (auth?: { customApiUrl?: string }) => {
   let apiUrl = auth?.customApiUrl ?? getRuntimeInfo()?.metorial?.apiUrl;
   if (!apiUrl) {

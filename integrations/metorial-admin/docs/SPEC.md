@@ -6,7 +6,7 @@ The `metorial-admin` integration uses Metorial OAuth or API key authentication t
 
 ## Config
 
-The integration has no settings. The API host (`apiUrl` below) is the API of the Metorial environment and region running the integration, including any path such as `/v1` on-prem. The optional `customApiUrl` of an API key connection replaces it. Calls fail when there is neither, so credentials never reach an installation nobody chose. The API version is fixed to `DEFAULT_API_VERSION` in `src/config.ts` (`mt_2026_01_01_magnetar`). Settings saved by earlier versions (`apiUrl`, `apiVersion`) are ignored.
+The integration has no settings. The API host (`apiUrl` below) is the API of the Metorial environment and region running the integration, including any path such as `/v1` on-prem. The optional `customApiUrl` of an API key connection replaces it. Calls fail when there is neither. The API version is fixed to `DEFAULT_API_VERSION` in `src/config.ts` (`mt_2026_01_01_magnetar`). Settings saved by earlier versions (`apiUrl`, `apiVersion`) are ignored.
 
 ## Auth
 
@@ -24,7 +24,7 @@ For `oauth`:
 - Refresh URL: `${apiUrl}/oauth/token`
 - Profile URL: `${apiUrl}/oauth/userinfo`
 
-OAuth takes no auth input: the token exchange sends the OAuth app's client secret, which a custom API URL would hand to whoever set it. Auth output includes the access token, optional refresh token, optional expiration, user identity fields, and organization identity fields when returned by Metorial.
+OAuth takes no auth input: an OAuth app belongs to one installation. Auth output includes the access token, optional refresh token, optional expiration, user identity fields, and organization identity fields when returned by Metorial.
 
 ## Tools
 
