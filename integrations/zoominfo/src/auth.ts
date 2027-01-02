@@ -253,7 +253,8 @@ export let auth = SlateAuth.create()
       clientId: z.string().describe('Client ID from the ZoomInfo Admin Portal'),
       privateKey: z
         .string()
-        .describe('RSA PEM private key used locally to sign the authentication assertion'),
+        .describe('RSA PEM private key used locally to sign the authentication assertion')
+        .meta({ format: 'multiline' }),
       username: z
         .string()
         .optional()

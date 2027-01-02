@@ -15,15 +15,23 @@ let readPem = <T>(name: string, read: () => T): T => {
   }
 };
 
+// Each certificate runs to the next PEM block, so that one without its END line is still seen.
+let certificateBlocks = /-----BEGIN [A-Z0-9 ]*CERTIFICATE-----[\s\S]*?(?=-----BEGIN|$)/g;
+
 /**
- * Reads a PEM certificate, or the first one of a bundle. `name` identifies it in the error shown
- * to the user, such as "MySQL CA certificate".
+ * Reads a PEM certificate. For a bundle, checks every certificate and returns the first. `name`
+ * identifies it in the error shown to the user, such as "MySQL CA certificate".
  *
  * Call this before passing a CA to Node's TLS options: Node ignores a CA it cannot read, and the
  * connection then fails as if the server's certificate were untrusted.
  */
 export let readPemCertificate = (pem: string, name: string): X509Certificate =>
-  readPem(name, () => new X509Certificate(pem));
+  readPem(name, () => {
+    let [first = pem, ...others] = pem.match(certificateBlocks) ?? [];
+    for (let other of others) new X509Certificate(other);
+
+    return new X509Certificate(first);
+  });
 
 /**
  * Reads an unencrypted PEM private key. `name` identifies it in the error shown to the user,

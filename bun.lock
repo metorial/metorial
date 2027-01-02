@@ -1543,7 +1543,7 @@
     },
     "integrations/bigquery": {
       "name": "@slates-integrations/bigquery",
-      "version": "0.2.4",
+      "version": "0.2.5",
       "dependencies": {
         "@lowerdeck/error": "^1.1.0",
         "@slates/google-identity-recipes": "1.0.3",
@@ -2951,7 +2951,7 @@
     },
     "integrations/compute-engine": {
       "name": "@slates-integrations/compute-engine",
-      "version": "0.2.4",
+      "version": "0.2.5",
       "dependencies": {
         "@lowerdeck/error": "^1.1.0",
         "@types/node": "^20",
@@ -5068,7 +5068,7 @@
     },
     "integrations/firebase": {
       "name": "@slates-integrations/firebase",
-      "version": "0.2.8",
+      "version": "0.2.9",
       "dependencies": {
         "@lowerdeck/error": "^1.1.0",
         "@slates/provider": "1.0.0-rc.38",
@@ -6002,7 +6002,7 @@
     },
     "integrations/google-cloud-functions": {
       "name": "@slates-integrations/google-cloud-functions",
-      "version": "0.2.6",
+      "version": "0.2.7",
       "dependencies": {
         "@types/node": "^20",
         "slates": "1.0.0-rc.37",
@@ -6030,7 +6030,7 @@
     },
     "integrations/google-cloud-storage": {
       "name": "@slates-integrations/google-cloud-storage",
-      "version": "0.3.4",
+      "version": "0.3.5",
       "dependencies": {
         "@slates/google-pubsub": "1.0.3",
         "@types/node": "^20",
@@ -6213,7 +6213,7 @@
     },
     "integrations/google-sheets": {
       "name": "@slates-integrations/google-sheets",
-      "version": "0.3.5",
+      "version": "0.3.6",
       "dependencies": {
         "@types/node": "^20",
         "slates": "1.0.0-rc.37",

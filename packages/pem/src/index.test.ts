@@ -27,7 +27,9 @@ describe('readPemCertificate', () => {
   it.each([
     ['a certificate', certificate],
     ['CRLF line breaks', certificate.replaceAll('\n', '\r\n')],
-    ['a bundle', certificate + certificate]
+    ['a bundle', certificate + certificate],
+    ['a bundle with comments', `# First\n${certificate}\n# Second\n${certificate}`],
+    ['a certificate after its private key', privateKey + certificate]
   ])('reads %s', (_, pem) => {
     expect(readPemCertificate(pem, 'CA certificate').subject).toBe('O=test-ca');
   });
@@ -35,7 +37,12 @@ describe('readPemCertificate', () => {
   it.each([
     ['missing line breaks', withoutLineBreaks(certificate)],
     ['a private key', privateKey],
-    ['other text', 'not a certificate']
+    ['other text', 'not a certificate'],
+    ['a bundle with a cut-off certificate', certificate + certificate.slice(0, 200)],
+    [
+      'a bundle with a certificate missing its line breaks',
+      certificate + withoutLineBreaks(certificate)
+    ]
   ])('names the value when given %s', (_, pem) => {
     expect(() => readPemCertificate(pem, 'CA certificate')).toThrow(
       'The CA certificate could not be read.'

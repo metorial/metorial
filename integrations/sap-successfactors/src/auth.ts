@@ -27,10 +27,12 @@ const samlInput = z.object({
     .describe('API user ID whose role-based permissions and target population apply.'),
   privateKey: z
     .string()
-    .describe('PEM RSA private key matching the certificate registered for the OAuth client.'),
+    .describe('PEM RSA private key matching the certificate registered for the OAuth client.')
+    .meta({ format: 'multiline' }),
   x509Certificate: z
     .string()
-    .describe('PEM X.509 certificate registered for the OAuth client; use SHA-2.'),
+    .describe('PEM X.509 certificate registered for the OAuth client; use SHA-2.')
+    .meta({ format: 'multiline' }),
   issuer: z
     .string()
     .optional()

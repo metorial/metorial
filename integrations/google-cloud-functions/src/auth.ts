@@ -254,6 +254,7 @@ export let auth = SlateAuth.create()
       serviceAccountJson: z
         .string()
         .describe('The full JSON key file content for the Google Cloud service account')
+        .meta({ format: 'multiline' })
     }),
 
     getOutput: async ctx => exchangeServiceAccount(ctx.input.serviceAccountJson),

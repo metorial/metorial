@@ -196,7 +196,10 @@ export let auth = SlateAuth.create()
     key: 'service_account',
 
     inputSchema: z.object({
-      serviceAccountJson: z.string().describe('Service account JSON key file contents')
+      serviceAccountJson: z
+        .string()
+        .describe('Service account JSON key file contents')
+        .meta({ format: 'multiline' })
     }),
 
     getOutput: async ctx => {
