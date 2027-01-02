@@ -7743,7 +7743,6 @@
       "version": "0.2.3",
       "dependencies": {
         "@lowerdeck/error": "^1.1.0",
-        "@slates/pem": "1.0.0",
         "@types/node": "^20",
         "slates": "1.0.0-rc.37",
         "yaml": "^2.9.1",
@@ -7753,6 +7752,12 @@
         "typescript": "^5",
         "vitest": "^4.1.12",
       },
+      "peerDependencies": {
+        "@slates/pem": "1.0.0",
+      },
+      "optionalPeers": [
+        "@slates/pem",
+      ],
     },
     "integrations/l2s": {
       "name": "@slates-integrations/l2s",
@@ -9099,7 +9104,6 @@
       "version": "0.2.2",
       "dependencies": {
         "@lowerdeck/error": "^1.1.0",
-        "@slates/pem": "1.0.0",
         "@types/node": "^20",
         "mysql2": "^3.22.5",
         "slates": "1.0.0-rc.37",
@@ -9110,6 +9114,12 @@
         "typescript": "^5",
         "vitest": "^4.1.12",
       },
+      "peerDependencies": {
+        "@slates/pem": "1.0.0",
+      },
+      "optionalPeers": [
+        "@slates/pem",
+      ],
     },
     "integrations/n8n": {
       "name": "@slates-integrations/n8n",
@@ -11764,7 +11774,6 @@
       "version": "0.3.4",
       "dependencies": {
         "@lowerdeck/error": "^1.0.5",
-        "@slates/pem": "1.0.0",
         "@types/node": "^20",
         "@xmldom/xmldom": "^0.8.15",
         "slates": "1.0.0-rc.37",
@@ -11776,6 +11785,12 @@
         "typescript": "^5",
         "vitest": "^4.1.12",
       },
+      "peerDependencies": {
+        "@slates/pem": "1.0.0",
+      },
+      "optionalPeers": [
+        "@slates/pem",
+      ],
     },
     "integrations/satismeter": {
       "name": "@slates-integrations/satismeter",
@@ -14497,7 +14512,6 @@
       "version": "0.3.3",
       "dependencies": {
         "@lowerdeck/error": "^1.0.5",
-        "@slates/pem": "1.0.0",
         "@types/node": "^20",
         "slates": "1.0.0-rc.37",
         "zod": "^4.2",
@@ -14507,6 +14521,12 @@
         "typescript": "^5",
         "vitest": "^4.1.12",
       },
+      "peerDependencies": {
+        "@slates/pem": "1.0.0",
+      },
+      "optionalPeers": [
+        "@slates/pem",
+      ],
     },
     "integrations/waboxapp": {
       "name": "@slates-integrations/waboxapp",
@@ -15309,7 +15329,6 @@
       "name": "@slates-integrations/zoominfo",
       "version": "0.3.6",
       "dependencies": {
-        "@slates/pem": "1.0.0",
         "@types/node": "^20",
         "slates": "1.0.0-rc.37",
         "zod": "^4.2",
@@ -15319,6 +15338,12 @@
         "typescript": "^5",
         "vitest": "^4.1.12",
       },
+      "peerDependencies": {
+        "@slates/pem": "1.0.0",
+      },
+      "optionalPeers": [
+        "@slates/pem",
+      ],
     },
     "integrations/zulip": {
       "name": "@slates-integrations/zulip",

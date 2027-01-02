@@ -11,7 +11,6 @@
     "@lowerdeck/error": "^1.1.0",
     "@types/node": "^20",
     "mysql2": "^3.22.5",
-    "@slates/pem": "1.0.0",
     "slates": "1.0.0-rc.37",
     "zod": "^4.2"
   },
@@ -20,5 +19,13 @@
     "typescript": "^5",
     "vitest": "^4.1.12"
   },
-  "version": "0.2.2"
+  "version": "0.2.2",
+  "peerDependencies": {
+    "@slates/pem": "1.0.0"
+  },
+  "peerDependenciesMeta": {
+    "@slates/pem": {
+      "optional": true
+    }
+  }
 }

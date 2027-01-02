@@ -56,6 +56,8 @@ describe('Kubernetes TLS credentials', () => {
   });
 
   it('does not check the CA certificate when verification is skipped', () => {
-    expect(() => connect({ caCertificate: 'unreadable' }, true)).not.toThrow();
+    expect(() =>
+      connect({ caCertificate: 'unreadable' }, /* skipTlsVerify= */ true)
+    ).not.toThrow();
   });
 });

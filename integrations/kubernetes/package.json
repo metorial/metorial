@@ -10,7 +10,6 @@
   "dependencies": {
     "@lowerdeck/error": "^1.1.0",
     "@types/node": "^20",
-    "@slates/pem": "1.0.0",
     "slates": "1.0.0-rc.37",
     "yaml": "^2.9.1",
     "zod": "^4.2"
@@ -19,5 +18,13 @@
     "typescript": "^5",
     "vitest": "^4.1.12"
   },
-  "version": "0.2.3"
+  "version": "0.2.3",
+  "peerDependencies": {
+    "@slates/pem": "1.0.0"
+  },
+  "peerDependenciesMeta": {
+    "@slates/pem": {
+      "optional": true
+    }
+  }
 }

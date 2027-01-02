@@ -9,7 +9,6 @@
   },
   "dependencies": {
     "@types/node": "^20",
-    "@slates/pem": "1.0.0",
     "slates": "1.0.0-rc.37",
     "zod": "^4.2"
   },
@@ -18,5 +17,13 @@
     "@slates/test": "1.0.0-rc.31",
     "vitest": "^4.1.12"
   },
-  "version": "0.3.6"
+  "version": "0.3.6",
+  "peerDependencies": {
+    "@slates/pem": "1.0.0"
+  },
+  "peerDependenciesMeta": {
+    "@slates/pem": {
+      "optional": true
+    }
+  }
 }

@@ -150,9 +150,9 @@ export class MySQLClient {
     };
 
     if (this.config.sslMode !== 'disabled') {
-      let ca = this.config.sslCa;
       let rejectUnauthorized = this.config.sslRejectUnauthorized ?? true;
-      if (ca && rejectUnauthorized) readPemCertificate(ca, 'MySQL CA certificate');
+      let ca = rejectUnauthorized ? this.config.sslCa : undefined;
+      if (ca) readPemCertificate(ca, 'MySQL CA certificate');
 
       options.ssl = { ca, rejectUnauthorized };
     }

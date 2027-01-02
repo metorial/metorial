@@ -186,8 +186,9 @@ let createHttpsAgent = (config: KubeClientConfig) => {
   let { clientCertificate, clientKey, caCertificate } = config;
   let skipTlsVerify = config.skipTlsVerify === true;
 
-  if (clientCertificate)
+  if (clientCertificate) {
     readPemCertificate(clientCertificate, 'Kubernetes client certificate');
+  }
   if (clientKey) readPemPrivateKey(clientKey, 'Kubernetes client key');
   if (caCertificate && !skipTlsVerify) {
     readPemCertificate(caCertificate, 'Kubernetes CA certificate');
@@ -196,7 +197,7 @@ let createHttpsAgent = (config: KubeClientConfig) => {
   return new HttpsAgent({
     cert: clientCertificate,
     key: clientKey,
-    ca: caCertificate,
+    ca: skipTlsVerify ? undefined : caCertificate,
     rejectUnauthorized: skipTlsVerify ? false : undefined
   });
 };
