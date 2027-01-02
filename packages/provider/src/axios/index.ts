@@ -9,6 +9,7 @@ import { getCurrentContext } from '../context/hook';
 import type { SlateAxiosErrorOptions } from '../error';
 import { SlateError } from '../error';
 import { createApiServiceError } from '../error/api';
+import { guardAdapter, isAddressGuardEnabled } from './addressGuard';
 import {
   attachHttpTraceDraft,
   recordHttpTraceFromError,
@@ -52,7 +53,9 @@ let applySlateInterceptors = (
       };
 
       if (!tracedRequest.__slatesTraceAdapterWrapped) {
-        let adapter = getAdapter(tracedRequest.adapter ?? baseAxios.defaults.adapter);
+        let adapter = guardAdapter(
+          getAdapter(tracedRequest.adapter ?? baseAxios.defaults.adapter)
+        );
         tracedRequest.adapter = async config => {
           try {
             let response = await adapter(config);
@@ -79,6 +82,11 @@ let applySlateInterceptors = (
 };
 
 applySlateInterceptors(baseAxios);
+
+// Instances from axios.create() don't have our interceptors, but they copy the default adapter.
+if (isAddressGuardEnabled()) {
+  baseAxios.defaults.adapter = guardAdapter(getAdapter(baseAxios.defaults.adapter));
+}
 
 export let pinAbsoluteUrlToBaseOrigin = <T extends AxiosUrlConfig>(config: T): T => {
   let { baseURL, url } = config;
