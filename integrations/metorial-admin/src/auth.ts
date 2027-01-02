@@ -396,7 +396,7 @@ export let auth = SlateAuth.create()
         .optional()
         .meta({ title: 'API URL' })
         .describe(
-          'Only needed to manage another Metorial installation: its API URL, such as https://metorial.example.com/v1. Leave empty to manage the installation running this integration.'
+          'Only needed to manage another Metorial installation: its API URL, such as https://metorial.example.com/v1. Leave empty to manage the installation running this integration. Metorial Cloud always uses its own API and ignores this.'
         )
     }),
     getOutput: async ctx => ({

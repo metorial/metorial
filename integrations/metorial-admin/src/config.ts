@@ -19,9 +19,17 @@ export let normalizeApiUrl = (apiUrl: string) => {
   return `${url.origin}${url.pathname}`.replace(/\/+$/, '');
 };
 
+let isMetorialCloud = (apiUrl: string) => new URL(apiUrl).hostname.endsWith('.metorial.com');
+
 // There is no default API URL: credentials belong to one installation, so it has to be known.
 export let getMetorialApiUrl = (auth?: { customApiUrl?: string }) => {
-  let apiUrl = auth?.customApiUrl ?? getRuntimeInfo()?.metorial?.apiUrl;
+  let environmentApiUrl = getRuntimeInfo()?.metorial?.apiUrl;
+  if (environmentApiUrl) {
+    environmentApiUrl = normalizeApiUrl(environmentApiUrl);
+    if (isMetorialCloud(environmentApiUrl)) return environmentApiUrl;
+  }
+
+  let apiUrl = auth?.customApiUrl ?? environmentApiUrl;
   if (!apiUrl) {
     throw metorialValidationError(
       'Metorial Admin does not know the API URL of the Metorial installation running it. Update the installation, or connect with an API key and set the API URL.'

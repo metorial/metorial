@@ -6,7 +6,7 @@ The `metorial-admin` integration uses Metorial OAuth or API key authentication t
 
 ## Config
 
-The integration has no settings. The API host (`apiUrl` below) is the API of the Metorial environment and region running the integration, including any path such as `/v1` on-prem. The optional `customApiUrl` of an API key connection replaces it. Calls fail when there is neither. The API version is fixed to `DEFAULT_API_VERSION` in `src/config.ts` (`mt_2026_01_01_magnetar`). Settings saved by earlier versions (`apiUrl`, `apiVersion`) are ignored.
+The integration has no settings. The API host (`apiUrl` below) is the API of the Metorial environment and region running the integration, including any path such as `/v1` on-prem. The optional `customApiUrl` of an API key connection replaces it, unless the host of the environment's API URL ends with `.metorial.com`: Metorial Cloud always uses its own API. Calls fail when there is neither. The API version is fixed to `DEFAULT_API_VERSION` in `src/config.ts` (`mt_2026_01_01_magnetar`). Settings saved by earlier versions (`apiUrl`, `apiVersion`) are ignored.
 
 ## Auth
 
@@ -15,7 +15,7 @@ The integration supports two auth methods:
 - `api_key`: token auth that accepts a Metorial API key and returns it as the shared bearer `token` output.
 - `oauth`: OAuth auth for interactive Metorial authorization.
 
-The `api_key` method accepts `apiKey` and an optional `customApiUrl`, the API URL of another Metorial installation to manage. Both are saved in the auth output, so a key is only ever sent to the URL it was entered with.
+The `api_key` method accepts `apiKey` and an optional `customApiUrl`, the API URL of another Metorial installation to manage. Both are saved in the auth output. Self-hosted installations send the key only to that URL, and Metorial Cloud ignores the URL.
 
 For `oauth`:
 

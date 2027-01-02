@@ -171,6 +171,46 @@ describe('Metorial API target (contract test: the API accepts any supported vers
     ]);
   });
 
+  it.each([
+    'https://api.metorial.com',
+    'https://api-eu1.metorial.com/',
+    'https://API-US1.METORIAL.COM'
+  ])('ignores the custom API URL of a connection on Metorial Cloud (%s)', async apiUrl => {
+    let fetchMock = stubFetch();
+    let client = createTestClient({ metorial: { apiUrl } }, 'https://other.example.test/v1');
+    let origin = new URL(apiUrl).origin;
+
+    await client.invokeTool('files_get', { file_id: 'file_1', instance_id: 'inst_1' });
+    await client.invokeTool('call_endpoint', {
+      method: 'get',
+      endpointPath: '/dashboard/instances/:instanceId',
+      instanceId: 'inst_1'
+    });
+
+    expect(sentRequests(fetchMock).map(([url]) => url)).toEqual([
+      `${origin}/files/file_1`,
+      `${origin}/metorial/introspect/endpoints`,
+      `${origin}/dashboard/instances/inst_1`
+    ]);
+  });
+
+  it.each([
+    'https://metorial.com.example.test',
+    'https://notmetorial.com',
+    'https://example.test/api.metorial.com'
+  ])('keeps the custom API URL on an installation that only looks like Metorial Cloud (%s)', async apiUrl => {
+    let fetchMock = stubFetch();
+
+    await createTestClient(
+      { metorial: { apiUrl } },
+      'https://other.example.test/v1'
+    ).invokeTool('files_get', { file_id: 'file_1', instance_id: 'inst_1' });
+
+    expect(sentRequests(fetchMock).map(([url]) => url)).toEqual([
+      'https://other.example.test/v1/files/file_1'
+    ]);
+  });
+
   it('sends nothing without an environment API URL, even with saved URL settings', async () => {
     let fetchMock = stubFetch();
 
