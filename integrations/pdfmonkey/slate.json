@@ -13,5 +13,6 @@
     "set document auto-deletion TTL",
     "retrieve document download URLs",
     "monitor generation via webhooks"
-  ]
+  ],
+  "logoUrl": "https://provider-logos.metorial-cdn.com/pdfmonkey.jpg"
 }

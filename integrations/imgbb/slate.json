@@ -10,5 +10,6 @@
     "generate image thumbnails",
     "upload base64 images",
     "upload images from URL"
-  ]
+  ],
+  "logoUrl": "https://provider-logos.metorial-cdn.com/imgbb.png"
 }

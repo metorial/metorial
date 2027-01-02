@@ -13,5 +13,6 @@
     "track appointment changes",
     "handle booking webhooks",
     "single sign-on integration"
-  ]
+  ],
+  "logoUrl": "https://provider-logos.metorial-cdn.com/supersaas.png"
 }

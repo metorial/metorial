@@ -12,5 +12,6 @@
     "bulk contact enrichment",
     "check credit balance",
     "verify API key"
-  ]
+  ],
+  "logoUrl": "https://provider-logos.metorial-cdn.com/fullenrich.svg"
 }

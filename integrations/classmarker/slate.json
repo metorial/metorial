@@ -10,5 +10,6 @@
     "discover available tests",
     "validate question changes",
     "download exam certificates"
-  ]
+  ],
+  "logoUrl": "https://provider-logos.metorial-cdn.com/classmarker.png"
 }

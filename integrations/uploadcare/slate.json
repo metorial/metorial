@@ -13,5 +13,6 @@
     "detect objects in images",
     "remove image backgrounds",
     "manage webhooks"
-  ]
+  ],
+  "logoUrl": "https://provider-logos.metorial-cdn.com/uploadcare.svg"
 }

@@ -10,5 +10,6 @@
     "generate kiosk test codes",
     "map candidates to external IDs",
     "customize test delivery options"
-  ]
+  ],
+  "logoUrl": "https://provider-logos.metorial-cdn.com/linguapop.svg"
 }

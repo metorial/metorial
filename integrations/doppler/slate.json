@@ -12,5 +12,6 @@
     "restrict access by IP",
     "view activity logs",
     "inspect token identity"
-  ]
+  ],
+  "logoUrl": "https://provider-logos.metorial-cdn.com/doppler.png"
 }

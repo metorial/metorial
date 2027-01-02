@@ -12,5 +12,6 @@
     "monitor SSL certificates",
     "mute check alerts",
     "list monitoring nodes"
-  ]
+  ],
+  "logoUrl": "https://provider-logos.metorial-cdn.com/updown-io.png"
 }

@@ -12,5 +12,6 @@
     "retrieve ETF fund holdings",
     "look up exchange rates",
     "get analyst price targets"
-  ]
+  ],
+  "logoUrl": "https://provider-logos.metorial-cdn.com/twelve-data.png"
 }

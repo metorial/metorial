@@ -13,5 +13,6 @@
     "purge CDN cache",
     "bulk tag operations",
     "manage file versions"
-  ]
+  ],
+  "logoUrl": "https://provider-logos.metorial-cdn.com/imagekit-io.svg"
 }

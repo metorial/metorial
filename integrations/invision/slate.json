@@ -7,5 +7,6 @@
     "retrieve design system icons",
     "SCIM user provisioning",
     "access design system versions"
-  ]
+  ],
+  "logoUrl": "https://provider-logos.metorial-cdn.com/invision.svg"
 }

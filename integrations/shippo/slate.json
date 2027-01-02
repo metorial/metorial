@@ -13,5 +13,6 @@
     "discover carrier accounts",
     "create shipments and orders",
     "generate manifests"
-  ]
+  ],
+  "logoUrl": "https://provider-logos.metorial-cdn.com/shippo.svg"
 }

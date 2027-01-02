@@ -12,5 +12,6 @@
     "manage trusted entities",
     "manage projects and members",
     "configure attribute providers"
-  ]
+  ],
+  "logoUrl": "https://provider-logos.metorial-cdn.com/paradym.png"
 }

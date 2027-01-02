@@ -13,5 +13,6 @@
     "convert eBook formats",
     "convert subtitle formats",
     "remove image EXIF metadata"
-  ]
+  ],
+  "logoUrl": "https://provider-logos.metorial-cdn.com/conversion-tools.jpg"
 }

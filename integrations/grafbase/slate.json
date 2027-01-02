@@ -10,5 +10,6 @@
     "retrieve graph schemas",
     "manage branch environments",
     "execute GraphQL operations"
-  ]
+  ],
+  "logoUrl": "https://provider-logos.metorial-cdn.com/grafbase.png"
 }

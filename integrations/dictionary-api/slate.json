@@ -10,5 +10,6 @@
     "retrieve example sentences",
     "retrieve word origins",
     "get parts of speech"
-  ]
+  ],
+  "logoUrl": "https://provider-logos.metorial-cdn.com/dictionary-api.png"
 }

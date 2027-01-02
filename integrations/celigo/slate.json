@@ -12,5 +12,6 @@
     "manage account access",
     "store keyed JSON state",
     "download current job files"
-  ]
+  ],
+  "logoUrl": "https://provider-logos.metorial-cdn.com/celigo.webp"
 }

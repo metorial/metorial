@@ -11,5 +11,6 @@
     "update expense memos",
     "download expense receipts",
     "initiate vendor transfers"
-  ]
+  ],
+  "logoUrl": "https://provider-logos.metorial-cdn.com/brex.svg"
 }

@@ -12,5 +12,6 @@
     "manage accounts and roles",
     "merge user profiles",
     "manage device tokens"
-  ]
+  ],
+  "logoUrl": "https://provider-logos.metorial-cdn.com/engage.png"
 }

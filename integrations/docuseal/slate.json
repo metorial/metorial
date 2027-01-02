@@ -12,5 +12,6 @@
     "clone and merge templates",
     "archive submissions",
     "send signing notifications"
-  ]
+  ],
+  "logoUrl": "https://provider-logos.metorial-cdn.com/docuseal.png"
 }

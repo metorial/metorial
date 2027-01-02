@@ -13,5 +13,6 @@
     "manage annotation teams",
     "receive completion webhooks",
     "annotate 3D point clouds"
-  ]
+  ],
+  "logoUrl": "https://provider-logos.metorial-cdn.com/scale-ai.jpg"
 }

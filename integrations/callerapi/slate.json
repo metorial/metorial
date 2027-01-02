@@ -12,5 +12,6 @@
     "validate carrier via HLR",
     "assess port-out fraud risk",
     "retrieve account usage info"
-  ]
+  ],
+  "logoUrl": "https://provider-logos.metorial-cdn.com/callerapi.svg"
 }

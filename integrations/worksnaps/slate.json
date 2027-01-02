@@ -11,5 +11,6 @@
     "retrieve task assignments",
     "track screenshot activity",
     "manage user accounts"
-  ]
+  ],
+  "logoUrl": "https://provider-logos.metorial-cdn.com/worksnaps.png"
 }

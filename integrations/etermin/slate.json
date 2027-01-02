@@ -12,5 +12,6 @@
     "retrieve working times",
     "retrieve company information",
     "manage SSO tokens"
-  ]
+  ],
+  "logoUrl": "https://provider-logos.metorial-cdn.com/etermin.png"
 }

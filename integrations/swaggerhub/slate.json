@@ -13,5 +13,6 @@
     "manage organization members",
     "run standardization scans",
     "configure webhooks"
-  ]
+  ],
+  "logoUrl": "https://provider-logos.metorial-cdn.com/swaggerhub.svg"
 }

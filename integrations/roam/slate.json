@@ -12,5 +12,6 @@
     "search blocks by content",
     "traverse block references",
     "move and reorder blocks"
-  ]
+  ],
+  "logoUrl": "https://provider-logos.metorial-cdn.com/roam.png"
 }

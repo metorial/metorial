@@ -13,5 +13,6 @@
     "set custom headers and cookies",
     "monitor API quota usage",
     "hide cookie banners"
-  ]
+  ],
+  "logoUrl": "https://provider-logos.metorial-cdn.com/apiflash.png"
 }

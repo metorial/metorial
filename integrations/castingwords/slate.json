@@ -12,5 +12,6 @@
     "check prepay balance",
     "download transcript and caption files",
     "read account notification URL"
-  ]
+  ],
+  "logoUrl": "https://provider-logos.metorial-cdn.com/castingwords.png"
 }

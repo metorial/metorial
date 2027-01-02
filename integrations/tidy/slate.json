@@ -12,5 +12,6 @@
     "handle guest reservations",
     "track property issues",
     "cancel or reschedule jobs"
-  ]
+  ],
+  "logoUrl": "https://provider-logos.metorial-cdn.com/tidy.png"
 }

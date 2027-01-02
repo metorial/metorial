@@ -11,5 +11,6 @@
     "assess data quality",
     "configure proxy settings",
     "retrieve account information"
-  ]
+  ],
+  "logoUrl": "https://provider-logos.metorial-cdn.com/webscraper-io.png"
 }

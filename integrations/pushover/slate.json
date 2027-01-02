@@ -15,5 +15,5 @@
     "migrate user subscription keys",
     "check account message limits"
   ],
-  "logoUrl": "https://provider-logos.metorial-cdn.com/pushover.png"
+  "logoUrl": "https://provider-logos.metorial-cdn.com/pushover.svg"
 }

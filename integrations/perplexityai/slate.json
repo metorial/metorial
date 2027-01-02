@@ -13,5 +13,6 @@
     "perform multi-step reasoning",
     "generate structured JSON output",
     "manage API keys"
-  ]
+  ],
+  "logoUrl": "https://provider-logos.metorial-cdn.com/perplexityai.png"
 }

@@ -17,5 +17,6 @@
     "configure form webhooks",
     "manage team permissions",
     "access integration logs"
-  ]
+  ],
+  "logoUrl": "https://provider-logos.metorial-cdn.com/feathery.svg"
 }

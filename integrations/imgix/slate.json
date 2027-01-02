@@ -10,5 +10,6 @@
     "build and sign rendering URLs",
     "download existing rendered assets",
     "retrieve analytics reports"
-  ]
+  ],
+  "logoUrl": "https://provider-logos.metorial-cdn.com/imgix.jpg"
 }

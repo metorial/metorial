@@ -12,5 +12,6 @@
     "estimate device positioning",
     "retrieve weather forecasts",
     "plan public transit journeys"
-  ]
+  ],
+  "logoUrl": "https://provider-logos.metorial-cdn.com/here.png"
 }

@@ -9,5 +9,6 @@
     "download cleaned CSV results",
     "check account credit balance",
     "monitor verification status"
-  ]
+  ],
+  "logoUrl": "https://provider-logos.metorial-cdn.com/listclean.png"
 }

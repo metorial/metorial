@@ -13,5 +13,6 @@
     "move tasks between workspaces",
     "manage task priorities and deadlines",
     "list workspace users"
-  ]
+  ],
+  "logoUrl": "https://provider-logos.metorial-cdn.com/motion.svg"
 }

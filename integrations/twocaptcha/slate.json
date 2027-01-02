@@ -11,5 +11,6 @@
     "configure proxy settings",
     "solve Cloudflare Turnstile",
     "submit documented recognition tasks"
-  ]
+  ],
+  "logoUrl": "https://provider-logos.metorial-cdn.com/twocaptcha.png"
 }

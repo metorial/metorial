@@ -13,5 +13,6 @@
     "stream import external data",
     "manage projects and deployments",
     "create custom HTTP endpoints"
-  ]
+  ],
+  "logoUrl": "https://provider-logos.metorial-cdn.com/convex.svg"
 }

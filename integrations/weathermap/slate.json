@@ -12,5 +12,6 @@
     "retrieve weather map tiles",
     "retrieve government weather alerts",
     "get weather overviews"
-  ]
+  ],
+  "logoUrl": "https://provider-logos.metorial-cdn.com/weathermap.png"
 }

@@ -10,5 +10,6 @@
     "delete user data for GDPR",
     "list popup campaigns",
     "receive form submissions"
-  ]
+  ],
+  "logoUrl": "https://provider-logos.metorial-cdn.com/wisepops.svg"
 }

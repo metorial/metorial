@@ -13,5 +13,6 @@
     "inspect event schemas",
     "stream data to S3",
     "delete event data"
-  ]
+  ],
+  "logoUrl": "https://provider-logos.metorial-cdn.com/keen-io.svg"
 }

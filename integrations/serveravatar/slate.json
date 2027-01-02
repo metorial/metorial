@@ -12,5 +12,6 @@
     "manage server services",
     "manage cron jobs",
     "discover organizations and timezones"
-  ]
+  ],
+  "logoUrl": "https://provider-logos.metorial-cdn.com/serveravatar.png"
 }

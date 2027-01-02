@@ -12,5 +12,6 @@
     "send user invitations",
     "configure webhooks",
     "search users by email"
-  ]
+  ],
+  "logoUrl": "https://provider-logos.metorial-cdn.com/heartbeat.svg"
 }

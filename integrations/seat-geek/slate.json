@@ -16,5 +16,6 @@
     "look up venue details",
     "browse music genres",
     "filter events with available tickets"
-  ]
+  ],
+  "logoUrl": "https://provider-logos.metorial-cdn.com/seat-geek.svg"
 }

@@ -17,5 +17,6 @@
     "discover and manage clients",
     "discover and manage schedulable events",
     "list booking categories"
-  ]
+  ],
+  "logoUrl": "https://provider-logos.metorial-cdn.com/hub-planner.png"
 }

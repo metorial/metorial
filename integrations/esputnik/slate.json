@@ -13,5 +13,6 @@
     "configure product recommendations",
     "manage orders",
     "retrieve account and billing info"
-  ]
+  ],
+  "logoUrl": "https://provider-logos.metorial-cdn.com/esputnik.png"
 }

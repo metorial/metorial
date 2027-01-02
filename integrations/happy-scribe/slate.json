@@ -20,5 +20,6 @@
     "update transcription sharing",
     "read meeting summaries",
     "download transcription media"
-  ]
+  ],
+  "logoUrl": "https://provider-logos.metorial-cdn.com/happy-scribe.png"
 }

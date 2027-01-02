@@ -13,5 +13,6 @@
     "manage access tokens",
     "delete PII data",
     "monitor occurrence rates"
-  ]
+  ],
+  "logoUrl": "https://provider-logos.metorial-cdn.com/rollbar.svg"
 }

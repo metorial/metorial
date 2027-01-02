@@ -13,5 +13,6 @@
     "manage paused rules",
     "query analytics",
     "manage unsubscribe lists"
-  ]
+  ],
+  "logoUrl": "https://provider-logos.metorial-cdn.com/mixmax.svg"
 }

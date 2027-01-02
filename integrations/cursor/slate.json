@@ -14,5 +14,6 @@
     "configure repository blocklists",
     "manage individual agent runs",
     "download agent-produced files"
-  ]
+  ],
+  "logoUrl": "https://provider-logos.metorial-cdn.com/cursor.svg"
 }

@@ -12,5 +12,6 @@
     "query KPI reports",
     "configure KPI units and frequencies",
     "set KPI targets"
-  ]
+  ],
+  "logoUrl": "https://provider-logos.metorial-cdn.com/simplekpi.svg"
 }

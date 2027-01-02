@@ -10,5 +10,6 @@
     "read wind speed and direction",
     "read barometric pressure",
     "read rain and UV levels"
-  ]
+  ],
+  "logoUrl": "https://provider-logos.metorial-cdn.com/ambient-weather.png"
 }

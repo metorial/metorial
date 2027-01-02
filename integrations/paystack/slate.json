@@ -15,5 +15,6 @@
     "manage payment pages and payment requests",
     "verify bank accounts and card BINs",
     "resolve disputes"
-  ]
+  ],
+  "logoUrl": "https://provider-logos.metorial-cdn.com/paystack.svg"
 }

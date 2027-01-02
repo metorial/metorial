@@ -12,5 +12,6 @@
     "fetch documents from URL",
     "filter and sort results",
     "configure webhook integrations"
-  ]
+  ],
+  "logoUrl": "https://provider-logos.metorial-cdn.com/docparser.png"
 }

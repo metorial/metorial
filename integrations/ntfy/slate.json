@@ -17,5 +17,6 @@
     "add action buttons",
     "poll cached messages",
     "inspect account usage and limits"
-  ]
+  ],
+  "logoUrl": "https://provider-logos.metorial-cdn.com/ntfy.svg"
 }

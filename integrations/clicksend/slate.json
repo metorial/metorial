@@ -13,5 +13,6 @@
     "configure inbound automation rules",
     "schedule bulk campaigns",
     "track delivery receipts"
-  ]
+  ],
+  "logoUrl": "https://provider-logos.metorial-cdn.com/clicksend.svg"
 }

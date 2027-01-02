@@ -11,5 +11,6 @@
     "request app-user lifecycle and synchronization",
     "generate sensitive magic sign-in links",
     "validate user JWTs on the published app"
-  ]
+  ],
+  "logoUrl": "https://provider-logos.metorial-cdn.com/softr.svg"
 }

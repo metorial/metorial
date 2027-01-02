@@ -13,5 +13,6 @@
     "create editor sessions",
     "password-protect PDFs",
     "list generation transactions"
-  ]
+  ],
+  "logoUrl": "https://provider-logos.metorial-cdn.com/craftmypdf.svg"
 }

@@ -12,5 +12,6 @@
     "geolocate IP addresses",
     "check Do-Not-Call compliance",
     "detect fraud identity"
-  ]
+  ],
+  "logoUrl": "https://provider-logos.metorial-cdn.com/data247.png"
 }

@@ -13,5 +13,6 @@
     "build interactive AI agents",
     "capture per-participant media",
     "monitor bot status webhooks"
-  ]
+  ],
+  "logoUrl": "https://provider-logos.metorial-cdn.com/recallai.png"
 }

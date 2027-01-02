@@ -13,5 +13,6 @@
     "manage sending domains",
     "configure webhooks",
     "manage account permissions"
-  ]
+  ],
+  "logoUrl": "https://provider-logos.metorial-cdn.com/mailtrap.svg"
 }

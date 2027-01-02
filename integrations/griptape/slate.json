@@ -17,5 +17,6 @@
     "run cloud-hosted tools",
     "monitor AI observability",
     "store files in data lakes"
-  ]
+  ],
+  "logoUrl": "https://provider-logos.metorial-cdn.com/griptape.png"
 }

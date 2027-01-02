@@ -13,5 +13,6 @@
     "queue posts for publishing",
     "list autoresponders",
     "configure platform-specific options"
-  ]
+  ],
+  "logoUrl": "https://provider-logos.metorial-cdn.com/dotsimple.webp"
 }

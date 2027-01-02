@@ -13,5 +13,6 @@
     "retrieve Google Play app data",
     "analyze content sentiment",
     "benchmark AI LLM responses"
-  ]
+  ],
+  "logoUrl": "https://provider-logos.metorial-cdn.com/dataforseo.png"
 }

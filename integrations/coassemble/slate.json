@@ -12,5 +12,6 @@
     "manage users and clients",
     "publish course versions",
     "duplicate and restore courses"
-  ]
+  ],
+  "logoUrl": "https://provider-logos.metorial-cdn.com/coassemble.png"
 }

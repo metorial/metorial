@@ -17,5 +17,6 @@
     "duplicate storms",
     "manage user profiles",
     "track idea events via webhooks"
-  ]
+  ],
+  "logoUrl": "https://provider-logos.metorial-cdn.com/stormboard.webp"
 }

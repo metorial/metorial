@@ -12,5 +12,6 @@
     "apply image effects",
     "customize chart layers",
     "delete generated images"
-  ]
+  ],
+  "logoUrl": "https://provider-logos.metorial-cdn.com/dynapictures.svg"
 }

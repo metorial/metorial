@@ -14,5 +14,6 @@
     "organize server groups",
     "manage configuration files",
     "configure deployment notifications"
-  ]
+  ],
+  "logoUrl": "https://provider-logos.metorial-cdn.com/deployhq.svg"
 }

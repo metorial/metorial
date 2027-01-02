@@ -13,5 +13,6 @@
     "configure webhooks",
     "schedule campaign delivery",
     "manage subscriber notes"
-  ]
+  ],
+  "logoUrl": "https://provider-logos.metorial-cdn.com/unisender.svg"
 }

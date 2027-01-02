@@ -12,5 +12,6 @@
     "check in-store availability",
     "lookup product pricing",
     "search stores by location"
-  ]
+  ],
+  "logoUrl": "https://provider-logos.metorial-cdn.com/bestbuy.jpg"
 }

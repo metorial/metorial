@@ -17,5 +17,6 @@
     "track historical mining earnings",
     "manage GPU overclocking profiles",
     "manage customers and tags"
-  ]
+  ],
+  "logoUrl": "https://provider-logos.metorial-cdn.com/minerstat.png"
 }

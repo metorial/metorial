@@ -9,5 +9,6 @@
     "test transformation revisions",
     "publish and roll back code",
     "manage destination associations"
-  ]
+  ],
+  "logoUrl": "https://provider-logos.metorial-cdn.com/rudderstack-transformation.png"
 }

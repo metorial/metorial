@@ -17,5 +17,5 @@
     "@slates/test": "1.0.0-rc.14",
     "vitest": "^4.1.12"
   },
-  "version": "0.3.2"
+  "version": "0.3.3"
 }

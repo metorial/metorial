@@ -13,5 +13,6 @@
     "upload screenshots for context",
     "generate translation reports",
     "manage team members and roles"
-  ]
+  ],
+  "logoUrl": "https://provider-logos.metorial-cdn.com/crowdin.svg"
 }

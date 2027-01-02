@@ -13,5 +13,6 @@
     "geo-target by country and city",
     "trigger async scraping jobs",
     "manage zones and account settings"
-  ]
+  ],
+  "logoUrl": "https://provider-logos.metorial-cdn.com/brightdata.svg"
 }

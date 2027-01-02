@@ -13,5 +13,6 @@
     "list generated documents",
     "delete templates and documents",
     "configure output formats"
-  ]
+  ],
+  "logoUrl": "https://provider-logos.metorial-cdn.com/docugenerate.png"
 }

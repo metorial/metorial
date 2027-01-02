@@ -13,5 +13,6 @@
     "verify signer identity",
     "withdraw contracts",
     "customize branding and emails"
-  ]
+  ],
+  "logoUrl": "https://provider-logos.metorial-cdn.com/esignatures-io.png"
 }

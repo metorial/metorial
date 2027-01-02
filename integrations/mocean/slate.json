@@ -13,5 +13,6 @@
     "record voice calls",
     "schedule SMS delivery",
     "query account balance"
-  ]
+  ],
+  "logoUrl": "https://provider-logos.metorial-cdn.com/mocean.png"
 }

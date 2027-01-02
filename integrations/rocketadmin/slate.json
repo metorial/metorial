@@ -11,5 +11,6 @@
     "manage dashboards and saved queries",
     "configure table settings and action rules",
     "inspect connection and sign-in audit logs"
-  ]
+  ],
+  "logoUrl": "https://provider-logos.metorial-cdn.com/rocketadmin.svg"
 }

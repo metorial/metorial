@@ -13,5 +13,6 @@
     "create and query purchase requisitions",
     "query users",
     "create and query receipts"
-  ]
+  ],
+  "logoUrl": "https://provider-logos.metorial-cdn.com/coupa.svg"
 }

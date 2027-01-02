@@ -13,5 +13,6 @@
     "configure advanced PDF layout",
     "list created documents",
     "retrieve service IP addresses"
-  ]
+  ],
+  "logoUrl": "https://provider-logos.metorial-cdn.com/docraptor.png"
 }

@@ -11,5 +11,6 @@
     "create and export dataset versions",
     "manage annotation jobs",
     "search images visually"
-  ]
+  ],
+  "logoUrl": "https://provider-logos.metorial-cdn.com/roboflow.svg"
 }

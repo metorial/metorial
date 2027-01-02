@@ -11,5 +11,6 @@
     "bulk report via CSV",
     "clear submitted IP reports",
     "filter blacklist by country"
-  ]
+  ],
+  "logoUrl": "https://provider-logos.metorial-cdn.com/abuselpdb.png"
 }

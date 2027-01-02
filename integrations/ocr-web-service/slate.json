@@ -11,5 +11,6 @@
     "process multi-page PDFs",
     "get word coordinates",
     "retrieve account information"
-  ]
+  ],
+  "logoUrl": "https://provider-logos.metorial-cdn.com/ocr-web-service.png"
 }

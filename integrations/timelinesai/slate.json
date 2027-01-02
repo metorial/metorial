@@ -13,5 +13,6 @@
     "configure webhooks",
     "filter and search chats",
     "send group messages"
-  ]
+  ],
+  "logoUrl": "https://provider-logos.metorial-cdn.com/timelinesai.png"
 }

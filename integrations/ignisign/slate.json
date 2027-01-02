@@ -13,5 +13,6 @@
     "download signed documents",
     "manage signature profiles",
     "embed signature sessions"
-  ]
+  ],
+  "logoUrl": "https://provider-logos.metorial-cdn.com/ignisign.png"
 }

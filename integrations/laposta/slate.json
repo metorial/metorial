@@ -13,5 +13,6 @@
     "send test emails",
     "retrieve campaign reports",
     "configure webhooks"
-  ]
+  ],
+  "logoUrl": "https://provider-logos.metorial-cdn.com/laposta.svg"
 }

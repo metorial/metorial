@@ -14,5 +14,6 @@
     "retrieve ingestion details",
     "discover current user identity",
     "read stored dataset records"
-  ]
+  ],
+  "logoUrl": "https://provider-logos.metorial-cdn.com/databox.png"
 }

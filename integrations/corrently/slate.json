@@ -17,5 +17,6 @@
     "compare PHEV charge vs fuel",
     "view energy account balances",
     "retrieve merit order analysis"
-  ]
+  ],
+  "logoUrl": "https://provider-logos.metorial-cdn.com/corrently.png"
 }

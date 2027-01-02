@@ -17,5 +17,6 @@
     "retrieve event tickets and PDFs",
     "retrieve payout records",
     "list campaign members and teams"
-  ]
+  ],
+  "logoUrl": "https://provider-logos.metorial-cdn.com/givebutter.png"
 }

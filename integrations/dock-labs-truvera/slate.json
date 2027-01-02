@@ -13,5 +13,6 @@
     "anchor credentials on blockchain",
     "send encrypted messages",
     "manage sub-accounts"
-  ]
+  ],
+  "logoUrl": "https://provider-logos.metorial-cdn.com/dock-labs-truvera.png"
 }

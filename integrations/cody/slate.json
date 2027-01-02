@@ -17,5 +17,6 @@
     "focus on specific documents",
     "retrieve message history",
     "download documents as HTML"
-  ]
+  ],
+  "logoUrl": "https://provider-logos.metorial-cdn.com/cody.webp"
 }

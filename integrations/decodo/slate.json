@@ -13,5 +13,6 @@
     "track traffic usage statistics",
     "bypass anti-bot protections",
     "geo-target proxy requests"
-  ]
+  ],
+  "logoUrl": "https://provider-logos.metorial-cdn.com/decodo.png"
 }

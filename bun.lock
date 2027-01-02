@@ -104,7 +104,7 @@
     },
     "integrations/abuselpdb": {
       "name": "@slates-integrations/abuseipdb",
-      "version": "0.3.0",
+      "version": "0.3.1",
       "dependencies": {
         "@types/node": "^20",
         "slates": "1.0.0-rc.28",
@@ -154,7 +154,7 @@
     },
     "integrations/active-trail": {
       "name": "@slates-integrations/activetrail",
-      "version": "0.3.1",
+      "version": "0.3.2",
       "dependencies": {
         "@types/node": "^20",
         "slates": "1.0.0-rc.37",
@@ -191,7 +191,7 @@
     },
     "integrations/addressfinder": {
       "name": "@slates-integrations/addressfinder",
-      "version": "0.3.0",
+      "version": "0.3.1",
       "dependencies": {
         "@types/node": "^20",
         "slates": "1.0.0-rc.28",
@@ -280,7 +280,7 @@
     },
     "integrations/affinda": {
       "name": "@slates-integrations/affinda",
-      "version": "0.2.2",
+      "version": "0.2.3",
       "dependencies": {
         "@lowerdeck/error": "^1.1.0",
         "@types/node": "^20",
@@ -321,7 +321,7 @@
     },
     "integrations/agent-mail": {
       "name": "@slates-integrations/agent-mail",
-      "version": "0.3.1",
+      "version": "0.3.2",
       "dependencies": {
         "@types/node": "^20",
         "slates": "1.0.0-rc.37",
@@ -581,7 +581,7 @@
     },
     "integrations/ambient-weather": {
       "name": "@slates-integrations/ambient-weather",
-      "version": "0.3.1",
+      "version": "0.3.2",
       "dependencies": {
         "@types/node": "^20",
         "slates": "1.0.0-rc.37",
@@ -620,7 +620,7 @@
     },
     "integrations/anchor-browser": {
       "name": "@slates-integrations/anchor-browser",
-      "version": "0.3.2",
+      "version": "0.3.3",
       "dependencies": {
         "@types/node": "^20",
         "slates": "1.0.0-rc.37",
@@ -669,7 +669,7 @@
     },
     "integrations/api-bible": {
       "name": "@slates-integrations/apibible",
-      "version": "0.3.0",
+      "version": "0.3.1",
       "dependencies": {
         "@types/node": "^20",
         "slates": "1.0.0-rc.28",
@@ -740,7 +740,7 @@
     },
     "integrations/apiflash": {
       "name": "@slates-integrations/apiflash",
-      "version": "0.3.0",
+      "version": "0.3.1",
       "dependencies": {
         "@types/node": "^20",
         "slates": "1.0.0-rc.28",
@@ -851,7 +851,7 @@
     },
     "integrations/appointo": {
       "name": "@slates-integrations/appointo",
-      "version": "0.3.1",
+      "version": "0.3.2",
       "dependencies": {
         "@types/node": "^20",
         "slates": "1.0.0-rc.37",
@@ -1250,7 +1250,7 @@
     },
     "integrations/backendless": {
       "name": "@slates-integrations/backendless",
-      "version": "0.3.2",
+      "version": "0.3.3",
       "dependencies": {
         "@types/node": "^20",
         "slates": "1.0.0-rc.37",
@@ -1292,7 +1292,7 @@
     },
     "integrations/bart": {
       "name": "@slates-integrations/bart",
-      "version": "0.3.1",
+      "version": "0.3.2",
       "dependencies": {
         "@types/node": "^20",
         "slates": "1.0.0-rc.37",
@@ -1392,7 +1392,7 @@
     },
     "integrations/benchmark-email": {
       "name": "@slates-integrations/benchmark-email",
-      "version": "0.3.2",
+      "version": "0.3.3",
       "dependencies": {
         "@types/node": "^20",
         "slates": "1.0.0-rc.37",
@@ -1416,7 +1416,7 @@
     },
     "integrations/bestbuy": {
       "name": "@slates-integrations/bestbuy",
-      "version": "0.3.0",
+      "version": "0.3.1",
       "dependencies": {
         "@types/node": "^20",
         "slates": "1.0.0-rc.28",
@@ -1440,7 +1440,7 @@
     },
     "integrations/better-stack": {
       "name": "@slates-integrations/better-stack",
-      "version": "0.3.6",
+      "version": "0.3.7",
       "dependencies": {
         "@types/node": "^20",
         "slates": "1.0.0-rc.37",
@@ -1454,7 +1454,7 @@
     },
     "integrations/bettercontact": {
       "name": "@slates-integrations/bettercontact",
-      "version": "0.3.1",
+      "version": "0.3.2",
       "dependencies": {
         "@types/node": "^20",
         "slates": "1.0.0-rc.37",
@@ -1701,7 +1701,7 @@
     },
     "integrations/bonsai": {
       "name": "@slates-integrations/bonsai",
-      "version": "0.3.1",
+      "version": "0.3.2",
       "dependencies": {
         "@types/node": "^20",
         "slates": "1.0.0-rc.37",
@@ -1789,7 +1789,7 @@
     },
     "integrations/botstar": {
       "name": "@slates-integrations/botstar",
-      "version": "0.3.0",
+      "version": "0.3.1",
       "dependencies": {
         "@types/node": "^20",
         "slates": "1.0.0-rc.28",
@@ -1882,7 +1882,7 @@
     },
     "integrations/breathehr": {
       "name": "@slates-integrations/breathe-hr",
-      "version": "0.3.3",
+      "version": "0.3.4",
       "dependencies": {
         "@lowerdeck/error": "^1.0.5",
         "@types/node": "^20",
@@ -1923,7 +1923,7 @@
     },
     "integrations/brex": {
       "name": "@slates-integrations/brex",
-      "version": "0.3.5",
+      "version": "0.3.6",
       "dependencies": {
         "@lowerdeck/error": "^1.0.5",
         "@types/node": "^20",
@@ -1938,7 +1938,7 @@
     },
     "integrations/brightdata": {
       "name": "@slates-integrations/bright-data",
-      "version": "0.3.0",
+      "version": "0.3.1",
       "dependencies": {
         "@types/node": "^20",
         "slates": "1.0.0-rc.28",
@@ -1950,7 +1950,7 @@
     },
     "integrations/brilliant-directories": {
       "name": "@slates-integrations/brilliant-directories",
-      "version": "0.3.1",
+      "version": "0.3.2",
       "dependencies": {
         "@types/node": "^20",
         "slates": "1.0.0-rc.37",
@@ -2033,7 +2033,7 @@
     },
     "integrations/bubble-plan": {
       "name": "@slates-integrations/bubble-plan",
-      "version": "0.3.1",
+      "version": "0.3.2",
       "dependencies": {
         "@types/node": "^20",
         "slates": "1.0.0-rc.37",
@@ -2099,7 +2099,7 @@
     },
     "integrations/bugsnag": {
       "name": "@slates-integrations/bugsnag",
-      "version": "0.3.6",
+      "version": "0.3.7",
       "dependencies": {
         "@types/node": "^20",
         "slates": "1.0.0-rc.37",
@@ -2139,7 +2139,7 @@
     },
     "integrations/bunnycdn": {
       "name": "@slates-integrations/bunnycdn",
-      "version": "0.3.1",
+      "version": "0.3.2",
       "dependencies": {
         "@types/node": "^20",
         "slates": "1.0.0-rc.37",
@@ -2151,7 +2151,7 @@
     },
     "integrations/businessmap": {
       "name": "@slates-integrations/businessmap",
-      "version": "0.3.2",
+      "version": "0.3.3",
       "dependencies": {
         "@types/node": "^20",
         "slates": "1.0.0-rc.37",
@@ -2227,7 +2227,7 @@
     },
     "integrations/callerapi": {
       "name": "@slates-integrations/callerapi",
-      "version": "0.3.0",
+      "version": "0.3.1",
       "dependencies": {
         "@types/node": "^20",
         "slates": "1.0.0-rc.28",
@@ -2251,7 +2251,7 @@
     },
     "integrations/callpage": {
       "name": "@slates-integrations/callpage",
-      "version": "0.3.1",
+      "version": "0.3.2",
       "dependencies": {
         "@types/node": "^20",
         "slates": "1.0.0-rc.37",
@@ -2364,7 +2364,7 @@
     },
     "integrations/castingwords": {
       "name": "@slates-integrations/castingwords",
-      "version": "0.3.1",
+      "version": "0.3.2",
       "dependencies": {
         "@types/node": "^20",
         "slates": "1.0.0-rc.37",
@@ -2388,7 +2388,7 @@
     },
     "integrations/celigo": {
       "name": "@slates-integrations/celigo",
-      "version": "0.3.7",
+      "version": "0.3.8",
       "dependencies": {
         "@lowerdeck/error": "^1.0.5",
         "@types/node": "^20",
@@ -2417,7 +2417,7 @@
     },
     "integrations/census-bureau": {
       "name": "@slates-integrations/census-bureau",
-      "version": "0.3.0",
+      "version": "0.3.1",
       "dependencies": {
         "@types/node": "^20",
         "slates": "1.0.0-rc.28",
@@ -2465,7 +2465,7 @@
     },
     "integrations/chaser": {
       "name": "@slates-integrations/chaser",
-      "version": "0.3.1",
+      "version": "0.3.2",
       "dependencies": {
         "@types/node": "^20",
         "slates": "1.0.0-rc.37",
@@ -2477,7 +2477,7 @@
     },
     "integrations/chatbotkit": {
       "name": "@slates-integrations/chatbotkit",
-      "version": "0.3.1",
+      "version": "0.3.2",
       "dependencies": {
         "@types/node": "^20",
         "slates": "1.0.0-rc.37",
@@ -2551,7 +2551,7 @@
     },
     "integrations/claid-ai": {
       "name": "@slates-integrations/claidai",
-      "version": "0.3.0",
+      "version": "0.3.1",
       "dependencies": {
         "@types/node": "^20",
         "slates": "1.0.0-rc.28",
@@ -2563,7 +2563,7 @@
     },
     "integrations/classmarker": {
       "name": "@slates-integrations/classmarker",
-      "version": "0.3.3",
+      "version": "0.3.4",
       "dependencies": {
         "@types/node": "^20",
         "slates": "1.0.0-rc.37",
@@ -2588,7 +2588,7 @@
     },
     "integrations/clearout": {
       "name": "@slates-integrations/clearout",
-      "version": "0.3.2",
+      "version": "0.3.3",
       "dependencies": {
         "@types/node": "^20",
         "slates": "1.0.0-rc.37",
@@ -2600,7 +2600,7 @@
     },
     "integrations/clickhouse": {
       "name": "@slates-integrations/clickhouse",
-      "version": "0.4.0",
+      "version": "0.4.1",
       "dependencies": {
         "@lowerdeck/error": "^1.1.0",
         "@types/node": "^20",
@@ -2613,7 +2613,7 @@
     },
     "integrations/clickmeeting": {
       "name": "@slates-integrations/clickmeeting",
-      "version": "0.2.3",
+      "version": "0.2.4",
       "dependencies": {
         "@types/node": "^20",
         "slates": "1.0.0-rc.37",
@@ -2625,7 +2625,7 @@
     },
     "integrations/clicksend": {
       "name": "@slates-integrations/clicksend",
-      "version": "0.3.4",
+      "version": "0.3.5",
       "dependencies": {
         "@types/node": "^20",
         "slates": "1.0.0-rc.37",
@@ -2652,7 +2652,7 @@
     },
     "integrations/clientary": {
       "name": "@slates-integrations/clientary",
-      "version": "0.3.1",
+      "version": "0.3.2",
       "dependencies": {
         "@types/node": "^20",
         "slates": "1.0.0-rc.37",
@@ -2664,7 +2664,7 @@
     },
     "integrations/clockify": {
       "name": "@slates-integrations/clockify",
-      "version": "0.3.4",
+      "version": "0.3.5",
       "dependencies": {
         "@types/node": "^20",
         "slates": "1.0.0-rc.37",
@@ -2702,7 +2702,7 @@
     },
     "integrations/cloudconvert": {
       "name": "@slates-integrations/cloudconvert",
-      "version": "0.3.2",
+      "version": "0.3.3",
       "dependencies": {
         "@lowerdeck/error": "^1.0.5",
         "@types/node": "^20",
@@ -2772,7 +2772,7 @@
     },
     "integrations/coassemble": {
       "name": "@slates-integrations/coassemble",
-      "version": "0.3.1",
+      "version": "0.3.2",
       "dependencies": {
         "@types/node": "^20",
         "slates": "1.0.0-rc.37",
@@ -2811,7 +2811,7 @@
     },
     "integrations/codemagic": {
       "name": "@slates-integrations/codemagic",
-      "version": "0.3.3",
+      "version": "0.3.4",
       "dependencies": {
         "@types/node": "^20",
         "slates": "1.0.0-rc.37",
@@ -2823,7 +2823,7 @@
     },
     "integrations/codereadr": {
       "name": "@slates-integrations/codereadr",
-      "version": "0.2.4",
+      "version": "0.2.5",
       "dependencies": {
         "@types/node": "^20",
         "slates": "1.0.0-rc.37",
@@ -2835,7 +2835,7 @@
     },
     "integrations/cody": {
       "name": "@slates-integrations/cody",
-      "version": "0.3.2",
+      "version": "0.3.3",
       "dependencies": {
         "@types/node": "^20",
         "slates": "1.0.0-rc.25",
@@ -2888,7 +2888,7 @@
     },
     "integrations/coinmarketcap": {
       "name": "@slates-integrations/coinmarketcap",
-      "version": "0.4.0",
+      "version": "0.4.1",
       "dependencies": {
         "@types/node": "^20",
         "slates": "1.0.0-rc.37",
@@ -2900,7 +2900,7 @@
     },
     "integrations/coinranking": {
       "name": "@slates-integrations/coinranking",
-      "version": "0.4.0",
+      "version": "0.4.1",
       "dependencies": {
         "@types/node": "^20",
         "slates": "1.0.0-rc.37",
@@ -2924,7 +2924,7 @@
     },
     "integrations/commcare": {
       "name": "@slates-integrations/commcare",
-      "version": "0.3.2",
+      "version": "0.3.3",
       "dependencies": {
         "@types/node": "^20",
         "slates": "1.0.0-rc.37",
@@ -3006,7 +3006,7 @@
     },
     "integrations/contentful-graphql": {
       "name": "@slates-integrations/contentful-graphql",
-      "version": "0.3.2",
+      "version": "0.3.3",
       "dependencies": {
         "@lowerdeck/error": "^1.0.5",
         "@types/node": "^20",
@@ -3043,7 +3043,7 @@
     },
     "integrations/control-d": {
       "name": "@slates-integrations/control-d",
-      "version": "0.3.1",
+      "version": "0.3.2",
       "dependencies": {
         "@types/node": "^20",
         "slates": "1.0.0-rc.28",
@@ -3055,7 +3055,7 @@
     },
     "integrations/conversion-tools": {
       "name": "@slates-integrations/conversion-tools",
-      "version": "0.3.1",
+      "version": "0.3.2",
       "dependencies": {
         "@types/node": "^20",
         "slates": "1.0.0-rc.37",
@@ -3097,7 +3097,7 @@
     },
     "integrations/convex": {
       "name": "@slates-integrations/convex",
-      "version": "0.3.2",
+      "version": "0.3.3",
       "dependencies": {
         "@types/node": "^20",
         "slates": "1.0.0-rc.37",
@@ -3111,7 +3111,7 @@
     },
     "integrations/conveyor": {
       "name": "@slates-integrations/conveyor",
-      "version": "0.3.2",
+      "version": "0.3.3",
       "dependencies": {
         "@types/node": "^20",
         "slates": "1.0.0-rc.37",
@@ -3149,7 +3149,7 @@
     },
     "integrations/corrently": {
       "name": "@slates-integrations/corrently",
-      "version": "0.2.1",
+      "version": "0.2.2",
       "dependencies": {
         "@types/node": "^20",
         "slates": "1.0.0-rc.28",
@@ -3161,7 +3161,7 @@
     },
     "integrations/countdown-api": {
       "name": "@slates-integrations/countdown-api",
-      "version": "0.3.2",
+      "version": "0.3.3",
       "dependencies": {
         "@types/node": "^20",
         "slates": "1.0.0-rc.37",
@@ -3173,7 +3173,7 @@
     },
     "integrations/coupa": {
       "name": "@slates-integrations/coupa",
-      "version": "0.3.2",
+      "version": "0.3.3",
       "dependencies": {
         "@lowerdeck/error": "^1.0.5",
         "@types/node": "^20",
@@ -3188,7 +3188,7 @@
     },
     "integrations/craftmypdf": {
       "name": "@slates-integrations/craftmypdf",
-      "version": "0.3.2",
+      "version": "0.3.3",
       "dependencies": {
         "@types/node": "^20",
         "slates": "1.0.0-rc.37",
@@ -3221,7 +3221,7 @@
     },
     "integrations/crowdin": {
       "name": "@slates-integrations/crowdin",
-      "version": "0.3.2",
+      "version": "0.3.3",
       "dependencies": {
         "@types/node": "^20",
         "slates": "1.0.0-rc.37",
@@ -3235,7 +3235,7 @@
     },
     "integrations/crowterminal": {
       "name": "@slates-integrations/crowterminal",
-      "version": "0.2.2",
+      "version": "0.2.3",
       "dependencies": {
         "@types/node": "^20",
         "slates": "1.0.0-rc.37",
@@ -3259,7 +3259,7 @@
     },
     "integrations/cults": {
       "name": "@slates-integrations/cults",
-      "version": "0.3.1",
+      "version": "0.3.2",
       "dependencies": {
         "@types/node": "^20",
         "slates": "1.0.0-rc.37",
@@ -3283,7 +3283,7 @@
     },
     "integrations/currencyscoop": {
       "name": "@slates-integrations/currencyscoop",
-      "version": "0.3.0",
+      "version": "0.3.1",
       "dependencies": {
         "@types/node": "^20",
         "slates": "1.0.0-rc.28",
@@ -3295,7 +3295,7 @@
     },
     "integrations/currents-api": {
       "name": "@slates-integrations/currents-api",
-      "version": "0.3.0",
+      "version": "0.3.1",
       "dependencies": {
         "@types/node": "^20",
         "slates": "1.0.0-rc.28",
@@ -3309,7 +3309,7 @@
     },
     "integrations/cursor": {
       "name": "@slates-integrations/cursor",
-      "version": "0.3.5",
+      "version": "0.3.6",
       "dependencies": {
         "@types/node": "^20",
         "slates": "1.0.0-rc.37",
@@ -3344,7 +3344,7 @@
     },
     "integrations/customgpt": {
       "name": "@slates-integrations/customgpt",
-      "version": "0.3.2",
+      "version": "0.3.3",
       "dependencies": {
         "@types/node": "^20",
         "slates": "1.0.0-rc.37",
@@ -3356,7 +3356,7 @@
     },
     "integrations/customjs": {
       "name": "@slates-integrations/customjs",
-      "version": "0.3.1",
+      "version": "0.3.2",
       "dependencies": {
         "@types/node": "^20",
         "slates": "1.0.0-rc.28",
@@ -3392,7 +3392,7 @@
     },
     "integrations/dadata-ru": {
       "name": "@slates-integrations/dadataru",
-      "version": "0.3.0",
+      "version": "0.3.1",
       "dependencies": {
         "@types/node": "^20",
         "slates": "1.0.0-rc.29",
@@ -3440,7 +3440,7 @@
     },
     "integrations/data247": {
       "name": "@slates-integrations/data247",
-      "version": "0.3.0",
+      "version": "0.3.1",
       "dependencies": {
         "@types/node": "^20",
         "slates": "1.0.0-rc.28",
@@ -3452,7 +3452,7 @@
     },
     "integrations/databox": {
       "name": "@slates-integrations/databox",
-      "version": "0.3.2",
+      "version": "0.3.3",
       "dependencies": {
         "@types/node": "^20",
         "slates": "1.0.0-rc.37",
@@ -3496,7 +3496,7 @@
     },
     "integrations/dataforseo": {
       "name": "@slates-integrations/dataforseo",
-      "version": "0.3.0",
+      "version": "0.3.1",
       "dependencies": {
         "@lowerdeck/error": "^1.1.0",
         "@types/node": "^20",
@@ -3536,7 +3536,7 @@
     },
     "integrations/datascope": {
       "name": "@slates-integrations/datascope",
-      "version": "0.3.2",
+      "version": "0.3.3",
       "dependencies": {
         "@types/node": "^20",
         "slates": "1.0.0-rc.37",
@@ -3585,7 +3585,7 @@
     },
     "integrations/decodo": {
       "name": "@slates-integrations/decodo",
-      "version": "0.3.0",
+      "version": "0.3.1",
       "dependencies": {
         "@types/node": "^20",
         "slates": "1.0.0-rc.28",
@@ -3627,7 +3627,7 @@
     },
     "integrations/deepimage": {
       "name": "@slates-integrations/deepimage",
-      "version": "0.3.0",
+      "version": "0.3.1",
       "dependencies": {
         "@types/node": "^20",
         "slates": "1.0.0-rc.28",
@@ -3639,7 +3639,7 @@
     },
     "integrations/deepseek": {
       "name": "@slates-integrations/deepseek",
-      "version": "0.2.2",
+      "version": "0.2.3",
       "dependencies": {
         "@lowerdeck/error": "^1.1.0",
         "@types/node": "^20",
@@ -3652,7 +3652,7 @@
     },
     "integrations/delighted": {
       "name": "@slates-integrations/delighted",
-      "version": "0.3.0",
+      "version": "0.3.1",
       "dependencies": {
         "@lowerdeck/error": "^1.0.5",
         "@types/node": "^20",
@@ -3679,7 +3679,7 @@
     },
     "integrations/deployhq": {
       "name": "@slates-integrations/deployhq",
-      "version": "0.3.1",
+      "version": "0.3.2",
       "dependencies": {
         "@types/node": "^20",
         "slates": "1.0.0-rc.37",
@@ -3691,7 +3691,7 @@
     },
     "integrations/desktime": {
       "name": "@slates-integrations/desktime",
-      "version": "0.3.1",
+      "version": "0.3.2",
       "dependencies": {
         "@types/node": "^20",
         "slates": "1.0.0-rc.37",
@@ -3729,7 +3729,7 @@
     },
     "integrations/dialmycalls": {
       "name": "@slates-integrations/dialmycalls",
-      "version": "0.3.2",
+      "version": "0.3.3",
       "dependencies": {
         "@types/node": "^20",
         "slates": "1.0.0-rc.37",
@@ -3757,7 +3757,7 @@
     },
     "integrations/dictionary-api": {
       "name": "@slates-integrations/dictionary-api",
-      "version": "0.3.0",
+      "version": "0.3.1",
       "dependencies": {
         "@types/node": "^20",
         "slates": "1.0.0-rc.28",
@@ -3821,7 +3821,7 @@
     },
     "integrations/dnsfilter": {
       "name": "@slates-integrations/dnsfilter",
-      "version": "0.3.1",
+      "version": "0.3.2",
       "dependencies": {
         "@types/node": "^20",
         "slates": "1.0.0-rc.28",
@@ -3833,7 +3833,7 @@
     },
     "integrations/dock-labs-truvera": {
       "name": "@slates-integrations/dock-labs-truvera",
-      "version": "0.3.1",
+      "version": "0.3.2",
       "dependencies": {
         "@types/node": "^20",
         "slates": "1.0.0-rc.28",
@@ -3870,7 +3870,7 @@
     },
     "integrations/docnify": {
       "name": "@slates-integrations/docnify",
-      "version": "0.3.0",
+      "version": "0.3.1",
       "dependencies": {
         "@types/node": "^20",
         "slates": "1.0.0-rc.28",
@@ -3882,7 +3882,7 @@
     },
     "integrations/docparser": {
       "name": "@slates-integrations/docparser",
-      "version": "0.2.1",
+      "version": "0.2.2",
       "dependencies": {
         "@lowerdeck/error": "^1.1.0",
         "@types/node": "^20",
@@ -3895,7 +3895,7 @@
     },
     "integrations/docraptor": {
       "name": "@slates-integrations/docraptor",
-      "version": "0.3.1",
+      "version": "0.3.2",
       "dependencies": {
         "@types/node": "^20",
         "slates": "1.0.0-rc.37",
@@ -3907,7 +3907,7 @@
     },
     "integrations/docsautomator": {
       "name": "@slates-integrations/docsautomator",
-      "version": "0.3.1",
+      "version": "0.3.2",
       "dependencies": {
         "@types/node": "^20",
         "slates": "1.0.0-rc.37",
@@ -3931,7 +3931,7 @@
     },
     "integrations/docsumo": {
       "name": "@slates-integrations/docsumo",
-      "version": "0.2.2",
+      "version": "0.2.3",
       "dependencies": {
         "@lowerdeck/error": "^1.1.0",
         "@types/node": "^20",
@@ -3946,7 +3946,7 @@
     },
     "integrations/docugenerate": {
       "name": "@slates-integrations/docugenerate",
-      "version": "0.3.2",
+      "version": "0.3.3",
       "dependencies": {
         "@types/node": "^20",
         "slates": "1.0.0-rc.37",
@@ -3964,7 +3964,7 @@
     },
     "integrations/documenso": {
       "name": "@slates-integrations/documenso",
-      "version": "0.3.2",
+      "version": "0.3.3",
       "dependencies": {
         "@lowerdeck/error": "^1.0.5",
         "@types/node": "^20",
@@ -3979,7 +3979,7 @@
     },
     "integrations/documint": {
       "name": "@slates-integrations/documint",
-      "version": "0.3.0",
+      "version": "0.3.1",
       "dependencies": {
         "@types/node": "^20",
         "slates": "1.0.0-rc.28",
@@ -3991,7 +3991,7 @@
     },
     "integrations/docupilot": {
       "name": "@slates-integrations/docupilot",
-      "version": "0.3.2",
+      "version": "0.3.3",
       "dependencies": {
         "@types/node": "^20",
         "slates": "1.0.0-rc.37",
@@ -4021,7 +4021,7 @@
     },
     "integrations/docuseal": {
       "name": "@slates-integrations/docuseal",
-      "version": "0.3.4",
+      "version": "0.3.5",
       "dependencies": {
         "@lowerdeck/error": "^1.0.5",
         "@types/node": "^20",
@@ -4063,7 +4063,7 @@
     },
     "integrations/doppler": {
       "name": "@slates-integrations/doppler",
-      "version": "0.3.2",
+      "version": "0.3.3",
       "dependencies": {
         "@types/node": "^20",
         "slates": "1.0.0-rc.37",
@@ -4089,7 +4089,7 @@
     },
     "integrations/dotsimple": {
       "name": "@slates-integrations/dotsimple",
-      "version": "0.3.0",
+      "version": "0.3.1",
       "dependencies": {
         "@types/node": "^20",
         "slates": "1.0.0-rc.28",
@@ -4101,7 +4101,7 @@
     },
     "integrations/dovetail": {
       "name": "@slates-integrations/dovetail",
-      "version": "0.3.2",
+      "version": "0.3.3",
       "dependencies": {
         "@types/node": "^20",
         "slates": "1.0.0-rc.37",
@@ -4128,7 +4128,7 @@
     },
     "integrations/draftable": {
       "name": "@slates-integrations/draftable",
-      "version": "0.3.0",
+      "version": "0.3.1",
       "dependencies": {
         "@types/node": "^20",
         "slates": "1.0.0-rc.28",
@@ -4140,7 +4140,7 @@
     },
     "integrations/dreamstudio": {
       "name": "@slates-integrations/dreamstudio",
-      "version": "0.2.3",
+      "version": "0.2.4",
       "dependencies": {
         "@types/node": "^20",
         "slates": "1.0.0-rc.25",
@@ -4196,7 +4196,7 @@
     },
     "integrations/dromo": {
       "name": "@slates-integrations/dromo",
-      "version": "0.3.1",
+      "version": "0.3.2",
       "dependencies": {
         "@types/node": "^20",
         "slates": "1.0.0-rc.37",
@@ -4235,7 +4235,7 @@
     },
     "integrations/dub": {
       "name": "@slates-integrations/dub",
-      "version": "0.3.2",
+      "version": "0.3.3",
       "dependencies": {
         "@types/node": "^20",
         "slates": "1.0.0-rc.37",
@@ -4284,7 +4284,7 @@
     },
     "integrations/dynapictures": {
       "name": "@slates-integrations/dynapictures",
-      "version": "0.3.2",
+      "version": "0.3.3",
       "dependencies": {
         "@types/node": "^20",
         "slates": "1.0.0-rc.37",
@@ -4302,7 +4302,7 @@
     },
     "integrations/e2b": {
       "name": "@slates-integrations/e2b",
-      "version": "0.2.5",
+      "version": "0.2.6",
       "dependencies": {
         "@types/node": "^20",
         "slates": "1.0.0-rc.37",
@@ -4314,7 +4314,7 @@
     },
     "integrations/eagle-doc": {
       "name": "@slates-integrations/eagle-doc",
-      "version": "0.3.0",
+      "version": "0.3.1",
       "dependencies": {
         "@types/node": "^20",
         "slates": "1.0.0-rc.28",
@@ -4338,7 +4338,7 @@
     },
     "integrations/ecologi": {
       "name": "@slates-integrations/ecologi",
-      "version": "0.3.0",
+      "version": "0.3.1",
       "dependencies": {
         "@types/node": "^20",
         "slates": "1.0.0-rc.28",
@@ -4350,7 +4350,7 @@
     },
     "integrations/egnyte": {
       "name": "@slates-integrations/egnyte",
-      "version": "0.3.2",
+      "version": "0.3.3",
       "dependencies": {
         "@lowerdeck/error": "^1.0.5",
         "@types/node": "^20",
@@ -4395,7 +4395,7 @@
     },
     "integrations/elevenreader": {
       "name": "@slates-integrations/elevenreader",
-      "version": "0.3.1",
+      "version": "0.3.2",
       "dependencies": {
         "@types/node": "^20",
         "slates": "1.0.0-rc.37",
@@ -4409,7 +4409,7 @@
     },
     "integrations/elorus": {
       "name": "@slates-integrations/elorus",
-      "version": "0.3.1",
+      "version": "0.3.2",
       "dependencies": {
         "@types/node": "^20",
         "slates": "1.0.0-rc.37",
@@ -4433,7 +4433,7 @@
     },
     "integrations/emaillistverify": {
       "name": "@slates-integrations/emaillistverify",
-      "version": "0.3.1",
+      "version": "0.3.2",
       "dependencies": {
         "@types/node": "^20",
         "slates": "1.0.0-rc.37",
@@ -4471,7 +4471,7 @@
     },
     "integrations/encodian": {
       "name": "@slates-integrations/encodian",
-      "version": "0.3.1",
+      "version": "0.3.2",
       "dependencies": {
         "@types/node": "^20",
         "slates": "1.0.0-rc.37",
@@ -4495,7 +4495,7 @@
     },
     "integrations/engage": {
       "name": "@slates-integrations/engage",
-      "version": "0.3.0",
+      "version": "0.3.1",
       "dependencies": {
         "@types/node": "^20",
         "slates": "1.0.0-rc.28",
@@ -4519,7 +4519,7 @@
     },
     "integrations/enigma": {
       "name": "@slates-integrations/enigma",
-      "version": "0.3.0",
+      "version": "0.3.1",
       "dependencies": {
         "@types/node": "^20",
         "slates": "1.0.0-rc.28",
@@ -4543,7 +4543,7 @@
     },
     "integrations/eodhd-apis": {
       "name": "@slates-integrations/eodhd-apis",
-      "version": "0.3.1",
+      "version": "0.3.2",
       "dependencies": {
         "@types/node": "^20",
         "slates": "1.0.0-rc.37",
@@ -4570,7 +4570,7 @@
     },
     "integrations/erpnext": {
       "name": "@slates-integrations/erpnext",
-      "version": "0.2.2",
+      "version": "0.2.3",
       "dependencies": {
         "@types/node": "^20",
         "slates": "1.0.0-rc.37",
@@ -4582,7 +4582,7 @@
     },
     "integrations/esignatures-io": {
       "name": "@slates-integrations/esignaturesio",
-      "version": "0.3.2",
+      "version": "0.3.3",
       "dependencies": {
         "@types/node": "^20",
         "slates": "1.0.0-rc.37",
@@ -4606,7 +4606,7 @@
     },
     "integrations/esputnik": {
       "name": "@slates-integrations/esputnik",
-      "version": "0.2.3",
+      "version": "0.2.4",
       "dependencies": {
         "@types/node": "^20",
         "slates": "1.0.0-rc.37",
@@ -4618,7 +4618,7 @@
     },
     "integrations/etermin": {
       "name": "@slates-integrations/etermin",
-      "version": "0.3.1",
+      "version": "0.3.2",
       "dependencies": {
         "@types/node": "^20",
         "slates": "1.0.0-rc.37",
@@ -4680,7 +4680,7 @@
     },
     "integrations/everhour": {
       "name": "@slates-integrations/everhour",
-      "version": "0.3.1",
+      "version": "0.3.2",
       "dependencies": {
         "@types/node": "^20",
         "slates": "1.0.0-rc.37",
@@ -4774,7 +4774,7 @@
     },
     "integrations/extracta-ai": {
       "name": "@slates-integrations/extractaai",
-      "version": "0.3.2",
+      "version": "0.3.3",
       "dependencies": {
         "@types/node": "^20",
         "slates": "1.0.0-rc.37",
@@ -4807,7 +4807,7 @@
     },
     "integrations/faceup": {
       "name": "@slates-integrations/faceup",
-      "version": "0.3.0",
+      "version": "0.3.1",
       "dependencies": {
         "@types/node": "^20",
         "slates": "1.0.0-rc.28",
@@ -4819,7 +4819,7 @@
     },
     "integrations/fal-ai": {
       "name": "@slates-integrations/falai",
-      "version": "0.2.5",
+      "version": "0.2.6",
       "dependencies": {
         "@types/node": "^20",
         "slates": "1.0.0-rc.37",
@@ -4839,7 +4839,7 @@
     },
     "integrations/faraday": {
       "name": "@slates-integrations/faraday",
-      "version": "0.3.1",
+      "version": "0.3.2",
       "dependencies": {
         "@types/node": "^20",
         "slates": "1.0.0-rc.37",
@@ -4864,7 +4864,7 @@
     },
     "integrations/feathery": {
       "name": "@slates-integrations/feathery",
-      "version": "0.3.2",
+      "version": "0.3.3",
       "dependencies": {
         "@types/node": "^20",
         "slates": "1.0.0-rc.37",
@@ -4882,7 +4882,7 @@
     },
     "integrations/felt": {
       "name": "@slates-integrations/felt",
-      "version": "0.3.0",
+      "version": "0.3.1",
       "dependencies": {
         "@types/node": "^20",
         "slates": "1.0.0-rc.28",
@@ -4894,7 +4894,7 @@
     },
     "integrations/fibery": {
       "name": "@slates-integrations/fibery",
-      "version": "0.3.1",
+      "version": "0.3.2",
       "dependencies": {
         "@types/node": "^20",
         "slates": "1.0.0-rc.37",
@@ -5032,7 +5032,7 @@
     },
     "integrations/finerworks": {
       "name": "@slates-integrations/finerworks",
-      "version": "0.3.1",
+      "version": "0.3.2",
       "dependencies": {
         "@types/node": "^20",
         "slates": "1.0.0-rc.37",
@@ -5044,7 +5044,7 @@
     },
     "integrations/fingertip": {
       "name": "@slates-integrations/fingertip",
-      "version": "0.4.0",
+      "version": "0.4.1",
       "dependencies": {
         "@types/node": "^20",
         "slates": "1.0.0-rc.28",
@@ -5056,7 +5056,7 @@
     },
     "integrations/finmei": {
       "name": "@slates-integrations/finmei",
-      "version": "0.3.0",
+      "version": "0.3.1",
       "dependencies": {
         "@types/node": "^20",
         "slates": "1.0.0-rc.28",
@@ -5123,7 +5123,7 @@
     },
     "integrations/firmao": {
       "name": "@slates-integrations/firmao",
-      "version": "0.3.1",
+      "version": "0.3.2",
       "dependencies": {
         "@types/node": "^20",
         "slates": "1.0.0-rc.37",
@@ -5225,7 +5225,7 @@
     },
     "integrations/folk": {
       "name": "@slates-integrations/folk",
-      "version": "0.3.2",
+      "version": "0.3.3",
       "dependencies": {
         "@types/node": "^20",
         "slates": "1.0.0-rc.37",
@@ -5239,7 +5239,7 @@
     },
     "integrations/follow-up-boss": {
       "name": "@slates-integrations/follow-up-boss",
-      "version": "0.3.4",
+      "version": "0.3.5",
       "dependencies": {
         "@types/node": "^20",
         "slates": "1.0.0-rc.37",
@@ -5263,7 +5263,7 @@
     },
     "integrations/forcemanager": {
       "name": "@slates-integrations/forcemanager",
-      "version": "0.4.1",
+      "version": "0.4.2",
       "dependencies": {
         "@types/node": "^20",
         "slates": "1.0.0-rc.37",
@@ -5275,7 +5275,7 @@
     },
     "integrations/formbricks": {
       "name": "@slates-integrations/formbricks",
-      "version": "0.3.2",
+      "version": "0.3.3",
       "dependencies": {
         "@lowerdeck/error": "^1.0.5",
         "@types/node": "^20",
@@ -5352,7 +5352,7 @@
     },
     "integrations/freeagent": {
       "name": "@slates-integrations/freeagent",
-      "version": "0.3.3",
+      "version": "0.3.4",
       "dependencies": {
         "@types/node": "^20",
         "slates": "1.0.0-rc.37",
@@ -5437,7 +5437,7 @@
     },
     "integrations/fullenrich": {
       "name": "@slates-integrations/fullenrich",
-      "version": "0.3.0",
+      "version": "0.3.1",
       "dependencies": {
         "@types/node": "^20",
         "slates": "1.0.0-rc.28",
@@ -5476,7 +5476,7 @@
     },
     "integrations/gamma": {
       "name": "@slates-integrations/gamma",
-      "version": "0.3.1",
+      "version": "0.3.2",
       "dependencies": {
         "@types/node": "^20",
         "slates": "1.0.0-rc.37",
@@ -5539,7 +5539,7 @@
     },
     "integrations/genderapi-io": {
       "name": "@slates-integrations/genderapiio",
-      "version": "0.3.0",
+      "version": "0.3.1",
       "dependencies": {
         "@types/node": "^20",
         "slates": "1.0.0-rc.28",
@@ -5551,7 +5551,7 @@
     },
     "integrations/genderize": {
       "name": "@slates-integrations/genderize",
-      "version": "0.3.0",
+      "version": "0.3.1",
       "dependencies": {
         "@types/node": "^20",
         "slates": "1.0.0-rc.28",
@@ -5575,7 +5575,7 @@
     },
     "integrations/geocodio": {
       "name": "@slates-integrations/geocodio",
-      "version": "0.3.0",
+      "version": "0.3.1",
       "dependencies": {
         "@types/node": "^20",
         "slates": "1.0.0-rc.28",
@@ -5587,7 +5587,7 @@
     },
     "integrations/geokeo": {
       "name": "@slates-integrations/geokeo",
-      "version": "0.3.0",
+      "version": "0.3.1",
       "dependencies": {
         "@types/node": "^20",
         "slates": "1.0.0-rc.28",
@@ -5611,7 +5611,7 @@
     },
     "integrations/getprospect": {
       "name": "@slates-integrations/getprospect",
-      "version": "0.3.1",
+      "version": "0.3.2",
       "dependencies": {
         "@types/node": "^20",
         "slates": "1.0.0-rc.37",
@@ -5638,7 +5638,7 @@
     },
     "integrations/gift-up": {
       "name": "@slates-integrations/gift-up",
-      "version": "0.3.1",
+      "version": "0.3.2",
       "dependencies": {
         "@types/node": "^20",
         "slates": "1.0.0-rc.37",
@@ -5662,7 +5662,7 @@
     },
     "integrations/giphy": {
       "name": "@slates-integrations/giphy",
-      "version": "0.3.3",
+      "version": "0.3.4",
       "dependencies": {
         "@types/node": "^20",
         "slates": "1.0.0-rc.37",
@@ -5690,7 +5690,7 @@
     },
     "integrations/gitea": {
       "name": "@slates-integrations/gitea",
-      "version": "0.2.5",
+      "version": "0.2.6",
       "dependencies": {
         "@types/node": "^20",
         "slates": "1.0.0-rc.37",
@@ -5746,7 +5746,7 @@
     },
     "integrations/givebutter": {
       "name": "@slates-integrations/givebutter",
-      "version": "0.3.2",
+      "version": "0.3.3",
       "dependencies": {
         "@types/node": "^20",
         "slates": "1.0.0-rc.37",
@@ -5758,7 +5758,7 @@
     },
     "integrations/gladia": {
       "name": "@slates-integrations/gladia",
-      "version": "0.2.4",
+      "version": "0.2.5",
       "dependencies": {
         "@types/node": "^20",
         "slates": "1.0.0-rc.37",
@@ -5784,7 +5784,7 @@
     },
     "integrations/globalping": {
       "name": "@slates-integrations/globalping",
-      "version": "0.3.0",
+      "version": "0.3.1",
       "dependencies": {
         "@types/node": "^20",
         "slates": "1.0.0-rc.28",
@@ -5820,7 +5820,7 @@
     },
     "integrations/godial": {
       "name": "@slates-integrations/godial",
-      "version": "0.3.0",
+      "version": "0.3.1",
       "dependencies": {
         "@types/node": "^20",
         "slates": "1.0.0-rc.28",
@@ -5981,7 +5981,7 @@
     },
     "integrations/google-classroom": {
       "name": "@slates-integrations/google-classroom",
-      "version": "0.2.6",
+      "version": "0.2.7",
       "dependencies": {
         "@slates/google-identity-recipes": "1.0.3",
         "@types/node": "^20",
@@ -6315,7 +6315,7 @@
     },
     "integrations/grafana": {
       "name": "@slates-integrations/grafana",
-      "version": "0.2.2",
+      "version": "0.2.3",
       "dependencies": {
         "@lowerdeck/error": "^1.1.0",
         "@types/node": "^20",
@@ -6328,7 +6328,7 @@
     },
     "integrations/grafbase": {
       "name": "@slates-integrations/grafbase",
-      "version": "0.3.0",
+      "version": "0.3.1",
       "dependencies": {
         "@types/node": "^20",
         "slates": "1.0.0-rc.28",
@@ -6380,7 +6380,7 @@
     },
     "integrations/griptape": {
       "name": "@slates-integrations/griptape",
-      "version": "0.2.3",
+      "version": "0.2.4",
       "dependencies": {
         "@types/node": "^20",
         "slates": "1.0.0-rc.25",
@@ -6394,7 +6394,7 @@
     },
     "integrations/grist": {
       "name": "@slates-integrations/grist",
-      "version": "0.3.1",
+      "version": "0.3.2",
       "dependencies": {
         "@types/node": "^20",
         "slates": "1.0.0-rc.37",
@@ -6421,7 +6421,7 @@
     },
     "integrations/gtmetrix": {
       "name": "@slates-integrations/gtmetrix",
-      "version": "0.3.1",
+      "version": "0.3.2",
       "dependencies": {
         "@types/node": "^20",
         "slates": "1.0.0-rc.37",
@@ -6487,7 +6487,7 @@
     },
     "integrations/hackerrank-work": {
       "name": "@slates-integrations/hackerrank-work",
-      "version": "0.3.1",
+      "version": "0.3.2",
       "dependencies": {
         "@types/node": "^20",
         "slates": "1.0.0-rc.37",
@@ -6514,7 +6514,7 @@
     },
     "integrations/handwrytten": {
       "name": "@slates-integrations/handwrytten",
-      "version": "0.3.2",
+      "version": "0.3.3",
       "dependencies": {
         "@types/node": "^20",
         "slates": "1.0.0-rc.37",
@@ -6526,7 +6526,7 @@
     },
     "integrations/happy-scribe": {
       "name": "@slates-integrations/happy-scribe",
-      "version": "0.3.1",
+      "version": "0.3.2",
       "dependencies": {
         "@types/node": "^20",
         "slates": "1.0.0-rc.37",
@@ -6567,7 +6567,7 @@
     },
     "integrations/headout": {
       "name": "@slates-integrations/headout",
-      "version": "0.3.0",
+      "version": "0.3.1",
       "dependencies": {
         "@types/node": "^20",
         "slates": "1.0.0-rc.28",
@@ -6591,7 +6591,7 @@
     },
     "integrations/heartbeat": {
       "name": "@slates-integrations/heartbeat",
-      "version": "0.3.2",
+      "version": "0.3.3",
       "dependencies": {
         "@types/node": "^20",
         "slates": "1.0.0-rc.37",
@@ -6605,7 +6605,7 @@
     },
     "integrations/helloleads": {
       "name": "@slates-integrations/helloleads",
-      "version": "0.2.1",
+      "version": "0.2.2",
       "dependencies": {
         "@types/node": "^20",
         "slates": "1.0.0-rc.28",
@@ -6658,7 +6658,7 @@
     },
     "integrations/helpwise": {
       "name": "@slates-integrations/helpwise",
-      "version": "0.3.1",
+      "version": "0.3.2",
       "dependencies": {
         "@types/node": "^20",
         "slates": "1.0.0-rc.28",
@@ -6670,7 +6670,7 @@
     },
     "integrations/here": {
       "name": "@slates-integrations/here",
-      "version": "0.3.0",
+      "version": "0.3.1",
       "dependencies": {
         "@types/node": "^20",
         "slates": "1.0.0-rc.28",
@@ -6695,7 +6695,7 @@
     },
     "integrations/hex": {
       "name": "@slates-integrations/hex",
-      "version": "0.3.2",
+      "version": "0.3.3",
       "dependencies": {
         "@types/node": "^20",
         "slates": "1.0.0-rc.37",
@@ -6739,7 +6739,7 @@
     },
     "integrations/heyy": {
       "name": "@slates-integrations/heyy",
-      "version": "0.4.0",
+      "version": "0.4.1",
       "dependencies": {
         "@types/node": "^20",
         "slates": "1.0.0-rc.37",
@@ -6763,7 +6763,7 @@
     },
     "integrations/highergov": {
       "name": "@slates-integrations/highergov",
-      "version": "0.3.1",
+      "version": "0.3.2",
       "dependencies": {
         "@types/node": "^20",
         "slates": "1.0.0-rc.37",
@@ -6842,7 +6842,7 @@
     },
     "integrations/hookdeck": {
       "name": "@slates-integrations/hookdeck",
-      "version": "0.2.3",
+      "version": "0.2.4",
       "dependencies": {
         "@lowerdeck/error": "^1.1.0",
         "@slates/provider": "1.0.0-rc.38",
@@ -6883,7 +6883,7 @@
     },
     "integrations/hotspotsystem": {
       "name": "@slates-integrations/hotspotsystem",
-      "version": "0.3.1",
+      "version": "0.3.2",
       "dependencies": {
         "@types/node": "^20",
         "slates": "1.0.0-rc.37",
@@ -6908,7 +6908,7 @@
     },
     "integrations/hub-planner": {
       "name": "@slates-integrations/hub-planner",
-      "version": "0.3.1",
+      "version": "0.3.2",
       "dependencies": {
         "@types/node": "^20",
         "slates": "1.0.0-rc.37",
@@ -6950,7 +6950,7 @@
     },
     "integrations/humanitix": {
       "name": "@slates-integrations/humanitix",
-      "version": "0.3.1",
+      "version": "0.3.2",
       "dependencies": {
         "@types/node": "^20",
         "slates": "1.0.0-rc.37",
@@ -6974,7 +6974,7 @@
     },
     "integrations/hunter": {
       "name": "@slates-integrations/hunter",
-      "version": "0.3.2",
+      "version": "0.3.3",
       "dependencies": {
         "@lowerdeck/error": "^1.0.5",
         "@types/node": "^20",
@@ -6989,7 +6989,7 @@
     },
     "integrations/hypeauditor": {
       "name": "@slates-integrations/hypeauditor",
-      "version": "0.3.1",
+      "version": "0.3.2",
       "dependencies": {
         "@types/node": "^20",
         "slates": "1.0.0-rc.37",
@@ -7001,7 +7001,7 @@
     },
     "integrations/hyperbrowser": {
       "name": "@slates-integrations/hyperbrowser",
-      "version": "0.3.1",
+      "version": "0.3.2",
       "dependencies": {
         "@types/node": "^20",
         "slates": "1.0.0-rc.37",
@@ -7037,7 +7037,7 @@
     },
     "integrations/ibm-x-force-exchange": {
       "name": "@slates-integrations/ibm-x-force-exchange",
-      "version": "0.3.0",
+      "version": "0.3.1",
       "dependencies": {
         "@types/node": "^20",
         "slates": "1.0.0-rc.28",
@@ -7091,7 +7091,7 @@
     },
     "integrations/ignisign": {
       "name": "@slates-integrations/ignisign",
-      "version": "0.3.2",
+      "version": "0.3.3",
       "dependencies": {
         "@types/node": "^20",
         "slates": "1.0.0-rc.37",
@@ -7103,7 +7103,7 @@
     },
     "integrations/imagekit-io": {
       "name": "@slates-integrations/imagekit",
-      "version": "0.3.2",
+      "version": "0.3.3",
       "dependencies": {
         "@lowerdeck/error": "^1.0.5",
         "@types/node": "^20",
@@ -7142,7 +7142,7 @@
     },
     "integrations/imgbb": {
       "name": "@slates-integrations/imgbb",
-      "version": "0.2.1",
+      "version": "0.2.2",
       "dependencies": {
         "@types/node": "^20",
         "slates": "1.0.0-rc.28",
@@ -7154,7 +7154,7 @@
     },
     "integrations/imgix": {
       "name": "@slates-integrations/imgix",
-      "version": "0.3.4",
+      "version": "0.3.5",
       "dependencies": {
         "@lowerdeck/error": "^1.0.5",
         "@types/node": "^20",
@@ -7169,7 +7169,7 @@
     },
     "integrations/incident-io": {
       "name": "@slates-integrations/incidentio",
-      "version": "0.3.4",
+      "version": "0.3.5",
       "dependencies": {
         "@types/node": "^20",
         "slates": "1.0.0-rc.37",
@@ -7183,7 +7183,7 @@
     },
     "integrations/influxdb-cloud": {
       "name": "@slates-integrations/influxdb-cloud",
-      "version": "0.3.1",
+      "version": "0.3.2",
       "dependencies": {
         "@types/node": "^20",
         "slates": "1.0.0-rc.37",
@@ -7290,7 +7290,7 @@
     },
     "integrations/invision": {
       "name": "@slates-integrations/invision",
-      "version": "0.3.1",
+      "version": "0.3.2",
       "dependencies": {
         "@types/node": "^20",
         "slates": "1.0.0-rc.37",
@@ -7302,7 +7302,7 @@
     },
     "integrations/ip2location": {
       "name": "@slates-integrations/ip2location",
-      "version": "0.3.0",
+      "version": "0.3.1",
       "dependencies": {
         "@types/node": "^20",
         "slates": "1.0.0-rc.29",
@@ -7530,7 +7530,7 @@
     },
     "integrations/kaggle": {
       "name": "@slates-integrations/kaggle",
-      "version": "0.3.2",
+      "version": "0.3.3",
       "dependencies": {
         "@types/node": "^20",
         "slates": "1.0.0-rc.37",
@@ -7556,7 +7556,7 @@
     },
     "integrations/keen-io": {
       "name": "@slates-integrations/keenio",
-      "version": "0.3.2",
+      "version": "0.3.3",
       "dependencies": {
         "@types/node": "^20",
         "slates": "1.0.0-rc.37",
@@ -7568,7 +7568,7 @@
     },
     "integrations/keyword": {
       "name": "@slates-integrations/keyword",
-      "version": "0.3.2",
+      "version": "0.3.3",
       "dependencies": {
         "@types/node": "^20",
         "slates": "1.0.0-rc.37",
@@ -7594,7 +7594,7 @@
     },
     "integrations/kickbox": {
       "name": "@slates-integrations/kickbox",
-      "version": "0.3.0",
+      "version": "0.3.1",
       "dependencies": {
         "@types/node": "^20",
         "slates": "1.0.0-rc.28",
@@ -7636,7 +7636,7 @@
     },
     "integrations/klazify": {
       "name": "@slates-integrations/klazify",
-      "version": "0.3.0",
+      "version": "0.3.1",
       "dependencies": {
         "@types/node": "^20",
         "slates": "1.0.0-rc.28",
@@ -7662,7 +7662,7 @@
     },
     "integrations/knack": {
       "name": "@slates-integrations/knack",
-      "version": "0.3.1",
+      "version": "0.3.2",
       "dependencies": {
         "@types/node": "^20",
         "slates": "1.0.0-rc.37",
@@ -7676,7 +7676,7 @@
     },
     "integrations/ko-fi": {
       "name": "@slates-integrations/ko-fi",
-      "version": "0.3.1",
+      "version": "0.3.2",
       "dependencies": {
         "@types/node": "^20",
         "slates": "1.0.0-rc.37",
@@ -7700,7 +7700,7 @@
     },
     "integrations/kontent-ai": {
       "name": "@slates-integrations/kontentai",
-      "version": "0.3.2",
+      "version": "0.3.3",
       "dependencies": {
         "@types/node": "^20",
         "slates": "1.0.0-rc.37",
@@ -7778,7 +7778,7 @@
     },
     "integrations/lagrowthmachine": {
       "name": "@slates-integrations/la-growth-machine",
-      "version": "0.3.2",
+      "version": "0.3.3",
       "dependencies": {
         "@types/node": "^20",
         "slates": "1.0.0-rc.37",
@@ -7802,7 +7802,7 @@
     },
     "integrations/langbase": {
       "name": "@slates-integrations/langbase",
-      "version": "0.2.0-rc.10",
+      "version": "0.2.0-rc.11",
       "dependencies": {
         "@lowerdeck/error": "^1.1.0",
         "@types/node": "^20",
@@ -7817,7 +7817,7 @@
     },
     "integrations/laposta": {
       "name": "@slates-integrations/laposta",
-      "version": "0.3.1",
+      "version": "0.3.2",
       "dependencies": {
         "@types/node": "^20",
         "slates": "1.0.0-rc.37",
@@ -7872,7 +7872,7 @@
     },
     "integrations/leadboxer": {
       "name": "@slates-integrations/leadboxer",
-      "version": "0.3.2",
+      "version": "0.3.3",
       "dependencies": {
         "@types/node": "^20",
         "slates": "1.0.0-rc.37",
@@ -7896,7 +7896,7 @@
     },
     "integrations/leadiq": {
       "name": "@slates-integrations/leadiq",
-      "version": "0.3.2",
+      "version": "0.3.3",
       "dependencies": {
         "@lowerdeck/error": "^1.0.5",
         "@types/node": "^20",
@@ -7911,7 +7911,7 @@
     },
     "integrations/leexi": {
       "name": "@slates-integrations/leexi",
-      "version": "0.3.1",
+      "version": "0.3.2",
       "dependencies": {
         "@lowerdeck/error": "^1.1.0",
         "@types/node": "^20",
@@ -7992,7 +7992,7 @@
     },
     "integrations/leverly": {
       "name": "@slates-integrations/leverly",
-      "version": "0.3.0",
+      "version": "0.3.1",
       "dependencies": {
         "@types/node": "^20",
         "slates": "1.0.0-rc.28",
@@ -8032,7 +8032,7 @@
     },
     "integrations/linguapop": {
       "name": "@slates-integrations/linguapop",
-      "version": "0.2.1",
+      "version": "0.2.2",
       "dependencies": {
         "@types/node": "^20",
         "slates": "1.0.0-rc.28",
@@ -8056,7 +8056,7 @@
     },
     "integrations/linkedin-ads": {
       "name": "@slates-integrations/linkedin-ads",
-      "version": "0.3.6",
+      "version": "0.3.7",
       "dependencies": {
         "@lowerdeck/error": "^1.0.5",
         "@types/node": "^20",
@@ -8083,7 +8083,7 @@
     },
     "integrations/linkly": {
       "name": "@slates-integrations/linkly",
-      "version": "0.3.2",
+      "version": "0.3.3",
       "dependencies": {
         "@types/node": "^20",
         "slates": "1.0.0-rc.37",
@@ -8107,7 +8107,7 @@
     },
     "integrations/listclean": {
       "name": "@slates-integrations/listclean",
-      "version": "0.3.1",
+      "version": "0.3.2",
       "dependencies": {
         "@types/node": "^20",
         "slates": "1.0.0-rc.28",
@@ -8143,7 +8143,7 @@
     },
     "integrations/llmwhisperer": {
       "name": "@slates-integrations/llmwhisperer",
-      "version": "0.3.1",
+      "version": "0.3.2",
       "dependencies": {
         "@types/node": "^20",
         "slates": "1.0.0-rc.28",
@@ -8167,7 +8167,7 @@
     },
     "integrations/lob": {
       "name": "@slates-integrations/lob",
-      "version": "0.4.0",
+      "version": "0.4.1",
       "dependencies": {
         "@types/node": "^20",
         "slates": "1.0.0-rc.37",
@@ -8259,7 +8259,7 @@
     },
     "integrations/loops-so": {
       "name": "@slates-integrations/loopsso",
-      "version": "0.3.3",
+      "version": "0.3.4",
       "dependencies": {
         "@lowerdeck/error": "^1.0.5",
         "@types/node": "^20",
@@ -8311,7 +8311,7 @@
     },
     "integrations/mailbluster": {
       "name": "@slates-integrations/mailbluster",
-      "version": "0.3.0",
+      "version": "0.3.1",
       "dependencies": {
         "@types/node": "^20",
         "slates": "1.0.0-rc.28",
@@ -8372,7 +8372,7 @@
     },
     "integrations/mailercloud": {
       "name": "@slates-integrations/mailercloud",
-      "version": "0.3.1",
+      "version": "0.3.2",
       "dependencies": {
         "@types/node": "^20",
         "slates": "1.0.0-rc.37",
@@ -8399,7 +8399,7 @@
     },
     "integrations/mailersend": {
       "name": "@slates-integrations/mailersend",
-      "version": "0.3.3",
+      "version": "0.3.4",
       "dependencies": {
         "@types/node": "^20",
         "slates": "1.0.0-rc.37",
@@ -8438,7 +8438,7 @@
     },
     "integrations/mailsoftly": {
       "name": "@slates-integrations/mailsoftly",
-      "version": "0.3.0",
+      "version": "0.3.1",
       "dependencies": {
         "@types/node": "^20",
         "slates": "1.0.0-rc.28",
@@ -8450,7 +8450,7 @@
     },
     "integrations/mailtrap": {
       "name": "@slates-integrations/mailtrap",
-      "version": "0.3.4",
+      "version": "0.3.5",
       "dependencies": {
         "@types/node": "^20",
         "slates": "1.0.0-rc.37",
@@ -8513,7 +8513,7 @@
     },
     "integrations/marketstack": {
       "name": "@slates-integrations/marketstack",
-      "version": "0.4.0",
+      "version": "0.4.1",
       "dependencies": {
         "@types/node": "^20",
         "slates": "1.0.0-rc.37",
@@ -8527,7 +8527,7 @@
     },
     "integrations/matterport": {
       "name": "@slates-integrations/matterport",
-      "version": "0.4.1",
+      "version": "0.4.2",
       "dependencies": {
         "@lowerdeck/error": "^1.1.0",
         "@types/node": "^20",
@@ -8540,7 +8540,7 @@
     },
     "integrations/melo": {
       "name": "@slates-integrations/melo",
-      "version": "0.2.2",
+      "version": "0.2.3",
       "dependencies": {
         "@types/node": "^20",
         "slates": "1.0.0-rc.37",
@@ -8552,7 +8552,7 @@
     },
     "integrations/mem": {
       "name": "@slates-integrations/mem",
-      "version": "0.3.2",
+      "version": "0.3.3",
       "dependencies": {
         "@lowerdeck/error": "^1.0.5",
         "@types/node": "^20",
@@ -8632,7 +8632,7 @@
     },
     "integrations/metaads": {
       "name": "@slates-integrations/meta-ads",
-      "version": "0.2.8",
+      "version": "0.2.9",
       "dependencies": {
         "@lowerdeck/error": "^1.1.0",
         "@types/node": "^20",
@@ -8673,7 +8673,7 @@
     },
     "integrations/metorial-admin": {
       "name": "@slates-integrations/metorial-admin",
-      "version": "0.5.4",
+      "version": "0.5.5",
       "dependencies": {
         "@lowerdeck/error": "^1.1.0",
         "@types/node": "^20",
@@ -8764,7 +8764,7 @@
     },
     "integrations/minerstat": {
       "name": "@slates-integrations/minerstat",
-      "version": "0.3.1",
+      "version": "0.3.2",
       "dependencies": {
         "@types/node": "^20",
         "slates": "1.0.0-rc.37",
@@ -8815,7 +8815,7 @@
     },
     "integrations/mixmax": {
       "name": "@slates-integrations/mixmax",
-      "version": "0.3.3",
+      "version": "0.3.4",
       "dependencies": {
         "@lowerdeck/error": "^1.0.5",
         "@types/node": "^20",
@@ -8845,7 +8845,7 @@
     },
     "integrations/mocean": {
       "name": "@slates-integrations/mocean",
-      "version": "0.2.1",
+      "version": "0.2.2",
       "dependencies": {
         "@types/node": "^20",
         "slates": "1.0.0-rc.28",
@@ -9022,7 +9022,7 @@
     },
     "integrations/motion": {
       "name": "@slates-integrations/motion",
-      "version": "0.3.2",
+      "version": "0.3.3",
       "dependencies": {
         "@types/node": "^20",
         "slates": "1.0.0-rc.37",
@@ -9082,7 +9082,7 @@
     },
     "integrations/mx-toolbox": {
       "name": "@slates-integrations/mxtoolbox",
-      "version": "0.3.0",
+      "version": "0.3.1",
       "dependencies": {
         "@types/node": "^20",
         "slates": "1.0.0-rc.28",
@@ -9263,7 +9263,7 @@
     },
     "integrations/neutrino": {
       "name": "@slates-integrations/neutrino",
-      "version": "0.3.0",
+      "version": "0.3.1",
       "dependencies": {
         "@types/node": "^20",
         "slates": "1.0.0-rc.29",
@@ -9342,7 +9342,7 @@
     },
     "integrations/niftyimages": {
       "name": "@slates-integrations/niftyimages",
-      "version": "0.3.0",
+      "version": "0.3.1",
       "dependencies": {
         "@types/node": "^20",
         "slates": "1.0.0-rc.28",
@@ -9366,7 +9366,7 @@
     },
     "integrations/nocodb": {
       "name": "@slates-integrations/nocodb",
-      "version": "0.3.2",
+      "version": "0.3.3",
       "dependencies": {
         "@types/node": "^20",
         "slates": "1.0.0-rc.37",
@@ -9380,7 +9380,7 @@
     },
     "integrations/nocrm-io": {
       "name": "@slates-integrations/nocrmio",
-      "version": "0.4.2",
+      "version": "0.4.3",
       "dependencies": {
         "@types/node": "^20",
         "slates": "1.0.0-rc.37",
@@ -9392,7 +9392,7 @@
     },
     "integrations/norges-bank": {
       "name": "@slates-integrations/norges-bank",
-      "version": "0.1.0",
+      "version": "0.1.1",
       "dependencies": {
         "@lowerdeck/error": "^1.1.0",
         "@types/node": "^20",
@@ -9405,7 +9405,7 @@
     },
     "integrations/northflank": {
       "name": "@slates-integrations/northflank",
-      "version": "0.3.3",
+      "version": "0.3.4",
       "dependencies": {
         "@types/node": "^20",
         "slates": "1.0.0-rc.37",
@@ -9438,7 +9438,7 @@
     },
     "integrations/nozbe-teams": {
       "name": "@slates-integrations/nozbe-teams",
-      "version": "0.3.2",
+      "version": "0.3.3",
       "dependencies": {
         "@types/node": "^20",
         "slates": "1.0.0-rc.37",
@@ -9462,7 +9462,7 @@
     },
     "integrations/ntfy": {
       "name": "@slates-integrations/ntfy",
-      "version": "0.3.1",
+      "version": "0.3.2",
       "dependencies": {
         "@types/node": "^20",
         "slates": "1.0.0-rc.37",
@@ -9474,7 +9474,7 @@
     },
     "integrations/nusii-proposals": {
       "name": "@slates-integrations/nusii-proposals",
-      "version": "0.3.2",
+      "version": "0.3.3",
       "dependencies": {
         "@types/node": "^20",
         "slates": "1.0.0-rc.37",
@@ -9486,7 +9486,7 @@
     },
     "integrations/nutshell": {
       "name": "@slates-integrations/nutshell",
-      "version": "0.3.2",
+      "version": "0.3.3",
       "dependencies": {
         "@types/node": "^20",
         "slates": "1.0.0-rc.37",
@@ -9500,7 +9500,7 @@
     },
     "integrations/ocr-web-service": {
       "name": "@slates-integrations/ocr-web-service",
-      "version": "0.2.1",
+      "version": "0.2.2",
       "dependencies": {
         "@lowerdeck/error": "^1.1.0",
         "@types/node": "^20",
@@ -9579,7 +9579,7 @@
     },
     "integrations/ollama": {
       "name": "@slates-integrations/ollama",
-      "version": "0.2.0",
+      "version": "0.2.1",
       "dependencies": {
         "@lowerdeck/error": "^1.1.0",
         "@types/node": "^20",
@@ -9678,7 +9678,7 @@
     },
     "integrations/onesignal-rest-api": {
       "name": "@slates-integrations/onesignal-rest-api",
-      "version": "0.3.3",
+      "version": "0.3.4",
       "dependencies": {
         "@types/node": "^20",
         "slates": "1.0.0-rc.37",
@@ -9727,7 +9727,7 @@
     },
     "integrations/opengraph-io": {
       "name": "@slates-integrations/opengraphio",
-      "version": "0.3.0",
+      "version": "0.3.1",
       "dependencies": {
         "@types/node": "^20",
         "slates": "1.0.0-rc.28",
@@ -9739,7 +9739,7 @@
     },
     "integrations/openperplex": {
       "name": "@slates-integrations/openperplex",
-      "version": "0.3.0",
+      "version": "0.3.1",
       "dependencies": {
         "@types/node": "^20",
         "slates": "1.0.0-rc.28",
@@ -9835,7 +9835,7 @@
     },
     "integrations/outline": {
       "name": "@slates-integrations/outline",
-      "version": "0.3.3",
+      "version": "0.3.4",
       "dependencies": {
         "@lowerdeck/error": "^1.0.5",
         "@types/node": "^20",
@@ -9900,7 +9900,7 @@
     },
     "integrations/page-x": {
       "name": "@slates-integrations/page-x",
-      "version": "0.3.0",
+      "version": "0.3.1",
       "dependencies": {
         "@types/node": "^20",
         "slates": "1.0.0-rc.28",
@@ -9942,7 +9942,7 @@
     },
     "integrations/paperform": {
       "name": "@slates-integrations/paperform",
-      "version": "0.3.1",
+      "version": "0.3.2",
       "dependencies": {
         "@types/node": "^20",
         "slates": "1.0.0-rc.37",
@@ -9968,7 +9968,7 @@
     },
     "integrations/paradym": {
       "name": "@slates-integrations/paradym",
-      "version": "0.3.0",
+      "version": "0.3.1",
       "dependencies": {
         "@types/node": "^20",
         "slates": "1.0.0-rc.28",
@@ -9992,7 +9992,7 @@
     },
     "integrations/parma": {
       "name": "@slates-integrations/parma",
-      "version": "0.2.1",
+      "version": "0.2.2",
       "dependencies": {
         "@types/node": "^20",
         "slates": "1.0.0-rc.28",
@@ -10016,7 +10016,7 @@
     },
     "integrations/parsera": {
       "name": "@slates-integrations/parsera",
-      "version": "0.3.0",
+      "version": "0.3.1",
       "dependencies": {
         "@types/node": "^20",
         "slates": "1.0.0-rc.28",
@@ -10040,7 +10040,7 @@
     },
     "integrations/parsio-io": {
       "name": "@slates-integrations/parsioio",
-      "version": "0.3.2",
+      "version": "0.3.3",
       "dependencies": {
         "@types/node": "^20",
         "slates": "1.0.0-rc.37",
@@ -10076,7 +10076,7 @@
     },
     "integrations/payhere": {
       "name": "@slates-integrations/payhere",
-      "version": "0.3.1",
+      "version": "0.3.2",
       "dependencies": {
         "@types/node": "^20",
         "slates": "1.0.0-rc.37",
@@ -10113,7 +10113,7 @@
     },
     "integrations/paystack": {
       "name": "@slates-integrations/paystack",
-      "version": "0.3.4",
+      "version": "0.3.5",
       "dependencies": {
         "@lowerdeck/error": "^1.0.5",
         "@types/node": "^20",
@@ -10193,7 +10193,7 @@
     },
     "integrations/pdfmonkey": {
       "name": "@slates-integrations/pdfmonkey",
-      "version": "0.2.2",
+      "version": "0.2.3",
       "dependencies": {
         "@lowerdeck/error": "^1.1.0",
         "@types/node": "^20",
@@ -10229,7 +10229,7 @@
     },
     "integrations/penpot": {
       "name": "@slates-integrations/penpot",
-      "version": "0.3.2",
+      "version": "0.3.3",
       "dependencies": {
         "@types/node": "^20",
         "slates": "1.0.0-rc.37",
@@ -10241,7 +10241,7 @@
     },
     "integrations/peopledatalabs": {
       "name": "@slates-integrations/people-data-labs",
-      "version": "0.3.3",
+      "version": "0.3.4",
       "dependencies": {
         "@types/node": "^20",
         "slates": "1.0.0-rc.37",
@@ -10255,7 +10255,7 @@
     },
     "integrations/perigon": {
       "name": "@slates-integrations/perigon",
-      "version": "0.3.1",
+      "version": "0.3.2",
       "dependencies": {
         "@types/node": "^20",
         "slates": "1.0.0-rc.37",
@@ -10267,7 +10267,7 @@
     },
     "integrations/perplexityai": {
       "name": "@slates-integrations/perplexity-ai",
-      "version": "0.2.2",
+      "version": "0.2.3",
       "dependencies": {
         "@lowerdeck/error": "^1.1.0",
         "@types/node": "^20",
@@ -10292,7 +10292,7 @@
     },
     "integrations/persona": {
       "name": "@slates-integrations/persona",
-      "version": "0.3.1",
+      "version": "0.3.2",
       "dependencies": {
         "@types/node": "^20",
         "slates": "1.0.0-rc.37",
@@ -10304,7 +10304,7 @@
     },
     "integrations/pexels": {
       "name": "@slates-integrations/pexels",
-      "version": "0.2.3",
+      "version": "0.2.4",
       "dependencies": {
         "@types/node": "^20",
         "slates": "1.0.0-rc.37",
@@ -10503,7 +10503,7 @@
     },
     "integrations/planly": {
       "name": "@slates-integrations/planly",
-      "version": "0.3.1",
+      "version": "0.3.2",
       "dependencies": {
         "@types/node": "^20",
         "slates": "1.0.0-rc.37",
@@ -10555,7 +10555,7 @@
     },
     "integrations/plausible-analytics": {
       "name": "@slates-integrations/plausible-analytics",
-      "version": "0.3.2",
+      "version": "0.3.3",
       "dependencies": {
         "@types/node": "^20",
         "slates": "1.0.0-rc.37",
@@ -10580,7 +10580,7 @@
     },
     "integrations/pointagram": {
       "name": "@slates-integrations/pointagram",
-      "version": "0.3.0",
+      "version": "0.3.1",
       "dependencies": {
         "@types/node": "^20",
         "slates": "1.0.0-rc.28",
@@ -10618,7 +10618,7 @@
     },
     "integrations/poof": {
       "name": "@slates-integrations/poof",
-      "version": "0.2.1",
+      "version": "0.2.2",
       "dependencies": {
         "@types/node": "^20",
         "slates": "1.0.0-rc.28",
@@ -10630,7 +10630,7 @@
     },
     "integrations/postalytics": {
       "name": "@slates-integrations/postalytics",
-      "version": "0.3.0",
+      "version": "0.3.1",
       "dependencies": {
         "@types/node": "^20",
         "slates": "1.0.0-rc.28",
@@ -10694,7 +10694,7 @@
     },
     "integrations/postman": {
       "name": "@slates-integrations/postman",
-      "version": "0.3.4",
+      "version": "0.3.5",
       "dependencies": {
         "@types/node": "^20",
         "slates": "1.0.0-rc.37",
@@ -10778,7 +10778,7 @@
     },
     "integrations/printautopilot": {
       "name": "@slates-integrations/printautopilot",
-      "version": "0.4.0",
+      "version": "0.4.1",
       "dependencies": {
         "@types/node": "^20",
         "slates": "1.0.0-rc.37",
@@ -10790,7 +10790,7 @@
     },
     "integrations/prisma": {
       "name": "@slates-integrations/prisma",
-      "version": "0.3.3",
+      "version": "0.3.4",
       "dependencies": {
         "@types/node": "^20",
         "slates": "1.0.0-rc.25",
@@ -10819,7 +10819,7 @@
     },
     "integrations/proabono": {
       "name": "@slates-integrations/proabono",
-      "version": "0.3.1",
+      "version": "0.3.2",
       "dependencies": {
         "@types/node": "^20",
         "slates": "1.0.0-rc.28",
@@ -10843,7 +10843,7 @@
     },
     "integrations/procfu": {
       "name": "@slates-integrations/procfu",
-      "version": "0.3.1",
+      "version": "0.3.2",
       "dependencies": {
         "@types/node": "^20",
         "slates": "1.0.0-rc.28",
@@ -10867,7 +10867,7 @@
     },
     "integrations/productlane": {
       "name": "@slates-integrations/productlane",
-      "version": "0.3.0",
+      "version": "0.3.1",
       "dependencies": {
         "@types/node": "^20",
         "slates": "1.0.0-rc.37",
@@ -10929,7 +10929,7 @@
     },
     "integrations/push-by-techulus": {
       "name": "@slates-integrations/push-by-techulus",
-      "version": "0.3.0",
+      "version": "0.3.1",
       "dependencies": {
         "@types/node": "^20",
         "slates": "1.0.0-rc.28",
@@ -10941,7 +10941,7 @@
     },
     "integrations/pushbullet": {
       "name": "@slates-integrations/pushbullet",
-      "version": "0.3.1",
+      "version": "0.3.2",
       "dependencies": {
         "@types/node": "^20",
         "slates": "1.0.0-rc.37",
@@ -10955,7 +10955,7 @@
     },
     "integrations/pushover": {
       "name": "@slates-integrations/pushover",
-      "version": "0.3.3",
+      "version": "0.3.4",
       "dependencies": {
         "@types/node": "^20",
         "slates": "1.0.0-rc.37",
@@ -11052,7 +11052,7 @@
     },
     "integrations/ragie": {
       "name": "@slates-integrations/ragie",
-      "version": "0.3.3",
+      "version": "0.3.4",
       "dependencies": {
         "@types/node": "^20",
         "slates": "1.0.0-rc.37",
@@ -11118,7 +11118,7 @@
     },
     "integrations/realphonevalidation": {
       "name": "@slates-integrations/realphonevalidation",
-      "version": "0.3.0",
+      "version": "0.3.1",
       "dependencies": {
         "@types/node": "^20",
         "fast-xml-parser": "^5.7.2",
@@ -11131,7 +11131,7 @@
     },
     "integrations/recallai": {
       "name": "@slates-integrations/recallai",
-      "version": "0.2.5",
+      "version": "0.2.6",
       "dependencies": {
         "@types/node": "^20",
         "slates": "1.0.0-rc.37",
@@ -11189,7 +11189,7 @@
     },
     "integrations/reddit-ads": {
       "name": "@slates-integrations/reddit-ads",
-      "version": "0.4.2",
+      "version": "0.4.3",
       "dependencies": {
         "@lowerdeck/error": "^1.0.5",
         "@types/node": "^20",
@@ -11217,7 +11217,7 @@
     },
     "integrations/referralrock": {
       "name": "@slates-integrations/referralrock",
-      "version": "0.3.2",
+      "version": "0.3.3",
       "dependencies": {
         "@types/node": "^20",
         "slates": "1.0.0-rc.37",
@@ -11241,7 +11241,7 @@
     },
     "integrations/remarkety": {
       "name": "@slates-integrations/remarkety",
-      "version": "0.3.2",
+      "version": "0.3.3",
       "dependencies": {
         "@types/node": "^20",
         "slates": "1.0.0-rc.37",
@@ -11280,7 +11280,7 @@
     },
     "integrations/remove-bg": {
       "name": "@slates-integrations/removebg",
-      "version": "0.3.0",
+      "version": "0.3.1",
       "dependencies": {
         "@types/node": "^20",
         "slates": "1.0.0-rc.28",
@@ -11319,7 +11319,7 @@
     },
     "integrations/rentman": {
       "name": "@slates-integrations/rentman",
-      "version": "0.3.1",
+      "version": "0.3.2",
       "dependencies": {
         "@types/node": "^20",
         "slates": "1.0.0-rc.37",
@@ -11387,7 +11387,7 @@
     },
     "integrations/resistant-ai": {
       "name": "@slates-integrations/resistant-ai",
-      "version": "0.3.1",
+      "version": "0.3.2",
       "dependencies": {
         "@types/node": "^20",
         "slates": "1.0.0-rc.37",
@@ -11503,7 +11503,7 @@
     },
     "integrations/roam": {
       "name": "@slates-integrations/roam",
-      "version": "0.3.2",
+      "version": "0.3.3",
       "dependencies": {
         "@lowerdeck/error": "^1.0.5",
         "@types/node": "^20",
@@ -11518,7 +11518,7 @@
     },
     "integrations/roboflow": {
       "name": "@slates-integrations/roboflow",
-      "version": "0.2.4",
+      "version": "0.2.5",
       "dependencies": {
         "@types/node": "^20",
         "slates": "1.0.0-rc.37",
@@ -11544,7 +11544,7 @@
     },
     "integrations/rocketadmin": {
       "name": "@slates-integrations/rocketadmin",
-      "version": "0.3.3",
+      "version": "0.3.4",
       "dependencies": {
         "@types/node": "^20",
         "slates": "1.0.0-rc.37",
@@ -11570,7 +11570,7 @@
     },
     "integrations/rollbar": {
       "name": "@slates-integrations/rollbar",
-      "version": "0.3.6",
+      "version": "0.3.7",
       "dependencies": {
         "@types/node": "^20",
         "slates": "1.0.0-rc.37",
@@ -11636,7 +11636,7 @@
     },
     "integrations/rudderstack-transformation": {
       "name": "@slates-integrations/rudderstack-transformation",
-      "version": "0.3.1",
+      "version": "0.3.2",
       "dependencies": {
         "@types/node": "^20",
         "slates": "1.0.0-rc.25",
@@ -11650,7 +11650,7 @@
     },
     "integrations/runpod": {
       "name": "@slates-integrations/runpod",
-      "version": "0.2.2",
+      "version": "0.2.3",
       "dependencies": {
         "@types/node": "^20",
         "slates": "1.0.0-rc.37",
@@ -11662,7 +11662,7 @@
     },
     "integrations/safetyculture": {
       "name": "@slates-integrations/safetyculture",
-      "version": "0.3.2",
+      "version": "0.3.3",
       "dependencies": {
         "@types/node": "^20",
         "slates": "1.0.0-rc.37",
@@ -11674,7 +11674,7 @@
     },
     "integrations/salesflare": {
       "name": "@slates-integrations/salesflare",
-      "version": "0.3.4",
+      "version": "0.3.5",
       "dependencies": {
         "@types/node": "^20",
         "slates": "1.0.0-rc.37",
@@ -11758,7 +11758,7 @@
     },
     "integrations/sap-successfactors": {
       "name": "@slates-integrations/sap-successfactors",
-      "version": "0.3.3",
+      "version": "0.3.4",
       "dependencies": {
         "@lowerdeck/error": "^1.0.5",
         "@types/node": "^20",
@@ -11790,7 +11790,7 @@
     },
     "integrations/saucelabs": {
       "name": "@slates-integrations/saucelabs",
-      "version": "0.3.1",
+      "version": "0.3.2",
       "dependencies": {
         "@types/node": "^20",
         "slates": "1.0.0-rc.37",
@@ -11814,7 +11814,7 @@
     },
     "integrations/scale-ai": {
       "name": "@slates-integrations/scale-ai",
-      "version": "0.2.4",
+      "version": "0.2.5",
       "dependencies": {
         "@types/node": "^20",
         "slates": "1.0.0-rc.37",
@@ -11826,7 +11826,7 @@
     },
     "integrations/scheduleonce": {
       "name": "@slates-integrations/scheduleonce",
-      "version": "0.3.1",
+      "version": "0.3.2",
       "dependencies": {
         "@types/node": "^20",
         "slates": "1.0.0-rc.37",
@@ -11862,7 +11862,7 @@
     },
     "integrations/scrapfly": {
       "name": "@slates-integrations/scrapfly",
-      "version": "0.2.2",
+      "version": "0.2.3",
       "dependencies": {
         "@types/node": "^20",
         "slates": "1.0.0-rc.28",
@@ -11874,7 +11874,7 @@
     },
     "integrations/scrapingant": {
       "name": "@slates-integrations/scrapingant",
-      "version": "0.3.0",
+      "version": "0.3.1",
       "dependencies": {
         "@types/node": "^20",
         "slates": "1.0.0-rc.28",
@@ -11922,7 +11922,7 @@
     },
     "integrations/search-api": {
       "name": "@slates-integrations/search-api",
-      "version": "0.3.0",
+      "version": "0.3.1",
       "dependencies": {
         "@types/node": "^20",
         "slates": "1.0.0-rc.28",
@@ -11934,7 +11934,7 @@
     },
     "integrations/seat-geek": {
       "name": "@slates-integrations/seat-geek",
-      "version": "0.3.0",
+      "version": "0.3.1",
       "dependencies": {
         "@types/node": "^20",
         "slates": "1.0.0-rc.28",
@@ -11946,7 +11946,7 @@
     },
     "integrations/securitytrails": {
       "name": "@slates-integrations/securitytrails",
-      "version": "0.3.0",
+      "version": "0.3.1",
       "dependencies": {
         "@types/node": "^20",
         "slates": "1.0.0-rc.28",
@@ -12021,7 +12021,7 @@
     },
     "integrations/sendbird-ai-chabot": {
       "name": "@slates-integrations/sendbird-ai-chatbot",
-      "version": "0.4.0",
+      "version": "0.4.1",
       "dependencies": {
         "@types/node": "^20",
         "slates": "1.0.0-rc.37",
@@ -12033,7 +12033,7 @@
     },
     "integrations/sender": {
       "name": "@slates-integrations/sender",
-      "version": "0.3.2",
+      "version": "0.3.3",
       "dependencies": {
         "@types/node": "^20",
         "slates": "1.0.0-rc.37",
@@ -12045,7 +12045,7 @@
     },
     "integrations/sendfox": {
       "name": "@slates-integrations/sendfox",
-      "version": "0.2.2",
+      "version": "0.2.3",
       "dependencies": {
         "@types/node": "^20",
         "slates": "1.0.0-rc.37",
@@ -12173,7 +12173,7 @@
     },
     "integrations/serphouse": {
       "name": "@slates-integrations/serphouse",
-      "version": "0.3.0",
+      "version": "0.3.1",
       "dependencies": {
         "@types/node": "^20",
         "slates": "1.0.0-rc.28",
@@ -12185,7 +12185,7 @@
     },
     "integrations/serply": {
       "name": "@slates-integrations/serply",
-      "version": "0.3.0",
+      "version": "0.3.1",
       "dependencies": {
         "@types/node": "^20",
         "slates": "1.0.0-rc.28",
@@ -12197,7 +12197,7 @@
     },
     "integrations/serveravatar": {
       "name": "@slates-integrations/serveravatar",
-      "version": "0.3.2",
+      "version": "0.3.3",
       "dependencies": {
         "@types/node": "^20",
         "slates": "1.0.0-rc.37",
@@ -12266,7 +12266,7 @@
     },
     "integrations/shipday": {
       "name": "@slates-integrations/shipday",
-      "version": "0.3.3",
+      "version": "0.3.4",
       "dependencies": {
         "@lowerdeck/error": "^1.0.5",
         "@types/node": "^20",
@@ -12281,7 +12281,7 @@
     },
     "integrations/shipengine": {
       "name": "@slates-integrations/shipengine",
-      "version": "0.3.4",
+      "version": "0.3.5",
       "dependencies": {
         "@lowerdeck/error": "^1.0.5",
         "@types/node": "^20",
@@ -12296,7 +12296,7 @@
     },
     "integrations/shippo": {
       "name": "@slates-integrations/shippo",
-      "version": "0.3.5",
+      "version": "0.3.6",
       "dependencies": {
         "@lowerdeck/error": "^1.0.5",
         "@types/node": "^20",
@@ -12336,7 +12336,7 @@
     },
     "integrations/short-menu": {
       "name": "@slates-integrations/short-menu",
-      "version": "0.3.0",
+      "version": "0.3.1",
       "dependencies": {
         "@types/node": "^20",
         "slates": "1.0.0-rc.28",
@@ -12420,7 +12420,7 @@
     },
     "integrations/signpath": {
       "name": "@slates-integrations/signpath",
-      "version": "0.3.1",
+      "version": "0.3.2",
       "dependencies": {
         "@types/node": "^20",
         "slates": "1.0.0-rc.37",
@@ -12432,7 +12432,7 @@
     },
     "integrations/signwell": {
       "name": "@slates-integrations/signwell",
-      "version": "0.3.3",
+      "version": "0.3.4",
       "dependencies": {
         "@types/node": "^20",
         "slates": "1.0.0-rc.37",
@@ -12444,7 +12444,7 @@
     },
     "integrations/similarweb-digitalrank-api": {
       "name": "@slates-integrations/similarweb-digital-rank-api",
-      "version": "0.3.0",
+      "version": "0.3.1",
       "dependencies": {
         "@types/node": "^20",
         "slates": "1.0.0-rc.28",
@@ -12480,7 +12480,7 @@
     },
     "integrations/simplekpi": {
       "name": "@slates-integrations/simplekpi",
-      "version": "0.3.1",
+      "version": "0.3.2",
       "dependencies": {
         "@types/node": "^20",
         "slates": "1.0.0-rc.37",
@@ -12492,7 +12492,7 @@
     },
     "integrations/simplero": {
       "name": "@slates-integrations/simplero",
-      "version": "0.3.3",
+      "version": "0.3.4",
       "dependencies": {
         "@types/node": "^20",
         "slates": "1.0.0-rc.37",
@@ -12516,7 +12516,7 @@
     },
     "integrations/sitespeakai": {
       "name": "@slates-integrations/sitespeakai",
-      "version": "0.3.1",
+      "version": "0.3.2",
       "dependencies": {
         "@types/node": "^20",
         "slates": "1.0.0-rc.37",
@@ -12592,7 +12592,7 @@
     },
     "integrations/slite": {
       "name": "@slates-integrations/slite",
-      "version": "0.3.4",
+      "version": "0.3.5",
       "dependencies": {
         "@lowerdeck/error": "^1.0.5",
         "@types/node": "^20",
@@ -12688,7 +12688,7 @@
     },
     "integrations/softr": {
       "name": "@slates-integrations/softr",
-      "version": "0.3.2",
+      "version": "0.3.3",
       "dependencies": {
         "@lowerdeck/error": "^1.0.5",
         "@types/node": "^20",
@@ -12704,7 +12704,7 @@
     },
     "integrations/solcast": {
       "name": "@slates-integrations/solcast",
-      "version": "0.3.0",
+      "version": "0.3.1",
       "dependencies": {
         "@types/node": "^20",
         "slates": "1.0.0-rc.28",
@@ -12936,7 +12936,7 @@
     },
     "integrations/stack-ai": {
       "name": "@slates-integrations/stack-ai",
-      "version": "0.2.3",
+      "version": "0.2.4",
       "dependencies": {
         "@types/node": "^20",
         "slates": "1.0.0-rc.37",
@@ -12960,7 +12960,7 @@
     },
     "integrations/stannp": {
       "name": "@slates-integrations/stannp",
-      "version": "0.3.1",
+      "version": "0.3.2",
       "dependencies": {
         "@types/node": "^20",
         "slates": "1.0.0-rc.37",
@@ -13096,7 +13096,7 @@
     },
     "integrations/stormboard": {
       "name": "@slates-integrations/stormboard",
-      "version": "0.3.1",
+      "version": "0.3.2",
       "dependencies": {
         "@types/node": "^20",
         "slates": "1.0.0-rc.28",
@@ -13191,7 +13191,7 @@
     },
     "integrations/studio-by-ai21-labs": {
       "name": "@slates-integrations/studio-by-ai21-labs",
-      "version": "0.2.3",
+      "version": "0.2.4",
       "dependencies": {
         "@types/node": "^20",
         "slates": "1.0.0-rc.25",
@@ -13205,7 +13205,7 @@
     },
     "integrations/suitedash": {
       "name": "@slates-integrations/suitedash",
-      "version": "0.3.2",
+      "version": "0.3.3",
       "dependencies": {
         "@types/node": "^20",
         "slates": "1.0.0-rc.37",
@@ -13232,7 +13232,7 @@
     },
     "integrations/supadata": {
       "name": "@slates-integrations/supadata",
-      "version": "0.3.0",
+      "version": "0.3.1",
       "dependencies": {
         "@types/node": "^20",
         "slates": "1.0.0-rc.28",
@@ -13292,7 +13292,7 @@
     },
     "integrations/supersaas": {
       "name": "@slates-integrations/supersaas",
-      "version": "0.3.1",
+      "version": "0.3.2",
       "dependencies": {
         "@types/node": "^20",
         "slates": "1.0.0-rc.37",
@@ -13316,7 +13316,7 @@
     },
     "integrations/supportivekoala": {
       "name": "@slates-integrations/supportivekoala",
-      "version": "0.3.0",
+      "version": "0.3.1",
       "dependencies": {
         "@types/node": "^20",
         "slates": "1.0.0-rc.28",
@@ -13356,7 +13356,7 @@
     },
     "integrations/swaggerhub": {
       "name": "@slates-integrations/swaggerhub",
-      "version": "0.3.3",
+      "version": "0.3.4",
       "dependencies": {
         "@types/node": "^20",
         "slates": "1.0.0-rc.37",
@@ -13408,7 +13408,7 @@
     },
     "integrations/taggun": {
       "name": "@slates-integrations/taggun",
-      "version": "0.2.0-rc.10",
+      "version": "0.2.0-rc.11",
       "dependencies": {
         "@lowerdeck/error": "^1.1.0",
         "@types/node": "^20",
@@ -13423,7 +13423,7 @@
     },
     "integrations/talenthr": {
       "name": "@slates-integrations/talenthr",
-      "version": "0.3.1",
+      "version": "0.3.2",
       "dependencies": {
         "@types/node": "^20",
         "slates": "1.0.0-rc.37",
@@ -13462,7 +13462,7 @@
     },
     "integrations/tave": {
       "name": "@slates-integrations/tave",
-      "version": "0.3.1",
+      "version": "0.3.2",
       "dependencies": {
         "@types/node": "^20",
         "slates": "1.0.0-rc.37",
@@ -13542,7 +13542,7 @@
     },
     "integrations/telnyx": {
       "name": "@slates-integrations/telnyx",
-      "version": "0.3.5",
+      "version": "0.3.6",
       "dependencies": {
         "@lowerdeck/error": "^1.0.5",
         "@types/node": "^20",
@@ -13569,7 +13569,7 @@
     },
     "integrations/templated": {
       "name": "@slates-integrations/templated",
-      "version": "0.3.1",
+      "version": "0.3.2",
       "dependencies": {
         "@types/node": "^20",
         "slates": "1.0.0-rc.28",
@@ -13597,7 +13597,7 @@
     },
     "integrations/textcortex": {
       "name": "@slates-integrations/textcortex",
-      "version": "0.2.3",
+      "version": "0.2.4",
       "dependencies": {
         "@types/node": "^20",
         "slates": "1.0.0-rc.37",
@@ -13609,7 +13609,7 @@
     },
     "integrations/textit": {
       "name": "@slates-integrations/textit",
-      "version": "0.3.1",
+      "version": "0.3.2",
       "dependencies": {
         "@types/node": "^20",
         "slates": "1.0.0-rc.37",
@@ -13657,7 +13657,7 @@
     },
     "integrations/ticketmaster": {
       "name": "@slates-integrations/ticketmaster",
-      "version": "0.3.2",
+      "version": "0.3.3",
       "dependencies": {
         "@types/node": "^20",
         "slates": "1.0.0-rc.37",
@@ -13669,7 +13669,7 @@
     },
     "integrations/ticktick": {
       "name": "@slates-integrations/ticktick",
-      "version": "0.3.3",
+      "version": "0.3.4",
       "dependencies": {
         "@types/node": "^20",
         "slates": "1.0.0-rc.37",
@@ -13681,7 +13681,7 @@
     },
     "integrations/tidy": {
       "name": "@slates-integrations/tidy",
-      "version": "0.3.2",
+      "version": "0.3.3",
       "dependencies": {
         "@types/node": "^20",
         "slates": "1.0.0-rc.37",
@@ -13718,7 +13718,7 @@
     },
     "integrations/timelinesai": {
       "name": "@slates-integrations/timelinesai",
-      "version": "0.3.3",
+      "version": "0.3.4",
       "dependencies": {
         "@types/node": "^20",
         "slates": "1.0.0-rc.37",
@@ -13795,7 +13795,7 @@
     },
     "integrations/tldv": {
       "name": "@slates-integrations/tldv",
-      "version": "0.2.4",
+      "version": "0.2.5",
       "dependencies": {
         "@types/node": "^20",
         "slates": "1.0.0-rc.37",
@@ -13847,7 +13847,7 @@
     },
     "integrations/tomba": {
       "name": "@slates-integrations/tomba",
-      "version": "0.3.1",
+      "version": "0.3.2",
       "dependencies": {
         "@types/node": "^20",
         "slates": "1.0.0-rc.37",
@@ -13900,7 +13900,7 @@
     },
     "integrations/tpscheck": {
       "name": "@slates-integrations/tpscheck",
-      "version": "0.2.1",
+      "version": "0.2.2",
       "dependencies": {
         "@types/node": "^20",
         "slates": "1.0.0-rc.28",
@@ -13968,7 +13968,7 @@
     },
     "integrations/tripadvisor": {
       "name": "@slates-integrations/tripadvisor",
-      "version": "0.3.1",
+      "version": "0.3.2",
       "dependencies": {
         "@types/node": "^20",
         "slates": "1.0.0-rc.37",
@@ -13995,7 +13995,7 @@
     },
     "integrations/truvera": {
       "name": "@slates-integrations/truvera",
-      "version": "0.3.1",
+      "version": "0.3.2",
       "dependencies": {
         "@types/node": "^20",
         "slates": "1.0.0-rc.28",
@@ -14033,7 +14033,7 @@
     },
     "integrations/twelve-data": {
       "name": "@slates-integrations/twelve-data",
-      "version": "0.3.0",
+      "version": "0.3.1",
       "dependencies": {
         "@types/node": "^20",
         "slates": "1.0.0-rc.28",
@@ -14119,7 +14119,7 @@
     },
     "integrations/twocaptcha": {
       "name": "@slates-integrations/twocaptcha",
-      "version": "0.3.0",
+      "version": "0.3.1",
       "dependencies": {
         "@types/node": "^20",
         "slates": "1.0.0-rc.28",
@@ -14209,7 +14209,7 @@
     },
     "integrations/uniqode": {
       "name": "@slates-integrations/uniqode",
-      "version": "0.3.1",
+      "version": "0.3.2",
       "dependencies": {
         "@types/node": "^20",
         "slates": "1.0.0-rc.29",
@@ -14223,7 +14223,7 @@
     },
     "integrations/unisender": {
       "name": "@slates-integrations/unisender",
-      "version": "0.3.2",
+      "version": "0.3.3",
       "dependencies": {
         "@types/node": "^20",
         "slates": "1.0.0-rc.37",
@@ -14235,7 +14235,7 @@
     },
     "integrations/updown-io": {
       "name": "@slates-integrations/updownio",
-      "version": "0.3.1",
+      "version": "0.3.2",
       "dependencies": {
         "@types/node": "^20",
         "slates": "1.0.0-rc.37",
@@ -14247,7 +14247,7 @@
     },
     "integrations/uploadcare": {
       "name": "@slates-integrations/uploadcare",
-      "version": "0.3.1",
+      "version": "0.3.2",
       "dependencies": {
         "@types/node": "^20",
         "slates": "1.0.0-rc.37",
@@ -14323,7 +14323,7 @@
     },
     "integrations/vapi": {
       "name": "@slates-integrations/vapi",
-      "version": "0.2.6",
+      "version": "0.2.7",
       "dependencies": {
         "@types/node": "^20",
         "slates": "1.0.0-rc.37",
@@ -14337,7 +14337,7 @@
     },
     "integrations/vectorshift": {
       "name": "@slates-integrations/vectorshift",
-      "version": "0.3.0",
+      "version": "0.3.1",
       "dependencies": {
         "@types/node": "^20",
         "slates": "1.0.0-rc.28",
@@ -14392,7 +14392,7 @@
     },
     "integrations/veriphone": {
       "name": "@slates-integrations/veriphone",
-      "version": "0.3.0",
+      "version": "0.3.1",
       "dependencies": {
         "@types/node": "^20",
         "slates": "1.0.0-rc.28",
@@ -14404,7 +14404,7 @@
     },
     "integrations/vestaboard": {
       "name": "@slates-integrations/vestaboard",
-      "version": "0.3.0",
+      "version": "0.3.1",
       "dependencies": {
         "@types/node": "^20",
         "slates": "1.0.0-rc.28",
@@ -14517,7 +14517,7 @@
     },
     "integrations/wachete": {
       "name": "@slates-integrations/wachete",
-      "version": "0.3.1",
+      "version": "0.3.2",
       "dependencies": {
         "@types/node": "^20",
         "slates": "1.0.0-rc.37",
@@ -14582,7 +14582,7 @@
     },
     "integrations/weathermap": {
       "name": "@slates-integrations/openweathermap",
-      "version": "0.3.1",
+      "version": "0.3.2",
       "dependencies": {
         "@types/node": "^20",
         "slates": "1.0.0-rc.37",
@@ -14636,7 +14636,7 @@
     },
     "integrations/webscraper-io": {
       "name": "@slates-integrations/webscraper-io",
-      "version": "0.3.0",
+      "version": "0.3.1",
       "dependencies": {
         "@types/node": "^20",
         "slates": "1.0.0-rc.28",
@@ -14648,7 +14648,7 @@
     },
     "integrations/webscraping-ai": {
       "name": "@slates-integrations/webscrapingai",
-      "version": "0.3.0",
+      "version": "0.3.1",
       "dependencies": {
         "@types/node": "^20",
         "slates": "1.0.0-rc.28",
@@ -14700,7 +14700,7 @@
     },
     "integrations/whoisfreaks": {
       "name": "@slates-integrations/whoisfreaks",
-      "version": "0.3.0",
+      "version": "0.3.1",
       "dependencies": {
         "@types/node": "^20",
         "slates": "1.0.0-rc.28",
@@ -14712,7 +14712,7 @@
     },
     "integrations/whop": {
       "name": "@slates-integrations/whop",
-      "version": "0.3.3",
+      "version": "0.3.4",
       "dependencies": {
         "@types/node": "^20",
         "slates": "1.0.0-rc.37",
@@ -14736,7 +14736,7 @@
     },
     "integrations/wisepops": {
       "name": "@slates-integrations/wisepops",
-      "version": "0.3.1",
+      "version": "0.3.2",
       "dependencies": {
         "@types/node": "^20",
         "slates": "1.0.0-rc.37",
@@ -14748,7 +14748,7 @@
     },
     "integrations/wit-ai": {
       "name": "@slates-integrations/witai",
-      "version": "0.3.2",
+      "version": "0.3.3",
       "dependencies": {
         "@types/node": "^20",
         "slates": "1.0.0-rc.37",
@@ -14777,7 +14777,7 @@
     },
     "integrations/wiza": {
       "name": "@slates-integrations/wiza",
-      "version": "0.3.0",
+      "version": "0.3.1",
       "dependencies": {
         "@types/node": "^20",
         "slates": "1.0.0-rc.28",
@@ -14921,7 +14921,7 @@
     },
     "integrations/worksnaps": {
       "name": "@slates-integrations/worksnaps",
-      "version": "0.3.1",
+      "version": "0.3.2",
       "dependencies": {
         "@types/node": "^20",
         "slates": "1.0.0-rc.28",
@@ -14933,7 +14933,7 @@
     },
     "integrations/world-news-api": {
       "name": "@slates-integrations/world-news-api",
-      "version": "0.3.2",
+      "version": "0.3.3",
       "dependencies": {
         "@lowerdeck/error": "^1.1.0",
         "@types/node": "^20",
@@ -14958,7 +14958,7 @@
     },
     "integrations/writer": {
       "name": "@slates-integrations/writer",
-      "version": "0.2.4",
+      "version": "0.2.5",
       "dependencies": {
         "@types/node": "^20",
         "slates": "1.0.0-rc.37",
@@ -14972,7 +14972,7 @@
     },
     "integrations/xata": {
       "name": "@slates-integrations/xata",
-      "version": "0.3.3",
+      "version": "0.3.4",
       "dependencies": {
         "@types/node": "^20",
         "slates": "1.0.0-rc.37",
@@ -15120,7 +15120,7 @@
     },
     "integrations/zep": {
       "name": "@slates-integrations/zep",
-      "version": "0.3.3",
+      "version": "0.3.4",
       "dependencies": {
         "@types/node": "^20",
         "slates": "1.0.0-rc.37",
@@ -15156,7 +15156,7 @@
     },
     "integrations/zixflow": {
       "name": "@slates-integrations/zixflow",
-      "version": "0.3.0",
+      "version": "0.3.1",
       "dependencies": {
         "@types/node": "^20",
         "slates": "1.0.0-rc.28",
@@ -15316,7 +15316,7 @@
     },
     "integrations/zulip": {
       "name": "@slates-integrations/zulip",
-      "version": "0.3.2",
+      "version": "0.3.3",
       "dependencies": {
         "@types/node": "^20",
         "slates": "1.0.0-rc.37",

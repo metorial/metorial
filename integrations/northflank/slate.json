@@ -13,5 +13,6 @@
     "manage domains and certificates",
     "monitor logs and metrics",
     "manage BYOC clusters"
-  ]
+  ],
+  "logoUrl": "https://provider-logos.metorial-cdn.com/northflank.svg"
 }

@@ -14,5 +14,6 @@
     "list supported currencies",
     "retrieve connected business profile",
     "delete payments"
-  ]
+  ],
+  "logoUrl": "https://provider-logos.metorial-cdn.com/finmei.svg"
 }

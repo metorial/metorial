@@ -12,5 +12,6 @@
     "list fiat currencies",
     "discover exchange IDs",
     "monitor API key usage"
-  ]
+  ],
+  "logoUrl": "https://provider-logos.metorial-cdn.com/coinmarketcap.png"
 }

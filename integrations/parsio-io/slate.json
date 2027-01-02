@@ -12,5 +12,6 @@
     "configure and inspect webhooks",
     "collect email addresses",
     "reprocess and skip documents"
-  ]
+  ],
+  "logoUrl": "https://provider-logos.metorial-cdn.com/parsio-io.svg"
 }

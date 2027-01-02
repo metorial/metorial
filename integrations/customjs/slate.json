@@ -13,5 +13,6 @@
     "host static HTML pages",
     "forward emails to webhooks",
     "extract and transform data"
-  ]
+  ],
+  "logoUrl": "https://provider-logos.metorial-cdn.com/customjs.png"
 }

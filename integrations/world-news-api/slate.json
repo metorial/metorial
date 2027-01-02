@@ -13,5 +13,6 @@
     "convert website to RSS",
     "lookup geo coordinates",
     "extract news links"
-  ]
+  ],
+  "logoUrl": "https://provider-logos.metorial-cdn.com/world-news-api.svg"
 }

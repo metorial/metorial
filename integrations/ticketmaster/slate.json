@@ -9,5 +9,6 @@
     "retrieve event details and purchase links",
     "retrieve event offers with authorized Commerce access",
     "check primary and resale inventory status with authorized access"
-  ]
+  ],
+  "logoUrl": "https://provider-logos.metorial-cdn.com/ticketmaster.svg"
 }

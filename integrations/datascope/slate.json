@@ -11,5 +11,6 @@
     "retrieve generated reports",
     "bulk update list elements",
     "filter answers by date range"
-  ]
+  ],
+  "logoUrl": "https://provider-logos.metorial-cdn.com/datascope.png"
 }

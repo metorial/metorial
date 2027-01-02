@@ -12,5 +12,6 @@
     "track subscription webhooks",
     "track project webhooks",
     "configure automation webhooks"
-  ]
+  ],
+  "logoUrl": "https://provider-logos.metorial-cdn.com/suitedash.svg"
 }

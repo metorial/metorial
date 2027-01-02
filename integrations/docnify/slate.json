@@ -10,5 +10,6 @@
     "track recipient signatures",
     "manage e-signature workflows",
     "retrieve document details"
-  ]
+  ],
+  "logoUrl": "https://provider-logos.metorial-cdn.com/docnify.png"
 }

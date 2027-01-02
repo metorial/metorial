@@ -11,5 +11,6 @@
     "list available models",
     "check account balance",
     "complete chat prefixes"
-  ]
+  ],
+  "logoUrl": "https://provider-logos.metorial-cdn.com/deepseek.png"
 }

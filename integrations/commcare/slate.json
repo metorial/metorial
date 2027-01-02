@@ -17,5 +17,6 @@
     "FHIR data integration",
     "submit XForms data",
     "configure data forwarding webhooks"
-  ]
+  ],
+  "logoUrl": "https://provider-logos.metorial-cdn.com/commcare.png"
 }

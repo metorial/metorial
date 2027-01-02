@@ -13,5 +13,6 @@
     "verify user credentials",
     "discover directory records",
     "inspect writable fields"
-  ]
+  ],
+  "logoUrl": "https://provider-logos.metorial-cdn.com/brilliant-directories.svg"
 }

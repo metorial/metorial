@@ -15,5 +15,6 @@
     "inspect scraping account usage",
     "cancel website crawls",
     "download crawl archives"
-  ]
+  ],
+  "logoUrl": "https://provider-logos.metorial-cdn.com/scrapfly.svg"
 }

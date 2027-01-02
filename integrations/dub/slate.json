@@ -11,5 +11,6 @@
     "organize links with tags and folders",
     "download QR codes",
     "retrieve URL metatags"
-  ]
+  ],
+  "logoUrl": "https://provider-logos.metorial-cdn.com/dub.svg"
 }

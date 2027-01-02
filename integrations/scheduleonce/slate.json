@@ -12,5 +12,6 @@
     "track booking lifecycle events",
     "access guest contact information",
     "manage booking pages"
-  ]
+  ],
+  "logoUrl": "https://provider-logos.metorial-cdn.com/scheduleonce.png"
 }

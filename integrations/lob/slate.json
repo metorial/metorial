@@ -17,5 +17,6 @@
     "schedule mail pieces",
     "embed trackable QR codes",
     "manage address book"
-  ]
+  ],
+  "logoUrl": "https://provider-logos.metorial-cdn.com/lob.svg"
 }

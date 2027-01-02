@@ -13,5 +13,6 @@
     "list available models",
     "list running models",
     "check Ollama server version"
-  ]
+  ],
+  "logoUrl": "https://provider-logos.metorial-cdn.com/ollama.svg"
 }

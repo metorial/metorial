@@ -13,5 +13,6 @@
     "manage private registry credentials",
     "monitor endpoint health",
     "access account and billing"
-  ]
+  ],
+  "logoUrl": "https://provider-logos.metorial-cdn.com/runpod.png"
 }

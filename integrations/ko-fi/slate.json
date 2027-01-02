@@ -7,5 +7,6 @@
     "receive donation details",
     "track payment amounts and currencies",
     "preserve supporter and payment metadata"
-  ]
+  ],
+  "logoUrl": "https://provider-logos.metorial-cdn.com/ko-fi.png"
 }

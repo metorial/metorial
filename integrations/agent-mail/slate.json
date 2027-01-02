@@ -17,5 +17,6 @@
     "manage custom domains",
     "manage multi-tenant pods",
     "manage contact lists"
-  ]
+  ],
+  "logoUrl": "https://provider-logos.metorial-cdn.com/agent-mail.png"
 }

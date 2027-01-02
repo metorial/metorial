@@ -12,5 +12,6 @@
     "get reference currencies",
     "discover cryptocurrency categories",
     "filter coin contract addresses"
-  ]
+  ],
+  "logoUrl": "https://provider-logos.metorial-cdn.com/coinranking.svg"
 }

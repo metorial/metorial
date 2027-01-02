@@ -17,5 +17,6 @@
     "inspect user profiles",
     "manage user groups",
     "manage clients and tags"
-  ]
+  ],
+  "logoUrl": "https://provider-logos.metorial-cdn.com/clockify.svg"
 }

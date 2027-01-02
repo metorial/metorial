@@ -8,5 +8,6 @@
     "include lead contact details",
     "route leads to a group",
     "delay a call submission"
-  ]
+  ],
+  "logoUrl": "https://provider-logos.metorial-cdn.com/leverly.svg"
 }

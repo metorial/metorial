@@ -12,5 +12,6 @@
     "manage guardian relationships",
     "handle course invitations",
     "manage grading periods"
-  ]
+  ],
+  "logoUrl": "https://provider-logos.metorial-cdn.com/google-classroom.svg"
 }

@@ -16,5 +16,6 @@
     "trigger workflow automations",
     "send outbound web requests",
     "filter by brand and job type"
-  ]
+  ],
+  "logoUrl": "https://provider-logos.metorial-cdn.com/tave.png"
 }

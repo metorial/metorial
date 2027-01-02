@@ -13,5 +13,6 @@
     "track SERP rankings",
     "geo-targeted search queries",
     "monitor search events via webhooks"
-  ]
+  ],
+  "logoUrl": "https://provider-logos.metorial-cdn.com/serply.png"
 }

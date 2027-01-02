@@ -10,5 +10,6 @@
     "check remaining API credits",
     "filter rankings by date range",
     "filter rankings by country"
-  ]
+  ],
+  "logoUrl": "https://provider-logos.metorial-cdn.com/similarweb-digitalrank-api.svg"
 }

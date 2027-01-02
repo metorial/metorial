@@ -12,5 +12,6 @@
     "retrieve assembled context",
     "configure custom entity types",
     "manage group graphs"
-  ]
+  ],
+  "logoUrl": "https://provider-logos.metorial-cdn.com/zep.svg"
 }

@@ -13,5 +13,6 @@
     "manage users and roles",
     "configure webhooks",
     "track OKRs and initiatives"
-  ]
+  ],
+  "logoUrl": "https://provider-logos.metorial-cdn.com/businessmap.png"
 }

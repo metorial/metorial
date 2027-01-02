@@ -11,5 +11,6 @@
     "update lead campaign status",
     "discover authenticated member and connected identities",
     "configure inbox webhooks"
-  ]
+  ],
+  "logoUrl": "https://provider-logos.metorial-cdn.com/lagrowthmachine.svg"
 }

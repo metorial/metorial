@@ -13,5 +13,6 @@
     "extract conversation data",
     "manage secrets and credentials",
     "monitor webhook events"
-  ]
+  ],
+  "logoUrl": "https://provider-logos.metorial-cdn.com/chatbotkit.png"
 }

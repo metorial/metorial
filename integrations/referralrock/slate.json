@@ -13,5 +13,6 @@
     "send invite contacts",
     "subscribe to webhooks",
     "filter referrals by status"
-  ]
+  ],
+  "logoUrl": "https://provider-logos.metorial-cdn.com/referralrock.svg"
 }

@@ -16,5 +16,6 @@
     "discover SMS shortcodes",
     "manage access accounts",
     "download ready recordings"
-  ]
+  ],
+  "logoUrl": "https://provider-logos.metorial-cdn.com/dialmycalls.svg"
 }

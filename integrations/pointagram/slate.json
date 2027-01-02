@@ -13,5 +13,6 @@
     "list score series and point types",
     "deduplicate score transactions",
     "auto-create players on scoring"
-  ]
+  ],
+  "logoUrl": "https://provider-logos.metorial-cdn.com/pointagram.png"
 }

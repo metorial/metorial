@@ -8,5 +8,6 @@
     "manage teams and agents",
     "retrieve account information",
     "assign contacts to agents"
-  ]
+  ],
+  "logoUrl": "https://provider-logos.metorial-cdn.com/godial.png"
 }

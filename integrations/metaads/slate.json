@@ -12,5 +12,6 @@
     "retrieve lead ad data",
     "search public ad library",
     "configure audience targeting"
-  ]
+  ],
+  "logoUrl": "https://provider-logos.metorial-cdn.com/metaads.webp"
 }
