@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { readPemCertificate, readPemPrivateKey } from './index';
+import { readPemCertificates, readPemPrivateKey } from './index';
 
 // A throwaway self-signed certificate, valid for 100 years.
 let certificate = `-----BEGIN CERTIFICATE-----
@@ -23,15 +23,16 @@ bcfjPEd8ZfHVk77VGx+037AgJ4beVnMOafugOJ+bxtPgCiCI0FQNKmeq
 
 let withoutLineBreaks = (pem: string) => pem.replaceAll('\n', '');
 
-describe('readPemCertificate', () => {
+describe('readPemCertificates', () => {
   it.each([
-    ['a certificate', certificate],
-    ['CRLF line breaks', certificate.replaceAll('\n', '\r\n')],
-    ['a bundle', certificate + certificate],
-    ['a bundle with comments', `# First\n${certificate}\n# Second\n${certificate}`],
-    ['a certificate after its private key', privateKey + certificate]
-  ])('reads %s', (_, pem) => {
-    expect(readPemCertificate(pem, 'CA certificate').subject).toBe('O=test-ca');
+    ['a certificate', certificate, 1],
+    ['CRLF line breaks', certificate.replaceAll('\n', '\r\n'), 1],
+    ['a certificate after its private key', privateKey + certificate, 1],
+    ['a bundle', certificate + certificate, 2],
+    ['a bundle with comments', `# First\n${certificate}\n# Second\n${certificate}`, 2]
+  ])('reads %s', (_, pem, count) => {
+    let subjects = readPemCertificates(pem, 'CA certificate').map(({ subject }) => subject);
+    expect(subjects).toEqual(Array(count).fill('O=test-ca'));
   });
 
   it.each([
@@ -42,9 +43,11 @@ describe('readPemCertificate', () => {
     [
       'a bundle with a certificate missing its line breaks',
       certificate + withoutLineBreaks(certificate)
-    ]
+    ],
+    ['a bundle with no line break between certificates', certificate.trimEnd() + certificate],
+    ['a bundle with an indented certificate', `${certificate}  ${certificate}`]
   ])('names the value when given %s', (_, pem) => {
-    expect(() => readPemCertificate(pem, 'CA certificate')).toThrow(
+    expect(() => readPemCertificates(pem, 'CA certificate')).toThrow(
       'The CA certificate could not be read.'
     );
   });

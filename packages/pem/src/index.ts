@@ -15,22 +15,25 @@ let readPem = <T>(name: string, read: () => T): T => {
   }
 };
 
-// Each certificate runs to the next PEM block, so that one without its END line is still seen.
-let certificateBlocks = /-----BEGIN [A-Z0-9 ]*CERTIFICATE-----[\s\S]*?(?=-----BEGIN|$)/g;
+// Takes whole lines, up to the next one that begins a PEM block, so that the text around a marker
+// that makes OpenSSL reject a certificate is still there when it is read.
+let certificateBlocks =
+  /^.*-----BEGIN [A-Z0-9 ]*CERTIFICATE-----[\s\S]*?(?=^.*-----BEGIN|(?![\s\S]))/gm;
 
 /**
- * Reads a PEM certificate. For a bundle, checks every certificate and returns the first. `name`
- * identifies it in the error shown to the user, such as "MySQL CA certificate".
+ * Reads every certificate in a PEM text, which can be a bundle. `name` identifies the text in the
+ * error shown to the user, such as "MySQL CA certificate".
  *
  * Call this before passing a CA to Node's TLS options: Node ignores a CA it cannot read, and the
  * connection then fails as if the server's certificate were untrusted.
  */
-export let readPemCertificate = (pem: string, name: string): X509Certificate =>
+export let readPemCertificates = (
+  pem: string,
+  name: string
+): [X509Certificate, ...X509Certificate[]] =>
   readPem(name, () => {
     let [first = pem, ...others] = pem.match(certificateBlocks) ?? [];
-    for (let other of others) new X509Certificate(other);
-
-    return new X509Certificate(first);
+    return [new X509Certificate(first), ...others.map(other => new X509Certificate(other))];
   });
 
 /**

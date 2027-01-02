@@ -1,5 +1,5 @@
 import { createPublicKey, randomUUID } from 'node:crypto';
-import { readPemCertificate, readPemPrivateKey } from '@slates/pem';
+import { readPemCertificates, readPemPrivateKey } from '@slates/pem';
 import {
   createAxios,
   getOAuthExpiresAtFromExpiresIn,
@@ -48,7 +48,7 @@ const escapeXml = (s: string) =>
 export function buildSamlAssertion(input: z.infer<typeof samlInput>, origin: string): string {
   try {
     let key = readPemPrivateKey(input.privateKey, 'SAP SuccessFactors private key');
-    let cert = readPemCertificate(input.x509Certificate, 'SAP SuccessFactors certificate');
+    let [cert] = readPemCertificates(input.x509Certificate, 'SAP SuccessFactors certificate');
     if (
       key.asymmetricKeyType !== 'rsa' ||
       cert.publicKey.asymmetricKeyType !== 'rsa' ||
