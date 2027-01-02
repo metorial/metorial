@@ -19,5 +19,13 @@
     "typescript": "^5",
     "vitest": "^4.1.12"
   },
-  "version": "0.2.1"
+  "version": "0.2.2",
+  "peerDependencies": {
+    "@slates/pem": "1.0.0"
+  },
+  "peerDependenciesMeta": {
+    "@slates/pem": {
+      "optional": true
+    }
+  }
 }

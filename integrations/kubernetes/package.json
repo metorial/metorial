@@ -4,6 +4,7 @@
   "type": "module",
   "scripts": {
     "build": "bunx @vercel/ncc build src/index.ts -o dist -m -s",
+    "test": "vitest run",
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
@@ -14,7 +15,16 @@
     "zod": "^4.2"
   },
   "devDependencies": {
-    "typescript": "^5"
+    "typescript": "^5",
+    "vitest": "^4.1.12"
   },
-  "version": "0.2.2"
+  "version": "0.2.3",
+  "peerDependencies": {
+    "@slates/pem": "1.0.0"
+  },
+  "peerDependenciesMeta": {
+    "@slates/pem": {
+      "optional": true
+    }
+  }
 }

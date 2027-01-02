@@ -1,4 +1,5 @@
-import { createHash, createPrivateKey, createSign, randomBytes } from 'node:crypto';
+import { createHash, createSign, randomBytes } from 'node:crypto';
+import { readPemPrivateKey } from '@slates/pem';
 import { createAxios, normalizeOAuthTokenResponse, SlateAuth } from 'slates';
 import { z } from 'zod';
 import { Client, invalid, object, safeError } from './lib/client';
@@ -112,11 +113,11 @@ const pkiOutput = async (input: {
 }) => {
   const username = validateText(input.username, 'Username for legacy PKI authentication');
   const clientId = validateText(input.clientId, 'Client ID');
+  const key = readPemPrivateKey(input.privateKey, 'ZoomInfo private key');
+  if (key.asymmetricKeyType !== 'rsa')
+    throw invalid('Legacy PKI authentication requires an RSA private key.');
   let assertion: string;
   try {
-    const key = createPrivateKey(input.privateKey);
-    if (key.asymmetricKeyType !== 'rsa')
-      throw invalid('Legacy PKI authentication requires an RSA private key.');
     const now = Math.floor(Date.now() / 1000);
     const header = Buffer.from(JSON.stringify({ alg: 'RS256', typ: 'JWT' })).toString(
       'base64url'
@@ -135,7 +136,7 @@ const pkiOutput = async (input: {
     assertion = `${signingInput}.${createSign('RSA-SHA256').update(signingInput).end().sign(key).toString('base64url')}`;
   } catch {
     throw invalid(
-      'Legacy PKI authentication requires a valid RSA PEM private key. The key is used locally to sign an assertion.'
+      'The ZoomInfo private key could not sign the legacy PKI authentication assertion.'
     );
   }
   return authenticateLegacy(undefined, assertion);
@@ -252,7 +253,8 @@ export let auth = SlateAuth.create()
       clientId: z.string().describe('Client ID from the ZoomInfo Admin Portal'),
       privateKey: z
         .string()
-        .describe('RSA PEM private key used locally to sign the authentication assertion'),
+        .describe('RSA PEM private key used locally to sign the authentication assertion')
+        .meta({ format: 'multiline' }),
       username: z
         .string()
         .optional()

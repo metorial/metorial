@@ -20,5 +20,13 @@
     "@slates/test": "1.0.0-rc.23",
     "vitest": "^4.1.12"
   },
-  "version": "0.3.3"
+  "version": "0.3.4",
+  "peerDependencies": {
+    "@slates/pem": "1.0.0"
+  },
+  "peerDependenciesMeta": {
+    "@slates/pem": {
+      "optional": true
+    }
+  }
 }

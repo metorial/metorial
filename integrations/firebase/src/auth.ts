@@ -187,6 +187,7 @@ export let auth = SlateAuth.create()
       serviceAccountJson: z
         .string()
         .describe('Full JSON content of the Firebase service account key file')
+        .meta({ format: 'multiline' })
     }),
 
     getOutput: async (ctx: { input: { serviceAccountJson: string } }) => {

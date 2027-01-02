@@ -1543,7 +1543,7 @@
     },
     "integrations/bigquery": {
       "name": "@slates-integrations/bigquery",
-      "version": "0.2.4",
+      "version": "0.2.5",
       "dependencies": {
         "@lowerdeck/error": "^1.1.0",
         "@slates/google-identity-recipes": "1.0.3",
@@ -2951,7 +2951,7 @@
     },
     "integrations/compute-engine": {
       "name": "@slates-integrations/compute-engine",
-      "version": "0.2.4",
+      "version": "0.2.5",
       "dependencies": {
         "@lowerdeck/error": "^1.1.0",
         "@types/node": "^20",
@@ -5068,7 +5068,7 @@
     },
     "integrations/firebase": {
       "name": "@slates-integrations/firebase",
-      "version": "0.2.8",
+      "version": "0.2.9",
       "dependencies": {
         "@lowerdeck/error": "^1.1.0",
         "@slates/provider": "1.0.0-rc.38",
@@ -6002,7 +6002,7 @@
     },
     "integrations/google-cloud-functions": {
       "name": "@slates-integrations/google-cloud-functions",
-      "version": "0.2.6",
+      "version": "0.2.7",
       "dependencies": {
         "@types/node": "^20",
         "slates": "1.0.0-rc.37",
@@ -6030,7 +6030,7 @@
     },
     "integrations/google-cloud-storage": {
       "name": "@slates-integrations/google-cloud-storage",
-      "version": "0.3.4",
+      "version": "0.3.5",
       "dependencies": {
         "@slates/google-pubsub": "1.0.3",
         "@types/node": "^20",
@@ -6213,7 +6213,7 @@
     },
     "integrations/google-sheets": {
       "name": "@slates-integrations/google-sheets",
-      "version": "0.3.5",
+      "version": "0.3.6",
       "dependencies": {
         "@types/node": "^20",
         "slates": "1.0.0-rc.37",
@@ -7740,7 +7740,7 @@
     },
     "integrations/kubernetes": {
       "name": "@slates-integrations/kubernetes",
-      "version": "0.2.2",
+      "version": "0.2.3",
       "dependencies": {
         "@lowerdeck/error": "^1.1.0",
         "@types/node": "^20",
@@ -7750,7 +7750,14 @@
       },
       "devDependencies": {
         "typescript": "^5",
+        "vitest": "^4.1.12",
       },
+      "peerDependencies": {
+        "@slates/pem": "1.0.0",
+      },
+      "optionalPeers": [
+        "@slates/pem",
+      ],
     },
     "integrations/l2s": {
       "name": "@slates-integrations/l2s",
@@ -9094,7 +9101,7 @@
     },
     "integrations/mysql": {
       "name": "@slates-integrations/mysql",
-      "version": "0.2.1",
+      "version": "0.2.2",
       "dependencies": {
         "@lowerdeck/error": "^1.1.0",
         "@types/node": "^20",
@@ -9107,6 +9114,12 @@
         "typescript": "^5",
         "vitest": "^4.1.12",
       },
+      "peerDependencies": {
+        "@slates/pem": "1.0.0",
+      },
+      "optionalPeers": [
+        "@slates/pem",
+      ],
     },
     "integrations/n8n": {
       "name": "@slates-integrations/n8n",
@@ -11758,7 +11771,7 @@
     },
     "integrations/sap-successfactors": {
       "name": "@slates-integrations/sap-successfactors",
-      "version": "0.3.3",
+      "version": "0.3.4",
       "dependencies": {
         "@lowerdeck/error": "^1.0.5",
         "@types/node": "^20",
@@ -11772,6 +11785,12 @@
         "typescript": "^5",
         "vitest": "^4.1.12",
       },
+      "peerDependencies": {
+        "@slates/pem": "1.0.0",
+      },
+      "optionalPeers": [
+        "@slates/pem",
+      ],
     },
     "integrations/satismeter": {
       "name": "@slates-integrations/satismeter",
@@ -14490,7 +14509,7 @@
     },
     "integrations/vonage": {
       "name": "@slates-integrations/vonage",
-      "version": "0.3.2",
+      "version": "0.3.3",
       "dependencies": {
         "@lowerdeck/error": "^1.0.5",
         "@types/node": "^20",
@@ -14502,6 +14521,12 @@
         "typescript": "^5",
         "vitest": "^4.1.12",
       },
+      "peerDependencies": {
+        "@slates/pem": "1.0.0",
+      },
+      "optionalPeers": [
+        "@slates/pem",
+      ],
     },
     "integrations/waboxapp": {
       "name": "@slates-integrations/waboxapp",
@@ -15302,7 +15327,7 @@
     },
     "integrations/zoominfo": {
       "name": "@slates-integrations/zoominfo",
-      "version": "0.3.5",
+      "version": "0.3.6",
       "dependencies": {
         "@types/node": "^20",
         "slates": "1.0.0-rc.37",
@@ -15313,6 +15338,12 @@
         "typescript": "^5",
         "vitest": "^4.1.12",
       },
+      "peerDependencies": {
+        "@slates/pem": "1.0.0",
+      },
+      "optionalPeers": [
+        "@slates/pem",
+      ],
     },
     "integrations/zulip": {
       "name": "@slates-integrations/zulip",
@@ -15566,6 +15597,19 @@
       "devDependencies": {
         "@lowerdeck/error": "^1.1.0",
         "@slates/tsconfig": "1.0.0-rc.1",
+        "typescript": "5.8.2",
+        "vitest": "^4.1.12",
+      },
+    },
+    "packages/pem": {
+      "name": "@slates/pem",
+      "version": "1.0.0",
+      "dependencies": {
+        "@lowerdeck/error": "^1.1.0",
+      },
+      "devDependencies": {
+        "@slates/tsconfig": "1.0.0-rc.1",
+        "@types/node": "^20",
         "typescript": "5.8.2",
         "vitest": "^4.1.12",
       },
@@ -18662,6 +18706,8 @@
     "@slates/oauth-microsoft": ["@slates/oauth-microsoft@workspace:packages/oauth-microsoft"],
 
     "@slates/oauth-zoho": ["@slates/oauth-zoho@workspace:packages/oauth-zoho"],
+
+    "@slates/pem": ["@slates/pem@workspace:packages/pem"],
 
     "@slates/profiles": ["@slates/profiles@workspace:packages/profiles"],
 

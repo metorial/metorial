@@ -1,4 +1,5 @@
 import { Agent as HttpsAgent } from 'node:https';
+import { readPemCertificates, readPemPrivateKey } from '@slates/pem';
 import { createAxios } from 'slates';
 import { kubernetesApiError, kubernetesServiceError } from './errors';
 
@@ -182,11 +183,22 @@ let createHttpsAgent = (config: KubeClientConfig) => {
     );
   }
 
+  let { clientCertificate, clientKey, caCertificate } = config;
+  let skipTlsVerify = config.skipTlsVerify === true;
+
+  if (clientCertificate) {
+    readPemCertificates(clientCertificate, 'Kubernetes client certificate');
+  }
+  if (clientKey) readPemPrivateKey(clientKey, 'Kubernetes client key');
+  if (caCertificate && !skipTlsVerify) {
+    readPemCertificates(caCertificate, 'Kubernetes CA certificate');
+  }
+
   return new HttpsAgent({
-    cert: config.clientCertificate,
-    key: config.clientKey,
-    ca: config.caCertificate,
-    rejectUnauthorized: config.skipTlsVerify === true ? false : undefined
+    cert: clientCertificate,
+    key: clientKey,
+    ca: skipTlsVerify ? undefined : caCertificate,
+    rejectUnauthorized: skipTlsVerify ? false : undefined
   });
 };
 

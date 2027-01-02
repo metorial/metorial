@@ -60,6 +60,7 @@ export const auth = SlateAuth.create()
       privateKey: z
         .string()
         .describe('Matching unencrypted RSA private key contents, PKCS#1 or PKCS#8 PEM')
+        .meta({ format: 'multiline' })
     }),
     getOutput: async (ctx: {
       input: { apiKey: string; apiSecret: string; applicationId: string; privateKey: string };

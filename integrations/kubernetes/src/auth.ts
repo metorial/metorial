@@ -33,6 +33,7 @@ export let auth = SlateAuth.create()
         .string()
         .optional()
         .describe('PEM-encoded CA certificate to verify the API server')
+        .meta({ format: 'multiline' })
     }),
     getOutput: async ctx => {
       return {
@@ -50,12 +51,17 @@ export let auth = SlateAuth.create()
     inputSchema: z.object({
       clientCertificate: z
         .string()
-        .describe('PEM-encoded client certificate signed by the cluster CA'),
-      clientKey: z.string().describe('PEM-encoded client private key'),
+        .describe('PEM-encoded client certificate signed by the cluster CA')
+        .meta({ format: 'multiline' }),
+      clientKey: z
+        .string()
+        .describe('PEM-encoded client private key')
+        .meta({ format: 'multiline' }),
       caCertificate: z
         .string()
         .optional()
         .describe('PEM-encoded CA certificate to verify the API server')
+        .meta({ format: 'multiline' })
     }),
     getOutput: async ctx => {
       return {
@@ -76,6 +82,7 @@ export let auth = SlateAuth.create()
       kubeconfig: z
         .string()
         .describe('Full kubeconfig file contents (YAML). The current-context will be used.')
+        .meta({ format: 'multiline' })
     }),
     getOutput: async ctx => {
       let parsed = parseKubeconfig(ctx.input.kubeconfig);

@@ -1,25 +1,11 @@
-import { createPrivateKey, createPublicKey, randomUUID, sign } from 'node:crypto';
+import { createPublicKey, randomUUID, sign } from 'node:crypto';
+import { readPemPrivateKey } from '@slates/pem';
 import { id, invalid } from './validation';
 export function rsaPrivateKey(value: string) {
-  try {
-    if (
-      typeof value !== 'string' ||
-      value.length > 16384 ||
-      !/-----BEGIN (?:RSA )?PRIVATE KEY-----/.test(value)
-    )
-      throw invalid('Provide the RSA private key contents.');
-    const key = createPrivateKey(value);
-    if (
-      key.asymmetricKeyType !== 'rsa' ||
-      (key.asymmetricKeyDetails?.modulusLength ?? 0) < 2048
-    )
-      throw invalid('Use an RSA private key of at least 2048 bits.');
-    return key;
-  } catch {
-    throw invalid(
-      'Provide an unencrypted RSA private key of at least 2048 bits in PKCS#1 or PKCS#8 PEM format.'
-    );
-  }
+  const key = readPemPrivateKey(value, 'Vonage application private key');
+  if (key.asymmetricKeyType !== 'rsa' || (key.asymmetricKeyDetails?.modulusLength ?? 0) < 2048)
+    throw invalid('Use an RSA private key of at least 2048 bits.');
+  return key;
 }
 export function rsaPublicKey(value: string) {
   try {

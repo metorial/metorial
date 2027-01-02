@@ -175,7 +175,10 @@ export let auth = SlateAuth.create()
 
     inputSchema: z.object({
       clientEmail: z.string().describe('Service account client email'),
-      privateKey: z.string().describe('Service account private key (PEM format)'),
+      privateKey: z
+        .string()
+        .describe('Service account private key (PEM format)')
+        .meta({ format: 'multiline' }),
       scopes: z
         .string()
         .optional()
