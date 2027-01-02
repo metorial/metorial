@@ -1,4 +1,5 @@
-import { createPrivateKey, createPublicKey, randomUUID, X509Certificate } from 'node:crypto';
+import { createPublicKey, randomUUID } from 'node:crypto';
+import { readPemCertificate, readPemPrivateKey } from '@slates/pem';
 import {
   createAxios,
   getOAuthExpiresAtFromExpiresIn,
@@ -44,8 +45,8 @@ const escapeXml = (s: string) =>
     .replaceAll("'", '&apos;');
 export function buildSamlAssertion(input: z.infer<typeof samlInput>, origin: string): string {
   try {
-    let key = createPrivateKey(input.privateKey);
-    let cert = new X509Certificate(input.x509Certificate);
+    let key = readPemPrivateKey(input.privateKey, 'SAP SuccessFactors private key');
+    let cert = readPemCertificate(input.x509Certificate, 'SAP SuccessFactors certificate');
     if (
       key.asymmetricKeyType !== 'rsa' ||
       cert.publicKey.asymmetricKeyType !== 'rsa' ||

@@ -7740,9 +7740,10 @@
     },
     "integrations/kubernetes": {
       "name": "@slates-integrations/kubernetes",
-      "version": "0.2.2",
+      "version": "0.2.3",
       "dependencies": {
         "@lowerdeck/error": "^1.1.0",
+        "@slates/pem": "1.0.0",
         "@types/node": "^20",
         "slates": "1.0.0-rc.37",
         "yaml": "^2.9.1",
@@ -7750,6 +7751,7 @@
       },
       "devDependencies": {
         "typescript": "^5",
+        "vitest": "^4.1.12",
       },
     },
     "integrations/l2s": {
@@ -9094,9 +9096,10 @@
     },
     "integrations/mysql": {
       "name": "@slates-integrations/mysql",
-      "version": "0.2.1",
+      "version": "0.2.2",
       "dependencies": {
         "@lowerdeck/error": "^1.1.0",
+        "@slates/pem": "1.0.0",
         "@types/node": "^20",
         "mysql2": "^3.22.5",
         "slates": "1.0.0-rc.37",
@@ -11758,9 +11761,10 @@
     },
     "integrations/sap-successfactors": {
       "name": "@slates-integrations/sap-successfactors",
-      "version": "0.3.3",
+      "version": "0.3.4",
       "dependencies": {
         "@lowerdeck/error": "^1.0.5",
+        "@slates/pem": "1.0.0",
         "@types/node": "^20",
         "@xmldom/xmldom": "^0.8.15",
         "slates": "1.0.0-rc.37",
@@ -14490,9 +14494,10 @@
     },
     "integrations/vonage": {
       "name": "@slates-integrations/vonage",
-      "version": "0.3.2",
+      "version": "0.3.3",
       "dependencies": {
         "@lowerdeck/error": "^1.0.5",
+        "@slates/pem": "1.0.0",
         "@types/node": "^20",
         "slates": "1.0.0-rc.37",
         "zod": "^4.2",
@@ -15302,8 +15307,9 @@
     },
     "integrations/zoominfo": {
       "name": "@slates-integrations/zoominfo",
-      "version": "0.3.5",
+      "version": "0.3.6",
       "dependencies": {
+        "@slates/pem": "1.0.0",
         "@types/node": "^20",
         "slates": "1.0.0-rc.37",
         "zod": "^4.2",
@@ -15566,6 +15572,19 @@
       "devDependencies": {
         "@lowerdeck/error": "^1.1.0",
         "@slates/tsconfig": "1.0.0-rc.1",
+        "typescript": "5.8.2",
+        "vitest": "^4.1.12",
+      },
+    },
+    "packages/pem": {
+      "name": "@slates/pem",
+      "version": "1.0.0",
+      "dependencies": {
+        "@lowerdeck/error": "^1.1.0",
+      },
+      "devDependencies": {
+        "@slates/tsconfig": "1.0.0-rc.1",
+        "@types/node": "^20",
         "typescript": "5.8.2",
         "vitest": "^4.1.12",
       },
@@ -18662,6 +18681,8 @@
     "@slates/oauth-microsoft": ["@slates/oauth-microsoft@workspace:packages/oauth-microsoft"],
 
     "@slates/oauth-zoho": ["@slates/oauth-zoho@workspace:packages/oauth-zoho"],
+
+    "@slates/pem": ["@slates/pem@workspace:packages/pem"],
 
     "@slates/profiles": ["@slates/profiles@workspace:packages/profiles"],
 

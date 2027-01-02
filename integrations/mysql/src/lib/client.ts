@@ -1,3 +1,4 @@
+import { readPemCertificate } from '@slates/pem';
 import type { ConnectionOptions, FieldPacket, ResultSetHeader } from 'mysql2/promise';
 import * as mysql from 'mysql2/promise';
 import { mysqlApiError } from './errors';
@@ -149,10 +150,11 @@ export class MySQLClient {
     };
 
     if (this.config.sslMode !== 'disabled') {
-      options.ssl = {
-        ca: this.config.sslCa,
-        rejectUnauthorized: this.config.sslRejectUnauthorized ?? true
-      };
+      let ca = this.config.sslCa;
+      let rejectUnauthorized = this.config.sslRejectUnauthorized ?? true;
+      if (ca && rejectUnauthorized) readPemCertificate(ca, 'MySQL CA certificate');
+
+      options.ssl = { ca, rejectUnauthorized };
     }
 
     return options;

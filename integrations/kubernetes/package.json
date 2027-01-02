@@ -4,17 +4,20 @@
   "type": "module",
   "scripts": {
     "build": "bunx @vercel/ncc build src/index.ts -o dist -m -s",
+    "test": "vitest run",
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
     "@lowerdeck/error": "^1.1.0",
     "@types/node": "^20",
+    "@slates/pem": "1.0.0",
     "slates": "1.0.0-rc.37",
     "yaml": "^2.9.1",
     "zod": "^4.2"
   },
   "devDependencies": {
-    "typescript": "^5"
+    "typescript": "^5",
+    "vitest": "^4.1.12"
   },
-  "version": "0.2.2"
+  "version": "0.2.3"
 }
