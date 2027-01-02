@@ -74,7 +74,7 @@ Lists all teams in the workspace. Use this to discover team IDs needed for creat
 
 ### Get Current User
 
-Retrieves the profile of the currently authenticated user, including their organization info.
+Retrieves the profile of the currently authenticated user, including their organization info. For a connection that acts as the app this is the app, which can delegate an issue to itself with its `userId`.
 
 ### Get Workspace Bootstrap
 
@@ -91,6 +91,16 @@ Updates an existing Linear issue. Supports changing title, description, priority
 ### Update Issues
 
 Applies the same change to up to 50 issues at once. Either all issues are changed or none.
+
+## Acting as the app
+
+"OAuth (as the app)" installs your Linear app in a workspace, which needs an admin of that
+workspace. Everything is then done by the app instead of the person who connected it, as
+[Linear recommends for agents](https://linear.app/developers/agents). People can delegate issues to
+the app and mention it.
+
+`createAsUser` and `displayIconUrl` of Create Issue and Create Comment name whom the app writes
+for, which Linear shows as "Ada (via Example App)". They only work with such a connection.
 
 ## Limits
 
@@ -116,7 +126,8 @@ exception: Linear keeps one per issue and URL, and linking the URL again updates
 
 Subscribing to Team Issue Activity requires a workspace administrator’s
 personal API key with Admin permission or an OAuth connection with the
-`admin` scope. Enter the personal API key as-is, without `Bearer`; that
+`admin` scope. It doesn't work with "OAuth (as the app)", because Linear
+refuses that scope for apps. Enter the personal API key as-is, without `Bearer`; that
 prefix is only for OAuth access tokens. A signed webhook is registered
 automatically for each accessible team. `issue_created`,
 `issue_updated`, and `issue_comment_created` return the workspace, team, and

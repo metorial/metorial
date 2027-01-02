@@ -36,7 +36,7 @@ let mapUserToOutput = (user: any) => ({
 export let getViewerTool = SlateTool.create(spec, {
   name: 'Get Current User',
   key: 'get_viewer',
-  description: `Retrieves the profile of the currently authenticated user, including their organization info.`,
+  description: `Retrieves the profile of the currently authenticated user, including their organization info. For a connection that acts as the app this is the app: use its userId as delegateId to delegate an issue to it.`,
   tags: {
     readOnly: true
   }

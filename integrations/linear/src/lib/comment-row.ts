@@ -32,21 +32,23 @@ export let commentRowSchema = z.object({
 
 export let mapCommentRow = (comment: any): z.infer<typeof commentRowSchema> => {
   let { user, externalUser, botActor } = comment;
+  // Whom an app wrote for comes before the user of the app itself.
+  let writtenFor = externalUser ?? (botActor?.userDisplayName ? botActor : undefined);
   return {
     commentId: comment.id,
     body: comment.body,
     url: comment.url,
     authorId: user?.id || null,
     authorName:
+      writtenFor?.displayName ||
+      writtenFor?.userDisplayName ||
       user?.displayName ||
       user?.name ||
-      externalUser?.displayName ||
-      botActor?.userDisplayName ||
       botActor?.name ||
       null,
     authorEmail: user?.email || null,
     parentId: comment.parentId || null,
-    authorAvatarUrl: (user ?? externalUser ?? botActor)?.avatarUrl || null,
+    authorAvatarUrl: (writtenFor ?? user ?? botActor)?.avatarUrl || null,
     isExternalAuthor: !user && Boolean(externalUser || botActor),
     editedAt: comment.editedAt || null,
     resolvedAt: comment.resolvedAt || null,

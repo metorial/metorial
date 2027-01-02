@@ -4,6 +4,7 @@ import { LinearClient } from '../lib/client';
 import { clientIdInput } from '../lib/client-id';
 import { commentRowSchema, mapCommentRow } from '../lib/comment-row';
 import { linearServiceError } from '../lib/errors';
+import { shownAuthorInputs } from '../lib/shown-author';
 import { spec } from '../spec';
 
 let commentOutputSchema = z.object({
@@ -20,19 +21,22 @@ let commentOutputSchema = z.object({
   updatedAt: z.string()
 });
 
-let mapCommentToOutput = (comment: any) => ({
-  commentId: comment.id,
-  body: comment.body,
-  url: comment.url,
-  authorId: comment.user?.id || null,
-  authorName: comment.user?.displayName || comment.user?.name || null,
-  authorEmail: comment.user?.email || null,
-  issueId: comment.issue?.id || '',
-  issueIdentifier: comment.issue?.identifier || '',
-  issueTitle: comment.issue?.title || '',
-  createdAt: comment.createdAt,
-  updatedAt: comment.updatedAt
-});
+let mapCommentToOutput = (comment: any) => {
+  let { authorId, authorName, authorEmail } = mapCommentRow(comment);
+  return {
+    commentId: comment.id,
+    body: comment.body,
+    url: comment.url,
+    authorId,
+    authorName,
+    authorEmail,
+    issueId: comment.issue?.id || '',
+    issueIdentifier: comment.issue?.identifier || '',
+    issueTitle: comment.issue?.title || '',
+    createdAt: comment.createdAt,
+    updatedAt: comment.updatedAt
+  };
+};
 
 export let listCommentsTool = SlateTool.create(spec, {
   name: 'List Comments',
@@ -97,7 +101,8 @@ export let createCommentTool = SlateTool.create(spec, {
       id: clientIdInput('comment'),
       issueId: z.string().describe('Issue ID (UUID or identifier like ENG-123) to comment on'),
       body: z.string().describe('Comment body in Markdown'),
-      parentId: z.string().optional().describe('Parent comment ID for threaded replies')
+      parentId: z.string().optional().describe('Parent comment ID for threaded replies'),
+      ...shownAuthorInputs
     })
   )
   .output(commentOutputSchema)
@@ -111,6 +116,9 @@ export let createCommentTool = SlateTool.create(spec, {
     if (ctx.input.id) input.id = ctx.input.id;
 
     if (ctx.input.parentId) input.parentId = ctx.input.parentId;
+    if (ctx.input.createAsUser !== undefined) input.createAsUser = ctx.input.createAsUser;
+    if (ctx.input.displayIconUrl !== undefined)
+      input.displayIconUrl = ctx.input.displayIconUrl;
 
     let result = await client.createComment(input);
 

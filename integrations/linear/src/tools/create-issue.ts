@@ -4,6 +4,7 @@ import { LinearClient } from '../lib/client';
 import { clientIdInput } from '../lib/client-id';
 import { linearServiceError } from '../lib/errors';
 import { detailedInput, issueSchema, mapIssue } from '../lib/issue-row';
+import { shownAuthorInputs } from '../lib/shown-author';
 import { spec } from '../spec';
 
 export let createIssueTool = SlateTool.create(spec, {
@@ -42,6 +43,7 @@ export let createIssueTool = SlateTool.create(spec, {
         .array(z.string())
         .optional()
         .describe('User IDs to subscribe to the issue'),
+      ...shownAuthorInputs,
       detailed: detailedInput()
     })
   )
@@ -66,6 +68,9 @@ export let createIssueTool = SlateTool.create(spec, {
     if (ctx.input.cycleId !== undefined) input.cycleId = ctx.input.cycleId;
     if (ctx.input.parentId !== undefined) input.parentId = ctx.input.parentId;
     if (ctx.input.subscriberIds !== undefined) input.subscriberIds = ctx.input.subscriberIds;
+    if (ctx.input.createAsUser !== undefined) input.createAsUser = ctx.input.createAsUser;
+    if (ctx.input.displayIconUrl !== undefined)
+      input.displayIconUrl = ctx.input.displayIconUrl;
 
     let result = await client.createIssue(input, ctx.input.detailed);
 
