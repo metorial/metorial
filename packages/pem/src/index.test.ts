@@ -32,7 +32,7 @@ describe('readPemCertificates', () => {
     ['a bundle with comments', `# First\n${certificate}\n# Second\n${certificate}`, 2]
   ])('reads %s', (_, pem, count) => {
     let subjects = readPemCertificates(pem, 'CA certificate').map(({ subject }) => subject);
-    expect(subjects).toEqual(Array(count).fill('O=test-ca'));
+    expect(subjects).toEqual(Array.from({ length: count }, () => 'O=test-ca'));
   });
 
   it.each([
